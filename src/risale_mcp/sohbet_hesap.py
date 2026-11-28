@@ -12,6 +12,14 @@ yapılmış olur. Sayfa hesabın var olup olmadığını söylemez (adres yoklan
 Sınırlar (kötüye kullanım ve e-posta servisinin kotası): aynı adrese 60 sn'de bir, günde en çok 5 kod; aynı IP'den
 saatte en çok 10 kod (IP yalnız bellekte sayılır, yazılmaz); bütün site günde en çok `SOHBET_GUNLUK_KOD` (200) kod.
 Doğrulama hesapları zorlaştırır, engellemez: asıl sınır kişi başı soru kotası ve bütçe tavanıdır (S12.4).
+Alıcıya ulaşmayan ileti (kod sayfası akıbetini `failed` öğrenince) adres başına sayımdan düşer (`refund_send`):
+okuyucu ulaşmayan kodlar yüzünden kilitlenmesin; 60 sn ve IP sınırı yine işler.
+
+Scaleway'in engel listesi (2026-11-28): alıcı sunucu "kutu dolu" ya da "adres yok" deyince Scaleway adresi kendisi
+bir süre (kutu dolu: 7 gün) engeller, sonraki iletiler alıcıya hiç gitmeden düşer (`flags: blocklisted`). Kod sayfası
+bunu okuyucuya söyler ve destek adresine yazmasını ister. Engel kendiliğinden kaldırılmaz (dolu kutuya yeniden yeniden
+göndermek alan adının itibarını zedeler), yönetici okuyucunun haberiyle kaldırır:
+`eposta-engel` (liste), `eposta-engel kaldir <e-posta>` (Scaleway'deki engeli ve adresin günlük kod sayımını siler).
 
 Saklananlar (gizlilik politikası söyler, S12.6): e-posta, parola özeti, açılış ve son giriş zamanı, yanlış deneme
 sayısı; bekleyen kodun yalnız özeti ve zamanları (kullanılınca ya da bir gün sonra silinir); oturumun özeti; günlük
@@ -28,6 +36,7 @@ E-posta: `ScalewayMailer` (Scaleway Transactional Email, AB; `SCW_SECRET_KEY`, `
 
     uv run python -m risale_mcp.sohbet_hesap serve [--port 8010] [--dev]
     uv run python -m risale_mcp.sohbet_hesap users | remove-user <e-posta> | revoke <e-posta>
+    scripts/sunucu.sh sohbet eposta-engel [kaldir <e-posta>]     # sunucuda
 """
 
 import argparse
@@ -284,6 +293,20 @@ class Store:
         self._run("INSERT INTO daily_codes (day, n) VALUES (?, 1) ON CONFLICT(day) DO UPDATE SET n = n + 1", (day,))
         return code, self.exists(email)
 
+    def refund_send(self, email: str, sent_at: float) -> None:
+        """Alıcıya ulaşmayan gönderim adres başına günlük sayımdan düşer (60 sn kuralı da onunla kalkar)."""
+        rows = self._run("SELECT sends FROM codes WHERE email = ?", (norm_email(email),))
+        if rows:
+            sends = [t for t in json.loads(rows[0]["sends"]) if t != sent_at]
+            self._run("UPDATE codes SET sends = ? WHERE email = ?", (json.dumps(sends), norm_email(email)))
+
+    def reset_sends(self, email: str) -> bool:
+        """Yönetici engeli kaldırınca: adresin bekleyen kodu ve gönderim sayımı silinir."""
+        email = norm_email(email)
+        found = bool(self._run("SELECT 1 FROM codes WHERE email = ?", (email,)))
+        self._run("DELETE FROM codes WHERE email = ?", (email,))
+        return found
+
     def redeem(self, email: str, code: str, password: str, now: float | None = None) -> bool:
         """Kod doğruysa hesap açılır (yoksa) ya da parolası değişir (varsa; oturumları kapanır). Yeni hesapsa True."""
         now = time.time() if now is None else now
@@ -435,6 +458,19 @@ class ScalewayMailer:
     def recent(self, count: int = 30) -> list[dict]:
         return self._get(f"emails?project_id={self.project}&page_size={count}&order_by=created_at_desc")["emails"]
 
+    def blocklists(self) -> list[dict]:
+        """Bütün alan adlarındaki engeller (Scaleway'in kendiliğinden koyduğu ve elle konan)."""
+        out = []
+        for d in self._get(f"domains?project_id={self.project}&page_size=100")["domains"]:
+            out += self._get(f"blocklists?domain_id={d['id']}&page_size=100").get("blocklists", [])
+        return out
+
+    def unblock(self, ident: str) -> None:
+        req = urllib.request.Request(
+            f"https://api.scaleway.com/transactional-email/v1alpha1/regions/{self.region}/blocklists/{ident}",
+            method="DELETE", headers={"X-Auth-Token": self.secret})
+        urllib.request.urlopen(req, timeout=10).close()
+
 
 def _ts(value: str) -> float:
     from datetime import datetime
@@ -451,12 +487,18 @@ def delivery(email: dict) -> dict:
     if out["state"] == "failed":
         last = (email.get("last_tries") or [{}])[-1]
         text = f"{last.get('code', '')} {last.get('message', '')}".lower()
-        if any(w in text for w in ("storage", "full", "quota", "4.2.2", "5.2.2")):
+        flags = set(email.get("flags") or ())
+        if "mailbox_full" in flags or any(w in text for w in ("storage", "full", "quota", "4.2.2", "5.2.2")):
             out["reason"] = "gelen kutunuz dolu"
-        elif any(w in text for w in ("does not exist", "no such", "unknown user", "5.1.1", "user unknown", "not found")):
+        elif "mailbox_not_found" in flags or any(w in text for w in ("does not exist", "no such", "unknown user",
+                                                                       "5.1.1", "user unknown", "not found")):
             out["reason"] = "bu adreste bir e-posta kutusu bulunamadı"
         else:
             out["reason"] = "alıcının e-posta sunucusu iletiyi kabul etmedi"
+        if "blocklisted" in flags:          # Scaleway önceki bir retten sonra adrese göndermeyi durdurmuş
+            out["blocked"] = True
+            if out["reason"] == "gelen kutunuz dolu":
+                out["reason"] = "gelen kutunuz daha önce dolu olduğu için bu adrese gönderim bir süre durduruldu"
     return out
 
 
@@ -493,8 +535,8 @@ CODE_JS = """(() => {
       say("✓ Kod, adresinizin e-posta sunucusuna ulaştı" + (n > 1 ? " (" + n + " saniyede)" : "") + ". Gelen "
         + "kutunuzda birkaç dakika içinde görünmezse aşağıdaki klasörlere bakın.", "ok");
     } else if (s && s.state === "failed") {
-      say("✗ E-posta bu adrese ulaştırılamadı: " + s.reason + ". Adresi denetleyin ya da başka bir adresle yeniden "
-        + "deneyin.", "err");
+      say("✗ E-posta bu adrese ulaştırılamadı: " + s.reason + ". " + (s.help || "Adresi denetleyin ya da başka bir "
+        + "adresle yeniden deneyin."), "err");
     } else if (s && s.state === "gone") {
       box.hidden = true;
     } else if (tries < 40) {
@@ -940,17 +982,19 @@ def build_app(store: Store, mailer, config: Config = Config(), limiter: IpLimite
     def user(request: Request) -> str | None:
         return store.check(request.cookies.get(COOKIE))
 
-    sent_mail: dict[str, tuple[str, float]] = {}      # S13.23.1: sayfa jetonu → (iletinin kimliği, zaman)
+    # S13.23.1: sayfa jetonu → [iletinin kimliği, zaman, adres, sayımdaki gönderim zamanı (düşülünce None)]
+    sent_mail: dict[str, list] = {}
 
-    def code_page(email: str, message: str = "", status: int = 200, mail_id: str = "") -> HTMLResponse:
+    def code_page(email: str, message: str = "", status: int = 200, mail_id: str = "",
+                  sent_at: float | None = None) -> HTMLResponse:
         token = ""
         if mail_id:
             import secrets
             now = time.time()
-            for k in [k for k, (_, ts) in sent_mail.items() if ts < now - 1800]:
+            for k in [k for k, v in sent_mail.items() if v[1] < now - 1800]:
                 del sent_mail[k]
             token = secrets.token_urlsafe(16)
-            sent_mail[token] = (mail_id, now)
+            sent_mail[token] = [mail_id, now, email, sent_at]
         body = CODE_FORM.format(p=p, email=esc(email), email_text=esc(email), message=message, min=MIN_PASSWORD,
                                 token=esc(token), script=f'<script src="{p}kod.js" defer></script>' if token else "")
         if token:
@@ -966,6 +1010,14 @@ def build_app(store: Store, mailer, config: Config = Config(), limiter: IpLimite
             got = await asyncio.to_thread(mailer.status, found[0])
         except Exception:
             got = {"state": "waiting"}
+        if got.get("state") == "failed":
+            if found[3] is not None:             # ulaşmayan kod adresin günlük sayımından düşer
+                store.refund_send(found[2], found[3])
+                found[3] = None
+            if got.pop("blocked", False):
+                got["help"] = (f"Gelen kutunuzda yer açtıysanız {config.support} adresine yazın, engeli kaldıralım. "
+                               "Başka bir adresle de hemen deneyebilirsiniz." if config.support else
+                               "Başka bir adresle yeniden deneyin.")
         return JSONResponse(got, headers={"Cache-Control": "no-store"})
 
     async def code_js(request: Request):
@@ -1006,8 +1058,9 @@ def build_app(store: Store, mailer, config: Config = Config(), limiter: IpLimite
         if not limiter.allow(client_ip(request)):
             return shell("Hesap", REGISTER.format(p=p, message=err("Bu bağlantıdan çok kod istendi. Bir saat sonra "
                                                                    "yeniden deneyin."), email=esc(email)), 429, intro=True)
+        sent_at = time.time()
         try:
-            code, existing = store.new_code(email, config.daily_codes)
+            code, existing = store.new_code(email, config.daily_codes, now=sent_at)
         except TooSoon as e:                             # kod zaten gönderilmiş: kod sayfası açık kalsın
             return code_page(email, err(str(e)), 429)
         except Refused as e:
@@ -1020,7 +1073,7 @@ def build_app(store: Store, mailer, config: Config = Config(), limiter: IpLimite
             logging.exception("sohbet: doğrulama e-postası gönderilemedi")
             return shell("Hesap", REGISTER.format(p=p, message=err("E-posta şu an gönderilemedi. Biraz sonra yeniden "
                                                                    "deneyin."), email=esc(email)), 502, intro=True)
-        return code_page(email, mail_id=mail_id)
+        return code_page(email, mail_id=mail_id, sent_at=sent_at)
 
     async def redeem(request: Request):
         form = await request.form()
@@ -1148,6 +1201,9 @@ def main(argv: list[str] | None = None) -> None:
     sub.add_parser("users")
     p = sub.add_parser("eposta-sure", help="S13.23.1: son iletilerin teslim süreleri (Scaleway'in kaydından)")
     p.add_argument("--n", type=int, default=30)
+    p = sub.add_parser("eposta-engel", help="Scaleway'in engel listesi; kaldir <e-posta>: engeli ve kod sayımını sil")
+    p.add_argument("action", nargs="?", choices=["kaldir"])
+    p.add_argument("email", nargs="?")
     for name in ("remove-user", "revoke"):
         sub.add_parser(name).add_argument("email")
     args = parser.parse_args(argv)
@@ -1176,6 +1232,24 @@ def main(argv: list[str] | None = None) -> None:
         if times:
             times.sort()
             print(f"{len(times)} teslim: ortanca {times[len(times) // 2]} sn, en uzun {times[-1]} sn")
+    elif args.command == "eposta-engel":
+        mailer = mailer_from_env(Config.from_env(), False)
+        blocks = mailer.blocklists()
+        if args.action == "kaldir":
+            if not args.email:
+                raise SystemExit("adres gerekli: eposta-engel kaldir <e-posta>")
+            email = norm_email(args.email)
+            mine = [b for b in blocks if norm_email(b.get("email", "")) == email]
+            for b in mine:
+                mailer.unblock(b["id"])
+            reset = store.reset_sends(email)
+            print(f"{len(mine)} engel kaldırıldı" + (", kod sayımı silindi" if reset else ""))
+        else:
+            for b in blocks:
+                ends = b.get("ends_at") or ""
+                print(f"{b.get('email')}  {b.get('type')}  {b.get('created_at', '')[:16]}  bitiş {ends[:16] or '—'}  "
+                      f"{b.get('reason') or ''}")
+            print(f"{len(blocks)} engel")
     elif args.command == "users":
         rows = store.users()
         for u in rows:

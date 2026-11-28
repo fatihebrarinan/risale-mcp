@@ -12,6 +12,7 @@
 #   scripts/sunucu.sh auth debug <ad> on|off              # hesabın ayrıntılı kaydı (OAuth kipi; askıda)
 #   scripts/sunucu.sh openai-challenge <jeton> [hadis|tefsir|klasik]  # OpenAI'nin alan adı doğrulama jetonu
 #   scripts/sunucu.sh status | restart | stop | start  # servis
+#   scripts/sunucu.sh sohbet eposta-engel [kaldir <e-posta>]  # sohbetin e-posta engelleri (Scaleway); users, eposta-sure
 #   scripts/sunucu.sh logs                             # canlı günlük (Ctrl+C ile çık)
 #   scripts/sunucu.sh ssh                              # sunucuya bağlan
 set -euo pipefail
@@ -30,6 +31,11 @@ case "${1:-}" in
         shift
         args=$(printf ' %q' "$@")
         "${SSH[@]}" -t "$HOST" "su - risale -c 'cd risale-mcp && .venv/bin/python -m risale_mcp.site_auth$args'" ;;
+    sohbet)
+        # chat.ayinedar.org hesapları ve e-posta (src/risale_mcp/sohbet_hesap.py): users, eposta-sure, eposta-engel [kaldir <e-posta>]
+        shift
+        args=$(printf ' %q' "$@")
+        "${SSH[@]}" -t "$HOST" "su - risale -c 'cd risale-mcp && .venv/bin/python -m risale_mcp.sohbet_hesap$args'" ;;
     openai-challenge)
         # Alan adı başına bir jeton: ikinci argüman yoksa mcp.risalemcp.com (Risale), varsa o alt alan adı
         [[ -n "${2:-}" ]] || { echo "jeton gerekli"; exit 1; }
@@ -44,5 +50,5 @@ case "${1:-}" in
     ssh)
         "${SSH[@]}" "$HOST" ;;
     *)
-        sed -n '2,15p' "$0"; exit 1 ;;
+        sed -n '2,17p' "$0"; exit 1 ;;
 esac

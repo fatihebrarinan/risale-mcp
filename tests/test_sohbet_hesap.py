@@ -279,3 +279,45 @@ def test_delivery_reasons():
     assert delivery({**base, "status": "failed", "last_tries": [{"code": 550, "message": "5.1.1 The email account that you tried to reach does not exist"}]})["reason"].startswith("bu adreste")
     assert delivery({**base, "status": "sent"}) == {"state": "sent", "seconds": 72}
     assert delivery({"status": "sending"}) == {"state": "waiting"}
+
+
+def test_delivery_blocklisted():
+    """2026-11-28: Scaleway kutu dolu retinden sonra adresi engeller, ileti alıcıya gitmeden düşer."""
+    from risale_mcp.sohbet_hesap import delivery
+    base = {"created_at": "2026-11-28T12:38:20Z", "updated_at": "2026-11-28T12:38:20Z", "status": "failed",
+            "status_details": "dropped"}
+    got = delivery({**base, "last_tries": [{"code": -1, "message": "452 mailbox full"}],
+                    "flags": ["blocklisted", "mailbox_full"]})
+    assert got["blocked"] is True and "daha önce dolu" in got["reason"]
+    first = delivery({**base, "last_tries": [{"code": 452, "message": "4.2.2 out of storage"}],
+                      "flags": ["mailbox_full", "hard_bounce"]})
+    assert first["reason"] == "gelen kutunuz dolu" and "blocked" not in first
+
+
+class BlockedMailer(LogMailer):
+    def status(self, ident):
+        return {"state": "failed", "seconds": 0, "reason": "gelen kutunuz daha önce dolu olduğu için …", "blocked": True}
+
+
+def test_failed_mail_refunds_daily_count(store, tmp_path):
+    """Ulaşmayan kod adres başına günlük sayımdan düşer, engelde okuyucu destek adresine yönlendirilir."""
+    client = TestClient(build_app(store, BlockedMailer(tmp_path / "e.log"), Config()), base_url="https://risalemcp.com",
+                        follow_redirects=False)
+    page = client.post("/sohbet/kayit", data={"email": "dolu@b.co"}).text
+    token = re.search(r'data-t="([^"]+)"', page).group(1)
+    got = client.get("/sohbet/kayit/eposta", params={"t": token}).json()
+    assert "destek@risalemcp.com" in got["help"] and "blocked" not in got and ";" not in got["help"]
+    client.get("/sohbet/kayit/eposta", params={"t": token})           # ikinci soru ikinci kez düşmez
+    assert store._run("SELECT sends FROM codes WHERE email = 'dolu@b.co'")[0]["sends"] == "[]"
+    assert "kayit/kod" in client.post("/sohbet/kayit", data={"email": "dolu@b.co"}).text   # 60 sn beklemeden
+
+
+def test_reset_sends(store):
+    for i in range(sh.CODES_PER_EMAIL_DAY):
+        store.new_code("x@b.co", 100, now=1000 + 100 * i)
+    with pytest.raises(Refused):
+        store.new_code("x@b.co", 100, now=2000)
+    assert store.reset_sends("X@b.co") is True
+    store.new_code("x@b.co", 100, now=2000)
+    store.refund_send("x@b.co", 2000)
+    assert store._run("SELECT sends FROM codes WHERE email = 'x@b.co'")[0]["sends"] == "[]"
