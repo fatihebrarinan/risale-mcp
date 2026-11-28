@@ -101,6 +101,39 @@ sadeleştirildi, kullanıcının isteği: "Şimdi" yalnız şu anki işi taşır
 Sıra (kullanıcının kararı, 2026-11-22): dış adımlar önce (cevapları haftalar sürer); davetin ön şartları (S10, A4) Max
 bitmeden (2026-12-14); mekanik işler (E5, E7) Pro'da da yürür; tefsir verisine Aralık'ta tek dokunuş.
 
+**"Şimdi" bloğunun 2026-11-27 – 2026-11-28 notları ve sıranın 2026-11-27 – 2026-11-28 gerekçesi** (2026-11-28
+akşam, sıra yeniden kurulurken taşındı; değiştirilmeden):
+
+- **Son adım (2026-11-28): S14.8 bitti ve yayında.** Ayrıntı "Sıradaki" › S14 › S14.8. `search_all`'ın sırası
+  (tefsir, Risale, hadis, klasik) kesin değil: kullanıcı cevaplara göre yeniden bakabilir. Sonra S14.7 (yeni modlar) ya
+  da E9. S14.6'nın duyurusu yayında (2026-11-28, kullanıcı web düzenleyicide düzeltti):
+  `ayinedar.org/yenilikler/2026-11-28-kuran-ve-sunnet-etrafinda.html`.
+- **Son adım (2026-11-28): S13.23 bitti, S14 planlandı.** Kullanıcının fikri: Âyinedâr bütün İslâm âleminin
+  platformu olsun, Risale cevapları bugünkü gibi kalsın. Plan `docs/s14-acilis-plani.md` (kapılı; S14.6'ya kadar
+  yayında değişiklik yok); S13.23.5 (giriş sayfası) S14.5'e katıldı. S14.1'in beş kararı verildi (2026-11-28: Kur'ân
+  ve Sünnet merkezli; önce Kur'ân ve Sünnet, "Risale-i Nur'dan cevapla" seçeneği; Risale adıyla öne çıkan kütüphane;
+  çatıda Âyinedâr adı; fıkıhta "kitaplar ne diyor, mezhebiyle"). S14.2 bitti (öneriler uygun; giriş
+  sayfasının ve rehberin örneği altyapıdan sonra genel bir soruyla, Risale'nin de ele aldığı bir konudan; konu taraması
+  Risale'ye ait kalır). S14.3 bitti: genel set dondu (`tests/golden/genel_sorular.json`,
+  26 soru), temel ölçüm alındı. S14.4 bitti (2026-11-28): genel talimat, `search_all`, önekli Risale araçları,
+  "Risale-i Nur'dan" modu; kullanıcı A'yı seçti (bütün kütüphaneler varsayılan açık), sayfaya bağlandı; hepsi
+  `SOHBET_GENEL`'in arkasında, yayın S14.6'da. İnce ayarlar S14.8'de. S14.5 bitti (2026-11-28): metinler işlendi (çatı tr/en, sohbetin
+  `SOHBET_GENEL`'e bağlı metinleri), genel örnek "Kişi imanını nasıl arttırır?" (22. üretim, kullanıcı seçti). S14.6: genel sayfa
+  yayında (2026-11-28, `scripts/deploy.sh --code`, araç çıktısında fark yok, sunucuda uçtan uca denendi); okuyucuya giden
+  metinlerde noktalı virgül virgüle çevrildi; duyurusu yayında.
+- **Önceki adım (2026-11-27 gecesi): S13.15 bitti.** Çatı sitesi `ayinedar.org` yayında (S13.15.6): ana sayfa sohbete
+  çağırır, Yenilikler ve Çalışmalar çatıda (risalemcp.com'daki adresler 308), çatı ve sohbet arama motorlarına açık.
+  Ayrıntı `KAYIT.md` › S13.15.6. **Önde (kullanıcının kararı, 2026-11-27):** S13.23. B13, S13.23.1–S13.23.4 ve S13.23.6'nın
+  sohbet tarafı yayında (örnek cevabı kullanıcı onayladı; okuyucuya görünen ad "mod"). S13.23.7 (rehber sağ üstteki bildirimle başlar) yayında (2026-11-28). S13.23.8 (okuma platformunda aynı
+  bildirim ve rehber) yayında (2026-11-28). S13.20 (İngilizce ve Arapça arayüz) S14'ün anlatımından sonra. ≈2026-12-04 e-posta teslim süreleri ve spam yeniden bakılır
+  (`sohbet_hesap eposta-sure`, Postmaster Tools). S13.22 dizin kararlarını bekliyor.
+- **Yenilikler duyurusu yayında (2026-11-27):** kullanıcı web düzenleyicide düzeltti, `ayinedar.org/yenilikler/2026-11-27-ayinedar.html`.
+
+Sıra (kullanıcının kararı, 2026-11-27): S13'ün açık adımları önde (S13.22 dizin kararlarına bağlı); sonra mekanik
+işler (E7, B9, E8; Pro'da da yürür); tefsir verisine Aralık'ta, D5 kuyruğu durunca tek dokunuş (B3, E6), D16 da o
+zaman. Önceki gerekçe (2026-11-22) `KAYIT.md` › "Sıradaki'nin notları"nda. **2026-11-28 (kullanıcının kararı):**
+S14 en önde; E9 S14.6'dan sonra, E10 en son.
+
 ## Aşamalar ve kimlikli işler
 
 2026-11-09'a kadar CLAUDE.md'deki aşama ve adım listesi, değiştirilmeden taşındı. Dondurulan işlerin maddeleri
@@ -421,6 +454,57 @@ ve sırası `docs/tefsir-pilot-degerlendirme.md` "Nihai adım listesi"nde.
   sunulmaz.
 
 #### Kimlikli işler (2026-11-09'dan sonra)
+
+**S14. Bütün İslâm âlemine açılış — kapanış kaydı** (2026-11-28 akşam; "Sıradaki"deki son hâli, değiştirilmeden;
+S14.7 S15'e katıldı):
+
+- S14 **Bütün İslâm âlemine açılış** (kullanıcının fikri ve kararı, 2026-11-28; plan `docs/s14-acilis-plani.md`):
+  Âyinedâr Risale-i Nur'la hiç alakadar olmayanların da gönül rahatlığıyla kullanacağı, bütün İslâm âleminin platformu
+  olsun; Risale sorularında cevaplar bugünkü gibi kalır (ölçüyle korunur). Kapılı plan: her adım kullanıcının
+  kararıyla biter, **S14.6'ya kadar yayında hiçbir şey değişmez**.
+  - S14.1 (bitti, 2026-11-28; kararlar `docs/s14-acilis-plani.md` › Kararlar) **Kararlar** (kullanıcı): K1 merkez (Kur'ân mı, nötr "İslâmî kaynaklar" mı), K2 genel soruda Risale'nin
+    yeri, K3 Risale'nin anılışı (adıyla öne çıkan kütüphane), K4 adlar ("Risale MCP", `risalemcp.com`), K5 fıkıhta
+    sınır (E10'dan önce).
+  - S14.2 (bitti, 2026-11-28; `docs/s14-envanter.md` › Kullanıcının işaretleri) **Envanter** (Claude): "Risale-i Nur" nerede geçiyor, ne olmalı (`docs/s14-envanter.md`); kullanıcı işaretler.
+  - S14.3 (bitti, 2026-11-28; sonuçlar `docs/s14-acilis-plani.md` › S14.3'ün temel ölçümü) **Ölçü setleri:** Risale seti (bugünkü altın sorular) ve yeni genel set (≈25 soru, kullanıcı onaylar);
+    bugünkü sistemle temel ölçüm.
+  - S14.4 (bitti, 2026-11-28; `docs/s14-acilis-plani.md` › S14.4'ün denemeleri; A seçildi) **Sohbetin varsayılanları** (yerelde): A bütün kütüphaneler açık, B model seçer, C okuyucu seçer; iki setle
+    ölçülür (Risale seti düşmemeli, maliyet); kullanıcı seçer.
+  - S14.5 (bitti, 2026-11-28; yayına S14.6'da; `docs/s14-anlatim-taslagi.md`) **Anlatım** (S13.23.5 giriş sayfası buraya katıldı): çatı, sohbetin girişi, Hakkında, modlar, örnekler;
+    önizlemede, kullanıcı okur.
+  - S14.6 (yayında, 2026-11-28; duyuru yayında; izleme kullanıcının kararıyla yok) **Yayın ve izleme:** S14.4 ve S14.5 birlikte; duyuru taslağı; bir hafta izleme; geri dönüş yolu.
+  - S14.8 (bitti ve yayında, 2026-11-28, `deploy.sh --code`, araç çıktısında fark yok) **İnce ayarlar ve iyileştirmeler** (kullanıcının kararı, 2026-11-28: S14.4'ten sonra ayrı adım; sıra ve
+    usul kullanıcının kararı, 2026-11-28: önce sorunların aslı, ara ölçüm yok, en sonda yalnız genel set). Sıra:
+    1. (bitti) G5'in çökmesi: atıf dizini ilk kurulurken eşzamanlı istek yarım dizini görüyordu (yeniden üretildi;
+       yayında da olabilirdi); kilit ve tek seferde yerine koyma, test.
+    2. (bitti) İşaretsiz sözün yanlış uyarıları (son koşularda 45 → 29): Yorum başlığının altındaki söz bulunursa
+       işaret alır, bulunmazsa uyarı almaz; tırnaklar türüyle eşlenir (işaretli ve kısa söz yeni söz açmıyor, iç içe
+       «», "“…”"); lügat anlamları ve alt başlıklar söz sayılmaz. Kalan uyarılar çoğu yerinde (modelin tırnakladığı
+       kendi özeti, âyet ve hadisin kendi tercümesi, harf çevirisi).
+    3. (bitti) "Risale-i Nur'a göre" açılışı yalnız Risale'den kurulan cevaplarda çıkıyordu (kaynağı söylüyor). Kural
+       (kullanıcının kararı): cevap tek kütüphaneye dayanıyorsa açılış bunu söyler.
+    4. (bitti) G10, G24: `search_all` Şerhu'l-Mevâkıf'ı ve Kenz'in ribâ rivayetini buldu, model okumadı; Risale soruyu
+       tam cevaplayınca duruyor (G9, G11'de klasiklere her koşuda gidiyor). Kullanıcının kararı: Risale kâfiyse yalnız
+       Risale verilebilir, hiçbir kütüphane zorunlu değil; talimatta Risale'yi öne çıkaranlar kalktı ("fullest Turkish
+       voice", "never leave it out", öbür kütüphanelere "only what the question needs"); `search_all` sırası tefsir,
+       Risale, hadis, klasik, her kütüphane 5 sonuç. Sıra kesin değil (kullanıcı, 2026-11-28: cevaplara göre yeniden
+       değişebilir; `sohbet.SEARCH_ALL_ORDER`).
+    5. (bitti) Meal: iki meal için tek kural (nâşirin meali, Türkiye Diyanet Vakfı meali; birleşmez, alıntı bloğunda
+       durmaz), iki sayfada. Sayfada onarım yok (gerekirse sonra).
+    6. (bitti) Hizbü'l-Kur'âni'l-Muazzam sohbetin aramalarında ve `find_ayah`'ın yerlerinde yok (kullanıcının kararı;
+       `Library.search_excluded`, eser ya da grup verilirse aranır; MCP değişmez; G19 âyeti yine Hizb'den almıştı).
+    7. (bitti) K3: model aynı metni Onuncu Söz'ün Zeylinde okuyordu (müellif oraya da koymuş, kelimelerin %97,8'i
+       aynı); altın soruda eşdeğer yer `"a | b"`. D15: konum sorusunda başlık ağacı yetiyor, sorun yok.
+    8. (bitti) Bilinmeyen rivayet kimliğinde ipucu (model `muslim:4927`'yi hafızadan kurmuştu): kimlik yalnız
+       sonuçlardan, künye `hadis_find_by_citation` ile.
+    9. (bitti) Ölçüm (tek koşu): genel set doğrulanamayan 0, ortalama 45 → 38 sn, beklenen yerlerden okunan 77 → 70,
+       kaynakçada 44 → 33 (düşüş sorulara dağılmış; G7'de aynı hadisin başka kitaptaki yolu okunmuş, set yalnız
+       Buhârî ve Müslim'i kabul ediyor), 0,22 $; karışık meal etiketi 1 → 0, bloktaki meal 3 → 0, uyarı 12 → 4.
+       Risale seti atıf %95,8 → %97,4, beklenen bölüm 28/34, 0,16 $; 3 doğrulanamayan modelin tek kelimelik
+       aktarım hatasıydı: işaretli alıntıya da yakın karşılık onarımı eklendi (≥0,8, sözün metinde geçen kelimeleri
+       kalır; o üçü ve bugünkü cevaplardaki iki tane daha metnin sözleriyle). Yayın `deploy.sh --code`.
+  - S14.7 **Yeni modlar:** S13.18 ile birleşir (kavram, karşılaştırma, hadis kontrolü, siyer olayı), S14.6'dan sonra.
+    Konu taramasının öbür kütüphanelere genişlemesi de burada (2.10).
 
 **B13. Sohbette tarayıcı kapanınca cevap ve hak kaybı** (bitti ve yayında, 2026-11-27 17.30, `deploy.sh --sohbet`;
 kullanıcının bulduğu: telefonda soru sorulduktan sonra tarayıcı arkada kapandı, cevap gelmedi, hak gitti). Sebep: cevap
