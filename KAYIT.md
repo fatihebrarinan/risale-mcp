@@ -477,6 +477,12 @@ adı). Yapılan: kod sayfası iletinin akıbetini sayfaya özgü jetonla sorar (
 ulaştıysa süresi, ulaşmadıysa sebebi ("gelen kutunuz dolu", "bu adreste bir e-posta kutusu bulunamadı"); adres sorguya
 girmez. Spam klasörü ve "Spam değil" notu. `mailer.send` `asyncio.to_thread` ile (önceden olay döngüsünü tıkıyordu).
 Kullanıcı Google Postmaster Tools'a kaydoldu (2026-11-27). ≈2026-12-04 teslim süreleri ve spam yeniden bakılır.
+Ek (2026-11-28, yayında): bir okuyucunun kutusu doluydu, yer açtıktan sonra da kod gelmedi. Sebep Scaleway'in engel
+listesi: "452 mailbox full"dan sonra adresi kendiliğinden 7 gün engeller, iletiler alıcıya gitmeden düşer (`dropped`,
+`flags: blocklisted`). Engel elle kaldırıldı, adresin kod sayımı silindi. Kalıcı: `delivery` engeli tanır, kod sayfası
+"daha önce dolu olduğu için gönderim bir süre durduruldu" der ve destek adresine yazmayı ister; ulaşmayan kod adres
+başına günlük sayımdan düşer (`refund_send`); `scripts/sunucu.sh sohbet eposta-engel [kaldir <e-posta>]` engelleri
+listeler ve kaldırır (sayımı da siler). Engel kendiliğinden kaldırılmaz: dolu kutuya tekrar göndermek itibarı zedeler.
 
 **S13.23.2. Sitede küçük düzeltmeler** (2026-11-27): çatının ana sayfasından (tr, en) ar-ge masası satırı kalktı
 (Belgeler'deki adres tablosu ve gizlilik sayfaları masayı anmaya devam eder: politika gereği); RSS bağlantıları (alt
