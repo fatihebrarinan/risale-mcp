@@ -190,7 +190,9 @@ async def run(url: str) -> None:
         await until("!document.querySelector('#sakla').disabled")
         await page.focus("#sekme-konusmalar")
         await page.keyboard.press("ArrowDown")
-        check("ok tuşu sonraki sekmeye geçer", await visible("#ayar-gorunum"))
+        check("ok tuşu sonraki sekmeye geçer", await visible("#ayar-kutuphaneler"))   # S13.23.3: Kütüphaneler sekmesi
+        await page.keyboard.press("ArrowDown")
+        check("ok tuşu bir sonrakine de geçer", await visible("#ayar-gorunum"))
         size = await page.evaluate("getComputedStyle(document.querySelector('.cevap')).fontSize")
         await page.click("#ayar-gorunum label:has(input[value='koyu'])")
         await page.click("#ayar-gorunum label:has(input[value='buyuk'])")
@@ -198,6 +200,8 @@ async def run(url: str) -> None:
         check("koyu tema", await page.evaluate("document.documentElement.dataset.tema") == "koyu")
         check("yazı büyür", float((await page.evaluate("getComputedStyle(document.querySelector('.cevap')).fontSize"))[:-2]) > float(size[:-2]))
         await page.click("#sekme-belgeler")
+        check("Belgeler'de ana sayfa (S16.1)", await page.locator("#ayar-belgeler a[href='https://ayinedar.org/']").count() == 1)
+        check("ad ve simge ana sayfaya gider (S16.1)", await page.get_attribute(".marka", "href") == "https://ayinedar.org/")
         text = await page.inner_text("#ayar-belgeler")
         check("Belgeler'de gizlilik ve şartlar", "Gizlilik politikası" in text and "Kullanım şartları" in text)
         await page.keyboard.press("Escape")
@@ -358,8 +362,8 @@ async def run(url: str) -> None:
         # S13.13: tarama kipinde bir soru (gerçek API); cevaptan sonra kip serbeste döner, sonda bütün yerler eki
         await page.click("#yeni")
         await page.click("#kip-dugme")                      # S13.23.3: kip açılır menüde
-        await page.click("#kip-liste .kip-secenek >> text=Konu taraması")
-        check("tarama kipi seçilir", "Konu taraması" in await page.inner_text("#kip-ad"))
+        await page.click("#kip-liste .kip-secenek >> text=/konu taraması/i")   # genel sayfada "Risale-i Nur'da konu taraması"
+        check("tarama kipi seçilir", "konu taraması" in (await page.inner_text("#kip-ad")).lower())
         await page.fill("#soru", "Mevlânâ")
         await page.click("#gonder")
         await page.wait_for_selector(".tur .cevap details.ek", timeout=240000)
@@ -377,7 +381,8 @@ async def run(url: str) -> None:
         anon = await browser.new_context(viewport={"width": 1440, "height": 880})
         apage = await anon.new_page()
         await apage.goto(url)
-        check("girişsiz açılış hesap oluşturma", apage.url.endswith("/kayit") and "Hesap oluşturun" in await apage.inner_text("h1"))
+        check("girişsiz açılış hesap oluşturma", (apage.url.endswith("/kayit") or apage.url == url) and   # S13.15.6: kök de kayıt sayfası
+              "Hesap oluşturun" in " ".join(await apage.locator("h1").all_inner_texts()))   # S14: genel sayfada tanıtımın da başlığı var
         check("tanıtım var", await apage.locator(".tanitim h2").is_visible())
         await apage.screenshot(path=OUT / "11-kayit.png")
         await apage.click("text=Giriş yapın")

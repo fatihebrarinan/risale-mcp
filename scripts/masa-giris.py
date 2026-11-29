@@ -170,7 +170,7 @@ nav.big a:hover { background: var(--soft); }
 header.top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; }
 header.top a { font-size: .85rem; color: var(--muted); }
 </style></head><body><main>
-<header class="top"><h1>Ar-ge Masası</h1><span class="small muted"><span id="ben"></span> · <a href="cikis">çıkış</a></span></header>
+<header class="top"><h1>Ar-ge Masası</h1><span class="small muted"><span id="ben"></span> · <a href="https://ayinedar.org/">Âyinedâr</a> · <a href="cikis">çıkış</a></span></header>
 <nav class="big"><a href="ayet.html">Âyet masası</a><a href="https://read.ayinedar.org/">Okuma platformu</a><a href="deneyler.html">Deneyler defteri</a><a href="d5.html">D5 durumu</a></nav>
 <p class="small muted">Yapay zekâ taslaklarının iç çalışma masası. Buradaki hiçbir taslak tefsir değildir.</p>
 <nav class="tabs"><a href="#pano" data-t="pano">Pano</a><a href="#okumalar" data-t="okumalar">Okumalar<span id="nok"></span></a><a href="#birimler" data-t="birimler">Birimler</a></nav>

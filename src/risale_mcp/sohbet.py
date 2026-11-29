@@ -2319,6 +2319,8 @@ def page(config: Config, email: str, libraries: list[dict] | None = None, genera
     return ((ASSETS / "sohbet.html").read_text(encoding="utf-8")
             .replace("{{KUTUPHANELER}}", _html.escape(json.dumps(libraries or [], ensure_ascii=False)))
             .replace("{{P}}", _html.escape(config.prefix)).replace("{{NAME}}", _html.escape(config.name))
+            .replace("{{HOME_HOST}}", _html.escape(config.home.split("://", 1)[-1]))
+            .replace("{{HOME}}", _html.escape(config.home))       # S16.1: ad ve simge çatıya döner
             .replace("{{EMAIL}}", _html.escape(email)).replace("{{INITIAL}}", _html.escape(email[:1].upper()))
             .replace("{{V}}", version).replace("{{GENEL}}", "1" if general else "0")
             .replace("{{KIPLER}}", _html.escape(json.dumps(_kipler_public(general), ensure_ascii=False))))

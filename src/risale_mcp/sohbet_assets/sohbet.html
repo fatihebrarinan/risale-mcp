@@ -19,7 +19,7 @@
   <!-- S13.1: solda konuşmalar (masaüstünde açılıp kapanır, telefonda soldan çekmece) -->
   <aside id="sol" class="sol" aria-label="Konuşmalar">
     <div class="sol-ust">
-      <div class="marka"><img src="{{P}}static/icon-kucuk.svg" alt="" width="22" height="22"><strong>{{NAME}}</strong> <span>Sohbet</span></div>
+      <a class="marka" href="{{HOME}}/" title="Ana sayfa: {{HOME_HOST}}"><img src="{{P}}static/icon-kucuk.svg" alt="" width="22" height="22"><strong>{{NAME}}</strong> <span>Sohbet</span></a>
       <button type="button" id="sol-kapat" class="ikon" aria-label="Konuşmalar panelini kapat" title="Paneli kapat">
         <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="3.5" width="15" height="13" rx="2"/><path d="M7.5 3.5v13"/></svg>
       </button>
@@ -190,6 +190,7 @@
     <section id="ayar-belgeler" role="tabpanel" aria-labelledby="sekme-belgeler" class="sekme-icerik" hidden>
       <ul class="belgeler">
         <li><button type="button" id="rehber-yeniden" class="link">Tanıtımı yeniden göster</button></li>
+        <li><a href="{{HOME}}/">Ana sayfa: {{HOME_HOST}}</a></li>
         <li><a href="{{P}}hakkinda">Hakkında: nasıl çalışır, sınırları</a></li>
         <li><a href="{{P}}gizlilik">Gizlilik politikası</a></li>
         <li><a href="{{P}}sartlar">Kullanım şartları</a></li>
