@@ -14,6 +14,7 @@
 #   scripts/sunucu.sh status | restart | stop | start  # servis
 #   scripts/sunucu.sh sohbet eposta-engel [kaldir <e-posta>]  # sohbetin e-posta engelleri (Scaleway); users, eposta-sure
 #   scripts/sunucu.sh logs                             # canlı günlük (Ctrl+C ile çık)
+#   scripts/sunucu.sh sayac [--gun 7]                  # S17.1: ziyaret sayacının raporu
 #   scripts/sunucu.sh ssh                              # sunucuya bağlan
 set -euo pipefail
 
@@ -36,6 +37,11 @@ case "${1:-}" in
         shift
         args=$(printf ' %q' "$@")
         "${SSH[@]}" -t "$HOST" "su - risale -c 'cd risale-mcp && .venv/bin/python -m risale_mcp.sohbet_hesap$args'" ;;
+    sayac)
+        # S17.1: ziyaret sayacının raporu (src/risale_mcp/sayac.py): sayac [--gun 7]
+        shift
+        args=$(printf ' %q' "$@")
+        "${SSH[@]}" -t "$HOST" "su - risale -c 'cd risale-mcp && .venv/bin/python -m risale_mcp.sayac$args'" ;;
     openai-challenge)
         # Alan adı başına bir jeton: ikinci argüman yoksa mcp.risalemcp.com (Risale), varsa o alt alan adı
         [[ -n "${2:-}" ]] || { echo "jeton gerekli"; exit 1; }

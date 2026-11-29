@@ -86,6 +86,10 @@ ayinedar.org {
 	header Strict-Transport-Security "max-age=31536000"
 	header X-Content-Type-Options nosniff
 	header Referrer-Policy strict-origin-when-cross-origin
+	# S17.1: ziyaret sayacı (site.js aynı alan adına yolu gönderir), sohbet servisi sayar (src/risale_mcp/sayac.py)
+	handle /sayac {
+		reverse_proxy 127.0.0.1:8010
+	}
 	root * /var/www/ayinedar
 	file_server
 	# Caddy 2.6: handle_errors durum kodu almaz, eşleyiciyle

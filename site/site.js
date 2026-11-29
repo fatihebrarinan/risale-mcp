@@ -212,3 +212,9 @@ function setupCompare(root) {
   );
   observer.observe(root);
 }
+
+// S17.1: ziyaret sayacı, yalnız çatıda (ayinedar.org). Aynı alan adına sayfanın yolu gider; çerez yok, kişi yok.
+// Sunucu gün ve sayfa başına sayar (src/risale_mcp/sayac.py); gizlilik sayfası anlatır.
+if (location.hostname === "ayinedar.org" && navigator.sendBeacon) {
+  try { navigator.sendBeacon("/sayac", location.pathname); } catch (e) { /* sayılmaz */ }
+}

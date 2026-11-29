@@ -715,7 +715,7 @@ yerleri bulur.</span></div></li>
 # S12.6: sohbet sayfasının kendi gizlilik politikası ve kullanım şartları (kullanıcının kararı, 2026-11-25: sitenin
 # ana sayfaları eklentilerin dizin başvurularında gösterildi, onlara dokunulmaz; sohbet kendi alan adına taşınınca
 # sayfaları da onunla gider). Metinler `sohbet_assets/`'te; tarih yayında değişir.
-POLICY_DATE = ("27 Kasım 2026", "27 November 2026")
+POLICY_DATE = ("29 Kasım 2026", "29 November 2026")
 DOCS = {   # yol: (dosya, dil, başlık, öbür dildeki yol)
     "gizlilik": ("gizlilik.html", "tr", "Gizlilik", "en/privacy"),
     "sartlar": ("sartlar.html", "tr", "Kullanım şartları", "en/terms"),
@@ -958,6 +958,16 @@ def build_app(store: Store, mailer, config: Config = Config(), limiter: IpLimite
     p = config.prefix
     limiter = limiter or IpLimiter()
     esc = lambda s: html.escape(str(s), quote=True)
+    from risale_mcp.sayac import Counter, page_path
+    counter = Counter(store._conn)                         # S17.1: girişsiz sayfalar ve çatı, kişisiz
+
+    def count(request: Request, page: str) -> None:
+        if request.method == "GET":
+            try:
+                counter.hit(page, client_ip(request), request.headers.get("user-agent"))
+            except Exception:                              # sayaç sayfayı hiçbir zaman bozmaz
+                import logging
+                logging.exception("sohbet: sayaç")
 
     hero = (HERO_GENERAL if general_page() else HERO).format(name=esc(config.name), p=p, **{f"i_{k}": v for k, v in _ICONS.items()})
 
@@ -1033,6 +1043,18 @@ def build_app(store: Store, mailer, config: Config = Config(), limiter: IpLimite
                                "Başka bir adresle yeniden deneyin.")
         return JSONResponse(got, headers={"Cache-Control": "no-store"})
 
+    async def visit(request: Request):
+        """S17.1: çatının sayfalarından gelen sayım (`site.js`; Caddy `ayinedar.org/sayac`'ı buraya geçirir)."""
+        body = (await request.body())[:300].decode("utf-8", "replace")
+        path = page_path(body)
+        if path:
+            try:
+                counter.hit("cati:" + path, client_ip(request), request.headers.get("user-agent"))
+            except Exception:
+                import logging
+                logging.exception("sohbet: sayaç")
+        return Response(status_code=204, headers={"Cache-Control": "no-store"})
+
     async def code_js(request: Request):
         return Response(CODE_JS, media_type="text/javascript", headers={"Cache-Control": "public, max-age=3600"})
 
@@ -1040,6 +1062,7 @@ def build_app(store: Store, mailer, config: Config = Config(), limiter: IpLimite
         email = user(request)
         if not email:                    # S13.3: ilk gelen hesap oluşturma sayfasını görür (altta girişe geçiş);
             # S13.15.6: yönlendirmeden, kökte (arama motorları kök adresi dizine alsın)
+            count(request, "sohbet:acilis")
             return shell("Hesap", REGISTER.format(p=p, message="", email=""), intro=True)
         if home_page:
             return home_page(request, email)
@@ -1049,6 +1072,7 @@ def build_app(store: Store, mailer, config: Config = Config(), limiter: IpLimite
         if request.method == "GET":
             if user(request):
                 return RedirectResponse(safe_next(request.query_params.get("next")), status_code=302)
+            count(request, "sohbet:giris")
             msg = '<p class="ok">Oturum kapatıldı.</p>' if request.query_params.get("cikis") else ""
             return shell("Giriş", LOGIN.format(p=p, name=esc(config.name), message=msg, email="",
                                                next=esc(safe_next(request.query_params.get("next")))), intro=True)
@@ -1068,6 +1092,7 @@ def build_app(store: Store, mailer, config: Config = Config(), limiter: IpLimite
     async def send_code(request: Request, reset: bool):
         """S16.3: kayıt (`reset` yanlış) ve parola yenileme aynı gönderimi kullanır; kapıları ayrıdır."""
         if request.method == "GET":
+            count(request, "sohbet:parola" if reset else "sohbet:kayit")
             return entry_page(reset)
         form = await request.form()
         email = norm_email(str(form.get("email", ""))[:200])
@@ -1176,7 +1201,7 @@ def build_app(store: Store, mailer, config: Config = Config(), limiter: IpLimite
     return SecurityHeaders(Starlette(exception_handlers={404: not_found}, lifespan=lifespan, routes=[
         Route(p, home), Route(f"{p}giris", login, methods=["GET", "POST"]),
         Route(f"{p}kayit", register, methods=["GET", "POST"]), Route(f"{p}kayit/kod", redeem, methods=["POST"]),
-        Route(f"{p}parola", reset_password, methods=["GET", "POST"]),
+        Route(f"{p}parola", reset_password, methods=["GET", "POST"]), Route(f"{p}sayac", visit, methods=["POST"]),
         Route(f"{p}kayit/eposta", mail_status), Route(f"{p}kod.js", code_js),
         Route(f"{p}cikis", logout, methods=["POST"]), Route(f"{p}hesap", delete, methods=["GET", "POST"]),
         Route(f"{p}api/ben", me), Route(f"{p}manifest.webmanifest", web_manifest), Route(f"{p}sw.js", worker),
