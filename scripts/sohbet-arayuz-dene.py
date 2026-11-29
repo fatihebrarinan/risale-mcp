@@ -1,6 +1,6 @@
 """S12.11, S13.1, S13.5, S13.6, S13.7, S13.13, S13.14: sohbet sayfasını başsız tarayıcıda baştan sona dener (geniş, orta ve telefon genişliği).
 
-Yerel sunucu açık olmalı (`SOHBET_GUNLUK_SORU=100 uv run --extra sohbet python -m risale_mcp.sohbet serve --dev`: deneme hesabının
+Yerel sunucu açık olmalı (`SOHBET_CATI=https://ayinedar.org SOHBET_GUNLUK_SORU=100 uv run --extra sohbet python -m risale_mcp.sohbet serve --dev`: deneme hesabının
 günlük hakkı her koşuda bir azalır). Deneme hesabına
 (`deneme@example.com`, yoksa açılır) oturum açar, iki soru sorar (gerçek API, ≈0,02 $; ikincisi konu taraması kipinde). Dener: sol panel (geçmiş,
 konuşmanın adresi, yeniden yükleyince aynı konuşma, ad değiştirme, yeni konuşma, silme), sağda Kaynaklar ve metin
@@ -401,7 +401,25 @@ async def run(url: str) -> None:
         check("girişsiz açılış hesapsız sohbet", "Hesap açmadan kullanıyorsunuz" in await apage.inner_text("#misafir")
               and not any(c.isdigit() for c in await apage.inner_text("#misafir"))       # hak sayısı söylenmez
               and await apage.locator("#soru-formu").is_visible())
+        # 2026-11-29: rehber bildirimi hesapsıza da çıkar, şeridin altında (düğmelerini örtmez)
+        await apage.wait_for_selector("#rehber-bildirim:not([hidden])")
+        strip = await apage.locator("#misafir").bounding_box()
+        note = await apage.locator("#rehber-bildirim").bounding_box()
+        check("hesapsızda rehber bildirimi şeridin altında", note["y"] >= strip["y"] + strip["height"])
         await apage.screenshot(path=OUT / "11-misafir.png")
+        await apage.set_viewport_size({"width": 390, "height": 800})
+        await apage.reload()
+        await apage.wait_for_selector("#rehber-bildirim:not([hidden])")
+        strip = await apage.locator("#misafir").bounding_box()
+        note = await apage.locator("#rehber-bildirim").bounding_box()
+        check("dar ekranda da şeridin altında", note["y"] >= strip["y"] + strip["height"])
+        await apage.screenshot(path=OUT / "11-misafir-dar.png")
+        await apage.click("#rehber-bildirim-sonra")
+        await apage.reload()
+        await apage.wait_for_selector("#misafir:not([hidden])")
+        await apage.wait_for_timeout(1000)
+        check("kapatılan bildirim yeniden çıkmaz", await apage.locator("#rehber-bildirim").is_hidden())
+        await apage.set_viewport_size({"width": 1440, "height": 880})
         await apage.click("#misafir a.dugme")
         check("girişsiz kayıt sayfası tanıtımlı", apage.url.endswith("/kayit")
               and "Hesap oluşturun" in " ".join(await apage.locator("h1").all_inner_texts()))

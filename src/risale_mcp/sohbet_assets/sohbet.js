@@ -1506,7 +1506,14 @@ document.addEventListener("keydown", (ev) => { if (ev.key === "Escape" && tourAt
 $("rehber-yeniden").addEventListener("click", () => { els.settings.close(); startTour(); });
 
 const tourNotice = $("rehber-bildirim");
-function showTourNotice() { if (tourAt < 0) tourNotice.hidden = false; }
+// Hesapsız okuyucuda bildirim şeridin altına iner: şeridin düğmelerini örtmesin (2026-11-29, kullanıcının kararı:
+// arama motorundan ilk kez gelen okuyucu rehbere en çok muhtaç olandır).
+function showTourNotice() {
+  if (tourAt >= 0) return;
+  const strip = $("misafir");
+  tourNotice.style.top = strip && !strip.hidden ? `${Math.round(strip.getBoundingClientRect().bottom) + 8}px` : "";
+  tourNotice.hidden = false;
+}
 function hideTourNotice() { tourNotice.hidden = true; }
 function dismissTourNotice() { hideTourNotice(); markTourSeen(); }
 $("rehber-bildirim-basla").addEventListener("click", () => startTour());
@@ -1541,7 +1548,7 @@ async function start() {
   await resumePending();
   if (busy) return;
   if (location.hash === "#tanitim") startTour();
-  else if (!state.tourSeen && !GUEST) setTimeout(() => { if (!busy) showTourNotice(); }, 700);   // S17.2: misafirde şerit yeter   // sayfa yerleşsin, sonra gelsin
+  else if (!state.tourSeen) setTimeout(() => { if (!busy) showTourNotice(); }, 700);   // sayfa yerleşsin, sonra gelsin
 }
 
 // S13.15.4 (3): PWA. Servis çalışanı yalnız bağlantı yokken "çevrimdışısınız" sayfasını gösterir (önbellek yok).
