@@ -72,7 +72,8 @@ tutulur: kullanıcının kararı, 2026-11-19 ve 2026-11-27; eski notlar `KAYIT.m
 - **Önde S16** (arayüz ve kullanım kolaylığı; kullanıcının kararı, 2026-11-29: sıranın önüne, S13.22'den önce),
   S16.1, S16.2, S16.3 yayında (2026-11-29; read ve lab'ın ana sayfa bağlantısı D5 kuyruğunun sıradaki biriminde
   geçer). S16.4 yayında (2026-11-29; ölçüm genel set `20261129-121815-…`, Risale seti `20261129-121959-…`,
-  karşılaştırma 2026-11-28 14.29; kullanıcı yan yana okuyup onayladı). Sırada S16.5. Kullanımın ilk ölçümü (2026-11-29, `sohbet.db`, salt okuma): 22 hesap (17'si soru sordu,
+  karşılaştırma 2026-11-28 14.29; kullanıcı yan yana okuyup onayladı). S16.5 ölçüldü (genel `20261129-123817-…`,
+  Risale `20261129-124007-…`), yan yana sayfa kullanıcıda, seçim ve onay bekliyor; commit'li, yayında değil. Kullanımın ilk ölçümü (2026-11-29, `sohbet.db`, salt okuma): 22 hesap (17'si soru sordu,
   5'i hiç sormadı), 64 soru, toplam ≈0,58 $ (soru başına ≈0,009 $); ikinci bir gün gelen yalnız 3 hesap (biri
   kullanıcı), hesapların çoğu tek soru sorup ayrıldı; kod gönderimi 37, kayıt sayfasına gelip kod istemeyenin sayısı
   bilinmiyor (erişim kaydı yok). Büyüme kararı (reklam, hesapsız deneme) bu sayılarla kullanıcıda.
