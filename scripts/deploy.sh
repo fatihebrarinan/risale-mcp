@@ -43,7 +43,7 @@ send_ayinedar() {
 }
 CODE_ONLY=0; HADIS=0; SITE_ONLY=0; SOHBET_ONLY=0
 # Sunucuya giden .env satırları; S13.17: sohbetin öbür kütüphanelerinin iç erişim adresleri
-ENV_KEYS='^(VOYAGE_API_KEY|ANTHROPIC_API_KEY|SCW_SECRET_KEY|SCW_PROJECT_ID|SOHBET_SINIRSIZ|SOHBET_HADIS_URL|SOHBET_TEFSIR_URL|SOHBET_KLASIK_URL)='
+ENV_KEYS='^(VOYAGE_API_KEY|ANTHROPIC_API_KEY|SCW_SECRET_KEY|SCW_PROJECT_ID|SOHBET_SINIRSIZ|SOHBET_HADIS_URL|SOHBET_TEFSIR_URL|SOHBET_KLASIK_URL|SOHBET_GOOGLE_ID|SOHBET_GOOGLE_SECRET)='
 # Yalnız sunucuda geçerli satırlar `.env.sunucu`'dadır (git dışı; yerel `.env`'e konmaz, yoksa yerel denemeler de
 # sunucunun adreslerini kullanırdı: hadisin 127.0.0.1:8001'i yalnız orada açık)
 server_env() { grep -hE "$ENV_KEYS" .env $( [[ -f .env.sunucu ]] && echo .env.sunucu ) || true; }

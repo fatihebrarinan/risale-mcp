@@ -30,6 +30,10 @@ S13.1'den beri saklanan konuşmalar (`conversations`, `turns`; ayar `users.keep_
 sahibine gösterilir, ekip okumaz; kullanıcı tek tek ya da hepsini siler, hesapla birlikte hepsi gider).
 Hesabı kullanıcı kendisi siler (`hesap`).
 
+S18 (kullanıcının kararı, 2026-11-29): "Google ile devam et" (`SOHBET_GOOGLE_ID`, `SOHBET_GOOGLE_SECRET`; yoksa düğme
+çıkmaz). Google'dan yalnız doğrulanmış e-posta alınır, hesap adresle bağlanır; Google'la açılan hesabın parolası
+boştur (parolayla girişte ne yapacağı söylenir, silerken adresini yazar). Kuralları aşağıda "S18: Google ile giriş".
+
 Taşınabilirlik (S12.8): yol öneki, sitenin adresi, sayfadaki ad ve gönderen adres ayardandır (`Config`, ortam
 değişkenleri `SOHBET_*`); sayfalarda sabit adres yok.
 
@@ -55,7 +59,7 @@ import urllib.request
 from collections import defaultdict, deque
 from dataclasses import dataclass, field
 from pathlib import Path
-from urllib.parse import quote
+from urllib.parse import quote, urlencode
 
 from risale_mcp.auth import LOCK_SECONDS, MAX_FAILURES, check_password, hash_password
 from risale_mcp.paths import DATA_DIR, INTERIM_DIR
@@ -72,6 +76,8 @@ CODES_PER_EMAIL_DAY = 5
 CODES_PER_IP_HOUR = 10
 EMAIL = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 _DUMMY = hash_password(secrets.token_hex(8))
+NO_PASSWORD = ("Bu hesabın parolası yok, Google ile açıldı. \u201cGoogle ile devam et\u201d düğmesini kullanın ya da "
+               "\u201cParolamı unuttum\u201d ile bir parola belirleyin.")
 
 
 @dataclass(frozen=True)
@@ -84,6 +90,8 @@ class Config:
     support: str = "destek@risalemcp.com"     # S13.15.4: sayfaların iletişim adresi ve e-postanın Reply-To'su
     home: str = "https://risalemcp.com"       # S13.15.4: çatı site (sayfa altındaki bağlantı)
     daily_codes: int = 200
+    google_id: str = ""                       # S18: "Google ile devam et" (OAuth istemcisi; boşsa düğme yok)
+    google_secret: str = ""
 
     @classmethod
     def from_env(cls) -> "Config":
@@ -95,7 +103,13 @@ class Config:
                    sender=os.environ.get("SOHBET_FROM", d.sender),
                    support=os.environ.get("SOHBET_DESTEK", d.support),
                    home=os.environ.get("SOHBET_CATI", d.home).rstrip("/"),
-                   daily_codes=int(os.environ.get("SOHBET_GUNLUK_KOD", d.daily_codes)))
+                   daily_codes=int(os.environ.get("SOHBET_GUNLUK_KOD", d.daily_codes)),
+                   google_id=os.environ.get("SOHBET_GOOGLE_ID", "").strip(),
+                   google_secret=os.environ.get("SOHBET_GOOGLE_SECRET", "").strip())
+
+    @property
+    def google(self) -> bool:
+        return bool(self.google_id and self.google_secret)
 
 
 SCHEMA = """
@@ -257,6 +271,9 @@ class Store:
             check_password(password, _DUMMY)            # süre farkından hesabın varlığı anlaşılmasın
             return False, "E-posta ya da parola yanlış."
         user = rows[0]
+        if not user["password"]:                        # S18: Google ile açılmış, parolası yok
+            check_password(password, _DUMMY)
+            return False, NO_PASSWORD
         if user["locked_until"] > now:
             return False, f"Çok fazla yanlış deneme. {int(user['locked_until'] - now) + 1} saniye sonra tekrar deneyin."
         if check_password(password, user["password"]):
@@ -266,6 +283,21 @@ class Store:
         locked = now + LOCK_SECONDS * 2 ** (failures - MAX_FAILURES) if failures >= MAX_FAILURES else 0
         self._run("UPDATE users SET failures = ?, locked_until = ? WHERE email = ?", (failures, locked, email))
         return False, "E-posta ya da parola yanlış."
+
+    def has_password(self, email: str) -> bool:
+        rows = self._run("SELECT password FROM users WHERE email = ?", (norm_email(email),))
+        return bool(rows and rows[0]["password"])
+
+    def google_login(self, email: str, now: float | None = None) -> bool:
+        """S18: Google'ın doğruladığı adresle giriş. Hesap yoksa parolasız açılır (parolayı sonradan "Parolamı
+        unuttum" ile koyabilir); varsa aynı hesaptır, yanlış deneme kilidi kalkar. Yeni hesapsa True."""
+        now = time.time() if now is None else now
+        email = norm_email(email)
+        if self.exists(email):
+            self._run("UPDATE users SET failures = 0, locked_until = 0, last_login = ? WHERE email = ?", (now, email))
+            return False
+        self._run("INSERT INTO users (email, password, created, last_login) VALUES (?, '', ?, ?)", (email, now, now))
+        return True
 
     # ------------------------------------------------------------ doğrulama kodu
 
@@ -388,6 +420,77 @@ class IpLimiter:
             for k in [k for k, v in self.hits.items() if not v or v[-1] < now - 3600]:
                 del self.hits[k]
         return True
+
+
+# ---------------------------------------------------------------- S18: Google ile giriş
+
+# Kullanıcının kararı (2026-11-29): e-posta kodu yanında "Google ile devam et". OpenID Connect yetki kodu akışı, PKCE
+# ile. Google'dan yalnız `openid email` istenir: ad ve fotoğraf alınmaz, saklanan yine yalnız e-posta adresidir.
+# Kimlik belirteci Google'ın belirteç ucundan, sunucudan sunucuya TLS ile alındığı için imzası ayrıca denetlenmez
+# (OpenID Connect Core 3.1.3.7); yayıncı, alıcı, süre, nonce ve adresin doğrulanmışlığı denetlenir. Sayfa Google'ın
+# betiğini yüklemez: düğme bizim uca giden düz bir bağlantıdır, Google'a okuyucu tıklayınca gidilir.
+GOOGLE_AUTH = "https://accounts.google.com/o/oauth2/v2/auth"
+GOOGLE_TOKEN = "https://oauth2.googleapis.com/token"
+GOOGLE_ISSUERS = ("https://accounts.google.com", "accounts.google.com")
+GOOGLE_COOKIE = "sohbet_google"
+GOOGLE_MINUTES = 10
+
+
+def _b64url(data: bytes) -> str:
+    import base64
+    return base64.urlsafe_b64encode(data).rstrip(b"=").decode()
+
+
+def google_redirect_uri(config: Config) -> str:
+    return f"{config.site}{config.prefix}google/donus"
+
+
+def google_auth_url(config: Config, state: str, verifier: str, nonce: str) -> str:
+    from urllib.parse import urlencode
+    challenge = _b64url(hashlib.sha256(verifier.encode()).digest())
+    return GOOGLE_AUTH + "?" + urlencode({
+        "client_id": config.google_id, "redirect_uri": google_redirect_uri(config), "response_type": "code",
+        "scope": "openid email", "state": state, "nonce": nonce, "code_challenge": challenge,
+        "code_challenge_method": "S256", "prompt": "select_account"})
+
+
+def google_token(config: Config, code: str, verifier: str) -> dict:
+    """Yetki kodunu belirteçle değiştirir; Google'ın cevabı (JSON). Hata `Refused`."""
+    from urllib.error import HTTPError, URLError
+    from urllib.parse import urlencode
+    data = urlencode({"code": code, "client_id": config.google_id, "client_secret": config.google_secret,
+                      "redirect_uri": google_redirect_uri(config), "grant_type": "authorization_code",
+                      "code_verifier": verifier}).encode()
+    req = urllib.request.Request(GOOGLE_TOKEN, data=data, method="POST",
+                                 headers={"Content-Type": "application/x-www-form-urlencoded"})
+    try:
+        with urllib.request.urlopen(req, timeout=15) as r:
+            return json.loads(r.read())
+    except (HTTPError, URLError, TimeoutError, ValueError) as e:
+        import logging
+        logging.warning("sohbet: Google belirteci alınamadı: %s", e)
+        raise Refused("Google ile giriş tamamlanamadı. Yeniden deneyin.") from None
+
+
+def google_email(config: Config, token: dict, nonce: str, now: float | None = None) -> str:
+    """Kimlik belirtecindeki doğrulanmış e-posta; tutmayan her şey `Refused`."""
+    import base64
+    now = time.time() if now is None else now
+    try:
+        part = token["id_token"].split(".")[1]
+        claims = json.loads(base64.urlsafe_b64decode(part + "=" * (-len(part) % 4)))
+    except (KeyError, IndexError, ValueError, TypeError):
+        raise Refused("Google ile giriş tamamlanamadı. Yeniden deneyin.") from None
+    aud = claims.get("aud")
+    ok = (claims.get("iss") in GOOGLE_ISSUERS and (aud == config.google_id or
+                                                   (isinstance(aud, list) and config.google_id in aud))
+          and float(claims.get("exp", 0)) > now and claims.get("nonce") == nonce)
+    if not ok:
+        raise Refused("Google ile giriş tamamlanamadı. Yeniden deneyin.")
+    email = norm_email(str(claims.get("email", "")))
+    if not EMAIL.match(email) or claims.get("email_verified") not in (True, "true"):
+        raise Refused("Google hesabınızın e-posta adresi doğrulanmamış. E-posta koduyla hesap açabilirsiniz.")
+    return email
 
 
 # ---------------------------------------------------------------- e-posta
@@ -595,6 +698,11 @@ input[readonly] { color: var(--muted); } .small { font-size: .82rem; }
 .gecis { text-align: center; font-size: .95rem; color: var(--fg); }
 .gecis a { color: var(--accent); font-weight: 600; }
 .alt-not { font-size: .8rem; text-align: center; margin-top: 18px; }
+a.google { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 14px 0 0; padding: 10px;
+  border: 1px solid #747775; border-radius: 8px; background: #fff; color: #1f1f1f; font-weight: 600; text-decoration: none; }
+a.google:hover { background: #f2f2f2; }
+.ya-da { display: flex; align-items: center; gap: 10px; margin: 14px 0 0; font-size: .82rem; }
+.ya-da::before, .ya-da::after { content: ""; flex: 1; border-top: 1px solid var(--line); }
 
 /* tanıtım */
 .tanitim { position: relative; overflow: hidden; flex: 0 0 52%; color: #f3efe4; padding: 56px 56px 40px;
@@ -882,7 +990,7 @@ def doc_page(path: str, config: "Config") -> str:
 
 LOGIN = """<h1>Giriş yapın</h1>
 <p>Tekrar hoş geldiniz.</p>
-{message}
+{message}{google}
 <form method="post" action="{p}giris">
 <input type="hidden" name="next" value="{next}">
 <label>E-posta<input type="email" name="email" autocomplete="username" required value="{email}"></label>
@@ -892,9 +1000,12 @@ LOGIN = """<h1>Giriş yapın</h1>
 <p class="gecis">Hesabınız yok mu? <a href="{p}kayit">Hesap oluşturun</a></p>
 <p class="gecis small"><a href="{p}parola">Parolamı unuttum</a></p>"""
 
+REGISTER_INTRO = "E-posta adresinizi yazın, adresinize 6 haneli bir doğrulama kodu gönderelim."
+REGISTER_INTRO_GOOGLE = ("Google hesabınızla devam edin ya da e-posta adresinizi yazın, adresinize 6 haneli bir "
+                         "doğrulama kodu gönderelim.")
 REGISTER = """<h1>Hesap oluşturun</h1>
-<p>E-posta adresinizi yazın, adresinize 6 haneli bir doğrulama kodu gönderelim.</p>
-{message}
+<p>{intro}</p>
+{message}{google}
 <form method="post" action="{p}kayit">
 <label>E-posta<input type="email" name="email" autocomplete="email" required value="{email}"></label>
 <button type="submit">Kod gönder</button>
@@ -911,6 +1022,15 @@ belirlersiniz.</p>
 <button type="submit">Kod gönder</button>
 </form>
 <p class="gecis">Parolanızı hatırladınız mı? <a href="{p}giris">Giriş yapın</a></p>"""
+
+# S18: Google düğmesi (Google'ın marka kılavuzundaki "G" ve "Google ile devam et"); betik yok, düz bağlantı
+GOOGLE_BUTTON = """<a class="google" href="{p}google{query}"><svg viewBox="0 0 48 48" width="18" height="18" aria-hidden="true">\
+<path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>\
+<path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>\
+<path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>\
+<path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>\
+</svg>Google ile devam et</a>
+<p class="ya-da"><span>ya da e-postayla</span></p>"""
 
 CODE_FORM = """<h1>Kodu yazın</h1>
 <p><strong>{email_text}</strong> adresine bir doğrulama kodu gönderdik. {what}</p>
@@ -941,10 +1061,13 @@ DELETE = """<h1>Hesabı sil</h1>
 <p>Hesabınız ({email}), oturumlarınız ve saklanan bütün konuşmalarınız kalıcı olarak silinir.</p>
 {message}
 <form method="post" action="{p}hesap">
-<label>Parolanız<input type="password" name="password" autocomplete="current-password" required></label>
+{confirm}
 <button type="submit">Hesabımı kalıcı olarak sil</button>
 </form>
 <p><a href="{p}">Vazgeç</a></p>"""
+DELETE_PASSWORD = '<label>Parolanız<input type="password" name="password" autocomplete="current-password" required></label>'
+# S18: Google ile açılmış parolasız hesapta onay adresin kendisidir
+DELETE_EMAIL = '<label>Onaylamak için e-posta adresinizi yazın<input type="email" name="email" required></label>'
 
 
 def build_app(store: Store, mailer, config: Config = Config(), limiter: IpLimiter | None = None, extra_routes=(),
@@ -1002,6 +1125,62 @@ def build_app(store: Store, mailer, config: Config = Config(), limiter: IpLimite
 
     def user(request: Request) -> str | None:
         return store.check(request.cookies.get(COOKIE))
+
+    def google_button(next_: str = "") -> str:
+        if not config.google:
+            return ""
+        query = "?" + urlencode({"next": next_}) if next_ and next_ != p else ""
+        return GOOGLE_BUTTON.format(p=p, query=esc(query))
+
+    def register_intro() -> str:
+        return REGISTER_INTRO_GOOGLE if config.google else REGISTER_INTRO
+
+    # S18: bekleyen Google girişleri: state → (doğrulayıcı, nonce, dönülecek yol, zaman). Yalnız bellekte; servis
+    # yeniden başlarsa okuyucu yeniden dener. state ayrıca kısa ömürlü bir çerezle tarayıcıya bağlanır.
+    google_pending: dict[str, tuple[str, str, str, float]] = {}
+
+    async def google_start(request: Request):
+        if not config.google:
+            return RedirectResponse(f"{p}giris", status_code=302)
+        now = time.time()
+        for k in [k for k, v in google_pending.items() if v[3] < now - GOOGLE_MINUTES * 60]:
+            del google_pending[k]
+        if len(google_pending) > 5000:                  # bellek şişmesin
+            return shell("Giriş", LOGIN.format(p=p, name=esc(config.name), email="", next=esc(p), google="",
+                                               message=err("Şu an çok istek var. Biraz sonra yeniden deneyin.")), 429)
+        state, verifier, nonce = (secrets.token_urlsafe(24) for _ in range(3))
+        google_pending[state] = (verifier, nonce, safe_next(request.query_params.get("next")), now)
+        response = RedirectResponse(google_auth_url(config, state, verifier, nonce), status_code=302)
+        response.set_cookie(GOOGLE_COOKIE, state, max_age=GOOGLE_MINUTES * 60, path=p, httponly=True,
+                            secure=secure(request), samesite="lax")
+        return response
+
+    async def google_back(request: Request):
+        q = request.query_params
+        state = q.get("state", "")[:100]
+        pending = google_pending.pop(state, None)
+
+        def fail(text: str, status: int = 400):
+            response = shell("Giriş", LOGIN.format(p=p, name=esc(config.name), email="", next=esc(p), message=err(text),
+                                                   google=google_button()), status, intro=True)
+            response.delete_cookie(GOOGLE_COOKIE, path=p)
+            return response
+
+        if q.get("error"):                              # okuyucu vazgeçti ya da Google reddetti
+            return fail("Google ile giriş yapılmadı. Yeniden deneyebilir ya da e-postayla devam edebilirsiniz.")
+        if (not pending or not secrets.compare_digest(request.cookies.get(GOOGLE_COOKIE, ""), state)
+                or pending[3] < time.time() - GOOGLE_MINUTES * 60 or not q.get("code")):
+            return fail("Google ile girişin süresi doldu. Yeniden deneyin.")
+        verifier, nonce, next_, _ = pending
+        try:
+            token = await asyncio.to_thread(google_token, config, q["code"][:2000], verifier)
+            email = google_email(config, token, nonce)
+        except Refused as e:
+            return fail(str(e), 502 if "tamamlanamadı" in str(e) else 400)
+        store.google_login(email)
+        response = signed_in(RedirectResponse(next_, status_code=303), email, request)
+        response.delete_cookie(GOOGLE_COOKIE, path=p)
+        return response
 
     # S13.23.1: sayfa jetonu → [iletinin kimliği, zaman, adres, sayımdaki gönderim zamanı (düşülünce None)]
     sent_mail: dict[str, list] = {}
@@ -1065,7 +1244,8 @@ def build_app(store: Store, mailer, config: Config = Config(), limiter: IpLimite
             count(request, "sohbet:acilis")
             if home_page and getattr(home_page, "guests", False):    # S17.2: hesap açmadan doğrudan sohbet
                 return home_page(request, None)
-            return shell("Hesap", REGISTER.format(p=p, message="", email=""), intro=True)
+            return shell("Hesap", REGISTER.format(p=p, message="", email="", google=google_button(),
+                                                  intro=register_intro()), intro=True)
         if home_page:
             return home_page(request, email)
         return shell("Sohbet", HOME.format(p=p, name=esc(config.name), email=esc(email)))
@@ -1076,20 +1256,24 @@ def build_app(store: Store, mailer, config: Config = Config(), limiter: IpLimite
                 return RedirectResponse(safe_next(request.query_params.get("next")), status_code=302)
             count(request, "sohbet:giris")
             msg = '<p class="ok">Oturum kapatıldı.</p>' if request.query_params.get("cikis") else ""
-            return shell("Giriş", LOGIN.format(p=p, name=esc(config.name), message=msg, email="",
-                                               next=esc(safe_next(request.query_params.get("next")))), intro=True)
+            next_ = safe_next(request.query_params.get("next"))
+            return shell("Giriş", LOGIN.format(p=p, name=esc(config.name), message=msg, email="", next=esc(next_),
+                                               google=google_button(next_)), intro=True)
         form = await request.form()
         email, password = str(form.get("email", ""))[:200], str(form.get("password", ""))
         ok, error = store.login(email, password)
         if not ok:
+            next_ = safe_next(str(form.get("next", "")))
             return shell("Giriş", LOGIN.format(p=p, name=esc(config.name), message=err(error), email=esc(email),
-                                               next=esc(safe_next(str(form.get("next", ""))))), 401, intro=True)
+                                               next=esc(next_), google=google_button(next_)), 401, intro=True)
         return signed_in(RedirectResponse(safe_next(str(form.get("next", ""))), status_code=303), email, request)
 
     def entry_page(reset: bool, message: str = "", email: str = "", status: int = 200) -> HTMLResponse:
         if reset:
             return shell("Parola", RESET.format(p=p, message=message, email=esc(email)), status, intro=True)
-        return shell("Hesap", REGISTER.format(p=p, message=message, email=esc(email)), status, intro=True)
+        return shell("Hesap", REGISTER.format(p=p, message=message, email=esc(email), google=google_button(),
+                                              intro=register_intro()), status,
+                     intro=True)
 
     async def send_code(request: Request, reset: bool):
         """S16.3: kayıt (`reset` yanlış) ve parola yenileme aynı gönderimi kullanır; kapıları ayrıdır."""
@@ -1154,12 +1338,17 @@ def build_app(store: Store, mailer, config: Config = Config(), limiter: IpLimite
         email = user(request)
         if not email:
             return RedirectResponse(f"{p}giris", status_code=302)
+        confirm = DELETE_PASSWORD if store.has_password(email) else DELETE_EMAIL
         if request.method == "GET":
-            return shell("Hesabı sil", DELETE.format(p=p, email=esc(email), message=""))
+            return shell("Hesabı sil", DELETE.format(p=p, email=esc(email), message="", confirm=confirm))
         form = await request.form()
-        ok, error = store.login(email, str(form.get("password", "")))
+        if confirm is DELETE_PASSWORD:
+            ok, error = store.login(email, str(form.get("password", "")))
+        else:                                           # S18: parolasız hesap: adresini yazarak onaylar
+            ok = norm_email(str(form.get("email", ""))[:200]) == email
+            error = "Yazdığınız adres bu hesabın adresi değil."
         if not ok:
-            return shell("Hesabı sil", DELETE.format(p=p, email=esc(email), message=err(error)), 401)
+            return shell("Hesabı sil", DELETE.format(p=p, email=esc(email), message=err(error), confirm=confirm), 401)
         store.remove_user(email)
         response = shell("Hesap silindi", f'<h1>Hesabınız silindi</h1><p><a href="{p}kayit">Yeni hesap açın</a></p>')
         response.delete_cookie(COOKIE, path=p)
@@ -1206,6 +1395,7 @@ def build_app(store: Store, mailer, config: Config = Config(), limiter: IpLimite
         Route(f"{p}parola", reset_password, methods=["GET", "POST"]), Route(f"{p}sayac", visit, methods=["POST"]),
         Route(f"{p}kayit/eposta", mail_status), Route(f"{p}kod.js", code_js),
         Route(f"{p}cikis", logout, methods=["POST"]), Route(f"{p}hesap", delete, methods=["GET", "POST"]),
+        Route(f"{p}google", google_start), Route(f"{p}google/donus", google_back),
         Route(f"{p}api/ben", me), Route(f"{p}manifest.webmanifest", web_manifest), Route(f"{p}sw.js", worker),
         Route(f"{p}cevrimdisi", offline), Route(f"{p}robots.txt", robots), Route(f"{p}sitemap.xml", site_map),
         *[Route(f"{p}{path}", document) for path in DOCS], *extra_routes]))

@@ -63,7 +63,7 @@ durur, `KAYIT.md`'deki geçmiş onlarla okunur.
 | **D** | Deneme ve araştırma |
 | **B** | Bakım: kontrol ve küçük açıklar |
 
-Son verilen kimlikler: E10, S17, A4, D16, B14 (yeni iş bir sonrakini alır).
+Son verilen kimlikler: E10, S18, A4, D16, B14 (yeni iş bir sonrakini alır).
 
 ## Sıradaki
 
@@ -71,6 +71,13 @@ Sıra kullanıcının kararıdır. Sıranın ve "Sıradaki"nin tarihli geçmiş 
 
 **Şimdi** (her adımda güncellenir; yalnız şu an yapılan iş, kullanıcıdan beklenen ve tarihli hatırlatmalar, kısa
 tutulur: kullanıcının kararı, 2026-11-19 ve 2026-11-27; eski notlar `KAYIT.md` › "Sıradaki'nin notları"):
+- **Şu an (2026-11-29 gece): S18 "Google ile devam et"** (kullanıcının kararı; aşağıda "Sıradaki"). Kod, testler ve
+  gizlilik sayfaları hazır (commit edildi, gönderilmedi). **Kullanıcıdan beklenen:** Google Cloud'da OAuth istemcisi
+  (adımları S18'in altında), istemci kimliği ve sırrı `.env`'e (`SOHBET_GOOGLE_ID`, `SOHBET_GOOGLE_SECRET`), sonra
+  `scripts/deploy.sh --sohbet`. Aynı gece: rehber bildirimi hesapsız okuyucuya da çıkıyor (commit edildi, aynı
+  gönderimle gider; kullanıcının kararı), README Âyinedâr merkezli yazıldı, Bing'e `connect.`'in haritası gönderildi,
+  kullanıcı Search Console'da üç kökün dizine eklenmesini istedi. Arapça–Türkçe ve Arapça–İngilizce kelime sözlüğü
+  konuşuldu, "Fikirler"de (kullanıcı: "daha detaylı konuşuruz").
 - **Son adım (2026-11-29 gece): S13.22 bitti ve yayında** (ayrıntı `KAYIT.md` › S13.22). Eklenti sayfaları
   `connect.ayinedar.org`'da da (kanonik), risalemcp.com kalır; site haritası Search Console'a gönderildi (22 sayfa).
   Tam taşıma S14.1 K4 ile, dizin başvuruları sonuçlanınca. **Önde S13.19.1.**
@@ -82,7 +89,7 @@ tutulur: kullanıcının kararı, 2026-11-19 ve 2026-11-27; eski notlar `KAYIT.m
   ayrıntısı `KAYIT.md` › S14. Modlar yeni iş S15. **Önde S13.22**, sonra S13.19.1. `search_all`'ın sırası (tefsir,
   Risale, hadis, klasik) kesin değil: kullanıcı cevaplara göre yeniden bakabilir (`sohbet.SEARCH_ALL_ORDER`).
   Sohbette 17 hesap (15'i dışarıdan), 2026-11-28 akşam.
-- **Arama motorları (2026-11-27):** kullanıcı siteye baktı (sorun yok), Search Console (alan adı mülkü `ayinedar.org`) ve Bing'e kaydoldu; iki site haritası ikisine de gönderildi. Google çatınınkini okudu (18 sayfa), sohbetinkini 2026-11-29'da okudu (6 sayfa), eklentilerinkini (`connect.`, 22 sayfa) aynı gün gönderdik. Bing'e `connect.`'in haritası henüz gönderilmedi.
+- **Arama motorları (2026-11-27):** kullanıcı siteye baktı (sorun yok), Search Console (alan adı mülkü `ayinedar.org`) ve Bing'e kaydoldu; iki site haritası ikisine de gönderildi. Google çatınınkini okudu (18 sayfa), sohbetinkini 2026-11-29'da okudu (6 sayfa), eklentilerinkini (`connect.`, 22 sayfa) aynı gün gönderdik. Bing'e `connect.`'in haritası da 2026-11-29'da gönderildi (ayinedar.org mülkünün altında, öbür ikisi gibi). Kullanıcı aynı gün üç kökün (`ayinedar.org`, `chat.`, `connect.`) dizine eklenmesini Search Console'dan istedi.
 - **Kullanıcıdan beklenen:** "Bekleyen"deki
   cevaplar gelince haber; dizin metinleri başvurular sonuçlanınca (`docs/e5-dizin-metni-taslagi.md`); okuma
   platformunun karşılaması (`read.ayinedar.org/#/~hosgeldin`) ve ilk davetler (`scripts/sunucu.sh taslak davet
@@ -105,23 +112,36 @@ Tefsir verisine 2026-12-13'te, D5 kuyruğu durunca tek dokunuş (B3, E6, D16), o
 
 | Sıra | Kimlik | İş | Eski adı |
 |---:|---|---|---|
-| 1 | S13.19.1 | Paylaşım bağlantısı: tek cevap, kendi kaynakçasıyla, kalıcı bağlantı | S13 (9) |
-| 2 | S15 | Modlar: ders, beni sına, müzakere, kavram ve terim, karşılaştırma, hadis kontrolü, konu taramasının genişlemesi, yönlendirici | S13.18, S14.7 |
-| 3 | E9 | Siyer kütüphanesi: seçim ölçütü, eser listesi, `klasik` koleksiyonuna ayrıştırma, siyer modu | |
-| 4 | E10 | Fıkıh kütüphanesi: sınır belgesi, dört mezhebin dengeli listesi, fetva tuzaklı ölçü, ayrıştırma, fıkıh modu | |
+| 1 | S18 | Sohbete "Google ile devam et" (kodu hazır; Google Cloud'daki istemci kullanıcıda) | |
+| 2 | S13.19.1 | Paylaşım bağlantısı: tek cevap, kendi kaynakçasıyla, kalıcı bağlantı | S13 (9) |
+| 3 | S15 | Modlar: ders, beni sına, müzakere, kavram ve terim, karşılaştırma, hadis kontrolü, konu taramasının genişlemesi, yönlendirici | S13.18, S14.7 |
+| 4 | E9 | Siyer kütüphanesi: seçim ölçütü, eser listesi, `klasik` koleksiyonuna ayrıştırma, siyer modu | |
+| 5 | E10 | Fıkıh kütüphanesi: sınır belgesi, dört mezhebin dengeli listesi, fetva tuzaklı ölçü, ayrıştırma, fıkıh modu | |
 | — | B3, E6, D16 | **2026-12-13'te, D5 kuyruğu durunca** (hangi adımda olunursa olunsun): tek tefsir kurulumu (B3 uzun cümleler ve kayan âyet birimleri, E6 Elmalılı, el-Bahru'l-Muhît), Bakara'nın maliyet raporu ve hesap kararı | |
-| 5 | E7 | Hadis: (a) rivayet grupları, (c) yalnız Türkçe aktarılan hadisler | HA7 |
-| 6 | S13.19.2 | Lügat: alıntıda kelimeye dokununca anlamı | S13 (5) |
-| 7 | S13.19.3 | Kaynağı okumak: "devamını oku", âyet görünümü | S13 (7) |
-| 8 | S13.19.4 | Defter: alıntıyı kişisel deftere kaydetmek | S13 (9) |
-| 9 | S13.19.5 | Okuma platformuyla bağ ("bu bölüm hakkında sor") | S13 (6) |
-| 10 | S13.19.6 | Cevap uzunluğu: kısa ya da ayrıntılı | S13 (9) |
-| 11 | E8 | Külliyatın Arapça tercümesi (İhsan Kasım; risaleoku'nun izni, 2026-11-23): ayrıştırma, bölüm eşlemesi, Sîret-i Zâtiyye mecmua, Arapça arama | |
-| 12 | S13.20 | Arapça ve İngilizce arayüz (E8'in ehil okuyucusu ikisini birlikte sınar) | S13 (10) |
-| 13 | B9 | Türk hattının iki kaynağı arasındaki işaret farkları (küçük, araya girebilir) | |
-| 14 | B12 | Anlamsal dizinin bellekteki Python yapılarını sıkıştırmak (sunucunun belleği daralırsa öne alınır) | |
-| 15 | B14 | Sohbetin SVG'leri (ayna, sol üst simge) kullanıcının tarayıcısında görünmedi | |
+| 6 | E7 | Hadis: (a) rivayet grupları, (c) yalnız Türkçe aktarılan hadisler | HA7 |
+| 7 | S13.19.2 | Lügat: alıntıda kelimeye dokununca anlamı | S13 (5) |
+| 8 | S13.19.3 | Kaynağı okumak: "devamını oku", âyet görünümü | S13 (7) |
+| 9 | S13.19.4 | Defter: alıntıyı kişisel deftere kaydetmek | S13 (9) |
+| 10 | S13.19.5 | Okuma platformuyla bağ ("bu bölüm hakkında sor") | S13 (6) |
+| 11 | S13.19.6 | Cevap uzunluğu: kısa ya da ayrıntılı | S13 (9) |
+| 12 | E8 | Külliyatın Arapça tercümesi (İhsan Kasım; risaleoku'nun izni, 2026-11-23): ayrıştırma, bölüm eşlemesi, Sîret-i Zâtiyye mecmua, Arapça arama | |
+| 13 | S13.20 | Arapça ve İngilizce arayüz (E8'in ehil okuyucusu ikisini birlikte sınar) | S13 (10) |
+| 14 | B9 | Türk hattının iki kaynağı arasındaki işaret farkları (küçük, araya girebilir) | |
+| 15 | B12 | Anlamsal dizinin bellekteki Python yapılarını sıkıştırmak (sunucunun belleği daralırsa öne alınır) | |
+| 16 | B14 | Sohbetin SVG'leri (ayna, sol üst simge) kullanıcının tarayıcısında görünmedi | |
 
+- S18 **"Google ile devam et"** (kullanıcının kararı, 2026-11-29): kayıttaki en büyük takılma e-posta kodu (Proton
+  süzgeci, teslim gecikmeleri). OpenID Connect yetki kodu akışı, PKCE ile; Google'dan yalnız `openid email` (ad ve
+  fotoğraf yok), saklanan yine yalnız adres; aynı adresle açılmış hesaba bağlanır; Google'la açılan hesap parolasızdır,
+  "Parolamı unuttum" ile parola koyar, silerken adresini yazar. Sayfa Google'ın betiğini yüklemez. Kurallar
+  `sohbet_hesap.py` › "S18". Kalan: (1) kullanıcı Google Cloud Console'da bir proje açar, "OAuth onay ekranı"nı kurar
+  (dış kullanıcı, uygulama adı Âyinedâr, destek adresi, yetkili alan adı `ayinedar.org`, ana sayfa
+  `https://ayinedar.org`, gizlilik `https://chat.ayinedar.org/gizlilik`, şartlar `https://chat.ayinedar.org/sartlar`,
+  kapsamlar `openid` ve `email`; yayın durumu "Üretimde"), sonra "Web uygulaması" türünde OAuth istemcisi
+  (yetkili yönlendirme adresi `https://chat.ayinedar.org/google/donus`); (2) kimlik ve sır `.env`'e
+  (`SOHBET_GOOGLE_ID`, `SOHBET_GOOGLE_SECRET`; `deploy.sh` sunucuya geçirir), `scripts/deploy.sh --sohbet`;
+  (3) kullanıcı kendi Google hesabıyla dener; logonun onay ekranında görünmesi için marka doğrulaması ayrıca (birkaç
+  gün). Duyuru gerekirse Yeniliklere kısa bir not.
 - S13.19 **Okuma ve paylaşma** (eski S13 (5), (6), (7), (9); kullanıcının kararı, 2026-11-28 akşam: parçalar sırada
   ayrı durur):
   - S13.19.1 Paylaşım bağlantısı: tek cevabın kendi kaynakçasıyla kalıcı bağlantısı (öne alındı: yeni okuyucunun
@@ -385,6 +405,12 @@ Kod, veri ve belgeler yerinde durur; ileride bir heyet çıkarsa altyapı hazır
   lügatçiden denetler). Eklentilere kazancı küçük (Klasik'te el-Müfredât köklere göre bölümlü). Zorluk kök bulmak:
   Kur'ân kelimeleri için hazır sarf verisi var (lisansı bakılır), taslağın Arapça nesrinde zor. Yapılırsa küçük
   başlar: yalnız âyetin kelimeleri, yalnız el-Müfredât; ileride et-Ta'rîfât, Mekāyîs ya da Lisân.
+  **2026-11-29:** kullanıcı sohbet için Arapça–Türkçe ve Arapça–İngilizce kelime sözlüğünü andı ("şimdilik kalsın,
+  daha detaylı konuşuruz"). Bulgular: risaleoku'nun lügatları yalnız Risale'nin kelimelerinin karşılığıdır (Türkçe,
+  Türkmence, Özbekçe, Felemenkçe, İspanyolca), Arapça sözlük yok; izinli kelime kelime Türkçe Kur'ân meali bilinmiyor.
+  Konuşulan yol: ilk basamak sohbette Arapça alıntıya "kelime kelime açıkla" (model, "Yapay zekâ tercümesi" damgalı;
+  S13.19.2'nin yanında); asıl sözlük Kur'ân kelimelerinde kök (Quranic Arabic Corpus, lisansı okunur), el-Müfredât ve
+  Lane's Lexicon (telifsiz, İngilizce); Risale'nin Kur'ân dışı Arapçası sonra (morfoloji aracı gerekir).
 - **Ortak derlemler** (e-Risale, Yeni Asya; "Sonra"dan taşındı, kullanıcının kararı, 2026-11-22): e-Risale kendi MCP
   sunucusunu yazmış, ortak çalışmak istemeyebilir; Yeni Asya'nın ihtiyaçları kullanıcının onlarla konuşmasıyla
   belirlenir. Tasarım aşağıda ("Ortak derlemler").

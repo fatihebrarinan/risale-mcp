@@ -31,6 +31,14 @@ after a day at the latest. To limit abuse, the number of codes requested per hou
 counted in the server's memory only; your IP address is not written down. The number of codes sent by the whole site
 in a day is kept without addresses.</p>
 
+<h2>Sign-in with Google</h2>
+<p>If you use the "Google ile devam et" (continue with Google) button, you go to Google's sign-in page. From Google we
+receive only your e-mail address and the fact that Google has verified it. Your name, photo or any other information
+in your Google account is not requested. We still store only your e-mail address; the sign-in data Google returns is
+not stored. An account opened this way has no password; you can set one with "Parolamı unuttum" (forgot my password).
+Google learns that you signed in to this site under its own <a href="https://policies.google.com/privacy">privacy
+policy</a>. Unless you use the button, the page sends nothing to Google and loads nothing from Google.</p>
+
 <h2>E-mail</h2>
 <p>Verification and password-reset codes are sent through <a href="https://www.scaleway.com/en/privacy-policy/">Scaleway</a>'s
 e-mail service (France, EU). Scaleway receives only your address and the text of the e-mail with the code. You are
@@ -81,7 +89,8 @@ rating is also kept in it so that the page shows it.</p>
 
 <h2>Cookie and browser</h2>
 <p>When you sign in, a session cookie is set in your browser: it applies only to the {{P}} path, lasts 30 days and
-ends at once when you sign out ("Çıkış"); the server keeps only its hash. Your browser's own storage (localStorage)
+ends at once when you sign out ("Çıkış"); the server keeps only its hash. While you sign in with Google, one more
+cookie lasting at most 10 minutes checks that the return belongs to your browser; it is deleted when sign-in ends. Your browser's own storage (localStorage)
 keeps whether the side panels are open and, while storing is off, the current conversation. The page uses no advertising tools or
 other cookies; the server keeps no access log, and your IP address is not recorded.</p>
 <p>For the pages opened without signing in (start, sign-up, sign-in, password reset) and the pages of ayinedar.org,
@@ -90,8 +99,8 @@ irreversibly with a random key renewed every day; the hash stays only in the ser
 day ends. Only the day, the page and two numbers are stored; they identify no one.</p>
 
 <h2>Sharing</h2>
-<p>Data is not sold and not used for advertising or profiling. It is shared with no one other than Anthropic, Scaleway
-and Voyage AI as described above; each receives only what is said there.</p>
+<p>Data is not sold and not used for advertising or profiling. It is shared with no one other than Anthropic, Scaleway,
+Voyage AI and (if you sign in with Google) Google as described above; each receives only what is said there.</p>
 
 <h2>Hosting</h2>
 <p>The chat page runs on a server in Hetzner Online's Helsinki data center (Finland, EU)

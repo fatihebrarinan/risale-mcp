@@ -332,3 +332,119 @@ def test_reset_sends(store):
     store.new_code("x@b.co", 100, now=2000)
     store.refund_send("x@b.co", 2000)
     assert store._run("SELECT sends FROM codes WHERE email = 'x@b.co'")[0]["sends"] == "[]"
+
+
+# ---------------------------------------------------------------- S18: Google ile giriş
+
+def _id_token(**claims) -> str:
+    import base64
+    import json
+    enc = lambda d: base64.urlsafe_b64encode(json.dumps(d).encode()).rstrip(b"=").decode()
+    return f"{enc({'alg': 'RS256'})}.{enc(claims)}.imza"
+
+
+@pytest.fixture
+def google(store, mailer, monkeypatch):
+    """Google'ın belirteç ucu yerine sahte: dönen iddialar `claims` ile ayarlanır."""
+    config = Config(google_id="istemci.apps.googleusercontent.com", google_secret="gizli")
+    claims = {"iss": "https://accounts.google.com", "aud": config.google_id, "email": "Okur@Gmail.com",
+              "email_verified": True, "exp": 4102444800}
+    seen = {}
+
+    def fake_token(cfg, code, verifier):
+        seen.update(code=code, verifier=verifier)
+        return {"id_token": _id_token(**claims, nonce=seen["nonce"])}
+
+    monkeypatch.setattr(sh, "google_token", fake_token)
+    c = TestClient(build_app(store, mailer, config), base_url="https://risalemcp.com", follow_redirects=False)
+
+    def start(next_: str = ""):
+        r = c.get("/sohbet/google" + (f"?next={next_}" if next_ else ""))
+        assert r.status_code == 302 and r.headers["location"].startswith(sh.GOOGLE_AUTH)
+        from urllib.parse import parse_qs, urlparse
+        q = {k: v[0] for k, v in parse_qs(urlparse(r.headers["location"]).query).items()}
+        assert q["scope"] == "openid email" and q["code_challenge_method"] == "S256"
+        assert q["redirect_uri"] == "https://risalemcp.com/sohbet/google/donus"
+        seen["nonce"] = q["nonce"]
+        return q["state"]
+
+    return c, claims, seen, start
+
+
+def test_google_button_only_when_configured(client, google):
+    assert "Google ile devam et" not in client.get("/sohbet/giris").text
+    assert client.get("/sohbet/google").headers["location"] == "/sohbet/giris"
+    c, *_ = google
+    for page in ("/sohbet/giris", "/sohbet/kayit"):
+        text = c.get(page).text
+        assert 'href="/sohbet/google"' in text and "Google ile devam et" in text and "accounts.google" not in text
+
+
+def test_google_creates_account_and_signs_in(google, store):
+    c, claims, seen, start = google
+    state = start(next_="/sohbet/%23k/abc")
+    r = c.get(f"/sohbet/google/donus?state={state}&code=kod-1")
+    assert r.status_code == 303 and r.headers["location"] == "/sohbet/#k/abc" and COOKIE in r.cookies
+    assert seen["code"] == "kod-1" and len(seen["verifier"]) > 20
+    assert c.get("/sohbet/api/ben").json() == {"email": "okur@gmail.com"}
+    assert store.exists("okur@gmail.com") and not store.has_password("okur@gmail.com")
+    # parolasız hesap parolayla giremez, ne yapacağı söylenir (çökmez)
+    ok, error = store.login("okur@gmail.com", "herhangi-bir-parola")
+    assert not ok and "Google ile" in error
+    # aynı state ikinci kez kullanılamaz
+    assert c.get(f"/sohbet/google/donus?state={state}&code=kod-1").status_code == 400
+
+
+def test_google_joins_existing_account(google, store):
+    code, _ = store.new_code("okur@gmail.com", 100, now=1)
+    store.redeem("okur@gmail.com", code, PW, now=2)
+    c, claims, seen, start = google
+    assert c.get(f"/sohbet/google/donus?state={start()}&code=k").status_code == 303
+    assert store.has_password("okur@gmail.com") and store.login("okur@gmail.com", PW)[0]   # parolası yerinde
+    assert len(store.users()) == 1
+
+
+def test_google_refusals(google, store):
+    c, claims, seen, start = google
+    state = start()
+    c.cookies.delete(sh.GOOGLE_COOKIE)                    # başka tarayıcıdan dönüş
+    assert c.get(f"/sohbet/google/donus?state={state}&code=k").status_code == 400
+    r = c.get(f"/sohbet/google/donus?state={start()}&error=access_denied")
+    assert r.status_code == 400 and "Google ile giriş yapılmadı" in r.text
+    claims["email_verified"] = False
+    r = c.get(f"/sohbet/google/donus?state={start()}&code=k")
+    assert r.status_code == 400 and "doğrulanmamış" in r.text
+    claims["email_verified"] = True
+    claims["aud"] = "baska-istemci"
+    assert c.get(f"/sohbet/google/donus?state={start()}&code=k").status_code == 502
+    claims["aud"] = "istemci.apps.googleusercontent.com"
+    claims["exp"] = 1
+    assert c.get(f"/sohbet/google/donus?state={start()}&code=k").status_code == 502
+    assert not store.users()
+
+
+def test_google_nonce_must_match():
+    config = Config(google_id="i", google_secret="s")
+    token = {"id_token": _id_token(iss="accounts.google.com", aud="i", exp=4102444800, nonce="a",
+                                   email="x@y.co", email_verified=True)}
+    assert sh.google_email(config, token, "a") == "x@y.co"
+    with pytest.raises(Refused):
+        sh.google_email(config, token, "b")
+    with pytest.raises(Refused):
+        sh.google_email(config, {"id_token": "bozuk"}, "a")
+
+
+def test_google_account_can_delete_and_set_password(google, store, mailer):
+    c, claims, seen, start = google
+    c.get(f"/sohbet/google/donus?state={start()}&code=k")
+    page = c.get("/sohbet/hesap").text
+    assert 'type="password"' not in page and 'name="email"' in page
+    assert c.post("/sohbet/hesap", data={"email": "baska@gmail.com"}).status_code == 401
+    # parola koymak: "Parolamı unuttum" kapısı kayıtlı adrese kod gönderir
+    r = c.post("/sohbet/parola", data={"email": "okur@gmail.com"})
+    assert r.status_code == 200
+    r = c.post("/sohbet/kayit/kod", data={"email": "okur@gmail.com", "code": last_code(mailer),
+                                         "password": PW, "password2": PW})
+    assert r.status_code == 303 and store.has_password("okur@gmail.com")
+    assert 'type="password"' in c.get("/sohbet/hesap").text
+    assert c.post("/sohbet/hesap", data={"password": PW}).status_code == 200 and not store.exists("okur@gmail.com")
