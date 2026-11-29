@@ -71,20 +71,18 @@ Sıra kullanıcının kararıdır. Sıranın ve "Sıradaki"nin tarihli geçmiş 
 
 **Şimdi** (her adımda güncellenir; yalnız şu an yapılan iş, kullanıcıdan beklenen ve tarihli hatırlatmalar, kısa
 tutulur: kullanıcının kararı, 2026-11-19 ve 2026-11-27; eski notlar `KAYIT.md` › "Sıradaki'nin notları"):
-- **Şu an (2026-11-29 gece): S13.22'nin kodu hazır, gönderim kullanıcıda** (commit `cacb915`): Caddy'de `connect.`
-  aynı klasörü sunar, kanonik adres `connect.`, çatı ve sohbet oraya bağlanır. Kullanıcının kararları: destek
-  adresi, Claude eklenti paketi ve MCP `website_url`'i K4'e kalır; paylaşım resminde `connect.ayinedar.org`.
-  `scripts/deploy.sh --code` sonrası `curl` ile denetlenir, sonra "Biten"e geçer.
+- **Son adım (2026-11-29 gece): S13.22 bitti ve yayında** (ayrıntı `KAYIT.md` › S13.22). Eklenti sayfaları
+  `connect.ayinedar.org`'da da (kanonik), risalemcp.com kalır; site haritası Search Console'a gönderildi (22 sayfa).
+  Tam taşıma S14.1 K4 ile, dizin başvuruları sonuçlanınca. **Önde S13.19.1.**
 - **Son adım (2026-11-29 akşam): S17 bitti ve yayında** (sayaç ve hesapsız soru; ayrıntı `KAYIT.md` › S17). Kök
   adres hesapsız okuyucuya sohbeti açar (3 soru, bağlantı başına 10, günde 2 $; sayı okuyucuya söylenmez); sayaç
-  raporu `scripts/sunucu.sh sayac`, etkisi "Yön"deki süreçte izlenir. Aynı gün S16 bitti (`KAYIT.md` › S16). **Önde
-  S13.22**, sonra S13.19.1. Bekleyen küçük hata B14 (sohbetin SVG'leri kullanıcının tarayıcısında görünmedi).
+  raporu `scripts/sunucu.sh sayac`, etkisi "Yön"deki süreçte izlenir. Aynı gün S16 bitti (`KAYIT.md` › S16). Bekleyen küçük hata B14 (sohbetin SVG'leri kullanıcının tarayıcısında görünmedi).
 - **Önceki adım (2026-11-28 akşam): sıra yeniden kuruldu** (kullanıcının kararları, aşağıda "Sıra"). S14 bitti ve
   yayında (genel sayfa, S14.8'in ince ayarları; duyuru `ayinedar.org/yenilikler/2026-11-28-kuran-ve-sunnet-etrafinda.html`),
   ayrıntısı `KAYIT.md` › S14. Modlar yeni iş S15. **Önde S13.22**, sonra S13.19.1. `search_all`'ın sırası (tefsir,
   Risale, hadis, klasik) kesin değil: kullanıcı cevaplara göre yeniden bakabilir (`sohbet.SEARCH_ALL_ORDER`).
   Sohbette 17 hesap (15'i dışarıdan), 2026-11-28 akşam.
-- **Arama motorları (2026-11-27):** kullanıcı siteye baktı (sorun yok), Search Console (alan adı mülkü `ayinedar.org`) ve Bing'e kaydoldu; iki site haritası ikisine de gönderildi. Google çatınınkini okudu (18 sayfa), sohbetinkine ilk anda "Getirilemedi" dedi (harita sorunsuz geliyor; birkaç gün içinde düzelmezse yeniden gönderilir).
+- **Arama motorları (2026-11-27):** kullanıcı siteye baktı (sorun yok), Search Console (alan adı mülkü `ayinedar.org`) ve Bing'e kaydoldu; iki site haritası ikisine de gönderildi. Google çatınınkini okudu (18 sayfa), sohbetinkini 2026-11-29'da okudu (6 sayfa), eklentilerinkini (`connect.`, 22 sayfa) aynı gün gönderdik. Bing'e `connect.`'in haritası henüz gönderilmedi.
 - **Kullanıcıdan beklenen:** "Bekleyen"deki
   cevaplar gelince haber; dizin metinleri başvurular sonuçlanınca (`docs/e5-dizin-metni-taslagi.md`); okuma
   platformunun karşılaması (`read.ayinedar.org/#/~hosgeldin`) ve ilk davetler (`scripts/sunucu.sh taslak davet
@@ -107,33 +105,23 @@ Tefsir verisine 2026-12-13'te, D5 kuyruğu durunca tek dokunuş (B3, E6, D16), o
 
 | Sıra | Kimlik | İş | Eski adı |
 |---:|---|---|---|
-| 1 | S13.22 | Eklenti sayfaları `connect.ayinedar.org`'da da (risalemcp.com'dakiler kalır, kanonik `connect.`) | S13.15.7 |
-| 2 | S13.19.1 | Paylaşım bağlantısı: tek cevap, kendi kaynakçasıyla, kalıcı bağlantı | S13 (9) |
-| 3 | S15 | Modlar: ders, beni sına, müzakere, kavram ve terim, karşılaştırma, hadis kontrolü, konu taramasının genişlemesi, yönlendirici | S13.18, S14.7 |
-| 4 | E9 | Siyer kütüphanesi: seçim ölçütü, eser listesi, `klasik` koleksiyonuna ayrıştırma, siyer modu | |
-| 5 | E10 | Fıkıh kütüphanesi: sınır belgesi, dört mezhebin dengeli listesi, fetva tuzaklı ölçü, ayrıştırma, fıkıh modu | |
+| 1 | S13.19.1 | Paylaşım bağlantısı: tek cevap, kendi kaynakçasıyla, kalıcı bağlantı | S13 (9) |
+| 2 | S15 | Modlar: ders, beni sına, müzakere, kavram ve terim, karşılaştırma, hadis kontrolü, konu taramasının genişlemesi, yönlendirici | S13.18, S14.7 |
+| 3 | E9 | Siyer kütüphanesi: seçim ölçütü, eser listesi, `klasik` koleksiyonuna ayrıştırma, siyer modu | |
+| 4 | E10 | Fıkıh kütüphanesi: sınır belgesi, dört mezhebin dengeli listesi, fetva tuzaklı ölçü, ayrıştırma, fıkıh modu | |
 | — | B3, E6, D16 | **2026-12-13'te, D5 kuyruğu durunca** (hangi adımda olunursa olunsun): tek tefsir kurulumu (B3 uzun cümleler ve kayan âyet birimleri, E6 Elmalılı, el-Bahru'l-Muhît), Bakara'nın maliyet raporu ve hesap kararı | |
-| 6 | E7 | Hadis: (a) rivayet grupları, (c) yalnız Türkçe aktarılan hadisler | HA7 |
-| 7 | S13.19.2 | Lügat: alıntıda kelimeye dokununca anlamı | S13 (5) |
-| 8 | S13.19.3 | Kaynağı okumak: "devamını oku", âyet görünümü | S13 (7) |
-| 9 | S13.19.4 | Defter: alıntıyı kişisel deftere kaydetmek | S13 (9) |
-| 10 | S13.19.5 | Okuma platformuyla bağ ("bu bölüm hakkında sor") | S13 (6) |
-| 11 | S13.19.6 | Cevap uzunluğu: kısa ya da ayrıntılı | S13 (9) |
-| 12 | E8 | Külliyatın Arapça tercümesi (İhsan Kasım; risaleoku'nun izni, 2026-11-23): ayrıştırma, bölüm eşlemesi, Sîret-i Zâtiyye mecmua, Arapça arama | |
-| 13 | S13.20 | Arapça ve İngilizce arayüz (E8'in ehil okuyucusu ikisini birlikte sınar) | S13 (10) |
-| 14 | B9 | Türk hattının iki kaynağı arasındaki işaret farkları (küçük, araya girebilir) | |
-| 15 | B12 | Anlamsal dizinin bellekteki Python yapılarını sıkıştırmak (sunucunun belleği daralırsa öne alınır) | |
-| 16 | B14 | Sohbetin SVG'leri (ayna, sol üst simge) kullanıcının tarayıcısında görünmedi | |
+| 5 | E7 | Hadis: (a) rivayet grupları, (c) yalnız Türkçe aktarılan hadisler | HA7 |
+| 6 | S13.19.2 | Lügat: alıntıda kelimeye dokununca anlamı | S13 (5) |
+| 7 | S13.19.3 | Kaynağı okumak: "devamını oku", âyet görünümü | S13 (7) |
+| 8 | S13.19.4 | Defter: alıntıyı kişisel deftere kaydetmek | S13 (9) |
+| 9 | S13.19.5 | Okuma platformuyla bağ ("bu bölüm hakkında sor") | S13 (6) |
+| 10 | S13.19.6 | Cevap uzunluğu: kısa ya da ayrıntılı | S13 (9) |
+| 11 | E8 | Külliyatın Arapça tercümesi (İhsan Kasım; risaleoku'nun izni, 2026-11-23): ayrıştırma, bölüm eşlemesi, Sîret-i Zâtiyye mecmua, Arapça arama | |
+| 12 | S13.20 | Arapça ve İngilizce arayüz (E8'in ehil okuyucusu ikisini birlikte sınar) | S13 (10) |
+| 13 | B9 | Türk hattının iki kaynağı arasındaki işaret farkları (küçük, araya girebilir) | |
+| 14 | B12 | Anlamsal dizinin bellekteki Python yapılarını sıkıştırmak (sunucunun belleği daralırsa öne alınır) | |
+| 15 | B14 | Sohbetin SVG'leri (ayna, sol üst simge) kullanıcının tarayıcısında görünmedi | |
 
-- S13.22 **Eklenti sayfaları `connect.ayinedar.org`'da da** (eski S13.15.7; kullanıcının kararı, 2026-11-28 akşam:
-  taşıma değil kopya, dizin kararlarını beklemez): eklentilerin tanıtımı ve kurulumu, belgeler, hata bildirin,
-  gizlilik ve şartlar (İngilizceleriyle) `connect.ayinedar.org`'da da yayımlanır; risalemcp.com'dakiler yerinde kalır
-  (dizin başvurularındaki adresler bozulmaz). İki kopya tek kaynaktan (`site-uret.py`), kanonik adres `connect.`
-  (arama motorları çift içerik saymasın); bugünkü `connect.` → risalemcp.com 302'si kalkar; çatı ve sohbet eklentilere
-  `connect.` üzerinden bağlanır. Dokunulmayanlar: eklentilerin MCP adresleri (`mcp.`, `hadis.`, `tefsir.`,
-  `klasik.risalemcp.com`) ve risalemcp.com kökünün favicon'u (Claude eklenti simgesini oradan alır).
-  S14.1 K4 (dizinlerdeki yayıncı adı "Nur Hadimleri" ve Claude eklentisinin genel adı "Risale-i Nur Library"
-  "Âyinedâr" olur) ayrıca, dizin başvuruları sonuçlanınca: incelemedeki başvuru değişmesin.
 - S13.19 **Okuma ve paylaşma** (eski S13 (5), (6), (7), (9); kullanıcının kararı, 2026-11-28 akşam: parçalar sırada
   ayrı durur):
   - S13.19.1 Paylaşım bağlantısı: tek cevabın kendi kaynakçasıyla kalıcı bağlantısı (öne alındı: yeni okuyucunun
@@ -438,6 +426,8 @@ Kod, veri ve belgeler yerinde durur; ileride bir heyet çıkarsa altyapı hazır
   Ölçüt: çizelgeyle V3 gizlenen metnin nüktelerinden daha çoğunu yakalıyor mu.
 ## Biten (özet)
 
+- S13.22 Eklenti sayfaları `connect.ayinedar.org`'da da (2026-11-29, yayında): aynı dosyalar iki alan adında,
+  kanonik `connect.`; çatı, sohbet ve davetli bölümler oraya bağlanır; tam taşıma K4'te. Ayrıntı `KAYIT.md` › S13.22.
 - S17 Sayaç ve hesapsız soru (2026-11-29, yayında): çerezsiz, IP'siz ziyaret sayacı (`sayac.py`), kök adreste
   hesapsız sohbet (tarayıcı ve bağlantı başına sınır, misafir bütçe payı, hak sayısı söylenmez); ölçüm süreçte
   ("Yön"). Ayrıntı `KAYIT.md` › S17.

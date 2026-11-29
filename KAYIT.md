@@ -455,6 +455,29 @@ ve sırası `docs/tefsir-pilot-degerlendirme.md` "Nihai adım listesi"nde.
 
 #### Kimlikli işler (2026-11-09'dan sonra)
 
+**S13.22. Eklenti sayfaları `connect.ayinedar.org`'da da — kapanış kaydı** (2026-11-29 gece; "Sıradaki"deki son
+hâli, değiştirilmeden). Sonuç: Caddy'de `connect.` 302 yerine risalemcp.com'la aynı klasörü (`/var/www/risalemcp`)
+sunar, ikinci kopya üretilmedi (tek klasör, iki kopya ayrışamaz). Kanonik etiket (önceden eklenti sayfalarında hiç
+yoktu), Open Graph, site haritası ve `robots.txt` `connect.`'i gösterir (`site-uret.py` `BASE`, `canonical`); RSS
+guid'leri eski adresle (`OLD_BASE`). Paylaşım resminde `connect.ayinedar.org`. Çatının sayfaları ve dört yenilik
+yazısı, sohbetin dört politika sayfası, davetli bölümlerin girişindeki "Gizlilik" (`site_auth.PRIVACY`,
+`#davetli`) `connect.`'e bağlanır. Kullanıcının kararları: destek adresi (`destek@risalemcp.com`), Claude eklenti
+paketinin adresleri ve MCP sunucularının `website_url`'i K4'e kalır (incelemedeki başvurular değişmesin). Yayın
+`deploy.sh --code` (araç çıktısında fark yok, `yayin-20261129-154604`); `curl` ile iki alan adı, kanonik etiketler,
+risalemcp.com'un eski yönlendirmeleri ve favicon'u denetlendi. Site haritası Search Console'a gönderildi (`ayinedar.org`
+alan adı mülkü, 22 sayfa, "Başarılı"). Yan bulgu: eklentilerin paylaşım resminde Klasik eserler yok ("Risale-i Nur ·
+Hadis · Tefsir"), K4'teki yeniden çizimde.
+
+- S13.22 **Eklenti sayfaları `connect.ayinedar.org`'da da** (eski S13.15.7; kullanıcının kararı, 2026-11-28 akşam:
+  taşıma değil kopya, dizin kararlarını beklemez): eklentilerin tanıtımı ve kurulumu, belgeler, hata bildirin,
+  gizlilik ve şartlar (İngilizceleriyle) `connect.ayinedar.org`'da da yayımlanır; risalemcp.com'dakiler yerinde kalır
+  (dizin başvurularındaki adresler bozulmaz). İki kopya tek kaynaktan (`site-uret.py`), kanonik adres `connect.`
+  (arama motorları çift içerik saymasın); bugünkü `connect.` → risalemcp.com 302'si kalkar; çatı ve sohbet eklentilere
+  `connect.` üzerinden bağlanır. Dokunulmayanlar: eklentilerin MCP adresleri (`mcp.`, `hadis.`, `tefsir.`,
+  `klasik.risalemcp.com`) ve risalemcp.com kökünün favicon'u (Claude eklenti simgesini oradan alır).
+  S14.1 K4 (dizinlerdeki yayıncı adı "Nur Hadimleri" ve Claude eklentisinin genel adı "Risale-i Nur Library"
+  "Âyinedâr" olur) ayrıca, dizin başvuruları sonuçlanınca: incelemedeki başvuru değişmesin.
+
 **S17. Sayaç ve hesapsız soru — kapanış kaydı** (2026-11-29 akşam; "Sıradaki"deki son hâli, değiştirilmeden).
 Sonuç: S17.1 yayında 13.21 (`deploy.sh --code`: Caddy'ye `/sayac`; araç çıktısında fark yok,
 `yayin-20261129-132124`). S17.2 yayında akşam (`deploy.sh --sohbet`, `--site`); kullanıcının kararları: kök adres
