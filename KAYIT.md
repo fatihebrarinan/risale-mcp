@@ -134,6 +134,13 @@ işler (E7, B9, E8; Pro'da da yürür); tefsir verisine Aralık'ta, D5 kuyruğu 
 zaman. Önceki gerekçe (2026-11-22) `KAYIT.md` › "Sıradaki'nin notları"nda. **2026-11-28 (kullanıcının kararı):**
 S14 en önde; E9 S14.6'dan sonra, E10 en son.
 
+**2026-11-28 akşam ("Şimdi"den taşındı, 2026-11-29 gece):**
+- **Önceki adım (2026-11-28 akşam): sıra yeniden kuruldu** (kullanıcının kararları, aşağıda "Sıra"). S14 bitti ve
+  yayında (genel sayfa, S14.8'in ince ayarları; duyuru `ayinedar.org/yenilikler/2026-11-28-kuran-ve-sunnet-etrafinda.html`),
+  ayrıntısı `KAYIT.md` › S14. Modlar yeni iş S15. **Önde S13.22**, sonra S13.19.1. `search_all`'ın sırası (tefsir,
+  Risale, hadis, klasik) kesin değil: kullanıcı cevaplara göre yeniden bakabilir (`sohbet.SEARCH_ALL_ORDER`).
+  Sohbette 17 hesap (15'i dışarıdan), 2026-11-28 akşam.
+
 ## Aşamalar ve kimlikli işler
 
 2026-11-09'a kadar CLAUDE.md'deki aşama ve adım listesi, değiştirilmeden taşındı. Dondurulan işlerin maddeleri
@@ -454,6 +461,31 @@ ve sırası `docs/tefsir-pilot-degerlendirme.md` "Nihai adım listesi"nde.
   sunulmaz.
 
 #### Kimlikli işler (2026-11-09'dan sonra)
+
+**S13.19.1. Paylaşım bağlantısı — kapanış kaydı** (2026-11-29 gece; "Sıradaki"deki son hâli, değiştirilmeden).
+Sonuç: `scripts/deploy.sh --sohbet` ile yayında (servis 4 sn'de açıldı, günlükte hata yok). Dışarıdan denetim: kök
+200, olmayan bağlantı 404, çerezsiz `api/paylas` 401, gizlilik sayfasında yeni bölüm. Kullanıcı canlıda denedi
+(bağlantı açmak, girişsiz tarayıcıda açmak ve kaynağı okumak, hesapsız paylaşmak, kaldırmak): hepsi çalışıyor.
+Yayından önce verilmiş, saklanmayan cevaplar imzasız olduğu için paylaşılamaz (pencere "yeniden sorun" der).
+Yan bulgu: `pkill -f` kendi kabuğunu da öldürdü (CLAUDE.md'nin uyarısı), yerel sunucu `pkill` olmadan kapatılmalı.
+
+- S13.19.1 Paylaşım bağlantısı (öne alındı: yeni okuyucunun sayfayı başkasına göstermesinin en kısa yolu).
+    **Kararlar (kullanıcı onayladı, 2026-11-29 gece):** büyük sohbet uygulamalarının yolu: (1) her cevabın altında
+    "Paylaş", pencerede "Konuşmanın buraya kadarı" (birden çok soruda varsayılan) ve "Yalnız bu cevap"; (2) donmuş
+    kopya (`shares` tablosu): konuşma sürse de bağlantı değişmez, sahibi kaldırır, konuşma ya da hesap silinince
+    gider; Kaynaklar sayfadaki gibi konuşmanın tek numaralandırmasıyla, kaynağa dokununca metin açılır; (3) metni
+    tarayıcı değil sunucu verir: saklanan konuşmada turlar veritabanından, saklanmayanda (hesapsız, saklama kapalı)
+    cevabın verildiği anda sunucunun koyduğu imzayla (HMAC) geri gelir, imzasız ya da bozuk tur kabul edilmez
+    (uydurma alıntı "Âyinedâr dedi" diye yayılmasın); hesapsız okuyucu da paylaşır; (4) paylaşılan sayfa arama
+    motorlarına hep kapalı (`noindex`), seçenek yok; başta "yapay zekâ cevabıdır, tefsir ve fetva değildir", sonda
+    "Siz de sorun" ve "Bildir"; pencere "sorunuzdaki kişisel bilgiler de görünür" diye uyarır; yönetici kaldırır
+    (`sohbet paylasim kaldir <kimlik>`). Gizlilik ve şartlar sayfaları değişir.
+    **Yapıldı (2026-11-29 gece), yayın onayı bekliyor:** `paylasim.py`, `sohbet.py` uçları (`/p/<kimlik>`,
+    `api/paylas`, `api/paylasim/sil`, `api/paylasimlar`, `api/paylasim/bildir`), `shares` ve `keys` tabloları, sayfada
+    "Paylaş" penceresi (kopyala, telefonda sistemin paylaş menüsü, kaldır), Ayarlar › Konuşmalar'da bağlantı listesi,
+    paylaşılan sayfada şerit, ad bağlantısı, "Siz de sorun" ve "Bildirin"; gizlilik ve şartlar (Türkçe, İngilizce).
+    Testler: `tests/test_sohbet.py` 3 yeni test (imza, saklanan konuşma, hesapsız), bütün takım 882; API'siz arayüz
+    denemesi `scripts/sohbet-paylasim-dene.py` 23/23 (geniş ve telefon). Yayın `scripts/deploy.sh --sohbet`.
 
 **S18. "Google ile devam et" — kapanış kaydı** (2026-11-29 gece; "Sıradaki"deki son hâli, değiştirilmeden).
 Sonuç: kod `sohbet_hesap.py` › "S18: Google ile giriş" (`google_auth_url`, `google_token`, `google_email`; uçlar
