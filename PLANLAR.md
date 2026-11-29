@@ -45,6 +45,8 @@ durdurulur** (aynı aboneliği kullanır, Pro kotasını yer). (4) Taslak usulü
 **Kullanımdan öğrenmek bir süreçtir, adım değildir** (kullanıcının kararı, 2026-11-28; eski S13.21): sohbetin
 kullanım kaydına (`sohbet usage`), geri bildirimlerine (`geri-bildirim`), 👎 alan ve doğrulanamayan alıntılı cevaplara
 düzenli bakılır; çıkan düzeltme o an yapılır, onayla gelen sorular altın soru ve okuma seti (`okuma_olc`) adayı olur.
+Ziyaret sayacının raporu da bu sürecin parçasıdır (`scripts/sunucu.sh sayac`; S17, 2026-11-29: hesapsız sorunun
+etkisi ayrı adım olarak değil, burada izlenir).
 
 ## Adlandırma (kullanıcının kararı, 2026-11-09)
 
@@ -61,7 +63,7 @@ durur, `KAYIT.md`'deki geçmiş onlarla okunur.
 | **D** | Deneme ve araştırma |
 | **B** | Bakım: kontrol ve küçük açıklar |
 
-Son verilen kimlikler: E10, S17, A4, D16, B13 (yeni iş bir sonrakini alır).
+Son verilen kimlikler: E10, S17, A4, D16, B14 (yeni iş bir sonrakini alır).
 
 ## Sıradaki
 
@@ -69,17 +71,10 @@ Sıra kullanıcının kararıdır. Sıranın ve "Sıradaki"nin tarihli geçmiş 
 
 **Şimdi** (her adımda güncellenir; yalnız şu an yapılan iş, kullanıcıdan beklenen ve tarihli hatırlatmalar, kısa
 tutulur: kullanıcının kararı, 2026-11-19 ve 2026-11-27; eski notlar `KAYIT.md` › "Sıradaki'nin notları"):
-- **Son adım (2026-11-29): S16 bitti ve yayında** (arayüz ve kullanım kolaylığı; ayrıntı `KAYIT.md` › S16): ana
-  sayfaya dönüş, telefonda tek satır seçici, "zaten kayıtlı" ve "Parolamı unuttum", âyetin işareti `[[kuran:…]]`
-  (Türk hattı, Vakıf meali, Kaynaklar'da), daha sıcak ton; ana sayfanın iki örneği ve rehber konuşması yenilendi
-  (iman-2, hastalik-2; `scripts/ornek-html.py`). **Önde S17** (sayaç ve hesapsız soru; kullanıcının kararı,
-  2026-11-29), sonra S13.22, S13.19.1. **S17.1 yayında (2026-11-29 13.21)**, rapor `scripts/sunucu.sh sayac
-  [--gun 7]`. **S17.2 yayında (2026-11-29 akşam;** kullanıcının kararı: bir gün beklemeden, bağlantıyı yeni alanlar
-  kaybolmasın): kök adres hesapsız okuyucuya sohbeti açar, hak sayısı söylenmez (3 soru, bağlantı başına 10, günde 2 $;
-  kullanıcının kararı), çatıda "Hesap açmadan da sorabilirsiniz." Sayaçta hesapsız öncesi yalnız birkaç saat var.
-  **≈2026-12-06 S17.3:** bir haftalık ölçüm (sayaç, yeni hesap, soran hesap, misafir soruları `usage.email` 'misafir').
-  Bekleyen küçük hata: kullanıcının tarayıcısında (yerel deneme, gizli pencere, koyu tema) sohbetin SVG'leri (ayna,
-  sol üst simge) görünmedi; headless Brave'de görünüyor, sebep bulunmadı (kullanıcı "sonra" dedi).
+- **Son adım (2026-11-29 akşam): S17 bitti ve yayında** (sayaç ve hesapsız soru; ayrıntı `KAYIT.md` › S17). Kök
+  adres hesapsız okuyucuya sohbeti açar (3 soru, bağlantı başına 10, günde 2 $; sayı okuyucuya söylenmez); sayaç
+  raporu `scripts/sunucu.sh sayac`, etkisi "Yön"deki süreçte izlenir. Aynı gün S16 bitti (`KAYIT.md` › S16). **Önde
+  S13.22**, sonra S13.19.1. Bekleyen küçük hata B14 (sohbetin SVG'leri kullanıcının tarayıcısında görünmedi).
 - **Önceki adım (2026-11-28 akşam): sıra yeniden kuruldu** (kullanıcının kararları, aşağıda "Sıra"). S14 bitti ve
   yayında (genel sayfa, S14.8'in ince ayarları; duyuru `ayinedar.org/yenilikler/2026-11-28-kuran-ve-sunnet-etrafinda.html`),
   ayrıntısı `KAYIT.md` › S14. Modlar yeni iş S15. **Önde S13.22**, sonra S13.19.1. `search_all`'ın sırası (tefsir,
@@ -108,7 +103,6 @@ Tefsir verisine 2026-12-13'te, D5 kuyruğu durunca tek dokunuş (B3, E6, D16), o
 
 | Sıra | Kimlik | İş | Eski adı |
 |---:|---|---|---|
-| 0 | S17 | Sayaç ve hesapsız soru: çerezsiz, IP'siz günlük sayaç; hesapsız deneme hakkı; bir haftalık ölçüm | |
 | 1 | S13.22 | Eklenti sayfaları `connect.ayinedar.org`'da da (risalemcp.com'dakiler kalır, kanonik `connect.`) | S13.15.7 |
 | 2 | S13.19.1 | Paylaşım bağlantısı: tek cevap, kendi kaynakçasıyla, kalıcı bağlantı | S13 (9) |
 | 3 | S15 | Modlar: ders, beni sına, müzakere, kavram ve terim, karşılaştırma, hadis kontrolü, konu taramasının genişlemesi, yönlendirici | S13.18, S14.7 |
@@ -125,21 +119,8 @@ Tefsir verisine 2026-12-13'te, D5 kuyruğu durunca tek dokunuş (B3, E6, D16), o
 | 13 | S13.20 | Arapça ve İngilizce arayüz (E8'in ehil okuyucusu ikisini birlikte sınar) | S13 (10) |
 | 14 | B9 | Türk hattının iki kaynağı arasındaki işaret farkları (küçük, araya girebilir) | |
 | 15 | B12 | Anlamsal dizinin bellekteki Python yapılarını sıkıştırmak (sunucunun belleği daralırsa öne alınır) | |
+| 16 | B14 | Sohbetin SVG'leri (ayna, sol üst simge) kullanıcının tarayıcısında görünmedi | |
 
-- S17 **Sayaç ve hesapsız soru** (kullanıcının kararları, 2026-11-29; S13.22'nin önünde). Sebep: ilk ölçümde 22
-  hesap, ikinci gün gelen 3; kayıt kapısında kaç kişinin döndüğü bilinmiyor. Alt adımlar:
-  - S17.1 Sayaç. Kendi sunucumuzda, dış servis yok, çerez yok, IP saklanmaz: gün, sayfa, sayım; tekil ziyaretçi günlük
-    tuzla özetlenmiş adres ve tarayıcıdan, yalnız bellekte (gün bitince ve servis yeniden başlayınca silinir, sayı
-    yaklaşıktır); botlar tarayıcı adıyla süzülür. Sayılanlar: çatının sayfaları (aynı alan adından küçük bir istek),
-    sohbetin girişsiz açılışı, kayıt ve giriş sayfaları; kod istendi, hesap açıldı, soru soran hesap veritabanından.
-    Rapor komutu. Çatıdaki "ziyaretçi sayacı yoktur" cümlesi ve iki gizlilik sayfası buna göre değişir. Yayından sonra
-    **bir gün yalnız sayaç çalışır**, kullanıcı sayıları görür, sonra S17.2 yayımlanır.
-  - S17.2 Hesapsız soru. Tarayıcı başına günde 3 soru (imzalı çerez: yenilemede kaybolmaz) ve bağlantı başına günlük
-    daha geniş sınır (≈10; günlük tuzla özet, yalnız bellekte; çerezi silen ya da gizli pencere açan da takılır, aynı
-    bağlantıyı paylaşanlar takılmasın diye geniş). Hesapsız sorular servisin günlük bütçesinin en çok 2 $'ını kullanır
-    (önerildi: bot hesaplı okuyucuların payını yemesin; kullanıcı değiştirebilir); dolunca ve hak bitince "hesap açın".
-    Konuşma yalnız tarayıcıda; şartlar ve gizlilik metinleri. Önce yerelde deneme.
-  - S17.3 Ölçüm: bir hafta sonra hesapsız öncesi ve sonrası (soru soran, hesap açan, geri gelen).
 - S13.22 **Eklenti sayfaları `connect.ayinedar.org`'da da** (eski S13.15.7; kullanıcının kararı, 2026-11-28 akşam:
   taşıma değil kopya, dizin kararlarını beklemez): eklentilerin tanıtımı ve kurulumu, belgeler, hata bildirin,
   gizlilik ve şartlar (İngilizceleriyle) `connect.ayinedar.org`'da da yayımlanır; risalemcp.com'dakiler yerinde kalır
@@ -236,6 +217,11 @@ Tefsir verisine 2026-12-13'te, D5 kuyruğu durunca tek dokunuş (B3, E6, D16), o
   veritabanının `seq`'i) olur, anahtar sözlüğü eşlemeden sonra atılır, kurulurken metinler bellekte tutulmaz. Sonuç ve
   sıra değişmez (`search_eval` ve `tool_snapshot` aynı kalmalı). Bütün profillerde (genel ≈230 MB kazanır); MCP
   servisleri, sohbet ve D5'in kendi kopyaları da hafifler.
+- B14 **Sohbetin SVG'leri görünmedi** (S17.2 denemesinde kullanıcı buldu, 2026-11-29; kullanıcı "sonra çözeriz" dedi):
+  kullanıcının tarayıcısında (yerel deneme sunucusu, gizli pencere, koyu tema, 1920 genişlik) ayna figürü ve sol üstteki
+  simge görünmedi; ekran görüntüsü `~/Videolar/2026-11-29_15-24.png`. Başsız Brave'de aynı sayfa (koyu tema dahil)
+  ikisini de 200 ile yüklüyor, canlıda da görünüyor. Bakılacaklar: tarayıcı ve koruması (Shields, reklam engelleyici),
+  Ağ sekmesinde iki isteğin durumu, deneme sırasında yerel sunucunun yeniden başlatılması.
 
 **Küçük açıklar** (kullanıcının kararı, 2026-11-21: "önerdiğin sıraya başla"; B3 için: "gerçekten bir problem var mı
 araştır, varsa düzelt"):
@@ -448,6 +434,9 @@ Kod, veri ve belgeler yerinde durur; ileride bir heyet çıkarsa altyapı hazır
   Ölçüt: çizelgeyle V3 gizlenen metnin nüktelerinden daha çoğunu yakalıyor mu.
 ## Biten (özet)
 
+- S17 Sayaç ve hesapsız soru (2026-11-29, yayında): çerezsiz, IP'siz ziyaret sayacı (`sayac.py`), kök adreste
+  hesapsız sohbet (tarayıcı ve bağlantı başına sınır, misafir bütçe payı, hak sayısı söylenmez); ölçüm süreçte
+  ("Yön"). Ayrıntı `KAYIT.md` › S17.
 - S16 Arayüz ve kullanım kolaylığı (2026-11-29, yayında): ana sayfaya dönüş, seçici satırı ve soru etiketleri,
   hesap akışı (kayıt ve parola yenileme ayrı), âyetin işareti ve kaynakçası (`ayet_isareti.py`), cevapların tonu,
   yeni örnekler. Ayrıntı `KAYIT.md` › S16.

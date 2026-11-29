@@ -616,10 +616,16 @@ Adımların geçmişi `KAYIT.md`'dedir (2026-11-19'a kadar `PLANLAR.md` "Kayıt"
   Görünüm: tema ve yazı boyutu, Belgeler; görünüm ve genişlik tarayıcıda); alt satırda "Tefsir ve fetva değildir, müellife mal edilmez." ve günün kalan hakkı.
   Konuşmalar hesapta (`conversations`, `turns`; `users.keep_history` varsayılan açık, kapalıyken yalnız tarayıcıda);
   yalnız sahibine gösterilir, ekip okumaz; saklanan konuşmanın geçmişi sunucudan okunur; adres `#k/<kimlik>`.
-  S13.3: girişsiz açılış hesap oluşturma (tanıtımlı, `sohbet_hesap.HERO`); yeni konuşmada yeteneklerden örnek kartlar;
+  S13.3: tanıtımlı hesap oluşturma (`sohbet_hesap.HERO`; S17.2'den beri `/kayit`'te, kök hesapsız sohbettir); yeni konuşmada yeteneklerden örnek kartlar;
   beklerken adımlar (`status_line`, `turns.steps`). 👍/👎 geri bildirim
   (`sohbet geri-bildirim`); kota ve bütçe `sohbet.Limits` (kişi günde 10 soru, servis günde 5 $, ayda 100 $, 2 $'da
-  ntfy, konu sunucuda `data/sohbet-ntfy`). Yeni konuşma sayfasında ayna figürü (dördünden biri; `scripts/ayna-figur.py` üretir) ve karşılama sözü
+  ntfy, konu sunucuda `data/sohbet-ntfy`). **Hesapsız soru (S17.2, 2026-11-29):** girişsiz kök adres sohbeti açar
+  (arama motorlarına açık, başlık ve açıklamasıyla); kimlik rastgele çerez `sohbet_misafir` (30 gün), `usage.email`
+  o gün `misafir:<özet>`, sonra `misafir` (`forget_guests`); sınırlar `Limits.guest_*` (tarayıcı başına 3, bağlantı
+  başına 10 yalnız bellekte günlük tuzla `GuestIps`, hesapsız soruların hepsi günde 2 $; `.env` `SOHBET_MISAFIR_SORU`,
+  `SOHBET_MISAFIR_BAGLANTI`, `SOHBET_MISAFIR_BUTCE`; `SOHBET_MISAFIR_SORU=0` kapatır). Hak sayısı okuyucuya söylenmez
+  (kullanıcının kararı): şerit yalnız hesap açmaya çağırır, sınırda tek ileti (`GUEST_DONE`), API de sayı vermez.
+  Konuşma yalnız tarayıcıda; saklama, konuşma listesi ve ayar uçları hesap ister. Yeni konuşma sayfasında ayna figürü (dördünden biri; `scripts/ayna-figur.py` üretir) ve karşılama sözü
   rastgele (S13.23.4); temalar Sistem, Açık, Koyu, Sepya, Zümrüt. İlk girişte rehber (S13.23.6): konuşma listesinin başında salt okunur örnek
   konuşma (`sohbet_assets/ornek-konusma.json`, sistemin gerçek cevabı; yeniden üretmek `… sohbet ornek [--cikti <dosya>]`,
   kullanıcı seçer) ve beş adımlık rehber; görüldüğü `users.tour_seen`'de, yeniden `#tanitim` ya da Ayarlar › Belgeler. Cevap sayfadan bağımsız sürer (B13, `sohbet.Job`): tarayıcı kapansa da biter ve konuşmaya

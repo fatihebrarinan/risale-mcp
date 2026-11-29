@@ -455,6 +455,30 @@ ve sırası `docs/tefsir-pilot-degerlendirme.md` "Nihai adım listesi"nde.
 
 #### Kimlikli işler (2026-11-09'dan sonra)
 
+**S17. Sayaç ve hesapsız soru — kapanış kaydı** (2026-11-29 akşam; "Sıradaki"deki son hâli, değiştirilmeden).
+Sonuç: S17.1 yayında 13.21 (`deploy.sh --code`: Caddy'ye `/sayac`; araç çıktısında fark yok,
+`yayin-20261129-132124`). S17.2 yayında akşam (`deploy.sh --sohbet`, `--site`); kullanıcının kararları: kök adres
+doğrudan sohbet (tanıtımlı kayıt `/kayit`'te), bir gün beklemeden yayın, hak sayısı okuyucuya söylenmez (şerit,
+ayarlar, sınır iletisi, API), sol not kısa. Canlıda hesapsız gerçek soruyla denendi. S17.3 (bir haftalık ölçüm)
+adım olmaktan çıktı, "Yön"deki sürece girdi. Yan bulgu B14 (SVG'ler kullanıcının tarayıcısında görünmedi).
+Ara işler: sohbet arayüz denemesi kökün yeni düzenine göre (94 kontrol); misafir sayfasında kayıt sayfasının satır
+içi yazı tipi stili CSP'ye takılıyordu, atıldı.
+
+- S17 **Sayaç ve hesapsız soru** (kullanıcının kararları, 2026-11-29; S13.22'nin önünde). Sebep: ilk ölçümde 22
+  hesap, ikinci gün gelen 3; kayıt kapısında kaç kişinin döndüğü bilinmiyor. Alt adımlar:
+  - S17.1 Sayaç. Kendi sunucumuzda, dış servis yok, çerez yok, IP saklanmaz: gün, sayfa, sayım; tekil ziyaretçi günlük
+    tuzla özetlenmiş adres ve tarayıcıdan, yalnız bellekte (gün bitince ve servis yeniden başlayınca silinir, sayı
+    yaklaşıktır); botlar tarayıcı adıyla süzülür. Sayılanlar: çatının sayfaları (aynı alan adından küçük bir istek),
+    sohbetin girişsiz açılışı, kayıt ve giriş sayfaları; kod istendi, hesap açıldı, soru soran hesap veritabanından.
+    Rapor komutu. Çatıdaki "ziyaretçi sayacı yoktur" cümlesi ve iki gizlilik sayfası buna göre değişir. Yayından sonra
+    **bir gün yalnız sayaç çalışır**, kullanıcı sayıları görür, sonra S17.2 yayımlanır.
+  - S17.2 Hesapsız soru. Tarayıcı başına günde 3 soru (imzalı çerez: yenilemede kaybolmaz) ve bağlantı başına günlük
+    daha geniş sınır (≈10; günlük tuzla özet, yalnız bellekte; çerezi silen ya da gizli pencere açan da takılır, aynı
+    bağlantıyı paylaşanlar takılmasın diye geniş). Hesapsız sorular servisin günlük bütçesinin en çok 2 $'ını kullanır
+    (önerildi: bot hesaplı okuyucuların payını yemesin; kullanıcı değiştirebilir); dolunca ve hak bitince "hesap açın".
+    Konuşma yalnız tarayıcıda; şartlar ve gizlilik metinleri. Önce yerelde deneme.
+  - S17.3 Ölçüm: bir hafta sonra hesapsız öncesi ve sonrası (soru soran, hesap açan, geri gelen).
+
 **S16. Arayüz ve kullanım kolaylığı — kapanış kaydı** (2026-11-29; "Sıradaki"deki son hâli, değiştirilmeden).
 Kullanıcının notları (2026-11-29) 11 maddeydi; 9. madde (e-postanın logosu) bırakıldı, 11. madde (büyüme) ölçümle
 kullanıcıya kaldı. Sonuçlar: S16.4 ölçümü genel `20261129-121815-…`, Risale `20261129-121959-…` (karşılaştırma
