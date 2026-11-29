@@ -71,6 +71,10 @@ Sıra kullanıcının kararıdır. Sıranın ve "Sıradaki"nin tarihli geçmiş 
 
 **Şimdi** (her adımda güncellenir; yalnız şu an yapılan iş, kullanıcıdan beklenen ve tarihli hatırlatmalar, kısa
 tutulur: kullanıcının kararı, 2026-11-19 ve 2026-11-27; eski notlar `KAYIT.md` › "Sıradaki'nin notları"):
+- **Şu an (2026-11-29 gece): S13.22'nin kodu hazır, gönderim kullanıcıda** (commit `cacb915`): Caddy'de `connect.`
+  aynı klasörü sunar, kanonik adres `connect.`, çatı ve sohbet oraya bağlanır. Kullanıcının kararları: destek
+  adresi, Claude eklenti paketi ve MCP `website_url`'i K4'e kalır; paylaşım resminde `connect.ayinedar.org`.
+  `scripts/deploy.sh --code` sonrası `curl` ile denetlenir, sonra "Biten"e geçer.
 - **Son adım (2026-11-29 akşam): S17 bitti ve yayında** (sayaç ve hesapsız soru; ayrıntı `KAYIT.md` › S17). Kök
   adres hesapsız okuyucuya sohbeti açar (3 soru, bağlantı başına 10, günde 2 $; sayı okuyucuya söylenmez); sayaç
   raporu `scripts/sunucu.sh sayac`, etkisi "Yön"deki süreçte izlenir. Aynı gün S16 bitti (`KAYIT.md` › S16). **Önde
