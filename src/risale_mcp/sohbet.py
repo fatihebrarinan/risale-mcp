@@ -2130,7 +2130,8 @@ def refusal(store: Store, email: str, limits: Limits, now: float | None = None) 
 
 
 GUEST = "misafir:"           # S17.2: hesapsız sorunun `usage.email`'i (o gün için rastgele çerezin özeti, sonra yalnız "misafir")
-SIGNUP = ("Hesap açarsanız günde {n} soru sorabilir, konuşmalarınızı saklayabilirsiniz.")
+# Hak sayısı okuyucuya söylenmez (kullanıcının kararı, 2026-11-29): sınıra varınca hesap açmaya çağrılır
+GUEST_DONE = "Hesap açmadan bugün sorabileceğiniz sorular doldu. Hesap açarak hemen sormaya devam edebilirsiniz."
 
 
 def guest_spent(store: Store, now: float | None = None) -> float:
@@ -2143,12 +2144,9 @@ def guest_refusal(store: Store, key: str, limits: Limits, ip_asked: int, now: fl
     """S17.2: hesapsız soru sorulamıyorsa ileti (hesap açmaya çağırır)."""
     if message := refusal(store, key, Limits(questions=limits.guest_questions, daily=limits.daily,
                                              monthly=limits.monthly), now):
-        if "soru hakkınız" not in message:
-            return message
-        return (f"Hesap açmadan bugün sorabileceğiniz {limits.guest_questions} soru doldu. "
-                + SIGNUP.format(n=limits.questions))
+        return message if "soru hakkınız" not in message else GUEST_DONE
     if ip_asked >= limits.guest_ip:
-        return ("Bu bağlantıdan bugün hesap açmadan sorulabilecek sorular doldu. " + SIGNUP.format(n=limits.questions))
+        return GUEST_DONE
     if guest_spent(store, now) >= limits.guest_daily:
         return ("Bugün hesap açmadan sorulan sorular için ayrılan pay doldu. Hesap açarak hemen sorabilirsiniz.")
     return None
@@ -2629,9 +2627,9 @@ def routes(chat: Chat, store: Store, config: Config, limits: Limits = Limits()):
             async for event, data in chat.ask(history, question, tally, mode, libraries):
                 if event == "done":
                     outcome, done = "done", data
-                    left = remaining(email)
+                    left = None if email.startswith(GUEST) else remaining(email)    # misafire hak söylenmez
                     data["remaining"] = None if left is None else max(0, left - 1)
-                    data["questions"] = allowed(email)
+                    data["questions"] = None if email.startswith(GUEST) else allowed(email)
                     if keep:
                         data["conversation"], data["n"] = convs.add(email, conversation, question, data)
                         job.conversation = data["conversation"]
@@ -2725,8 +2723,7 @@ def routes(chat: Chat, store: Store, config: Config, limits: Limits = Limits()):
         if not email:
             return reply(signed_out, 401)
         if email.startswith(GUEST):                     # S17.2: hesapsız: saklama yok, rehber tarayıcıda
-            return reply({"guest": True, "keep": False, "questions": limits.guest_questions,
-                          "remaining": remaining(email), "account_questions": limits.questions})
+            return reply({"guest": True, "keep": False, "questions": None, "remaining": None})
         return reply({"email": email, "keep": convs.keeps(email), "tour": convs.tour_seen(email),
                       "questions": limits.questions if limits.counted(email) else None, "remaining": remaining(email)})
 

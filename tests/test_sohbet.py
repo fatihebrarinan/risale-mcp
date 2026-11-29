@@ -1067,20 +1067,22 @@ def test_guest_questions(library, tmp_path):
     page = web.get("/sohbet/")
     assert page.status_code == 200 and 'data-misafir="1"' in page.text and 'name="robots"' not in page.text
     assert "soru-formu" in page.text and web.cookies.get(sohbet.GUEST_COOKIE)
-    assert web.get("/sohbet/api/durum").json()["guest"] is True
+    status = web.get("/sohbet/api/durum").json()
+    assert status["guest"] is True and status["remaining"] is None and status["questions"] is None   # hak söylenmez
     assert web.get("/sohbet/api/konusmalar").status_code == 401             # saklanan konuşma yok
     for _ in range(2):
         r = web.post("/sohbet/api/sor", json={"question": "soru", "history": []})
-        assert "event: done" in r.text
+        assert "event: done" in r.text and '"remaining": null' in r.text
     third = web.post("/sohbet/api/sor", json={"question": "soru", "history": []})
-    assert third.status_code == 429 and third.json()["signup"] and "Hesap açarsanız" in third.json()["error"]
+    assert third.status_code == 429 and third.json()["signup"] and third.json()["error"] == sohbet.GUEST_DONE
+    assert not any(ch.isdigit() for ch in sohbet.GUEST_DONE)
     assert all(r["email"].startswith(sohbet.GUEST) for r in store._run("SELECT email FROM usage"))
     # çerezi silen yeni kimlik alır ama bağlantının günlük sınırına takılır (3)
     web.cookies.clear()
     web.get("/sohbet/")
     assert "event: done" in web.post("/sohbet/api/sor", json={"question": "soru", "history": []}).text
     blocked = web.post("/sohbet/api/sor", json={"question": "soru", "history": []})
-    assert blocked.status_code == 429 and "bağlantıdan" in blocked.json()["error"]
+    assert blocked.status_code == 429 and blocked.json()["error"] == sohbet.GUEST_DONE
     # ertesi gün çerezin özeti silinir, yalnız "misafir" kalır
     sohbet.forget_guests(store, now=time.time() + 2 * 86400)
     assert {r["email"] for r in store._run("SELECT email FROM usage")} == {"misafir"}

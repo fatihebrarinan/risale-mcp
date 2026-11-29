@@ -398,7 +398,8 @@ async def run(url: str) -> None:
         await apage.goto(url)
         # S17.2: girişsiz kök hesapsız sohbeti açar (şeritte kalan hak, kayıt ve giriş); tanıtımlı kayıt /kayit'te
         await apage.wait_for_selector("#misafir:not([hidden])")
-        check("girişsiz açılış hesapsız sohbet", "soru daha sorabilirsiniz" in await apage.inner_text("#misafir")
+        check("girişsiz açılış hesapsız sohbet", "Hesap açmadan kullanıyorsunuz" in await apage.inner_text("#misafir")
+              and not any(c.isdigit() for c in await apage.inner_text("#misafir"))       # hak sayısı söylenmez
               and await apage.locator("#soru-formu").is_visible())
         await apage.screenshot(path=OUT / "11-misafir.png")
         await apage.click("#misafir a.dugme")

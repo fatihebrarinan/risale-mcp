@@ -857,8 +857,7 @@ function renderHistory() {
     els.history.append(ul);
   }
   if (GUEST) {
-    els.history.append(el("p", "small bilgi", "Hesap açmadan kullanıyorsunuz: konuşmanız yalnız bu tarayıcıda durur. "
-      + "Hesap açarsanız konuşmalarınız saklanır."));
+    els.history.append(el("p", "small bilgi", "Hesap açmadan kullanıyorsunuz. Hesap açarsanız konuşmalarınız saklanır."));
   } else if (!state.keep) {
     els.history.append(el("p", "small bilgi", "Saklama kapalı: yeni konuşmalar yalnız bu tarayıcıda durur. "
       + "Ayarlardan açabilirsiniz."));
@@ -960,17 +959,14 @@ async function refreshHistory() {
 
 // ------------------------------------------------------------ alt satır: günün kalan hakkı
 
-// S17.2: hesapsız okuyucunun şeridi: kalan hak ve hesap açma çağrısı; `message` sınır dolunca sunucunun iletisi
+// S17.2: hesapsız okuyucunun şeridi: hesap açma çağrısı; `message` sınır dolunca sunucunun iletisi. Hak sayısı
+// söylenmez (kullanıcının kararı, 2026-11-29): okuyucu sınıra varınca hesap açar, hesapta kendi hakkını görür.
 function renderGuest(message) {
   const box = $("misafir");
   if (!GUEST) { box.hidden = true; return; }
   box.hidden = false;
-  const left = state.remaining ?? state.questions ?? 0;
-  box.classList.toggle("bitti", left <= 0 || !!message);
-  $("misafir-yazi").textContent = message || (left > 0
-    ? `Hesap açmadan bugün ${left} soru daha sorabilirsiniz. Hesap açarsanız günde ${state.accountQuestions || 10} soru `
-      + "sorar, konuşmalarınızı saklarsınız."
-    : `Hesap açmadan bugünkü sorularınız bitti. Hesap açarak hemen sormaya devam edebilirsiniz.`);
+  box.classList.toggle("bitti", !!message);
+  $("misafir-yazi").textContent = message || "Hesap açmadan kullanıyorsunuz. Hesap açarsanız konuşmalarınız saklanır.";
 }
 
 function renderQuota() {
@@ -1026,8 +1022,7 @@ function prepareGuestSettings() {
   const tab = $("ayar-hesap");
   tab.innerHTML = "";
   tab.append(el("h3", "", "Hesap açmadan kullanıyorsunuz"),
-    el("p", "small", `Hesap açarsanız günde ${state.accountQuestions || 10} soru sorabilir, konuşmalarınızı saklayabilirsiniz. `
-      + "Yalnız e-posta adresiniz gerekir."),
+    el("p", "small", "Hesap açarsanız konuşmalarınız saklanır. Yalnız e-posta adresiniz gerekir."),
     el("p", "", `<a class="dugme" href="${P}kayit">Hesap oluşturun</a> <a href="${P}giris">Giriş</a>`));
   els.keep.disabled = true;
   els.keep.checked = false;
@@ -1319,7 +1314,7 @@ async function ask(question, resume = null) {
       if (!r.ok || !r.body) {
         let msg = "Soru gönderilemedi.", signup = false;
         try { const d = await r.json(); msg = d.error || msg; signup = !!d.signup; } catch { /* yok */ }
-        if (signup) { state.remaining = 0; renderQuota(); renderGuest(msg); }   // S17.2: hesap açmaya çağrı
+        if (signup) renderGuest(msg);                // S17.2: hesap açmaya çağrı
         handle("error", { message: msg });
         return;
       }
@@ -1530,7 +1525,6 @@ async function start() {
     const s = await api("durum");
     Object.assign(state, { keep: s.keep, questions: s.questions, remaining: s.remaining, tourSeen: s.tour !== false });
     if (s.guest) {
-      state.accountQuestions = s.account_questions;
       try { state.tourSeen = localStorage.getItem(GUEST_TOUR) === "1"; } catch { state.tourSeen = true; }
     }
   } catch { /* varsayılanlarla sürer */ }
