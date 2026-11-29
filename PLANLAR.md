@@ -69,16 +69,14 @@ Sıra kullanıcının kararıdır. Sıranın ve "Sıradaki"nin tarihli geçmiş 
 
 **Şimdi** (her adımda güncellenir; yalnız şu an yapılan iş, kullanıcıdan beklenen ve tarihli hatırlatmalar, kısa
 tutulur: kullanıcının kararı, 2026-11-19 ve 2026-11-27; eski notlar `KAYIT.md` › "Sıradaki'nin notları"):
-- **Önde S16** (arayüz ve kullanım kolaylığı; kullanıcının kararı, 2026-11-29: sıranın önüne, S13.22'den önce),
-  S16.1, S16.2, S16.3 yayında (2026-11-29; read ve lab'ın ana sayfa bağlantısı D5 kuyruğunun sıradaki biriminde
-  geçer). S16.4 yayında (2026-11-29; ölçüm genel set `20261129-121815-…`, Risale seti `20261129-121959-…`,
-  karşılaştırma 2026-11-28 14.29; kullanıcı yan yana okuyup onayladı). S16.5 yayında (2026-11-29; ölçüm genel `20261129-123817-…`,
-  Risale `20261129-124007-…`; kullanıcı yerelde deneyip onayladı). Kalan: örnek cevaplar, 8 aday
-  `data/interim/sohbet/ornek-s16/` (iman-1..4, hastalik-1..4), kullanıcının seçimi bekleniyor. Kullanımın ilk ölçümü (2026-11-29, `sohbet.db`, salt okuma): 22 hesap (17'si soru sordu,
-  5'i hiç sormadı), 64 soru, toplam ≈0,58 $ (soru başına ≈0,009 $); ikinci bir gün gelen yalnız 3 hesap (biri
-  kullanıcı), hesapların çoğu tek soru sorup ayrıldı; kod gönderimi 37, kayıt sayfasına gelip kod istemeyenin sayısı
-  bilinmiyor (erişim kaydı yok). Büyüme kararı (reklam, hesapsız deneme) bu sayılarla kullanıcıda.
-- **Son adım (2026-11-28 akşam): sıra yeniden kuruldu** (kullanıcının kararları, aşağıda "Sıra"). S14 bitti ve
+- **Son adım (2026-11-29): S16 bitti ve yayında** (arayüz ve kullanım kolaylığı; ayrıntı `KAYIT.md` › S16): ana
+  sayfaya dönüş, telefonda tek satır seçici, "zaten kayıtlı" ve "Parolamı unuttum", âyetin işareti `[[kuran:…]]`
+  (Türk hattı, Vakıf meali, Kaynaklar'da), daha sıcak ton; ana sayfanın iki örneği ve rehber konuşması yenilendi
+  (iman-2, hastalik-2; `scripts/ornek-html.py`). **Önde S13.22**, sonra S13.19.1. Ziyaret sayacı kararı kullanıcıda
+  (S16.5'ten sonra verilecekti; çatıdaki "ziyaretçi sayacı yoktur" cümlesiyle birlikte düşünülür).
+  Kullanımın ilk ölçümü (2026-11-29, `sohbet.db`): 22 hesap (17'si soru sordu), 64 soru, ≈0,58 $; ikinci bir gün gelen
+  yalnız 3 hesap. Büyüme kararı (reklam, hesapsız deneme) kullanıcıda.
+- **Önceki adım (2026-11-28 akşam): sıra yeniden kuruldu** (kullanıcının kararları, aşağıda "Sıra"). S14 bitti ve
   yayında (genel sayfa, S14.8'in ince ayarları; duyuru `ayinedar.org/yenilikler/2026-11-28-kuran-ve-sunnet-etrafinda.html`),
   ayrıntısı `KAYIT.md` › S14. Modlar yeni iş S15. **Önde S13.22**, sonra S13.19.1. `search_all`'ın sırası (tefsir,
   Risale, hadis, klasik) kesin değil: kullanıcı cevaplara göre yeniden bakabilir (`sohbet.SEARCH_ALL_ORDER`).
@@ -106,7 +104,6 @@ Tefsir verisine 2026-12-13'te, D5 kuyruğu durunca tek dokunuş (B3, E6, D16), o
 
 | Sıra | Kimlik | İş | Eski adı |
 |---:|---|---|---|
-| 0 | S16 | Arayüz ve kullanım kolaylığı: ana sayfaya dönüş, seçici satırı, hesap akışı, âyetin işareti ve kaynakçası, cevapların tonu | |
 | 1 | S13.22 | Eklenti sayfaları `connect.ayinedar.org`'da da (risalemcp.com'dakiler kalır, kanonik `connect.`) | S13.15.7 |
 | 2 | S13.19.1 | Paylaşım bağlantısı: tek cevap, kendi kaynakçasıyla, kalıcı bağlantı | S13 (9) |
 | 3 | S15 | Modlar: ders, beni sına, müzakere, kavram ve terim, karşılaştırma, hadis kontrolü, konu taramasının genişlemesi, yönlendirici | S13.18, S14.7 |
@@ -124,37 +121,6 @@ Tefsir verisine 2026-12-13'te, D5 kuyruğu durunca tek dokunuş (B3, E6, D16), o
 | 14 | B9 | Türk hattının iki kaynağı arasındaki işaret farkları (küçük, araya girebilir) | |
 | 15 | B12 | Anlamsal dizinin bellekteki Python yapılarını sıkıştırmak (sunucunun belleği daralırsa öne alınır) | |
 
-- S16 **Arayüz ve kullanım kolaylığı** (kullanıcının kararı ve notları, 2026-11-29; sıranın önünde). Alt adımlar
-  sırayla, her biri ayrı yayın:
-  - S16.1 Küçük düzeltmeler. Çatının ana sayfasında örnek cevapların açıklaması yalnız "Aşağıdaki iki cevap
-    Âyinedâr'ın sohbetinden alındı." olur (alıntıların denetlendiği bilgi "Neye güvenebilirsiniz"e kısa, tarihsiz ve
-    modelsiz bir cümleyle taşınır);
-    sayılardan 6.236 âyet çıkar (Türkçe ve İngilizce; S13.23.2'de çıkmıştı, S14.5'te geri girdi: bir daha girmez).
-    Sohbetin sol üstündeki ad ve simge `ayinedar.org`'a gider (telefonda çekmecede; Ayarlar › Belgeler'de de "Ana
-    sayfa"); okuma platformu (`read.`) ve ar-ge masası (`lab.`, girişi ve giriş sayfaları dahil) da ana sayfaya döner.
-  - S16.2 Seçici satırı ve soru etiketleri. Soru balonunda kütüphane etiketleri, seçim varsayılanla aynıysa görünmez;
-    okuyucu kendi seçimini yaptıysa tek, kısa etiket (kısa adlarla, ör. "Risale · Hadis"); mod etiketi bugünkü gibi
-    yalnız Serbest soru dışında. Telefonda mod düğmesi ve kütüphane işareti tek satıra sığar (dar ekranda kısa adlar ya
-    da simge ve sayı, "Mod" ön eki düşer); telefon genişliğinde ekran görüntüsüyle denetlenir.
-  - S16.3 Hesap akışı. Kayıtlı adrese kayıt sayfasından kod gitmez: "Bu hesap zaten kayıtlı, lütfen giriş yapın."
-    (giriş bağlantısıyla); parola yenileme giriş ekranındaki "Parolamı unuttum"dan ayrı yoldur (bugün kayıt ve
-    yenileme tek akış). Bilinen bedel: bir adresin kayıtlı olduğu anlaşılabilir (kullanıcı kabul etti).
-  - S16.4 Âyetin işareti ve kaynakçası. Model âyet için `[[kuran:<sûre>:<âyet>]]` (aralık da) yazar; harekeli metni
-    (Tanzil) ve Türkiye Diyanet Vakfı mealini etiketiyle sunucu koyar, Kaynaklar'a âyetin satırı girer (Kur'ân-ı
-    Kerîm, Tanzil; meal: Türkiye Diyanet Vakfı): model Arapçayı kopyalamaz, meallerin adını karıştıramaz, Tanzil'in
-    kaynak gösterme şartı her cevapta yerine gelir. Talimatın meal kuralları (`sohbet.VERSES`) buna göre sadeleşir.
-    Yalnız sohbet: MCP talimatı bayt bayt aynı kalır. Ölçüm `olc --hizli`, 29 soru ve genel set; nâşirin meali
-    (Risale'nin alıntısıyla gelen) bugünkü gibi. S13.19.3'ün âyet görünümü bunun üstüne kurulur. Kararlar
-    (kullanıcı, 2026-11-29): Türk hattı (okuma platformuyla aynı; araçlar ve denetim Tanzil'e dayanır), her zaman tam
-    âyet, işaret başına en çok 8 âyet (uzun aralığı sunucu keser ve söyler), meal her âyetin altında etiketiyle.
-  - S16.5 Cevapların tonu. Daha cana yakın: soruya insanca bir cümleyle girmek, başlıklar yalnız uzun cevapta, sonda
-    devam kapısı; iltifat ve dolgu yok. Talimata ton bloğu, ölçüm (`olc --hizli`, alıntı disiplini bozulmamalı), eski
-    ve yeni cevaplar yan yana (`scripts/s12-karsilastir.py`), kullanıcı okuyup seçer. S16.4'ten sonra (ikisi de
-    talimatı değiştirir, ayrı ölçülür).
-  - Yayın: her alt adım bitip denetlenince sormadan gönderilir (`deploy.sh --site` ya da `--sohbet`, gerekirse
-    araç çıktısı kaydıyla); S16.4 ve S16.5 ölçüm raporu ve yan yana cevaplar kullanıcıya gösterilmeden gitmez. Ana
-    sayfanın iki örnek cevabı ve sohbetin rehber konuşması S16.5'ten sonra yeniden üretilir, kullanıcı seçer
-    (kısaltılmadan, düzeltilmeden ilkesi). Kararlar kullanıcının, 2026-11-29.
 - S13.22 **Eklenti sayfaları `connect.ayinedar.org`'da da** (eski S13.15.7; kullanıcının kararı, 2026-11-28 akşam:
   taşıma değil kopya, dizin kararlarını beklemez): eklentilerin tanıtımı ve kurulumu, belgeler, hata bildirin,
   gizlilik ve şartlar (İngilizceleriyle) `connect.ayinedar.org`'da da yayımlanır; risalemcp.com'dakiler yerinde kalır
@@ -463,6 +429,9 @@ Kod, veri ve belgeler yerinde durur; ileride bir heyet çıkarsa altyapı hazır
   Ölçüt: çizelgeyle V3 gizlenen metnin nüktelerinden daha çoğunu yakalıyor mu.
 ## Biten (özet)
 
+- S16 Arayüz ve kullanım kolaylığı (2026-11-29, yayında): ana sayfaya dönüş, seçici satırı ve soru etiketleri,
+  hesap akışı (kayıt ve parola yenileme ayrı), âyetin işareti ve kaynakçası (`ayet_isareti.py`), cevapların tonu,
+  yeni örnekler. Ayrıntı `KAYIT.md` › S16.
 - S14 Bütün İslâm âlemine açılış (2026-11-28, yayında): beş karar (Kur'ân ve Sünnet merkezli, "Risale-i Nur'dan"
   modu, Risale adıyla öne çıkan kütüphane, çatıda Âyinedâr, fıkıhta hüküm yok), envanter, genel ölçü seti, genel sayfa
   (bütün kütüphaneler açık, `search_all`), anlatım, yayın ve duyuru, ince ayarlar (S14.8). S14.7 S15'e katıldı.

@@ -455,6 +455,46 @@ ve sırası `docs/tefsir-pilot-degerlendirme.md` "Nihai adım listesi"nde.
 
 #### Kimlikli işler (2026-11-09'dan sonra)
 
+**S16. Arayüz ve kullanım kolaylığı — kapanış kaydı** (2026-11-29; "Sıradaki"deki son hâli, değiştirilmeden).
+Kullanıcının notları (2026-11-29) 11 maddeydi; 9. madde (e-postanın logosu) bırakıldı, 11. madde (büyüme) ölçümle
+kullanıcıya kaldı. Sonuçlar: S16.4 ölçümü genel `20261129-121815-…`, Risale `20261129-121959-…` (karşılaştırma
+2026-11-28 14.29); S16.5 ölçümü genel `20261129-123817-…`, Risale `20261129-124007-…` (etiketle açılan cevap 21/55 →
+0, "siz"li cevap 10/55 → 46, doğrulanan atıf %96,7 → %97,2); kullanıcı yerelde denedi ("çok çok iyi"). Örnek
+adayları `data/interim/sohbet/ornek-s16/` (her sorudan 4), seçilen iman-2 ve hastalik-2; alıntıları veritabanıyla
+yeniden karşılaştırıldı, hepsi tuttu. Ara işler: sohbet arayüz denemesi S13.23.3 ve S14'e göre güncellendi (93 kontrol).
+
+- S16 **Arayüz ve kullanım kolaylığı** (kullanıcının kararı ve notları, 2026-11-29; sıranın önünde). Alt adımlar
+  sırayla, her biri ayrı yayın:
+  - S16.1 Küçük düzeltmeler. Çatının ana sayfasında örnek cevapların açıklaması yalnız "Aşağıdaki iki cevap
+    Âyinedâr'ın sohbetinden alındı." olur (alıntıların denetlendiği bilgi "Neye güvenebilirsiniz"e kısa, tarihsiz ve
+    modelsiz bir cümleyle taşınır);
+    sayılardan 6.236 âyet çıkar (Türkçe ve İngilizce; S13.23.2'de çıkmıştı, S14.5'te geri girdi: bir daha girmez).
+    Sohbetin sol üstündeki ad ve simge `ayinedar.org`'a gider (telefonda çekmecede; Ayarlar › Belgeler'de de "Ana
+    sayfa"); okuma platformu (`read.`) ve ar-ge masası (`lab.`, girişi ve giriş sayfaları dahil) da ana sayfaya döner.
+  - S16.2 Seçici satırı ve soru etiketleri. Soru balonunda kütüphane etiketleri, seçim varsayılanla aynıysa görünmez;
+    okuyucu kendi seçimini yaptıysa tek, kısa etiket (kısa adlarla, ör. "Risale · Hadis"); mod etiketi bugünkü gibi
+    yalnız Serbest soru dışında. Telefonda mod düğmesi ve kütüphane işareti tek satıra sığar (dar ekranda kısa adlar ya
+    da simge ve sayı, "Mod" ön eki düşer); telefon genişliğinde ekran görüntüsüyle denetlenir.
+  - S16.3 Hesap akışı. Kayıtlı adrese kayıt sayfasından kod gitmez: "Bu hesap zaten kayıtlı, lütfen giriş yapın."
+    (giriş bağlantısıyla); parola yenileme giriş ekranındaki "Parolamı unuttum"dan ayrı yoldur (bugün kayıt ve
+    yenileme tek akış). Bilinen bedel: bir adresin kayıtlı olduğu anlaşılabilir (kullanıcı kabul etti).
+  - S16.4 Âyetin işareti ve kaynakçası. Model âyet için `[[kuran:<sûre>:<âyet>]]` (aralık da) yazar; harekeli metni
+    (Tanzil) ve Türkiye Diyanet Vakfı mealini etiketiyle sunucu koyar, Kaynaklar'a âyetin satırı girer (Kur'ân-ı
+    Kerîm, Tanzil; meal: Türkiye Diyanet Vakfı): model Arapçayı kopyalamaz, meallerin adını karıştıramaz, Tanzil'in
+    kaynak gösterme şartı her cevapta yerine gelir. Talimatın meal kuralları (`sohbet.VERSES`) buna göre sadeleşir.
+    Yalnız sohbet: MCP talimatı bayt bayt aynı kalır. Ölçüm `olc --hizli`, 29 soru ve genel set; nâşirin meali
+    (Risale'nin alıntısıyla gelen) bugünkü gibi. S13.19.3'ün âyet görünümü bunun üstüne kurulur. Kararlar
+    (kullanıcı, 2026-11-29): Türk hattı (okuma platformuyla aynı; araçlar ve denetim Tanzil'e dayanır), her zaman tam
+    âyet, işaret başına en çok 8 âyet (uzun aralığı sunucu keser ve söyler), meal her âyetin altında etiketiyle.
+  - S16.5 Cevapların tonu. Daha cana yakın: soruya insanca bir cümleyle girmek, başlıklar yalnız uzun cevapta, sonda
+    devam kapısı; iltifat ve dolgu yok. Talimata ton bloğu, ölçüm (`olc --hizli`, alıntı disiplini bozulmamalı), eski
+    ve yeni cevaplar yan yana (`scripts/s12-karsilastir.py`), kullanıcı okuyup seçer. S16.4'ten sonra (ikisi de
+    talimatı değiştirir, ayrı ölçülür).
+  - Yayın: her alt adım bitip denetlenince sormadan gönderilir (`deploy.sh --site` ya da `--sohbet`, gerekirse
+    araç çıktısı kaydıyla); S16.4 ve S16.5 ölçüm raporu ve yan yana cevaplar kullanıcıya gösterilmeden gitmez. Ana
+    sayfanın iki örnek cevabı ve sohbetin rehber konuşması S16.5'ten sonra yeniden üretilir, kullanıcı seçer
+    (kısaltılmadan, düzeltilmeden ilkesi). Kararlar kullanıcının, 2026-11-29.
+
 **S14. Bütün İslâm âlemine açılış — kapanış kaydı** (2026-11-28 akşam; "Sıradaki"deki son hâli, değiştirilmeden;
 S14.7 S15'e katıldı):
 
