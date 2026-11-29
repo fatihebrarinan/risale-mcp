@@ -103,9 +103,18 @@ ayinedar.org {
 	}
 }
 
-# Eklentilerin tanıtımı (S13.22'de buraya taşınacak); o zamana kadar risalemcp.com'a, geçici
+# S13.22 (2026-11-29): eklentilerin tanıtımı. risalemcp.com'la aynı dosyalar (/var/www/risalemcp, depodaki site/);
+# kanonik adres burasıdır (sayfalardaki <link rel="canonical">, Open Graph ve site haritası; scripts/site-uret.py).
+# risalemcp.com dizin başvurularındaki adresler bozulmasın diye kalır; tam taşıma başvurular sonuçlanınca (S14.1 K4).
+# risalemcp.com'un eski adres yönlendirmeleri (/sohbet, /oku, /taslak, yazılar) burada yoktur: o adresler hiç
+# burada olmadı. Favicon ve simgeler aynı dosyalardır (Claude eklenti simgesini yine risalemcp.com kökünden alır).
 connect.ayinedar.org {
-	redir https://risalemcp.com{uri} 302
+	encode gzip
+	header Strict-Transport-Security "max-age=31536000"
+	header X-Content-Type-Options nosniff
+	header Referrer-Policy strict-origin-when-cross-origin
+	root * /var/www/risalemcp
+	file_server
 }
 
 # S13.15.5: okuma platformu ve ar-ge masası (2026-11-27'ye kadar risalemcp.com/oku/ ve /taslak/). Dosyalar statik:

@@ -33,3 +33,25 @@ def test_set_meta():
     text = "---\nbaslik: X\ntarih: 2026-01-01\ndurum: taslak\n---\n\nGövde.\n"
     new = S._set_meta(S._set_meta(text, "durum", "yayinda"), "tarih", "2026-02-02")
     assert "durum: yayinda" in new and "tarih: 2026-02-02" in new and new.endswith("Gövde.\n")
+
+
+def test_connector_pages_canonical_on_connect():
+    """S13.22: eklenti sayfaları iki alan adında aynı dosyalardır, kanonik adres `connect.ayinedar.org`."""
+    pages = sorted((ROOT / "site").glob("*.html")) + sorted((ROOT / "site" / "en").glob("*.html"))
+    assert pages
+    for page in pages:
+        text = page.read_text(encoding="utf-8")
+        rel = "/" + page.relative_to(ROOT / "site").as_posix()
+        rel = rel[: -len("index.html")] if rel.endswith("index.html") else rel
+        assert text.count('rel="canonical"') == 1, page
+        assert f'<link rel="canonical" href="https://connect.ayinedar.org{rel}">' in text, page
+        assert f'<meta property="og:url" content="https://connect.ayinedar.org{rel}">' in text, page
+    assert "https://risalemcp.com" not in (ROOT / "site" / "sitemap.xml").read_text(encoding="utf-8")
+    assert "Sitemap: https://connect.ayinedar.org/sitemap.xml" in (ROOT / "site" / "robots.txt").read_text()
+
+
+def test_canonical_skips_noindex(tmp_path):
+    page = S.SITE / "x.html"
+    text = '<meta name="robots" content="noindex">\n<meta name="description" content="d">\n<link rel="canonical" href="eski">'
+    assert "canonical" not in S.canonical(text, page)
+    assert '<link rel="canonical" href="https://connect.ayinedar.org/x.html">' in S.canonical('<meta name="description" content="d">', page)

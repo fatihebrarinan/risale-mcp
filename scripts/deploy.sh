@@ -126,7 +126,7 @@ fi
 
 echo "kod gönderiliyor…"
 git ls-files -z | rsync -az --from0 --files-from=- -e "${SSH[*]}" ./ "$HOST:$DEST/"
-# Tanıtım sitesi (risalemcp.com; Caddy /var/www/risalemcp'den sunar, bkz. docs/Caddyfile)
+# Eklentilerin tanıtımı (connect.ayinedar.org ve risalemcp.com aynı klasörden; Caddy /var/www/risalemcp, bkz. docs/Caddyfile)
 "${SSH[@]}" "$HOST" "mkdir -p /var/www/risalemcp"
 rsync -az --delete -e "${SSH[*]}" site/ "$HOST:/var/www/risalemcp/"
 send_ayinedar

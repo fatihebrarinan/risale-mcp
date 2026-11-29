@@ -3,14 +3,16 @@
 ve alt bilgi, sayılar, site haritaları.
 
 İki site var (S13.15.6, 2026-11-27): **çatı** `ayinedar.org` (`site-ayinedar/`: ana sayfa, Yenilikler, Çalışmalar,
-belgeler, gizlilik ve şartlar; `en/`) ve **eklentilerin tanıtımı** `risalemcp.com` (`site/`; S13.22'de
-`connect.ayinedar.org`'a taşınacak). Yazılar yalnız çatıdadır; risalemcp.com'daki eski adresleri Caddy 308 ile çatıya
+belgeler, gizlilik ve şartlar; `en/`) ve **eklentilerin tanıtımı** (`site/`). Eklentilerin sayfaları S13.22'den
+(2026-11-29) beri iki alan adında aynı dosyalardır: `connect.ayinedar.org` kanoniktir (kanonik etiket, Open Graph, site
+haritası), `risalemcp.com` dizin başvurularındaki adresler bozulmasın diye kalır (tam taşıma başvurular sonuçlanınca,
+S14.1 K4). Yazılar yalnız çatıdadır; risalemcp.com'daki eski adresleri Caddy 308 ile çatıya
 yönlendirir (`docs/Caddyfile`). Çatının `style.css`, `site.js` ve Naskh yazı tipi `site/`'tan kopyalanır (tek kaynak);
 çatıya özgü görünüş `site-ayinedar/ayinedar.css`'tedir. Yazının içindeki, çatıda olmayan ama risalemcp.com'da olan
-iç bağlantı (`/klasik.html`, `/claude.html`…) tam adrese çevrilir (`cross_links`).
+iç bağlantı (`/klasik.html`, `/claude.html`…) `connect.` tam adresine çevrilir (`cross_links`).
 
     python3 scripts/site-uret.py                    # hepsi (taslaklar yalnız önizlemeye)
-    python3 scripts/site-uret.py --resim            # bir de risalemcp.com'un paylaşım resmi (site/img/paylasim.png;
+    python3 scripts/site-uret.py --resim            # bir de eklentilerin paylaşım resmi (site/img/paylasim.png;
                                                     # uvx cairosvg); çatınınki scripts/paylasim-ayinedar.py cati
     python3 scripts/site-uret.py onizle             # üretir ve yerelde açar: http://127.0.0.1:8090/onizleme/
     python3 scripts/site-uret.py yayinla <ad>       # taslağı yayımlar (durum, tarih, dosya adı; bağlantı denetimi)
@@ -39,9 +41,10 @@ Sonra: scripts/deploy.sh --code (önizleme de onunla gider: lab.ayinedar.org/oni
   `durum: yayinda`, `tarih` bugün, dosya adı bugünün tarihiyle (adres yayından sonra değişmez); Çalışmalar yazısıysa
   Yeniliklere kısa duyuru **taslak** olarak yazılır (o da `yayinla` ile).
 - Çıktı: `site-ayinedar/<tür>/<ad>.html`, `site-ayinedar/<tür>.html` (en yeni üstte), `site-ayinedar/<tür>.xml`
-  (RSS 2.0; `guid` eski risalemcp.com adresidir, okuyucular taşınan yazıyı yeni sanmasın).
+  (RSS 2.0; `guid` eski risalemcp.com adresidir, `OLD_BASE`: okuyucular taşınan yazıyı yeni sanmasın).
 - Open Graph: iki sitenin kökündeki ve `en/` altındaki her sayfada `<!-- og -->` ile `<!-- /og -->` arası her seferinde
   yeniden yazılır (yoksa `</title>` satırından sonra eklenir); başlık `<title>`'dan, açıklama `description`'dan.
+  Kanonik adres (`<link rel="canonical">`, açıklamanın ardında) iki sitede de buradan yazılır (`canonical`).
   WhatsApp önizlemeyi adres başına önbelleğe alır: etiket değişince eski paylaşımlar bir süre eski görünür.
 - Ana sayfalar (`site-ayinedar/index.html`, `site/index.html` tam adresle): `<!-- son-yenilik -->` arasında son yazıya şerit, `<!-- son-yenilikler -->` arasında
   son üç yazı.
@@ -72,11 +75,12 @@ from pathlib import Path
 from urllib.parse import quote
 
 ROOT = Path(__file__).resolve().parent.parent
-SITE = ROOT / "site"                       # risalemcp.com: eklentilerin tanıtımı
+SITE = ROOT / "site"                       # eklentilerin tanıtımı: connect.ayinedar.org ve risalemcp.com
 CATI = ROOT / "site-ayinedar"              # ayinedar.org: çatı (S13.15.6); yazılar burada
 PREVIEW = ROOT / "data" / "interim" / "onizleme"     # deploy: /var/www/ozel/taslak/onizleme/ (lab.ayinedar.org, girişli)
 PREVIEW_URL = "/onizleme"                 # lab.ayinedar.org; sitenin dosyalarını Caddy orada da verir
-BASE = "https://risalemcp.com"
+BASE = "https://connect.ayinedar.org"     # S13.22: eklenti sayfalarının kanonik adresi
+OLD_BASE = "https://risalemcp.com"        # aynı dosyalar burada da; RSS guid'leri bu adresle kalır
 CATI_BASE = "https://ayinedar.org"
 CHAT = "https://chat.ayinedar.org/"
 IMAGE = "/img/paylasim.png"                # iki sitede de aynı yolda, ayrı resim (çatınınki `--resim` ile değil,
@@ -549,7 +553,7 @@ def rss(kind: Kind, posts: list[Post]) -> str:
     items = "\n".join(f"""  <item>
     <title>{html.escape(p.title)}</title>
     <link>{CATI_BASE}{p.path}</link>
-    <guid isPermaLink="false">{BASE}{p.path}</guid>
+    <guid isPermaLink="false">{OLD_BASE}{p.path}</guid>
     <pubDate>{stamp(p.day)}</pubDate>
     <description>{html.escape(p.summary)}</description>
   </item>""" for p in posts)
@@ -599,6 +603,19 @@ OLD_ICONS = ('<link rel="icon" type="image/png" sizes="256x256" href="/icon.png"
              '<link rel="apple-touch-icon" href="/icon.png">')
 
 
+def canonical(text: str, path: Path) -> str:
+    """Sayfanın kanonik adresi açıklamanın ardına yazılır (noindex ve 404 sayfasında yazılmaz, eskisi silinir)."""
+    cati = path.is_relative_to(CATI)
+    rel = "/" + path.relative_to(CATI if cati else SITE).as_posix()
+    rel = rel[: -len("index.html")] if rel.endswith("index.html") else rel
+    tag = f'<link rel="canonical" href="{CATI_BASE if cati else BASE}{rel}">'
+    text = re.sub(r'\n<link rel="canonical" href="[^"]*">', "", text)
+    if not re.search(r'<meta name="robots" content="[^"]*noindex', text) and path.name != "404.html":
+        text = re.sub(r'(<meta name="description" content="[^"]*">)', lambda m: m.group(1) + "\n" + tag, text,
+                      count=1)
+    return text
+
+
 def cati_head(text: str, path: Path) -> str:
     """Çatının sayfasının başı: Âyinedâr simgeleri, `ayinedar.css`, başlığın soneki, kanonik adres (noindex değilse).
     Başka betiğin ürettiği sayfa da (isarat-usul) böyle düzelir."""
@@ -610,15 +627,7 @@ def cati_head(text: str, path: Path) -> str:
         text = re.sub(r'(<link rel="stylesheet" href="/style.css\?v=\d+">)',
                       lambda m: m.group(1) + f'\n<link rel="stylesheet" href="/ayinedar.css?v={ASSET_VERSION}">', text,
                       count=1)
-    rel = "/" + path.relative_to(CATI).as_posix()
-    rel = rel[: -len("index.html")] if rel.endswith("index.html") else rel
-    canonical = f'<link rel="canonical" href="{CATI_BASE}{rel}">'
-    noindex = re.search(r'<meta name="robots" content="[^"]*noindex', text)
-    text = re.sub(r'\n<link rel="canonical" href="[^"]*">', "", text)
-    if not noindex and path.name != "404.html":
-        text = re.sub(r'(<meta name="description" content="[^"]*">)', lambda m: m.group(1) + "\n" + canonical, text,
-                      count=1)
-    return text
+    return canonical(text, path)
 
 
 def frame(path: Path, current: str | None = None) -> bool:
@@ -640,8 +649,7 @@ def frame(path: Path, current: str | None = None) -> bool:
         nav, footer = nav_html(here, en.group(1) if en else "/en/"), FOOTER
     new = re.sub(r"<nav>.*?</nav>", lambda _: nav, text, count=1, flags=re.S)
     new = re.sub(r"<footer>.*?</footer>", lambda _: footer, new, count=1, flags=re.S)
-    if path.is_relative_to(CATI):
-        new = cati_head(new, path)
+    new = cati_head(new, path) if path.is_relative_to(CATI) else canonical(new, path)
     if new != text:
         path.write_text(new, encoding="utf-8")
     return new != text
@@ -741,7 +749,8 @@ def _target(root: Path, href: str) -> Path:
 
 
 def cross_links(body: str) -> str:
-    """Yazının çatıda olmayan ama risalemcp.com'da olan iç bağlantısı (eklenti sayfaları, kurulum) tam adres olur."""
+    """Yazının çatıda olmayan ama eklentilerin sitesinde olan iç bağlantısı (eklenti sayfaları, kurulum) tam adres
+    (`connect.`) olur."""
     def fix(m: re.Match) -> str:
         href = m.group(1)
         path = href.split("#", 1)[0].split("?", 1)[0]
@@ -782,7 +791,7 @@ def share_image() -> None:
     <text x="412" y="410" font-size="28" fill="#a3ada7">Yapay zekâya metinden ayrılmadan,</text>
     <text x="412" y="450" font-size="28" fill="#a3ada7">her alıntı cümle düzeyinde adresli</text>
   </g>
-  <text x="1104" y="560" font-family="DejaVu Sans" font-size="26" fill="#7cc59d" text-anchor="end">risalemcp.com</text>
+  <text x="1104" y="560" font-family="DejaVu Sans" font-size="26" fill="#7cc59d" text-anchor="end">connect.ayinedar.org</text>
 </svg>"""
     target = SITE / IMAGE.lstrip("/")
     target.parent.mkdir(parents=True, exist_ok=True)
