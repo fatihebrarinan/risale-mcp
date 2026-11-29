@@ -73,13 +73,13 @@ tutulur: kullanıcının kararı, 2026-11-19 ve 2026-11-27; eski notlar `KAYIT.m
   sayfaya dönüş, telefonda tek satır seçici, "zaten kayıtlı" ve "Parolamı unuttum", âyetin işareti `[[kuran:…]]`
   (Türk hattı, Vakıf meali, Kaynaklar'da), daha sıcak ton; ana sayfanın iki örneği ve rehber konuşması yenilendi
   (iman-2, hastalik-2; `scripts/ornek-html.py`). **Önde S17** (sayaç ve hesapsız soru; kullanıcının kararı,
-  2026-11-29), sonra S13.22, S13.19.1. **S17.1 yayında (2026-11-29 13.21)**: rapor `scripts/sunucu.sh sayac
-  [--gun 7]`; bir gün yalnız sayaç çalışır, **2026-11-30'da kullanıcı sayıları görür**, sonra S17.2 yayımlanır. **S17.2 hazır,
-  commit'li, yayında değil** (kullanıcının kararı: kök adres hesapsız okuyucuya doğrudan sohbeti açar, şeritte kalan hak,
-  kayıt ve giriş; tanıtımlı kayıt `/kayit`'te). Yayın: `scripts/deploy.sh --sohbet`, aynı gün çatının ana sayfasındaki
-  "E-posta adresinizle hesap açılır." cümlesi hesapsız denemeyi söyleyecek şekilde değişir (`deploy.sh --site`).
-  Kullanımın ilk ölçümü (2026-11-29, `sohbet.db`): 22 hesap (17'si soru sordu), 64 soru, ≈0,58 $; ikinci bir gün gelen
-  yalnız 3 hesap. Büyüme kararı (reklam, hesapsız deneme) kullanıcıda.
+  2026-11-29), sonra S13.22, S13.19.1. **S17.1 yayında (2026-11-29 13.21)**, rapor `scripts/sunucu.sh sayac
+  [--gun 7]`. **S17.2 yayında (2026-11-29 akşam;** kullanıcının kararı: bir gün beklemeden, bağlantıyı yeni alanlar
+  kaybolmasın): kök adres hesapsız okuyucuya sohbeti açar, hak sayısı söylenmez (3 soru, bağlantı başına 10, günde 2 $;
+  kullanıcının kararı), çatıda "Hesap açmadan da sorabilirsiniz." Sayaçta hesapsız öncesi yalnız birkaç saat var.
+  **≈2026-12-06 S17.3:** bir haftalık ölçüm (sayaç, yeni hesap, soran hesap, misafir soruları `usage.email` 'misafir').
+  Bekleyen küçük hata: kullanıcının tarayıcısında (yerel deneme, gizli pencere, koyu tema) sohbetin SVG'leri (ayna,
+  sol üst simge) görünmedi; headless Brave'de görünüyor, sebep bulunmadı (kullanıcı "sonra" dedi).
 - **Önceki adım (2026-11-28 akşam): sıra yeniden kuruldu** (kullanıcının kararları, aşağıda "Sıra"). S14 bitti ve
   yayında (genel sayfa, S14.8'in ince ayarları; duyuru `ayinedar.org/yenilikler/2026-11-28-kuran-ve-sunnet-etrafinda.html`),
   ayrıntısı `KAYIT.md` › S14. Modlar yeni iş S15. **Önde S13.22**, sonra S13.19.1. `search_all`'ın sırası (tefsir,
