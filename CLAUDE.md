@@ -584,7 +584,7 @@ Adımların geçmişi `KAYIT.md`'dedir (2026-11-19'a kadar `PLANLAR.md` "Kayıt"
   yazısı Literata alt kümesi (`scripts/literata-alt.py`), Hakkında `/hakkinda`. Claude API ile, yalnız Risale, model Haiku 5.5
   medium (`SOHBET_MODEL`, `SOHBET_EFFORT`; S12.1 ölçümü: `golden run … --model`, yan yana okuma `scripts/s12-karsilastir.py`). Hesaplar `sohbet_hesap.py`:
   davetli bölümden ayrı (`data/sohbet.db`, çerez `sohbet_oturum`), e-posta doğrulama koduyla kayıt ve parola yenileme
-  tek akış, sınırlar modülün başında; e-posta Scaleway Transactional Email (AB; `.env` `SCW_SECRET_KEY`,
+  (S16.3'ten beri iki kapı: kayıt kayıtlı adrese kod göndermez, "Parolamı unuttum" `parola`), sınırlar modülün başında; e-posta Scaleway Transactional Email (AB; `.env` `SCW_SECRET_KEY`,
   `SCW_PROJECT_ID`; kökteki SPF'te `include:_spf.tem.scaleway.com`, MX'ler `destek@` yönlendirmesinindir, dokunulmaz),
   geliştirmede `serve --dev` (e-posta `data/interim/sohbet/eposta.log`'a). Kod sayfası iletinin akıbetini sayfaya özgü jetonla sorar (S13.23.1, `kayit/eposta`,
   `delivery`: teslim süresi ya da teslim edilemeyişin sebebi); son iletilerin teslim süreleri

@@ -123,14 +123,25 @@ def test_web_flow(client, mailer):
     assert r.status_code == 303 and r.headers["location"] == "/sohbet/"           # açık yönlendirme yok
 
 
-def test_web_does_not_reveal_account(client, store, mailer):
+def test_web_register_and_reset_are_separate(client, store, mailer):
+    """S16.3 (kullanıcının kararı, 2026-11-29): kayıtlı adrese kayıt kodu gitmez, "zaten kayıtlı" denir; parola
+    yenileme ayrı kapıdır ve yalnız kayıtlı adrese gönderir."""
     code, _ = store.new_code("var@b.co", 100, now=1)
     store.redeem("var@b.co", code, PW, now=2)
+    sent = len(mailer.sent)
     a = client.post("/sohbet/kayit", data={"email": "var@b.co"})
-    b = client.post("/sohbet/kayit", data={"email": "yok@b.co"})
-    strip = lambda t: re.sub(r'data-t="[^"]*"', "", t.replace("var@b.co", "X").replace("yok@b.co", "X"))
-    assert strip(a.text) == strip(b.text)                             # sayfa aynı; yalnız e-postanın metni farklı
-    assert "parolasını yenilemek" in mailer.sent[-2][2] and "hesap açmak" in mailer.sent[-1][2]
+    assert a.status_code == 409 and "zaten kayıtlı" in a.text and 'href="/sohbet/giris"' in a.text
+    assert len(mailer.sent) == sent                                   # kod gitmedi
+    b = client.post("/sohbet/parola", data={"email": "yok@b.co"})
+    assert b.status_code == 404 and "kayıtlı bir hesap yok" in b.text and len(mailer.sent) == sent
+    c = client.post("/sohbet/parola", data={"email": "var@b.co"})
+    assert c.status_code == 200 and "yeni parolanızı" in c.text and 'action="/sohbet/parola"' in c.text
+    assert "parolasını yenilemek" in mailer.sent[-1][2]
+    r = client.post("/sohbet/kayit/kod", data={"email": "var@b.co", "code": last_code(mailer),
+                                               "password": PW + "x", "password2": PW + "x"})
+    assert r.status_code == 303
+    client.cookies.clear()
+    assert 'href="/sohbet/parola"' in client.get("/sohbet/giris").text    # girişte "Parolamı unuttum"
 
 
 def test_web_delete_account(client, store, mailer):

@@ -5,9 +5,11 @@ doğrular (sınırsız hesap açılmasın). Hesaplar davetli bölümün hesaplar
 `data/sohbet.db`, ayrı çerez. Sebep: kendi açılan hesap `/taslak/` ya da `/oku/`'ya hiçbir yoldan giremesin; sohbet
 ileride kendi alan adına taşınacak (S12.8); saklananlar ayrı anlatılır. Parola özeti ve kilit kuralı `auth.py`'dekidir.
 
-Akış tektir, kayıt ve parola yenileme aynı yoldan: (1) adres yazılır, (2) adrese 6 haneli kod gider (10 dk, en çok
-5 deneme), (3) kod ve yeni parola yazılır: hesap yoksa açılır, varsa parolası değişir (oturumları kapanır), giriş
-yapılmış olur. Sayfa hesabın var olup olmadığını söylemez (adres yoklanamasın); yalnız e-postanın metni farklıdır.
+Akış: (1) adres yazılır, (2) adrese 6 haneli kod gider (10 dk, en çok 5 deneme), (3) kod ve yeni parola yazılır: hesap
+yoksa açılır, varsa parolası değişir (oturumları kapanır), giriş yapılmış olur. S16.3'ten beri (kullanıcının kararı,
+2026-11-29) iki kapısı var: kayıt (`kayit`) kayıtlı adrese kod göndermez, "zaten kayıtlı, giriş yapın" der; parola
+yenileme (`parola`, girişteki "Parolamı unuttum") yalnız kayıtlı adrese gönderir. Bedeli bilerek kabul edildi: bir
+adresin kayıtlı olduğu anlaşılabilir (önceden sayfa bunu söylemiyordu). Kodu doğrulayan uç (`kayit/kod`) ortaktır.
 
 Sınırlar (kötüye kullanım ve e-posta servisinin kotası): aynı adrese 60 sn'de bir, günde en çok 5 kod; aynı IP'den
 saatte en çok 10 kod (IP yalnız bellekte sayılır, yazılmaz); bütün site günde en çok `SOHBET_GUNLUK_KOD` (200) kod.
@@ -888,11 +890,10 @@ LOGIN = """<h1>Giriş yapın</h1>
 <button type="submit">Giriş yap</button>
 </form>
 <p class="gecis">Hesabınız yok mu? <a href="{p}kayit">Hesap oluşturun</a></p>
-<p class="gecis small"><a href="{p}kayit">Parolamı unuttum</a></p>"""
+<p class="gecis small"><a href="{p}parola">Parolamı unuttum</a></p>"""
 
 REGISTER = """<h1>Hesap oluşturun</h1>
-<p>E-posta adresinizi yazın, adresinize 6 haneli bir doğrulama kodu gönderelim. Parolanızı unuttuysanız da aynı yoldan
-yenisini belirlersiniz.</p>
+<p>E-posta adresinizi yazın, adresinize 6 haneli bir doğrulama kodu gönderelim.</p>
 {message}
 <form method="post" action="{p}kayit">
 <label>E-posta<input type="email" name="email" autocomplete="email" required value="{email}"></label>
@@ -900,9 +901,19 @@ yenisini belirlersiniz.</p>
 </form>
 <p class="gecis">Zaten hesabınız var mı? <a href="{p}giris">Giriş yapın</a></p>"""
 
+# S16.3: parola yenileme ayrı kapı (yalnız kayıtlı adrese kod gider)
+RESET = """<h1>Parolanızı yenileyin</h1>
+<p>Hesabınızın e-posta adresini yazın, adresinize 6 haneli bir doğrulama kodu gönderelim. Kodla yeni parolanızı
+belirlersiniz.</p>
+{message}
+<form method="post" action="{p}parola">
+<label>E-posta<input type="email" name="email" autocomplete="email" required value="{email}"></label>
+<button type="submit">Kod gönder</button>
+</form>
+<p class="gecis">Parolanızı hatırladınız mı? <a href="{p}giris">Giriş yapın</a></p>"""
+
 CODE_FORM = """<h1>Kodu yazın</h1>
-<p><strong>{email_text}</strong> adresine bir doğrulama kodu gönderdik. Kodu ve kendinize bir parola yazın. Hesabınız
-varsa parolanız yenilenir.</p>
+<p><strong>{email_text}</strong> adresine bir doğrulama kodu gönderdik. {what}</p>
 <p class="small" id="eposta-durum" data-t="{token}" hidden></p>
 <p class="small">Gelen kutunuzda göremezseniz <strong>İstenmeyen (Spam)</strong> ya da <strong>Gereksiz</strong>
 klasörüne bakın. Orada bulursanız "Spam değil" diye işaretleyin, sonraki e-postalarımız gelen kutunuza düşer.</p>
@@ -916,7 +927,7 @@ klasörüne bakın. Orada bulursanız "Spam değil" diye işaretleyin, sonraki e
 <p class="small">Devam ederek sohbet sayfasının <a href="{p}sartlar">kullanım şartlarını</a> ve
 <a href="{p}gizlilik">gizlilik politikasını</a> kabul etmiş olursunuz.</p>
 </form>{script}
-<form method="post" action="{p}kayit" class="yalin">
+<form method="post" action="{p}{again}" class="yalin">
 <input type="hidden" name="email" value="{email}"><button class="link" type="submit">Yeni kod gönder</button>
 </form>"""
 
@@ -986,7 +997,7 @@ def build_app(store: Store, mailer, config: Config = Config(), limiter: IpLimite
     sent_mail: dict[str, list] = {}
 
     def code_page(email: str, message: str = "", status: int = 200, mail_id: str = "",
-                  sent_at: float | None = None) -> HTMLResponse:
+                  sent_at: float | None = None, reset: bool = False) -> HTMLResponse:
         token = ""
         if mail_id:
             import secrets
@@ -995,7 +1006,9 @@ def build_app(store: Store, mailer, config: Config = Config(), limiter: IpLimite
                 del sent_mail[k]
             token = secrets.token_urlsafe(16)
             sent_mail[token] = [mail_id, now, email, sent_at]
+        what = "Kodu ve yeni parolanızı yazın." if reset else "Kodu ve kendinize bir parola yazın."
         body = CODE_FORM.format(p=p, email=esc(email), email_text=esc(email), message=message, min=MIN_PASSWORD,
+                                what=what, again="parola" if reset else "kayit",
                                 token=esc(token), script=f'<script src="{p}kod.js" defer></script>' if token else "")
         if token:
             body = body.replace('data-t="', f'data-url="{p}kayit/eposta" data-t="', 1)
@@ -1047,44 +1060,61 @@ def build_app(store: Store, mailer, config: Config = Config(), limiter: IpLimite
                                                next=esc(safe_next(str(form.get("next", ""))))), 401, intro=True)
         return signed_in(RedirectResponse(safe_next(str(form.get("next", ""))), status_code=303), email, request)
 
-    async def register(request: Request):
+    def entry_page(reset: bool, message: str = "", email: str = "", status: int = 200) -> HTMLResponse:
+        if reset:
+            return shell("Parola", RESET.format(p=p, message=message, email=esc(email)), status, intro=True)
+        return shell("Hesap", REGISTER.format(p=p, message=message, email=esc(email)), status, intro=True)
+
+    async def send_code(request: Request, reset: bool):
+        """S16.3: kayıt (`reset` yanlış) ve parola yenileme aynı gönderimi kullanır; kapıları ayrıdır."""
         if request.method == "GET":
-            return shell("Hesap", REGISTER.format(p=p, message="", email=""), intro=True)
+            return entry_page(reset)
         form = await request.form()
         email = norm_email(str(form.get("email", ""))[:200])
         if not EMAIL.match(email):
-            return shell("Hesap", REGISTER.format(p=p, message=err("Geçerli bir e-posta adresi yazın."),
-                                                  email=esc(email)), 400, intro=True)
+            return entry_page(reset, err("Geçerli bir e-posta adresi yazın."), email, 400)
+        exists = store.exists(email)
+        if exists and not reset:                         # S16.3: kayıtlı adrese kayıt kodu gitmez
+            return entry_page(False, f'<p class="err">Bu hesap zaten kayıtlı, lütfen <a href="{p}giris">giriş '
+                                     f'yapın</a>. Parolanızı unuttuysanız <a href="{p}parola">yenileyin</a>.</p>',
+                              email, 409)
+        if reset and not exists:
+            return entry_page(True, f'<p class="err">Bu adresle kayıtlı bir hesap yok. <a href="{p}kayit">Hesap '
+                                    f'oluşturun</a>.</p>', email, 404)
         if not limiter.allow(client_ip(request)):
-            return shell("Hesap", REGISTER.format(p=p, message=err("Bu bağlantıdan çok kod istendi. Bir saat sonra "
-                                                                   "yeniden deneyin."), email=esc(email)), 429, intro=True)
+            return entry_page(reset, err("Bu bağlantıdan çok kod istendi. Bir saat sonra yeniden deneyin."), email, 429)
         sent_at = time.time()
         try:
             code, existing = store.new_code(email, config.daily_codes, now=sent_at)
         except TooSoon as e:                             # kod zaten gönderilmiş: kod sayfası açık kalsın
-            return code_page(email, err(str(e)), 429)
+            return code_page(email, err(str(e)), 429, reset=reset)
         except Refused as e:
-            return shell("Hesap", REGISTER.format(p=p, message=err(str(e)), email=esc(email)), 429, intro=True)
+            return entry_page(reset, err(str(e)), email, 429)
         subject, text = code_message(config, code, existing)
         try:
             mail_id = await asyncio.to_thread(mailer.send, email, subject, text) or ""   # olay döngüsünü tıkamasın
         except Exception:                                # servis hatası: kullanıcıya sade ileti, ayrıntı günlükte
             import logging
             logging.exception("sohbet: doğrulama e-postası gönderilemedi")
-            return shell("Hesap", REGISTER.format(p=p, message=err("E-posta şu an gönderilemedi. Biraz sonra yeniden "
-                                                                   "deneyin."), email=esc(email)), 502, intro=True)
-        return code_page(email, mail_id=mail_id, sent_at=sent_at)
+            return entry_page(reset, err("E-posta şu an gönderilemedi. Biraz sonra yeniden deneyin."), email, 502)
+        return code_page(email, mail_id=mail_id, sent_at=sent_at, reset=reset)
+
+    async def register(request: Request):
+        return await send_code(request, reset=False)
+
+    async def reset_password(request: Request):
+        return await send_code(request, reset=True)
 
     async def redeem(request: Request):
         form = await request.form()
         email = norm_email(str(form.get("email", ""))[:200])
         password, again = str(form.get("password", "")), str(form.get("password2", ""))
         if password != again:
-            return code_page(email, err("İki parola aynı değil."), 400)
+            return code_page(email, err("İki parola aynı değil."), 400, reset=store.exists(email))
         try:
             store.redeem(email, str(form.get("code", ""))[:20], password)
         except Refused as e:
-            return code_page(email, err(str(e)), 400)
+            return code_page(email, err(str(e)), 400, reset=store.exists(email))
         return signed_in(RedirectResponse(p, status_code=303), email, request)
 
     async def logout(request: Request):
@@ -1146,6 +1176,7 @@ def build_app(store: Store, mailer, config: Config = Config(), limiter: IpLimite
     return SecurityHeaders(Starlette(exception_handlers={404: not_found}, lifespan=lifespan, routes=[
         Route(p, home), Route(f"{p}giris", login, methods=["GET", "POST"]),
         Route(f"{p}kayit", register, methods=["GET", "POST"]), Route(f"{p}kayit/kod", redeem, methods=["POST"]),
+        Route(f"{p}parola", reset_password, methods=["GET", "POST"]),
         Route(f"{p}kayit/eposta", mail_status), Route(f"{p}kod.js", code_js),
         Route(f"{p}cikis", logout, methods=["POST"]), Route(f"{p}hesap", delete, methods=["GET", "POST"]),
         Route(f"{p}api/ben", me), Route(f"{p}manifest.webmanifest", web_manifest), Route(f"{p}sw.js", worker),
