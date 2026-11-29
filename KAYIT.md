@@ -467,7 +467,10 @@ sayfalarına (Türkçe, İngilizce) "Google ile giriş" bölümü, kısa ömürl
 ve web istemcisini kurdu; `deploy.sh --sohbet`; canlıda yönlendirme Google'ın e-posta sayfasına hatasız gitti,
 kullanıcı kendi hesabıyla girdi, sorunsuz. Duyuru yazılmadı (kullanıcının kararı). Aynı gönderimle: rehber
 bildirimi hesapsız okuyucuya da çıkar, şeridin altında (kullanıcının kararı; arayüz denemesine üç kontrol, denemenin
-komutuna `SOHBET_CATI`). Logo ve marka doğrulaması istenirse ayrıca.
+komutuna `SOHBET_CATI`). Aynı gece marka doğrulaması da bitti: onay ekranına logo (`site-ayinedar/icon-maskable.svg`'den
+120×120 PNG, `data/interim/google/icon-maskable-120.png`; kenara kadar zeminli, Google daire içinde gösterebiliyor),
+ana sayfa `https://ayinedar.org` yerine `https://chat.ayinedar.org` (gizlilik bağlantısı onay ekranındakiyle birebir
+aynı olsun diye); kullanıcı doğrulattı ve yayımladı (Publish branding). Logo ya da ad değişirse doğrulama yeniden.
 
 - S18 **"Google ile devam et"** (kullanıcının kararı, 2026-11-29): kayıttaki en büyük takılma e-posta kodu (Proton
   süzgeci, teslim gecikmeleri). OpenID Connect yetki kodu akışı, PKCE ile; Google'dan yalnız `openid email` (ad ve
