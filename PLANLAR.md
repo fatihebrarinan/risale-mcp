@@ -123,7 +123,8 @@ Tefsir verisine 2026-12-13'te, D5 kuyruğu durunca tek dokunuş (B3, E6, D16), o
 - S16 **Arayüz ve kullanım kolaylığı** (kullanıcının kararı ve notları, 2026-11-29; sıranın önünde). Alt adımlar
   sırayla, her biri ayrı yayın:
   - S16.1 Küçük düzeltmeler. Çatının ana sayfasında örnek cevapların açıklaması yalnız "Aşağıdaki iki cevap
-    Âyinedâr'ın sohbetinden alındı." olur (alıntıların denetlendiği bilgisi "Neye güvenebilirsiniz"e taşınabilir);
+    Âyinedâr'ın sohbetinden alındı." olur (alıntıların denetlendiği bilgi "Neye güvenebilirsiniz"e kısa, tarihsiz ve
+    modelsiz bir cümleyle taşınır);
     sayılardan 6.236 âyet çıkar (Türkçe ve İngilizce; S13.23.2'de çıkmıştı, S14.5'te geri girdi: bir daha girmez).
     Sohbetin sol üstündeki ad ve simge `ayinedar.org`'a gider (telefonda çekmecede; Ayarlar › Belgeler'de de "Ana
     sayfa"); okuma platformu (`read.`) ve ar-ge masası (`lab.`, girişi ve giriş sayfaları dahil) da ana sayfaya döner.
@@ -139,11 +140,17 @@ Tefsir verisine 2026-12-13'te, D5 kuyruğu durunca tek dokunuş (B3, E6, D16), o
     Kerîm, Tanzil; meal: Türkiye Diyanet Vakfı): model Arapçayı kopyalamaz, meallerin adını karıştıramaz, Tanzil'in
     kaynak gösterme şartı her cevapta yerine gelir. Talimatın meal kuralları (`sohbet.VERSES`) buna göre sadeleşir.
     Yalnız sohbet: MCP talimatı bayt bayt aynı kalır. Ölçüm `olc --hizli`, 29 soru ve genel set; nâşirin meali
-    (Risale'nin alıntısıyla gelen) bugünkü gibi. S13.19.3'ün âyet görünümü bunun üstüne kurulur.
+    (Risale'nin alıntısıyla gelen) bugünkü gibi. S13.19.3'ün âyet görünümü bunun üstüne kurulur. Kararlar
+    (kullanıcı, 2026-11-29): Türk hattı (okuma platformuyla aynı; araçlar ve denetim Tanzil'e dayanır), her zaman tam
+    âyet, işaret başına en çok 8 âyet (uzun aralığı sunucu keser ve söyler), meal her âyetin altında etiketiyle.
   - S16.5 Cevapların tonu. Daha cana yakın: soruya insanca bir cümleyle girmek, başlıklar yalnız uzun cevapta, sonda
     devam kapısı; iltifat ve dolgu yok. Talimata ton bloğu, ölçüm (`olc --hizli`, alıntı disiplini bozulmamalı), eski
     ve yeni cevaplar yan yana (`scripts/s12-karsilastir.py`), kullanıcı okuyup seçer. S16.4'ten sonra (ikisi de
     talimatı değiştirir, ayrı ölçülür).
+  - Yayın: her alt adım bitip denetlenince sormadan gönderilir (`deploy.sh --site` ya da `--sohbet`, gerekirse
+    araç çıktısı kaydıyla); S16.4 ve S16.5 ölçüm raporu ve yan yana cevaplar kullanıcıya gösterilmeden gitmez. Ana
+    sayfanın iki örnek cevabı ve sohbetin rehber konuşması S16.5'ten sonra yeniden üretilir, kullanıcı seçer
+    (kısaltılmadan, düzeltilmeden ilkesi). Kararlar kullanıcının, 2026-11-29.
 - S13.22 **Eklenti sayfaları `connect.ayinedar.org`'da da** (eski S13.15.7; kullanıcının kararı, 2026-11-28 akşam:
   taşıma değil kopya, dizin kararlarını beklemez): eklentilerin tanıtımı ve kurulumu, belgeler, hata bildirin,
   gizlilik ve şartlar (İngilizceleriyle) `connect.ayinedar.org`'da da yayımlanır; risalemcp.com'dakiler yerinde kalır
