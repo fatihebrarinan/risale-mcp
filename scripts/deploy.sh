@@ -74,7 +74,7 @@ if [[ $SOHBET_ONLY == 1 ]]; then
     [[ -n "$changed" || $env_same == 0 ]] || { echo "sunucudakiyle aynı: gönderilecek bir şey yok"; exit 0; }
     # Çalışan kodu etkileyen ama sohbetin olmayan dosya: tam yol (--code), araç çıktısı kaydıyla
     other=$(grep -E '^(src/|pyproject\.toml$|uv\.lock$|docs/.*\.service$|docs/Caddyfile$)' <<<"$changed" \
-        | grep -vE '^src/risale_mcp/(sohbet\.py|sohbet_hesap\.py|sohbet_dene\.py|dosya\.py|kipler\.py|kutuphaneler\.py|ayet_dosyasi\.py|sohbet_assets/)' || true)
+        | grep -vE '^src/risale_mcp/(sohbet\.py|sohbet_hesap\.py|sohbet_dene\.py|dosya\.py|kipler\.py|kutuphaneler\.py|ayet_dosyasi\.py|ayet_isareti\.py|sohbet_assets/)' || true)
     if [[ -n "$other" ]]; then
         echo "sohbetin dışında çalışan kod değişmiş; --code ile gönderin (araç çıktısı kaydıyla):"
         sed 's/^/  /' <<<"$other"
@@ -83,6 +83,8 @@ if [[ $SOHBET_ONLY == 1 ]]; then
     [[ $env_same == 1 ]] || echo "anahtarlar değişmiş: .env gönderiliyor"
     [[ -z "$changed" ]] || { echo "gönderiliyor:"; sed 's/^/  /' <<<"$changed"; }
     [[ -z "$changed" ]] || tr '\n' '\0' <<<"$changed" | rsync -az --from0 --files-from=- --chown=risale:risale -e "${SSH[*]}" ./ "$HOST:$DEST/"
+    # S16.4: sohbetteki âyetin Türk hattı (git'te değil; değişmediyse gitmez)
+    rsync -az --checksum --chown=risale:risale -e "${SSH[*]}" data/library/kuran/turk.json "$HOST:$DEST/data/library/kuran/"
     server_env \
         | "${SSH[@]}" "$HOST" "cat > $DEST/.env.new && chmod 600 $DEST/.env.new && chown risale:risale $DEST/.env.new && mv $DEST/.env.new $DEST/.env"
     # Servis açılırken birkaç saniye 502 verir: cevap verene kadar beklenir (en çok 30 sn)
@@ -170,6 +172,8 @@ if [[ $CODE_ONLY == 0 ]]; then
     # `private` eserler (Esasat, harekeli Mesnevî…) ve vektörleri yalnızca yereldedir: sunucuya `genel` profili gider.
     rsync -az --info=progress2 -e "${SSH[*]}" data/dist/genel/risale.db "$HOST:$DEST/data/dist/genel/risale.db"
     rsync -az --info=progress2 -e "${SSH[*]}" data/library/kuran/quran.json "$HOST:$DEST/data/library/kuran/"
+    # S16.4: sohbetteki âyetin Türk hattı (görüntü; yoksa sohbet Medine hattını gösterir)
+    rsync -az --checksum --chown=risale:risale -e "${SSH[*]}" data/library/kuran/turk.json "$HOST:$DEST/data/library/kuran/"
     uv run python -m risale_mcp.embeddings export-public
     rsync -az --delete -e "${SSH[*]}" data/dist/genel/vectors/ "$HOST:$DEST/data/dist/genel/vectors/"
 fi

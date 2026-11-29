@@ -297,7 +297,7 @@ def test_earlier_reads_note(library):
     assert "get_outline(section=sozler/23, depth=2) = outline of: Sözler › " in last
     assert last.count(" = ") == 3
     assert "never say you have not read a place" in chat.system and "not even to say" in chat.system
-    assert chat.system.index("6. Translations of verses") > chat.system.index("5. Earlier answers")
+    assert chat.system.index("6. Verses of the Qur'an") > chat.system.index("5. Earlier answers")   # S16.4
     assert "Writing dates: say when or where" in chat.system
 
 
@@ -1001,3 +1001,53 @@ def test_s14_8_marked_quote_with_a_slip_takes_the_texts_words(checker):
     assert '"İmâm‑ı Ali’nin (Radıyallahu Anh) Risale-i Nur’a dair üçüncü bir kerâmetidir" [1]' in two.markdown
     far = sohbet.check(checker, '> "Her şey ölçülüdür ve bu ölçü kaderi gösterir." [[sozler/26/mebhas-03/mukaddime/c008]]')
     assert far.counts["repaired"] == 0 and far.counts["unverified"] == 1
+
+
+# ------------------------------------------------------------ S16.4: âyetin işareti
+
+@needs_db
+def test_verse_mark_alone_shows_verse_and_translation(checker):
+    from risale_mcp import ayet_isareti
+    text = f"Enfâl Sûresi'nde müminler şöyle anlatılır:\n\n[[kuran:8:2]]\n\nÂyet imanın arttığını söyler [[{C32}]]."
+    checked = sohbet.check(checker, text)
+    assert not checked.problems
+    md = checked.markdown
+    assert "\n\n> " in md and "﴿٢﴾ [1]" in md and "Enfâl Sûresi, 8:2 · Türkiye Diyanet Vakfı meali: “Müminler ancak" in md
+    assert "[[" not in md and checked.raw.count("[[kuran:8:2]]") == 1          # geçmişe işaret gider, âyet değil
+    first = checked.sources[0]
+    assert first == {"n": 1, "id": "kuran:8:2", "cite_as": "Enfâl Sûresi, 8:2", "library": "kuran",
+                     "library_title": "Kur'ân-ı Kerîm", "source_name": first["source_name"]}
+    assert first["source_name"] in (ayet_isareti.SOURCE_TURK, ayet_isareti.SOURCE_MEDINE)
+    assert checked.sources[1]["id"] == C32
+
+
+@needs_db
+def test_verse_mark_inline_range_cut_and_unknown(checker):
+    checked = sohbet.check(checker, "İman artar [[kuran:8:2-4]]. Bilinmeyen [[kuran:115:1]] yer.")
+    assert checked.markdown == "İman artar [1]. Bilinmeyen yer."                 # cümle içinde yalnız numara
+    assert checked.sources[0]["cite_as"] == "Enfâl Sûresi, 8:2-4" and checked.counts["dropped"] == 1
+    long = sohbet.check(checker, "[[kuran:2:1-20]]")
+    assert long.sources[0]["id"] == "kuran:2:1-8" and "ilk 8 âyeti gösterildi" in long.markdown
+    # birlikte tercüme edilen âyetler: meal bir kez, aralığıyla
+    shared = sohbet.check(checker, "[[kuran:3:166-167]]").markdown
+    assert shared.count("İki birliğin karşılaştığı gün") == 1 and "166-167. âyetler birlikte" in shared
+
+
+@needs_db
+def test_verse_passage_for_side_panel(checker):
+    from risale_mcp import ayet_isareti
+    p = ayet_isareti.passage(checker.refresh(), "kuran:8:2-3")
+    assert p["section_ref"] == "Kur'ân-ı Kerîm › Enfâl Sûresi, 8:2-3" and len(p["sentences"]) == 2
+    assert p["sentences"][0]["refs"][0]["line"].startswith("Türkiye Diyanet Vakfı meali: Müminler")
+
+
+def test_instructions_use_verse_marks():
+    for general in (False, True):
+        text = sohbet.instructions("Âyinedâr", general=general)
+        assert "[[kuran:8:2]]" in text and "copy the vowelled Arabic" not in text
+
+
+def test_scope_note_skips_verse_marks():
+    calls = [("search_all", {"query": "iman"}, "{}", None)]
+    note = sohbet.scope_note(calls, [{"n": 1, "id": "kuran:8:2", "cite_as": "Enfâl Sûresi, 8:2", "library": "kuran"}])
+    assert "Enfâl" not in note

@@ -49,7 +49,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import AsyncIterator
 
-from risale_mcp import sohbet_hesap
+from risale_mcp import ayet_isareti, sohbet_hesap
 from risale_mcp.library import MAX_CITED as MAX_RANGE   # bir işaretin en çok cümlesi
 from risale_mcp.normalize import search_words
 from risale_mcp.sohbet_hesap import COOKIE, Config, Store
@@ -165,7 +165,7 @@ Building the answer: the Qur'an and the Sunna come first, then those who explain
 - Open the answer with the answer itself, in your own words. When the whole answer rests on one library, say so as \
 you open it (in Turkish "Risale-i Nur'a göre…", "Gazâlî'ye göre…"); an answer drawn from several libraries opens in \
 your own words.
-- When a verse bears on the question, give it first (read it with get_ayah and name it by its ref); when a report of \
+- When a verse bears on the question, give it first (read it with get_ayah and show it with its mark); when a report of \
 the Prophet bears on it, give it right after the verse, before any explanation, from the hadith collections. Then \
 the explanations: the classical tafsirs, the Risale-i Nur and the classical works, as the question needs. A question needs no verse or report forced into it.
 - Choose the libraries by the question: a verse: tefsir_find_ayah and find_ayah (its places in the Risale); a \
@@ -198,15 +198,32 @@ Say what a verse, a translation or any text says only if you read it with a tool
 publisher's translation comes with the passage, the Türkiye Diyanet Vakfı translation of a verse only from get_ayah; \
 never compare with a translation you have not read."""
 
+# S16.4 (kullanıcının kararı, 2026-11-29): âyeti model yazmaz, işaretini yazar; Arapçayı, Vakıf mealini ve Kaynaklar
+# satırını sayfa koyar (`ayet_isareti`). Ortak bloğun Kur'ân satırı yalnız sohbette `QURAN_LAYER` ile değişir.
 VERSES = """\
-Translations of verses are of two kinds, never mixed. (a) The translation that comes with a passage of the works \
-(publisher_translation) is the publisher's: call it the publisher's in the reader's language (in Turkish "nâşirin \
-meali", never the English words). (b) The translation get_ayah gives is the Türkiye Diyanet Vakfı's (in Turkish \
-"Türkiye Diyanet Vakfı meali"): name it only for a verse you read with get_ayah; otherwise never mention it, not \
-even to say that a translation is not it. A translation is one or the other: never join the two names in one label \
-("nâşirin meali (Türkiye Diyanet Vakfı meali)" is wrong). Either one goes on its own line after the verse, beginning \
-with its name ("Türkiye Diyanet Vakfı meali: …"), never inside a block quote: a block quote holds only the works' \
-own words and the verse's Arabic."""
+Verses of the Qur'an: to show a verse, write its mark on a line of its own: [[kuran:8:2]], or [[kuran:8:2-4]] for \
+consecutive verses (at most 8). The page puts there the verse's Arabic and the Türkiye Diyanet Vakfı translation \
+with the verse's ref, and adds the verse to the Kaynaklar list. Never write a verse's Arabic, its translation or its \
+ref ("Enfâl Sûresi, 8:2") yourself around the mark; introduce it with your own sentence ("Enfâl Sûresi'nde müminler \
+şöyle anlatılır:") and after it say in your own words what it shows. Mark only verses you read in this conversation \
+(get_ayah, or a verse the tools returned with its sura and verse numbers). To refer to a verse inside your own \
+sentence without showing it, put its mark right after the words it supports, like any other mark. A verse quoted \
+inside a passage of the works stays in that passage's block quote with the passage's mark. Translations of verses \
+are of two kinds, never mixed: the translation that comes with a passage of the works (publisher_translation) is the \
+publisher's (in Turkish "nâşirin meali"), and the page shows the Türkiye Diyanet Vakfı translation under a verse you \
+mark: never mention the Türkiye Diyanet Vakfı translation otherwise, not even to say that a translation is not it; \
+never write either name for the other and never join the two names in one label ("nâşirin meali (Türkiye \
+Diyanet Vakfı meali)" is wrong). A publisher's translation you give goes on its own line after the passage, \
+beginning with its name ("nâşirin meali: …"), never inside a block quote: a block quote holds only the works' own \
+words and the verse's Arabic."""
+
+QURAN_LAYER = (
+    "- Qur'an: copy the vowelled Arabic from get_ayah (or as the works quote it), never from memory. Cite a verse as "
+    "get_ayah's ref (\"Bakara Sûresi, 2:255\", no ›), name the translation (Türkiye Diyanet Vakfı) and mention "
+    "covers_verses. A translation aids the meaning; it does not replace the Arabic.",
+    "- Qur'an: show a verse only with its mark (rule 6); a verse inside a passage of the works stays as the works "
+    "quote it. Never write a verse's Arabic or translation from memory.",
+)
 
 
 NO_REFERENCES = """\
@@ -279,7 +296,13 @@ Rules:
 5. {EARLIER}
 6. {VERSES}
 
-""" + s.risale_layers(connectors=False) + (s.LUGAT_INSTRUCTIONS.lstrip("\n") + "\n" if lugat else ""))
+""" + _sohbet_layers(s.risale_layers(connectors=False)) + (s.LUGAT_INSTRUCTIONS.lstrip("\n") + "\n" if lugat else ""))
+
+
+def _sohbet_layers(layers: str) -> str:
+    """S16.4: ortak bloğun Kur'ân satırı sohbette işaretle (MCP talimatı aynen kalır)."""
+    assert QURAN_LAYER[0] in layers, "server.risale_layers'ın Kur'ân satırı değişmiş: QURAN_LAYER'ı güncelleyin"
+    return layers.replace(QURAN_LAYER[0], QURAN_LAYER[1])
 
 
 # ---------------------------------------------------------------- atıf
@@ -383,7 +406,22 @@ def check(checker, text: str, read: frozenset[str] | set[str] = frozenset(), for
     nodes = getattr(checker, "nodes", {})
     sections: set[str] = set()         # bölüm atfı: alıntısız ya da alıntısı bölümün başlığı olan bölüm kimliği
     resolved = []                      # (yeni kimlik ya da None: silinir, alıntı, doğrulandı mı, yer)
+    verses: dict = {}                  # S16.4: âyetin işareti -> âyetler (`ayet_isareti`)
+    shown: set[int] = set()            # yerine âyetin kendisi konacak işaretler (satırda tek başına, önünde alıntı yok)
     for ident, quote, span in found:
+        if ayet_isareti.is_mark(ident):
+            v = ayet_isareti.resolve(checker.refresh(), ident)
+            if v is None:
+                problems.append({"id": ident, "problem": "No such verse. Write a verse's mark with the sura and verse "
+                                 "numbers get_ayah returned: [[kuran:8:2]], or [[kuran:8:2-4]] for consecutive verses."})
+                counts["dropped"] += 1
+                resolved.append((None, None, True, span))
+                continue
+            verses[v.id] = v
+            if not quote and _alone_on_line(text, span):
+                shown.add(len(resolved))
+            resolved.append((v.id, None, True, span))
+            continue
         if (where := _foreign(ident)) is not None:
             record = outside.get((where[0], where[1], quote))
             if record is None or (record.get("problem") and (record.get("unknown") or not quote)):
@@ -431,7 +469,8 @@ def check(checker, text: str, read: frozenset[str] | set[str] = frozenset(), for
     # S13.11: hemen yanındaki işaretin aralığında kalan işaret düşer (taşınan "[[c018..c019]] [[c019]]" → tek numara)
     for i in range(1, len(resolved)):
         (prev, _, prev_ok, (_, prev_end)), (ident, _, ok, (start, _)) = resolved[i - 1], resolved[i]
-        if (prev and ident and prev_ok and ok and not text[prev_end:start].strip()
+        if (prev and ident and prev_ok and ok and not text[prev_end:start].strip() and i not in shown
+                and not ayet_isareti.is_mark(prev) and not ayet_isareti.is_mark(ident)
                 and _covers(checker, prev, ident)):
             resolved[i] = (None, None, True, resolved[i][3])
     # numaralar: doğrulanan işaretler kimliğe göre birleşir, doğrulanamayan her alıntı ayrı numara alır
@@ -445,8 +484,11 @@ def check(checker, text: str, read: frozenset[str] | set[str] = frozenset(), for
         if quote:
             quotes.setdefault(key, []).append(quote)
     sources = []
-    plain = [key for key in keys if key[0] not in sections and _foreign(key[0]) is None]
+    plain = [key for key in keys if key[0] not in sections and _foreign(key[0]) is None and key[0] not in verses]
     for key in list(keys):
+        if key[0] in verses:                                   # S16.4
+            sources.append(ayet_isareti.source(verses[key[0]], keys[key]))
+            continue
         if (where := _foreign(key[0])) is not None:
             record = next((r for (k, i, q), r in outside.items() if k == where[0] and i == where[1]
                            and (q == (quotes.get(key) or [None])[0])), None) or {}
@@ -486,7 +528,12 @@ def check(checker, text: str, read: frozenset[str] | set[str] = frozenset(), for
         out.append(raw_out[-1])
         if ident is not None:
             raw_out.append(f"[[{ident}]]")
-            out.append(f"[{keys[(ident,) if ok else (ident, i)]}]")
+            number = keys[(ident,) if ok else (ident, i)]
+            if i in shown:                                     # S16.4: âyetin kendisi, meali ve numarası
+                out[-1] = out[-1].rstrip(" \t>")
+                out.append(ayet_isareti.block(verses[ident], number))
+            else:
+                out.append(f"[{number}]")
         last = end
     raw_out.append(_drop_leaks(text[last:]))
     out.append(raw_out[-1])
@@ -494,6 +541,14 @@ def check(checker, text: str, read: frozenset[str] | set[str] = frozenset(), for
     counts.update(_paragraphs(raw))
     markdown = _dedupe(re.sub(r"[ \t]+(\[\d+\])", r" \1", _tidy("".join(out))), NUMBER_REPEAT)
     return Checked(markdown, sources, problems, raw, counts)
+
+
+def _alone_on_line(text: str, span: tuple[int, int]) -> bool:
+    """S16.4: işaret satırda tek başına mı (alıntı bloğunun içinde de olabilir: "> [[kuran:8:2]]")."""
+    start = text.rfind("\n", 0, span[0]) + 1
+    end = text.find("\n", span[1])
+    rest = text[start:span[0]] + text[span[1]:len(text) if end < 0 else end]
+    return not rest.strip(" \t>*_")
 
 
 def used_libraries(history: list[dict] | None) -> tuple[str, ...]:
@@ -1817,7 +1872,9 @@ def scope_note(calls: list, sources: list[dict], history: list[dict] | None = No
       ve Mesnevî'deki Nokta) tek satırdır, biri okunduysa izlenmiş sayılır;
     - **okunmadan dayanılan yerler:** kaynağı okuma araçlarıyla okunmamış (yalnız arama sonucundan) alıntılar;
     - **okunanlar:** okunan bölümler.
-    Okuma çağrısı olmayan cevapta (ör. yalnız selamlaşma) not yoktur."""
+    Okuma çağrısı olmayan cevapta (ör. yalnız selamlaşma) not yoktur. S16.4: âyetin işareti sayılmaz (âyetin tamamını
+    sayfa gösterir; okuma araçlarıyla okunmaz)."""
+    sources = [s for s in sources if not ayet_isareti.is_mark(str(s.get("id") or ""))]
     pages: dict[str, dict] = {}                 # bölüm -> {ref, total, covered: set}
     passages: dict[str, dict] = {}
     pointers_seen: list[tuple[list[dict], str]] = []    # (hedefler, gönderen cümle)
@@ -2398,7 +2455,9 @@ def routes(chat: Chat, store: Store, config: Config, limits: Limits = Limits()):
         try:
             from risale_mcp.kutuphaneler import split_id
             where, local = split_id(ident)
-            if where:                                          # S13.17: öbür kütüphanenin metni
+            if ayet_isareti.is_mark(ident):                    # S16.4: âyet ve meali
+                passage = await asyncio.to_thread(lambda: ayet_isareti.passage(chat.checker.refresh(), ident))
+            elif where:                                        # S13.17: öbür kütüphanenin metni
                 if where not in chat.libraries.available():
                     raise LookupError(ident)
                 passage = await chat.libraries.text(where, local)
