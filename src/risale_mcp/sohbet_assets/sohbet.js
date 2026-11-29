@@ -43,6 +43,16 @@ const LIB_KEY = GENEL ? "sohbet:kutuphaneler:genel" : "sohbet:kutuphaneler";
 const MODE_KEY = "sohbet:mod";
 const RISALE_ONLY = "risale";
 const libTitle = (id) => (KUTUPHANELER.find((k) => k.id === id) || {}).title || id;
+// S16.2 (kullanıcının kararı, 2026-11-29): dar yerde kısa adlar (soru etiketi, seçici satırı)
+const SHORT = { tefsir: "Tefsir", hadis: "Hadis", klasik: "Klasik" };
+const libShort = (id) => SHORT[id] || libTitle(id);
+const DEFAULT_LIBS = () => (GENEL ? KUTUPHANELER.map((k) => k.id) : []);
+const sameSet = (a, b) => a.length === b.length && a.every((x) => b.includes(x));
+// Varsayılandan farklı seçimin kısa adı ("Risale · Hadis"); varsayılansa boş
+function libraryTag(ids, mode) {
+  if (kipOf(mode).risale_only || sameSet([...ids], DEFAULT_LIBS())) return "";
+  return ["Risale", ...KUTUPHANELER.filter((k) => ids.includes(k.id)).map((k) => libShort(k.id))].join(" · ");
+}
 state.libraries = (() => {
   try { const raw = localStorage.getItem(LIB_KEY);
     const v = raw === null ? (GENEL ? KUTUPHANELER.map((k) => k.id) : []) : JSON.parse(raw) || [];
@@ -68,7 +78,10 @@ function renderLibraries() {
   b.hidden = !KUTUPHANELER.length;
   if (b.hidden) return;
   const ids = activeLibraries();
-  $("kutuphane-ad").textContent = ["Risale-i Nur", ...ids.map(libTitle)].join(" + ");
+  // S16.2: hepsi açıksa tek söz, değilse kısa adlar (telefonda tek satır)
+  $("kutuphane-ad").textContent = !ids.length ? "Risale-i Nur"
+    : sameSet(ids, KUTUPHANELER.map((k) => k.id)) ? "Bütün kütüphaneler"
+    : ["Risale", ...ids.map(libShort)].join(" · ");
   b.setAttribute("aria-label", "Kütüphaneler: " + ["Risale-i Nur", ...ids.map(libTitle)].join(", ")
     + ". Değiştirmek için Ayarlar'ı açar.");
 }
@@ -617,7 +630,8 @@ function stepSummary(steps) {
 function renderTurn(turn) {
   const box = el("section", "tur");
   const asked = el("div", "soru-balon", esc(turn.q));
-  for (const id of [...(turn.libraries || [])].reverse()) asked.prepend(el("span", "kip-etiket", esc(libTitle(id))));
+  const tag = libraryTag(turn.libraries || [], turn.mode);      // S16.2: varsayılanda etiket yok, değilse tek ve kısa
+  if (tag) asked.prepend(el("span", "kip-etiket", esc(tag)));
   if (turn.mode && turn.mode !== "serbest" && kipTitle(turn.mode))
     asked.prepend(el("span", "kip-etiket", esc(kipTitle(turn.mode))));
   box.append(asked);

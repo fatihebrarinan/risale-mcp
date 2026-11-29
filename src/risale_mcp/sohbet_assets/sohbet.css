@@ -260,7 +260,7 @@ main > * { max-width: 760px; margin-left: auto; margin-right: auto; }
 .kip-dugme { font: inherit; font-size: .84rem; display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px 4px 12px;
   border-radius: 999px; border: 1px solid var(--line); background: var(--card); color: var(--fg); cursor: pointer; }
 .kip-dugme .kip-on { color: var(--muted); font-size: .76rem; font-weight: 600; }
-.kip-dugme #kip-ad { font-weight: 600; }
+.kip-dugme #kip-ad { font-weight: 600; white-space: nowrap; }
 .kip-dugme.ozel { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
 .kip-dugme .ok { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.6; transition: transform .15s; }
 .kip-dugme[aria-expanded="true"] .ok { transform: rotate(180deg); }
@@ -282,6 +282,8 @@ main > * { max-width: 760px; margin-left: auto; margin-right: auto; }
 .kutuphane-isaret:hover { color: var(--fg); background: var(--soft); }
 .kutuphane-isaret svg { flex: none; width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.4; }
 .kutuphane-isaret[hidden] { display: none; }
+.kutuphane-isaret #kutuphane-ad { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 480px) { .kip-dugme .kip-on { display: none; } }   /* S16.2: telefonda "Mod" ön eki düşer */
 .kutuphane-secimleri { display: grid; gap: 4px; margin: 10px 0 12px; }
 .secenek.kutuphane-secim { display: flex; gap: 10px; align-items: flex-start; padding: 8px 10px; border: 1px solid var(--line);
   border-radius: 10px; }

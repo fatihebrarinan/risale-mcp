@@ -280,6 +280,21 @@ async def run(url: str) -> None:
         await page.reload()
         await page.wait_for_selector(".tur .cevap p")
         await page.screenshot(path=OUT / "7-telefon-cevap.png")
+        # S16.2: telefonda mod ve kütüphaneler tek satır; varsayılan seçimde soru balonunda kütüphane etiketi yok
+        row = await page.evaluate("document.querySelector('.secici-satir').getBoundingClientRect().height")
+        check(f"telefonda seçici satırı tek satır ({row:.0f} px)", row <= 40)
+        if await page.evaluate("document.body.dataset.genel") == "1":
+            check("varsayılan seçimde soru etiketi yok", await page.locator(".soru-balon .kip-etiket").count() == 0)
+            back = page.url                                   # konuşmada kullanılan kütüphaneler de açık sayılır: yeni konuşmada
+            await page.evaluate("localStorage.setItem('sohbet:kutuphaneler:genel', JSON.stringify(['hadis']))")
+            await page.goto(url)
+            await page.wait_for_selector("#kutuphane-ad")
+            check("seçim kısa adla", await page.inner_text("#kutuphane-ad") == "Risale · Hadis")
+            await page.screenshot(path=OUT / "7-telefon-secim.png")
+            await page.evaluate("localStorage.removeItem('sohbet:kutuphaneler:genel')")
+            await page.goto(back)
+            await page.wait_for_selector(".tur .cevap p")
+            check("hepsi açıkken tek söz", await page.inner_text("#kutuphane-ad") == "Bütün kütüphaneler")
         check("telefonda çekmeceler kapalı", not await visible("#sol") and not await visible("#yan"))
         check("telefonda cevabın altında kaynaklar", await visible(".tur .kaynaklar"))
         await page.click("#sol-ac")
