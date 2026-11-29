@@ -1051,3 +1051,46 @@ def test_scope_note_skips_verse_marks():
     calls = [("search_all", {"query": "iman"}, "{}", None)]
     note = sohbet.scope_note(calls, [{"n": 1, "id": "kuran:8:2", "cite_as": "Enfâl Sûresi, 8:2", "library": "kuran"}])
     assert "Enfâl" not in note
+
+
+# ------------------------------------------------------------ S17.2: hesapsız soru
+
+@needs_db
+def test_guest_questions(library, tmp_path):
+    from starlette.testclient import TestClient
+    from risale_mcp.sohbet_hesap import Config, LogMailer, Store
+    store = Store(tmp_path / "s.db")
+    client = FakeClient([reply(text_block("Cevap."))] * 10)
+    app = sohbet.build(sohbet.Chat(library, client, Config()), store, LogMailer(tmp_path / "e.log"), Config(),
+                       sohbet.Limits(guest_questions=2, guest_ip=3))
+    web = TestClient(app, base_url="https://testserver")
+    page = web.get("/sohbet/")
+    assert page.status_code == 200 and 'data-misafir="1"' in page.text and 'name="robots"' not in page.text
+    assert "soru-formu" in page.text and web.cookies.get(sohbet.GUEST_COOKIE)
+    assert web.get("/sohbet/api/durum").json()["guest"] is True
+    assert web.get("/sohbet/api/konusmalar").status_code == 401             # saklanan konuşma yok
+    for _ in range(2):
+        r = web.post("/sohbet/api/sor", json={"question": "soru", "history": []})
+        assert "event: done" in r.text
+    third = web.post("/sohbet/api/sor", json={"question": "soru", "history": []})
+    assert third.status_code == 429 and third.json()["signup"] and "Hesap açarsanız" in third.json()["error"]
+    assert all(r["email"].startswith(sohbet.GUEST) for r in store._run("SELECT email FROM usage"))
+    # çerezi silen yeni kimlik alır ama bağlantının günlük sınırına takılır (3)
+    web.cookies.clear()
+    web.get("/sohbet/")
+    assert "event: done" in web.post("/sohbet/api/sor", json={"question": "soru", "history": []}).text
+    blocked = web.post("/sohbet/api/sor", json={"question": "soru", "history": []})
+    assert blocked.status_code == 429 and "bağlantıdan" in blocked.json()["error"]
+    # ertesi gün çerezin özeti silinir, yalnız "misafir" kalır
+    sohbet.forget_guests(store, now=time.time() + 2 * 86400)
+    assert {r["email"] for r in store._run("SELECT email FROM usage")} == {"misafir"}
+
+
+def test_guest_budget_share(tmp_path):
+    from risale_mcp.sohbet_hesap import Store
+    store = Store(tmp_path / "s.db")
+    store._run("INSERT INTO usage (ts, email, model, rounds, tools, input, output, cache_write, cache_read, cost, "
+               "seconds, outcome) VALUES (?, 'misafir:abc', 'm', 1, 0, 0, 0, 0, 0, 2.5, 1, 'done')", (time.time(),))
+    limits = sohbet.Limits(guest_daily=2.0)
+    assert "ayrılan pay" in sohbet.guest_refusal(store, "misafir:yeni", limits, 0)
+    assert sohbet.refusal(store, "a@b.co", limits) is None                 # hesaplı okuyucunun payı ayrı

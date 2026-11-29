@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="{{P}}static/apple-touch-icon.png">
 <link rel="stylesheet" href="{{P}}static/sohbet.css?v={{V}}">
 </head>
-<body data-prefix="{{P}}" data-v="{{V}}" data-genel="{{GENEL}}">
+<body data-prefix="{{P}}" data-v="{{V}}" data-genel="{{GENEL}}" data-misafir="{{MISAFIR}}">
 <div class="cerceve">
 
   <!-- S13.1: solda konuşmalar (masaüstünde açılıp kapanır, telefonda soldan çekmece) -->
@@ -50,6 +50,12 @@
       <button type="button" id="yan-ac" class="ghost" aria-controls="yan" aria-expanded="false">Kaynaklar<span
         id="yan-sayi" class="sayi" hidden></span></button>
     </header>
+
+    <!-- S17.2: hesapsız okuyucuya şerit (sohbet.js `renderGuest`) -->
+    <div id="misafir" class="misafir-serit" hidden>
+      <span id="misafir-yazi"></span>
+      <span class="misafir-dugmeler"><a class="dugme" href="{{P}}kayit">Hesap oluşturun</a> <a href="{{P}}giris">Giriş</a></span>
+    </div>
 
     <main id="akis">
       <section id="bos" class="bos">

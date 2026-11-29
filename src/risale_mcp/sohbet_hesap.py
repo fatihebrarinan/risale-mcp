@@ -1063,6 +1063,8 @@ def build_app(store: Store, mailer, config: Config = Config(), limiter: IpLimite
         if not email:                    # S13.3: ilk gelen hesap oluşturma sayfasını görür (altta girişe geçiş);
             # S13.15.6: yönlendirmeden, kökte (arama motorları kök adresi dizine alsın)
             count(request, "sohbet:acilis")
+            if home_page and getattr(home_page, "guests", False):    # S17.2: hesap açmadan doğrudan sohbet
+                return home_page(request, None)
             return shell("Hesap", REGISTER.format(p=p, message="", email=""), intro=True)
         if home_page:
             return home_page(request, email)

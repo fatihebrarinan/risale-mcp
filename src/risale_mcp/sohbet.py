@@ -55,6 +55,8 @@ from risale_mcp.normalize import search_words
 from risale_mcp.sohbet_hesap import COOKIE, Config, Store
 
 ASSETS = Path(__file__).parent / "sohbet_assets"
+GUEST_COOKIE = "sohbet_misafir"   # S17.2: hesapsız okuyucunun rastgele kimliği (yalnız günlük hak sayımı için)
+GUEST_DAYS = 30
 MODEL = "claude-haiku-5-5"
 EFFORT = "medium"
 MAX_TOKENS = 16000
@@ -2062,6 +2064,12 @@ class Limits:
     # Günlük soru sınırı olmayan hesaplar (kullanıcının kararı, 2026-11-25: yönetici hata ayıklamak için çok soracak).
     # Adresler koda değil `.env`'e yazılır (`SOHBET_SINIRSIZ`, virgülle); bütçe tavanları onlar için de geçerlidir.
     unlimited: frozenset = frozenset()
+    # S17.2 (kullanıcının kararları, 2026-11-29): hesapsız soru. Tarayıcı başına günde 3 (çerez: yenilemede kaybolmaz),
+    # bağlantı başına günde 10 (çerezi silen de takılır; aynı bağlantıyı paylaşanlar için geniş), hesapsız soruların
+    # hepsi günde en çok 2 $ (bot hesaplı okuyucuların payını yemesin). `guest_questions = 0`: kapalı.
+    guest_questions: int = 3
+    guest_ip: int = 10
+    guest_daily: float = 2.0
 
     @classmethod
     def from_env(cls) -> "Limits":
@@ -2070,6 +2078,9 @@ class Limits:
                    daily=float(os.environ.get("SOHBET_GUNLUK_BUTCE", d.daily)),
                    monthly=float(os.environ.get("SOHBET_AYLIK_BUTCE", d.monthly)),
                    alert=float(os.environ.get("SOHBET_UYARI", d.alert)),
+                   guest_questions=int(os.environ.get("SOHBET_MISAFIR_SORU", d.guest_questions)),
+                   guest_ip=int(os.environ.get("SOHBET_MISAFIR_BAGLANTI", d.guest_ip)),
+                   guest_daily=float(os.environ.get("SOHBET_MISAFIR_BUTCE", d.guest_daily)),
                    unlimited=frozenset(sohbet_hesap.norm_email(e) for e in
                                        os.environ.get("SOHBET_SINIRSIZ", "").split(",") if e.strip()))
 
@@ -2116,6 +2127,61 @@ def refusal(store: Store, email: str, limits: Limits, now: float | None = None) 
     if limits.counted(email) and asked_today(store, email, now) >= limits.questions:
         return f"Bugünlük soru hakkınız ({limits.questions}) doldu, yarın yeniden sorabilirsiniz."
     return None
+
+
+GUEST = "misafir:"           # S17.2: hesapsız sorunun `usage.email`'i (o gün için rastgele çerezin özeti, sonra yalnız "misafir")
+SIGNUP = ("Hesap açarsanız günde {n} soru sorabilir, konuşmalarınızı saklayabilirsiniz.")
+
+
+def guest_spent(store: Store, now: float | None = None) -> float:
+    day, _ = _starts(time.time() if now is None else now)
+    return store._run("SELECT COALESCE(SUM(cost), 0) FROM usage WHERE ts >= ? AND (email LIKE 'misafir:%' OR "
+                      "email = 'misafir')", (day,))[0][0]
+
+
+def guest_refusal(store: Store, key: str, limits: Limits, ip_asked: int, now: float | None = None) -> str | None:
+    """S17.2: hesapsız soru sorulamıyorsa ileti (hesap açmaya çağırır)."""
+    if message := refusal(store, key, Limits(questions=limits.guest_questions, daily=limits.daily,
+                                             monthly=limits.monthly), now):
+        if "soru hakkınız" not in message:
+            return message
+        return (f"Hesap açmadan bugün sorabileceğiniz {limits.guest_questions} soru doldu. "
+                + SIGNUP.format(n=limits.questions))
+    if ip_asked >= limits.guest_ip:
+        return ("Bu bağlantıdan bugün hesap açmadan sorulabilecek sorular doldu. " + SIGNUP.format(n=limits.questions))
+    if guest_spent(store, now) >= limits.guest_daily:
+        return ("Bugün hesap açmadan sorulan sorular için ayrılan pay doldu. Hesap açarak hemen sorabilirsiniz.")
+    return None
+
+
+def forget_guests(store: Store, now: float | None = None) -> None:
+    """Dünün ve öncesinin hesapsız satırlarında çerezin özeti silinir, yalnız "misafir" kalır (S17.2)."""
+    day, _ = _starts(time.time() if now is None else now)
+    store._run("UPDATE usage SET email = 'misafir' WHERE email LIKE 'misafir:%' AND ts < ?", (day,))
+    store._run("UPDATE feedback SET email = 'misafir' WHERE email LIKE 'misafir:%' AND ts < ?", (day,))
+
+
+class GuestIps:
+    """S17.2: bağlantı başına günlük hesapsız soru sayısı, yalnız bellekte; adres günlük rastgele tuzla özetlenir,
+    gün değişince tuz ve sayılar silinir (sayac.py ile aynı yol)."""
+
+    def __init__(self) -> None:
+        self.day, self.salt, self.counts = "", b"", {}
+
+    def _key(self, ip: str) -> bytes:
+        import hashlib
+        import secrets
+        from risale_mcp.sayac import today
+        if (day := today()) != self.day:
+            self.day, self.salt, self.counts = day, secrets.token_bytes(16), {}
+        return hashlib.sha256(self.salt + ip.encode()).digest()[:12]
+
+    def asked(self, ip: str) -> int:
+        return self.counts.get(self._key(ip), 0)
+
+    def add(self, ip: str) -> None:
+        key = self._key(ip)
+        self.counts[key] = self.counts.get(key, 0) + 1
 
 
 def alerts(before: tuple[float, float], after: tuple[float, float], limits: Limits) -> list[str]:
@@ -2375,18 +2441,28 @@ def section_opening(checker, ident: str) -> dict:
     return passage
 
 
-def page(config: Config, email: str, libraries: list[dict] | None = None, general: bool = False) -> str:
-    """`general` (S14.4): genel sayfa: kütüphaneler varsayılan açık, "Risale-i Nur'dan" kipi menüde."""
+def page(config: Config, email: str, libraries: list[dict] | None = None, general: bool = False,
+         guest: bool = False) -> str:
+    """`general` (S14.4): genel sayfa: kütüphaneler varsayılan açık, "Risale-i Nur'dan" kipi menüde. `guest` (S17.2):
+    hesapsız okuyucu; kök adres olduğu için arama motorlarına açık, başlığı ve açıklamasıyla."""
     import html as _html
     version = _asset_version()
-    return ((ASSETS / "sohbet.html").read_text(encoding="utf-8")
-            .replace("{{KUTUPHANELER}}", _html.escape(json.dumps(libraries or [], ensure_ascii=False)))
-            .replace("{{P}}", _html.escape(config.prefix)).replace("{{NAME}}", _html.escape(config.name))
-            .replace("{{HOME_HOST}}", _html.escape(config.home.split("://", 1)[-1]))
-            .replace("{{HOME}}", _html.escape(config.home))       # S16.1: ad ve simge çatıya döner
-            .replace("{{EMAIL}}", _html.escape(email)).replace("{{INITIAL}}", _html.escape(email[:1].upper()))
-            .replace("{{V}}", version).replace("{{GENEL}}", "1" if general else "0")
-            .replace("{{KIPLER}}", _html.escape(json.dumps(_kipler_public(general), ensure_ascii=False))))
+    out = ((ASSETS / "sohbet.html").read_text(encoding="utf-8")
+           .replace("{{KUTUPHANELER}}", _html.escape(json.dumps(libraries or [], ensure_ascii=False)))
+           .replace("{{P}}", _html.escape(config.prefix)).replace("{{NAME}}", _html.escape(config.name))
+           .replace("{{HOME_HOST}}", _html.escape(config.home.split("://", 1)[-1]))
+           .replace("{{HOME}}", _html.escape(config.home))       # S16.1: ad ve simge çatıya döner
+           .replace("{{EMAIL}}", _html.escape(email or "Hesap açmadan")).replace("{{INITIAL}}", _html.escape(email[:1].upper() or "?"))
+           .replace("{{V}}", version).replace("{{GENEL}}", "1" if general else "0")
+           .replace("{{MISAFIR}}", "1" if guest else "0")
+           .replace("{{KIPLER}}", _html.escape(json.dumps(_kipler_public(general), ensure_ascii=False))))
+    if guest:
+        title = (sohbet_hesap.SEO_TITLE_GENERAL if general else sohbet_hesap.SEO_TITLE).format(name=config.name)
+        # açıklama, paylaşım kartı, kanonik adres; yazı tipi tanımı (satır içi stil, CSP'ye takılır) sohbet.css'te var
+        meta = re.sub(r"<style>.*?</style>", "", sohbet_hesap.head_links(config), flags=re.S)
+        out = (out.replace('<meta name="robots" content="noindex">', meta + sohbet_hesap.seo_head(config), 1)
+               .replace(f"<title>Sohbet · {_html.escape(config.name)}</title>", f"<title>{_html.escape(title)}</title>", 1))
+    return out
 
 
 def _kipler_public(general: bool = False) -> list[dict]:
@@ -2421,6 +2497,23 @@ def routes(chat: Chat, store: Store, config: Config, limits: Limits = Limits()):
     def user(request: Request) -> str | None:
         return store.check(request.cookies.get(COOKIE))
 
+    guest_ips = GuestIps()
+
+    def guest(request: Request) -> str | None:
+        """S17.2: hesapsız okuyucunun o günkü kimliği: tarayıcıdaki rastgele çerezin özeti."""
+        token = request.cookies.get(GUEST_COOKIE, "")
+        if not limits.guest_questions or not re.fullmatch(r"[A-Za-z0-9_-]{20,64}", token):
+            return None
+        import hashlib
+        return GUEST + hashlib.sha256(token.encode()).hexdigest()[:16]
+
+    def actor(request: Request) -> str | None:
+        """Hesap ya da hesapsız okuyucu (soru, devam, metin, geri bildirim ve durum ikisine açık)."""
+        return user(request) or guest(request)
+
+    def client_ip(request: Request) -> str:
+        return request.client.host if request.client else "?"
+
     def reply(data: dict, status: int = 200) -> JSONResponse:
         return JSONResponse(data, status_code=status, headers=headers)
 
@@ -2435,10 +2528,26 @@ def routes(chat: Chat, store: Store, config: Config, limits: Limits = Limits()):
 
     def remaining(email: str) -> int | None:
         """Bugün kalan soru; sınırsız hesapta None (sayfa hakkı göstermez)."""
+        if email.startswith(GUEST):
+            return max(0, limits.guest_questions - asked_today(store, email))
         return max(0, limits.questions - asked_today(store, email)) if limits.counted(email) else None
 
-    def home(request: Request, email: str) -> HTMLResponse:
+    def allowed(email: str) -> int | None:
+        return limits.guest_questions if email.startswith(GUEST) else limits.questions if limits.counted(email) else None
+
+    def home(request: Request, email: str | None) -> HTMLResponse:
+        if email is None:                               # S17.2: hesapsız okuyucu doğrudan sohbete
+            response = HTMLResponse(page(config, "", chat.libraries.public(), chat.settings.general, guest=True),
+                                    headers=headers)
+            if not guest(request):
+                import secrets
+                response.set_cookie(GUEST_COOKIE, secrets.token_urlsafe(24), max_age=GUEST_DAYS * 86400, path=p,
+                                    httponly=True, samesite="lax",
+                                    secure=request.headers.get("x-forwarded-proto", request.url.scheme) == "https")
+            return response
         return HTMLResponse(page(config, email, chat.libraries.public(), chat.settings.general), headers=headers)
+
+    home.guests = bool(limits.guest_questions)           # sohbet_hesap: girişsiz kök sohbeti açar
 
     home.jobs = jobs                                    # servis kapanırken beklenir (`_drain`)
 
@@ -2455,7 +2564,7 @@ def routes(chat: Chat, store: Store, config: Config, limits: Limits = Limits()):
         return FileResponse(ASSETS / name, media_type=media, headers={"Cache-Control": "public, max-age=31536000"})
 
     async def text(request: Request):
-        if not user(request):
+        if not actor(request):
             return JSONResponse({"error": "oturum yok"}, status_code=401, headers=headers)
         ident = request.query_params.get("id", "")[:300]
         try:
@@ -2474,9 +2583,10 @@ def routes(chat: Chat, store: Store, config: Config, limits: Limits = Limits()):
         return JSONResponse(passage, headers=headers)
 
     async def ask(request: Request):
-        email = user(request)
+        email = actor(request)
         if not email:
             return reply(signed_out, 401)
+        visitor = email.startswith(GUEST)
         if not request.headers.get("content-type", "").startswith("application/json"):
             return JSONResponse({"error": "geçersiz istek"}, status_code=415, headers=headers)
         try:
@@ -2485,7 +2595,7 @@ def routes(chat: Chat, store: Store, config: Config, limits: Limits = Limits()):
             from risale_mcp import kipler
             mode = kipler.get(str(body.get("mode") or "")).id      # S13.12: bilinmeyen kip serbest soru sayılır
             libraries = chat.chosen(body.get("libraries"))         # S13.17: bilinmeyen ya da olmayan atılır
-            conversation = body.get("conversation")
+            conversation = None if visitor else body.get("conversation")
             if conversation is not None:
                 conversation = str(conversation)[:64]
                 history = convs.turns(email, conversation)      # saklanan konuşmanın geçmişi sunucudan
@@ -2493,7 +2603,7 @@ def routes(chat: Chat, store: Store, config: Config, limits: Limits = Limits()):
                     return reply({"error": "Bu konuşma bulunamadı, yeni bir konuşma başlatın."}, 404)
                 keep = True
             else:
-                keep = convs.keeps(email)
+                keep = False if visitor else convs.keeps(email)
                 history = [] if keep else [t for t in body.get("history", []) if isinstance(t, dict)][:MAX_TURNS + 1]
         except Exception:
             return JSONResponse({"error": "geçersiz istek"}, status_code=400, headers=headers)
@@ -2501,14 +2611,18 @@ def routes(chat: Chat, store: Store, config: Config, limits: Limits = Limits()):
             del jobs[key]
         if (job := jobs.get(email)) and not job.finished:
             return JSONResponse({"error": "Önceki sorunuzun cevabı sürüyor."}, status_code=429, headers=headers)
-        if message := refusal(store, email, limits):
+        if visitor:
+            if message := guest_refusal(store, email, limits, guest_ips.asked(client_ip(request))):
+                return JSONResponse({"error": message, "signup": True}, status_code=429, headers=headers)
+        elif message := refusal(store, email, limits):
             return JSONResponse({"error": message}, status_code=429, headers=headers)
         job = jobs[email] = Job(question, mode, libraries, conversation)
-        job.task = asyncio.create_task(answer(job, email, history, question, mode, libraries, conversation, keep))
+        job.task = asyncio.create_task(answer(job, email, history, question, mode, libraries, conversation, keep,
+                                              client_ip(request) if visitor else None))
         return deliver(email, job, 0)
 
     async def answer(job: Job, email: str, history: list, question: str, mode: str, libraries: list,
-                     conversation: str | None, keep: bool) -> None:
+                     conversation: str | None, keep: bool, ip: str | None = None) -> None:
         """Cevabı yazar; sayfa bağlantısı kopsa da sürer (B13). Hak yalnız biten cevaptan düşer (`asked_today`)."""
         tally, start, outcome, done = Tally(), time.time(), "cancelled", None
         try:
@@ -2517,7 +2631,7 @@ def routes(chat: Chat, store: Store, config: Config, limits: Limits = Limits()):
                     outcome, done = "done", data
                     left = remaining(email)
                     data["remaining"] = None if left is None else max(0, left - 1)
-                    data["questions"] = limits.questions if limits.counted(email) else None
+                    data["questions"] = allowed(email)
                     if keep:
                         data["conversation"], data["n"] = convs.add(email, conversation, question, data)
                         job.conversation = data["conversation"]
@@ -2540,6 +2654,9 @@ def routes(chat: Chat, store: Store, config: Config, limits: Limits = Limits()):
             if outcome != "refused":
                 before = spent(store)
                 log_usage(store, email, chat.settings.model, tally, time.time() - start, outcome, done)
+                if ip is not None and outcome == "done":
+                    guest_ips.add(ip)
+                forget_guests(store)
                 for text in alerts(before, spent(store), limits):
                     notify(text)
 
@@ -2556,7 +2673,7 @@ def routes(chat: Chat, store: Store, config: Config, limits: Limits = Limits()):
     async def resume(request: Request):
         """B13: sayfa yeniden açılınca ya da bağlantı kopunca süren ya da bitip ulaşmamış cevabı alır. `from`: sayfanın
         aldığı olay sayısı. İş yoksa 204; varsa önce `job` olayı (soru, kip, konuşma), sonra kalan olaylar."""
-        email = user(request)
+        email = actor(request)
         if not email:
             return reply(signed_out, 401)
         job = jobs.get(email)
@@ -2571,7 +2688,7 @@ def routes(chat: Chat, store: Store, config: Config, limits: Limits = Limits()):
         return deliver(email, job, start)
 
     async def feedback(request: Request):
-        email = user(request)
+        email = actor(request)
         if not email:
             return reply(signed_out, 401)
         try:
@@ -2604,9 +2721,12 @@ def routes(chat: Chat, store: Store, config: Config, limits: Limits = Limits()):
     # ------------------------------------------------ S13.1: durum, ayar, konuşmalar
 
     async def status(request: Request):
-        email = user(request)
+        email = actor(request)
         if not email:
             return reply(signed_out, 401)
+        if email.startswith(GUEST):                     # S17.2: hesapsız: saklama yok, rehber tarayıcıda
+            return reply({"guest": True, "keep": False, "questions": limits.guest_questions,
+                          "remaining": remaining(email), "account_questions": limits.questions})
         return reply({"email": email, "keep": convs.keeps(email), "tour": convs.tour_seen(email),
                       "questions": limits.questions if limits.counted(email) else None, "remaining": remaining(email)})
 

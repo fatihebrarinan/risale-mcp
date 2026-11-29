@@ -30,6 +30,9 @@ const SIDE_EMPTY = els.sideList.innerHTML;
 const docked = { left: window.matchMedia("(min-width: 960px)"), right: window.matchMedia("(min-width: 1200px)") };
 
 const state = { keep: true, questions: null, remaining: null, conversations: [], mode: "serbest" };
+// S17.2: hesapsız okuyucu: konuşma yalnız tarayıcıda, rehber tarayıcıda, ayarlarda hesap yerine kayıt ve giriş
+const GUEST = document.body.dataset.misafir === "1";
+const GUEST_TOUR = "sohbet:rehber-goruldu";
 // S13.12: kipler (sunucunun kip kaydından; okuyucu açıkça seçer)
 const KIPLER = (() => { try { return JSON.parse($("kipler").dataset.kipler); } catch { return []; } })();
 const kipTitle = (id) => (KIPLER.find((k) => k.id === id) || {}).title || "";
@@ -853,7 +856,10 @@ function renderHistory() {
     ul.append(li);
     els.history.append(ul);
   }
-  if (!state.keep) {
+  if (GUEST) {
+    els.history.append(el("p", "small bilgi", "Hesap açmadan kullanıyorsunuz: konuşmanız yalnız bu tarayıcıda durur. "
+      + "Hesap açarsanız konuşmalarınız saklanır."));
+  } else if (!state.keep) {
     els.history.append(el("p", "small bilgi", "Saklama kapalı: yeni konuşmalar yalnız bu tarayıcıda durur. "
       + "Ayarlardan açabilirsiniz."));
   }
@@ -945,6 +951,7 @@ function historyItem(c) {
 }
 
 async function refreshHistory() {
+  if (GUEST) { renderHistory(); return; }               // S17.2: saklanan konuşma yok
   try { state.conversations = (await api("konusmalar")).conversations; } catch { /* liste eski kalır */ }
   const mine = cur.id && state.conversations.find((c) => c.id === cur.id);
   if (mine && mine.title !== cur.title) { cur.title = mine.title; renderTitle(); }    // başlığı sunucu koyar
@@ -953,8 +960,22 @@ async function refreshHistory() {
 
 // ------------------------------------------------------------ alt satır: günün kalan hakkı
 
+// S17.2: hesapsız okuyucunun şeridi: kalan hak ve hesap açma çağrısı; `message` sınır dolunca sunucunun iletisi
+function renderGuest(message) {
+  const box = $("misafir");
+  if (!GUEST) { box.hidden = true; return; }
+  box.hidden = false;
+  const left = state.remaining ?? state.questions ?? 0;
+  box.classList.toggle("bitti", left <= 0 || !!message);
+  $("misafir-yazi").textContent = message || (left > 0
+    ? `Hesap açmadan bugün ${left} soru daha sorabilirsiniz. Hesap açarsanız günde ${state.accountQuestions || 10} soru `
+      + "sorar, konuşmalarınızı saklarsınız."
+    : `Hesap açmadan bugünkü sorularınız bitti. Hesap açarak hemen sormaya devam edebilirsiniz.`);
+}
+
 function renderQuota() {
-  if (state.questions === null || state.remaining === null) { els.quota.hidden = true; return; }
+  renderGuest();
+  if (GUEST || state.questions === null || state.remaining === null) { els.quota.hidden = true; return; }   // misafirde şeritte
   els.quota.hidden = false;
   els.quota.textContent = `Bugünkü soru hakkı: ${state.remaining}/${state.questions}`;
   els.quota.classList.toggle("bitti", state.remaining <= 0);
@@ -1000,14 +1021,29 @@ $("genislik-sifirla").addEventListener("click", () => {
   layout();
 });
 
+// S17.2: hesapsız okuyucuda Hesap sekmesi kayıt ve girişe çağırır, saklama ayarı yok
+function prepareGuestSettings() {
+  const tab = $("ayar-hesap");
+  tab.innerHTML = "";
+  tab.append(el("h3", "", "Hesap açmadan kullanıyorsunuz"),
+    el("p", "small", `Hesap açarsanız günde ${state.accountQuestions || 10} soru sorabilir, konuşmalarınızı saklayabilirsiniz. `
+      + "Yalnız e-posta adresiniz gerekir."),
+    el("p", "", `<a class="dugme" href="${P}kayit">Hesap oluşturun</a> <a href="${P}giris">Giriş</a>`));
+  els.keep.disabled = true;
+  els.keep.checked = false;
+  if (els.keep.closest("label")) els.keep.closest("label").after(el("p", "small bilgi",
+    "Konuşmalar hesap açınca saklanır. Şimdilik yalnız bu tarayıcıda durur."));
+  els.wipe.hidden = true;
+}
+
 function openSettings(tabId) {
-  els.keep.checked = state.keep;
+  els.keep.checked = state.keep && !GUEST;
   renderLibraryChoices();
   if (tabId) selectTab($(tabId));
   for (const name of ["tema", "boyut"]) {
     for (const input of els.settings.querySelectorAll(`input[name="${name}"]`)) input.checked = input.value === look[name];
   }
-  els.wipeAsk.hidden = true; els.wipe.hidden = false; els.settingsError.hidden = true;
+  els.wipeAsk.hidden = true; els.wipe.hidden = GUEST; els.settingsError.hidden = true;
   els.settings.showModal();
 }
 els.settingsOpen.addEventListener("click", () => openSettings());
@@ -1281,8 +1317,9 @@ async function ask(question, resume = null) {
       });
       if (r.status === 401) { location.href = `${P}giris?next=${encodeURIComponent(P)}`; return; }
       if (!r.ok || !r.body) {
-        let msg = "Soru gönderilemedi.";
-        try { msg = (await r.json()).error || msg; } catch { /* yok */ }
+        let msg = "Soru gönderilemedi.", signup = false;
+        try { const d = await r.json(); msg = d.error || msg; signup = !!d.signup; } catch { /* yok */ }
+        if (signup) { state.remaining = 0; renderQuota(); renderGuest(msg); }   // S17.2: hesap açmaya çağrı
         handle("error", { message: msg });
         return;
       }
@@ -1410,6 +1447,7 @@ async function startTour() {
 function markTourSeen() {
   if (state.tourSeen) return;
   state.tourSeen = true;
+  if (GUEST) { try { localStorage.setItem(GUEST_TOUR, "1"); } catch { /* yok */ } return; }
   api("ayarlar", { tour_seen: true }).catch(() => {});
 }
 function endTour({ fresh = false } = {}) {
@@ -1491,7 +1529,12 @@ async function start() {
   try {
     const s = await api("durum");
     Object.assign(state, { keep: s.keep, questions: s.questions, remaining: s.remaining, tourSeen: s.tour !== false });
+    if (s.guest) {
+      state.accountQuestions = s.account_questions;
+      try { state.tourSeen = localStorage.getItem(GUEST_TOUR) === "1"; } catch { state.tourSeen = true; }
+    }
   } catch { /* varsayılanlarla sürer */ }
+  if (GUEST) prepareGuestSettings();
   renderQuota();
   await refreshHistory();
   const m = location.hash.match(/^#k\/([\w-]+)$/);
@@ -1504,7 +1547,7 @@ async function start() {
   await resumePending();
   if (busy) return;
   if (location.hash === "#tanitim") startTour();
-  else if (!state.tourSeen) setTimeout(() => { if (!busy) showTourNotice(); }, 700);   // sayfa yerleşsin, sonra gelsin
+  else if (!state.tourSeen && !GUEST) setTimeout(() => { if (!busy) showTourNotice(); }, 700);   // S17.2: misafirde şerit yeter   // sayfa yerleşsin, sonra gelsin
 }
 
 // S13.15.4 (3): PWA. Servis çalışanı yalnız bağlantı yokken "çevrimdışısınız" sayfasını gösterir (önbellek yok).

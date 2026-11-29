@@ -406,3 +406,16 @@ legend { padding: 0; margin: 0 0 6px; font-size: .8rem; font-weight: 600; color:
 @media (max-width: 559.98px) { .rehber-bildirim { left: 8px; right: 8px; width: auto; top: 54px; } }
 .belgeler button.link { background: none; border: 0; padding: 0; font: inherit; color: var(--accent);
   text-decoration: underline; cursor: pointer; }
+
+/* ------------------------------------------------ S17.2: hesapsız okuyucunun şeridi */
+.misafir-serit { flex: none; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 14px;
+  padding: 7px 16px; font-size: .86rem; background: var(--accent-soft); color: var(--fg); border-bottom: 1px solid var(--line);
+  text-align: center; line-height: 1.4; }
+.misafir-serit[hidden] { display: none; }
+.misafir-serit.bitti { background: var(--card); border-bottom-color: var(--accent); }
+.misafir-dugmeler { display: inline-flex; gap: 12px; align-items: center; white-space: nowrap; }
+.misafir-dugmeler a { color: var(--accent); font-weight: 600; }
+a.dugme { display: inline-block; padding: 5px 12px; border-radius: 8px; background: var(--accent); color: var(--bg) !important;
+  text-decoration: none; font-weight: 600; }
+a.dugme:hover { filter: brightness(1.08); }
+#ayar-hesap a.dugme { margin-right: 10px; }

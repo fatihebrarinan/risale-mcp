@@ -74,8 +74,10 @@ tutulur: kullanıcının kararı, 2026-11-19 ve 2026-11-27; eski notlar `KAYIT.m
   (Türk hattı, Vakıf meali, Kaynaklar'da), daha sıcak ton; ana sayfanın iki örneği ve rehber konuşması yenilendi
   (iman-2, hastalik-2; `scripts/ornek-html.py`). **Önde S17** (sayaç ve hesapsız soru; kullanıcının kararı,
   2026-11-29), sonra S13.22, S13.19.1. **S17.1 yayında (2026-11-29 13.21)**: rapor `scripts/sunucu.sh sayac
-  [--gun 7]`; bir gün yalnız sayaç çalışır, **2026-11-30'da kullanıcı sayıları görür**, sonra S17.2 yayımlanır (yerelde
-  hazırlanıyor).
+  [--gun 7]`; bir gün yalnız sayaç çalışır, **2026-11-30'da kullanıcı sayıları görür**, sonra S17.2 yayımlanır. **S17.2 hazır,
+  commit'li, yayında değil** (kullanıcının kararı: kök adres hesapsız okuyucuya doğrudan sohbeti açar, şeritte kalan hak,
+  kayıt ve giriş; tanıtımlı kayıt `/kayit`'te). Yayın: `scripts/deploy.sh --sohbet`, aynı gün çatının ana sayfasındaki
+  "E-posta adresinizle hesap açılır." cümlesi hesapsız denemeyi söyleyecek şekilde değişir (`deploy.sh --site`).
   Kullanımın ilk ölçümü (2026-11-29, `sohbet.db`): 22 hesap (17'si soru sordu), 64 soru, ≈0,58 $; ikinci bir gün gelen
   yalnız 3 hesap. Büyüme kararı (reklam, hesapsız deneme) kullanıcıda.
 - **Önceki adım (2026-11-28 akşam): sıra yeniden kuruldu** (kullanıcının kararları, aşağıda "Sıra"). S14 bitti ve
