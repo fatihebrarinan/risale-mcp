@@ -455,6 +455,33 @@ ve sırası `docs/tefsir-pilot-degerlendirme.md` "Nihai adım listesi"nde.
 
 #### Kimlikli işler (2026-11-09'dan sonra)
 
+**S18. "Google ile devam et" — kapanış kaydı** (2026-11-29 gece; "Sıradaki"deki son hâli, değiştirilmeden).
+Sonuç: kod `sohbet_hesap.py` › "S18: Google ile giriş" (`google_auth_url`, `google_token`, `google_email`; uçlar
+`/google`, `/google/donus`; bekleyen girişler bellekte, state ayrıca 10 dakikalık `sohbet_google` çereziyle tarayıcıya
+bağlı; kimlik belirtecinin yayıncısı, alıcısı, süresi, nonce'u ve adresin doğrulanmışlığı denetlenir, imzası TLS'li
+sunucudan sunucuya alındığı için ayrıca denetlenmez). Parolasız hesap: parolayla girişte ne yapacağı söylenir,
+silmede adres yazılır, "Parolamı unuttum" parola koyar. Kayıt sayfasının giriş cümlesi düğme açıkken değişir. Gizlilik
+sayfalarına (Türkçe, İngilizce) "Google ile giriş" bölümü, kısa ömürlü çerez ve paylaşım listesine Google eklendi.
+`deploy.sh` `.env`'den `SOHBET_GOOGLE_ID`, `SOHBET_GOOGLE_SECRET`'i geçirir. Testler: `tests/test_sohbet_hesap.py`
+(sahte belirteç ucuyla 6 test; bütün takım 879). Kullanıcı Google Cloud'da projeyi, onay ekranını (logosuz, yayında)
+ve web istemcisini kurdu; `deploy.sh --sohbet`; canlıda yönlendirme Google'ın e-posta sayfasına hatasız gitti,
+kullanıcı kendi hesabıyla girdi, sorunsuz. Duyuru yazılmadı (kullanıcının kararı). Aynı gönderimle: rehber
+bildirimi hesapsız okuyucuya da çıkar, şeridin altında (kullanıcının kararı; arayüz denemesine üç kontrol, denemenin
+komutuna `SOHBET_CATI`). Logo ve marka doğrulaması istenirse ayrıca.
+
+- S18 **"Google ile devam et"** (kullanıcının kararı, 2026-11-29): kayıttaki en büyük takılma e-posta kodu (Proton
+  süzgeci, teslim gecikmeleri). OpenID Connect yetki kodu akışı, PKCE ile; Google'dan yalnız `openid email` (ad ve
+  fotoğraf yok), saklanan yine yalnız adres; aynı adresle açılmış hesaba bağlanır; Google'la açılan hesap parolasızdır,
+  "Parolamı unuttum" ile parola koyar, silerken adresini yazar. Sayfa Google'ın betiğini yüklemez. Kurallar
+  `sohbet_hesap.py` › "S18". Kalan: (1) kullanıcı Google Cloud Console'da bir proje açar, "OAuth onay ekranı"nı kurar
+  (dış kullanıcı, uygulama adı Âyinedâr, destek adresi, yetkili alan adı `ayinedar.org`, ana sayfa
+  `https://ayinedar.org`, gizlilik `https://chat.ayinedar.org/gizlilik`, şartlar `https://chat.ayinedar.org/sartlar`,
+  kapsamlar `openid` ve `email`; yayın durumu "Üretimde"), sonra "Web uygulaması" türünde OAuth istemcisi
+  (yetkili yönlendirme adresi `https://chat.ayinedar.org/google/donus`); (2) kimlik ve sır `.env`'e
+  (`SOHBET_GOOGLE_ID`, `SOHBET_GOOGLE_SECRET`; `deploy.sh` sunucuya geçirir), `scripts/deploy.sh --sohbet`;
+  (3) kullanıcı kendi Google hesabıyla dener; logonun onay ekranında görünmesi için marka doğrulaması ayrıca (birkaç
+  gün). Duyuru gerekirse Yeniliklere kısa bir not.
+
 **S13.22. Eklenti sayfaları `connect.ayinedar.org`'da da — kapanış kaydı** (2026-11-29 gece; "Sıradaki"deki son
 hâli, değiştirilmeden). Sonuç: Caddy'de `connect.` 302 yerine risalemcp.com'la aynı klasörü (`/var/www/risalemcp`)
 sunar, ikinci kopya üretilmedi (tek klasör, iki kopya ayrışamaz). Kanonik etiket (önceden eklenti sayfalarında hiç
