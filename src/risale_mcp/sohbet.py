@@ -49,7 +49,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import AsyncIterator
 
-from risale_mcp import ayet_isareti, sohbet_hesap
+from risale_mcp import ayet_isareti, paylasim, sohbet_hesap
 from risale_mcp.library import MAX_CITED as MAX_RANGE   # bir işaretin en çok cümlesi
 from risale_mcp.normalize import search_words
 from risale_mcp.sohbet_hesap import COOKIE, Config, Store
@@ -2255,10 +2255,10 @@ class Conversations:
     def turns(self, email: str, ident: str) -> list[dict] | None:
         if not self.owned(email, ident):
             return None
-        rows = self.store._run("SELECT n, question, raw, markdown, sources, corrected, feedback, steps, reads, mode, "
-                               "libraries FROM "
+        rows = self.store._run("SELECT n, ts, question, raw, markdown, sources, corrected, feedback, steps, reads, "
+                               "mode, libraries FROM "
                                "turns WHERE conversation = ? ORDER BY n", (ident,))
-        return [{"n": r["n"], "q": r["question"], "a": r["raw"], "markdown": r["markdown"],
+        return [{"n": r["n"], "ts": r["ts"], "q": r["question"], "a": r["raw"], "markdown": r["markdown"],
                  "sources": json.loads(r["sources"]), "corrected": bool(r["corrected"]), "feedback": r["feedback"],
                  "steps": json.loads(r["steps"] or "[]"), "r": None if r["reads"] is None else json.loads(r["reads"]),
                  "mode": r["mode"] or "serbest", "libraries": json.loads(r["libraries"] or "[]")}
@@ -2306,6 +2306,7 @@ class Conversations:
         with self.store._conn() as c:
             where, params = ("email = ?", (email,)) if ident is None else ("id = ? AND email = ?", (ident, email))
             c.execute(f"DELETE FROM turns WHERE conversation IN (SELECT id FROM conversations WHERE {where})", params)
+            c.execute(f"DELETE FROM shares WHERE conversation IN (SELECT id FROM conversations WHERE {where})", params)
             return c.execute(f"DELETE FROM conversations WHERE {where}", params).rowcount
 
     def vote(self, email: str, ident: str, n: int, vote: int) -> None:
@@ -2440,9 +2441,10 @@ def section_opening(checker, ident: str) -> dict:
 
 
 def page(config: Config, email: str, libraries: list[dict] | None = None, general: bool = False,
-         guest: bool = False) -> str:
+         guest: bool = False, shared: dict | None = None) -> str:
     """`general` (S14.4): genel sayfa: kütüphaneler varsayılan açık, "Risale-i Nur'dan" kipi menüde. `guest` (S17.2):
-    hesapsız okuyucu; kök adres olduğu için arama motorlarına açık, başlığı ve açıklamasıyla."""
+    hesapsız okuyucu; kök adres olduğu için arama motorlarına açık, başlığı ve açıklamasıyla. `shared` (S13.19.1):
+    paylaşılan konuşmanın donmuş kopyası; sayfa salt okunurdur, arama motorlarına kapalı kalır."""
     import html as _html
     version = _asset_version()
     out = ((ASSETS / "sohbet.html").read_text(encoding="utf-8")
@@ -2454,6 +2456,13 @@ def page(config: Config, email: str, libraries: list[dict] | None = None, genera
            .replace("{{V}}", version).replace("{{GENEL}}", "1" if general else "0")
            .replace("{{MISAFIR}}", "1" if guest else "0")
            .replace("{{KIPLER}}", _html.escape(json.dumps(_kipler_public(general), ensure_ascii=False))))
+    if shared is not None:
+        out = (out.replace('<meta name="robots" content="noindex">',
+                           '<meta name="robots" content="noindex">' + paylasim.head(config, shared), 1)
+               .replace(f"<title>Sohbet · {_html.escape(config.name)}</title>",
+                        f"<title>{_html.escape(shared['title'])} · {_html.escape(config.name)}</title>", 1)
+               .replace('<script src="', paylasim.data_tag(shared) + '\n<script src="', 1))
+        return out
     if guest:
         title = (sohbet_hesap.SEO_TITLE_GENERAL if general else sohbet_hesap.SEO_TITLE).format(name=config.name)
         # açıklama, paylaşım kartı, kanonik adres; yazı tipi tanımı (satır içi stil, CSP'ye takılır) sohbet.css'te var
@@ -2490,6 +2499,9 @@ def routes(chat: Chat, store: Store, config: Config, limits: Limits = Limits()):
     jobs: dict[str, Job] = {}        # B13: hesap başına süren ya da sayfaya ulaşmamış cevap
     headers = {"Cache-Control": "no-store", "Referrer-Policy": "no-referrer", "Content-Security-Policy": CSP}
     convs = Conversations(store)
+    shares = paylasim.Shares(store)
+    guest_made: dict[tuple[str, str], int] = {}      # S13.19.1: hesapsızın günlük bağlantı sayısı (yalnız bellekte)
+    reported: set[tuple[str, str]] = set()           # aynı bağlantıdan aynı bildirim bir kez (yalnız bellekte)
     signed_out = {"error": "Oturumunuz kapanmış; yeniden giriş yapın."}
 
     def user(request: Request) -> str | None:
@@ -2562,7 +2574,8 @@ def routes(chat: Chat, store: Store, config: Config, limits: Limits = Limits()):
         return FileResponse(ASSETS / name, media_type=media, headers={"Cache-Control": "public, max-age=31536000"})
 
     async def text(request: Request):
-        if not actor(request):
+        # S13.19.1: paylaşılan sayfayı açan herkes (hesapsız, çerezsiz) o sayfanın kaynaklarını okur
+        if not actor(request) and not shares.exists(request.query_params.get("paylasim", "")[:32]):
             return JSONResponse({"error": "oturum yok"}, status_code=401, headers=headers)
         ident = request.query_params.get("id", "")[:300]
         try:
@@ -2633,6 +2646,8 @@ def routes(chat: Chat, store: Store, config: Config, limits: Limits = Limits()):
                     if keep:
                         data["conversation"], data["n"] = convs.add(email, conversation, question, data)
                         job.conversation = data["conversation"]
+                    else:                              # S13.19.1: saklanmayan cevap imzalı paylaşılır
+                        data.update(paylasim.seal(store, question, data))
                 elif event == "error":
                     outcome = "error"
                 job.push(event, data)
@@ -2776,7 +2791,106 @@ def routes(chat: Chat, store: Store, config: Config, limits: Limits = Limits()):
         count = convs.delete(email, None if body.get("all") is True else body["id"][:64])
         return reply({"ok": True, "deleted": count})
 
+    # ------------------------------------------------ S13.19.1: paylaşım bağlantısı
+
+    no_index = {**headers, "X-Robots-Tag": "noindex"}
+
+    async def shared_page(request: Request):
+        found = shares.get(request.path_params["ident"][:32])
+        if found is None:                              # kaldırılmış ya da yanlış adres: sitenin "bulunamadı" sayfası
+            from starlette.exceptions import HTTPException
+            raise HTTPException(404)
+        return HTMLResponse(page(config, "", chat.libraries.public(), chat.settings.general, shared=found),
+                            headers=no_index)
+
+    def share_url(ident: str) -> str:
+        return f"{config.site}{p}p/{ident}"
+
+    async def share(request: Request):
+        """Bağlantı açar. Saklanan konuşmada turlar veritabanından (`conversation`, `n`), saklanmayanda imzalı turlar
+        (`turns`: [{seal, sig}], ilk sorudan paylaşılan cevaba kadar). `scope`: `konusma` ya da `cevap`."""
+        email = actor(request)
+        if not email:
+            return reply(signed_out, 401)
+        body = await json_body(request)
+        if body is None or body.get("scope") not in ("konusma", "cevap"):
+            return reply({"error": "geçersiz istek"}, 400)
+        visitor = email.startswith(GUEST)
+        conversation = None
+        if not visitor and isinstance(body.get("conversation"), str) and isinstance(body.get("n"), int):
+            conversation = body["conversation"][:64]
+            found = convs.turns(email, conversation)
+            upto = [t for t in found or [] if t["n"] <= body["n"]]
+            if not upto or upto[-1]["n"] != body["n"]:
+                return reply({"error": "Bu cevap bulunamadı."}, 404)
+            picked = [paylasim.turn_of(t["q"], t, t["ts"]) for t in upto]
+        else:
+            items = body.get("turns")
+            if not isinstance(items, list) or not 1 <= len(items) <= MAX_TURNS + 1:
+                return reply({"error": "geçersiz istek"}, 400)
+            picked = [paylasim.opened(store, x) for x in items]
+            if any(t is None for t in picked):
+                return reply({"error": "Bu cevap paylaşılamıyor: paylaşım özelliğinden önce verilmiş ya da sayfada "
+                                       "değişmiş bir cevap. Soruyu yeniden sorup yeni cevabı paylaşabilirsiniz."}, 400)
+        if body["scope"] == "cevap":
+            picked = picked[-1:]
+        day = time.strftime("%Y-%m-%d")
+        made = guest_made.get((day, email), 0) if visitor else shares.made_today(email)
+        if made >= paylasim.PER_DAY:
+            return reply({"error": "Bugün için yeterince bağlantı açtınız, yarın yeniden deneyin."}, 429)
+        try:
+            result = shares.create(picked, title_of(picked[0]["q"]), None if visitor else email, conversation)
+        except ValueError:
+            return reply({"error": "Bu konuşma paylaşmak için çok uzun, yalnız bu cevabı paylaşın."}, 400)
+        if visitor:
+            for key in [k for k in guest_made if k[0] != day]:
+                del guest_made[key]
+            guest_made[(day, email)] = made + 1
+        return reply({**result, "url": share_url(result["id"])})
+
+    async def unshare(request: Request):
+        """Sahibi (hesap) ya da kaldırma anahtarını tutan tarayıcı kaldırır."""
+        body = await json_body(request)
+        if body is None or not isinstance(body.get("id"), str):
+            return reply({"error": "geçersiz istek"}, 400)
+        ident, email = body["id"][:32], user(request)
+        key = body.get("key") if isinstance(body.get("key"), str) else None
+        if not ((email and shares.delete(ident, owner=email)) or (key and shares.delete(ident, key=key[:64]))):
+            return reply({"error": "Bu bağlantı bulunamadı ya da sizin değil."}, 404)
+        return reply({"ok": True})
+
+    async def share_listing(request: Request):
+        email = user(request)
+        if not email:
+            return reply(signed_out, 401)
+        return reply({"shares": [{**s, "url": share_url(s["id"])} for s in shares.listing(email)]})
+
+    async def report(request: Request):
+        """Paylaşılan sayfadaki "Bildir": sayaç artar, eşiklerde ekibe haber gider (not ya da bildirenin bilgisi
+        saklanmaz)."""
+        body = await json_body(request)
+        if body is None or not isinstance(body.get("id"), str):
+            return reply({"error": "geçersiz istek"}, 400)
+        ident = body["id"][:32]
+        import hashlib
+        who = (hashlib.sha256((client_ip(request) + time.strftime("%Y-%m-%d")).encode()).hexdigest()[:16], ident)
+        if who in reported:
+            return reply({"ok": True})
+        count = shares.report(ident)
+        if count is None:
+            return reply({"error": "Bu bağlantı bulunamadı."}, 404)
+        if len(reported) > 10000:
+            reported.clear()
+        reported.add(who)
+        if count in paylasim.NOTIFY_AT:
+            notify(f"Sohbet: paylaşılan bir sayfa bildirildi ({count}. kez): {share_url(ident)}")
+        return reply({"ok": True})
+
     return home, [Route(f"{p}api/sor", ask, methods=["POST"]), Route(f"{p}api/sor/devam", resume),
+                  Route(f"{p}p/{{ident}}", shared_page), Route(f"{p}api/paylas", share, methods=["POST"]),
+                  Route(f"{p}api/paylasim/sil", unshare, methods=["POST"]),
+                  Route(f"{p}api/paylasimlar", share_listing),
+                  Route(f"{p}api/paylasim/bildir", report, methods=["POST"]),
                   Route(f"{p}api/metin", text),
                   Route(f"{p}api/geri-bildirim", feedback, methods=["POST"]), Route(f"{p}static/{{name}}", asset),
                   Route(f"{p}api/durum", status), Route(f"{p}api/ayarlar", settings, methods=["POST"]),
@@ -2977,6 +3091,9 @@ def main(argv: list[str] | None = None) -> None:
     p.add_argument("--paralel", type=int, default=4)
     p = sub.add_parser("usage")
     p.add_argument("--days", type=float, default=7)
+    p = sub.add_parser("paylasim", help="S13.19.1: paylaşım bağlantıları: liste | kaldir <kimlik>")
+    p.add_argument("action", choices=["liste", "kaldir"])
+    p.add_argument("ident", nargs="?")
     p = sub.add_parser("geri-bildirim", help="geri bildirimleri oku (S12.12)")
     p.add_argument("--days", type=float, default=7)
     args = parser.parse_args(argv)
@@ -3034,6 +3151,18 @@ def main(argv: list[str] | None = None) -> None:
                 print(f"  not: {r['note']}")
             if r["question"]:
                 print(f"  soru: {r['question']}\n  cevap:\n" + "\n".join("    " + line for line in r["answer"].splitlines()))
+    elif args.command == "paylasim":
+        from datetime import datetime
+        found = paylasim.Shares(Store())
+        if args.action == "kaldir":
+            if not args.ident:
+                parser.error("kaldir için kimlik gerekir")
+            print("kaldırıldı" if found.remove(args.ident) else "böyle bir bağlantı yok")
+        else:
+            for r in found.admin_listing():
+                print(f"{datetime.fromtimestamp(r['created']):%Y-%m-%d %H:%M}  {config.site}{config.prefix}p/{r['id']}  "
+                      f"{'hesap' if r['account'] else 'hesapsız'}{' · saklanan' if r['stored'] else ''}  "
+                      f"bildirim {r['reports']}  {r['title']}")
     elif args.command == "usage":
         store = Store()
         since = time.time() - args.days * 86400

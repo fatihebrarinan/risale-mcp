@@ -74,7 +74,10 @@ tutulur: kullanıcının kararı, 2026-11-19 ve 2026-11-27; eski notlar `KAYIT.m
 - **Son adım (2026-11-29 gece): S18 bitti ve yayında** ("Google ile devam et"; ayrıntı `KAYIT.md` › S18).
   Kullanıcı kendi hesabıyla denedi, sorunsuz; duyuru yazılmadı (kullanıcının kararı). Aynı gönderimle rehber bildirimi
   hesapsız okuyucuya da çıkıyor. Aynı gece README Âyinedâr merkezli yazıldı, Bing'e `connect.`'in haritası gönderildi,
-  Arapça kelime sözlüğü konuşuldu ("Fikirler" › Arapça lügat). **Önde S13.19.1.** Ana depoya push kullanıcıda.
+  Arapça kelime sözlüğü konuşuldu ("Fikirler" › Arapça lügat). Ana depoya push kullanıcıda.
+- **Şimdi (2026-11-29 gece): S13.19.1 yapıldı, yayın onayı bekliyor** (paylaşım bağlantısı; kararlar ve yapılanlar
+  aşağıda S13.19.1). Kullanıcıdan beklenen: yayına onay (`scripts/deploy.sh --sohbet`), sonra canlıda bir bağlantı
+  açıp telefondan denemek.
 - **Önceki adım (2026-11-29 gece): S13.22 bitti ve yayında** (ayrıntı `KAYIT.md` › S13.22). Eklenti sayfaları
   `connect.ayinedar.org`'da da (kanonik), risalemcp.com kalır; site haritası Search Console'a gönderildi (22 sayfa).
   Tam taşıma S14.1 K4 ile, dizin başvuruları sonuçlanınca.
@@ -128,8 +131,23 @@ Tefsir verisine 2026-12-13'te, D5 kuyruğu durunca tek dokunuş (B3, E6, D16), o
 
 - S13.19 **Okuma ve paylaşma** (eski S13 (5), (6), (7), (9); kullanıcının kararı, 2026-11-28 akşam: parçalar sırada
   ayrı durur):
-  - S13.19.1 Paylaşım bağlantısı: tek cevabın kendi kaynakçasıyla kalıcı bağlantısı (öne alındı: yeni okuyucunun
-    sayfayı başkasına göstermesinin en kısa yolu).
+  - S13.19.1 Paylaşım bağlantısı (öne alındı: yeni okuyucunun sayfayı başkasına göstermesinin en kısa yolu).
+    **Kararlar (kullanıcı onayladı, 2026-11-29 gece):** büyük sohbet uygulamalarının yolu: (1) her cevabın altında
+    "Paylaş", pencerede "Konuşmanın buraya kadarı" (birden çok soruda varsayılan) ve "Yalnız bu cevap"; (2) donmuş
+    kopya (`shares` tablosu): konuşma sürse de bağlantı değişmez, sahibi kaldırır, konuşma ya da hesap silinince
+    gider; Kaynaklar sayfadaki gibi konuşmanın tek numaralandırmasıyla, kaynağa dokununca metin açılır; (3) metni
+    tarayıcı değil sunucu verir: saklanan konuşmada turlar veritabanından, saklanmayanda (hesapsız, saklama kapalı)
+    cevabın verildiği anda sunucunun koyduğu imzayla (HMAC) geri gelir, imzasız ya da bozuk tur kabul edilmez
+    (uydurma alıntı "Âyinedâr dedi" diye yayılmasın); hesapsız okuyucu da paylaşır; (4) paylaşılan sayfa arama
+    motorlarına hep kapalı (`noindex`), seçenek yok; başta "yapay zekâ cevabıdır, tefsir ve fetva değildir", sonda
+    "Siz de sorun" ve "Bildir"; pencere "sorunuzdaki kişisel bilgiler de görünür" diye uyarır; yönetici kaldırır
+    (`sohbet paylasim kaldir <kimlik>`). Gizlilik ve şartlar sayfaları değişir.
+    **Yapıldı (2026-11-29 gece), yayın onayı bekliyor:** `paylasim.py`, `sohbet.py` uçları (`/p/<kimlik>`,
+    `api/paylas`, `api/paylasim/sil`, `api/paylasimlar`, `api/paylasim/bildir`), `shares` ve `keys` tabloları, sayfada
+    "Paylaş" penceresi (kopyala, telefonda sistemin paylaş menüsü, kaldır), Ayarlar › Konuşmalar'da bağlantı listesi,
+    paylaşılan sayfada şerit, ad bağlantısı, "Siz de sorun" ve "Bildirin"; gizlilik ve şartlar (Türkçe, İngilizce).
+    Testler: `tests/test_sohbet.py` 3 yeni test (imza, saklanan konuşma, hesapsız), bütün takım 882; API'siz arayüz
+    denemesi `scripts/sohbet-paylasim-dene.py` 23/23 (geniş ve telefon). Yayın `scripts/deploy.sh --sohbet`.
   - S13.19.2 Lügat: alıntıda kelimeye dokununca anlamı (okuma platformunun `lugatWords`'ü).
   - S13.19.3 Kaynağı okumak: "devamını oku" ve âyet görünümü (Türk hattı, Medine seçilebilir; meal ayrı ve etiketli).
   - S13.19.4 Defter: alıntıyı kişisel deftere kaydetmek.

@@ -57,6 +57,20 @@ siler. Daha önce saklanmış konuşmalar siz silene kadar durur. Cevap yazılı
 koparsa cevap, sayfanızı yeniden açtığınızda size ulaşsın diye en çok bir saat yalnız sunucunun belleğinde bekler (diske
 yazılmaz) ve size ulaşınca silinir.</p>
 
+<h2>Paylaşım bağlantıları</h2>
+<p>Bir cevabın altındaki "Paylaş" ile konuşmanın o cevaba kadarki kısmının ya da yalnız o cevabın bağlantısını
+açarsınız. Bunu yalnız siz başlatırsınız. Bağlantı açılınca o anki soru, cevap ve kaynakları sunucuda ayrı bir kopya
+olarak saklanır ve <strong>bağlantıyı alan herkes</strong> onu görür. Adınız ve e-posta adresiniz sayfada görünmez,
+ama sorunuza yazdığınız kişisel bir bilgi varsa o da görünür. Konuşmaya sonra eklenenler kopyaya girmez. Paylaşılan
+sayfalar arama motorlarına kapalıdır.</p>
+<p>Bağlantıyı paylaşım penceresinden ya da "Ayarlar › Konuşmalar"dan kaldırırsınız, kaldırılan bağlantı hemen açılmaz
+olur ve kopya silinir. Saklanan bir konuşmadan paylaştıysanız konuşmayı silince, hesabınızı silince de bütün
+bağlantılarınız silinir. Hesap açmadan paylaştığınız bağlantı hesabınıza bağlı değildir: onu kaldırmaya yarayan
+anahtar yalnız sizin tarayıcınızda durur. Saklanmayan bir konuşmanın paylaşılabilmesi için sunucu, cevabı verirken ona
+bir imza koyar (cevabın değiştirilmediğini denetlemek için) ve imzalı cevap yalnız sizin tarayıcınızda durur.
+Paylaşılan bir sayfayı uygunsuz bulan okuyucu "Bildirin" diyebilir: yalnız sayılır, bildirenin bilgisi saklanmaz,
+ekip o sayfayı okur ve gerekirse kaldırır.</p>
+
 <h2>Sorularınızın cevaplanması</h2>
 <p>Bir soru sorduğunuzda soru, aynı konuşmadaki önceki sorular ve cevaplar ve yapay zekânın okuduğu eser metinleri,
 cevabın yazılması için <a href="https://www.anthropic.com/legal/privacy">Anthropic</a>'e (Claude API) gönderilir.
@@ -87,7 +101,7 @@ konuşmanın içinde de durur.</p>
 <p>Giriş yaptığınızda tarayıcınıza bir oturum çerezi konur: yalnız {{P}} yolunda geçerlidir, 30 gün sürer, "Çıkış" ile
 hemen kapanır, sunucuda çerezin yalnız özeti durur. Google ile giriş yaparken, dönüşün sizin tarayıcınıza ait
 olduğunu denetlemek için en çok 10 dakika süren bir çerez daha konur, giriş bitince silinir. Tarayıcınızın kendi deposunda (localStorage) yan panellerin açık
-ya da kapalı olduğu ve, saklama kapalıyken, o anki konuşma durur. Sayfa reklam aracı ya da başka bir çerez kullanmaz, sunucu
+ya da kapalı olduğu ve, saklama kapalıyken, o anki konuşma (paylaşım için imzasıyla) ve açtığınız bağlantılar durur. Sayfa reklam aracı ya da başka bir çerez kullanmaz, sunucu
 erişim günlüğü tutmaz, IP adresiniz kaydedilmez.</p>
 <p>Girişsiz açılan sayfaların (açılış, kayıt, giriş, parola yenileme) ve ayinedar.org'un sayfalarının yalnız gün ve sayfa
 başına toplam açılışı sayılır. Aynı gün aynı kişiyi bir kez saymak için adres ve tarayıcı adı, her gün yenilenen
@@ -95,7 +109,8 @@ rastgele bir anahtarla geri çevrilemez biçimde özetlenir, özet yalnız sunuc
 Saklanan yalnız gün, sayfa ve iki sayıdır, kimseyi tanıtmaz.</p>
 
 <h2>Paylaşım</h2>
-<p>Veriler satılmaz, reklam ya da profil çıkarmak için kullanılmaz. Yukarıda anılan Anthropic, Scaleway, Voyage AI ve
+<p>Veriler satılmaz, reklam ya da profil çıkarmak için kullanılmaz. Paylaşım bağlantısıyla gösterilen, sizin
+paylaşmayı seçtiğinizdir (yukarıda). Yukarıda anılan Anthropic, Scaleway, Voyage AI ve
 (Google ile giriş yaparsanız) Google dışında kimseyle paylaşılmaz, her birine yalnız orada yazılanlar gider.</p>
 
 <h2>Barındırma</h2>
@@ -104,8 +119,8 @@ Saklanan yalnız gün, sayfa ve iki sayıdır, kimseyi tanıtmaz.</p>
 Cloudflare'dedir, trafik Cloudflare üzerinden geçmez.</p>
 
 <h2>Hesabınızı silmek ve haklarınız</h2>
-<p>"Ayarlar › Hesabımı sil" ile hesabınızı kendiniz silersiniz. Hesabınız, oturumlarınız, kodlarınız ve saklanan bütün
-konuşmalarınız silinir, kullanım
+<p>"Ayarlar › Hesabımı sil" ile hesabınızı kendiniz silersiniz. Hesabınız, oturumlarınız, kodlarınız, saklanan bütün
+konuşmalarınız ve hesabınızla açtığınız paylaşım bağlantıları silinir, kullanım
 kaydındaki satırlarınızdan ve geri bildirimlerinizden adresiniz kaldırılır, notlarınız, gönderdiğiniz sorular ve
 cevaplar silinir, yalnız oylar adsız kalır.</p>
 <p>Hakkınızda tutulan veriyi öğrenmek, düzeltmek ya da sildirmek için

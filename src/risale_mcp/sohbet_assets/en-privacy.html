@@ -59,6 +59,20 @@ earlier stay until you delete them. If your page closes or your connection drops
 the answer waits for you only in the server's memory (never written to disk) for at most one hour, so that it reaches
 you when you open the page again, and is deleted once it has reached you.</p>
 
+<h2>Share links</h2>
+<p>With "Paylaş" (Share) under an answer you open a link to the conversation up to that answer, or to that answer
+alone. Only you start this. When the link is opened, the question, answer and sources at that moment are stored on the
+server as a separate copy, and <strong>anyone who receives the link</strong> can see it. Your name and e-mail address
+are not shown on the page, but any personal information you wrote in your question is. What is added to the
+conversation later does not enter the copy. Shared pages are closed to search engines.</p>
+<p>You remove a link from the share window or from "Ayarlar › Konuşmalar" (Settings › Conversations); a removed link
+stops opening at once and the copy is deleted. If you shared from a stored conversation, deleting the conversation, or
+your account, deletes your links too. A link shared without an account is not tied to an account: the key that
+removes it stays only in your browser. So that a conversation that is not stored can be shared, the server signs each
+answer as it gives it (to check that the answer was not changed), and the signed answer stays only in your browser. A
+reader who finds a shared page inappropriate can press "Bildirin" (Report): it is only counted, nothing about the
+reader is stored, and the team reads that page and removes it if needed.</p>
+
 <h2>How your questions are answered</h2>
 <p>When you ask a question, the question, the earlier questions and answers of the same conversation and the texts the
 AI reads are sent to <a href="https://www.anthropic.com/legal/privacy">Anthropic</a> (Claude API) to write the answer.
@@ -91,7 +105,7 @@ rating is also kept in it so that the page shows it.</p>
 <p>When you sign in, a session cookie is set in your browser: it applies only to the {{P}} path, lasts 30 days and
 ends at once when you sign out ("Çıkış"); the server keeps only its hash. While you sign in with Google, one more
 cookie lasting at most 10 minutes checks that the return belongs to your browser; it is deleted when sign-in ends. Your browser's own storage (localStorage)
-keeps whether the side panels are open and, while storing is off, the current conversation. The page uses no advertising tools or
+keeps whether the side panels are open and, while storing is off, the current conversation (with its signature, for sharing) and the links you opened. The page uses no advertising tools or
 other cookies; the server keeps no access log, and your IP address is not recorded.</p>
 <p>For the pages opened without signing in (start, sign-up, sign-in, password reset) and the pages of ayinedar.org,
 only daily totals per page are counted. To count the same person once a day, the address and browser name are hashed
@@ -99,7 +113,8 @@ irreversibly with a random key renewed every day; the hash stays only in the ser
 day ends. Only the day, the page and two numbers are stored; they identify no one.</p>
 
 <h2>Sharing</h2>
-<p>Data is not sold and not used for advertising or profiling. It is shared with no one other than Anthropic, Scaleway,
+<p>Data is not sold and not used for advertising or profiling. What a share link shows is what you chose to share
+(above). It is shared with no one other than Anthropic, Scaleway,
 Voyage AI and (if you sign in with Google) Google as described above; each receives only what is said there.</p>
 
 <h2>Hosting</h2>
@@ -108,8 +123,8 @@ Voyage AI and (if you sign in with Google) Google as described above; each recei
 Cloudflare; traffic does not pass through Cloudflare.</p>
 
 <h2>Deleting your account and your rights</h2>
-<p>"Ayarlar › Hesabımı sil" (Settings › Delete my account) deletes your account yourself. Your account, sessions, codes
-and all your stored conversations are deleted; your address is removed from your usage log rows and your feedback; your notes and any questions and
+<p>"Ayarlar › Hesabımı sil" (Settings › Delete my account) deletes your account yourself. Your account, sessions, codes,
+all your stored conversations and the share links you opened with your account are deleted; your address is removed from your usage log rows and your feedback; your notes and any questions and
 answers you sent are deleted, only the ratings remain, anonymous.</p>
 <p>To learn what data is held about you, or to have it corrected or deleted, write to
 <a href="mailto:{{SUPPORT}}">{{SUPPORT}}</a>.</p>

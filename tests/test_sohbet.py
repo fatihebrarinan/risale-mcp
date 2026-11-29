@@ -1096,3 +1096,126 @@ def test_guest_budget_share(tmp_path):
     limits = sohbet.Limits(guest_daily=2.0)
     assert "ayrılan pay" in sohbet.guest_refusal(store, "misafir:yeni", limits, 0)
     assert sohbet.refusal(store, "a@b.co", limits) is None                 # hesaplı okuyucunun payı ayrı
+
+
+# ------------------------------------------------------------ S13.19.1: paylaşım bağlantısı
+
+def _done(text: str) -> dict:
+    """SSE cevabının `done` olayı."""
+    import json
+    for chunk in text.split("\n\n"):
+        if chunk.startswith("event: done"):
+            return json.loads(chunk.split("data: ", 1)[1])
+    raise AssertionError("done yok")
+
+
+def test_seal_rejects_tampering(tmp_path):
+    from risale_mcp import paylasim
+    from risale_mcp.sohbet_hesap import Store
+    store = Store(tmp_path / "s.db")
+    sealed = paylasim.seal(store, " Soru? ", {"markdown": "Cevap [1]", "sources": [{"n": 1, "id": C32}]}, now=5)
+    turn = paylasim.opened(store, sealed)
+    assert turn["q"] == "Soru?" and turn["markdown"] == "Cevap [1]" and turn["ts"] == 5
+    forged = {"seal": sealed["seal"].replace("Cevap", "Uydurma"), "sig": sealed["sig"]}
+    assert paylasim.opened(store, forged) is None
+    assert paylasim.opened(store, {"seal": sealed["seal"]}) is None and paylasim.opened(store, "x") is None
+    assert paylasim.opened(Store(tmp_path / "baska.db"), sealed) is None       # başka sunucunun anahtarı
+    assert paylasim.summary("> \"alıntı\" [1]\n\nKısa **cevap** [2] burada.\n\n:::ek\nek\n:::") == "Kısa cevap burada."
+
+
+@needs_db
+def test_share_stored_conversation(library, tmp_path, monkeypatch):
+    """Saklanan konuşma: turlar veritabanından; buraya kadarı ve yalnız bu cevap; aynı kopya aynı bağlantı;
+    sayfa herkese açık ve noindex, kaynağın metni çerezsiz okunur; konuşma silinince bağlantı gider."""
+    from starlette.testclient import TestClient
+    from risale_mcp.sohbet_hesap import Config, LogMailer, Store
+    sent = []
+    monkeypatch.setattr(sohbet, "notify", sent.append)        # telefona bildirim gitmesin
+    store = Store(tmp_path / "s.db")
+    for email in ("a@b.co", "c@d.co"):
+        code, _ = store.new_code(email, 10)
+        store.redeem(email, code, "uzun-bir-parola")
+    client = FakeClient([reply(text_block(f'> "{TEXT_32}" [[{C32}]]')), reply(text_block("İkinci </script> cevap.")),
+                         reply(text_block("Üçüncü."))])
+    app = sohbet.build(sohbet.Chat(library, client, Config()), store, LogMailer(tmp_path / "e.log"), Config())
+    web = TestClient(app, base_url="https://testserver")
+    web.cookies.set("sohbet_oturum", store.open_session("a@b.co"))
+    first = _done(web.post("/sohbet/api/sor", json={"question": "Dokuzuncu Hakikat ne der?"}).text)
+    assert "seal" not in first                       # saklanan turun imzası gerekmez
+    ident = first["conversation"]
+    web.post("/sohbet/api/sor", json={"question": "Devamı?", "conversation": ident})
+    whole = web.post("/sohbet/api/paylas", json={"scope": "konusma", "conversation": ident, "n": 1}).json()
+    assert whole["url"].endswith("/sohbet/p/" + whole["id"]) and "key" not in whole
+    again = web.post("/sohbet/api/paylas", json={"scope": "konusma", "conversation": ident, "n": 1}).json()
+    assert again["id"] == whole["id"]
+    one = web.post("/sohbet/api/paylas", json={"scope": "cevap", "conversation": ident, "n": 1}).json()
+    assert one["id"] != whole["id"]
+    assert web.post("/sohbet/api/paylas", json={"scope": "konusma", "conversation": ident, "n": 5}).status_code == 404
+    assert web.post("/sohbet/api/paylas", json={"scope": "hepsi", "conversation": ident, "n": 1}).status_code == 400
+    assert [s["id"] for s in web.get("/sohbet/api/paylasimlar").json()["shares"]] == [one["id"], whole["id"]]
+
+    viewer = TestClient(app, base_url="https://testserver")          # çerezsiz okuyucu
+    shown = viewer.get(f"/sohbet/p/{whole['id']}")
+    assert shown.status_code == 200 and shown.headers["x-robots-tag"] == "noindex"
+    assert '<meta name="robots" content="noindex">' in shown.text and 'id="paylasim-veri"' in shown.text
+    assert "<title>Dokuzuncu Hakikat ne der? · " in shown.text and 'property="og:title"' in shown.text
+    assert "</script> cevap" not in shown.text and "\\u003c/script> cevap" in shown.text    # gömülü JSON kaçışlı
+    data = shown.text.split('id="paylasim-veri">', 1)[1].split("</script>", 1)[0]
+    import json
+    snap = json.loads(data)
+    assert [t["q"] for t in snap["turns"]] == ["Dokuzuncu Hakikat ne der?", "Devamı?"] and "raw" not in snap["turns"][0]
+    assert snap["turns"][0]["sources"][0]["id"] == C32
+    only = json.loads(viewer.get(f"/sohbet/p/{one['id']}").text.split('id="paylasim-veri">', 1)[1].split("</script>")[0])
+    assert [t["q"] for t in only["turns"]] == ["Devamı?"]
+    assert viewer.get("/sohbet/api/metin", params={"id": C32}).status_code == 401
+    assert viewer.get("/sohbet/api/metin", params={"id": C32, "paylasim": whole["id"]}).status_code == 200
+    assert viewer.get("/sohbet/p/yok-boyle").status_code == 404
+    # bildirim: bir kez sayılır
+    for _ in range(2):
+        assert viewer.post("/sohbet/api/paylasim/bildir", json={"id": whole["id"]}).json()["ok"]
+    assert store._run("SELECT reports FROM shares WHERE id = ?", (whole["id"],))[0][0] == 1
+    assert len(sent) == 1 and whole["id"] in sent[0]
+
+    # başkası kaldıramaz, sahibi kaldırır; konuşma silinince öbürü de gider
+    other = TestClient(app, base_url="https://testserver")
+    other.cookies.set("sohbet_oturum", store.open_session("c@d.co"))
+    assert other.post("/sohbet/api/paylasim/sil", json={"id": one["id"]}).status_code == 404
+    assert other.post("/sohbet/api/paylas", json={"scope": "konusma", "conversation": ident, "n": 0}).status_code == 404
+    assert web.post("/sohbet/api/paylasim/sil", json={"id": one["id"]}).json()["ok"]
+    assert viewer.get(f"/sohbet/p/{one['id']}").status_code == 404
+    web.post("/sohbet/api/konusma/sil", json={"id": ident})
+    assert viewer.get(f"/sohbet/p/{whole['id']}").status_code == 404
+    # hesap silinince paylaşımları da gider
+    web.post("/sohbet/api/sor", json={"question": "Yeni"})
+    conv = web.get("/sohbet/api/konusmalar").json()["conversations"][0]["id"]
+    web.post("/sohbet/api/paylas", json={"scope": "cevap", "conversation": conv, "n": 0})
+    store.remove_user("a@b.co")
+    assert store._run("SELECT COUNT(*) FROM shares")[0][0] == 0
+
+
+@needs_db
+def test_share_guest_sealed(library, tmp_path):
+    """Hesapsız okuyucu: cevap imzalı gelir, imzalı turlar paylaşılır; değiştirilen tur reddedilir; kaldırma
+    anahtarıyla."""
+    from starlette.testclient import TestClient
+    from risale_mcp.sohbet_hesap import Config, LogMailer, Store
+    store = Store(tmp_path / "s.db")
+    client = FakeClient([reply(text_block("Birinci.")), reply(text_block("İkinci."))])
+    app = sohbet.build(sohbet.Chat(library, client, Config()), store, LogMailer(tmp_path / "e.log"), Config(),
+                       sohbet.Limits(guest_questions=5, guest_ip=5))
+    web = TestClient(app, base_url="https://testserver")
+    web.get("/sohbet/")
+    a = _done(web.post("/sohbet/api/sor", json={"question": "Bir?", "history": []}).text)
+    b = _done(web.post("/sohbet/api/sor", json={"question": "İki?", "history": [{"q": "Bir?", "a": a["raw"]}]}).text)
+    turns = [{"seal": t["seal"], "sig": t["sig"]} for t in (a, b)]
+    made = web.post("/sohbet/api/paylas", json={"scope": "konusma", "turns": turns}).json()
+    assert made["key"] and store._run("SELECT owner FROM shares")[0][0] is None
+    snap = TestClient(app, base_url="https://testserver").get(f"/sohbet/p/{made['id']}").text
+    assert "Bir?" in snap and "İki?" in snap
+    forged = [turns[0], {"seal": turns[1]["seal"].replace("İkinci", "Uydurma"), "sig": turns[1]["sig"]}]
+    bad = web.post("/sohbet/api/paylas", json={"scope": "konusma", "turns": forged})
+    assert bad.status_code == 400 and "paylaşılamıyor" in bad.json()["error"]
+    assert web.post("/sohbet/api/paylas", json={"scope": "cevap", "turns": [{"q": "x"}]}).status_code == 400
+    assert web.post("/sohbet/api/paylasim/sil", json={"id": made["id"], "key": "yanlis"}).status_code == 404
+    assert web.post("/sohbet/api/paylasim/sil", json={"id": made["id"], "key": made["key"]}).json()["ok"]
+    assert web.get(f"/sohbet/p/{made['id']}").status_code == 404

@@ -46,6 +46,8 @@
         title="Konuşmalar">
         <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="3.5" width="15" height="13" rx="2"/><path d="M7.5 3.5v13"/></svg>
       </button>
+      <a id="paylasim-marka" class="marka paylasim-marka" href="{{P}}" title="Siz de sorun" hidden><img
+        src="{{P}}static/icon-kucuk.svg" alt="" width="22" height="22"><strong>{{NAME}}</strong> <span>Sohbet</span></a>
       <h1 id="baslik" class="baslik">Yeni konuşma</h1>
       <button type="button" id="yan-ac" class="ghost" aria-controls="yan" aria-expanded="false">Kaynaklar<span
         id="yan-sayi" class="sayi" hidden></span></button>
@@ -58,6 +60,12 @@
     </div>
 
     <main id="akis">
+      <!-- S13.19.1: paylaşılan sayfanın başı ve sonu (sohbet.js `startShared`) -->
+      <div id="paylasim-serit" class="paylasim-serit" hidden>
+        <p><strong>Paylaşılan konuşma</strong> · <span id="paylasim-tarih"></span></p>
+        <p class="small">Cevaplar yapay zekânındır. Alıntılar eserlerle denetlenir, kaynağa dokununca metni
+          bağlamıyla okursunuz. Tefsir ve fetva değildir, müellife mal edilmez.</p>
+      </div>
       <section id="bos" class="bos">
         <!-- S13.23.4: ayna figürü ve karşılama sözü her yeni konuşmada rastgele (sohbet.js `renderWelcome`) -->
         <div id="ayna" class="ayna" aria-hidden="true"></div>
@@ -68,6 +76,11 @@
           Başka örnekler</button>
       </section>
       <div id="konusma"></div>
+      <div id="paylasim-alt" class="paylasim-alt" hidden>
+        <p><a class="dugme" href="{{P}}">Siz de sorun</a></p>
+        <p class="small">Bu sayfada uygunsuz bir şey mi var? <button type="button" id="paylasim-bildir"
+          class="link">Bildirin</button> <span id="paylasim-bildir-durum" aria-live="polite"></span></p>
+      </div>
     </main>
 
     <footer class="alt">
@@ -153,6 +166,12 @@
           class="dolu-tehlike">Evet, hepsini sil</button> <button type="button" id="hepsini-sil-vazgec"
           class="ghost">Vazgeç</button></span></p>
       <p id="ayar-hata" class="hata" hidden></p>
+      <div class="paylasim-ayar">
+        <h3>Paylaştığınız bağlantılar</h3>
+        <p class="small">Bağlantıyı alan herkes o konuşmayı görür. Kaldırdığınız bağlantı artık açılmaz. Konuşmayı
+          silince ondan paylaştığınız bağlantılar da kalkar.</p>
+        <ul id="paylasimlar" class="paylasimlar"></ul>
+      </div>
     </section>
 
     <section id="ayar-kutuphaneler" role="tabpanel" aria-labelledby="sekme-kutuphaneler" class="sekme-icerik" hidden>
@@ -202,6 +221,33 @@
         <li><a href="{{P}}sartlar">Kullanım şartları</a></li>
       </ul>
     </section>
+  </div>
+</dialog>
+
+<!-- S13.19.1: paylaşım penceresi (sohbet.js `openShare`) -->
+<dialog id="paylas" class="paylas" aria-labelledby="paylas-baslik">
+  <div class="dlg-ust">
+    <h2 id="paylas-baslik">Bağlantıyla paylaş</h2>
+    <button type="button" id="paylas-kapat" class="ikon" aria-label="Kapat">✕</button>
+  </div>
+  <div class="paylas-govde">
+    <fieldset id="paylas-kapsam" hidden>
+      <legend>Ne paylaşılsın?</legend>
+      <label><input type="radio" name="kapsam" value="konusma"> Konuşmanın buraya kadarı
+        <span class="small" id="paylas-sayi"></span></label>
+      <label><input type="radio" name="kapsam" value="cevap"> Yalnız bu cevap</label>
+    </fieldset>
+    <p class="small">Bağlantıyı alan herkes soruyu, cevabı ve kaynaklarını görür. Adınız ve e-posta adresiniz
+      görünmez, ama sorunuza yazdığınız kişisel bir bilgi varsa o da görünür. Bağlantı bu anki hâli gösterir,
+      konuşmaya sonra eklenenler girmez. Sayfa arama motorlarına kapalıdır.</p>
+    <p><button type="button" id="paylas-olustur" class="dolu">Bağlantı oluştur</button></p>
+    <div id="paylas-sonuc" class="paylas-sonuc" hidden>
+      <input id="paylas-adres" readonly aria-label="Paylaşım bağlantısı">
+      <p class="satir"><button type="button" id="paylas-kopyala" class="dolu">Kopyala</button>
+        <button type="button" id="paylas-sistem" class="ghost" hidden>Paylaş…</button>
+        <button type="button" id="paylas-kaldir" class="ghost tehlike">Bağlantıyı kaldır</button></p>
+    </div>
+    <p id="paylas-durum" class="small" aria-live="polite"></p>
   </div>
 </dialog>
 

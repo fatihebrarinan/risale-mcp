@@ -193,6 +193,22 @@ CREATE TABLE IF NOT EXISTS turns (
     feedback  INTEGER,                  -- okuyucunun oyu (1 | -1); geri bildirimin kendisi `feedback` tablosunda
     PRIMARY KEY (conversation, n)
 );
+CREATE TABLE IF NOT EXISTS shares (     -- S13.19.1: paylaşım bağlantısının donmuş kopyası (`paylasim.py`)
+    id           TEXT PRIMARY KEY,      -- bağlantıdaki rastgele kimlik
+    created      REAL NOT NULL,
+    owner        TEXT REFERENCES users(email) ON DELETE CASCADE,          -- hesapsızda NULL
+    conversation TEXT REFERENCES conversations(id) ON DELETE CASCADE,     -- saklanan konuşmadan paylaşıldıysa
+    key          TEXT,                  -- hesapsızın kaldırma anahtarının özeti
+    digest       TEXT NOT NULL,         -- kopyanın özeti (aynı kopya ikinci bağlantı açmasın)
+    title        TEXT NOT NULL,
+    turns        TEXT NOT NULL,         -- JSON: soru, cevap, Kaynaklar (sayfada görünen hâli)
+    reports      INTEGER NOT NULL DEFAULT 0
+);
+CREATE INDEX IF NOT EXISTS shares_owner ON shares(owner, created);
+CREATE TABLE IF NOT EXISTS keys (       -- S13.19.1: sunucunun gizli anahtarları (paylaşım imzası)
+    name  TEXT PRIMARY KEY,
+    value TEXT NOT NULL
+);
 """
 # Sonradan eklenen sütunlar: eski veritabanına eklenir (CREATE TABLE IF NOT EXISTS var olan tabloyu değiştirmez).
 ADDED_COLUMNS = {"usage": {**{c: "INTEGER" for c in ("fixed", "dropped", "leaks", "paragraphs", "unmarked")},
@@ -259,6 +275,7 @@ class Store:
         self._run("DELETE FROM codes WHERE email = ?", (email,))
         self._run("DELETE FROM users WHERE email = ?", (email,))      # konuşmalar ve turları da (ON DELETE CASCADE)
         self._run("DELETE FROM conversations WHERE email = ?", (email,))   # yabancı anahtar kapalı eski kayıtlara karşı
+        self._run("DELETE FROM shares WHERE owner = ?", (email,))           # S13.19.1: paylaşım bağlantıları da
         self._run("UPDATE usage SET email = NULL WHERE email = ?", (email,))    # maliyet sayımı kalır, adsız
         self._run("UPDATE feedback SET email = NULL, note = NULL, question = NULL, answer = NULL WHERE email = ?",
                   (email,))                                                  # oy kalır, yazdıkları silinir

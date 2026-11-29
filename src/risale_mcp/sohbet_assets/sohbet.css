@@ -419,3 +419,32 @@ a.dugme { display: inline-block; padding: 5px 12px; border-radius: 8px; backgrou
   text-decoration: none; font-weight: 600; }
 a.dugme:hover { filter: brightness(1.08); }
 #ayar-hesap a.dugme { margin-right: 10px; }
+
+/* S13.19.1: paylaşım bağlantısı */
+.oy.paylas-dugme { gap: 4px; align-items: center; margin-left: 4px; font: inherit; font-size: .8rem; }
+.oy.paylas-dugme span { line-height: 1; }
+dialog.paylas { width: min(94vw, 520px); }
+.paylas-govde { padding: 4px 18px 16px; overflow: auto; }
+.paylas-govde fieldset label { display: flex; gap: 8px; align-items: center; margin: 4px 0; }
+.paylas-govde fieldset input { accent-color: var(--accent); }
+.paylas-govde .dolu { border: 0; border-radius: 8px; padding: 6px 14px; background: var(--accent); color: var(--bg); }
+.paylas-govde .dolu:disabled { opacity: .6; }
+.paylas-sonuc input { width: 100%; font: inherit; font-size: .9rem; padding: 6px 10px; border: 1px solid var(--line);
+  border-radius: 8px; background: var(--card); color: var(--fg); }
+#paylas-durum.hata { color: var(--bad); }
+.paylasim-ayar { margin-top: 18px; }
+.paylasimlar { list-style: none; padding: 0; margin: 6px 0 0; display: grid; gap: 6px; }
+.paylasimlar li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.paylasimlar .ghost { padding: 2px 8px; font-size: .8rem; }
+body.paylasilan .sol, body.paylasilan #ayir-sol, body.paylasilan #sol-ac, body.paylasilan .alt,
+body.paylasilan .misafir-serit { display: none !important; }
+.paylasim-serit { max-width: 760px; margin: 0 auto 18px; padding: 10px 16px; border: 1px solid var(--line);
+  border-left: 3px solid var(--accent); border-radius: 8px; background: var(--card); }
+.paylasim-serit p { margin: 2px 0; }
+.paylasim-serit[hidden], .paylasim-alt[hidden] { display: none; }
+.paylasim-alt { max-width: 760px; margin: 18px auto 32px; padding: 0 16px; text-align: center; }
+.paylasim-alt button.link { background: none; border: 0; padding: 0; font: inherit; color: var(--accent);
+  text-decoration: underline; cursor: pointer; }
+.paylasim-marka { flex: none; margin-right: 14px; padding-right: 14px; border-right: 1px solid var(--line); }
+.paylasim-marka[hidden] { display: none; }
+@media (max-width: 599.98px) { .paylasim-marka span, .paylasim-marka strong { display: none; } .paylasim-marka img { margin-right: 0; } }

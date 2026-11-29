@@ -33,6 +33,8 @@ const state = { keep: true, questions: null, remaining: null, conversations: [],
 // S17.2: hesapsız okuyucu: konuşma yalnız tarayıcıda, rehber tarayıcıda, ayarlarda hesap yerine kayıt ve giriş
 const GUEST = document.body.dataset.misafir === "1";
 const GUEST_TOUR = "sohbet:rehber-goruldu";
+// S13.19.1: paylaşılan sayfa (`/p/<kimlik>`): konuşmanın donmuş kopyası sayfaya gömülü gelir, sayfa salt okunurdur
+const SHARED = (() => { const n = $("paylasim-veri"); if (!n) return null; try { return JSON.parse(n.textContent); } catch { return null; } })();
 // S13.12: kipler (sunucunun kip kaydından; okuyucu açıkça seçer)
 const KIPLER = (() => { try { return JSON.parse($("kipler").dataset.kipler); } catch { return []; } })();
 const kipTitle = (id) => (KIPLER.find((k) => k.id === id) || {}).title || "";
@@ -646,7 +648,11 @@ function renderTurn(turn) {
     answer.innerHTML = markdown(turn.markdown, refs);
     renderSources(box, turn.sources);
     if (turn.corrected) box.append(el("p", "alt-bilgi", "Alıntılar denetimde düzeltildi."));
-    if (!turn.example) box.append(feedbackBox(turn));
+    if (!turn.example) {
+      const fb = feedbackBox(turn);
+      fb.querySelector(".geri-satir").insertBefore(shareButton(turn), fb.querySelector(".geri-durum"));
+      box.append(fb);
+    }
   }
   box._turn = turn;
   return box;
@@ -733,6 +739,166 @@ function feedbackBox(turn) {
   up.addEventListener("click", () => vote(1));
   down.addEventListener("click", () => vote(-1));
   return wrap;
+}
+
+// ------------------------------------------------------------ paylaşım bağlantısı (S13.19.1)
+
+// Her cevabın altında "Paylaş": konuşmanın bu cevaba kadarki kısmı ya da yalnız bu cevap donmuş bir kopya olarak
+// paylaşılır. Saklanan konuşmada sunucu turları kendisi okur; saklanmayanda tarayıcı sunucunun imzaladığı turları
+// geri gönderir. Açılan bağlantı turda durur (`turn.shared[kapsam]`); hesapsızda kaldırma anahtarı da.
+const SHARE_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5M5 12v7a2 2 0 0 0 2 '
+  + '2h10a2 2 0 0 0 2-2v-7"/></svg>';
+const shareDlg = $("paylas");
+let shareTurn = null;
+
+function shareButton(turn) {
+  const b = el("button", "oy paylas-dugme", `${SHARE_ICON}<span>Paylaş</span>`);
+  b.type = "button"; b.title = "Bağlantıyla paylaş";
+  b.addEventListener("click", () => openShare(turn));
+  return b;
+}
+
+function shareScope() {
+  if (cur.turns.indexOf(shareTurn) <= 0) return "cevap";
+  const c = shareDlg.querySelector('input[name="kapsam"]:checked');
+  return c ? c.value : "konusma";
+}
+
+function shareStatus(text, bad = false) {
+  const s = $("paylas-durum");
+  s.textContent = text; s.classList.toggle("hata", bad);
+}
+
+function showShare() {
+  const made = shareTurn && shareTurn.shared && shareTurn.shared[shareScope()];
+  $("paylas-sonuc").hidden = !made;
+  $("paylas-olustur").hidden = !!made;
+  if (made) $("paylas-adres").value = made.url;
+  $("paylas-sistem").hidden = !(made && navigator.share);
+}
+
+function openShare(turn) {
+  shareTurn = turn;
+  const i = cur.turns.indexOf(turn);
+  $("paylas-kapsam").hidden = i <= 0;
+  if (i > 0) {
+    $("paylas-sayi").textContent = `${i + 1} soru ve cevabı`;
+    shareDlg.querySelector('input[value="konusma"]').checked = true;
+  }
+  shareStatus("");
+  showShare();
+  shareDlg.showModal();
+}
+
+async function createShare() {
+  const turn = shareTurn, scope = shareScope(), i = cur.turns.indexOf(turn);
+  let body;
+  if (cur.id && Number.isInteger(turn.n)) body = { scope, conversation: cur.id, n: turn.n };
+  else {
+    const list = scope === "cevap" ? [turn] : cur.turns.slice(0, i + 1);
+    if (list.some((t) => !t.seal)) {
+      shareStatus("Bu cevap paylaşılamıyor: paylaşım özelliğinden önce verilmiş. Soruyu yeniden sorup yeni cevabı "
+        + "paylaşabilirsiniz.", true);
+      return;
+    }
+    body = { scope, turns: list.map((t) => ({ seal: t.seal, sig: t.sig })) };
+  }
+  $("paylas-olustur").disabled = true;
+  shareStatus("Bağlantı hazırlanıyor…");
+  try {
+    const r = await api("paylas", body);
+    turn.shared = { ...(turn.shared || {}), [scope]: { id: r.id, url: r.url, ...(r.key ? { key: r.key } : {}) } };
+    saveLocal();
+    showShare();
+    shareStatus("Bağlantı hazır. Kopyalayıp istediğiniz yere gönderebilirsiniz.");
+    $("paylas-adres").select();
+  } catch (e) {
+    shareStatus(e.message, true);
+  } finally {
+    $("paylas-olustur").disabled = false;
+  }
+}
+
+$("paylas-olustur").addEventListener("click", createShare);
+for (const r of shareDlg.querySelectorAll('input[name="kapsam"]')) r.addEventListener("change", () => { shareStatus(""); showShare(); });
+$("paylas-kapat").addEventListener("click", () => shareDlg.close());
+shareDlg.addEventListener("click", (ev) => { if (ev.target === shareDlg) shareDlg.close(); });
+$("paylas-kopyala").addEventListener("click", async () => {
+  const input = $("paylas-adres");
+  try { await navigator.clipboard.writeText(input.value); shareStatus("Bağlantı kopyalandı."); }
+  catch { input.select(); shareStatus("Bağlantıyı seçtik, kopyalayabilirsiniz."); }
+});
+$("paylas-sistem").addEventListener("click", () => {
+  navigator.share({ title: cur.title || "Sohbet", url: $("paylas-adres").value }).catch(() => {});
+});
+$("paylas-kaldir").addEventListener("click", async () => {
+  const scope = shareScope(), made = shareTurn.shared && shareTurn.shared[scope];
+  if (!made) return;
+  try {
+    await api("paylasim/sil", { id: made.id, ...(made.key ? { key: made.key } : {}) });
+    delete shareTurn.shared[scope];
+    saveLocal();
+    showShare();
+    shareStatus("Bağlantı kaldırıldı, artık açılmaz.");
+  } catch (e) {
+    shareStatus(e.message, true);
+  }
+});
+
+// Ayarlar › Konuşmalar: hesabın açtığı bağlantılar
+async function renderShares() {
+  const box = $("paylasimlar");
+  if (GUEST) { box.closest(".paylasim-ayar").hidden = true; return; }
+  box.innerHTML = '<li class="small">Yükleniyor…</li>';
+  try {
+    const { shares } = await api("paylasimlar");
+    box.innerHTML = "";
+    if (!shares.length) { box.append(el("li", "small", "Henüz bağlantı paylaşmadınız.")); return; }
+    for (const s of shares) {
+      const li = el("li", "");
+      const a = el("a", "", esc(s.title)); a.href = s.url; a.target = "_blank"; a.rel = "noopener";
+      const when = el("span", "small", ` · ${new Date(s.created * 1000).toLocaleDateString("tr-TR")} `);
+      const del = el("button", "ghost tehlike", "Kaldır"); del.type = "button";
+      del.addEventListener("click", async () => {
+        del.disabled = true;
+        try {
+          await api("paylasim/sil", { id: s.id });
+          li.remove();
+          for (const t of cur.turns) {
+            for (const k of Object.keys(t.shared || {})) if (t.shared[k].id === s.id) delete t.shared[k];
+          }
+          if (!box.children.length) box.append(el("li", "small", "Henüz bağlantı paylaşmadınız."));
+        } catch (e) { del.disabled = false; li.append(el("span", "hata", ` ${esc(e.message)}`)); }
+      });
+      li.append(a, when, del);
+      box.append(li);
+    }
+  } catch (e) {
+    box.innerHTML = ""; box.append(el("li", "hata", esc(e.message)));
+  }
+}
+
+// Paylaşılan sayfa: konuşma salt okunur, soldaki panel ve soru kutusu yok; sonda "Siz de sorun" ve "Bildir"
+function startShared() {
+  document.body.classList.add("paylasilan");
+  panels.left = false;                   // tercih kaydedilmez
+  layout();
+  cur = { id: null, example: true, shared: true, title: SHARED.title,
+    turns: SHARED.turns.map((t) => ({ ...t, example: true })) };
+  renderAll();
+  const day = new Date(SHARED.created * 1000).toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric" });
+  $("paylasim-tarih").textContent = day;
+  $("paylasim-marka").hidden = false;
+  $("paylasim-serit").hidden = false;
+  $("paylasim-alt").hidden = false;
+  $("paylasim-bildir").addEventListener("click", async () => {
+    const b = $("paylasim-bildir"), note = $("paylasim-bildir-durum");
+    b.disabled = true;
+    try {
+      await api("paylasim/bildir", { id: SHARED.id });
+      note.textContent = "Bildiriminiz ekibe ulaştı. Teşekkürler.";
+    } catch (e) { b.disabled = false; note.textContent = e.message; }
+  });
 }
 
 // ------------------------------------------------------------ açık konuşma
@@ -1039,6 +1205,7 @@ function openSettings(tabId) {
     for (const input of els.settings.querySelectorAll(`input[name="${name}"]`)) input.checked = input.value === look[name];
   }
   els.wipeAsk.hidden = true; els.wipe.hidden = GUEST; els.settingsError.hidden = true;
+  renderShares();
   els.settings.showModal();
 }
 els.settingsOpen.addEventListener("click", () => openSettings());
@@ -1155,7 +1322,8 @@ async function openText(piece, focus) {  // parça; `focus` metindeki atfın kay
     return !!m && m[1] === sp.node && Number(m[2]) >= sp.start && Number(m[2]) <= sp.end;
   };
   try {
-    const data = await api(`metin?id=${encodeURIComponent(piece ? pieceId(piece) : src.id)}`);
+    const data = await api(`metin?id=${encodeURIComponent(piece ? pieceId(piece) : src.id)}`
+      + (SHARED ? `&paylasim=${encodeURIComponent(SHARED.id)}` : ""));
     els.dpath.textContent = data.section_ref && piece && piece.node
       ? `${data.section_ref} › ${pieceLabel(piece)}` : data.section_ref || cite || "Adresi bulunamadı";
     const parts = [];
@@ -1254,6 +1422,7 @@ async function ask(question, resume = null) {
       } else {
         turn.a = data.raw;               // geçici konuşma: sonraki soruda geçmiş olarak gider
         turn.r = data.reads;             // ve çağrılan araçlar (S13.4 (c))
+        turn.seal = data.seal; turn.sig = data.sig;    // S13.19.1: sunucunun imzası (paylaşırken olduğu gibi geri gider)
       }
       owner.turns.push(turn);
       // S13.13: tarama bir sorunun kipidir; ardından gelen soru (karşılaştırma, ayrıntı) serbest sorudur
@@ -1574,4 +1743,4 @@ if ("serviceWorker" in navigator) navigator.serviceWorker.register(`${P}sw.js`, 
   });
 }
 
-start();
+if (SHARED) startShared(); else start();
