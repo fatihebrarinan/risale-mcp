@@ -1,35 +1,47 @@
 # risale-mcp
 
-Bediüzzaman Said Nursî'nin eserlerini yapay zekâ asistanlarına **metinden ayrılmadan** açan bir [MCP](https://modelcontextprotocol.io) sunucusu. Asistan konuşmadan önce metni okur, alıntısını eserlerin kendisinden yapar ve dayandığı her yeri cümle düzeyinde gösterir:
+**[Âyinedâr](https://ayinedar.org)**'ın kaynak kodu ([English](https://ayinedar.org/en/)). Âyinedâr; Kur'ân-ı Kerîm'e, hadis kitaplarına, klasik tefsirlere, Bediüzzaman Said Nursî'nin eserlerine ve klasik eserlere **metinden ayrılmadan** cevap veren bir yapay zekâ kütüphanesidir. Yapay zekâ konuşmadan önce metni okur, alıntısını eserlerin kendisinden yapar ve dayandığı her yeri cümle düzeyinde gösterir:
 
 > Sözler › Onuncu Söz › On iki Hakikat › Dokuzuncu Hakikat › “Hiç mümkün müdür ki; ölmüş…”
 
-Adresler her zaman veriden gelir; sunucu adres ya da alıntı üretmez. Asistan cevabından önce alıntılarını sunucuya denetletir, cevabın sonuna da "Kaynaklar" listesini koyar. Metnin söyledikleri ile asistanın yorumu ayrı tutulur.
-
-**Tanıtım sitesi ve kurulum:** [risalemcp.com](https://risalemcp.com) ([English](https://risalemcp.com/en/))
+Adresler her zaman veriden gelir, sunucu adres ya da alıntı üretmez. Alıntılar cevaptan önce denetlenir, cevabın sonunda "Kaynaklar" listesi durur. Metnin söyledikleri ile yapay zekânın yorumu ayrı tutulur. Yapay zekânın ürettiği hiçbir şey tefsir ya da fetva değildir, müellife mal edilmez.
 
 ## Kullanım
 
-Sunucu herkese açık bir bağdaştırıcı olarak çalışır:
+| | Adres | Ne için |
+|---|---|---|
+| **Sohbet** | [chat.ayinedar.org](https://chat.ayinedar.org) | Soru sorun, cevabı kaynağıyla okuyun. Hesap açmadan da denenebilir. |
+| **Eklentiler** | [connect.ayinedar.org](https://connect.ayinedar.org) | Aynı kütüphaneyi Claude ya da ChatGPT'ye dört eklentiyle ekleyin. Ücretsizdir, üyelik gerekmez. |
+| **Okuma platformu** | [read.ayinedar.org](https://read.ayinedar.org) | Yapay zekânın İşârâtü'l-İ'câz'ın usulüyle yazdığı âyet taslakları, kaynaklarıyla yan yana. Ehil okuyucular için, davetle. |
+
+Eklentilerin MCP adresleri:
 
 ```
-https://mcp.risalemcp.com/mcp
+https://mcp.risalemcp.com/mcp       # Risale-i Nur
+https://hadis.risalemcp.com/mcp     # Hadis
+https://tefsir.risalemcp.com/mcp    # Tefsir
+https://klasik.risalemcp.com/mcp    # Klasik eserler
 ```
 
-- **claude.ai, Claude masaüstü ve mobil:** [bağdaştırıcıyı ekle](https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=Risale-i%20Nur&connectorUrl=https%3A%2F%2Fmcp.risalemcp.com%2Fmcp) ya da elle *Özelleştirme › Bağdaştırıcılar › Ekle › Özel bağdaştırıcı ekle*. Hesap gerekmez. Her cevapta metnin okunması ve kaynakça için sitedeki [proje talimatını](https://risalemcp.com/claude.html#proje) bir Claude projesine yapıştırmanızı öneririz.
-- **Claude Code:** `claude mcp add --transport http risale https://mcp.risalemcp.com/mcp`
-- **ChatGPT:** *Eklentiler › Ekle › Özel MCP sunucusu ekle*, kimlik doğrulama yok.
-- **Gemini:** yakında.
+- **claude.ai, Claude masaüstü ve mobil:** *Özelleştirme › Bağdaştırıcılar › Ekle › Özel bağdaştırıcı ekle*. Kurulum adımları ve proje talimatı: [connect.ayinedar.org/claude.html](https://connect.ayinedar.org/claude.html).
+- **Claude Code:** `claude mcp add --transport http risale https://mcp.risalemcp.com/mcp` (öbürleri de aynı biçimde).
+- **ChatGPT:** *Eklentiler › Ekle › Özel MCP sunucusu ekle*, kimlik doğrulama yok. Ayrıntı: [connect.ayinedar.org/chatgpt.html](https://connect.ayinedar.org/chatgpt.html).
 
-Hesap gerekmez; kullanım toplam sınırlarla korunur. Belgeler: [risalemcp.com/belgeler.html](https://risalemcp.com/belgeler.html), gizlilik: [risalemcp.com/gizlilik.html](https://risalemcp.com/gizlilik.html).
+Hesap gerekmez, kullanım toplam sınırlarla korunur. Belgeler: [connect.ayinedar.org/belgeler.html](https://connect.ayinedar.org/belgeler.html), gizlilik: [connect.ayinedar.org/gizlilik.html](https://connect.ayinedar.org/gizlilik.html).
 
 ## Kapsam
 
-53 eser ve ≈131.000 cümle: Risale-i Nur Külliyatı (Sözler, Mektubat, Lem'alar, Şualar, Lâhikalar, Tarihçe-i Hayat…), Eski Said dönemi eserleri, aslı Arapça eserlerin hem Arapçası hem Türkçesi (İşârâtü'l-İ'câz, el-Mesnevî el-Arabî, Kızıl İcaz, Ta'likat…), mecmualar ve Hizbler. Ayrıca 16 Osmanlıca cilt ve Kur'ân-ı Kerîm: harekeli metin ve Diyanet'in iki meali; eserlerde geçen âyetler Kur'ân metniyle eşlenmiştir. Hangi eserin hangi kaynaktan geldiği ve hangi aşamada olduğunun listesi [`docs/eserler/`](ESERLER.md) altındadır, yalnız yerelde tutulanlar [`HUSUSI-VERILER.md`](HUSUSI-VERILER.md)'de yazar.
+- **Risale-i Nur:** 53 eser ve ≈131 bin cümle: Risale-i Nur Külliyatı (Sözler, Mektubat, Lem'alar, Şualar, Lâhikalar, Tarihçe-i Hayat…), Eski Said dönemi eserleri, aslı Arapça eserlerin Arapçası ve Türkçesi (İşârâtü'l-İ'câz, el-Mesnevî el-Arabî, Ta'likat…), mecmualar ve Hizbler. Ayrıca 16 Osmanlıca cilt.
+- **Kur'ân-ı Kerîm:** harekeli metin ve Türkiye Diyanet Vakfı meali. Eserlerde geçen âyetler Kur'ân metniyle eşlenmiştir.
+- **Hadis:** 18 kitap, ≈169 bin rivayet (Kütüb-i Sitte, Muvatta, Müsned, Müstedrek…). Risale'deki hadisler bu kitaplarla eşlenir, hüküm verilmez, kanıt gösterilir.
+- **Tefsir:** 13 klasik tefsir, ≈552 bin cümle. Bir âyette müfessirler vefat sırasıyla gelir, Risale-i Nur'un o âyetle ilgili yerleri önce.
+- **Klasik eserler:** 12 eser: belâgat ve terim eserleri (Delâilü'l-İ'câz, el-Müfredât…) ve Risale'nin havale ettiği ve dayandığı klasikler (Şerhu'l-Mevâkıf, İhyâ…).
 
-Mecmualardaki (Asâ-yı Mûsâ, Zülfikâr…) metinler ana ciltlere eşlenmiştir; aynı metin tek yerde durur ve atıf ana cilde yapılır. Âyet ve hadis mealleri nâşirlerindir, müellife mal edilmez.
+Hangi eserin hangi kaynaktan geldiği ve hangi aşamada olduğu [`docs/eserler/`](docs/eserler/) altındadır (dizini [`ESERLER.md`](ESERLER.md)), yalnız yerelde tutulanlar [`HUSUSI-VERILER.md`](HUSUSI-VERILER.md)'de yazar.
 
-## Araçlar
+Mecmualardaki (Asâ-yı Mûsâ, Zülfikâr…) metinler ana ciltlere eşlenmiştir: aynı metin tek yerde durur, atıf ana cilde yapılır. Âyet ve hadis mealleri nâşirlerindir, müellife mal edilmez.
+
+## Risale-i Nur eklentisinin araçları
 
 Hepsi yalnızca okur.
 
@@ -40,29 +52,30 @@ Hepsi yalnızca okur.
 | `read_section` | Bölümü alt bölümleriyle, hâşiyeleri ve âyet mealleriyle okur |
 | `get_passage` | Bir cümle ya da cümle aralığı, komşu cümlelerle |
 | `get_outline` | Bir eserin ya da bölümün başlık ağacı |
-| `list_works` | Eserler ve kimlikleri |
+| `list_works` | Eserler, kimlikleri ve telif bilgileri |
 | `find_sentence` | İlk kelimelerinden cümleyi bulur |
-| `find_ayah` | Bir âyetin eserlerde geçtiği yerler ve onunla bağ kuran bölümler |
-| `get_ayah` | Kur'ân'dan âyet: harekeli metin ve iki Diyanet meali |
+| `find_ayah`, `get_ayah` | Bir âyetin eserlerde geçtiği yerler ve onunla bağ kuran bölümler, Kur'ân'dan âyet ve meali |
+| `find_hadith`, `get_hadith` | Bir hadisin eserlerdeki yerleri, dayanağı ve rivayetleri |
+| `lookup_word` | Eski kelimelerin lügattaki anlamı |
 | `cite` | Alıntıları denetler, cevabın "Kaynaklar" listesini verir |
 
-Ayrıca kaynaklar (`risale://text/sozler/10`) ve hazır komutlar vardır: konu taraması, "metin ne diyor / yorum" ayrımı, müzakere, kendini sınama, ders planı.
+Ayrıca kaynaklar (`risale://text/sozler/10`) ve hazır komutlar vardır: konu taraması, "metin ne diyor / yorum" ayrımı, müzakere, kendini sınama, ders planı. Hadis, tefsir ve klasik eklentilerinin araçları ve talimatları `src/risale_mcp/server.py`'dedir.
 
 ## Yerelde kurmak
 
-Python 3.11+ ve [uv](https://docs.astral.sh/uv/) gerekir. Metinler depoda **yoktur**; kaynak sitelerden indirilip yerelde işlenir:
+Python 3.11+ ve [uv](https://docs.astral.sh/uv/) gerekir. Metinler depoda **yoktur**: kaynak sitelerden indirilip yerelde işlenir.
 
 ```sh
 uv sync
-uv run python -m risale_mcp.fetch get --all --site erisale   # her site ayrı: kesif, kullanici; yalnız yerel eserler için risale_online, rasaelalnour
-uv run python -m risale_mcp.fetch risaleoku                  # risaleoku.com'daki kitaplar
-uv run python -m risale_mcp.fetch quran                      # Kur'ân metni ve mealleri (tanzil.net)
+uv run python -m risale_mcp.fetch get --all --site erisale   # erisale.com'daki eserler
+uv run python -m risale_mcp.fetch risaleoku                  # risaleoku.com'daki eserler
+uv run python -m risale_mcp.fetch quran                      # Kur'ân metni ve meali (tanzil.net)
 uv run python -m risale_mcp.quran                            # Kur'ân katmanı
 uv run python -m risale_mcp.build --all                      # data/library/ ve data/dist/<profil>/risale.db
 uv run python -m risale_mcp.embeddings build voyage-context-4   # anlamsal arama vektörleri (.env'de VOYAGE_API_KEY)
 ```
 
-İndirici siteleri yormamak için istekler arasında bekler; bütün eserlerin indirilmesi saatler sürer. Bazı eserler kullanıcının kendi dosyalarından gelir (`kullanici`, ayrıntı `CLAUDE.md`'de). Klasörlerin düzeni: [`data/README.md`](data/README.md).
+İndirici siteleri yormamak için istekler arasında bekler, bütün eserlerin indirilmesi saatler sürer. Hadis, tefsir ve klasik eserlerin indirilmesi ve kurulumu `CLAUDE.md`'de anlatılır. Klasörlerin düzeni: [`data/README.md`](data/README.md).
 
 Yerel sunucu:
 
@@ -70,9 +83,10 @@ Yerel sunucu:
 uv run risale-mcp                                        # stdio (Claude Desktop, Claude Code)
 uv run risale-mcp --transport streamable-http --no-auth  # 127.0.0.1:8000/mcp, yalnız bu bilgisayar
 npx @modelcontextprotocol/inspector uv run risale-mcp    # araçları elle denemek
+uv run --extra sohbet python -m risale_mcp.sohbet serve --dev   # sohbet sayfası, 127.0.0.1:8010
 ```
 
-Genel sunucu açık kipte çalışır (`--public-url … --open`); uzak sunucuya gönderme `scripts/deploy.sh`, yönetim `scripts/sunucu.sh`.
+Uzak sunucuya gönderme `scripts/deploy.sh`, yönetim `scripts/sunucu.sh`.
 
 ## Geliştirme
 
@@ -83,10 +97,10 @@ uv run python -m risale_mcp.search_eval run words server sections   # arama değ
 uv run python -m risale_mcp.review_ui          # başlık ağacı ve cümle bölmesini kontrol arayüzü
 ```
 
-Tasarım, veri modeli, ayrıştırma kuralları ve aşamalar [`CLAUDE.md`](CLAUDE.md)'dedir. Tanıtım sitesi `site/` klasöründedir.
+Tasarım, veri modeli, ayrıştırma kuralları ve kararlar [`CLAUDE.md`](CLAUDE.md)'dedir, planlar [`PLANLAR.md`](PLANLAR.md)'de. Çatı site `site-ayinedar/`, eklentilerin sayfaları `site/` klasöründedir.
 
 ## Kaynaklar ve izinler
 
-Genel sunucunun metinleri [erisale.com](https://www.erisale.com), [risaleoku.com](https://www.risaleoku.com) ve Keşif Yolculukları Risale-i Nur Eğitim Programı'ndan değiştirilmeden alınır; Kur'ân metni ve Diyanet mealleri [Tanzil Project](https://tanzil.net)'ten (mealler ticari olmayan kullanım için). Rumuzat-ı Semaniye kullanıcının sağladığı dosyadan gelir. Kim, hangi şartla izin verdi: [`docs/izinler.md`](docs/izinler.md). İndirilen metinler ve veritabanı depoya eklenmez.
+Metinler izin veren kaynaklardan değiştirilmeden alınır: Risale-i Nur [erisale.com](https://www.erisale.com), [risaleoku.com](https://www.risaleoku.com), Keşif Yolculukları Risale-i Nur Eğitim Programı ve [nurpedia.org](https://nurpedia.org)'dan. Kur'ân metni ve meali [Tanzil Project](https://tanzil.net)'ten (meal ticari olmayan kullanım için). Hadis kitapları, klasik tefsirler ve klasik eserler [OpenITI](https://openiti.org)'den (CC BY-NC-SA 4.0), hadis dereceleri Hadith API'den. Kim, hangi şartla izin verdi: [`docs/izinler.md`](docs/izinler.md). İndirilen metinler ve veritabanları depoya eklenmez.
 
-Nur Hadimleri: gönüllü ve bağımsız bir projedir; herhangi bir yayınevi ya da cemaatin resmî hizmeti değildir. İletişim: [destek@risalemcp.com](mailto:destek@risalemcp.com)
+Âyinedâr gönüllü ve bağımsız bir projedir, herhangi bir yayınevinin ya da cemaatin resmî hizmeti değildir. İletişim: [destek@ayinedar.org](mailto:destek@ayinedar.org)
