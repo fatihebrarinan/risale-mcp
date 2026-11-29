@@ -61,7 +61,7 @@ durur, `KAYIT.md`'deki geçmiş onlarla okunur.
 | **D** | Deneme ve araştırma |
 | **B** | Bakım: kontrol ve küçük açıklar |
 
-Son verilen kimlikler: E10, S16, A4, D16, B13 (yeni iş bir sonrakini alır).
+Son verilen kimlikler: E10, S17, A4, D16, B13 (yeni iş bir sonrakini alır).
 
 ## Sıradaki
 
@@ -72,8 +72,8 @@ tutulur: kullanıcının kararı, 2026-11-19 ve 2026-11-27; eski notlar `KAYIT.m
 - **Son adım (2026-11-29): S16 bitti ve yayında** (arayüz ve kullanım kolaylığı; ayrıntı `KAYIT.md` › S16): ana
   sayfaya dönüş, telefonda tek satır seçici, "zaten kayıtlı" ve "Parolamı unuttum", âyetin işareti `[[kuran:…]]`
   (Türk hattı, Vakıf meali, Kaynaklar'da), daha sıcak ton; ana sayfanın iki örneği ve rehber konuşması yenilendi
-  (iman-2, hastalik-2; `scripts/ornek-html.py`). **Önde S13.22**, sonra S13.19.1. Ziyaret sayacı kararı kullanıcıda
-  (S16.5'ten sonra verilecekti; çatıdaki "ziyaretçi sayacı yoktur" cümlesiyle birlikte düşünülür).
+  (iman-2, hastalik-2; `scripts/ornek-html.py`). **Önde S17** (sayaç ve hesapsız soru; kullanıcının kararı,
+  2026-11-29), sonra S13.22, S13.19.1. S17.1'den başlandı.
   Kullanımın ilk ölçümü (2026-11-29, `sohbet.db`): 22 hesap (17'si soru sordu), 64 soru, ≈0,58 $; ikinci bir gün gelen
   yalnız 3 hesap. Büyüme kararı (reklam, hesapsız deneme) kullanıcıda.
 - **Önceki adım (2026-11-28 akşam): sıra yeniden kuruldu** (kullanıcının kararları, aşağıda "Sıra"). S14 bitti ve
@@ -104,6 +104,7 @@ Tefsir verisine 2026-12-13'te, D5 kuyruğu durunca tek dokunuş (B3, E6, D16), o
 
 | Sıra | Kimlik | İş | Eski adı |
 |---:|---|---|---|
+| 0 | S17 | Sayaç ve hesapsız soru: çerezsiz, IP'siz günlük sayaç; hesapsız deneme hakkı; bir haftalık ölçüm | |
 | 1 | S13.22 | Eklenti sayfaları `connect.ayinedar.org`'da da (risalemcp.com'dakiler kalır, kanonik `connect.`) | S13.15.7 |
 | 2 | S13.19.1 | Paylaşım bağlantısı: tek cevap, kendi kaynakçasıyla, kalıcı bağlantı | S13 (9) |
 | 3 | S15 | Modlar: ders, beni sına, müzakere, kavram ve terim, karşılaştırma, hadis kontrolü, konu taramasının genişlemesi, yönlendirici | S13.18, S14.7 |
@@ -121,6 +122,20 @@ Tefsir verisine 2026-12-13'te, D5 kuyruğu durunca tek dokunuş (B3, E6, D16), o
 | 14 | B9 | Türk hattının iki kaynağı arasındaki işaret farkları (küçük, araya girebilir) | |
 | 15 | B12 | Anlamsal dizinin bellekteki Python yapılarını sıkıştırmak (sunucunun belleği daralırsa öne alınır) | |
 
+- S17 **Sayaç ve hesapsız soru** (kullanıcının kararları, 2026-11-29; S13.22'nin önünde). Sebep: ilk ölçümde 22
+  hesap, ikinci gün gelen 3; kayıt kapısında kaç kişinin döndüğü bilinmiyor. Alt adımlar:
+  - S17.1 Sayaç. Kendi sunucumuzda, dış servis yok, çerez yok, IP saklanmaz: gün, sayfa, sayım; tekil ziyaretçi günlük
+    tuzla özetlenmiş adres ve tarayıcıdan, yalnız bellekte (gün bitince ve servis yeniden başlayınca silinir, sayı
+    yaklaşıktır); botlar tarayıcı adıyla süzülür. Sayılanlar: çatının sayfaları (aynı alan adından küçük bir istek),
+    sohbetin girişsiz açılışı, kayıt ve giriş sayfaları; kod istendi, hesap açıldı, soru soran hesap veritabanından.
+    Rapor komutu. Çatıdaki "ziyaretçi sayacı yoktur" cümlesi ve iki gizlilik sayfası buna göre değişir. Yayından sonra
+    **bir gün yalnız sayaç çalışır**, kullanıcı sayıları görür, sonra S17.2 yayımlanır.
+  - S17.2 Hesapsız soru. Tarayıcı başına günde 3 soru (imzalı çerez: yenilemede kaybolmaz) ve bağlantı başına günlük
+    daha geniş sınır (≈10; günlük tuzla özet, yalnız bellekte; çerezi silen ya da gizli pencere açan da takılır, aynı
+    bağlantıyı paylaşanlar takılmasın diye geniş). Hesapsız sorular servisin günlük bütçesinin en çok 2 $'ını kullanır
+    (önerildi: bot hesaplı okuyucuların payını yemesin; kullanıcı değiştirebilir); dolunca ve hak bitince "hesap açın".
+    Konuşma yalnız tarayıcıda; şartlar ve gizlilik metinleri. Önce yerelde deneme.
+  - S17.3 Ölçüm: bir hafta sonra hesapsız öncesi ve sonrası (soru soran, hesap açan, geri gelen).
 - S13.22 **Eklenti sayfaları `connect.ayinedar.org`'da da** (eski S13.15.7; kullanıcının kararı, 2026-11-28 akşam:
   taşıma değil kopya, dizin kararlarını beklemez): eklentilerin tanıtımı ve kurulumu, belgeler, hata bildirin,
   gizlilik ve şartlar (İngilizceleriyle) `connect.ayinedar.org`'da da yayımlanır; risalemcp.com'dakiler yerinde kalır
