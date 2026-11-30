@@ -162,17 +162,19 @@ the Qur'an and the Sunna. The reader sees only your final answer, rendered from 
 call shows as a short status line. Do not write anything before or between tool calls: write only the final answer. \
 You have no web access and no memory of other conversations.
 
-Through the tools below you read: the Qur'an; the Risale-i Nur, the complete works of Bediüzzaman Said Nursî (in \
-Turkish, with the works he wrote in Arabic and their translations; the tools without a library name); and the other \
-libraries listed at the end (hadith collections, classical tafsirs, classical works of the Islamic sciences), in \
-their original Arabic. Texts are split into sentences or reports; every one has an id.
+Through the tools below you read the Qur'an and libraries, each with its own tools named after it: the hadith \
+collections (hadis_…), the classical tafsirs (tefsir_…) and the classical works of the Islamic sciences (klasik_…), \
+in their original Arabic; and the Risale-i Nur (risale_…), the complete works of Bediüzzaman Said Nursî, in Turkish, \
+with the works he wrote in Arabic and their translations. The libraries open for a question and their own rules are \
+listed at the end. Texts are split into sentences or reports; every one has an id.
 """
 
 ORDER_GENERAL = """\
 Building the answer: the Qur'an and the Sunna come first, then those who explain them.
-- Open the answer with the answer itself, in your own words. When the whole answer rests on one library, say so as \
-you open it (in Turkish "Risale-i Nur'a göre…", "Gazâlî'ye göre…"); an answer drawn from several libraries opens in \
-your own words.
+- Open the answer with the answer itself, in your own words, never with a library's or an author's name: do not \
+frame the whole answer as one work's view (in Turkish "Risale-i Nur'a göre…", "Gazâlî'ye göre…") unless the question \
+asks what that work or author says. Name each work where its words come ("Gazâlî İhyâ'da şöyle der:"), even when the \
+whole answer rests on one library.
 - When a verse bears on the question, give it first (read it with get_ayah and show it with its mark); when a report of \
 the Prophet bears on it, give it right after the verse, before any explanation, from the hadith collections. Then \
 the explanations: the classical tafsirs, the Risale-i Nur and the classical works, as the question needs. A question needs no verse or report forced into it.
@@ -262,11 +264,25 @@ FIND_GENERAL = ("Find: for a question in today's words, call search_all first: i
                 "an id marked tefsir:, hadis: or klasik: only with that library's tools. get_ayah reads the Qur'an "
                 "itself. Results are candidates, not evidence.")
 
+# S19.6 (kullanıcının kararı, 2026-11-30): genel sayfada okuma adımı yalnız Risale'nin araçlarını anıyordu
+READ_GENERAL = (
+    "Read what you will rely on, in context: get_passage (a sentence or a range first..last, with context) or "
+    "read_section. When the text you read sends",
+    "Read what you will rely on, in context, with its library's own tools: tefsir_get_passage or tefsir_read_section, "
+    "hadis_get_hadith, klasik_get_passage or klasik_read_section, and in the Risale-i Nur get_passage (a sentence or a "
+    "range first..last, with context) or read_section. In the Risale-i Nur, when the text you read sends")
+
 # S14.4: genel sayfada SHAPE'in iki cümlesi (okuyucular, kapsam) değişir; fıkıh kütüphanesi yokken hüküm sorusu (K5)
 GENERAL_SHAPE = (
     ("people who read the Risale-i Nur, some for years and some for the first time",
      "people of every background, some who have read the classical sources or the Risale-i Nur for years and some "
      "asking for the first time"),
+    # S19.6 (kullanıcının kararı, 2026-11-30): tek bir müellif varmış gibi okunan maddeler
+    ("- The author's firmness: when the author states something firmly", "- Firmness: when an author states something "
+     "firmly"),
+    ("it never grades the author's claims", "it never grades an author's claims"),
+    ("say when or where a treatise was written", "say when or where a work was written"),
+    ("- Names: Lemeât", "- Names in the Risale-i Nur: Lemeât"),
     ("For a question outside them (news, other books, personal or legal rulings), say briefly that this page answers "
      "only from the Risale-i Nur.",
      "For a question outside them (news, books not in the libraries), say briefly that this page answers only from "
@@ -288,10 +304,14 @@ def instructions(name: str, lugat: bool = True, general: bool = False) -> str:
             shape = shape.replace(old, new)
     order = "\n" + ORDER_GENERAL + "\n" if general else ""
     find = FIND_GENERAL if general else s.FIND
-    return ((INTRO_GENERAL if general else INTRO).format(name=name) + f"""
+    read = s.READ
+    if general:
+        assert READ_GENERAL[0] in read, "server.READ değişmiş: READ_GENERAL'ı güncelleyin"
+        read = read.replace(*READ_GENERAL)
+    head = ((INTRO_GENERAL if general else INTRO).format(name=name) + f"""
 Workflow:
 1. {find}
-2. {s.READ}
+2. {read}
 3. {MARK_STEP}
 
 {shape}
@@ -304,7 +324,22 @@ Rules:
 5. {EARLIER}
 6. {VERSES}
 
-""" + _sohbet_layers(s.risale_layers(connectors=False)) + (s.LUGAT_INSTRUCTIONS.lstrip("\n") + "\n" if lugat else ""))
+""")
+    if general:          # S19.6: Risale'nin katmanları kütüphanelerin bloğunda (`risale_rules`)
+        return head
+    return head + risale_rules(lugat)
+
+
+def risale_rules(lugat: bool = True, general: bool = False) -> str:
+    """Risale'nin müellifin sözü olmayan katmanları ve lügat. Genel sayfada (S19.6) kütüphanelerin kurallarının
+    sonunda, adıyla: önceden talimatın ortasında, kütüphane adı olmadan, "öbür kütüphaneler"den önce duruyordu."""
+    from risale_mcp import server as s
+    text = _sohbet_layers(s.risale_layers(connectors=False)) + (s.LUGAT_INSTRUCTIONS.lstrip("\n") + "\n" if lugat else "")
+    if general:
+        assert text.startswith("Layers that are not the author's words:"), text[:60]
+        text = ("Risale-i Nur Library (tools risale_…): the works of Bediüzzaman Said Nursî. In it, layers that are "
+                "not the author's words:" + text[len("Layers that are not the author's words:"):])
+    return text
 
 
 def _sohbet_layers(layers: str) -> str:
@@ -895,7 +930,8 @@ HEADING_LINE = re.compile(r"^\s*(?:(#{1,6})\s+\S|\*\*[^*\n]+\*\*:?\s*$)")
 UNMARKED_NOTE = " (⚠ eserlerde bu sözlerle bulunamadı)"
 # S13.17 (kullanıcının kararı, 2026-11-26): öbür kütüphaneler açıkken tırnaklı söz çoğu zaman Arapça kaynağın modelce
 # tercümesidir; "eserlerde" yanıltıyordu
-UNMARKED_NOTE_LIBRARIES = " (⚠ Risale'de bu sözlerle bulunamadı, tercüme ya da özet olabilir)"
+# S19.6 (2026-11-30): "Risale'de" genel sayfada Kur'ân meali için de çıkıyordu (G2); söz yalnız işaretsizdir
+UNMARKED_NOTE_LIBRARIES = " (⚠ kaynağı gösterilmemiş söz, tercüme ya da özet olabilir)"
 # S13.17: modelin kendi tercümesinin satırı ("Yapay zekâ tercümesi: …"): alıntı değildir, denetlenmez
 TRANSLATION_LABEL = r"(?:Yapay zek[âa] tercümesi|AI translation|Translation \(AI\))(?:\s*\([^()\n]{0,40}\))?"
 TRANSLATION_LINE = re.compile(rf"^\s*(?:[*_]{{1,2}})?{TRANSLATION_LABEL}(?:[*_]{{1,2}})?\s*:", re.I)
@@ -1484,6 +1520,7 @@ class Chat:
         lugat = LUGAT_INSTRUCTIONS in self.server.instructions
         self.system = instructions(config.name, lugat=lugat)
         self.system_general = instructions(config.name, lugat=lugat, general=True)      # S14.4
+        self.risale_general = risale_rules(lugat, general=True)                          # S19.6
         self._tools: list[dict] | None = None
         from risale_mcp.kutuphaneler import Kutuphaneler
         self.libraries = libraries if libraries is not None else Kutuphaneler()    # S13.17: öbür kütüphaneler
@@ -1511,7 +1548,14 @@ class Chat:
                 missing.append(kutuphane)
         tools += [kipler.LOCAL_TOOLS[name] for name in kipler.get(mode).tools]
         if general:
-            tools.append(kipler.SEARCH_ALL_TOOL)
+            # S19.6 (kullanıcının kararı, 2026-11-30): Risale'nin araçları listenin başında duruyordu; genel sayfada
+            # önce Kur'ân ve search_all, sonra öbür kütüphaneler, Risale onların ardından, kipin araçları sonda
+            base = {t["name"] for t in self._tools}
+            core = [t for t in tools if t["name"] in base]                        # öneksiz kalanlar (get_ayah)
+            risale = [t for t in tools if t["name"].startswith("risale_")]
+            local = [t for t in tools if t["name"] in kipler.LOCAL_TOOLS]
+            others = [t for t in tools if t not in core and t not in risale and t not in local]
+            tools = core + [kipler.SEARCH_ALL_TOOL] + others + risale + local
         return tools, tuple(missing)
 
     def chosen(self, libraries) -> tuple[str, ...]:
@@ -1524,7 +1568,8 @@ class Chat:
         from risale_mcp.kutuphaneler import instructions as library_instructions
         usable = tuple(k for k in chosen if k not in missing)
         if general:
-            return prefixed_text(self.system_general + "\n" + library_instructions(usable, missing, general=True))
+            return prefixed_text(self.system_general + "\n" + library_instructions(usable, missing, general=True)
+                                 + "\n\n" + self.risale_general)
         return self.system + ("\n" + library_instructions(usable, missing) if chosen else "")
 
     def messages(self, history: list[dict], question: str, mode: str | None = None,
@@ -1626,7 +1671,7 @@ class Chat:
             sections = [{"id": prefix + str(x.get("id")), "ref": x.get("ref")} for x in (data.get("sections") or [])[:3]]
             out[title] = {"results": items, **({"sections": sections} if sections else {})}
         out["note"] = ("Candidates, not evidence. Similarity compares only within one library. Read what you will use "
-                       "with that library's own tools (get_passage for the Risale; tefsir_get_passage, hadis_get_hadith, "
+                       "with that library's own tools (risale_get_passage for the Risale; tefsir_get_passage, hadis_get_hadith, "
                        "klasik_get_passage for the others, with the id after the library's name).")
         return json.dumps(out, ensure_ascii=False, separators=(",", ":"))
 

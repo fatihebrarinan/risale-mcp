@@ -392,6 +392,17 @@ KLASIK_GENERAL = ("the classical works the Risale-i Nur refers its reader to and
                   "among them the works the Risale-i Nur refers its reader to)")
 
 
+# S19.6 (kullanıcının kararı, 2026-11-30): genel sayfada tefsirin sonucunda Risale'nin yerleri "önce" diye anılmaz
+TEFSIR_GENERAL = ("the unit that treats it and its places in the Risale-i Nur first;",
+                  "the unit that treats it, and its places in the Risale-i Nur;")
+
+
+def _general_rules(rules: str) -> str:
+    for old, new in (KLASIK_GENERAL, TEFSIR_GENERAL):
+        rules = rules.replace(old, new)
+    return rules
+
+
 def instructions(chosen: tuple[str, ...], unavailable: tuple[str, ...] = (), general: bool = False) -> str:
     """Seçilen kütüphanelerin talimata eklenen bloğu (sohbetin talimatının sonunda; seçime göre önbellekte ayrı).
     `general` (S14.4): genel sayfanın talimatıyla; Risale önce gelmez, her kütüphane kendi sesiyle."""
@@ -399,11 +410,11 @@ def instructions(chosen: tuple[str, ...], unavailable: tuple[str, ...] = (), gen
         return ("Only the Risale-i Nur and the Qur'an are open for this question: the reader closed the other "
                 "libraries. If the question needs them, answer from what is open and say the reader can open the "
                 "hadith, tafsir and classical libraries on the page.") if general else ""
-    head = ("The other libraries open for this question:" if general
+    head = ("The libraries open for this question beside the Risale-i Nur (its rules come last), each with its own "
+            "rules:" if general
             else "Other libraries the reader opened for this conversation, beside the Risale-i Nur:")
     lines = [head, ""]
-    lines += [(KUTUPHANELER[k].rules.replace(*KLASIK_GENERAL) if general else KUTUPHANELER[k].rules) + "\n"
-              for k in chosen]
+    lines += [(_general_rules(KUTUPHANELER[k].rules) if general else KUTUPHANELER[k].rules) + "\n" for k in chosen]
     lines.append(
         "In these libraries: mark a quotation or a statement drawn from them with the library's name before the id: "
         "[[tefsir:ibnkesir/2/255/c001]], a range [[tefsir:ibnkesir/2/255/c001..c003]], a report [[hadis:bukhari/1]], "

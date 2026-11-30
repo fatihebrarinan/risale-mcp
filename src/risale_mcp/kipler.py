@@ -59,9 +59,9 @@ means. The page returns the Risale's \
 candidates ranked (why, focus) and, for each open library, its candidates: tefsir.verses (verses where several \
 exegetes treat the topic), hadis.reports, klasik.sections; with concept, the dictionary entry (the publisher's), \
 al-Ta'rifat's definition and al-Mufradat's root entry.
-2. Read what you will use: in the Risale usually three to five central candidates; in each other library that gave \
-candidates, one to three (the verses most exegetes treat, reports found by words first, classical sections). A word match alone is not \
-a treatment; a candidate signed by a student is a student's letter.
+2. Read what you will use: in each library that gave relevant candidates, the two to four central ones (the verses \
+most exegetes treat, reports found by words first, classical sections, the Risale's top candidates and their focus). \
+A word match alone is not a treatment; a candidate signed by a student is a student's letter.
 3. Answer grouped by library, each place in a sentence or two with its quotation marked: if concept, open with a \
 short definition part (the dictionary named as the risaleoku.com dictionary, al-Ta'rifat, al-Mufradat); then the \
 Qur'an: the verses you read, each mark [[kuran:<sura>:<verse>]] on its own line; then the hadith books; then those \
@@ -88,6 +88,27 @@ the order verse_file lists them, which is the order of their authors' death, nev
 Arabic quoted exactly with your labelled translation); then your interpretation \
 under its own heading, where any relation between the works is yours. Do not list the units or places you did not \
 read: the page adds them. Follow verse_file's note about the Hadith Library."""
+
+# S19.6 (kullanıcının kararı, 2026-11-30): genel sayfada âyetin ardından tefsirler, sonra Risale; soru Risale'yi
+# soruyorsa Risale önce. Risale sayfasının âyet çalışması (`VERSE_INSTRUCTIONS`) aynı kalır.
+VERSE_GENERAL_INSTRUCTIONS = """\
+Mode chosen by the reader: verse study (one verse of the Qur'an, in the classical tafsirs and in the Risale-i Nur).
+1. Call verse_file once with the verse (sura number or name, verse number). If the reader named the verse by its \
+words or its common name and you are not sure which it is, find it first (search, get_ayah). verse_file returns the \
+verse with the Türkiye Diyanet Vakfı translation; the tafsir units that treat it, in the order of their authors' \
+death, with how much each devotes to this verse (share) and read_first: the units that treat it most extensively; \
+and the places in the Risale-i Nur tied to it (kind of tie, strong first) and the sections that quote it.
+2. Read the tafsir units in read_first with tefsir_read_section (max_words about 1200; at most four units; go \
+further only if the question needs it), then the Risale's strong ties (risale_read_section or risale_get_passage at \
+their evidence). Never choose a tafsir by its fame: follow read_first unless the reader names a work.
+3. Answer in this order, with short headings: the verse and its translation (name it as the Türkiye Diyanet Vakfı \
+translation); in the tafsirs (each work apart, strictly in the order verse_file lists them, which is the order of \
+their authors' death, never by the order you read them; its Arabic quoted exactly with your labelled translation); in \
+the Risale-i Nur (name each tie by its kind; a Risale passage is never called a tafsir of the verse; if there is no \
+tie, say so plainly and give where it is quoted); then your interpretation under its own heading, where any relation \
+between the works is yours. If the reader asks about the Risale-i Nur (names it or Bediüzzaman), give the Risale part \
+before the tafsirs. Do not list the units or places you did not read: the page adds them. Follow verse_file's note \
+about the Hadith Library."""
 
 HADITH_INSTRUCTIONS = """\
 Mode chosen by the reader: hadith study (a saying presented as a hadith, in the hadith collections first).
@@ -129,7 +150,7 @@ KIPLER: dict[str, Kip] = {k.id: k for k in (
         general_hint="Bir konu yazın, kütüphanelerde geçtiği yerleri toplayalım"),
     Kip("ayet", "Âyet çalışması", "Bir âyet yazın (Bakara 255, Âyetü'l-Kürsî), Risale'de ve tefsirlerde birlikte bakalım",
         instructions=VERSE_INSTRUCTIONS, tools=("verse_file",), post=("verse_places",), libraries=("tefsir",),
-        with_title="Âyet çalışmasıyla",
+        general_instructions=VERSE_GENERAL_INSTRUCTIONS, with_title="Âyet çalışmasıyla",
         general_hint="Bir âyet yazın (Bakara 255, Âyetü'l-Kürsî), tefsirlerde ve Risale-i Nur'da birlikte bakalım"),
     # S15.1 (kullanıcının kararı, 2026-11-30): asıl kaynak hadis kitapları; Risale yalnız o hadisi anıyorsa
     Kip("hadis", "Hadis çalışması", "Bir söz ya da hadis yazın, hadis kitaplarında arayalım",
@@ -163,9 +184,10 @@ def public(general: bool = False) -> list[dict]:
 
 SURVEY_TOOL = {
     "name": "survey",
-    "description": ("Gather every candidate place where a topic is treated in the works (Risale-i Nur): treatises "
-                    "named in the query, matching headings, sentences with the topic's words (word starts with *), "
-                    "and meaning. Returns candidates ranked, each with why it came (named, heading, words in N "
+    "description": ("Gather every candidate place where a topic is treated: in the Risale-i Nur (treatises named in "
+                    "the query, matching headings, sentences with the topic's words (word starts with *), and "
+                    "meaning) and, with arabic or arabic_query, in the other open libraries. Returns the Risale's "
+                    "candidates ranked, each with why it came (named, heading, words in N "
                     "sentences, meaning), its size, focus (subsections to read), the closest sentences, and signed "
                     "(who signs a letter). Call it once at the start of a topic survey."),
     "input_schema": {
@@ -190,10 +212,11 @@ SURVEY_TOOL = {
 }
 VERSE_TOOL = {
     "name": "verse_file",
-    "description": ("Gather a verse study's file: the verse with the Türkiye Diyanet Vakfı translation, the places in "
-                    "the Risale-i Nur tied to it (kind, strength, evidence sentence) and the sections quoting it, and "
-                    "the tafsir units treating it in the order of their authors' death, each with its share of this "
-                    "verse; read_first lists the most extensive. Call it once at the start of a verse study."),
+    "description": ("Gather a verse study's file: the verse with the Türkiye Diyanet Vakfı translation, the tafsir "
+                    "units treating it in the order of their authors' death, each with its share of this verse "
+                    "(read_first lists the most extensive), and the places in the Risale-i Nur tied to it (kind, "
+                    "strength, evidence sentence) and the sections quoting it. Call it once at the start of a verse "
+                    "study."),
     "input_schema": {
         "type": "object",
         "properties": {
@@ -226,8 +249,8 @@ HADITH_TOOL = {
 # kütüphane, yan yana verir: tek listede sıralansa Türkçe soru Türkçe külliyatta hep yüksek puan alır.
 SEARCH_ALL_TOOL = {
     "name": "search_all",
-    "description": ("Find passages by meaning in every open library at once: the Risale-i Nur and, if open, the hadith "
-                    "collections, the tafsirs and the classical works. Returns, library by library, the closest "
+    "description": ("Find passages by meaning in every open library at once (the tafsirs, the Risale-i Nur, the "
+                    "hadith collections, the classical works, as open). Returns, library by library, the closest "
                     "sentences or reports (id with the library's name, work, excerpt) and the sections where the topic "
                     "concentrates. Similarity is comparable only within one library (a question in Turkish scores "
                     "higher in the Turkish Risale). Use it first for a question in today's words; then read the "

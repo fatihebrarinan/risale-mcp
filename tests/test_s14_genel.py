@@ -10,7 +10,8 @@ def test_legacy_instructions_untouched_and_general_differs():
     assert "Risale-i Nur chat page" in old and "only from the Risale-i Nur" in old
     assert "Qur'an and the Sunna come first" in new and "Risale-i Nur chat page" not in new
     assert "There is no fiqh library" in new and "only from the Risale-i Nur." not in new
-    assert old.split("Rules:")[1] == new.split("Rules:")[1]          # kaynağa bağlılık kuralları aynı
+    assert old.split("Rules:")[1].split("Layers that")[0] == new.split("Rules:")[1]   # kaynağa bağlılık kuralları aynı
+    assert "Layers that are not the author's words" in old and "Layers that" not in new    # S19.6: genelde kütüphanede
 
 
 def test_risale_mode_hidden_unless_general():
@@ -132,3 +133,28 @@ def test_s14_8_search_all_order_and_equal_counts():
     out = json.loads(asyncio.run(sohbet.Chat._search_all(fake, "kader", ("tefsir", "hadis", "klasik"))))
     assert list(out)[:4] == ["Tafsir Library", "Risale-i Nur Library", "Hadith Library", "Classical Islamic Library"]
     assert len(set(asked.values())) == 1
+
+
+def test_s19_6_general_page_does_not_put_the_risale_first():
+    """S19.6 (kullanıcının kararı, 2026-11-30): genel sayfada Risale'yi öne alan kalıntılar; Risale sayfası aynı."""
+    import asyncio
+    chat = sohbet.Chat(sohbet._library(), None, settings=sohbet.Settings(general=True))
+    text = chat.system_for(("tefsir", "hadis", "klasik"), (), True)
+    assert "never with a library's or an author's name" in text and "say so as you open it" not in text
+    assert "the tools without a library name" not in text and "The author's firmness" not in text
+    assert "with its library's own tools: tefsir_get_passage" in text
+    assert "its places in the Risale-i Nur first" not in text
+    assert text.index("Tafsir Library (tools") < text.index("Risale-i Nur Library (tools risale_")
+    assert "Dictionary (risale_lookup_word)" in text.split("Risale-i Nur Library (tools risale_")[1]   # lügat da orada
+    today = sohbet.instructions("X")
+    assert "Layers that are not the author's words" in today and "The author's firmness" in today
+    assert "its places in the Risale-i Nur first" in kutuphaneler.instructions(("tefsir",))
+    names = [t["name"] for t in asyncio.run(chat.tools("ayet", ("tefsir",), True))[0]]
+    assert names[:2] == ["get_ayah", "search_all"] and names.index("tefsir_find_ayah") < names.index("risale_find_ayah")
+    assert names[-1] == "verse_file"
+    verse = kipler.get("ayet")
+    general = verse.general_instructions
+    assert general.index("in the tafsirs (each work") < general.index("in the Risale-i Nur (name each tie")
+    assert verse.instructions.index("in the Risale-i Nur (name") < verse.instructions.index("in the tafsirs (each")
+    assert "Risale" not in sohbet.UNMARKED_NOTE_LIBRARIES
+    assert "in the Risale usually three to five" not in kipler.get("tarama").general_instructions

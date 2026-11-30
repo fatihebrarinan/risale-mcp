@@ -146,7 +146,7 @@ Tefsir verisine 2026-12-13'te, D5 kuyruğu durunca tek dokunuş (B3, E6, D16), o
   - S19.3 Hadis çalışmasının eki ("Sözün okunmayan öbür yerleri") ve âyet çalışmasınınki taramadaki gibi tıklanır liste, 10'ar 10'ar. Bitti.
   - S19.4 Yorum zayıf: metin kısmını tekrar ediyor, yeni bir şey söylemiyor. Öneri: talimatta yorumun işi olumlu yazılır (bağlamak, sonuç çıkarmak, "neden", uygulama), tekrar ve kendi sınırını anlatan kalıplar yasak; ölçü. Kullanıcıdan örnek konuşma istendi.
   - S19.5 Google girişi: numara eşleştirme ekranı Google'ın iki adımlı doğrulaması; "hangi uygulamayla devam" uygulama içi tarayıcıya benziyor. Kullanıcıdan hangi tarayıcı ve nereden açıldığı istendi.
-  - S19.6 Model Risale'yi önde tutuyor: genel ölçümde 26 cevabın 5'i "Risale-i Nur'a göre" diye açılıyor (`ORDER_GENERAL`'ın örneği), âyet modu ve tarama Risale'yi öne alıyor, uyarı "Risale'de" diyor.
+  - S19.6 Model Risale'yi önde tutuyor (genel sayfa). Yapıldı (2026-11-30, yayında değil): açılış kuralı ("X'e göre" çerçevesi yalnız soru o eseri soruyorsa), giriş kütüphaneleri Kur'ân ve Sünnet sırasıyla anar, okuma adımı her kütüphanenin aracını anar, Risale'nin katmanları kütüphane bloğunun sonunda adıyla, tefsir kuralında "önce" yok, âyet çalışmasının genel talimatı (tefsirler önce), taramada okuma sayıları eşit, araç sırası (Risale sonda), araç açıklamaları, işaretsiz söz uyarısı. Genel set: ilk okunan Risale 14 → 9 soru, öbür kütüphanelerden okuma 69 → 88; ilk satırında Risale anılan 8 → 4 (G10 hâlâ "Kısa cevap: Risale-i Nur'da…"). Risale sayfası aynı.
 - S13.19 **Okuma ve paylaşma** (eski S13 (5), (6), (7), (9); kullanıcının kararı, 2026-11-28 akşam: parçalar sırada
   ayrı durur):
   - S13.19.2 Lügat: alıntıda kelimeye dokununca anlamı (okuma platformunun `lugatWords`'ü).
