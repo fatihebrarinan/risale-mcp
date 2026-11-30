@@ -510,6 +510,27 @@ Sonraki düzeltmeler (2026-11-30, kullanıcının bildirdiği hatalar):
   bir kelime binlerce cümlede geçer (sabır: tefsirlerde 2.342 cümle, hadiste 950 rivayet, klasikte 388 cümle).
   "Risale-i Nur'dan" modunda yalnız Risale.
 
+**S20. Sohbette derin yorum** (2026-11-30, yayında). Kullanıcının fikri: taslak hattında yorum üzerine öğrenilenler
+sohbette kullanılsın. Kullanıcının kararları: taslak hattına sadık kalınmaz (orada dar alanda, nakle dayalı taslak;
+burada okunan yerlerin derin yorumu, nakil yok), eleştirmen turu yok (pratik değil).
+- **Taslaktan alınan:** yol (D9: "nereye vardığını buluyor, nasıl vardığını bulamıyor"), kapsam ve derece (D6'nın kör
+  noktası, mutlaklaştırma). «…» (taslakta takdir edilen söz) denendi, çıktı: sohbette sayfa Yorum'daki tırnaklı sözü
+  eserlerde arar, bulunan işaret alır (S14.8), ayrım işarettedir; denemede model metnin sözünü de «…» içine koydu.
+- **S20.1 Tarif** (`sohbet.SHAPE` › Interpretation; S19.4'ün paragrafının yerine): bağ (okunan yerlerin birlikte
+  söylediği, tek tek özet değil), yol (çıkarım alıntılanan cümleden adım adım), sınır (okumalardan biri; metin demiyorsa
+  "daima", "ancak", "aslında" yok), okuyucu (soruya ve bugüne dönüş, somut örnek); kural 1 metnin ne dediğini yönetir,
+  kendi okuması diye sunulan çıkarım beklenir.
+- **S20.2 Ölçü:** `tests/golden/yorum_sorular.json` (12 soru, kullanıcı onayladı: Y1–Y5 Risale sayfasında, Y6–Y12
+  genel sayfada bütün kütüphaneler açık, kip otomatik; 8'i eski setlerden, 4'ü yeni). Hakem modeli yok: kullanıcının
+  yan yana okuması (`scripts/s12-karsilastir.py <önce> <sonra> --set … --cikti …`, `--set` ve `--cikti` bu adımda
+  eklendi; iki sayfanın klasörleri tek klasörde birleştirilir), sayfa `https://lab.ayinedar.org/s20-yorum.html`.
+  Sayımlar (S19.4 → S20.1): yorum 154 → 172 kelime, mutlak kalıp 3,2 → 2,4/1000 kelime, doğrulanamayan kaynak 0 → 0.
+  Okuma: 12 sorunun 9–10'unda yeni daha iyi (bağ ve yol görünür; kibirde Gazâlî ile Bediüzzaman'ın eleştiriye bakışı,
+  hastalıkta "kazanç cevaptan gelir" ve vaadin "şekvâ etmemek" şartı), Y1 ve Y2 eşit. Yayından önce tam set:
+  316/327 atıf (28 Kasım 314/329), beklenen bölüm kaçırılan 7 soru (aynı).
+- **S20.3 ve S20.4 yapılmadı** (kullanıcının kararı): okuma derinliği, çaba ve "Yorumu derinleştir" düğmesi
+  `PLANLAR.md` › "Fikirler"de, veriyle.
+
 **S19. Sohbet: kullanıcının gözlemleri** (2026-11-30). Kullanıcı altı gözlem getirdi; kararı: önerilen 2, 4 ve 5
 yapılır, 1 (yorum), 3 (Google girişi) ve 6 (Risale'nin önde tutulması) onlar bitince konuşulur ("Sıradaki" › S19).
 - **S19.1 Odak** (gözlem 4): cevap bitince ve yeni konuşmada `els.input.focus()` telefonda klavyeyi açıyordu.

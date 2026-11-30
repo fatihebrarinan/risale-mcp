@@ -80,11 +80,10 @@ tutulur: kullanıcının kararı, 2026-11-19 ve 2026-11-27; eski notlar `KAYIT.m
   yeni adlar incelemede. Risale ("Risale-i Nur Library") bir inceleme uzmanında. **Karar:** Risale başvurusuna
   dokunulmaz (silinmez, yeniden gönderilmez, e-posta yok), yedek yol (`risale.risalemcp.com`) plandan çıktı. Okuyucuya
   plugin üzerinden ulaşılır: yayına girince Claude kurulum sayfalarının başına plugin yolu ve Yenilikler yazısı (S4.7).
-- **Şu an (2026-11-30): S20.1–S20.2 bitti ve yayında** (sohbette derin yorum; "Sıradaki" › S20). Yorumun tarifi
-  (bağ, yol, sınır, okuyucu); kullanıcının kararıyla «…» maddesi çıktı (sayfa Yorum'daki tırnaklı sözü eserlerde arar,
-  bulunan işaret alır: ayrım işarette). Yan yana okuma `https://lab.ayinedar.org/s20-yorum.html` (12 sorunun 9–10'unda
-  yeni daha iyi, 2'si eşit); tam set 316/327 atıf (28 Kasım 314/329). **Sırada:** S20.3'e gerek var mı, konuşulacak.
-- **Son adım (2026-11-30): S19 bitti ve yayında** (kullanıcının sohbet gözlemleri; ayrıntı `KAYIT.md` › S19):
+- **Son adım (2026-11-30): S20 bitti ve yayında** (sohbette derin yorum; ayrıntı `KAYIT.md` › S20): yorumun tarifi
+  (bağ, yol, sınır, okuyucu); 12 sorunun 9–10'unda yeni yorum daha iyi, tam set 316/327 atıf. Okuma derinliği, çaba
+  ve "Yorumu derinleştir" düğmesi "Fikirler"de (kullanıcının kararı: şimdilik gerek yok). **Önde E9.**
+- **Önceki adım (2026-11-30): S19 bitti ve yayında** (kullanıcının sohbet gözlemleri; ayrıntı `KAYIT.md` › S19):
   telefonda klavye açılmaz, akışta titreme ve bitişte kayma yok, hadis ve âyet ekleri tıklanır liste, genel sayfada
   Risale'yi öne alan kalıntılar temizlendi, yorumun işi talimatta olumlu yazıldı (ölçüldü: yorum somut, çok okumalı,
   atıflar aynı). Yayında: `scripts/deploy.sh --sohbet` (servis 4 sn'de açıldı, günlükte hata yok). **Önde E9.**
@@ -131,32 +130,21 @@ Tefsir verisine 2026-12-13'te, D5 kuyruğu durunca tek dokunuş (B3, E6, D16), o
 
 | Sıra | Kimlik | İş | Eski adı |
 |---:|---|---|---|
-| 1 | S20 | Sohbette derin yorum: yorumun tarifi (bağ, yol, sınır, okuyucu), okuyarak ölçü, okumanın derinliği ve çaba, sonra "Yorumu derinleştir" | |
-| 2 | E9 | Siyer kütüphanesi: seçim ölçütü, eser listesi, `klasik` koleksiyonuna ayrıştırma, siyer soruları (mod yok) | |
-| 3 | E10 | Fıkıh kütüphanesi: sınır belgesi, dört mezhebin dengeli listesi, fetva tuzaklı ölçü, ayrıştırma, fıkıh soruları (mod yok) | |
+| 1 | E9 | Siyer kütüphanesi: seçim ölçütü, eser listesi, `klasik` koleksiyonuna ayrıştırma, siyer soruları (mod yok) | |
+| 2 | E10 | Fıkıh kütüphanesi: sınır belgesi, dört mezhebin dengeli listesi, fetva tuzaklı ölçü, ayrıştırma, fıkıh soruları (mod yok) | |
 | — | B3, E6, D16 | **2026-12-13'te, D5 kuyruğu durunca** (hangi adımda olunursa olunsun): tek tefsir kurulumu (B3 uzun cümleler ve kayan âyet birimleri, E6 Elmalılı, el-Bahru'l-Muhît), Bakara'nın maliyet raporu ve hesap kararı | |
-| 4 | E7 | Hadis: (a) rivayet grupları, (c) yalnız Türkçe aktarılan hadisler | HA7 |
-| 5 | S13.19.2 | Lügat: alıntıda kelimeye dokununca anlamı | S13 (5) |
-| 6 | S13.19.3 | Kaynağı okumak: "devamını oku", âyet görünümü | S13 (7) |
-| 7 | S13.19.4 | Defter: alıntıyı kişisel deftere kaydetmek | S13 (9) |
-| 8 | S13.19.5 | Okuma platformuyla bağ ("bu bölüm hakkında sor") | S13 (6) |
-| 9 | S13.19.6 | Cevap uzunluğu: kısa ya da ayrıntılı | S13 (9) |
-| 10 | E8 | Külliyatın Arapça tercümesi (İhsan Kasım; risaleoku'nun izni, 2026-11-23): ayrıştırma, bölüm eşlemesi, Sîret-i Zâtiyye mecmua, Arapça arama | |
-| 11 | S13.20 | Arapça ve İngilizce arayüz (E8'in ehil okuyucusu ikisini birlikte sınar) | S13 (10) |
-| 12 | B9 | Türk hattının iki kaynağı arasındaki işaret farkları (küçük, araya girebilir) | |
-| 13 | B12 | Anlamsal dizinin bellekteki Python yapılarını sıkıştırmak (sunucunun belleği daralırsa öne alınır) | |
-| 14 | B14 | Sohbetin SVG'leri (ayna, sol üst simge) kullanıcının tarayıcısında görünmedi | |
+| 3 | E7 | Hadis: (a) rivayet grupları, (c) yalnız Türkçe aktarılan hadisler | HA7 |
+| 4 | S13.19.2 | Lügat: alıntıda kelimeye dokununca anlamı | S13 (5) |
+| 5 | S13.19.3 | Kaynağı okumak: "devamını oku", âyet görünümü | S13 (7) |
+| 6 | S13.19.4 | Defter: alıntıyı kişisel deftere kaydetmek | S13 (9) |
+| 7 | S13.19.5 | Okuma platformuyla bağ ("bu bölüm hakkında sor") | S13 (6) |
+| 8 | S13.19.6 | Cevap uzunluğu: kısa ya da ayrıntılı | S13 (9) |
+| 9 | E8 | Külliyatın Arapça tercümesi (İhsan Kasım; risaleoku'nun izni, 2026-11-23): ayrıştırma, bölüm eşlemesi, Sîret-i Zâtiyye mecmua, Arapça arama | |
+| 10 | S13.20 | Arapça ve İngilizce arayüz (E8'in ehil okuyucusu ikisini birlikte sınar) | S13 (10) |
+| 11 | B9 | Türk hattının iki kaynağı arasındaki işaret farkları (küçük, araya girebilir) | |
+| 12 | B12 | Anlamsal dizinin bellekteki Python yapılarını sıkıştırmak (sunucunun belleği daralırsa öne alınır) | |
+| 13 | B14 | Sohbetin SVG'leri (ayna, sol üst simge) kullanıcının tarayıcısında görünmedi | |
 
-- S20 **Sohbette derin yorum** (kullanıcının fikri ve kararı, 2026-11-30: taslak hattının derslerinden yalnız uyanlar,
-  eleştirmen yok; okunan yerlerin derin yorumu istenir, nakil değil):
-  - S20.1 Yorumun tarifi tek paragrafta, S19.4'ün paragrafının yerine: bağ (okunan yerlerin birlikte söylediği), yol
-    (çıkarım alıntıdan adım adım), sınır (kapsam, kendi sözü «…» içinde), okuyucu (soruya ve bugüne dönüş).
-  - S20.2 Ölçü kullanıcının okumasıyla: anlam ve uygulama soran 12 soru, eski ve yeni cevap yan yana
-    (`scripts/s12-karsilastir.py`), yanında mekanik sayımlar (mutlak kalıplar, düz tırnakta kendi sözü, yorumun
-    değindiği okunan yer sayısı). Hakem modeli yok.
-  - S20.3 Talimat dışı iki kaldıraç aynı setle: okumanın derinliği (anlam sorusunda alt bölümün tamamı), çaba
-    (`SOHBET_EFFORT` high). Gerekip gerekmediği konuşulacak (kullanıcı, 2026-11-30).
-  - S20.4 Sonra, gerekirse: "Yorumu derinleştir" düğmesi (cevabın kaynaklarının metniyle yalnız yorum, isteyene).
 - S13.19 **Okuma ve paylaşma** (eski S13 (5), (6), (7), (9); kullanıcının kararı, 2026-11-28 akşam: parçalar sırada
   ayrı durur):
   - S13.19.2 Lügat: alıntıda kelimeye dokununca anlamı (okuma platformunun `lugatWords`'ü).
@@ -381,6 +369,13 @@ Kod, veri ve belgeler yerinde durur; ileride bir heyet çıkarsa altyapı hazır
 
 ## Fikirler (konuşuldu, karar yok)
 
+- **Sohbette yorumu derinleştirmenin öbür yolları** (S20'den, kullanıcının kararı 2026-11-30: şimdilik gerek yok;
+  gerçek kullanımda sığ bir yorum görülürse o örnekle sebebine bakılır): (a) okumanın derinliği: yorum setinde okunan
+  27 bölümün 18'i kısmen, ortalama %35'i okundu; anlam sorusunda alt bölümün tamamını okutmak (süre ve maliyet artar,
+  kısmi okuma çoğu zaman doğru seçim); (b) çaba `SOHBET_EFFORT=high` (cevap zaten ortalama 69 sn); (c) "Yorumu
+  derinleştir" düğmesi: okuyucu isterse cevabın kaynaklarının metniyle (kısmen okunanların tamamı) yalnız yorum,
+  gerekirse daha güçlü modelle, maliyet yalnız isteyene. Eleştirmen turu kullanıcının kararıyla yok (pratik değil).
+
 - **Sohbette model kademeleri** (kullanıcının fikri, 2026-11-26; S13.15 (d)): hızlı ve derin iki model, okuyucu
   seçer. Ad işlevsel etiket ("Hızlı", "Derinlemesine"), çalışan model açıkça yazılır; eser ya da bölüm adı
   kullanılmaz. Açılırsa birlikte tartılır: maliyet (Sonnet soru başı Haiku'nun katları), kota (günlük sorunun kaçı
@@ -477,6 +472,7 @@ Kod, veri ve belgeler yerinde durur; ileride bir heyet çıkarsa altyapı hazır
   Ölçüt: çizelgeyle V3 gizlenen metnin nüktelerinden daha çoğunu yakalıyor mu.
 ## Biten (özet)
 
+- S20 Sohbette derin yorum (2026-11-30, yayında): yorumun tarifi talimatta (bağ, yol, sınır, okuyucu; «…» denendi, çıktı), yorum seti `tests/golden/yorum_sorular.json`, ölçü kullanıcının yan yana okuması (`scripts/s12-karsilastir.py --set`). Okuma derinliği, çaba, "Yorumu derinleştir" "Fikirler"de. Ayrıntı `KAYIT.md` › S20.
 - S19 Sohbet: kullanıcının 2026-11-30 gözlemleri (2026-11-30, yayında): telefonda odak yok, akışta yalnız değişen düğüm ve bitişte kayma yok, hadis ve âyet çalışmasının eki tıklanır liste, genel sayfada Risale'yi öne alan kalıntılar (S19.6), yorumun işi olumlu (S19.4); Google girişinde yapılacak bir şey yok (S19.5). Ayrıntı `KAYIT.md` › S19.
 - A5 Konunun geçtiği yerler (2026-11-30, yayında): taramanın iki eki tek listede (öbür kütüphaneler önce, Risale sonra; dosyanın sırası, 10'ar 10'ar, okunanlar işaretli, satırda neden), dokununca konkordans (kelimeler işaretli; tefsirde âyet, meal ve "Bu âyeti incele"); öbür kütüphaneler bütün veriden (`count_places`, yalnız iç erişim). Herkese açmak A5.6 ("Bekleyen"). Ayrıntı `KAYIT.md` › A5.
 - S15 Modlar (2026-11-30, yayında): menüde 5 mod, varsayılan Otomatik (kurallı seçim, `yonlendirici.py`, cevabın
