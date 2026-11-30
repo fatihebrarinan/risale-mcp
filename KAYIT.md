@@ -61,6 +61,72 @@ S7) plana yazılıp bekler, önde tek iş D15; D5.0 alt adımlara bölündü (D5
 - Bir birimin durumu ve sıradaki komutu: `uv run python scripts/d1-durum.py [birim]`. `data/d1` her adımda commit ve push.
   Uzun işler `scripts/d1-arka.sh baslat <ad> …` ile (terminal kapansa da sürer, uyku engellenir).
 
+**"Şimdi" bloğunun 2026-11-27 – 2026-11-30 notları** (2026-11-30'da temizlendi, kullanıcının kararı: "Şimdi" yalnız
+dört başlık taşır, biten adım yazılmaz; değiştirilmeden):
+
+**Şimdi** (her adımda güncellenir; yalnız şu an yapılan iş, kullanıcıdan beklenen ve tarihli hatırlatmalar, kısa
+tutulur: kullanıcının kararı, 2026-11-19 ve 2026-11-27; eski notlar `KAYIT.md` › "Sıradaki'nin notları"):
+- **Şu an (2026-11-30 akşam): S21** (kaynağın Arapçasının Türkçesi). S21.1–S21.4 bitti, **sohbette yayında**. Model
+  Haiku, düşük çaba (≈8 sn). Kullanıcının denemesinden üç iyileştirme (2026-11-30): (1) bir kez çevirten okuyucuya
+  Türkçe açık kalır, önbellekteki tercümeler kendiliğinden gelir, "Türkçesini gizle" kapatır (yayında); (2) düğme ne
+  çevireceğini söyler (yayında); (3) sohbetteki model tercümesi önbelleğe **alınmaz** (cümleyle bire bir tutmuyor,
+  konuşmaya uydurulmuş, konuşmalar yalnız sahibine; kullanıcı kabul etti). Haklar: hesap 60, hesapsız 12, platform
+  150 cümle. **Bekleyen:** tercümedeki noktalı virgülün virgül olması commit'li (`14b9c3d`), `deploy.sh --sohbet`
+  kullanıcının onayını bekliyor. **Platform:** yeni kod taslak sunucusunda bekliyor (D5 kuyruğu sıradaki birime geçince),
+  bekleyici kod depoya geçince bütün birimleri yeniden kurar (`d1-arka` işi `oku-t2`). **Kullanıcıdan:** duyuru
+  taslağı (`docs/yenilikler/2026-11-30-arapca-metnin-turkcesi.md`) okunup yayımlanır
+  (`python3 scripts/site-uret.py yayinla yenilikler/arapca-metnin-turkcesi --gonder`).
+- **Haber (2026-11-30): OpenAI üç eklentiyi kabul etti** (Risale-i Nur Library, Hadith Library, Tafsir Library);
+  Classical Islamic Library hâlâ incelemede ("Bekleyen" › S4.1). Kullanıcı üçünü yayımladı. Aynı gün ChatGPT kurulum
+  sayfaları (TR, EN), eklenti sayfaları ve belgeler dizinden ekleme yoluyla yayında (Eklentiler › Eklenti ara: `risale`,
+  `hadis`, `tefsir`; elle ekleme ikinci yol, Klasik elle). Duyuru yayında ("Eklentiler ChatGPT'nin listesinde").
+- **Claude dizini (2026-11-30, kullanıcının anlattığı durum ve kararı):** plugin (S4.7) taramadan ≈5 gün önce geçmiş,
+  kullanıcı yayın isteği gönderdi. Hadis, Tefsir, Klasik eski adlarıyla ("Risale MCP Hadis" …) yayında ve kullanılıyor,
+  yeni adlar incelemede. Risale ("Risale-i Nur Library") bir inceleme uzmanında. **Karar:** Risale başvurusuna
+  dokunulmaz (silinmez, yeniden gönderilmez, e-posta yok), yedek yol (`risale.risalemcp.com`) plandan çıktı. Okuyucuya
+  plugin üzerinden ulaşılır: yayına girince Claude kurulum sayfalarının başına plugin yolu ve Yenilikler yazısı (S4.7).
+- **Son adım (2026-11-30): S20 bitti ve yayında** (sohbette derin yorum; ayrıntı `KAYIT.md` › S20): yorumun tarifi
+  (bağ, yol, sınır, okuyucu); 12 sorunun 9–10'unda yeni yorum daha iyi, tam set 316/327 atıf. Okuma derinliği, çaba
+  ve "Yorumu derinleştir" düğmesi "Fikirler"de (kullanıcının kararı: şimdilik gerek yok). **Önde E9.**
+- **Önceki adım (2026-11-30): S19 bitti ve yayında** (kullanıcının sohbet gözlemleri; ayrıntı `KAYIT.md` › S19):
+  telefonda klavye açılmaz, akışta titreme ve bitişte kayma yok, hadis ve âyet ekleri tıklanır liste, genel sayfada
+  Risale'yi öne alan kalıntılar temizlendi, yorumun işi talimatta olumlu yazıldı (ölçüldü: yorum somut, çok okumalı,
+  atıflar aynı). Yayında: `scripts/deploy.sh --sohbet` (servis 4 sn'de açıldı, günlükte hata yok). **Önde E9.**
+- **Önceki adım (2026-11-30): A5 bitti ve yayında** (konunun geçtiği yerler; ayrıntı `KAYIT.md` › A5). Beş sunucuda araç çıktısı farksız; canlıda bir tarama sorusuyla denendi. **Kullanıcıdan:** duyuru taslağı (`docs/yenilikler/2026-11-30-konunun-gectigi-yerler.md`, önizlemesi lab.ayinedar.org › Okumalar › Yazı taslakları) okunup yayımlanır (`python3 scripts/site-uret.py yayinla yenilikler/konunun-gectigi-yerler --gonder`). **Önde E9.**
+- **Önceki adım (2026-11-30): iki sohbet düzeltmesi yayında** (ayrıntı `KAYIT.md` › S15 sonu): öbür kütüphanenin
+  alıntısına tıklanınca Kaynaklar'da cümle koyu vurgulanır; taramanın "bütün yerler" eki Risale'nin yer listesi
+  olduğunu söyler, açık öbür kütüphanelerin yalnız sayısını ayrı satırlarda verir (S15.4).
+- **Önceki adım (2026-11-30): S15 bitti** (modlar; ayrıntı `KAYIT.md` › S15). Menüde 5 mod: Otomatik (varsayılan,
+  kurallarla seçer, seçtiğinde cevabın başında not), Risale-i Nur'dan (kapatılana kadar), Konu taraması (açık
+  kütüphanelerde, kavram ekiyle), Âyet çalışması, Hadis çalışması (yeni). Duyuru yazılmaz (kullanıcının kararı).
+  Yayında: `scripts/deploy.sh --sohbet` (servis 4 sn'de açıldı, günlükte hata yok, sayfada yeni menü). **Önde E9** (siyer). Ana depoya push kullanıcıda.
+- **Önceki adım (2026-11-29 gece): S13.19.1 bitti ve yayında** (paylaşım bağlantısı; ayrıntı `KAYIT.md` › S13.19.1).
+  Kullanıcı canlıda denedi: hepsi çalışıyor.
+- **Önceki adım (2026-11-29 gece): S18 bitti ve yayında** ("Google ile devam et"; ayrıntı `KAYIT.md` › S18).
+  Kullanıcı kendi hesabıyla denedi, sorunsuz; duyuru yazılmadı (kullanıcının kararı). Aynı gönderimle rehber bildirimi
+  hesapsız okuyucuya da çıkıyor. Aynı gece README Âyinedâr merkezli yazıldı, Bing'e `connect.`'in haritası gönderildi,
+  Arapça kelime sözlüğü konuşuldu ("Fikirler" › Arapça lügat).
+- **Önceki adım (2026-11-29 gece): S13.22 bitti ve yayında** (ayrıntı `KAYIT.md` › S13.22). Eklenti sayfaları
+  `connect.ayinedar.org`'da da (kanonik), risalemcp.com kalır; site haritası Search Console'a gönderildi (22 sayfa).
+  Tam taşıma S14.1 K4 ile, dizin başvuruları sonuçlanınca.
+- **Önceki adım (2026-11-29 akşam): S17 bitti ve yayında** (sayaç ve hesapsız soru; ayrıntı `KAYIT.md` › S17). Kök
+  adres hesapsız okuyucuya sohbeti açar (3 soru, bağlantı başına 10, günde 2 $; sayı okuyucuya söylenmez); sayaç
+  raporu `scripts/sunucu.sh sayac`, etkisi "Yön"deki süreçte izlenir. Aynı gün S16 bitti (`KAYIT.md` › S16). Bekleyen küçük hata B14 (sohbetin SVG'leri kullanıcının tarayıcısında görünmedi).
+- **Arama motorları (2026-11-27):** kullanıcı siteye baktı (sorun yok), Search Console (alan adı mülkü `ayinedar.org`) ve Bing'e kaydoldu; iki site haritası ikisine de gönderildi. Google çatınınkini okudu (18 sayfa), sohbetinkini 2026-11-29'da okudu (6 sayfa), eklentilerinkini (`connect.`, 22 sayfa) aynı gün gönderdik. Bing'e `connect.`'in haritası da 2026-11-29'da gönderildi (ayinedar.org mülkünün altında, öbür ikisi gibi). Kullanıcı aynı gün üç kökün (`ayinedar.org`, `chat.`, `connect.`) dizine eklenmesini Search Console'dan istedi.
+- **Kullanıcıdan beklenen:** "Bekleyen"deki
+  cevaplar gelince haber; dizin metinleri başvurular sonuçlanınca (`docs/e5-dizin-metni-taslagi.md`); okuma
+  platformunun karşılaması (`read.ayinedar.org/#/~hosgeldin`) ve ilk davetler (`scripts/sunucu.sh taslak davet
+  <e-posta>`); lügatın eşleme örnekleri (`data/interim/lugat/olcum.md`); E8.6 için Arapça okuyan bir denetçi.
+- **Tarihli hatırlatmalar:** ≈2026-12-02 sohbet
+  denemesinin sonu: `sohbet usage` ve `geri-bildirim --days 7` (sunucuda `.venv/bin/python -m risale_mcp.sohbet …`;
+  başlangıç kaydı `data/interim/sohbet/deneme-baslangic-20261125.md`), kullanımdan öğrenmenin ilk turu ("Yön").
+  ≈2026-12-04 e-posta teslim süreleri ve spam yeniden bakılır (`sohbet_hesap eposta-sure`, Postmaster Tools).
+  ≈2026-12-10 DMARC `p=quarantine`. **2026-12-13** kullanıcı mesaj gönderecek; taslaklar bitmediyse D5 kuyruğu
+  durdurulur (`scripts/taslak-sunucu.sh dur`; Max 2026-12-14'te biter, kuyruk aynı aboneliği kullanır). Kuyruk
+  durunca B3, E6 ve D16.
+- **Kendi kendine süren:** D5 kuyruğu Bakara'nın sonuna kadar (`scripts/taslak-sunucu.sh durum`,
+  `https://lab.ayinedar.org/d5.html`).
+
 **"Şimdi" bloğunun 2026-11-26 – 2026-11-27 notları ve 2026-11-22'nin sıra gerekçesi** (2026-11-27'de
 sadeleştirildi, kullanıcının isteği: "Şimdi" yalnız şu anki işi taşır; değiştirilmeden):
 

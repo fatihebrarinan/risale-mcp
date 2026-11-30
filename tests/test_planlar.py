@@ -65,3 +65,22 @@ def test_ids_within_last_given():
     used = {i for k in plan_sections for i in re.findall(rf"(?<![\w.]){ID}(?![\d])", s[k])}
     over = sorted(i for i in used if int(i[1:]) > last[i[0]])
     assert not over, f"'Son verilen kimlikler'i aşan kimlikler (satırı güncelle): {over}"
+
+
+SIMDI_HEADS = ("Şu an", "Kullanıcıdan beklenen", "Tarihli hatırlatmalar", "Kendi kendine süren")
+SIMDI_MAX_LINES = 40
+
+
+def test_simdi_stays_short():
+    """"Şimdi" yalnız dört başlık taşır, bu sırayla; biten adım ("Son adım", "Önceki adım") ve haber yazılmaz
+    (kullanıcının kararı, 2026-11-30: blok her adımda büyüyüp çorbaya dönmüştü)."""
+    body = sections()["Sıradaki"]
+    start = body.index("**Şimdi**")
+    end = body.index("\n\n", start)
+    block = body[start:end]
+    heads = re.findall(r"^- \*\*([^*:]+?)(?::\s*[^*]*)?:?\*\*", block, flags=re.M)
+    heads = [h.split(":")[0].strip() for h in heads]
+    assert heads == list(SIMDI_HEADS), f"'Şimdi'nin başlıkları {list(SIMDI_HEADS)} olmalı, şu an: {heads}"
+    assert not re.search(r"(Son|Önceki) adım", block.split("\n- ", 1)[1]), "'Şimdi'de biten adım yazılmaz"
+    lines = block.count("\n") + 1
+    assert lines <= SIMDI_MAX_LINES, f"'Şimdi' {lines} satır (en çok {SIMDI_MAX_LINES}): biteni 'Biten'e ve KAYIT.md'ye taşı"

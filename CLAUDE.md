@@ -662,7 +662,9 @@ Adımların geçmişi `KAYIT.md`'dedir (2026-11-19'a kadar `PLANLAR.md` "Kayıt"
 
 ## Planlar
 
-Bütün planlar, sıra, bekleyen ve dondurulan işler **`PLANLAR.md`**'dedir; başındaki **"Şimdi"** bloğu her adımda güncellenir (önde ne var, kullanıcıdan ne bekleniyor; oturum devri). Adım kaydı (biten işlerin ayrıntısı) **`KAYIT.md`**'dedir. Yeni plan, karar ve biten
+Bütün planlar, sıra, bekleyen ve dondurulan işler **`PLANLAR.md`**'dedir; başındaki **"Şimdi"** bloğu her adımda güncellenir (oturum devri) ve yalnız dört başlık taşır: Şu an, Kullanıcıdan
+beklenen, Tarihli hatırlatmalar, Kendi kendine süren; biten adım oraya yazılmaz (kullanıcının kararı, 2026-11-30;
+`tests/test_planlar.py` denetler). Adım kaydı (biten işlerin ayrıntısı) **`KAYIT.md`**'dedir. Yeni plan, karar ve biten
 adım oraya tarihli yazılır; buraya yalnız kalıcı bağlam (ilke, veri modeli, komut, kural) girer. `docs/` altındaki
 plan belgeleri ayrıntı ve geçmiştir. İşler kimlikle anılır: alan harfi (E eserler, S sunum, A araç ve veri, D deneme,
 B bakım) ve artan numara (`E2`, alt adım `E2.1`); kimlik değişmez, sıra ayrı tablodadır (`PLANLAR.md` "Adlandırma").
