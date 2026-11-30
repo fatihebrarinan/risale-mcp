@@ -141,3 +141,7 @@ def test_stored_and_ready(tmp_path):
     rows = [{"id": IDS[0], "text": AR[0]}, {"id": IDS[1], "text": AR[1] + " تغير"}, {"id": IDS[2], "text": AR[2]}]
     assert t.ready("klasik", rows) == {IDS[0]: found[IDS[0]][1]}       # metni değişen cümlenin eski tercümesi gelmez
     assert t.ready("kuran", rows) == {}
+
+
+def test_no_semicolons_for_readers():
+    assert tercume.shown("durmaktadır; çünkü tasdik ; tektir") == "durmaktadır, çünkü tasdik, tektir"

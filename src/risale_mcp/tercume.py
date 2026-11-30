@@ -66,6 +66,12 @@ def arabic(text: str) -> bool:
     return bool(letters) and sum(1 for c in letters if _ARABIC.match(c)) / len(letters) >= 0.5
 
 
+def shown(text: str) -> str:
+    """Okuyucuya giden tercüme: noktalı virgül virgül olur (kullanıcının kuralı: okuyucuya giden Türkçe metinde noktalı
+    virgül yok; istem söylüyor ama model yine de kullanabiliyor). Önbellekteki metin değişmez."""
+    return re.sub(r"\s*;\s*", ", ", text)
+
+
 def digest(text: str) -> str:
     return hashlib.sha1(text.encode("utf-8")).hexdigest()[:12]
 
@@ -316,7 +322,7 @@ class Translator:
             return {}
         rows = [s for s in sentences if s.get("id") and arabic(s.get("text") or "")]
         found = self.stored(lib, [s["id"] for s in rows])
-        return {s["id"]: found[s["id"]][1] for s in rows
+        return {s["id"]: shown(found[s["id"]][1]) for s in rows
                 if s["id"] in found and found[s["id"]][0] == digest(s["text"])}
 
     async def translate(self, who: str, lib: str, ids: list[str], budget, unlimited=frozenset()) -> dict:
@@ -368,7 +374,7 @@ class Translator:
                 await self._fresh(who, lib, passage, sentences, lo, hi, fresh, hits)
             finally:
                 self.busy.discard(who)
-        out = {"translations": [{"id": s["id"], "text": hits[s["id"]]} for s in chosen],
+        out = {"translations": [{"id": s["id"], "text": shown(hits[s["id"]])} for s in chosen],
                "label": LABEL, "note": NOTE, "section_ref": passage.get("section_ref"), "partial": partial}
         if lib == "risale" and (pub := published(self.chat.checker, chosen[0]["id"])):
             out["published"] = pub

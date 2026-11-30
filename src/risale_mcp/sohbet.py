@@ -2753,7 +2753,7 @@ def routes(chat: Chat, store: Store, config: Config, limits: Limits = Limits()):
         if body is None or not isinstance(body.get("ids"), list) or body.get("lib") not in tercume.LIBRARIES:
             return reply({"error": "geçersiz istek"}, 400)
         found = await asyncio.to_thread(translator.stored, body["lib"], body["ids"])
-        return reply({"translations": {i: {"hash": h, "text": t} for i, (h, t) in found.items()},
+        return reply({"translations": {i: {"hash": h, "text": tercume.shown(t)} for i, (h, t) in found.items()},
                       "label": tercume.LABEL})
 
     async def translate_reader(request: Request):
