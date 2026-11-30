@@ -143,6 +143,13 @@ read.ayinedar.org {
 				header_up X-Bolum read
 			}
 		}
+		# S21.3: müfessirlerin Türkçesi: tercümeyi sohbet servisi yapar (tercume.py); oturumu girişin çereziyle o
+		# denetler (site_auth.db aynı makinede). Kendi yolu /okuma/tercume; /api/* girişe gitmeden önce yakalanır.
+		handle /api/tercume {
+			header Cache-Control "no-store"
+			rewrite * /okuma/tercume
+			reverse_proxy 127.0.0.1:8010
+		}
 		@servis path /giris /cikis /ben /api/*
 		handle @servis {
 			header Cache-Control "no-store"
@@ -174,6 +181,13 @@ lab.ayinedar.org {
 		handle @simge {
 			root * /var/www/ayinedar
 			file_server
+		}
+		# S21.3: müfessirlerin Türkçesi: tercümeyi sohbet servisi yapar (tercume.py); oturumu girişin çereziyle o
+		# denetler (site_auth.db aynı makinede). Kendi yolu /okuma/tercume; /api/* girişe gitmeden önce yakalanır.
+		handle /api/tercume {
+			header Cache-Control "no-store"
+			rewrite * /okuma/tercume
+			reverse_proxy 127.0.0.1:8010
 		}
 		@servis path /giris /cikis /ben /api/*
 		handle @servis {

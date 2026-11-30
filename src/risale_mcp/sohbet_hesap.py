@@ -209,6 +209,16 @@ CREATE TABLE IF NOT EXISTS keys (       -- S13.19.1: sunucunun gizli anahtarlar�
     name  TEXT PRIMARY KEY,
     value TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS translations (   -- S21: kaynağın Arapça cümlelerinin yapay zekâ tercümesi; kişiye bağlı değil
+    lib      TEXT NOT NULL,             -- risale | tefsir | hadis | klasik
+    id       TEXT NOT NULL,             -- cümle (ya da rivayet parçası) kimliği
+    hash     TEXT NOT NULL,             -- çevrilen metnin özeti: metin değişirse yeniden çevrilir
+    version  TEXT NOT NULL,             -- istem sürümü (`tercume.PROMPT_VERSION`)
+    model    TEXT NOT NULL,
+    text     TEXT NOT NULL,
+    ts       REAL NOT NULL,
+    PRIMARY KEY (lib, id, hash, version, model)
+);
 """
 # Sonradan eklenen sütunlar: eski veritabanına eklenir (CREATE TABLE IF NOT EXISTS var olan tabloyu değiştirmez).
 ADDED_COLUMNS = {"usage": {**{c: "INTEGER" for c in ("fixed", "dropped", "leaks", "paragraphs", "unmarked")},
@@ -841,7 +851,7 @@ yerleri bulur.</span></div></li>
 # S12.6: sohbet sayfasının kendi gizlilik politikası ve kullanım şartları (kullanıcının kararı, 2026-11-25: sitenin
 # ana sayfaları eklentilerin dizin başvurularında gösterildi, onlara dokunulmaz; sohbet kendi alan adına taşınınca
 # sayfaları da onunla gider). Metinler `sohbet_assets/`'te; tarih yayında değişir.
-POLICY_DATE = ("29 Kasım 2026", "29 November 2026")
+POLICY_DATE = ("30 Kasım 2026", "30 November 2026")
 DOCS = {   # yol: (dosya, dil, başlık, öbür dildeki yol)
     "gizlilik": ("gizlilik.html", "tr", "Gizlilik", "en/privacy"),
     "sartlar": ("sartlar.html", "tr", "Kullanım şartları", "en/terms"),

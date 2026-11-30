@@ -464,3 +464,16 @@ body.paylasilan .misafir-serit { display: none !important; }
 .paylasim-marka { flex: none; margin-right: 14px; padding-right: 14px; border-right: 1px solid var(--line); }
 .paylasim-marka[hidden] { display: none; }
 @media (max-width: 599.98px) { .paylasim-marka span, .paylasim-marka strong { display: none; } .paylasim-marka img { margin-right: 0; } }
+
+/* S21: kaynağın Arapçasının Türkçesi (yapay zekâ tercümesi) */
+.tercume-cubuk { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .7rem; margin: 0 0 .8rem;
+  padding: .5rem .6rem; border: 1px solid var(--line); border-radius: 8px; background: var(--soft, transparent); }
+.tercume-cubuk .tercume-dugme { font: inherit; font-size: .9rem; padding: .25rem .7rem; border-radius: 6px;
+  border: 1px solid var(--accent); background: transparent; color: var(--accent); cursor: pointer; }
+.tercume-cubuk .tercume-dugme:disabled { opacity: .6; cursor: progress; }
+.tercume-cubuk .baglanti { font: inherit; font-size: .88rem; background: none; border: 0; padding: 0; color: var(--accent);
+  text-decoration: underline; cursor: pointer; text-align: start; }
+.tercume-cubuk .small, .tercume-cubuk .hata { margin: 0; flex-basis: 100%; }
+#metin-govde .tercume { font-size: .92rem; margin: -.2em 0 .9em 1em; padding-left: .6em; border-left: 3px solid var(--line);
+  text-align: start; }
+#metin-govde .tercume-etiket { font-size: .75rem; color: var(--muted); margin-right: .2em; }

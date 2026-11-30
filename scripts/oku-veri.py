@@ -148,6 +148,19 @@ def slim(items: list[dict]) -> list[dict]:
     return out
 
 
+def slim_ids(items: list[dict]) -> list[dict]:
+    """S21.3: `slim` gibi, ama paragrafın cümleleri kimlikleriyle (`s`: [[kimlik, metin], …]): okuyucu bir yer seçip
+    Türkçesini isteyince sayfa cümlelerin kimliğini gönderir (tercümeyi sohbet servisi yapar, `tercume.py`)."""
+    out = []
+    for it in items:
+        if "sentences" in it:
+            out.append({"k": it.get("kind") or "paragraph", "s": [[s["id"], s["text"]] for s in it["sentences"]],
+                        **({"h": 1} if it.get("hasiye_of") else {})})
+        elif it.get("title"):
+            out.append({"k": "baslik", "t": it["title"]})
+    return out
+
+
 def isarat_nodes(libs: Libs, unit: str) -> dict:
     """İşârât'ın bu birime düşen bölümleri: Türkçe (21–22 iki bölüm) ve Arapça aslı."""
     c = libs.conn("genel")
@@ -219,11 +232,14 @@ def tefsir_units(libs: Libs, sura: int, ayahs: range) -> list[dict]:
     return list(by.values())
 
 
+TEFSIR_DIR = "t2"          # S21.3: cümle kimlikli (eski `t/` kimliksizdi; dosya yoksa yazıldığı için klasör değişti)
+
+
 def tefsir_text(libs: Libs, section: str) -> Path:
-    path = OUT / "veri" / "t" / (section.replace("/", "_") + ".json")
+    path = OUT / "veri" / TEFSIR_DIR / (section.replace("/", "_") + ".json")
     if not path.exists():
         lib = libs.lib("tefsir")
-        data = {"bolum": section, "ogeler": slim(read_all(lib, section)),
+        data = {"bolum": section, "ogeler": slim_ids(read_all(lib, section)),
                 "kaynak": libs.source("tefsir", section)}
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
@@ -305,7 +321,7 @@ def unit_data(libs: Libs, u: dict) -> dict:
                        if k in pub} | {"onceki_surum": pub.get("onceki_surum")}
     for w in d["tefsir"]:
         for x in w["birimler"]:
-            x["dosya"] = "t/" + tefsir_text(libs, x["bolum"]).name
+            x["dosya"] = TEFSIR_DIR + "/" + tefsir_text(libs, x["bolum"]).name
     return d
 
 

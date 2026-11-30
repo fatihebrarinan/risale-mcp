@@ -63,7 +63,7 @@ durur, `KAYIT.md`'deki geçmiş onlarla okunur.
 | **D** | Deneme ve araştırma |
 | **B** | Bakım: kontrol ve küçük açıklar |
 
-Son verilen kimlikler: E10, S20, A5, D16, B14 (yeni iş bir sonrakini alır).
+Son verilen kimlikler: E10, S21, A5, D16, B14 (yeni iş bir sonrakini alır).
 
 ## Sıradaki
 
@@ -71,6 +71,14 @@ Sıra kullanıcının kararıdır. Sıranın ve "Sıradaki"nin tarihli geçmiş 
 
 **Şimdi** (her adımda güncellenir; yalnız şu an yapılan iş, kullanıcıdan beklenen ve tarihli hatırlatmalar, kısa
 tutulur: kullanıcının kararı, 2026-11-19 ve 2026-11-27; eski notlar `KAYIT.md` › "Sıradaki'nin notları"):
+- **Şu an (2026-11-30 akşam): S21** (kaynağın Arapçasının Türkçesi). S21.1–S21.4 yerelde bitti, yayında değil:
+  çekirdek `tercume.py`, sohbet paneli (seçim, damga, kopyalama damgası, rehberde adım, gizlilik sayfaları), okuma
+  platformu (Müfessirler, Caddy yolu, platform rehberi, eklentilerin gizlilik sayfası), ölçü (28 parça, iki model de
+  hatasız; Sonnet daha isabetli, istek başına ≈1 sent, Haiku ≈0,1 sent). Testler ve iki tarayıcı denemesi temiz.
+  **Kullanıcıdan:** model seçimi (yan yana sayfa `data/interim/tercume/olcum-20261130-201421.html`; varsayılan şimdilik
+  Sonnet) ve günlük haklar (hesap 60, hesapsız 12, platform 150 cümle). **Sonra (S21.5):** `scripts/deploy.sh --code`
+  (Caddyfile değişti), platform için taslak sunucusuna kod ve bütün birimlerin yeniden kurulması (`oku-veri.py --gonder`),
+  duyuru taslağı.
 - **Haber (2026-11-30): OpenAI üç eklentiyi kabul etti** (Risale-i Nur Library, Hadith Library, Tafsir Library);
   Classical Islamic Library hâlâ incelemede ("Bekleyen" › S4.1). Kullanıcı üçünü yayımladı. Aynı gün ChatGPT kurulum
   sayfaları (TR, EN), eklenti sayfaları ve belgeler dizinden ekleme yoluyla yayında (Eklentiler › Eklenti ara: `risale`,
@@ -130,6 +138,7 @@ Tefsir verisine 2026-12-13'te, D5 kuyruğu durunca tek dokunuş (B3, E6, D16), o
 
 | Sıra | Kimlik | İş | Eski adı |
 |---:|---|---|---|
+| 0 | S21 | Kaynağın Arapçasının Türkçesi: seçilen cümlelerin yapay zekâ tercümesi (sohbetin Kaynaklar paneli ve okuma platformu) | |
 | 1 | E9 | Siyer kütüphanesi: seçim ölçütü, eser listesi, `klasik` koleksiyonuna ayrıştırma, siyer soruları (mod yok) | |
 | 2 | E10 | Fıkıh kütüphanesi: sınır belgesi, dört mezhebin dengeli listesi, fetva tuzaklı ölçü, ayrıştırma, fıkıh soruları (mod yok) | |
 | — | B3, E6, D16 | **2026-12-13'te, D5 kuyruğu durunca** (hangi adımda olunursa olunsun): tek tefsir kurulumu (B3 uzun cümleler ve kayan âyet birimleri, E6 Elmalılı, el-Bahru'l-Muhît), Bakara'nın maliyet raporu ve hesap kararı | |
@@ -145,6 +154,19 @@ Tefsir verisine 2026-12-13'te, D5 kuyruğu durunca tek dokunuş (B3, E6, D16), o
 | 12 | B12 | Anlamsal dizinin bellekteki Python yapılarını sıkıştırmak (sunucunun belleği daralırsa öne alınır) | |
 | 13 | B14 | Sohbetin SVG'leri (ayna, sol üst simge) kullanıcının tarayıcısında görünmedi | |
 
+- S21 **Kaynağın Arapçasının Türkçesi** (kullanıcının kararları, 2026-11-30; büyük gruplara açmadan önce): Arapça
+  asıllar (tefsir, hadis, klasik eserler, Risale'nin Arapça eserleri) Arapça bilmeyene de okunsun. Google Translate
+  yok (kelime bağlamsız yanıltır, dışarıya istek, damgasız). Okuyucu Kaynaklar panelinde bir yer seçer (seçim cümle
+  sınırına genişler; seçim yoksa işaretli cümleler), "Türkçesi" der; sunucu metni **kimlikten** alır (serbest metin
+  almaz: genel çeviri servisi olmaz), bağlamıyla modele verir, cevap cümle cümle "Yapay zekâ tercümesi" damgalı gelir.
+  Önbellek cümle başınadır (kimlik, metin özeti, istem sürümü, model): aynı cümle bir kez çevrilir, hak düşürmez.
+  Risale'nin Arapça eserlerinde önce yayımlanmış Türkçesi (paralel bölüm). Kelime kelime gösterim ilk sürümde yok
+  (kullanıcı: cümle düzeyi yetebilir). Okumada ilerleme S13.19.3'tür.
+  - S21.1 Çekirdek `tercume.py`: istem, tek model çağrısı, önbellek, kullanım satırı, günlük sınır (hesapsıza düşük).
+  - S21.2 Sohbet paneli: seçim, düğme, damga (kopyalarken de), rehbere adım, gizlilik sayfası.
+  - S21.3 Okuma platformu: Müfessirler ve kaynak kutuları (platform verisine cümle kimlikleri, istek girişin çereziyle).
+  - S21.4 Ölçü: 20–30 cümle (İhyâ, Mevâkıf, Beyzâvî, hadis…), Haiku ve Sonnet yan yana; modeli kullanıcı seçer.
+  - S21.5 Yayın ve duyuru taslağı.
 - S13.19 **Okuma ve paylaşma** (eski S13 (5), (6), (7), (9); kullanıcının kararı, 2026-11-28 akşam: parçalar sırada
   ayrı durur):
   - S13.19.2 Lügat: alıntıda kelimeye dokununca anlamı (okuma platformunun `lugatWords`'ü).

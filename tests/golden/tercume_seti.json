@@ -1,0 +1,221 @@
+[
+ {
+  "ad": "Gazâlî, İhyâ",
+  "lib": "klasik",
+  "ids": [
+   "ihya/2/1/c002",
+   "ihya/2/1/c004"
+  ]
+ },
+ {
+  "ad": "Gazâlî, İhyâ",
+  "lib": "klasik",
+  "ids": [
+   "ihya/14/1/1/c005",
+   "ihya/14/1/1/c006"
+  ]
+ },
+ {
+  "ad": "Seyyid Şerîf, Şerhu'l-Mevâkıf",
+  "lib": "klasik",
+  "ids": [
+   "serhul-mevakif/2/4/10/c002",
+   "serhul-mevakif/2/4/10/c003"
+  ]
+ },
+ {
+  "ad": "Teftâzânî, et-Telvîh",
+  "lib": "klasik",
+  "ids": [
+   "telvih/3/3/5/2/c003",
+   "telvih/3/3/5/2/c004"
+  ]
+ },
+ {
+  "ad": "Cürcânî, Delâilü'l-İ'câz",
+  "lib": "klasik",
+  "ids": [
+   "delailul-icaz/5/f32/c003",
+   "delailul-icaz/5/f32/c005"
+  ]
+ },
+ {
+  "ad": "Râgıb, el-Müfredât",
+  "lib": "klasik",
+  "ids": [
+   "mufredat/01/061/c002",
+   "mufredat/01/061/c004"
+  ]
+ },
+ {
+  "ad": "Cürcânî, et-Ta'rîfât",
+  "lib": "klasik",
+  "ids": [
+   "tarifat/17/c004",
+   "tarifat/17/c007"
+  ]
+ },
+ {
+  "ad": "Kastalânî, el-Mevâhib",
+  "lib": "klasik",
+  "ids": [
+   "mevahib/2/19/c005",
+   "mevahib/2/19/c007"
+  ]
+ },
+ {
+  "ad": "Teftâzânî, Şerhu'l-Makāsıd",
+  "lib": "klasik",
+  "ids": [
+   "serhul-makasid/5/4/c005",
+   "serhul-makasid/5/4/c006"
+  ]
+ },
+ {
+  "ad": "Sekkâkî, Miftâhu'l-Ulûm",
+  "lib": "klasik",
+  "ids": [
+   "miftahul-ulum/64/c003",
+   "miftahul-ulum/64/c005"
+  ]
+ },
+ {
+  "ad": "Cürcânî, Esrârü'l-Belâğa",
+  "lib": "klasik",
+  "ids": [
+   "esrarul-belaga/22/c004",
+   "esrarul-belaga/22/c006"
+  ]
+ },
+ {
+  "ad": "Beyzâvî, Envârü't-Tenzîl",
+  "lib": "tefsir",
+  "ids": [
+   "beyzavi/2/10/c005",
+   "beyzavi/2/10/c007"
+  ]
+ },
+ {
+  "ad": "Râzî, Mefâtîhu'l-Gayb",
+  "lib": "tefsir",
+  "ids": [
+   "razi/2/39/c005",
+   "razi/2/39/c007"
+  ]
+ },
+ {
+  "ad": "Taberî, Câmiu'l-Beyân",
+  "lib": "tefsir",
+  "ids": [
+   "taberi/2/18/c002",
+   "taberi/2/18/c004"
+  ]
+ },
+ {
+  "ad": "İbn Kesîr, Tefsîr",
+  "lib": "tefsir",
+  "ids": [
+   "ibnkesir/2/13/c003",
+   "ibnkesir/2/13/c005"
+  ]
+ },
+ {
+  "ad": "Zemahşerî, el-Keşşâf",
+  "lib": "tefsir",
+  "ids": [
+   "kessaf/2/25/c004",
+   "kessaf/2/25/c006"
+  ]
+ },
+ {
+  "ad": "Âlûsî, Rûhu'l-Meânî",
+  "lib": "tefsir",
+  "ids": [
+   "alusi/2/51/c004",
+   "alusi/2/51/c005"
+  ]
+ },
+ {
+  "ad": "Mâtürîdî, Te'vîlât",
+  "lib": "tefsir",
+  "ids": [
+   "maturidi/2/80-82/c002",
+   "maturidi/2/80-82/c004"
+  ]
+ },
+ {
+  "ad": "Bursevî, Rûhu'l-Beyân",
+  "lib": "tefsir",
+  "ids": [
+   "bursevi/2/126/c003",
+   "bursevi/2/126/c005"
+  ]
+ },
+ {
+  "ad": "Bediüzzaman, İşârâtü'l-İ'câz (Arapça)",
+  "lib": "risale",
+  "ids": [
+   "isaratul-icaz-arabi/sure-i-fatiha/el-alemin/c005",
+   "isaratul-icaz-arabi/sure-i-fatiha/el-alemin/c007"
+  ]
+ },
+ {
+  "ad": "Bediüzzaman, el-Mesnevî el-Arabî",
+  "lib": "risale",
+  "ids": [
+   "el-mesnevi-el-arabi/lemalar/lema-09/c002",
+   "el-mesnevi-el-arabi/lemalar/lema-09/c004"
+  ]
+ },
+ {
+  "ad": "Bediüzzaman, Kızıl İcaz",
+  "lib": "risale",
+  "ids": [
+   "kizil-icaz-arabi/fasl-05/c003",
+   "kizil-icaz-arabi/fasl-05/c004"
+  ]
+ },
+ {
+  "ad": "Gazâlî, el-Munkız (uzun cümle)",
+  "lib": "klasik",
+  "ids": [
+   "munkiz/c082"
+  ]
+ },
+ {
+  "ad": "Ebû Hanîfe, el-Fıkhu'l-Ekber",
+  "lib": "klasik",
+  "ids": [
+   "fikhul-ekber/8/c001"
+  ]
+ },
+ {
+  "ad": "Celâleyn",
+  "lib": "tefsir",
+  "ids": [
+   "celaleyn/12/56/c002"
+  ]
+ },
+ {
+  "ad": "Buhârî 1 (senet ve metin)",
+  "lib": "hadis",
+  "ids": [
+   "bukhari/1#isnad",
+   "bukhari/1"
+  ]
+ },
+ {
+  "ad": "Müsned 14870",
+  "lib": "hadis",
+  "ids": [
+   "musned/14870"
+  ]
+ },
+ {
+  "ad": "Kādî İyâz, eş-Şifâ",
+  "lib": "hadis",
+  "ids": [
+   "sifa/s00007"
+  ]
+ }
+]

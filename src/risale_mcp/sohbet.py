@@ -49,7 +49,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import AsyncIterator
 
-from risale_mcp import ayet_isareti, paylasim, sohbet_hesap
+from risale_mcp import ayet_isareti, paylasim, sohbet_hesap, tercume
 from risale_mcp.library import MAX_CITED as MAX_RANGE   # bir işaretin en çok cümlesi
 from risale_mcp.normalize import search_words
 from risale_mcp.sohbet_hesap import COOKIE, Config, Store
@@ -2709,9 +2709,43 @@ def routes(chat: Chat, store: Store, config: Config, limits: Limits = Limits()):
                 passage = await chat.libraries.text(where, local)
             else:
                 passage = await asyncio.to_thread(source_text, chat, local)
+                if pub := tercume.published(chat.checker, local):         # S21: Arapça eserin yayımlanmış Türkçesi
+                    passage["published"] = pub
         except Exception:
             return JSONResponse({"error": "Bu adreste metin bulunamadı."}, status_code=404, headers=headers)
         return JSONResponse(passage, headers=headers)
+
+    translator = tercume.Translator(chat, store)
+    readers: list = []               # okuma platformunun hesapları (`site_auth.Store`), ilk istekte açılır
+
+    async def translate(request: Request, who: str | None):
+        body = await json_body(request)
+        if body is None or not isinstance(body.get("ids"), list):
+            return reply({"error": "geçersiz istek"}, 400)
+        try:
+            out = await translator.translate(who, str(body.get("lib") or ""), body["ids"][:tercume.MAX_SENTENCES + 1],
+                                             limits, limits.unlimited)
+        except tercume.TranslationError as e:
+            return reply({"error": str(e), "signup": e.signup}, 429 if e.limit else 400)
+        return reply(out)
+
+    async def translate_chat(request: Request):
+        """S21: Kaynaklar panelinde seçilen Arapça cümlelerin tercümesi (hesap ve hesapsız)."""
+        who = actor(request)
+        if not who:
+            return reply({"error": "Tercüme için sohbet sayfasını açın."}, 401)
+        return await translate(request, who)
+
+    async def translate_reader(request: Request):
+        """S21.3: okuma platformundan (read.ayinedar.org/api/tercume, Caddy buraya geçirir); oturum girişin
+        çereziyle denetlenir (`site_auth`), hesabın adı değil özeti kaydedilir."""
+        from risale_mcp import site_auth
+        if not readers:
+            readers.append(site_auth.Store())
+        email = readers[0].check(request.cookies.get(site_auth.COOKIE))
+        if not email:
+            return reply({"error": "Oturumunuz kapanmış, yeniden giriş yapın."}, 401)
+        return await translate(request, tercume.reader_key(email))
 
     async def places(request: Request):
         """A5.4: "Konunun geçtiği yerler" listesinde dokunulan satırın paneli (konkordans; `yerler.concordance`)."""
@@ -3027,6 +3061,8 @@ def routes(chat: Chat, store: Store, config: Config, limits: Limits = Limits()):
                   Route(f"{p}api/paylasimlar", share_listing),
                   Route(f"{p}api/paylasim/bildir", report, methods=["POST"]),
                   Route(f"{p}api/metin", text), Route(f"{p}api/yerler", places),
+                  Route(f"{p}api/tercume", translate_chat, methods=["POST"]),
+                  Route(f"{p}okuma/tercume", translate_reader, methods=["POST"]),
                   Route(f"{p}api/geri-bildirim", feedback, methods=["POST"]), Route(f"{p}static/{{name}}", asset),
                   Route(f"{p}api/durum", status), Route(f"{p}api/ayarlar", settings, methods=["POST"]),
                   Route(f"{p}api/konusmalar", listing), Route(f"{p}api/konusma", conversation),
