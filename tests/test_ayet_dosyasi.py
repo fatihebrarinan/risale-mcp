@@ -24,14 +24,22 @@ def test_verse_mode_opens_tafsir_and_has_its_tool():
     assert "Hadis" not in kip.libraries
 
 
-def test_verse_places_lists_only_what_was_not_read():
+def test_verse_places_is_a_clickable_list_with_read_marks():
+    import json
     page = {"tefsir": [{"work": "razi", "unit": "razi/2/255", "author": "Râzî", "title": "Mefâtîh", "words": 4920},
                        {"work": "taberi", "unit": "taberi/2/255", "author": "Taberî", "title": "Câmi'", "words": 3175}],
-            "risale": [{"section": "lemalar/30/nukte-05", "ref": "Lem'alar › Otuzuncu Lem'a", "sentences": 3},
+            "risale": [{"section": "lemalar/30/nukte-05", "ref": "Lem'alar › Otuzuncu Lem'a", "sentences": 3,
+                        "first": "lemalar/30/nukte-05/c002"},
                        {"section": "sozler/25", "ref": "Sözler › Yirmibeşinci Söz", "sentences": 2}]}
     text = ayet_dosyasi.verse_places(page, [{"id": "tefsir:razi/2/255/c003"}], {"sozler/25/sule-01"})
-    assert "Taberî" in text and "Râzî" not in text
-    assert "Otuzuncu Lem'a" in text and "Yirmibeşinci" not in text
+    data = json.loads(text.split("\n")[1])
+    assert data["title"] == "Âyetin geçtiği yerler: Tefsirlerde 2 birim · Risale-i Nur'da 2 yer"
+    tefsir, risale = data["lists"]
+    assert [(r["id"], r["ref"], r["why"], r["read"]) for r in tefsir["rows"]] == [
+        ("tefsir:razi/2/255", "Râzî, Mefâtîh", ["4.920 kelime"], True),
+        ("tefsir:taberi/2/255", "Taberî, Câmi'", ["3.175 kelime"], False)]
+    assert [(r["id"], r["read"]) for r in risale["rows"]] == [("lemalar/30/nukte-05/c002", False), ("sozler/25", True)]
+    assert {tefsir["kind"], risale["kind"]} == {"passage"}
     assert ayet_dosyasi.verse_places(None, [], set()) == ""
 
 

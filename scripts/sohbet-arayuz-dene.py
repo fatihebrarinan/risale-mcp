@@ -391,8 +391,8 @@ async def run(url: str) -> None:
         await page.click("#gonder")
         await page.wait_for_selector(".tur .cevap details.ek", timeout=240000)
         summaries = " | ".join(await page.locator(".tur .cevap details.ek summary").all_inner_texts())
-        check("tarama cevabında öbür yerler ve bütün yerler eki", "Konunun geçtiği öbür yerler" in await page.inner_text(".tur .cevap")
-              and "Kelimelerin geçtiği bütün yerler" in summaries)
+        # A5: iki ek ("öbür yerler", "bütün yerler") tek listede birleşti
+        check("tarama cevabında konunun geçtiği yerler listesi (A5)", "Konunun geçtiği yerler:" in summaries)
         check("cevabın altında kapsam notu (S13.14)", "Bu cevabın dayandığı okumalar" in summaries)
         check("Otomatik'in notu ve geri dönüş düğmesi (S15.3)",
               "Konu taramasıyla cevaplandı" in await page.inner_text(".tur .oto-not")

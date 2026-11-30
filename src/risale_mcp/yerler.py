@@ -121,6 +121,28 @@ def block(page: dict | None, libraries: dict | None, read) -> str:
     return ":::yerler\n" + json.dumps(data, ensure_ascii=False, separators=(",", ":")) + "\n:::"
 
 
+def file_block(title: str, note: str, side: str, lists: list[dict]) -> str:
+    """Hadis ve âyet çalışmasının eki (S15.1, S13.17; 2026-11-30): taramanınkiyle aynı `:::yerler` biçimi, ama satıra
+    dokununca yerin kendi metni açılır (`kind: passage`; hadiste rivayet). `side`: metin panelinin başlığı. Okunan ve
+    anılan yer listede `read` işaretiyle kalır (taramadaki gibi)."""
+    lists = [x for x in lists if x.get("rows")]
+    if not lists:
+        return ""
+    for x in lists:
+        x.setdefault("total", len(x["rows"]))
+    data = {"v": 1, "title": title, "note": note, "side": side, "lists": lists}
+    return ":::yerler\n" + json.dumps(data, ensure_ascii=False, separators=(",", ":")) + "\n:::"
+
+
+def used_fn(sources: list[dict], read: set[str]):
+    """Bu cevapta anılan ya da okunan yer mi (kimliğin kendisi, içindeki ya da üstündeki bölüm)."""
+    cited = {str(s.get("id") or "").split("..")[0] for s in sources} | set(read)
+
+    def used(place: str) -> bool:
+        return any(c == place or c.startswith(place + "/") or place.startswith(c + "/") for c in cited if c)
+    return used
+
+
 # ------------------------------------------------------------ konkordans
 
 def _terms(query: str) -> list[tuple[list[str], bool]]:

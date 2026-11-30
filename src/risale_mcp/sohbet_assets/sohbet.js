@@ -28,6 +28,10 @@ const els = { list: $("konusma"), empty: $("bos"), form: $("soru-formu"), input:
   wipeNo: $("hepsini-sil-vazgec"), settingsError: $("ayar-hata") };
 const SIDE_EMPTY = els.sideList.innerHTML;
 const docked = { left: window.matchMedia("(min-width: 960px)"), right: window.matchMedia("(min-width: 1200px)") };
+// Dokunmatik ekranda soru kutusuna kendiliğinden odaklanılmaz: klavye açılıp sayfayı kapatıyordu (cevap bitince,
+// yeni konuşmada). Okuyucunun kendi seçimiyle (mod seçmek) odaklanma sürer.
+const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)");
+function focusInput() { if (finePointer.matches) els.input.focus(); }
 
 // S15.3: `base` okuyucunun kalıcı seçimi (Otomatik ya da "Risale-i Nur'dan"), `mode` bu sorunun kipi: öbür kipler
 // tek soru sürer, sonra `base`'e dönülür (kullanıcının kararı, 2026-11-30)
@@ -252,12 +256,12 @@ function placesHtml(data) {
     const more = left > 0 ? `<button type="button" class="yer-daha">${moreLabel(left)}</button>` : "";
     const cut = x.total > (x.rows || []).length
       ? `<p class="small">ve ${(x.total - x.rows.length).toLocaleString("tr-TR")} yer daha (listeye alınmadı)</p>` : "";
-    return `<section class="yer-liste" data-q="${esc(x.query || "")}"><h5 dir="auto">${esc(x.title)}</h5>`
+    return `<section class="yer-liste" data-q="${esc(x.query || "")}" data-kind="${esc(x.kind || "")}"><h5 dir="auto">${esc(x.title)}</h5>`
       + (x.summary || (x.words || []).length ? `<p class="small">${(x.words || []).length
         ? `Arapça kelimeler: <bdi dir="rtl">${esc(x.words.join("، "))}</bdi>${x.summary ? " · " : ""}` : ""}${esc(x.summary || "")}</p>` : "")
       + `<ol>${rows}</ol>${more}${cut}</section>`;
   }).join("");
-  return `<details class="ek yerler"><summary dir="auto">${esc(data.title || "Konunun geçtiği yerler")}</summary>`
+  return `<details class="ek yerler" data-side="${esc(data.side || "")}"><summary dir="auto">${esc(data.title || "Konunun geçtiği yerler")}</summary>`
     + `<p class="small">${esc(data.note || "")}</p>${lists}</details>`;
 }
 
@@ -290,16 +294,28 @@ async function openPlace(button) {
   els.sideList.hidden = true;
   els.sideText.hidden = false;
   els.back.hidden = false;
-  els.sideTitle.textContent = "Konunun geçtiği yer";
+  els.sideTitle.textContent = button.closest(".yerler")?.dataset.side || "Konunun geçtiği yer";
   els.sideText.scrollTop = 0;
   setPanel("right", true);
   const share = SHARED ? `&paylasim=${encodeURIComponent(SHARED.id)}` : "";
+  const kind = button.closest(".yer-liste")?.dataset.kind || "";
   try {
     const parts = [];
     if (lib === "hadis") {                             // rivayet: metnin kendisi
       const data = await api(`metin?id=${encodeURIComponent(button.dataset.id)}${share}`);
       if (data.section_ref) els.dpath.textContent = data.section_ref;
       for (const s of data.sentences || []) parts.push(`<p class="cumle" dir="auto">${esc(s.text)}</p>`);
+    } else if (kind === "passage") {                   // hadis ve âyet çalışmasının eki: yerin kendi metni
+      const data = await api(`metin?id=${encodeURIComponent(button.dataset.id)}${share}`);
+      if (data.section_ref) els.dpath.textContent = data.section_ref;
+      for (const s of data.sentences || []) {
+        parts.push(`<p class="cumle" dir="auto">${s.target ? `<mark>${esc(s.text)}</mark>` : esc(s.text)}</p>`);
+        for (const r of s.refs || []) {
+          const line = [r.line, r.meal ? `nâşirin meali: ${r.meal}` : ""].filter(Boolean).join(" · ");
+          if (line) parts.push(`<p class="meal">${esc(line)}</p>`);
+        }
+      }
+      if (data.note) parts.push(`<p class="small">${esc(data.note)}</p>`);
     } else {
       const q = button.closest(".yer-liste").dataset.q || "";
       const ids = button.dataset.units || button.dataset.id || "";
@@ -334,6 +350,8 @@ async function openPlace(button) {
       }
     }
     els.dbody.innerHTML = parts.join("") || '<p class="small">Metin yok.</p>';
+    const first = kind === "passage" && els.dbody.querySelector("mark");
+    if (first) first.scrollIntoView({ block: "center" });
   } catch (e) {
     els.dbody.innerHTML = `<p class="hata">${esc(e.message)}</p>`;
   }
@@ -743,6 +761,59 @@ function renderExamples() {
 
 const SHOWN_STEPS = 5;                   // beklerken görünen son adımlar
 
+// Canlı düğümü yeni çizime uydurur: aynı kalan düğümlere dokunmaz (fare rengi, seçim, açık ekler korunur), değişeni
+// değiştirir, fazlasını siler. Yalnız akıştaki cevap için; küçük bir morphdom.
+function morph(live, next) {
+  const fresh = [...next.childNodes];
+  for (let k = 0; k < fresh.length; k++) {
+    const x = live.childNodes[k], y = fresh[k];
+    if (!x) { live.appendChild(y); continue; }
+    if (x.nodeType !== y.nodeType || x.nodeName !== y.nodeName) { x.replaceWith(y); continue; }
+    if (x.nodeType === Node.TEXT_NODE) { if (x.data !== y.data) x.data = y.data; continue; }
+    if (x.nodeType !== Node.ELEMENT_NODE) { x.replaceWith(y); continue; }
+    if (!sameAttributes(x, y)) { x.replaceWith(y); continue; }
+    if (x.innerHTML !== y.innerHTML) morph(x, y);
+  }
+  while (live.childNodes.length > fresh.length) live.lastChild.remove();
+}
+
+function sameAttributes(a, b) {
+  if (a.attributes.length !== b.attributes.length) return false;
+  for (const { name, value } of a.attributes) if (b.getAttribute(name) !== value) return false;
+  return true;
+}
+
+// Cevap bitince tur kutusu son hâliyle değişir (adımlar katlanır, işaretler numara, âyetler metin olur). Okuyucunun
+// baktığı yer kaymasın diye başı ekranda görünen ilk cevap bloğu yeni kutuda metninden bulunur ve aynı yükseklikte
+// tutulur; bulunamazsa cevabın başı tutulur.
+function replaceKeepingView(old, fresh) {
+  const scroller = $("akis");
+  const top = scroller.getBoundingClientRect().top;
+  const key = (n) => (n.textContent || "").replace(/\[\d+\]|◦|\s+/g, "").slice(0, 80);
+  const oldAnswer = old.querySelector(".cevap");
+  let anchor = null, partly = null;       // başı ekranda görünen ilk blok; yoksa ekranın üstünde yarım kalan
+  for (const n of oldAnswer ? oldAnswer.children : []) {
+    const r = n.getBoundingClientRect();
+    if (r.bottom <= top || !key(n)) continue;
+    if (r.top >= top - 1) { anchor = n; break; }
+    if (!partly) partly = n;
+  }
+  anchor = anchor || partly;
+  const ref = anchor || oldAnswer || old;
+  const before = ref.getBoundingClientRect().top;
+  const wanted = anchor ? key(anchor) : "";
+  old.replaceWith(fresh);
+  const freshAnswer = fresh.querySelector(".cevap");
+  let target = null;
+  if (wanted && freshAnswer) {
+    target = [...freshAnswer.children].find((n) => key(n) === wanted)
+      || [...freshAnswer.children].find((n) => { const k = key(n); return k && (k.startsWith(wanted.slice(0, 30)) || wanted.startsWith(k.slice(0, 30))); });
+  }
+  if (!target) target = freshAnswer || fresh;
+  const shift = target.getBoundingClientRect().top - before;
+  if (shift) scroller.scrollTop += shift;
+}
+
 function stepList(steps, all = false) {
   const ol = el("ol", "adimlar");
   const shown = all ? steps : steps.slice(-SHOWN_STEPS);
@@ -1108,7 +1179,7 @@ function newConversation() {
   renderExamples();
   renderAll();
   if (!docked.left.matches) closeDrawers();
-  els.input.focus();
+  focusInput();
 }
 
 async function openConversation(id, { push = true } = {}) {
@@ -1543,7 +1614,14 @@ async function ask(question, resume = null) {
 
   let draft = "";
   let frame = 0;
-  const paint = () => { frame = 0; answer.innerHTML = markdown(draft, null); };
+  // Akışta yalnız değişen düğümler yenilenir (morph): bütün cevabı her karede yeniden yazmak alıntıların üzerindeki
+  // fare rengini açıp kapatıyordu ve seçimi bozuyordu.
+  const paint = () => {
+    frame = 0;
+    const t = document.createElement("template");
+    t.innerHTML = markdown(draft, null);
+    morph(answer, t.content);
+  };
   // saklanan konuşmanın geçmişini sunucu okur; geçici konuşmada tarayıcı gönderir
   const body = owner.id ? { question: turn.q, conversation: owner.id }
     : state.keep ? { question: turn.q } : { question: turn.q, history: owner.turns.map((t) => ({ q: t.q, a: t.a, r: t.r })) };
@@ -1600,7 +1678,7 @@ async function ask(question, resume = null) {
       numberSources();
       const fresh = renderTurn(turn);
       fresh._index = owner.turns.length - 1;
-      box.replaceWith(fresh);
+      replaceKeepingView(box, fresh);
       renderSide();
       if (owner.id) { setHash(owner.id); refreshHistory(); }
       renderTitle();
@@ -1671,7 +1749,7 @@ async function ask(question, resume = null) {
     if (!finished) handle("error", { message: lost });
   } finally {
     setBusy(false);
-    els.input.focus();
+    focusInput();
   }
 }
 

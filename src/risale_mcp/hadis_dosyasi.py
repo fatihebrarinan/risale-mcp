@@ -180,8 +180,8 @@ def risale_part(library, arabic: str, reports: list[dict]) -> dict:
         out["quoted"] = [{k: v for k, v in part.items() if k != "_places"} for part in parts]
         out["quoted_note"] = ("publisher_footnotes are references the publishers printed in their editions, not the "
                               "author's words: never say the Risale gives them as its source.")
-    out["_all"] = [{"id": p["id"], "ref": p.get("cite_as")} for p in linked.values()] + \
-        [p for part in parts for p in part["_places"]]
+    out["_all"] = [{"id": p["id"], "ref": p.get("cite_as"), "why": "linked"} for p in linked.values()] + \
+        [{**p, "why": "quoted"} for part in parts for p in part["_places"]]
     return out
 
 
@@ -208,34 +208,51 @@ async def hadith_file(library, libraries, saying: str, arabic: str = "", citatio
     else:
         out["risale"] = NOTE_RISALE_NONE
     out["note"] = NOTE
-    out["_page"] = {"reports": [{"id": r["id"], "cite_as": r.get("cite_as")} for r in hadis["reports"]],
+    out["_page"] = {"reports": [{"id": r["id"], "cite_as": r.get("cite_as"), "why": r.get("why", []),
+                                 **({"book_note": True} if r.get("book_note") else {})} for r in hadis["reports"]],
                     "risale": risale.get("_all", []) if risale else []}
     return out
 
 
+WHY_REPORT = {"words": "sözün kelimeleriyle", "citation": "künyenin bölgesinde", "meaning": "anlamca yakın"}
+WHY_RISALE = {"linked": "rivayete bağlı", "quoted": "hadis olarak alıntılanıyor"}
+BOOK_NOTE = "dilde dolaşan sözlerin kitabı: burada bulunmak sağlam demek değildir"
+PLACES_NOTE = ("Rivayetler sayfanın aramasından adaylardır, sıra okumaya yardımdır, hüküm değildir. Anlamca yakın "
+               "rivayet başka bir söz olabilir. Bu konuşmada okunan yerler işaretli.")
+
+
 def hadith_places(page: dict | None, sources: list[dict], read: set[str]) -> str:
-    """Cevaptan sonra, kapalı ek: dosyada olup cevapta anılmayan ve okunmayan rivayetler ve Risale'deki yerler
-    (mekanik liste; sırası hüküm değildir). `read`: okunanlar (rivayetler `hadis:` önekli, Risale'ninkiler öneksiz)."""
+    """Cevaptan sonra, kapalı ek "Sözün geçtiği yerler" (2026-11-30, kullanıcının isteği: taramadaki gibi tıklanır,
+    10'ar 10'ar): dosyadaki rivayetler, neden geldikleriyle, ve Risale'deki yerler (mekanik liste; sırası hüküm
+    değildir). Okunan ve anılan yer `read` işaretiyle kalır. `read`: okunanlar (rivayetler `hadis:` önekli, Risale'ninkiler
+    öneksiz)."""
+    from risale_mcp import yerler
     if not isinstance(page, dict) or not page:
         return ""
-    cited = {str(s.get("id") or "").split("..")[0] for s in sources} | set(read)
-
-    def used(place: str) -> bool:
-        return any(c == place or c.startswith(place + "/") or place.startswith(c + "/") for c in cited if c)
-    reports = [r for r in page.get("reports", []) if not used("hadis:" + r["id"])]
+    used = yerler.used_fn(sources, read)
+    reports = []
+    for r in page.get("reports", []):
+        why = []
+        for w in r.get("why") or []:
+            label = WHY_REPORT.get(str(w).split()[0])
+            if label and label not in why:
+                why.append(label)
+        if r.get("book_note"):
+            why.append(BOOK_NOTE)
+        reports.append({"id": "hadis:" + r["id"], "ref": r.get("cite_as") or r["id"], "why": why,
+                        "read": used("hadis:" + r["id"])})
     seen, risale = set(), []
     for p in page.get("risale", []):
         section = p["id"].rsplit("/c", 1)[0]
-        if section not in seen and not used(p["id"]) and not used(section):
-            seen.add(section)
-            risale.append(p)
-    if not reports and not risale:
-        return ""
-    lines = []
-    if reports:
-        lines.append("- **Dosyadaki öbür rivayetler** (sayfanın aramasından adaylar, okunmadı, sırası hüküm "
-                     "değildir): " + " · ".join(r["cite_as"] or r["id"] for r in reports))
+        if section in seen:
+            continue
+        seen.add(section)
+        risale.append({"id": p["id"], "ref": (p.get("ref") or p["id"]).rsplit(" › ", 1)[0],
+                       "why": [WHY_RISALE[p["why"]]] if p.get("why") in WHY_RISALE else [],
+                       "read": used(p["id"]) or used(section)})
+    lists = [{"lib": "hadis", "title": "Hadis kitaplarında, rivayetler", "kind": "report", "rows": reports},
+             {"lib": "risale", "title": "Risale-i Nur'da", "kind": "passage", "rows": risale}]
+    parts = [f"Hadis kitaplarında {len(reports)} rivayet"] if reports else []
     if risale:
-        lines.append("- **Risale-i Nur'da anıldığı öbür yerler:** " + "; ".join(
-            (p.get("ref") or p["id"]).rsplit(" › ", 1)[0] for p in risale[:12]) + (" …" if len(risale) > 12 else ""))
-    return ":::ek Sözün okunmayan öbür yerleri\n" + "\n".join(lines) + "\n:::"
+        parts.append(f"Risale-i Nur'da {len(risale)} yer")
+    return yerler.file_block("Sözün geçtiği yerler: " + " · ".join(parts), PLACES_NOTE, "Sözün geçtiği yer", lists)

@@ -510,6 +510,29 @@ Sonraki düzeltmeler (2026-11-30, kullanıcının bildirdiği hatalar):
   bir kelime binlerce cümlede geçer (sabır: tefsirlerde 2.342 cümle, hadiste 950 rivayet, klasikte 388 cümle).
   "Risale-i Nur'dan" modunda yalnız Risale.
 
+**S19. Sohbet: kullanıcının gözlemleri** (2026-11-30). Kullanıcı altı gözlem getirdi; kararı: önerilen 2, 4 ve 5
+yapılır, 1 (yorum), 3 (Google girişi) ve 6 (Risale'nin önde tutulması) onlar bitince konuşulur ("Sıradaki" › S19).
+- **S19.1 Odak** (gözlem 4): cevap bitince ve yeni konuşmada `els.input.focus()` telefonda klavyeyi açıyordu.
+  `focusInput()` yalnız fare ve üzerine gelme olan cihazda odaklanır (`(hover: hover) and (pointer: fine)`); mod
+  seçince odak sürer (okuyucunun sıradaki işi yazmak). Başsız tarayıcıda: masaüstünde odak soru kutusunda,
+  dokunmatikte yok.
+- **S19.2 Akış ve bitiş** (gözlem 2): akışta her karede cevabın bütün HTML'i yeniden yazılıyordu: alıntı kutuları
+  yeniden kurulduğu için fare üstündeyken rengi gidip geliyordu. `morph()` (küçük bir morphdom) yalnız değişen düğümü
+  değiştirir. Bitişte tur kutusu son hâliyle değişirken (adımlar katlanır, işaretler numara, âyetler metin olur)
+  `replaceKeepingView()` başı ekranda görünen ilk cevap bloğunu yeni kutuda metninden bulur ve aynı yükseklikte tutar.
+  Gerçek API ile ölçüldü: akışta silinen paragraf ve alıntı kutusu 0, bitişte bakılan paragraf 0,3 px oynadı. İlk
+  sürümde yarım görünen blok tutuluyordu, araya âyet bloğu girince altındaki paragraf kayıyordu: düzeltildi.
+- **S19.3 Hadis ve âyet çalışmasının eki** (gözlem 5): `hadis_dosyasi.hadith_places` ve `ayet_dosyasi.verse_places`
+  artık taramanınkiyle aynı `:::yerler` bloğunu verir (`yerler.file_block`): 10'ar 10'ar, satırda neden
+  ("sözün kelimeleriyle", "künyenin bölgesinde", "anlamca yakın", Keşfü'l-Hafâ uyarısı; Risale'de "rivayete bağlı",
+  "hadis olarak alıntılanıyor"; tefsirde kelime sayısı, Risale'de cümle sayısı), okunan ve anılan yer taramadaki gibi
+  işaretli kalır (önceden listeden düşüyordu). Dokununca yerin kendi metni (`kind: passage`, `api/metin`; rivayette
+  senet ve metin), panelin başlığı "Sözün geçtiği yer" / "Âyetin geçtiği yer". Ek başlıkları "Sözün geçtiği yerler:
+  Hadis kitaplarında N rivayet · Risale-i Nur'da M yer", "Âyetin geçtiği yerler: Tefsirlerde N birim · …". Gerçek
+  veriden (Ameller niyetlere göredir; Bakara 2:255) iki genişlikte denendi.
+- Yan bulgu: `scripts/sohbet-arayuz-dene.py`'nin tarama denetimi A5'ten önceki iki eki arıyordu, A5'in tek listesine
+  göre düzeltildi. Arayüz denemesinin geri kalanı geçti.
+
 **A5. Konunun geçtiği yerler: tek liste, bütün veriden** (2026-11-30, yayında; S15.4'ten doğdu). Kullanıcının
 kararları: araştırmak isteyen okuyucu taramanın sonundaki listeye bakar; çıplak sayıyı kimse kullanmaz, işe yarayan
 "buradan okumaya devam"dır; iki ek ("Konunun geçtiği öbür yerler" ve "Kelimelerin geçtiği bütün yerler") aynı dosyadan

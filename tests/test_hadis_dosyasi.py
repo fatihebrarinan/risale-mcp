@@ -38,14 +38,26 @@ def test_meaning_only_reports_do_not_bring_the_risale():
     assert hadis_dosyasi.risale_part(NoLibrary(), "", reports[:1]) == {}
 
 
-def test_hadith_places_lists_only_what_was_not_read():
-    page = {"reports": [{"id": "bukhari/1", "cite_as": "Buhârî, no. 1"}, {"id": "kesfulhafa/636", "cite_as": "Keşf 636"}],
-            "risale": [{"id": "barla-lahikasi/kisim-02/53/c021", "ref": "Barla Lahikası › Elli Üç › “…”"},
-                       {"id": "munazarat/x/c004", "ref": "Münazarat › X › “…”"}]}
+def test_hadith_places_is_a_clickable_list_with_read_marks():
+    import json
+    page = {"reports": [{"id": "bukhari/1", "cite_as": "Buhârî, no. 1", "why": ["words"]},
+                        {"id": "kesfulhafa/636", "cite_as": "Keşf 636", "why": ["meaning 0.61"], "book_note": True}],
+            "risale": [{"id": "barla-lahikasi/kisim-02/53/c021", "ref": "Barla Lahikası › Elli Üç › “…”", "why": "linked"},
+                       {"id": "barla-lahikasi/kisim-02/53/c030", "ref": "Barla Lahikası › Elli Üç › “…”", "why": "quoted"},
+                       {"id": "munazarat/x/c004", "ref": "Münazarat › X › “…”", "why": "quoted"}]}
     text = hadis_dosyasi.hadith_places(page, [{"id": "hadis:bukhari/1"}], {"munazarat/x/c004"})
-    assert "Keşf 636" in text and "Buhârî" not in text
-    assert "Barla Lahikası › Elli Üç" in text and "Münazarat" not in text
+    assert text.startswith(":::yerler\n") and text.endswith("\n:::")
+    data = json.loads(text.split("\n")[1])
+    assert data["title"] == "Sözün geçtiği yerler: Hadis kitaplarında 2 rivayet · Risale-i Nur'da 2 yer"
+    hadis, risale = data["lists"]
+    assert (hadis["lib"], hadis["kind"], risale["kind"]) == ("hadis", "report", "passage")
+    assert [(r["id"], r["read"]) for r in hadis["rows"]] == [("hadis:bukhari/1", True), ("hadis:kesfulhafa/636", False)]
+    assert hadis["rows"][0]["why"] == ["sözün kelimeleriyle"]
+    assert hadis["rows"][1]["why"] == ["anlamca yakın", hadis_dosyasi.BOOK_NOTE]
+    assert [(r["ref"], r["read"], r["why"]) for r in risale["rows"]] == [
+        ("Barla Lahikası › Elli Üç", False, ["rivayete bağlı"]), ("Münazarat › X", True, ["hadis olarak alıntılanıyor"])]
     assert hadis_dosyasi.hadith_places(None, [], set()) == ""
+    assert hadis_dosyasi.hadith_places({"reports": [], "risale": []}, [], set()) == ""
 
 
 @needs_dbs
