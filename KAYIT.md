@@ -510,6 +510,43 @@ Sonraki düzeltmeler (2026-11-30, kullanıcının bildirdiği hatalar):
   bir kelime binlerce cümlede geçer (sabır: tefsirlerde 2.342 cümle, hadiste 950 rivayet, klasikte 388 cümle).
   "Risale-i Nur'dan" modunda yalnız Risale.
 
+**A5. Konunun geçtiği yerler: tek liste, bütün veriden** (2026-11-30, yayında; S15.4'ten doğdu). Kullanıcının
+kararları: araştırmak isteyen okuyucu taramanın sonundaki listeye bakar; çıplak sayıyı kimse kullanmaz, işe yarayan
+"buradan okumaya devam"dır; iki ek ("Konunun geçtiği öbür yerler" ve "Kelimelerin geçtiği bütün yerler") aynı dosyadan
+çıktığı için birleşir; araç yalnız iç erişimle, herkese açmak dizin başvuruları sonuçlanınca (A5.6, "Bekleyen");
+"Bu âyeti incele" soruyu yazar, göndermez; duyuru taslağı yazılır, kullanıcı yayımlar; sunucuların yeniden başlaması
+onaylı. Kimlik önce yanlışlıkla A21 verildi (A19, A20 altın soru numarasıydı), son verilen A4 olduğu için A5 oldu.
+- **A5.1 İç sayım aracı** `count_places` (`library.Library.count_places`, `hadis_library.HadisLibrary.count_places`):
+  kelime sorgusunu tek FTS sorgusunda birim birim sayar (`search`'le aynı kapsam ve toplam); tefsirde âyete toplar
+  (`VERSE_SPAN` 5'ten uzun aralık yalnız başıyla, müfessir sayısıyla sıralı), klasikte bölüm, hadiste rivayet kitap
+  sırasıyla; en çok 300 satır (`PLACES_CAP`), `places_total` kesilmeden; `within` verilince konkordans (bölüm başına 20
+  cümle). Hiçbir listede yok (`server.INTERNAL_TOOLS`, `_hide_internal_tools`: `list_tools` süzülür; MCP, araç çıktısı
+  kaydı, sohbetin model listesi), dışarıdan çağrı "Unknown tool" (`auth.is_outside_request`: kullanım ara katmanı
+  ne iç erişim ne hata ayıklama adresi olan HTTP isteğini işaretler; süreç içi ve stdio serbest). Ölçüm (yerel):
+  tefsirde sabır 0,01 sn (1.622 birim), الله 0,17 sn (36.715 birim).
+- **A5.2 Taramanın öbür kütüphaneleri** (`tarama_kutuphaneler`): tefsirde âyetler kelimeler ve ifade bütün veriden
+  (önceden ilk 100 isabet; sabırda ilk âyetler Yûsuf 12:18, Asr 103:3, Ahkāf 46:35, 13 ve 12 müfessir), klasikte
+  bölümler sayımdan ve anlamca aramadan, hadiste modele giden beş artı üç rivayet aynı, sayfanın listesi bütün
+  rivayetler. Tefsirdeki sayfalı kelime aramaları kalktı.
+- **A5.3 Tek ek** (`yerler.py`, cevabın markdown'ında `:::yerler` JSON bloğu; modelin geçmişine eski kısa liste):
+  öbür kütüphaneler önce, Risale sonra (`dosya.py` `listing`: bütün adaylar dosyanın sırasıyla, en çok 300); satırda
+  neden ("başlıkta", "13 cümlede kelime", "anlamca yakın", "13 tefsir"), okunan ve anılan yer işaretli
+  (`sohbet.mentioned_fn`); sayfa 10'ar 10'ar gösterir. Arapça kelimeler ve başlıklar ayrı yön kutusunda (`bdi`).
+  Paylaşım özeti ve okuma ölçümü bloğu atar.
+- **A5.4 Konkordans** (`api/yerler`, `yerler.concordance`): Risale süreç içinde (kelime başı, anlamca en yakın iki
+  cümle), tefsir ve klasik iç araçla; kelimeler işaretli (`yerler.marks`: aramanın normalleşmesi, Arapça önekler;
+  "haşr*" "hasret"i de tutar, sayım da öyle); tefsirde âyet ve Vakıf meali, "Bu âyeti incele"; hadiste rivayetin
+  metni (`api/metin`). Paylaşılan sayfada da (düğmesiz).
+- **Deneme:** testler (894), arayüz `uv run --no-project --with playwright python scripts/sohbet-yerler-dene.py <blok>`
+  (12 kontrol: başlık, 10 satır, daha göster, tefsir paneli, işaretler, düğme, soru kutusu ve mod, Risale, hadis,
+  telefon, sayfa hatası). Yayın: `scripts/tefsir-sunucu.sh gonder --kod`, `PROFIL=klasik … gonder --kod`,
+  `scripts/deploy.sh --code --hadis`: beş sunucuda araç çıktısı farksız (`yayin-20261130-120342`); canlıda dışarıdan
+  liste ve çağrı reddi, iç erişimle üç kütüphane denendi; sunucuda bir tarama ("Sabır hangi eserlerde nasıl
+  anlatılır?", Haiku, 0,015 $): dört liste, okunanlar işaretli (Risale 5, klasik 3), İkinci Lem'a 10. sırada.
+- **Bilinen:** blok tarama cevabı başına ≈170–180 KB (dört kütüphanede 300'er satır; önceki ekler ≈50 KB); Risale'nin
+  sırası dosyanınki ("M. Sabir İhsanoğlu" başlıkta "sabır" sayılıyor: ı = i, önceden de böyleydi). Duyuru taslağı
+  `docs/yenilikler/2026-11-30-konunun-gectigi-yerler.md`.
+
 Ölçüm (2026-11-30, Haiku 5.5 medium, genel sayfa, bütün kütüphaneler, mod Otomatik): genel set 26 soru, beklenen
 yerlerin 73/132'si okundu (2026-11-29: 71), 41/132'si kaynakçada (36), doğrulanamayan 1 (2), 0,20 $. Risale seti 29
 soru: atıf 252/268, K4 hariç (önceki koşu 284/291); 27 soru eskisiyle aynı yoldan geçer (aynı talimat ve araçlar),

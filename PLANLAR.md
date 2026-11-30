@@ -80,10 +80,10 @@ tutulur: kullanıcının kararı, 2026-11-19 ve 2026-11-27; eski notlar `KAYIT.m
   yeni adlar incelemede. Risale ("Risale-i Nur Library") bir inceleme uzmanında. **Karar:** Risale başvurusuna
   dokunulmaz (silinmez, yeniden gönderilmez, e-posta yok), yedek yol (`risale.risalemcp.com`) plandan çıktı. Okuyucuya
   plugin üzerinden ulaşılır: yayına girince Claude kurulum sayfalarının başına plugin yolu ve Yenilikler yazısı (S4.7).
-- **Son adım (2026-11-30): iki sohbet düzeltmesi yayında** (ayrıntı `KAYIT.md` › S15 sonu): öbür kütüphanenin
+- **Son adım (2026-11-30): A5 bitti ve yayında** (konunun geçtiği yerler; ayrıntı `KAYIT.md` › A5). Beş sunucuda araç çıktısı farksız; canlıda bir tarama sorusuyla denendi. **Kullanıcıdan:** duyuru taslağı (`docs/yenilikler/2026-11-30-konunun-gectigi-yerler.md`, önizlemesi lab.ayinedar.org › Okumalar › Yazı taslakları) okunup yayımlanır (`python3 scripts/site-uret.py yayinla yenilikler/konunun-gectigi-yerler --gonder`). **Önde E9.**
+- **Önceki adım (2026-11-30): iki sohbet düzeltmesi yayında** (ayrıntı `KAYIT.md` › S15 sonu): öbür kütüphanenin
   alıntısına tıklanınca Kaynaklar'da cümle koyu vurgulanır; taramanın "bütün yerler" eki Risale'nin yer listesi
   olduğunu söyler, açık öbür kütüphanelerin yalnız sayısını ayrı satırlarda verir (S15.4).
-  **Önde A5** (konunun geçtiği yerler: tek liste, bütün veriden; kullanıcının kararı), sonra E9.
 - **Önceki adım (2026-11-30): S15 bitti** (modlar; ayrıntı `KAYIT.md` › S15). Menüde 5 mod: Otomatik (varsayılan,
   kurallarla seçer, seçtiğinde cevabın başında not), Risale-i Nur'dan (kapatılana kadar), Konu taraması (açık
   kütüphanelerde, kavram ekiyle), Âyet çalışması, Hadis çalışması (yeni). Duyuru yazılmaz (kullanıcının kararı).
@@ -123,50 +123,21 @@ Tefsir verisine 2026-12-13'te, D5 kuyruğu durunca tek dokunuş (B3, E6, D16), o
 
 | Sıra | Kimlik | İş | Eski adı |
 |---:|---|---|---|
-| 1 | A5 | Konunun geçtiği yerler: taramanın iki eki tek listede (puan sırası, 10'ar 10'ar, dokununca konkordans, tefsirde "Bu âyeti incele"); öbür kütüphanelerde bütün veriden iç sayım aracı (yalnız iç erişim) | |
-| 2 | E9 | Siyer kütüphanesi: seçim ölçütü, eser listesi, `klasik` koleksiyonuna ayrıştırma, siyer soruları (mod yok) | |
-| 3 | E10 | Fıkıh kütüphanesi: sınır belgesi, dört mezhebin dengeli listesi, fetva tuzaklı ölçü, ayrıştırma, fıkıh soruları (mod yok) | |
+| 1 | E9 | Siyer kütüphanesi: seçim ölçütü, eser listesi, `klasik` koleksiyonuna ayrıştırma, siyer soruları (mod yok) | |
+| 2 | E10 | Fıkıh kütüphanesi: sınır belgesi, dört mezhebin dengeli listesi, fetva tuzaklı ölçü, ayrıştırma, fıkıh soruları (mod yok) | |
 | — | B3, E6, D16 | **2026-12-13'te, D5 kuyruğu durunca** (hangi adımda olunursa olunsun): tek tefsir kurulumu (B3 uzun cümleler ve kayan âyet birimleri, E6 Elmalılı, el-Bahru'l-Muhît), Bakara'nın maliyet raporu ve hesap kararı | |
-| 4 | E7 | Hadis: (a) rivayet grupları, (c) yalnız Türkçe aktarılan hadisler | HA7 |
-| 5 | S13.19.2 | Lügat: alıntıda kelimeye dokununca anlamı | S13 (5) |
-| 6 | S13.19.3 | Kaynağı okumak: "devamını oku", âyet görünümü | S13 (7) |
-| 7 | S13.19.4 | Defter: alıntıyı kişisel deftere kaydetmek | S13 (9) |
-| 8 | S13.19.5 | Okuma platformuyla bağ ("bu bölüm hakkında sor") | S13 (6) |
-| 9 | S13.19.6 | Cevap uzunluğu: kısa ya da ayrıntılı | S13 (9) |
-| 10 | E8 | Külliyatın Arapça tercümesi (İhsan Kasım; risaleoku'nun izni, 2026-11-23): ayrıştırma, bölüm eşlemesi, Sîret-i Zâtiyye mecmua, Arapça arama | |
-| 11 | S13.20 | Arapça ve İngilizce arayüz (E8'in ehil okuyucusu ikisini birlikte sınar) | S13 (10) |
-| 12 | B9 | Türk hattının iki kaynağı arasındaki işaret farkları (küçük, araya girebilir) | |
-| 13 | B12 | Anlamsal dizinin bellekteki Python yapılarını sıkıştırmak (sunucunun belleği daralırsa öne alınır) | |
-| 14 | B14 | Sohbetin SVG'leri (ayna, sol üst simge) kullanıcının tarayıcısında görünmedi | |
+| 3 | E7 | Hadis: (a) rivayet grupları, (c) yalnız Türkçe aktarılan hadisler | HA7 |
+| 4 | S13.19.2 | Lügat: alıntıda kelimeye dokununca anlamı | S13 (5) |
+| 5 | S13.19.3 | Kaynağı okumak: "devamını oku", âyet görünümü | S13 (7) |
+| 6 | S13.19.4 | Defter: alıntıyı kişisel deftere kaydetmek | S13 (9) |
+| 7 | S13.19.5 | Okuma platformuyla bağ ("bu bölüm hakkında sor") | S13 (6) |
+| 8 | S13.19.6 | Cevap uzunluğu: kısa ya da ayrıntılı | S13 (9) |
+| 9 | E8 | Külliyatın Arapça tercümesi (İhsan Kasım; risaleoku'nun izni, 2026-11-23): ayrıştırma, bölüm eşlemesi, Sîret-i Zâtiyye mecmua, Arapça arama | |
+| 10 | S13.20 | Arapça ve İngilizce arayüz (E8'in ehil okuyucusu ikisini birlikte sınar) | S13 (10) |
+| 11 | B9 | Türk hattının iki kaynağı arasındaki işaret farkları (küçük, araya girebilir) | |
+| 12 | B12 | Anlamsal dizinin bellekteki Python yapılarını sıkıştırmak (sunucunun belleği daralırsa öne alınır) | |
+| 13 | B14 | Sohbetin SVG'leri (ayna, sol üst simge) kullanıcının tarayıcısında görünmedi | |
 
-- A5 **Konunun geçtiği yerler: tek liste, bütün veriden** (kullanıcının kararları, 2026-11-30; S15.4'ten doğdu).
-  Konu taramasının sonunda bugün iki liste var, ikisi de taramanın dosyasından (`dosya.py`): "Konunun geçtiği öbür
-  yerler" (dört aramanın puanı: adıyla, başlıkta, kelimeyle, anlamca; ilk 65 adaydan anılmayan ve okunmayanların ilk
-  15'i) ve "bütün yerler" (yalnız kelimenin geçtiği yerler, cümle sayısıyla). Öbür kütüphanelerin listeleri örneklemden
-  çıkıyor (tefsirde ilk 100, hadis ve klasikte ilk 40 isabet; tamamı tefsirde ≈90 istek eder). Kullanıcının tahmini:
-  araştırmak isteyen okuyucu bu listeye bakar; çıplak sayıyı kimse kullanmaz, işe yarayan "buradan okumaya devam".
-  - A5.1 **İç sayım aracı** (tefsir, hadis, klasik sunucuları): kelime sorgusunu tek istekte birim birim sayar;
-    tefsirde âyete toplar (müfessir sayısıyla), hadiste kitap ve rivayet, klasikte bölüm; toplamları ve en yoğun
-    birkaç yüzünü döndürür (الله gibi kelimede 36 bin birim, ≈2 MB olmasın; kesilirse notla). **Yalnız iç erişim:**
-    yalnız sohbetin iç anahtarıyla gelen istekte listelenir ve çağrılır (`auth._INTERNAL_REQUEST`); herkese açık araç
-    listesi, dizin listelemeleri ve ChatGPT'nin önbelleğe aldığı tanımlar değişmez. Ölçüm (yerelde, 2026-11-30):
-    tefsirde sabır 0,01 sn (1.622 birim), الله 0,17 sn (36.715 birim); klasikte 0,03 sn'nin altında.
-  - A5.2 **Taramanın öbür kütüphaneleri** bu araçla: "konunun âyetleri" bütün isabetten (bugün ilk 100'ün örneklemi),
-    hadiste kitap başına sayı, klasikte bölüm yoğunluğu; tefsirdeki sayfalı kelime aramaları kalkar (istek azalır).
-  - A5.3 **Tek ek: "Konunun geçtiği yerler"** (iki listenin yerine). Sıra dosyanın puanı; hepsi listede, 10'ar
-    10'ar, altında "10 yer daha göster (N kaldı)". Her satırda neden orada olduğu (adıyla, başlıkta, "34 cümlede
-    kelime", anlamca yakın); bu cevapta ya da konuşmada okunan ve anılan yer düşmez, "okundu" diye işaretli kalır.
-    Başlıkta tek satır sayım (Risale-i Nur'da yer ve cümle, öbür kütüphanelerin toplamları; "kelimeye göre sayıldı"
-    notu). Öbür kütüphaneler kendi listeleriyle: tefsirde âyetler (müfessir sayısıyla), hadiste rivayetler, klasikte
-    bölümler. "Risale-i Nur'dan" modunda yalnız Risale. Eski cevapların ekleri olduğu gibi kalır.
-  - A5.4 **Satıra dokununca** sağ panelde o yerin en yakın cümleleri ve kelimenin geçtiği cümleler, kelime vurgulu
-    (konkordans); paylaşılan sayfada da. Tefsirde âyet satırında "Bu âyeti incele" (Âyet çalışması).
-  - A5.5 **Deploy:** hadis ve tefsir/klasik sunucuları araç çıktısı kaydı ve karşılaştırmayla (herkese açık çıktı
-    değişmemeli), sonra sohbet. Ölçü: `sohbet olc` tarama soruları, arayüz denemesi.
-  - A5.6 **Herkese açmak, dizin başvuruları sonuçlanınca** (Claude: Risale incelemede, Klasik ve yeni adlar
-    incelemede; OpenAI: Classical Islamic Library incelemede). Yayımlanmış listelemenin araç listesi değişince
-    yeniden inceleme gerekebilir: o gün bakılır. Açılırsa modelin de "bu kavram bu eserde en çok nerede" sorusunu
-    sayfa sayfa aramadan cevaplaması (konu taraması skill'i, MCP kullanıcıları).
 - S13.19 **Okuma ve paylaşma** (eski S13 (5), (6), (7), (9); kullanıcının kararı, 2026-11-28 akşam: parçalar sırada
   ayrı durur):
   - S13.19.2 Lügat: alıntıda kelimeye dokununca anlamı (okuma platformunun `lugatWords`'ü).
@@ -285,6 +256,7 @@ araştır, varsa düzelt"):
 | S4.3 | Claude dizini, Risale ("Risale-i Nur Library"): **bir inceleme uzmanında** (portal, 2026-11-30: "Bir inceleme uzmanı listelemenizi kontrol ediyor. Bir şeye ihtiyacımız olursa birincil iletişim kişinize e-posta göndereceğiz."). Geçmiş: 2026-10-29'da gönderildi, 2026-11-16'da silinip yeniden gönderildi (yine kişi incelemesi), 2026-11-23'te ad değişti; directory@ ve mcp-review@'e yazıldı (2026-11-16, 2026-11-22), cevap yok. **Karar (kullanıcı, 2026-11-30): başvuruya dokunulmaz** (silinmez, yeniden gönderilmez, yeni e-posta yok); `risale.risalemcp.com` ile yeniden başvuru yedek yolu bırakıldı. Gerekçe: başvuru kişinin elinde, silmek yeri sıfırlar; kişi incelemesine düşüren içerik ya da addır, adres değil (eski OAuth'tan iz yok, `.well-known/oauth-*` 404, Hadis'teki gibi); okuyucuya plugin ulaştırır (S4.7). Plugin yayına girdikten sonra da uzun beklerse yine dokunmamak öneri, karar o gün. Öbür üçü (Hadis, Tefsir, Klasik) eski adlarıyla yayında, yeni adlar ("Hadith Library", "Tafsir Library", "Classical Islamic Library") incelemede: "Son düzenlemeniz incelemede; onaylanana kadar yayındaki kayıt kalır." Ayrıntı `docs/s4-dizin-basvurulari.md` §2f | Anthropic | M7 |
 | E6.1 | Elmalılı: Türkiye Yazma Eserler Kurumu'na izin e-postası gönderildi (2026-11-23; `docs/yek-izin-epostasi.md`): Hak Dini Kur'an Dili neşrinin (haz. Köksal, Kaya) ticari olmayan kullanımının yazılı teyidi ve dijital dosyası. İzin gelirse `docs/izinler.md`'ye, neşir C adayı olur; gelmezse yedek yol A (archive.org Mürşit metni). Birkaç hafta cevap yoksa telefon (0212 514 46 35, dahili 281–282) | Türkiye Yazma Eserler Kurumu | |
 | S4.7 | Claude dizini: eklenti (plugin) "Risale-i Nur Library" 1.0.1 gönderildi (2026-11-23; depo `fatihebrarinan/risale-library-plugin` `54ebcd6`, yazar "Nur Hadimleri"). **Taramadan geçti (≈2026-11-25), kullanıcı yayın isteği gönderdi (2026-11-30).** Dört bağdaştırıcının adresini taşıdığı için Claude'da Risale'ye dizinden ulaşmanın yolu budur (S4.3). Yayına girince: Claude kurulum sayfalarının (`site/claude.html`, `en/`) başına dizinden plugin kurma yolu (bugünkü "Claude'a ekle" düğmesi ve elle ekleme ikinci yol; arama kelimesini ya da menü yolunu kullanıcı söyler), eklenti sayfaları ve belgeler, Yenilikler yazısı; S15'in kalanı: MCP hazır komutları ve skill'ler kip kaydından (`kipler.py`; incelemeler bitince, yeni sürüm yeniden taranır). Ret gelirse gerekçesine göre düzeltme, yeni sürüm (`version` artar) | Anthropic | |
+| A5.6 | `count_places`'i (iç sayım aracı: kelimenin geçtiği yerler, tefsirde âyete toplanmış) herkese açmak. Bugün yalnız sohbetin iç erişimiyle çağrılır, hiçbir araç listesinde yok (`server.INTERNAL_TOOLS`). Dizin başvuruları sonuçlanınca bakılır: yayımlanmış listelemenin araç listesi değişince yeniden inceleme gerekebilir. Açılırsa model de "bu kavram bu eserde en çok nerede" sorusunu sayfa sayfa aramadan cevaplar (konu taraması skill'i, MCP kullanıcıları); açıklaması İngilizce yazılır, tool_snapshot beklenen farkıyla | Anthropic, OpenAI (dizin kararları) | |
 | S4.1 | OpenAI: **Risale-i Nur Library, Hadith Library ve Tafsir Library kabul edildi ve yayımlandı (2026-11-30); Classical Islamic Library hâlâ incelemede.** Kurulum sayfaları dizinden ekleme yoluyla ve duyuru yayında (2026-11-30). Klasik kabul edilince: `site/chatgpt.html` ve `en/`'deki "henüz listede değil" satırları, eklenti sayfası (`klasik.html`, `en/classical.html`) ve belgeler. Dört başvuru **kullanıcının doğrulanmış kendi adıyla** ("Fatih Ebrar İnan"; site ve paket aynı adla, yayında; organizasyon adı "Risale MCP"). Risale "Risale-i Nur Library" adıyla yeniden gönderildi (2026-11-23); Hadis, Tefsir, Klasik paketleri, alan adı jetonları ve demo videolarıyla Risale'nin sonucu beklenmeden gönderildi (2026-11-23; hakeme notlar `docs/s4-dizin-basvurulari.md` §6–§7). İnceleme ≈1 ay. Klasik için ret gelirse gerekçesine göre düzeltme ve itiraz (e-postayı yanıtlayarak) | OpenAI | M7 |
 
 Kapananlar (2026-11-12): E4 Kızıl İcaz'ın Türkçesi (gerek yok, "Biten"); Diyanet (izin yok, "Biten"); Osmanlıcanın
@@ -486,6 +458,7 @@ Kod, veri ve belgeler yerinde durur; ileride bir heyet çıkarsa altyapı hazır
   Ölçüt: çizelgeyle V3 gizlenen metnin nüktelerinden daha çoğunu yakalıyor mu.
 ## Biten (özet)
 
+- A5 Konunun geçtiği yerler (2026-11-30, yayında): taramanın iki eki tek listede (öbür kütüphaneler önce, Risale sonra; dosyanın sırası, 10'ar 10'ar, okunanlar işaretli, satırda neden), dokununca konkordans (kelimeler işaretli; tefsirde âyet, meal ve "Bu âyeti incele"); öbür kütüphaneler bütün veriden (`count_places`, yalnız iç erişim). Herkese açmak A5.6 ("Bekleyen"). Ayrıntı `KAYIT.md` › A5.
 - S15 Modlar (2026-11-30, yayında): menüde 5 mod, varsayılan Otomatik (kurallı seçim, `yonlendirici.py`, cevabın
   başında not ve "Serbest soru olarak sor"), Risale-i Nur'dan kalıcı, öbürleri tek soru; hadis çalışması (önce
   hadis kitapları, Risale yalnız sözü anıyorsa); konu taraması açık kütüphanelerde ve kavram ekiyle. Ders, sınama,
