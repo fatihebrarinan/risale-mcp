@@ -265,9 +265,12 @@ def main() -> None:
     ap.add_argument("runs", nargs="+", type=Path)
     ap.add_argument("--etiket", action="append", default=[], help='"<klasör adı>=Sütun adı"')
     ap.add_argument("--gonder", action="store_true")
+    ap.add_argument("--set", type=Path, help="başka soru seti (S20.2: tests/golden/yorum_sorular.json)")
+    ap.add_argument("--cikti", type=Path, help=f"sayfanın yolu (varsayılan {OUT.relative_to(ROOT)})")
     args = ap.parse_args()
     labels = dict(e.split("=", 1) for e in args.etiket)
-    questions = {q["id"]: q for q in golden.load_questions()}
+    questions = {q["id"]: q for q in (golden.load_questions(args.set) if args.set else golden.load_questions())}
+    out = args.cikti or OUT
     checkers: dict = {}
     runs = []
     for run_dir in args.runs:
@@ -278,11 +281,11 @@ def main() -> None:
         label = labels.get(run_dir.name, NAMES.get(model, model))
         runs.append((label, run_dir.resolve(), collect(run_dir, questions, checkers)))
         print(f"{label}: {len(runs[-1][2])} soru ({run_dir.name})")
-    OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(page(runs, questions), encoding="utf-8")
-    print(f"sayfa: {OUT.relative_to(ROOT)}")
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(page(runs, questions), encoding="utf-8")
+    print(f"sayfa: {out}")
     if args.gonder:
-        subprocess.run([str(ROOT / "scripts" / "taslak-gonder.sh"), str(OUT)], check=True)
+        subprocess.run([str(ROOT / "scripts" / "taslak-gonder.sh"), str(out)], check=True)
 
 
 if __name__ == "__main__":
