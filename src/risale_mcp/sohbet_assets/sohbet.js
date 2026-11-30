@@ -1341,10 +1341,13 @@ async function openText(piece, focus) {  // parça; `focus` metindeki atfın kay
   if (item) item.classList.add("secili");
   setPanel("right", true);
   const sp = focus ? span(focus) : null;
+  // öbür kütüphanenin kaynağı önekli ("tefsir:ibnkesir/…"), metin ucunun cümleleri öneksiz gelir: önek atılarak
+  // karşılaştırılır (yoksa tıklanan alıntının cümlesi de açık vurguda kalıyordu)
+  const node = sp ? sp.node.replace(/^[a-z]+:/, "") : null;
   const strong = (id) => {               // atfın kendi cümlesi mi (yoksa parçanın öbür cümlesi)
     if (!sp) return true;
     const m = id.match(SENTENCE_ID);
-    return !!m && m[1] === sp.node && Number(m[2]) >= sp.start && Number(m[2]) <= sp.end;
+    return !!m && m[1] === node && Number(m[2]) >= sp.start && Number(m[2]) <= sp.end;
   };
   try {
     const data = await api(`metin?id=${encodeURIComponent(piece ? pieceId(piece) : src.id)}`
