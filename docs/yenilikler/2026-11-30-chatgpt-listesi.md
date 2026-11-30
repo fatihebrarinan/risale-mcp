@@ -1,8 +1,8 @@
 ---
-baslik: Eklentiler artık ChatGPT'nin listesinde
+baslik: Eklentiler ChatGPT'nin listesinde
 tarih: 2026-11-30
 ozet: Risale-i Nur, Hadis ve Tefsir eklentilerini ChatGPT'ye eklemek için artık adres yazmanız gerekmiyor: eklenti listesinde adını aratıp eklemeniz yeterli.
-durum: taslak
+durum: yayinda
 whatsapp: |
   ChatGPT kullananlara kolaylık: Risale-i Nur, Hadis ve Tefsir eklentileri artık ChatGPT'nin eklenti listesinde.
   Eklentiler sayfasında "risale", "hadis" ya da "tefsir" diye aratıp kolayca ekleyebilirsiniz. Ücretsiz, üyelik gerekmiyor.
@@ -24,9 +24,5 @@ Ekledikten sonra yeni bir sohbet açıp şunu sorun:
 > Birinci Söz'de Bismillah hangi temsille anlatılır? Bir alıntıyla göster.
 
 Cevapta Risale-i Nur'dan bir alıntı ve en sonda "Kaynaklar" listesi görürseniz eklenti çalışıyor demektir.
-
-## Bilmenizde fayda var
-
-Klasik Eserler eklentisi henüz listede değil, inceleniyor. Onu şimdilik adresiyle, elle ekleyebilirsiniz. Daha önce eklentileri elle eklediyseniz bir şey yapmanız gerekmiyor, onlar çalışmaya devam ediyor.
 
 Adım adım anlatım ve ChatGPT için hazırlanan proje talimatı [ChatGPT](/chatgpt.html) sayfasında.
