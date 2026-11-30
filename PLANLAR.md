@@ -83,6 +83,7 @@ tutulur: kullanıcının kararı, 2026-11-19 ve 2026-11-27; eski notlar `KAYIT.m
 - **Son adım (2026-11-30): iki sohbet düzeltmesi yayında** (ayrıntı `KAYIT.md` › S15 sonu): öbür kütüphanenin
   alıntısına tıklanınca Kaynaklar'da cümle koyu vurgulanır; taramanın "bütün yerler" eki Risale'nin yer listesi
   olduğunu söyler, açık öbür kütüphanelerin yalnız sayısını ayrı satırlarda verir (S15.4).
+  **Önde A21** (öbür kütüphanelerde kelime sayımı, yalnız iç erişim; kullanıcının kararı), sonra E9.
 - **Önceki adım (2026-11-30): S15 bitti** (modlar; ayrıntı `KAYIT.md` › S15). Menüde 5 mod: Otomatik (varsayılan,
   kurallarla seçer, seçtiğinde cevabın başında not), Risale-i Nur'dan (kapatılana kadar), Konu taraması (açık
   kütüphanelerde, kavram ekiyle), Âyet çalışması, Hadis çalışması (yeni). Duyuru yazılmaz (kullanıcının kararı).
@@ -122,21 +123,40 @@ Tefsir verisine 2026-12-13'te, D5 kuyruğu durunca tek dokunuş (B3, E6, D16), o
 
 | Sıra | Kimlik | İş | Eski adı |
 |---:|---|---|---|
-| 1 | E9 | Siyer kütüphanesi: seçim ölçütü, eser listesi, `klasik` koleksiyonuna ayrıştırma, siyer soruları (mod yok) | |
-| 2 | E10 | Fıkıh kütüphanesi: sınır belgesi, dört mezhebin dengeli listesi, fetva tuzaklı ölçü, ayrıştırma, fıkıh soruları (mod yok) | |
+| 1 | A21 | Öbür kütüphanelerde kelime sayımı (yalnız iç erişim): tefsir, hadis, klasik sunucularında tek istekte birim birim sayım; taramanın âyet sıralaması ve "bütün yerler" eki bütün isabetten | |
+| 2 | E9 | Siyer kütüphanesi: seçim ölçütü, eser listesi, `klasik` koleksiyonuna ayrıştırma, siyer soruları (mod yok) | |
+| 3 | E10 | Fıkıh kütüphanesi: sınır belgesi, dört mezhebin dengeli listesi, fetva tuzaklı ölçü, ayrıştırma, fıkıh soruları (mod yok) | |
 | — | B3, E6, D16 | **2026-12-13'te, D5 kuyruğu durunca** (hangi adımda olunursa olunsun): tek tefsir kurulumu (B3 uzun cümleler ve kayan âyet birimleri, E6 Elmalılı, el-Bahru'l-Muhît), Bakara'nın maliyet raporu ve hesap kararı | |
-| 3 | E7 | Hadis: (a) rivayet grupları, (c) yalnız Türkçe aktarılan hadisler | HA7 |
-| 4 | S13.19.2 | Lügat: alıntıda kelimeye dokununca anlamı | S13 (5) |
-| 5 | S13.19.3 | Kaynağı okumak: "devamını oku", âyet görünümü | S13 (7) |
-| 6 | S13.19.4 | Defter: alıntıyı kişisel deftere kaydetmek | S13 (9) |
-| 7 | S13.19.5 | Okuma platformuyla bağ ("bu bölüm hakkında sor") | S13 (6) |
-| 8 | S13.19.6 | Cevap uzunluğu: kısa ya da ayrıntılı | S13 (9) |
-| 9 | E8 | Külliyatın Arapça tercümesi (İhsan Kasım; risaleoku'nun izni, 2026-11-23): ayrıştırma, bölüm eşlemesi, Sîret-i Zâtiyye mecmua, Arapça arama | |
-| 10 | S13.20 | Arapça ve İngilizce arayüz (E8'in ehil okuyucusu ikisini birlikte sınar) | S13 (10) |
-| 11 | B9 | Türk hattının iki kaynağı arasındaki işaret farkları (küçük, araya girebilir) | |
-| 12 | B12 | Anlamsal dizinin bellekteki Python yapılarını sıkıştırmak (sunucunun belleği daralırsa öne alınır) | |
-| 13 | B14 | Sohbetin SVG'leri (ayna, sol üst simge) kullanıcının tarayıcısında görünmedi | |
+| 4 | E7 | Hadis: (a) rivayet grupları, (c) yalnız Türkçe aktarılan hadisler | HA7 |
+| 5 | S13.19.2 | Lügat: alıntıda kelimeye dokununca anlamı | S13 (5) |
+| 6 | S13.19.3 | Kaynağı okumak: "devamını oku", âyet görünümü | S13 (7) |
+| 7 | S13.19.4 | Defter: alıntıyı kişisel deftere kaydetmek | S13 (9) |
+| 8 | S13.19.5 | Okuma platformuyla bağ ("bu bölüm hakkında sor") | S13 (6) |
+| 9 | S13.19.6 | Cevap uzunluğu: kısa ya da ayrıntılı | S13 (9) |
+| 10 | E8 | Külliyatın Arapça tercümesi (İhsan Kasım; risaleoku'nun izni, 2026-11-23): ayrıştırma, bölüm eşlemesi, Sîret-i Zâtiyye mecmua, Arapça arama | |
+| 11 | S13.20 | Arapça ve İngilizce arayüz (E8'in ehil okuyucusu ikisini birlikte sınar) | S13 (10) |
+| 12 | B9 | Türk hattının iki kaynağı arasındaki işaret farkları (küçük, araya girebilir) | |
+| 13 | B12 | Anlamsal dizinin bellekteki Python yapılarını sıkıştırmak (sunucunun belleği daralırsa öne alınır) | |
+| 14 | B14 | Sohbetin SVG'leri (ayna, sol üst simge) kullanıcının tarayıcısında görünmedi | |
 
+- A21 **Öbür kütüphanelerde kelime sayımı** (kullanıcının kararı, 2026-11-30; S15.4'ten doğdu). Konu taramasının
+  öbür kütüphaneler kısmı bugün örneklemle çalışıyor: tefsirde ilk 100, hadis ve klasikte ilk 40 isabet; sayılar
+  yalnız aramanın toplamı. Bütün isabeti almak tefsirde ≈90 istek eder (sayfa en çok 50).
+  - A21.1 Tefsir, hadis ve klasik sunucularına kelime sorgusunu tek istekte birim birim sayan araç: tefsirde âyet
+    birimi (âyetlere açılır, müfessir sayısıyla), hadiste kitap, klasikte bölüm. **Yalnız iç erişim:** araç yalnız
+    sohbetin iç anahtarıyla gelen istekte listelenir ve çağrılır (`auth._INTERNAL_REQUEST`); herkese açık araç
+    listesi, dizin listelemeleri ve ChatGPT'nin önbelleğe aldığı tanımlar değişmez.
+  - A21.2 Sohbetin taraması bunu kullanır: tefsirde "konunun âyetleri" bütün isabetten (bugün ilk 100'ün örneklemi),
+    hadiste kitap başına sayı, klasikte bölüm yoğunluğu; "bütün yerler" ekinin sayıları.
+  - A21.3 "Bütün yerler" ekinin biçimi (kullanıcının önerisi): öbür kütüphanelerin sayıları üstte, Risale satırı
+    altta; yerler yoğunluk sırasıyla (en çok cümle önce), 10'ar 10'ar, altında "10 yer daha göster (N kaldı)"; öbür
+    kütüphanelerde de (tefsirde âyet, klasikte bölüm).
+  - A21.4 Deploy: hadis ve tefsir/klasik sunucuları araç çıktısı kaydı ve karşılaştırmayla (herkese açık çıktı
+    değişmemeli), sonra sohbet.
+  - A21.5 **Herkese açmak, dizin başvuruları sonuçlanınca** (Claude: Risale incelemede, Klasik ve yeni adlar
+    incelemede; OpenAI: Classical Islamic Library incelemede). Yayımlanmış listelemenin araç listesi değişince
+    yeniden inceleme gerekebilir: o gün bakılır. Açılırsa modelin de "bu kavram bu eserde en çok nerede" sorusunu
+    sayfa sayfa aramadan cevaplaması (konu taraması skill'i, MCP kullanıcıları).
 - S13.19 **Okuma ve paylaşma** (eski S13 (5), (6), (7), (9); kullanıcının kararı, 2026-11-28 akşam: parçalar sırada
   ayrı durur):
   - S13.19.2 Lügat: alıntıda kelimeye dokununca anlamı (okuma platformunun `lugatWords`'ü).
