@@ -3282,8 +3282,12 @@ eklenir).
   "Sıradaki"nde.
 - S4.1 **OpenAI'nin cevabı (2026-11-30, kullanıcının haberi):** Risale-i Nur Library, Hadith Library ve Tafsir Library
   kabul edildi (doğrulanmış kişisel kimlikle; Risale'nin 2026-11-12'deki ilk başvurusu kimlik yüzünden reddedilmişti).
-  Classical Islamic Library hâlâ incelemede ("Bekleyen"de kalır). Sıradaki: ChatGPT kurulum sayfalarına dizinden ekleme
-  yolu ve Yenilikler yazısı, kullanıcının onayıyla.
+  Classical Islamic Library hâlâ incelemede ("Bekleyen"de kalır). Kullanıcı üçünü portalda yayımladı. Aynı gün site:
+  ChatGPT kurulum sayfaları (`site/chatgpt.html`, `en/`) önce dizin yolunu verir (Eklentiler › Eklenti ara, TR'de
+  `risale`, `hadis`, `tefsir`, EN'de Plugins › Search plugins, `risale`, `hadith`, `tafsir`; listedeki adlar İngilizce,
+  Türkçe aramada da çıkıyor: kullanıcının gözlemi), elle ekleme ikinci yol (`#elle`, `#manual`), Klasik Eserler elle;
+  eklenti sayfaları (risale, hadis, tefsir) ve belgeler aynı. Dizindeki düğmenin adı bilinmediği için yazılmadı
+  ("seçin ve bağlayın"), ekran görüntüsü yok. Duyuru taslağı `docs/yenilikler/2026-11-30-chatgpt-listesi.md`.
 - S4.7 **Claude eklentisi** (bitti, 2026-11-23; "Sıradaki"den taşındı) (plugin, kullanıcının kararı, 2026-11-22): küçük, herkese açık GitHub deposu (proje
   talimatı skill olarak, dört bağdaştırıcının adresi, README, lisans; metin girmez). Önce yerelde kurulup skill'in
   sohbette ne zaman yüklendiği denenir (her sohbette değil, açıklaması eşleşince yüklenir: proje talimatının birebir

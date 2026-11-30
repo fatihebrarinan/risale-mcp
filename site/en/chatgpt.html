@@ -45,11 +45,23 @@
 
 <section id="setup">
   <h2>Setup</h2>
+  <p>The Risale-i Nur plugin is listed in ChatGPT's plugin directory, so you do not need to type an address.</p>
   <ol class="steps-list">
-    <li><strong>Open the plugins page.</strong> The button below opens the plugins page on chatgpt.com in a new tab (or choose <em>Plugins</em> in the sidebar). Select <em>Add</em> at the top right.
+    <li><strong>Open the plugins page.</strong> The button below opens the plugins page on chatgpt.com in a new tab (or choose <em>Plugins</em> in the sidebar).
       <div class="actions">
         <a class="button primary" href="https://chatgpt.com/plugins" target="_blank" rel="noopener">Open the plugins page on ChatGPT</a>
       </div>
+    </li>
+    <li><strong>Search for it.</strong> Type <code>risale</code> in <em>Search plugins</em>. The plugin is listed as <em>Risale-i Nur Library</em>.</li>
+    <li><strong>Add it.</strong> Select the plugin and connect it from the page that opens. You do not need a separate Risale-i Nur account.</li>
+    <li><strong>Ask.</strong> Ask your question; if the assistant does not use the plugin on its own, pick it from the menu in the message box. You can <a href="#check">check the setup with one question</a>.</li>
+  </ol>
+  <p class="muted small">Add it once, and it appears and works in the ChatGPT app signed in to the same account.</p>
+
+  <h3 id="manual">Adding it by hand</h3>
+  <p>If the search does not find the plugin, you can add it by its address:</p>
+  <ol class="steps-list">
+    <li><strong>On the plugins page, select <em>Add</em> at the top right.</strong>
       <a class="shot" href="/img/kurulum/chatgpt-web-1-en.webp"><img src="/img/kurulum/chatgpt-web-1-en.webp" width="539" height="200" loading="lazy" decoding="async" alt="Plugins page, Add button marked at the top right"></a>
     </li>
     <li><strong>Choose Add custom MCP server.</strong>
@@ -68,7 +80,7 @@
     </li>
     <li><strong>Ask.</strong> Ask your question; if the assistant does not use the plugin on its own, pick Risale-i Nur from the menu in the message box. You can <a href="#check">check the setup with one question</a>.</li>
   </ol>
-  <p class="note"><strong>From a phone:</strong> The plugin cannot be added in the ChatGPT app (the app has no <em>Add</em> button), but it can be added the same way at chatgpt.com in the phone's browser. Add it once, and it appears and works in the app signed in to the same account.</p>
+  <p class="note"><strong>From a phone:</strong> Adding by hand is not possible in the ChatGPT app (the app has no <em>Add</em> button), but it works the same way at chatgpt.com in the phone's browser. Add it once, and it appears and works in the app signed in to the same account.</p>
   <details class="shots">
     <summary>The same steps in a phone's browser (Turkish interface)</summary>
     <div class="phones"><a class="shot phone" href="/img/kurulum/chatgpt-mobil-1.webp"><img src="/img/kurulum/chatgpt-mobil-1.webp" width="540" height="1059" loading="lazy" decoding="async" alt="Plugins page on a phone, Add marked"></a><a class="shot phone" href="/img/kurulum/chatgpt-mobil-2.webp"><img src="/img/kurulum/chatgpt-mobil-2.webp" width="540" height="1059" loading="lazy" decoding="async" alt="Add custom MCP server marked in the Add menu"></a><a class="shot phone" href="/img/kurulum/chatgpt-mobil-3.webp"><img src="/img/kurulum/chatgpt-mobil-3.webp" width="540" height="1059" loading="lazy" decoding="async" alt="Name, URL and No authentication marked"></a><a class="shot phone" href="/img/kurulum/chatgpt-mobil-4.webp"><img src="/img/kurulum/chatgpt-mobil-4.webp" width="540" height="1059" loading="lazy" decoding="async" alt="The checkbox and Create as a plugin marked"></a><a class="shot phone" href="/img/kurulum/chatgpt-mobil-5.webp"><img src="/img/kurulum/chatgpt-mobil-5.webp" width="540" height="1059" loading="lazy" decoding="async" alt="Connect the app dialog, connect button marked"></a></div>
@@ -120,13 +132,14 @@
 </section>
 
 <section id="other">
-  <h2>Hadith and Tafsir connectors</h2>
-  <p>You can add two more connectors with the same steps; only the name and address differ:</p>
+  <h2>Hadith, Tafsir and Classical Works plugins</h2>
+  <p>The Hadith and Tafsir plugins are in the directory too: type <code>hadith</code> or <code>tafsir</code> in <em>Search plugins</em>. They are listed as <em>Hadith Library</em> and <em>Tafsir Library</em>.</p>
   <ul>
-    <li><strong>Hadis</strong> (hadith): <code>https://hadis.risalemcp.com/mcp</code> (<a href="/en/hadith.html">what it offers</a>)</li>
-    <li><strong>Tefsir</strong> (tafsir): <code>https://tefsir.risalemcp.com/mcp</code> (<a href="/en/tafsir.html">what it offers</a>)</li>
+    <li><strong>Hadith</strong>: listed as <em>Hadith Library</em>; address for adding by hand <code>https://hadis.risalemcp.com/mcp</code> (<a href="/en/hadith.html">what it offers</a>)</li>
+    <li><strong>Tafsir</strong>: listed as <em>Tafsir Library</em>; address for adding by hand <code>https://tefsir.risalemcp.com/mcp</code> (<a href="/en/tafsir.html">what it offers</a>)</li>
+    <li><strong>Classical Works</strong>: not in the directory yet, add it <a href="#manual">by hand</a> with the name <code>Klasik Eserler</code> and the address <code>https://klasik.risalemcp.com/mcp</code> (<a href="/en/classical.html">what it offers</a>)</li>
   </ul>
-  <p>The three are independent, each switched on and off on its own. With all of them on, the assistant names each source and gives them all in a single bibliography.</p>
+  <p>They are independent, each switched on and off on its own. With all of them on, the assistant names each source and gives them all in a single bibliography.</p>
 </section>
 
 <section id="setup-problems" class="faq">
@@ -135,6 +148,10 @@
   <details>
     <summary>I pressed the button and a sign-in page appeared instead of the plugins page</summary>
     <p>Sign in to chatgpt.com, come back to this page and press the button again, or open <em>Plugins</em> in the sidebar.</p>
+  </details>
+  <details>
+    <summary>I searched, but the plugin does not show up</summary>
+    <p>Try its full name, <em>Risale-i Nur Library</em>. If it still does not show up, <a href="#manual">add it by hand</a>; the address is the same.</p>
   </details>
   <details>
     <summary>There is no <em>Add</em> button or no "Add custom MCP server" option</summary>
