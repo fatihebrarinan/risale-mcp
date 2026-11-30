@@ -374,19 +374,30 @@ async def run(url: str) -> None:
         await page.click("#gecmis .onay .dolu-tehlike")
         await until("location.hash === ''")
         check("silinen konuşma listeden gider", await page.locator(f"#gecmis li .ac >> text=Arayüz denemesi").count() == 0)
-        # S13.13: tarama kipinde bir soru (gerçek API); cevaptan sonra kip serbeste döner, sonda bütün yerler eki
+        # S15.3: menü Otomatik'le başlar, serbest soru menüde yok; elle seçilen kip görünür, Otomatik'e dönülür
         await page.click("#yeni")
+        check("varsayılan mod Otomatik (S15.3)", "Otomatik" in await page.inner_text("#kip-ad"))
         await page.click("#kip-dugme")                      # S13.23.3: kip açılır menüde
-        await page.click("#kip-liste .kip-secenek >> text=/konu taraması/i")   # genel sayfada "Risale-i Nur'da konu taraması"
+        titles = [t.split("\n")[0] for t in await page.locator("#kip-liste .kip-secenek").all_inner_texts()]
+        check("menüde Otomatik önde, serbest soru yok (S15.3)", titles[:1] == ["Otomatik"]
+              and not any("Serbest" in x for x in titles) and any("Hadis çalışması" in x for x in titles))
+        await page.click("#kip-liste .kip-secenek >> text=/konu taraması/i")
         check("tarama kipi seçilir", "konu taraması" in (await page.inner_text("#kip-ad")).lower())
-        await page.fill("#soru", "Mevlânâ")
+        await page.click("#kip-dugme")
+        await page.click("#kip-liste .kip-secenek >> text=Otomatik")
+        # S13.13, S15.3: Otomatik'te "nerelerde" sorusu (gerçek API): kural taramayı seçer, cevabın başında not, sonda
+        # bütün yerler eki; mod Otomatik kalır
+        await page.fill("#soru", "Risale-i Nur'da Mevlânâ nerelerde anılır?")
         await page.click("#gonder")
         await page.wait_for_selector(".tur .cevap details.ek", timeout=240000)
         summaries = " | ".join(await page.locator(".tur .cevap details.ek summary").all_inner_texts())
         check("tarama cevabında öbür yerler ve bütün yerler eki", "Konunun geçtiği öbür yerler" in await page.inner_text(".tur .cevap")
               and "Kelimelerin geçtiği bütün yerler" in summaries)
         check("cevabın altında kapsam notu (S13.14)", "Bu cevabın dayandığı okumalar" in summaries)
-        check("tarama cevabından sonra kip serbest", "Serbest soru" in await page.inner_text("#kip-ad"))
+        check("Otomatik'in notu ve geri dönüş düğmesi (S15.3)",
+              "Konu taramasıyla cevaplandı" in await page.inner_text(".tur .oto-not")
+              and await page.locator(".tur .oto-geri").count() == 1)
+        check("tarama cevabından sonra mod Otomatik", "Otomatik" in await page.inner_text("#kip-ad"))
         await page.screenshot(path=OUT / "17-tarama.png")
         await page.hover("#gecmis li.secili")
         await page.click("#gecmis li.secili .islem .ikon >> nth=1")

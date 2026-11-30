@@ -31,6 +31,8 @@ class Kip:
     general_hint: str = ""          # S14.5: genel sayfadaki açıklama (boşsa `hint`)
     # S15.2: genel sayfada (öbür kütüphaneler açıkken) modele giden talimat (boşsa `instructions`)
     general_instructions: str = ""
+    hidden: bool = False            # S15.3: menüde görünmez (serbest soru Otomatik'in içindedir)
+    with_title: str = ""            # S15.3: Otomatik'in notundaki adı ("Âyet çalışmasıyla cevaplandı")
 
 
 SURVEY_INSTRUCTIONS = """\
@@ -105,28 +107,37 @@ translation of yours, in a block or in a sentence, begins with "Yapay zekâ terc
 risale places, in the Risale-i Nur (read the places with get_passage before quoting; give the hadith_support \
 evidence in plain words; publisher_footnotes are the publishers' references, never the Risale's own: do not say the \
 Risale names a source unless its text does); if the file says there is no Risale tie, write no Risale section and \
-do not mention the Risale. Never rule on a report yourself, and never weigh the reports against each other ("the \
+do not mention the Risale; if the reader asks where the Risale-i Nur quotes it, give that part first. Never rule \
+on a report yourself, and never weigh the reports against each other ("the \
 real source", "the safest"): give what each book says. Keep any interpretation short, under its own heading. Do not \
 list the reports or places you did not read: the page adds them."""
 
 KIPLER: dict[str, Kip] = {k.id: k for k in (
-    Kip("serbest", "Serbest soru", "Risale-i Nur'a dair bir soru yazın", general_hint="Bir soru yazın"),
+    # S15.3 (kullanıcının kararı, 2026-11-30): varsayılan Otomatik; kurallar yalnız açık durumlarda bir kip seçer
+    # (`yonlendirici.py`), tutmazsa soru serbest soru olarak cevaplanır. Serbest soru menüden çıktı, kayıtta kalır
+    # (eski turlar, "Serbest soru olarak sor", ölçüm).
+    Kip("otomatik", "Otomatik", "Sorunuzu yazın, soruya uygun mod kendiliğinden seçilsin"),
+    Kip("serbest", "Serbest soru", "Risale-i Nur'a dair bir soru yazın", general_hint="Bir soru yazın", hidden=True),
     # S14.1 K2 (kullanıcının kararı, 2026-11-28): "Risale-i Nur'dan cevapla" seçeneği; açıkken bugünkü davranış aynen
-    Kip("risale", "Risale-i Nur'dan", "Cevap yalnız Risale-i Nur'dan gelsin", general_only=True, risale_only=True),
+    Kip("risale", "Risale-i Nur'dan", "Cevap yalnız Risale-i Nur'dan gelsin (siz kapatana kadar)", general_only=True,
+        risale_only=True),
     # S15.2 (kullanıcının kararı, 2026-11-30): genel sayfada açık kütüphanelerde de tarar (2.10'daki "Risale-i Nur'da
     # konu taraması" kalktı); "Risale-i Nur'dan" seçiliyken yalnız Risale
     Kip("tarama", "Konu taraması", "Bir konu yazın, eserlerde geçtiği yerleri toplayalım",
         instructions=SURVEY_INSTRUCTIONS, tools=("survey",), post=("other_places",),
-        general_instructions=SURVEY_GENERAL_INSTRUCTIONS,
+        general_instructions=SURVEY_GENERAL_INSTRUCTIONS, with_title="Konu taramasıyla",
         general_hint="Bir konu yazın, kütüphanelerde geçtiği yerleri toplayalım"),
     Kip("ayet", "Âyet çalışması", "Bir âyet yazın (Bakara 255, Âyetü'l-Kürsî), Risale'de ve tefsirlerde birlikte bakalım",
         instructions=VERSE_INSTRUCTIONS, tools=("verse_file",), post=("verse_places",), libraries=("tefsir",),
+        with_title="Âyet çalışmasıyla",
         general_hint="Bir âyet yazın (Bakara 255, Âyetü'l-Kürsî), tefsirlerde ve Risale-i Nur'da birlikte bakalım"),
     # S15.1 (kullanıcının kararı, 2026-11-30): asıl kaynak hadis kitapları; Risale yalnız o hadisi anıyorsa
     Kip("hadis", "Hadis çalışması", "Bir söz ya da hadis yazın, hadis kitaplarında arayalım",
-        instructions=HADITH_INSTRUCTIONS, tools=("hadith_file",), post=("hadith_places",), libraries=("hadis",)),
+        instructions=HADITH_INSTRUCTIONS, tools=("hadith_file",), post=("hadith_places",), libraries=("hadis",),
+        with_title="Hadis çalışmasıyla"),
 )}
 DEFAULT = "serbest"
+AUTO = "otomatik"
 
 
 def get(kip_id: str | None) -> Kip:
@@ -143,7 +154,8 @@ def public(general: bool = False) -> list[dict]:
     ait kipin adı `general_title`, `risale_only` işaretiyle (sayfa kütüphane işaretini ona göre gösterir)."""
     return [{"id": k.id, "title": (k.general_title if general and k.general_title else k.title), "base": k.title,
              "hint": k.general_hint if general and k.general_hint else k.hint,
-             "libraries": list(k.libraries), **({"risale_only": True} if risale_only(k, general) else {})}
+             "libraries": list(k.libraries), **({"risale_only": True} if risale_only(k, general) else {}),
+             **({"with_title": k.with_title} if k.with_title else {}), **({"hidden": True} if k.hidden else {})}
             for k in KIPLER.values() if general or not k.general_only]
 
 

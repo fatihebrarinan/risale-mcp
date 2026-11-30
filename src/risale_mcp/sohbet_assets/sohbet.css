@@ -290,6 +290,10 @@ main > * { max-width: 760px; margin-left: auto; margin-right: auto; }
 .kutuphane-secim > span { display: grid; gap: 2px; }
 .kutuphane-secim input { margin-top: 4px; }
 .kutuphane-secim input:disabled + span { opacity: .75; }
+.oto-not { font-size: .82rem; color: var(--muted); margin: 6px 0 2px; }
+.oto-geri { font: inherit; color: inherit; background: none; border: 0; padding: 0; text-decoration: underline;
+  cursor: pointer; }
+.oto-geri:hover { color: var(--fg); }
 .kip-etiket { display: inline-block; font-size: .72rem; font-weight: 600; padding: 1px 7px; margin-right: 6px;
   border-radius: 999px; border: 1px solid var(--line); color: var(--muted); vertical-align: 1px; }
 #soru-formu { max-width: 760px; margin: 0 auto; display: flex; gap: 8px; align-items: flex-end; }

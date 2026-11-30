@@ -29,7 +29,9 @@ const els = { list: $("konusma"), empty: $("bos"), form: $("soru-formu"), input:
 const SIDE_EMPTY = els.sideList.innerHTML;
 const docked = { left: window.matchMedia("(min-width: 960px)"), right: window.matchMedia("(min-width: 1200px)") };
 
-const state = { keep: true, questions: null, remaining: null, conversations: [], mode: "serbest" };
+// S15.3: `base` okuyucunun kalıcı seçimi (Otomatik ya da "Risale-i Nur'dan"), `mode` bu sorunun kipi: öbür kipler
+// tek soru sürer, sonra `base`'e dönülür (kullanıcının kararı, 2026-11-30)
+const state = { keep: true, questions: null, remaining: null, conversations: [], mode: "otomatik", base: "otomatik" };
 // S17.2: hesapsız okuyucu: konuşma yalnız tarayıcıda, rehber tarayıcıda, ayarlarda hesap yerine kayıt ve giriş
 const GUEST = document.body.dataset.misafir === "1";
 const GUEST_TOUR = "sohbet:rehber-goruldu";
@@ -63,7 +65,7 @@ state.libraries = (() => {
     const v = raw === null ? (GENEL ? KUTUPHANELER.map((k) => k.id) : []) : JSON.parse(raw) || [];
     return v.filter((id) => KUTUPHANELER.some((k) => k.id === id)); } catch { return GENEL ? KUTUPHANELER.map((k) => k.id) : []; }
 })();
-if (GENEL) { try { if (localStorage.getItem(MODE_KEY) === RISALE_ONLY) state.mode = RISALE_ONLY; } catch { /* yok */ } }
+if (GENEL) { try { if (localStorage.getItem(MODE_KEY) === RISALE_ONLY) state.mode = state.base = RISALE_ONLY; } catch { /* yok */ } }
 
 const kipOf = (id) => KIPLER.find((k) => k.id === id) || {};
 const saveLibraries = () => { try { localStorage.setItem(LIB_KEY, JSON.stringify(state.libraries)); } catch { /* yalnız bu sayfada */ } };
@@ -72,6 +74,10 @@ const saveLibraries = () => { try { localStorage.setItem(LIB_KEY, JSON.stringify
 // (sunucu da aynısını yapar: `Chat.ask`); işaret yalnız gösterir, seçim Ayarlar › Kütüphaneler'dedir
 function activeLibraries() {
   if (kipOf(state.mode).risale_only) return [];       // S14.4: yalnız Risale (sunucu da öyle yapar)
+  if (state.base === RISALE_ONLY && state.mode !== RISALE_ONLY) {    // S15.3: kip yalnız kendi kütüphanesiyle
+    if (state.mode === "tarama") return [];
+    return KUTUPHANELER.filter((k) => (kipOf(state.mode).libraries || []).includes(k.id)).map((k) => k.id);
+  }
   const on = new Set(state.libraries);
   for (const id of kipOf(state.mode).libraries || []) on.add(id);
   for (const t of (cur && cur.turns) || []) for (const id of t.libraries || []) on.add(id);
@@ -122,10 +128,10 @@ function renderModes() {
   box.hidden = KIPLER.length < 2;
   const k = kipOf(state.mode);
   $("kip-ad").textContent = k.title || "";
-  kipButton.classList.toggle("ozel", state.mode !== "serbest");
-  els.input.placeholder = k.id && k.id !== "serbest" ? k.hint + "…" : "Sorunuzu yazın…";
+  kipButton.classList.toggle("ozel", state.mode !== "otomatik");
+  els.input.placeholder = k.id && k.id !== "serbest" && k.id !== "otomatik" ? k.hint + "…" : "Sorunuzu yazın…";
   kipList.innerHTML = "";
-  for (const x of KIPLER) {
+  for (const x of KIPLER.filter((m) => !m.hidden)) {      // S15.3: serbest soru menüde yok, Otomatik'in içinde
     const li = el("li", "kip-secenek", `<strong>${esc(x.title)}</strong><span>${esc(x.hint)}</span>`);
     li.id = "kip-" + x.id;
     li.dataset.id = x.id;
@@ -138,7 +144,10 @@ function renderModes() {
 }
 function chooseMode(id) {
   state.mode = id;
-  if (GENEL) { try { localStorage.setItem(MODE_KEY, id === RISALE_ONLY ? RISALE_ONLY : ""); } catch { /* yok */ } }
+  if (id === "otomatik" || id === RISALE_ONLY) {      // S15.3: kalıcı seçimler; öbürleri tek soru
+    state.base = id;
+    if (GENEL) { try { localStorage.setItem(MODE_KEY, id === RISALE_ONLY ? RISALE_ONLY : ""); } catch { /* yok */ } }
+  }
   closeModes();
   renderModes();
   els.input.focus();
@@ -154,7 +163,7 @@ function markActive(i) {
 function openModes() {
   kipList.hidden = false;
   kipButton.setAttribute("aria-expanded", "true");
-  markActive(Math.max(0, KIPLER.findIndex((k) => k.id === state.mode)));
+  markActive(Math.max(0, KIPLER.filter((m) => !m.hidden).findIndex((k) => k.id === state.mode)));
   kipList.focus();
 }
 function closeModes(focusButton = false) {
@@ -172,7 +181,7 @@ kipList.addEventListener("keydown", (ev) => {
   else if (ev.key === "ArrowUp") { ev.preventDefault(); markActive(kipActive - 1); }
   else if (ev.key === "Home") { ev.preventDefault(); markActive(0); }
   else if (ev.key === "End") { ev.preventDefault(); markActive(-1); }
-  else if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); chooseMode(KIPLER[kipActive].id); }
+  else if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); chooseMode(KIPLER.filter((m) => !m.hidden)[kipActive].id); }
   else if (ev.key === "Escape" || ev.key === "Tab") { ev.preventDefault(); closeModes(true); }
 });
 document.addEventListener("click", (ev) => { if (!$("kipler").contains(ev.target)) closeModes(); });
@@ -606,7 +615,7 @@ function renderExamples() {
     const q = pick(questions);
     b.dataset.q = q;
     // S13.12: kipin adını taşıyan kart o kipi seçer ("Konu taraması"); öbürleri serbest soru
-    b.dataset.mode = (KIPLER.find((k) => k.title === label || k.base === label) || { id: "serbest" }).id;   // S14.4: genel sayfada ad farklı
+    b.dataset.mode = (KIPLER.find((k) => !k.hidden && (k.title === label || k.base === label)) || { id: "" }).id;   // S14.4: genel sayfada ad farklı; S15.3: yoksa okuyucunun kalıcı seçimi
     b.append(el("span", "ornek-tur", esc(label)), el("span", "", esc(q)));
     return b;
   }));
@@ -632,14 +641,30 @@ function stepSummary(steps) {
   return d;
 }
 
+// S15.3: Otomatik bir kip seçtiyse cevabın başında söylenir; tek tıkla aynı soru serbest soru olarak sorulur
+function autoNote(turn) {
+  const p = el("p", "oto-not", esc(kipOf(turn.mode).with_title || kipTitle(turn.mode)) + " cevaplandı · ");
+  const b = el("button", "oto-geri", "Serbest soru olarak sor");
+  b.type = "button";
+  if (SHARED) b.hidden = true;
+  b.addEventListener("click", () => {
+    if (busy) return;
+    if (cur && cur.example) newConversation();
+    state.mode = "serbest"; renderModes(); ask(turn.q);
+  });
+  p.append(b);
+  return p;
+}
+
 function renderTurn(turn) {
   const box = el("section", "tur");
   const asked = el("div", "soru-balon", esc(turn.q));
   const tag = libraryTag(turn.libraries || [], turn.mode);      // S16.2: varsayılanda etiket yok, değilse tek ve kısa
   if (tag) asked.prepend(el("span", "kip-etiket", esc(tag)));
-  if (turn.mode && turn.mode !== "serbest" && kipTitle(turn.mode))
+  if (turn.mode && !["serbest", "otomatik"].includes(turn.mode) && !turn.auto && kipTitle(turn.mode))
     asked.prepend(el("span", "kip-etiket", esc(kipTitle(turn.mode))));
   box.append(asked);
+  if (turn.auto && turn.markdown) box.append(autoNote(turn));       // S15.3: Otomatik'in seçtiği kip
   if (turn.markdown && turn.steps && turn.steps.length) box.append(stepSummary(turn.steps));
   const answer = el("div", "cevap");
   box.append(answer);
@@ -1368,6 +1393,7 @@ async function ask(question, resume = null) {
   const owner = cur;                     // cevap bu konuşmaya yazılır
   const turn = resume ? { q: question.trim(), mode: resume.mode || "serbest", libraries: resume.libraries || [] }
     : { q: question.trim(), mode: state.mode, libraries: kipOf(state.mode).risale_only ? [] : [...state.libraries] };
+  const requested = turn.mode;           // S15.3: sorulan kip (Otomatik ise sunucu çözer, `done.mode`)
   const box = renderTurn(turn);
   els.list.append(box);
   const answer = box.querySelector(".cevap");
@@ -1388,6 +1414,7 @@ async function ask(question, resume = null) {
     : state.keep ? { question: turn.q } : { question: turn.q, history: owner.turns.map((t) => ({ q: t.q, a: t.a, r: t.r })) };
   body.mode = turn.mode;
   body.libraries = turn.libraries;
+  if (state.base === RISALE_ONLY && turn.mode !== RISALE_ONLY) body.risale = true;    // S15.3
   let finished = false;
 
   const handle = (event, data) => {
@@ -1413,6 +1440,8 @@ async function ask(question, resume = null) {
       finished = true;
       Object.assign(turn, { markdown: data.markdown, sources: data.sources, corrected: data.corrected,
         steps: data.steps || [] });
+      if (data.mode) turn.mode = data.mode;            // S15.3: Otomatik'in seçtiği kip
+      if (data.auto) turn.auto = true;
       if (data.conversation) {
         turn.n = data.n;
         if (!owner.id) {
@@ -1425,10 +1454,9 @@ async function ask(question, resume = null) {
         turn.seal = data.seal; turn.sig = data.sig;    // S13.19.1: sunucunun imzası (paylaşırken olduğu gibi geri gider)
       }
       owner.turns.push(turn);
-      // S13.13: tarama bir sorunun kipidir; ardından gelen soru (karşılaştırma, ayrıntı) serbest sorudur
-      if (turn.mode && turn.mode !== "serbest" && turn.mode !== RISALE_ONLY && state.mode === turn.mode) {
-        state.mode = "serbest"; renderModes();     // S14.4: "Risale-i Nur'dan" bir tercih, sürer
-      }
+      // S13.13: tarama bir sorunun kipidir; S15.3: seçilen kip tek soru sürer, sonra okuyucunun kalıcı seçimine
+      // (Otomatik ya da "Risale-i Nur'dan") dönülür
+      if (requested !== state.base && state.mode === requested) { state.mode = state.base; renderModes(); }
       renderLibraries();
       if (typeof data.remaining === "number") { state.remaining = data.remaining; state.questions = data.questions; }
       renderQuota();
@@ -1547,7 +1575,7 @@ function grow() { els.input.style.height = "auto"; els.input.style.height = els.
 els.input.addEventListener("input", grow);
 $("ornekler").addEventListener("click", (ev) => {
   const b = ev.target.closest(".ornek");
-  if (b) { state.mode = b.dataset.mode || "serbest"; renderModes(); ask(b.dataset.q); }
+  if (b) { state.mode = b.dataset.mode || state.base; renderModes(); ask(b.dataset.q); }
 });
 $("baska-ornek").addEventListener("click", renderExamples);
 els.fresh.addEventListener("click", newConversation);

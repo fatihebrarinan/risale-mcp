@@ -1219,3 +1219,26 @@ def test_share_guest_sealed(library, tmp_path):
     assert web.post("/sohbet/api/paylasim/sil", json={"id": made["id"], "key": "yanlis"}).status_code == 404
     assert web.post("/sohbet/api/paylasim/sil", json={"id": made["id"], "key": made["key"]}).json()["ok"]
     assert web.get(f"/sohbet/p/{made['id']}").status_code == 404
+
+
+@needs_db
+def test_s15_3_automatic_mode_routes_and_marks_the_turn(library):
+    """Otomatik: kural tutarsa o kipin talimatı ve aracı gider, `done` `auto` taşır; tutmazsa serbest soru, not yok.
+    Kalıcı "Risale-i Nur'dan" açıkken seçilen tarama yalnız Risale'dedir."""
+    def ask(question, mode="otomatik", risale_base=False):
+        client = FakeClient([reply(text_block("Cevap."))])
+        chat = sohbet.Chat(library, client)
+
+        async def go():
+            return [e async for e in chat.ask([], question, None, mode, (), risale_base)]
+        done = asyncio.run(go())[-1][1]
+        return done, client.calls[0]
+    done, call = ask("Sabır nerelerde anlatılır?")
+    assert done["mode"] == "tarama" and done["auto"] is True
+    assert "survey" in {t["name"] for t in call["tools"]} and "topic survey" in call["messages"][-1]["content"]
+    done, call = ask("Kibirden nasıl kurtulunur?")
+    assert done["mode"] == "serbest" and "auto" not in done and call["messages"][-1]["content"] == "Kibirden nasıl kurtulunur?"
+    done, _ = ask("Sabır", mode="tarama")
+    assert "auto" not in done
+    done, call = ask("Sabır", mode="serbest", risale_base=True)
+    assert done["mode"] == "risale" and done["libraries"] == []

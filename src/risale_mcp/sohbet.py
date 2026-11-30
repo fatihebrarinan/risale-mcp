@@ -1695,17 +1695,31 @@ class Chat:
                     "content": f"The tool {block.name} failed; try another way."}
 
     async def ask(self, history: list[dict], question: str, tally: Tally | None = None,
-                  mode: str | None = None, libraries=()) -> AsyncIterator[tuple[str, dict]]:
+                  mode: str | None = None, libraries=(), risale_base: bool = False) -> AsyncIterator[tuple[str, dict]]:
         """(olay, veri) üretir; sonuncusu `done` ya da `error`. `tally` kullanım satırı için doldurulur. `mode`: kip
-        (S13.12, `kipler.py`); yoksa serbest soru. `libraries`: okuyucunun açtığı öbür kütüphaneler (S13.17)."""
+        (S13.12, `kipler.py`); yoksa serbest soru; "otomatik" (S15.3): kuralların seçtiği kip (`yonlendirici.py`),
+        kural tutmazsa serbest soru. `libraries`: okuyucunun açtığı öbür kütüphaneler (S13.17). `risale_base` (S15.3):
+        okuyucunun kalıcı "Risale-i Nur'dan" seçimi açıkken bu soru için başka bir kip seçildi: tarama yalnız Risale'de,
+        âyet ve hadis çalışması yalnız kendi kütüphanesiyle (kullanıcının kararı, 2026-11-30)."""
         from risale_mcp import kipler
-        kip = kipler.get(mode)
+        kip, auto, scope_risale = kipler.get(mode), None, False
+        if kip.id == kipler.AUTO:
+            from risale_mcp import yonlendirici
+            route = yonlendirici.choose(question)
+            kip = kipler.get(route.mode or kipler.DEFAULT)
+            auto, scope_risale = route.mode, route.risale
+        if risale_base and kip.id == kipler.DEFAULT:
+            kip = kipler.get("risale")
         tally = tally if tally is not None else Tally()
         # kipin açtıkları da (âyet: tefsir); konuşmada işareti geçen kütüphane de açık kalır (âyet çalışmasından sonra
         # takip sorusu tefsiri okuyabilsin)
         chosen = self.chosen(tuple(libraries or ()) + kip.libraries + used_libraries(history))
-        # S14.4: "Risale-i Nur'dan" kipi bugünkü sayfadır: yalnız Risale, bugünkü talimat
-        only_risale = kipler.risale_only(kip, self.settings.general)    # S14.2 (2.10): genel sayfada tarama da
+        if risale_base and kip.libraries:
+            chosen = self.chosen(kip.libraries)
+        # S14.4: "Risale-i Nur'dan" kipi bugünkü sayfadır: yalnız Risale, bugünkü talimat; S15.3: soru Risale'yi
+        # anan otomatik tarama ve "Risale-i Nur'dan" açıkken seçilen tarama da
+        only_risale = kipler.risale_only(kip, self.settings.general) or (
+            kip.id == "tarama" and (scope_risale or risale_base))
         general = self.settings.general and not only_risale
         if only_risale:
             chosen = ()
@@ -1758,6 +1772,7 @@ class Chat:
                 if rest := hadis_dosyasi.hadith_places(tally.survey_places, checked.sources, done_reads):
                     markdown += "\n\n" + rest
             yield "done", {"markdown": markdown, "raw": raw, "sources": checked.sources, "mode": kip.id,
+                           **({"auto": True} if auto else {}),
                            "libraries": list(chosen),
                            "problems": checked.counts["unverified"], "corrected": corrected, "checks": checked.counts,
                            "steps": tally.steps, "reads": reads(tally.calls),
@@ -2301,12 +2316,13 @@ class Conversations:
         if not self.owned(email, ident):
             return None
         rows = self.store._run("SELECT n, ts, question, raw, markdown, sources, corrected, feedback, steps, reads, "
-                               "mode, libraries FROM "
+                               "mode, libraries, auto FROM "
                                "turns WHERE conversation = ? ORDER BY n", (ident,))
         return [{"n": r["n"], "ts": r["ts"], "q": r["question"], "a": r["raw"], "markdown": r["markdown"],
                  "sources": json.loads(r["sources"]), "corrected": bool(r["corrected"]), "feedback": r["feedback"],
                  "steps": json.loads(r["steps"] or "[]"), "r": None if r["reads"] is None else json.loads(r["reads"]),
-                 "mode": r["mode"] or "serbest", "libraries": json.loads(r["libraries"] or "[]")}
+                 "mode": r["mode"] or "serbest", "libraries": json.loads(r["libraries"] or "[]"),
+                 **({"auto": True} if r["auto"] else {})}
                 for r in rows]
 
     def get(self, email: str, ident: str) -> dict | None:
@@ -2330,12 +2346,12 @@ class Conversations:
                 n = c.execute("SELECT COALESCE(MAX(n) + 1, 0) FROM turns WHERE conversation = ?", (ident,)).fetchone()[0]
                 c.execute("UPDATE conversations SET updated = ? WHERE id = ? AND email = ?", (now, ident, email))
             c.execute("INSERT INTO turns (conversation, n, ts, question, raw, markdown, sources, corrected, steps, "
-                      "reads, mode, libraries) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                      "reads, mode, libraries, auto) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
                       (ident, n, now, question.strip(), done["raw"], done["markdown"],
                        json.dumps(done["sources"], ensure_ascii=False), int(bool(done.get("corrected"))),
                        json.dumps(done.get("steps") or [], ensure_ascii=False),
                        json.dumps(done.get("reads") or [], ensure_ascii=False), done.get("mode") or "serbest",
-                       json.dumps(done.get("libraries") or [])))
+                       json.dumps(done.get("libraries") or []), int(bool(done.get("auto")))))
         return ident, n
 
     def rename(self, email: str, ident: str, title: str) -> bool:
@@ -2650,6 +2666,7 @@ def routes(chat: Chat, store: Store, config: Config, limits: Limits = Limits()):
             question = str(body.get("question", ""))
             from risale_mcp import kipler
             mode = kipler.get(str(body.get("mode") or "")).id      # S13.12: bilinmeyen kip serbest soru sayılır
+            risale_base = bool(body.get("risale"))                 # S15.3: kalıcı "Risale-i Nur'dan" seçimi
             libraries = chat.chosen(body.get("libraries"))         # S13.17: bilinmeyen ya da olmayan atılır
             conversation = None if visitor else body.get("conversation")
             if conversation is not None:
@@ -2674,15 +2691,15 @@ def routes(chat: Chat, store: Store, config: Config, limits: Limits = Limits()):
             return JSONResponse({"error": message}, status_code=429, headers=headers)
         job = jobs[email] = Job(question, mode, libraries, conversation)
         job.task = asyncio.create_task(answer(job, email, history, question, mode, libraries, conversation, keep,
-                                              client_ip(request) if visitor else None))
+                                              client_ip(request) if visitor else None, risale_base))
         return deliver(email, job, 0)
 
     async def answer(job: Job, email: str, history: list, question: str, mode: str, libraries: list,
-                     conversation: str | None, keep: bool, ip: str | None = None) -> None:
+                     conversation: str | None, keep: bool, ip: str | None = None, risale_base: bool = False) -> None:
         """Cevabı yazar; sayfa bağlantısı kopsa da sürer (B13). Hak yalnız biten cevaptan düşer (`asked_today`)."""
         tally, start, outcome, done = Tally(), time.time(), "cancelled", None
         try:
-            async for event, data in chat.ask(history, question, tally, mode, libraries):
+            async for event, data in chat.ask(history, question, tally, mode, libraries, risale_base):
                 if event == "done":
                     outcome, done = "done", data
                     left = None if email.startswith(GUEST) else remaining(email)    # misafire hak söylenmez

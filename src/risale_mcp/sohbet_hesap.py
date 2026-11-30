@@ -219,7 +219,8 @@ ADDED_COLUMNS = {"usage": {**{c: "INTEGER" for c in ("fixed", "dropped", "leaks"
                  # S13.3: cevabın adımları ("… okunuyor"), JSON; S13.4 (c): çağrılan araçlar (sonraki soruda modele), JSON
                  "turns": {"steps": "TEXT", "reads": "TEXT",
                            "mode": "TEXT",           # S13.12: turun kipi (serbest, tarama…)
-                           "libraries": "TEXT"}}     # S13.17: turda açık öbür kütüphaneler, JSON
+                           "libraries": "TEXT",      # S13.17: turda açık öbür kütüphaneler, JSON
+                           "auto": "INTEGER"}}       # S15.3: kipi Otomatik mod seçti (cevabın başındaki not)
 
 
 def norm_email(email: str) -> str:

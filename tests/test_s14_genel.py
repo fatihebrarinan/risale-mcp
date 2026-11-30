@@ -93,7 +93,8 @@ def test_survey_spans_the_open_libraries_in_general():
     general = {k["id"]: k for k in kipler.public(general=True)}
     assert today["tarama"]["title"] == "Konu taraması" and "risale_only" not in today["tarama"]
     assert general["tarama"]["title"] == "Konu taraması" and "risale_only" not in general["tarama"]
-    assert general["risale"]["risale_only"] and "risale_only" not in general["serbest"]
+    assert general["risale"]["risale_only"] and "risale_only" not in general["otomatik"]
+    assert general["serbest"]["hidden"] and list(general)[:3] == ["otomatik", "serbest", "risale"]   # S15.3
     assert not kipler.risale_only(kipler.get("tarama"), True)
     assert "tefsir.verses" in kipler.get("tarama").general_instructions
 
