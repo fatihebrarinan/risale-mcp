@@ -32,9 +32,10 @@ from dataclasses import dataclass
 from pathlib import Path
 
 PROMPT_VERSION = "t1"
-# S21.4: ölçüde (28 parça) iki model de hatasızdı; Sonnet daha isabetli (senet, terimler), istek başına ≈1 sent,
-# Haiku ≈0,1 sent. Kullanıcının seçimine kadar Sonnet (`SOHBET_TERCUME_MODEL` ile değişir).
-MODEL = "claude-sonnet-5-5"
+# S21.4: ölçüde (28 parça) iki model de hatasızdı; Sonnet biraz daha isabetli (senet, terimler), istek başına ≈1 sent,
+# Haiku ≈0,1 sent. Kullanıcının kararı (2026-11-30): Haiku; fark maliyete değmez, tercüme zaten "yapay zekâ
+# tercümesi" diye damgalı, hata payı göze alınır (`SOHBET_TERCUME_MODEL` ile değişir).
+MODEL = "claude-haiku-5-5"
 MAX_SENTENCES = 8             # bir istekte en çok cümle (atıf aralığıyla aynı)
 MAX_CHARS = 6000              # bir istekte çevrilecek en çok karakter (noktalaması seyrek baskılarda cümle uzun)
 MAX_ONE = 12000               # tek başına çevrilebilecek en uzun cümle

@@ -75,8 +75,8 @@ tutulur: kullanıcının kararı, 2026-11-19 ve 2026-11-27; eski notlar `KAYIT.m
   çekirdek `tercume.py`, sohbet paneli (seçim, damga, kopyalama damgası, rehberde adım, gizlilik sayfaları), okuma
   platformu (Müfessirler, Caddy yolu, platform rehberi, eklentilerin gizlilik sayfası), ölçü (28 parça, iki model de
   hatasız; Sonnet daha isabetli, istek başına ≈1 sent, Haiku ≈0,1 sent). Testler ve iki tarayıcı denemesi temiz.
-  **Kullanıcıdan:** model seçimi (yan yana sayfa `data/interim/tercume/olcum-20261130-201421.html`; varsayılan şimdilik
-  Sonnet) ve günlük haklar (hesap 60, hesapsız 12, platform 150 cümle). **Sonra (S21.5):** `scripts/deploy.sh --code`
+  **Model Haiku** (kullanıcının kararı: Sonnet'le fark maliyete değmez, tercüme damgalı, hata payı göze alınır).
+  Günlük haklar: hesap 60, hesapsız 12, platform 150 cümle. **Sonra (S21.5):** `scripts/deploy.sh --code`
   (Caddyfile değişti), platform için taslak sunucusuna kod ve bütün birimlerin yeniden kurulması (`oku-veri.py --gonder`),
   duyuru taslağı.
 - **Haber (2026-11-30): OpenAI üç eklentiyi kabul etti** (Risale-i Nur Library, Hadith Library, Tafsir Library);
