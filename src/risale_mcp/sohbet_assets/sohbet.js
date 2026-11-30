@@ -588,7 +588,7 @@ const EXAMPLES = [
   ["Meseleler", ["Kader ile cüz-i ihtiyarî nasıl bağdaşır?", "Musibetler insan için neden hayır olabilir?"]],
 ];
 // S14.5 (kullanıcının onayı, 2026-11-28): genel sayfanın örnek soruları; türler korunur, sorular genel ve Risale'ye dair
-// karışık, yeni tür Siyer. Konu taraması Risale'de kalır (S14.7'ye kadar).
+// karışık, yeni tür Siyer. S15.3: konu taraması soru Risale'yi anıyorsa yalnız Risale'de, anmıyorsa açık kütüphanelerde.
 const EXAMPLES_GENERAL = [
   ["Konu taraması", ["Risale-i Nur'da şefkat hangi eserlerde, nasıl anlatılır?", "Tevekkül hangi risalelerde işlenir?"]],
   ["Bugünün diliyle", ["Ümitsizliğe düşen birine ne tavsiye edilir?", "Hayatı anlamsız bulan birine Kur'ân ne söyler?",
@@ -1620,8 +1620,8 @@ const TOUR = [
     text: "Kaynaklar panelinde alıntının geçtiği bölüm açılır: üstte eserdeki yeri, alıntılanan cümleler koyu yazılı. Önünü ve ardını buradan okuyabilirsiniz.",
     after: () => { showList(); if (!docked.right.matches) closeDrawers(); } },
   { target: () => $("kip-dugme"), title: "Mod",
-    text: GENEL ? "Serbest soru, yalnız Risale-i Nur'dan cevap, Risale-i Nur'da konu taraması ya da âyet çalışması: modu buradan seçersiniz."
-      : "Serbest soru, konu taraması ya da âyet çalışması: modu buradan seçersiniz. Konu taraması bir konunun eserlerde geçtiği yerleri toplar." },
+    text: GENEL ? "Mod kendiliğinden seçilir: âyet sorusu âyet çalışmasıyla, hadis sorusu hadis çalışmasıyla, “nerelerde geçer” sorusu konu taramasıyla cevaplanır. İsterseniz buradan kendiniz seçersiniz. “Risale-i Nur'dan” seçilirse cevaplar siz kapatana kadar yalnız Risale-i Nur'dan gelir."
+      : "Mod kendiliğinden seçilir: âyet sorusu âyet çalışmasıyla, hadis sorusu hadis çalışmasıyla, “nerelerde geçer” sorusu konu taramasıyla cevaplanır. İsterseniz buradan kendiniz seçersiniz." },
   { target: () => ($("kutuphaneler").hidden ? els.settingsOpen : $("kutuphaneler")), title: "Kütüphaneler ve ayarlar",
     text: GENEL ? "Cevaplar açık kütüphanelerden gelir: önce Kur'ân ve hadis, sonra açıklayanlar. Kütüphaneleri, temayı ve yazı boyutunu Ayarlar'dan değiştirirsiniz. Örnek konuşma solda durur, bu rehberi Ayarlar › Belgeler'den yeniden açabilirsiniz."
       : "Cevaplar her zaman Risale-i Nur'a dayanır. Tefsir, Hadis ve Klasik eserleri, temayı ve yazı boyutunu Ayarlar'dan değiştirirsiniz. Örnek konuşma solda durur, bu rehberi Ayarlar › Belgeler'den yeniden açabilirsiniz." },

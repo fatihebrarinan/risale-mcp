@@ -1240,5 +1240,8 @@ def test_s15_3_automatic_mode_routes_and_marks_the_turn(library):
     assert done["mode"] == "serbest" and "auto" not in done and call["messages"][-1]["content"] == "Kibirden nasıl kurtulunur?"
     done, _ = ask("Sabır", mode="tarama")
     assert "auto" not in done
+    done, call = ask("Risale-i Nur'da sabır", mode="tarama")             # elle seçilen taramada da kapsam sorudan
+    assert done["libraries"] == [] and "topic survey (where a topic is treated across the works)" in \
+        call["messages"][-1]["content"]
     done, call = ask("Sabır", mode="serbest", risale_base=True)
     assert done["mode"] == "risale" and done["libraries"] == []

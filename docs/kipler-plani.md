@@ -70,3 +70,6 @@ başına konuşma setleri (`tests/golden/sohbet_konusmalar/`, `## ad [kip: …]`
 4. Kavram ve terim konu taramasına katılır. Ders, beni sına, müzakere, karşılaştırma yapılmaz (ihtiyaç olursa sonra).
    Siyer ve fıkıh ayrı mod olmaz.
 5. MCP hazır komutları ve skill'ler kip kaydından dizin incelemeleri bittikten sonra üretilir.
+
+S15 bitti (2026-11-30): ayrıntı ve ölçüm `KAYIT.md` › S15. Kip kaydı `kipler.py`, yönlendirici `yonlendirici.py`, hadis
+dosyası `hadis_dosyasi.py`, taramanın öbür kütüphaneleri `tarama_kutuphaneler.py`.

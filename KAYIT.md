@@ -462,6 +462,72 @@ ve sırası `docs/tefsir-pilot-degerlendirme.md` "Nihai adım listesi"nde.
 
 #### Kimlikli işler (2026-11-09'dan sonra)
 
+**S15. Modlar — kapanış kaydı** (2026-11-30; "Sıradaki"deki son hâli aşağıda, değiştirilmeden). Kullanıcının
+kararları aynı gün: az mod (kafa karışmasın), menüde 5 mod; ders, beni sına, müzakere, karşılaştırma yapılmaz
+(gerekirse sonra); siyer ve fıkıh ayrı mod olmaz; MCP hazır komutları ve skill'ler incelemelerden sonra (S4.7'nin
+satırında); 1. yol: varsayılan Otomatik, okuyucu isterse seçer; "Risale-i Nur'dan" kapatılana kadar, öbürleri tek
+soru; Otomatik'te kapsamı sorunun sözü belirler; duyuru yazılmaz.
+
+Yapılan:
+- **S15.1 Hadis çalışması** (`hadis_dosyasi.py`, `hadith_file`): rivayetler kelimeyle (bütün kelimeler ve son kelimenin
+  sonu serbest: "بالنيات"/"بالنية"; kitap sırasıyla, kitap başına en çok iki), künyeyle (`find_by_citation`) ve
+  anlamca; ilk onunun katmanları (Zehebî, Elbânî, Esed) ve Keşfü'l-Hafâ uyarısı. Risale yalnız kelimeyle ya da künyeyle
+  bulunan rivayete kayıtlı bağdan ve `find_hadith`'ten (Osmanlıca ciltler hariç); yoksa dosya "Risale'yi anma" der.
+  Nâşirin dipnot künyeleri `publisher_footnotes` (ilk denemede model "Risale kaynağını Keşfü'l-Hafâ gösteriyor"
+  demişti). Talimat: önce kitapların ne tuttuğu, her tercüme damgalı, rivayetler birbirine tartılmaz ("asıl dayanak"
+  denmez), okuyucu Risale'yi soruyorsa Risale kısmı önce. Okunmayanlar ekte. Ölçüm (genel set G5, G6, G8, G26):
+  doğrulanamayan 0; G5'te Müslim, Tirmizî, Nesâî ilk ölçümde dosyada yoktu, kitap sırası ve serbest son kelimeyle
+  geldi (Otomatik ölçümünde G5 5/6).
+- **S15.2 Konu taraması açık kütüphanelerde** (`tarama_kutuphaneler.py`; `docs/s14-acilis-plani.md` 2.10): model
+  konunun Arapça kelimelerini (`arabic`) ve Kur'ân lafzını (`arabic_query`) verir; Türkçe sorguyla anlamca arama
+  Arapça metinlerde zayıftı. Tefsirde isabetler âyete toplanır (kısa aralıklar âyetlere açılır, müfessir sayısıyla):
+  "ihlas"ta kelimelerle 3:179, 12:24 öne çıkıyordu, "مخلصين له الدين" ile Mü'min 14 (9 müfessir), A'râf 29 (8).
+  Hadiste rivayet (kelimeyle beş, anlamca üç yer), klasikte bölüm (İhyâ'nın İhlâs bâbı önde). Kavram eki
+  (`concept`): lügat (nâşirin), et-Ta'rîfât, el-Müfredât'ın kök maddesi; Risale'nin "… demektir" cümlesini mekanik
+  bulmak tutmadı ("Demek" çoğu yerde "öyleyse"; takva ve sabırda sonuç yok), Risale'nin tarifi taramanın
+  adaylarından gelir. Sondaki ekte kütüphane başına satır (tefsirde âyet: "Mü'min 40:14 (9 tefsir)"). Genel
+  sayfadaki "Risale-i Nur'da konu taraması" adı kalktı.
+- **S15.3 Otomatik** (`yonlendirici.py`; `Kip("otomatik")`, serbest soru kayıtta `hidden`): kurallar normalleşmiş
+  sözde, sıra hadis → âyet → tarama; gündelik kelime olan sûre adlarında ("Nur", "İnsan") âyet sözü aranır; taramaya
+  yalnız çoğul ("hangi risalelerde", "nerelerde"; "hangi Söz'de" tek yer sorar); uzun soruda yalnız son 250 harf
+  (yapıştırılan metindeki "rivâyet-i sahîha" kural tetikliyordu, K1). Ölçü seti `tests/golden/yonlendirici.json`
+  (48 soru, hepsi tutuyor; Risale altın sorularından yalnız K4 taramaya, T1 âyete gider). Turda `turns.auto`, cevabın
+  başında "… cevaplandı · Serbest soru olarak sor". Elle seçilen taramada da kapsamı soru belirler
+  (`mentions_risale`). İstekte `risale`: kalıcı "Risale-i Nur'dan" açıkken seçilen kip (tarama yalnız Risale, âyet ve
+  hadis kendi kütüphanesiyle). Rehber ve Ayarlar metinleri, arayüz denemesi (Otomatik'te "nerelerde" sorusu, not ve
+  düğme; hepsi geçti).
+
+Ölçüm (2026-11-30, Haiku 5.5 medium, genel sayfa, bütün kütüphaneler, mod Otomatik): genel set 26 soru, beklenen
+yerlerin 73/132'si okundu (2026-11-29: 71), 41/132'si kaynakçada (36), doğrulanamayan 1 (2), 0,20 $. Risale seti 29
+soru: atıf 252/268, K4 hariç (önceki koşu 284/291); 27 soru eskisiyle aynı yoldan geçer (aynı talimat ve araçlar),
+fark tek koşunun oynaklığı; K4'ün 324 "atfı" taramanın bütün yerler ekinin sayılmasıdır. Raporlar
+`data/interim/golden/20261130-101234-*-otomatik/`.
+
+"Sıradaki"deki son hâli:
+
+- S15 **Modlar** (kullanıcının kararı, 2026-11-28 akşam: S13.18 ve S14.7 tek iş; kapsamı 2026-11-30'da daraldı,
+  kullanıcının kararları). İlke: mod az olur, okuyucunun kafası karışmasın; bir mod ancak sunucu modelin tek başına
+  iyi yapamadığı bir iş yapıyorsa (dosya topluyorsa) mod olur. Menü (yayındaki tek sayfa, `chat.ayinedar.org`):
+  **Otomatik** (varsayılan), **Risale-i Nur'dan**, **Konu taraması**, **Âyet çalışması**, **Hadis çalışması**.
+  "Serbest soru" menüden çıkar: Otomatik'te kural tutmazsa soru serbest soru olarak cevaplanır.
+  - S15.1 **Hadis çalışması** ("Bir söz ya da hadis yazın…"): asıl kaynak hadis kütüphanesidir (rivayetler, metin,
+    dereceler âlimin adıyla, hüküm yok); Risale yalnız o hadisi anıyorsa (veride bağı kayıtlıysa) girer, yoksa cevapta
+    Risale bölümü olmaz. Sunucunun dosyası (`hadis_file`), talimat, ölçü seti; mod hadis kütüphanesini kendisi açar.
+  - S15.2 **Konu taramasının genişlemesi** (`docs/s14-acilis-plani.md` 2.10): açık kütüphanelerde de tarar (bugün
+    "Risale-i Nur'da konu taraması", `Kip.risale_scope`). **Kavram ve terim** ayrı mod değildir, buraya katılır:
+    konu bir terimse dosyaya lügatin maddesi, el-Müfredât ve et-Ta'rîfât'ın tarifi, Risale'nin tarif cümleleri eklenir.
+  - S15.3 **Otomatik mod**: kurallarla (model çağrısı yok) yalnız açık durumlarda bir mod seçer (sûre adı ve âyet
+    numarası → âyet çalışması, "hadis mi" → hadis çalışması, "nerelerde geçiyor" → konu taraması); emin olunamayan soru
+    serbest soru olarak cevaplanır. Seçtiğinde cevabın başında tek satır not: "Âyet çalışmasıyla cevaplandı · Serbest
+    soru olarak sor"; kural tutmazsa not yok. Okuyucunun seçtiği Konu taraması, Âyet ve Hadis çalışması tek soru sürer,
+    sonra Otomatik'e döner; "Risale-i Nur'dan" okuyucu kapatana kadar açık kalır (alışkanlık seçimi; K2). Ölçü: bizim
+    yazdığımız soru → mod seti. Kurallar yanlış götürür ya da çok kaçırırsa model seçimi düşünülür.
+  - **Yapılmayanlar** (kullanıcının kararı, 2026-11-30; ihtiyaç olursa sonra): ders planı (Word) ve beni sına düğmeleri,
+    müzakere, karşılaştırma. Siyer ve fıkıh ayrı mod olmaz (siyer serbest soru ve konu taramasıyla, fıkıh sınır
+    kuralları talimatta her zaman); kütüphanelerinin varsayılanı ve adı E9 ve E10'da kararlaştırılır.
+  - **MCP hazır komutları ve eklentinin skill'leri** kip kaydından incelemeler bittikten sonra üretilir (dizinlerde
+    inceleme sürüyor, yeni sürüm yeniden taranır).
+
 **S13.19.1. Paylaşım bağlantısı — kapanış kaydı** (2026-11-29 gece; "Sıradaki"deki son hâli, değiştirilmeden).
 Sonuç: `scripts/deploy.sh --sohbet` ile yayında (servis 4 sn'de açıldı, günlükte hata yok). Dışarıdan denetim: kök
 200, olmayan bağlantı 404, çerezsiz `api/paylas` 401, gizlilik sayfasında yeni bölüm. Kullanıcı canlıda denedi

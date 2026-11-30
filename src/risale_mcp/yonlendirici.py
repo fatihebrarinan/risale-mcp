@@ -123,6 +123,12 @@ _RISALE = re.compile(r"\b(risale\w*|bediuzzaman\w*|ustad\w*|said\s+nursi\w*|nurs
                      r"mektubat\w*|lemalar\w*|sualar\w*|lahika\w*|isaratul\w*|mesnevi\w*|tarihce\w*)")
 
 
+def mentions_risale(question: str) -> bool:
+    """Soru Risale'yi anıyor mu ("Risale'de", "Bediüzzaman", eser adı): taramanın kapsamı (elle seçilen taramada da)."""
+    question = question or ""
+    return bool(_RISALE.search(_norm(question[-TAIL:] if len(question) > LONG else question)))
+
+
 def _tarama(t: str) -> str:
     for name, rule in SURVEY_RULES:
         if rule.search(t):

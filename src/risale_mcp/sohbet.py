@@ -1710,6 +1710,9 @@ class Chat:
             auto, scope_risale = route.mode, route.risale
         if risale_base and kip.id == kipler.DEFAULT:
             kip = kipler.get("risale")
+        if kip.id == "tarama" and not auto:              # S15.3: elle seçilen taramada da kapsamı soru belirler
+            from risale_mcp import yonlendirici
+            scope_risale = yonlendirici.mentions_risale(question)
         tally = tally if tally is not None else Tally()
         # kipin açtıkları da (âyet: tefsir); konuşmada işareti geçen kütüphane de açık kalır (âyet çalışmasından sonra
         # takip sorusu tefsiri okuyabilsin)
