@@ -2,7 +2,11 @@
 
 Portal: https://platform.openai.com/plugins › **Upload new or existing plugin**. Belgeler:
 https://developers.openai.com/plugins/deploy/submission, kurallar: https://developers.openai.com/plugins/plugin-guidelines.
-**Durum (2026-10-29): gönderildi, karar bekleniyor.** Kimlik doğrulama yok (OAuth askıda), hakem hesabı yok.
+**Durum (2026-11-30): kabul edildi** ("Risale-i Nur Library" adıyla, kullanıcının doğrulanmış kişisel kimliğiyle;
+ilk başvuru kimlik yüzünden reddedilmişti, ayrıntı `docs/s4-dizin-basvurulari.md` §5–§6). Hadis ve Tefsir de kabul
+edildi, Klasik incelemede. Aşağısı 2026-10-29'daki ilk başvurunun kaydıdır.
+
+**İlk durum (2026-10-29): gönderildi, karar bekleniyor.** Kimlik doğrulama yok (OAuth askıda), hakem hesabı yok.
 Yayıncı kimliği: kişisel doğrulama (2026-10-29, onaylandı; kurum doğrulaması "Nur Hadimleri" için yapılamadı).
 
 ## Paket

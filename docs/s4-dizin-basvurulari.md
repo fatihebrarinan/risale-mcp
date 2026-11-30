@@ -10,11 +10,11 @@ metinler (İngilizce; hakemler İngilizce okur) ve göndermeden önceki denetiml
 | 1 | Claude | Risale MCP (eski başvuruda Risale-i Nur) | 2026-10-29'dan beri "In review"; geri çekilip yeniden gönderilecek (2026-11-16) | §2a: sıra ve bütün alanlar |
 | 2 | Claude | Hadis | otomatik incelemeyle "Community" olarak onaylandı (2026-11-16), yayımlanması bizde | §2b |
 | 3 | Claude | Tefsir | gönderilmedi | §2c |
-| 4 | OpenAI | Risale | reddedildi (kimlik) | §5–§6: kişisel kimliğe geçiş, düzeltilmiş paket, yeniden başvuru |
-| 5 | OpenAI | Hadis | gönderilmedi | §7 |
-| 6 | OpenAI | Tefsir | gönderilmedi | §7 |
+| 4 | OpenAI | Risale | kabul edildi (2026-11-30; ilk başvuru kimlik yüzünden reddedilmişti) | §5–§6: kişisel kimliğe geçiş, düzeltilmiş paket, yeniden başvuru |
+| 5 | OpenAI | Hadis | kabul edildi (2026-11-30) | §7 |
+| 6 | OpenAI | Tefsir | kabul edildi (2026-11-30) | §7 |
 | 7 | Claude | Klasik Eserler | gönderilmedi (eklenti 2026-11-13'te yayında) | §2d |
-| 8 | OpenAI | Klasik Eserler | gönderilmedi | §7 |
+| 8 | OpenAI | Klasik Eserler | gönderildi (2026-11-23), incelemede (2026-11-30) | §7 |
 
 Önerilen sıra: §1 (ortak hazırlık; sitedeki yayıncı adı OpenAI için şart) → §2 (Claude formu) → §2a → §2b, §2c, §2d
 (Claude, aynı gün olabilir) → §5 ve §6 (OpenAI Risale) → kabul ya da ilk geri dönüt gelince §7 (OpenAI'de
@@ -30,7 +30,7 @@ Kullanıcının kararı (2026-11-16): adı projede hiçbir yerde geçmez. Sitede
 Şartlar sayfası Klasik Eserler'i de anıyor. Claude kimlik doğrulaması istemez: başvuru kişisel organizasyonla,
 "Company name" `Risale MCP`.
 
-OpenAI (karar bekliyor): belge "The directory name is set automatically from your selected verified developer
+OpenAI (karar 2026-11-22: doğrulanmış kişisel ad, bkz. `KAYIT.md` › S4.7 ve kapanış; üç eklenti bu adla kabul edildi, 2026-11-30): belge "The directory name is set automatically from your selected verified developer
 identity" ve "Public URLs must … identify the same publisher as the submission" diyor (2026-11-16'da bakıldı).
 Kişisel doğrulamayla yayımlanırsa dizinde doğrulanmış kişisel ad görünür, sitede de aynı ad gerekir. Yollar:
 (a) ad ChatGPT dizininde ve yalnız gizlilik ve şartların "Sorumlu" satırında, (b) tüzel kişilik ve işletme
@@ -654,13 +654,13 @@ Bir hafta cevap gelmezse (≈2026-11-30): başvuru silinir, `risale.risalemcp.co
 - [x] Claude Hadis: gönderildi, otomatik taramayla onaylandı (2026-11-16); yayımlanacak
 - [ ] Claude Tefsir: aynı
 - [ ] Claude Klasik Eserler: aynı
-- [ ] OpenAI Risale: paket güncellendi, video, jeton, gönderildi
-- [ ] OpenAI Hadis: paket, video, jeton, gönderildi (Risale'yi beklemeden, kullanıcının kararı 2026-11-23)
-- [ ] OpenAI Tefsir: paket, video, jeton, gönderildi (Risale'yi beklemeden, kullanıcının kararı 2026-11-23)
-- [ ] OpenAI Klasik Eserler: paket, video, jeton, gönderildi (Risale'yi beklemeden, kullanıcının kararı 2026-11-23)
+- [x] OpenAI Risale: paket güncellendi, video, jeton, gönderildi (2026-11-23); kabul edildi (2026-11-30)
+- [x] OpenAI Hadis: paket, video, jeton, gönderildi (Risale'yi beklemeden, kullanıcının kararı 2026-11-23); kabul edildi (2026-11-30)
+- [x] OpenAI Tefsir: paket, video, jeton, gönderildi (Risale'yi beklemeden, kullanıcının kararı 2026-11-23); kabul edildi (2026-11-30)
+- [x] OpenAI Klasik Eserler: paket, video, jeton, gönderildi (Risale'yi beklemeden, kullanıcının kararı 2026-11-23); incelemede (2026-11-30)
 - [x] Claude eklentisi (plugin): depo hazır (§9), claude.ai'de denendi, "Plugin bundle" 1.0.1 gönderildi (2026-11-23)
-- [ ] Kabullerden sonra: sitedeki kurulum sayfalarında dizinden ekleme yolu (`site/claude.html`'deki yorum satırı),
-      Yenilikler yazısı
+- [ ] Kabullerden sonra: sitedeki kurulum sayfalarında dizinden ekleme yolu (`site/claude.html`'deki yorum satırı;
+      ChatGPT için `site/chatgpt.html` ve `en/`: Risale, Hadis, Tefsir kabul edildi, 2026-11-30), Yenilikler yazısı
 
 
 ## 9. Claude eklentisi (plugin, S4.7; hazır 2026-11-23)
