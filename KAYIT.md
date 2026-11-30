@@ -499,6 +499,17 @@ Yapılan:
 
 Yayın (2026-11-30): `scripts/deploy.sh --sohbet`, servis 4 sn'de açıldı, günlükte hata yok.
 
+Sonraki düzeltmeler (2026-11-30, kullanıcının bildirdiği hatalar):
+- **Kaynaklar'da vurgu:** öbür kütüphanenin alıntısına (İbn Kesîr) cevaptan tıklanınca cümle koyu değil açık vurguda
+  kalıyordu: kaynağın kimliği önekli (`tefsir:…`), metin ucunun cümleleri öneksiz; `openText` öneki atarak
+  karşılaştırır.
+- **S15.4 "bütün yerler" eki:** yer listesi yalnız Risale'nin olduğu hâlde başlık "Kelimelerin geçtiği bütün yerler"
+  diyordu. Kullanıcının kararı: liste Risale'de kalır, başlık bunu söyler ("Kelimelerin Risale-i Nur'da geçtiği bütün
+  yerler"); açık öbür kütüphanelerin yalnız sayısı ayrı satırlarda, kendi Arapça kelimeleriyle ve eser başına ilk
+  beş (`tarama_kutuphaneler.count_lines`; kelime aramasının `total`, `by_work`'ü). Yer listesi verilmez: tefsirde
+  bir kelime binlerce cümlede geçer (sabır: tefsirlerde 2.342 cümle, hadiste 950 rivayet, klasikte 388 cümle).
+  "Risale-i Nur'dan" modunda yalnız Risale.
+
 Ölçüm (2026-11-30, Haiku 5.5 medium, genel sayfa, bütün kütüphaneler, mod Otomatik): genel set 26 soru, beklenen
 yerlerin 73/132'si okundu (2026-11-29: 71), 41/132'si kaynakçada (36), doğrulanamayan 1 (2), 0,20 $. Risale seti 29
 soru: atıf 252/268, K4 hariç (önceki koşu 284/291); 27 soru eskisiyle aynı yoldan geçer (aynı talimat ve araçlar),

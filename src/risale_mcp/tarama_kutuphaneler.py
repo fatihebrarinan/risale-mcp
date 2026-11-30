@@ -213,16 +213,66 @@ async def other_libraries(libraries, chosen: tuple[str, ...], topic: str, arabic
     found = await asyncio.gather(*((tefsir_part(libraries.clients[k], arabic, query, phrase) if k == "tefsir" else
                                     PARTS[k](libraries.clients[k], arabic, query)) for k in open_),
                                  return_exceptions=True)
-    out, page = {}, {}
+    out, page, counts = {}, {}, {}
     for k, part in zip(open_, found):
         if isinstance(part, Exception):
             out[k] = {"error": "not reachable now"}
             continue
         page[k] = part.pop("_all", [])
+        if part.get("word_total") is not None:          # sondaki "bütün yerler" ekine yalnız sayı (yer listesi değil)
+            counts[k] = {"words": list(dict.fromkeys(arabic)), "total": part["word_total"],
+                         "by_work": part.get("by_work") or {}}
         out[k] = part
+    if counts:
+        page[COUNTS] = counts
     out["note"] = NOTE
     out["_page"] = page
     return out
+
+
+COUNTS = "_counts"           # sayfa verisinde öbür kütüphanelerin kelime sayıları (kütüphane adıyla karışmasın)
+COUNT_TITLES = {"tefsir": ("Tefsirlerde", "cümle"), "hadis": ("Hadis kitaplarında", "rivayet"),
+                "klasik": ("Klasik eserlerde", "cümle")}
+COUNT_WORKS = 5             # sayı satırında adıyla anılan en çok eser
+
+
+def number(n: int) -> str:
+    """Türkçe binlik ayırıcıyla: 2340 -> "2.340"."""
+    return f"{n:,}".replace(",", ".")
+
+
+def _work_label(kutuphane: str, slug: str) -> str:
+    """Tefsirde müfessirin adı (eserler müfessiriyle bilinir), klasikte eserin adı (Gazâlî'nin iki eseri var)."""
+    from risale_mcp import catalog
+    try:
+        work = catalog.get_work(slug)
+    except Exception:
+        return slug
+    return (work.author if kutuphane == "tefsir" else work.title) or slug
+
+
+def count_lines(page: dict | None) -> tuple[list[str], list[str]]:
+    """S15.4: taramanın "bütün yerler" ekinde öbür kütüphanelerin kelime sayıları: (başlığa girecek kısa sayılar,
+    gövde satırları). Yer listesi verilmez: tefsirde bir kelime binlerce cümlede geçer ve sayfaya yalnız ilk
+    isabetler gelir; sayılar kelime aramasının toplamıdır (`total`, `by_work`). Kelimeler Risale'ninkiyle aynı
+    değildir (modelin Arapça kelimeleri), bu yüzden ayrı satırda kendi kelimeleriyle durur."""
+    counts = (page or {}).get(COUNTS) or {}
+    short, lines = [], []
+    for k in ("tefsir", "hadis", "klasik"):
+        c = counts.get(k)
+        if not c or not c.get("total"):
+            continue
+        title, unit = COUNT_TITLES[k]
+        short.append(f"{title.lower()} {number(c['total'])} {unit}")
+        works = sorted((c.get("by_work") or {}).items(), key=lambda kv: -kv[1])
+        detail = ", ".join(f"{_work_label(k, w)} {number(n)}" for w, n in works[:COUNT_WORKS])
+        if len(works) > COUNT_WORKS:
+            detail += " …"
+        lines.append(f"- {title}: {number(c['total'])} {unit}" + (f" ({detail})" if detail else ""))
+    if lines and (words := next((c["words"] for c in counts.values() if c.get("words")), None)):
+        lines.insert(0, f"**Öbür kütüphanelerde**, Arapça kelimelerle ({'، '.join(words)}). Burada yalnız sayı "
+                        "verilir, yer listesi verilmez:")
+    return short, lines
 
 
 def other_library_lines(page: dict | None, mentioned) -> list[str]:

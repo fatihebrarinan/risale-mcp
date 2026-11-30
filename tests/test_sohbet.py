@@ -693,8 +693,22 @@ def test_s13_13_other_places_skip_earlier_reads_and_full_list():
     assert listed.splitlines()[2:] == ["- Şualar › Meyve Risalesi (Tarihçe-i Hayat'ta da)"]
     every = sohbet.all_places([{"id": "sozler/10", "ref": "Sözler › Onuncu Söz", "sentences": 80},
                                {"id": "sualar/11", "ref": "Şualar › Meyve Risalesi", "sentences": 28}])
-    assert every.startswith(":::ek Kelimelerin geçtiği bütün yerler: 108 cümle, 2 yer") and every.endswith("\n:::")
+    assert every.startswith(":::ek Kelimelerin Risale-i Nur'da geçtiği bütün yerler: 108 cümle, 2 yer") \
+        and every.endswith("\n:::")
     assert "- Sözler › Onuncu Söz · 80 cümle" in every and sohbet.all_places([]) == ""
+    # S15.4: açık öbür kütüphanelerin yalnız sayısı, kendi Arapça kelimeleriyle; yer listesi Risale'nin
+    libraries = {"tefsir": [], "_counts": {
+        "tefsir": {"words": ["الحشر"], "total": 2340, "by_work": {"razi": 610, "alusi": 420}},
+        "hadis": {"words": ["الحشر"], "total": 38, "by_work": {}}}}
+    every = sohbet.all_places([{"id": "sozler/10", "ref": "Sözler › Onuncu Söz", "sentences": 80}],
+                              [("survey", {}, _json.dumps({"terms": ["haşr*"]}), False)], libraries)
+    lines = every.splitlines()
+    assert lines[0] == (":::ek Kelimelerin geçtiği bütün yerler: Risale-i Nur'da 80 cümle, 1 yer, tefsirlerde 2.340 "
+                        "cümle, hadis kitaplarında 38 rivayet " + sohbet.ALL_PLACES_NOTE)
+    assert "**Risale-i Nur'da**, kelimeler: haşr* (80 cümle, 1 yer):" in lines
+    assert "- Tefsirlerde: 2.340 cümle (Fahreddîn er-Râzî 610, Şihâbüddîn el-Âlûsî 420)" in lines
+    assert "- Hadis kitaplarında: 38 rivayet" in lines and any("الحشر" in x for x in lines)
+    assert ";" not in every                       # okuyucuya giden metinde noktalı virgül yok
 
 
 @needs_db

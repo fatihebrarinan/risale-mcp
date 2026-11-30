@@ -1760,7 +1760,7 @@ class Chat:
                 earlier = earlier_places(history)
                 if others := other_places(tally.calls, checked.sources, earlier, tally.survey_libraries):
                     markdown, raw = markdown + "\n\n" + others, raw + "\n\n" + others
-                if every := all_places(tally.survey_places):    # yalnız sayfada: geçmişe (modele) girmez
+                if every := all_places(tally.survey_places, tally.calls, tally.survey_libraries):    # yalnız sayfada
                     markdown += "\n\n" + every
             if "verse_places" in kip.post:                      # S13.17: âyet çalışmasında okunmayan yerler
                 from risale_mcp import ayet_dosyasi
@@ -1852,8 +1852,7 @@ OTHER_PLACES = 15           # konu taramasının sonundaki aday listesinde en ç
 OTHER_PLACES_TITLE = "**Konunun geçtiği öbür yerler** (sayfanın aramasından adaylar, okunmadı, sırası hüküm değildir)"
 PAGE_ONLY = "_page"         # yerel aracın sonucunda API'ye gitmeyen kısım (S13.13)
 PAGE_LIBRARIES = "_page_libraries"     # S15.2: taramanın öbür kütüphanelerdeki adayları (API'ye gitmez)
-ALL_PLACES_TITLE = ("Kelimelerin geçtiği bütün yerler: {sentences} cümle, {places} yer (kelimeye göre sayıldı, aynı "
-                    "harflerle yazılan başka kelimeler de girmiş olabilir)")
+ALL_PLACES_NOTE = "(kelimeye göre sayıldı, aynı harflerle yazılan başka kelimeler de girmiş olabilir)"
 
 
 def _also(c: dict) -> str:
@@ -1914,14 +1913,39 @@ def other_places(calls: list, sources: list[dict], earlier: set[str] = frozenset
     return OTHER_PLACES_TITLE + "\n\n" + "\n".join(lines)
 
 
-def all_places(places: list | None) -> str:
+def _survey_terms(calls: list) -> list[str]:
+    """Taramanın Risale'de saydığı kelimeler (dosyanın `terms`'i)."""
+    for name, _, result, error in calls or []:
+        if name == "survey" and not error:
+            try:
+                return [str(t) for t in json.loads(result).get("terms") or []]
+            except (ValueError, AttributeError):
+                return []
+    return []
+
+
+def all_places(places: list | None, calls: list | None = None, libraries: dict | None = None) -> str:
     """S13.13: kelimelerin geçtiği bütün yerler ve sayıları, kapalı bir ek ("her yeri say" isteği; öbür yerler
-    listesi 15'le sınırlı). Okunup okunmadığına bakılmaz: sayımdır, hüküm değildir."""
-    if not places:
+    listesi 15'le sınırlı). Okunup okunmadığına bakılmaz: sayımdır, hüküm değildir. Yer listesi yalnız Risale'nindir
+    (başlık bunu söyler). S15.4: açık öbür kütüphanelerin kelime sayıları ayrı satırlarda, kendi (Arapça) kelimeleriyle
+    (`tarama_kutuphaneler.count_lines`); "Risale-i Nur'dan" modunda öbür kütüphane açılmadığı için yalnız Risale."""
+    from risale_mcp.tarama_kutuphaneler import count_lines, number
+    short, others = count_lines(libraries)
+    if not places and not others:
         return ""
-    title = ALL_PLACES_TITLE.format(sentences=sum(p["sentences"] for p in places), places=len(places))
-    lines = [f"- {p['ref']}{_also(p)} · {p['sentences']} cümle" for p in places]
-    return f":::ek {title}\n" + "\n".join(lines) + "\n:::"
+    sentences, count = sum(p["sentences"] for p in places or []), len(places or [])
+    risale = f"{number(sentences)} cümle, {number(count)} yer"
+    if not others:
+        title = f"Kelimelerin Risale-i Nur'da geçtiği bütün yerler: {risale} {ALL_PLACES_NOTE}"
+        body = [f"- {p['ref']}{_also(p)} · {p['sentences']} cümle" for p in places]
+    else:
+        title = (f"Kelimelerin geçtiği bütün yerler: Risale-i Nur'da {risale}, " + ", ".join(short)
+                 + f" {ALL_PLACES_NOTE}")
+        terms = _survey_terms(calls)
+        body = [f"**Risale-i Nur'da**" + (f", kelimeler: {', '.join(terms)}" if terms else "") + f" ({risale}):", ""]
+        body += [f"- {p['ref']}{_also(p)} · {p['sentences']} cümle" for p in places or []] or ["- Geçmiyor."]
+        body += ["", *others[:1], "", *others[1:]]
+    return f":::ek {title}\n" + "\n".join(body) + "\n:::"
 
 
 SCOPE_TITLE = "Bu cevabın dayandığı okumalar"
