@@ -103,7 +103,7 @@ sonra yönlendirici. S14.6'dan sonra. Konu taramasının öbür kütüphanelere 
   es-Sîre'si, İbn Sa'd'ın et-Tabakāt'ı ve öbürleri), OpenITI'de sabit commit, lisans. **Kapı:** kullanıcı listeyi onaylar.
 - **E9.3 Ayrıştırma:** `klasik` koleksiyonuna (ayrı eklenti gerekmez), klasik sunucusu ve sohbette Klasik eserler
   kütüphanesiyle.
-- **E9.4** Siyer modu (S14.7).
+- **E9.4** Siyer soruları: ayrı mod yok (S15, kullanıcının kararı 2026-11-30).
 
 ### E10 Fıkıh (en son)
 

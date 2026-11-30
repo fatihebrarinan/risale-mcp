@@ -59,3 +59,14 @@ bölüm künyesi). Her aşama tek başına işe yarar.
 Her katman ayrı: kütüphane başına kapsam (beklenen birimlerin kaçı dosyada; modelsiz, bedava), cevabın atıfları, kip
 başına konuşma setleri (`tests/golden/sohbet_konusmalar/`, `## ad [kip: …]`), yönlendirici için soru → kip seti
 (kullanıcıların sorularından değil, bizim yazdığımız setlerden: konuşmaları ekip okumaz).
+
+## Kararlar (kullanıcı, 2026-11-30; S15)
+
+1. Menüde 5 mod: Otomatik (varsayılan), Risale-i Nur'dan, Konu taraması, Âyet çalışması, Hadis çalışması. "Serbest
+   soru" Otomatik'in içindedir (kural tutmazsa).
+2. Otomatik kurallarla seçer (model çağrısı yok), yalnız açık durumlarda; seçtiğinde cevabın başında not ve "Serbest
+   soru olarak sor". Okuyucunun seçtiği mod tek soru sürer, "Risale-i Nur'dan" kapatılana kadar.
+3. Hadis çalışmasında asıl kaynak hadis kütüphanesidir; Risale yalnız o hadisi anıyorsa girer.
+4. Kavram ve terim konu taramasına katılır. Ders, beni sına, müzakere, karşılaştırma yapılmaz (ihtiyaç olursa sonra).
+   Siyer ve fıkıh ayrı mod olmaz.
+5. MCP hazır komutları ve skill'ler kip kaydından dizin incelemeleri bittikten sonra üretilir.

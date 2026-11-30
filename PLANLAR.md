@@ -80,6 +80,9 @@ tutulur: kullanıcının kararı, 2026-11-19 ve 2026-11-27; eski notlar `KAYIT.m
   yeni adlar incelemede. Risale ("Risale-i Nur Library") bir inceleme uzmanında. **Karar:** Risale başvurusuna
   dokunulmaz (silinmez, yeniden gönderilmez, e-posta yok), yedek yol (`risale.risalemcp.com`) plandan çıktı. Okuyucuya
   plugin üzerinden ulaşılır: yayına girince Claude kurulum sayfalarının başına plugin yolu ve Yenilikler yazısı (S4.7).
+- **Şimdi (2026-11-30): S15 planlandı** (kullanıcının kararları, ayrıntı aşağıda S15). Menüde 5 mod: Otomatik
+  (varsayılan, kurallarla seçer), Risale-i Nur'dan, Konu taraması, Âyet çalışması, Hadis çalışması. Sıradaki adım
+  S15.1 (hadis çalışması).
 - **Son adım (2026-11-29 gece): S13.19.1 bitti ve yayında** (paylaşım bağlantısı; ayrıntı `KAYIT.md` › S13.19.1).
   Kullanıcı canlıda denedi: hepsi çalışıyor. **Önde S15** (modlar). Ana depoya push kullanıcıda.
 - **Önceki adım (2026-11-29 gece): S18 bitti ve yayında** ("Google ile devam et"; ayrıntı `KAYIT.md` › S18).
@@ -115,9 +118,9 @@ Tefsir verisine 2026-12-13'te, D5 kuyruğu durunca tek dokunuş (B3, E6, D16), o
 
 | Sıra | Kimlik | İş | Eski adı |
 |---:|---|---|---|
-| 1 | S15 | Modlar: ders, beni sına, müzakere, kavram ve terim, karşılaştırma, hadis kontrolü, konu taramasının genişlemesi, yönlendirici | S13.18, S14.7 |
-| 2 | E9 | Siyer kütüphanesi: seçim ölçütü, eser listesi, `klasik` koleksiyonuna ayrıştırma, siyer modu | |
-| 3 | E10 | Fıkıh kütüphanesi: sınır belgesi, dört mezhebin dengeli listesi, fetva tuzaklı ölçü, ayrıştırma, fıkıh modu | |
+| 1 | S15 | Modlar: hadis çalışması, konu taramasının genişlemesi ve kavram eki, Otomatik mod (kurallı seçim) | S13.18, S14.7 |
+| 2 | E9 | Siyer kütüphanesi: seçim ölçütü, eser listesi, `klasik` koleksiyonuna ayrıştırma, siyer soruları (mod yok) | |
+| 3 | E10 | Fıkıh kütüphanesi: sınır belgesi, dört mezhebin dengeli listesi, fetva tuzaklı ölçü, ayrıştırma, fıkıh soruları (mod yok) | |
 | — | B3, E6, D16 | **2026-12-13'te, D5 kuyruğu durunca** (hangi adımda olunursa olunsun): tek tefsir kurulumu (B3 uzun cümleler ve kayan âyet birimleri, E6 Elmalılı, el-Bahru'l-Muhît), Bakara'nın maliyet raporu ve hesap kararı | |
 | 4 | E7 | Hadis: (a) rivayet grupları, (c) yalnız Türkçe aktarılan hadisler | HA7 |
 | 5 | S13.19.2 | Lügat: alıntıda kelimeye dokununca anlamı | S13 (5) |
@@ -138,19 +141,35 @@ Tefsir verisine 2026-12-13'te, D5 kuyruğu durunca tek dokunuş (B3, E6, D16), o
   - S13.19.4 Defter: alıntıyı kişisel deftere kaydetmek.
   - S13.19.5 Okuma platformuyla bağ ("bu bölüm hakkında sor").
   - S13.19.6 Cevap uzunluğu: kısa ya da ayrıntılı.
-- S15 **Modlar** (kullanıcının kararı, 2026-11-28 akşam: S13.18 ve S14.7 tek yeni iş, bölünmez; eski S13 (4) ve
-  S13.12'nin 3.–4. aşaması): ders (Word), beni sına, müzakere, kavram ve terim, karşılaştırma, hadis kontrolü (bugünkü
-  hadis kütüphanesiyle), konu taramasının öbür kütüphanelere genişlemesi (`docs/s14-acilis-plani.md` 2.10; genel
-  sayfadaki adı bugün "Risale-i Nur'da konu taraması", `Kip.risale_scope`), en sonda yönlendirici (önce öneri, sonra
-  otomatik kip). Kip kaydı tek kaynak (`kipler.py`; MCP hazır komutları ve eklentinin skill'leri de ondan). İçerik
-  bekleyen modlar kendi işlerinde: siyer olayı E9.4, fıkıh E10.5.
+- S15 **Modlar** (kullanıcının kararı, 2026-11-28 akşam: S13.18 ve S14.7 tek iş; kapsamı 2026-11-30'da daraldı,
+  kullanıcının kararları). İlke: mod az olur, okuyucunun kafası karışmasın; bir mod ancak sunucu modelin tek başına
+  iyi yapamadığı bir iş yapıyorsa (dosya topluyorsa) mod olur. Menü (yayındaki tek sayfa, `chat.ayinedar.org`):
+  **Otomatik** (varsayılan), **Risale-i Nur'dan**, **Konu taraması**, **Âyet çalışması**, **Hadis çalışması**.
+  "Serbest soru" menüden çıkar: Otomatik'te kural tutmazsa soru serbest soru olarak cevaplanır.
+  - S15.1 **Hadis çalışması** ("Bir söz ya da hadis yazın…"): asıl kaynak hadis kütüphanesidir (rivayetler, metin,
+    dereceler âlimin adıyla, hüküm yok); Risale yalnız o hadisi anıyorsa (veride bağı kayıtlıysa) girer, yoksa cevapta
+    Risale bölümü olmaz. Sunucunun dosyası (`hadis_file`), talimat, ölçü seti; mod hadis kütüphanesini kendisi açar.
+  - S15.2 **Konu taramasının genişlemesi** (`docs/s14-acilis-plani.md` 2.10): açık kütüphanelerde de tarar (bugün
+    "Risale-i Nur'da konu taraması", `Kip.risale_scope`). **Kavram ve terim** ayrı mod değildir, buraya katılır:
+    konu bir terimse dosyaya lügatin maddesi, el-Müfredât ve et-Ta'rîfât'ın tarifi, Risale'nin tarif cümleleri eklenir.
+  - S15.3 **Otomatik mod**: kurallarla (model çağrısı yok) yalnız açık durumlarda bir mod seçer (sûre adı ve âyet
+    numarası → âyet çalışması, "hadis mi" → hadis çalışması, "nerelerde geçiyor" → konu taraması); emin olunamayan soru
+    serbest soru olarak cevaplanır. Seçtiğinde cevabın başında tek satır not: "Âyet çalışmasıyla cevaplandı · Serbest
+    soru olarak sor"; kural tutmazsa not yok. Okuyucunun seçtiği Konu taraması, Âyet ve Hadis çalışması tek soru sürer,
+    sonra Otomatik'e döner; "Risale-i Nur'dan" okuyucu kapatana kadar açık kalır (alışkanlık seçimi; K2). Ölçü: bizim
+    yazdığımız soru → mod seti. Kurallar yanlış götürür ya da çok kaçırırsa model seçimi düşünülür.
+  - **Yapılmayanlar** (kullanıcının kararı, 2026-11-30; ihtiyaç olursa sonra): ders planı (Word) ve beni sına düğmeleri,
+    müzakere, karşılaştırma. Siyer ve fıkıh ayrı mod olmaz (siyer serbest soru ve konu taramasıyla, fıkıh sınır
+    kuralları talimatta her zaman); kütüphanelerinin varsayılanı ve adı E9 ve E10'da kararlaştırılır.
+  - **MCP hazır komutları ve eklentinin skill'leri** kip kaydından incelemeler bittikten sonra üretilir (dizinlerde
+    inceleme sürüyor, yeni sürüm yeniden taranır).
 - E9 **Siyer kütüphanesi** (S14'ten doğdu; `docs/s14-acilis-plani.md` › E9): E9.1 genel platform için yazılı seçim
   ölçütü, E9.2 eser listesi ve kaynak (kullanıcı onaylar; bugün Mevâhib, eş-Şifâ, Delâil var; İbn Hişâm, İbn Sa'd
-  aday), E9.3 `klasik` koleksiyonuna ayrıştırma (ayrı eklenti yok), E9.4 siyer modu (S15'in kip kaydıyla).
+  aday), E9.3 `klasik` koleksiyonuna ayrıştırma (ayrı eklenti yok), E9.4 siyer soruları (ayrı mod yok, S15; 2026-11-30).
 - E10 **Fıkıh kütüphanesi** (siyerden sonra, kullanıcının kararı 2026-11-28 akşam; önce "en son"du;
   `docs/s14-acilis-plani.md` › E10): E10.1 sınır belgesi (kitapların dediği mezhebiyle, hüküm yok, kişiye özel soruda
   ehline yönlendirme; S14.1 K5), E10.2 dört mezhebin dengeli eser listesi, E10.3 fetva tuzaklı ölçü seti,
-  E10.4 ayrıştırma, E10.5 fıkıh modu (S15'in kip kaydıyla); ayrı eklenti ileride.
+  E10.4 ayrıştırma, E10.5 fıkıh soruları (ayrı mod yok, sınır kuralları talimatta, S15; 2026-11-30); ayrı eklenti ileride.
 - E7 **Hadis tarafını derinleştirmek** (kullanıcının kararı, 2026-11-22; kullanımda hadis eklentisi Risale'yi geçti,
   2026-11-20–22): (a) hadis – hadis rivayet grupları (Y2.1'in kalanı): aynı hadisin rivayetleri, lafızla (mekanik);
   (c) yalnız Türkçe aktarılan hadisler (HA7, 101 aday cümle, Adım 4): künye varsa künyenin bölgesinde aranır. (b) yeni
