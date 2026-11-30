@@ -71,14 +71,14 @@ Sıra kullanıcının kararıdır. Sıranın ve "Sıradaki"nin tarihli geçmiş 
 
 **Şimdi** (her adımda güncellenir; yalnız şu an yapılan iş, kullanıcıdan beklenen ve tarihli hatırlatmalar, kısa
 tutulur: kullanıcının kararı, 2026-11-19 ve 2026-11-27; eski notlar `KAYIT.md` › "Sıradaki'nin notları"):
-- **Şu an (2026-11-30 akşam): S21** (kaynağın Arapçasının Türkçesi). S21.1–S21.4 yerelde bitti, yayında değil:
-  çekirdek `tercume.py`, sohbet paneli (seçim, damga, kopyalama damgası, rehberde adım, gizlilik sayfaları), okuma
-  platformu (Müfessirler, Caddy yolu, platform rehberi, eklentilerin gizlilik sayfası), ölçü (28 parça, iki model de
-  hatasız; Sonnet daha isabetli, istek başına ≈1 sent, Haiku ≈0,1 sent). Testler ve iki tarayıcı denemesi temiz.
-  **Model Haiku** (kullanıcının kararı: Sonnet'le fark maliyete değmez, tercüme damgalı, hata payı göze alınır).
-  Günlük haklar: hesap 60, hesapsız 12, platform 150 cümle. **Sonra (S21.5):** `scripts/deploy.sh --code`
-  (Caddyfile değişti), platform için taslak sunucusuna kod ve bütün birimlerin yeniden kurulması (`oku-veri.py --gonder`),
-  duyuru taslağı.
+- **Şu an (2026-11-30 akşam): S21** (kaynağın Arapçasının Türkçesi). S21.1–S21.4 bitti. **Sohbette yayında**
+  (`scripts/deploy.sh --code`: araç çıktısı farksız, Caddy yeniden yüklendi; canlıda hesapsız okuyucuyla denendi).
+  Model Haiku (kullanıcının kararı: Sonnet'le fark maliyete değmez, tercüme damgalı, hata payı göze alınır). Günlük
+  haklar: hesap 60, hesapsız 12, platform 150 cümle. **Platform:** kod taslak sunucusunda bekliyor (D5 kuyruğu
+  sıradaki birime geçince devreye girer), ardından bütün birimler yeniden kurulup gönderilir (`d1-arka` işi `oku-t2`,
+  `oku-veri.py --gonder`). Platformun `/api/tercume` yolu yayında. **Kullanıcıdan:** duyuru taslağı
+  (`docs/yenilikler/2026-11-30-arapca-metnin-turkcesi.md`, önizlemesi lab.ayinedar.org › Okumalar › Yazı taslakları)
+  okunup yayımlanır (`python3 scripts/site-uret.py yayinla yenilikler/arapca-metnin-turkcesi --gonder`).
 - **Haber (2026-11-30): OpenAI üç eklentiyi kabul etti** (Risale-i Nur Library, Hadith Library, Tafsir Library);
   Classical Islamic Library hâlâ incelemede ("Bekleyen" › S4.1). Kullanıcı üçünü yayımladı. Aynı gün ChatGPT kurulum
   sayfaları (TR, EN), eklenti sayfaları ve belgeler dizinden ekleme yoluyla yayında (Eklentiler › Eklenti ara: `risale`,
