@@ -1342,6 +1342,8 @@ def status_line(library, name: str, args: dict) -> str:
                 return f"{_sura(args)} âyetinin Risale'deki ve tefsirlerdeki yerleri toplanıyor"
             case "survey":
                 return f"“{_short(args.get('topic'))}” konusunun eserlerdeki yerleri toplanıyor"
+            case "hadith_file":
+                return f"“{_short(args.get('saying') or args.get('arabic'))}” hadis kitaplarında aranıyor"
             case "search_all":
                 return f"Bütün kütüphanelerde “{_short(args.get('query'))}” anlamına yakın yerler aranıyor"
     except Exception:
@@ -1656,6 +1658,17 @@ class Chat:
                 page = result.pop("_page", None)
                 return {"type": "tool_result", "tool_use_id": block.id, PAGE_ONLY: page,
                         "content": json.dumps(result, ensure_ascii=False, separators=(",", ":"))}
+            if block.name == "hadith_file":          # S15.1: hadis çalışması
+                from risale_mcp import hadis_dosyasi
+                try:
+                    result = await hadis_dosyasi.hadith_file(self.library, self.libraries, str(args.get("saying") or ""),
+                                                             str(args.get("arabic") or ""),
+                                                             str(args.get("citation") or ""))
+                except LookupError as e:
+                    raise ValueError(str(e)) from None
+                page = result.pop("_page", None)
+                return {"type": "tool_result", "tool_use_id": block.id, PAGE_ONLY: page,
+                        "content": json.dumps(result, ensure_ascii=False, separators=(",", ":"))}
             raise ValueError(f"Unknown tool {block.name}.")
         except ValueError as e:
             return {"type": "tool_result", "tool_use_id": block.id, "content": str(e), "is_error": True}
@@ -1722,6 +1735,11 @@ class Chat:
                     _SENTENCE_PART.sub("", str((a or {}).get("section") or (a or {}).get("id") or "").split("..")[0])
                     for n, a, _, e in tally.calls if not e and n in ("read_section", "get_passage")}
                 if rest := ayet_dosyasi.verse_places(tally.survey_places, checked.sources, done_reads):
+                    markdown += "\n\n" + rest
+            if "hadith_places" in kip.post:                     # S15.1: hadis çalışmasında okunmayan yerler
+                from risale_mcp import hadis_dosyasi
+                done_reads = read_ids(tally.calls) | foreign_read_ids(tally.calls)
+                if rest := hadis_dosyasi.hadith_places(tally.survey_places, checked.sources, done_reads):
                     markdown += "\n\n" + rest
             yield "done", {"markdown": markdown, "raw": raw, "sources": checked.sources, "mode": kip.id,
                            "libraries": list(chosen),

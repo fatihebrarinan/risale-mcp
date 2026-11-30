@@ -62,6 +62,28 @@ Arabic quoted exactly with your labelled translation); then your interpretation 
 under its own heading, where any relation between the works is yours. Do not list the units or places you did not \
 read: the page adds them. Follow verse_file's note about the Hadith Library."""
 
+HADITH_INSTRUCTIONS = """\
+Mode chosen by the reader: hadith study (a saying presented as a hadith, in the hadith collections first).
+1. Call hadith_file once with the saying as the reader wrote it; add arabic with its Arabic wording if the reader \
+gave it or it has a well-known Arabic wording (only a search key: it counts as found only if the file finds it), and \
+citation if the reader gave a reference (Buharî, Ezân: 148). The file returns the reports, each with why it came \
+(words: the Arabic occurs in it; citation: in the cited chapter's region; meaning: close in meaning, possibly another \
+saying), the scholars' layers as the edition gives them, the book's warning (book_note), and the Risale-i Nur's \
+places only if the Risale quotes this saying or is tied to these reports.
+2. Read with hadis_get_hadith the reports that carry the saying (words first, then citation; at most five). A \
+report that came only by meaning is this saying only if its words show it: say so when you use one.
+3. Open with one or two sentences on what the books hold: in which books the saying's words were found (a report \
+whose why is words), or, if none came by words, that it was not found with these words in these books, which never \
+means it is not a hadith. Then, with short headings: in the hadith books (each report apart: book and number, its \
+words quoted exactly in a block, the layers with the scholar's name, the book_note in your own words); every \
+translation of yours, in a block or in a sentence, begins with "Yapay zekâ tercümesi:"; then, only if the file gives \
+risale places, in the Risale-i Nur (read the places with get_passage before quoting; give the hadith_support \
+evidence in plain words; publisher_footnotes are the publishers' references, never the Risale's own: do not say the \
+Risale names a source unless its text does); if the file says there is no Risale tie, write no Risale section and \
+do not mention the Risale. Never rule on a report yourself, and never weigh the reports against each other ("the \
+real source", "the safest"): give what each book says. Keep any interpretation short, under its own heading. Do not \
+list the reports or places you did not read: the page adds them."""
+
 KIPLER: dict[str, Kip] = {k.id: k for k in (
     Kip("serbest", "Serbest soru", "Risale-i Nur'a dair bir soru yazın", general_hint="Bir soru yazın"),
     # S14.1 K2 (kullanıcının kararı, 2026-11-28): "Risale-i Nur'dan cevapla" seçeneği; açıkken bugünkü davranış aynen
@@ -73,6 +95,9 @@ KIPLER: dict[str, Kip] = {k.id: k for k in (
     Kip("ayet", "Âyet çalışması", "Bir âyet yazın (Bakara 255, Âyetü'l-Kürsî), Risale'de ve tefsirlerde birlikte bakalım",
         instructions=VERSE_INSTRUCTIONS, tools=("verse_file",), post=("verse_places",), libraries=("tefsir",),
         general_hint="Bir âyet yazın (Bakara 255, Âyetü'l-Kürsî), tefsirlerde ve Risale-i Nur'da birlikte bakalım"),
+    # S15.1 (kullanıcının kararı, 2026-11-30): asıl kaynak hadis kitapları; Risale yalnız o hadisi anıyorsa
+    Kip("hadis", "Hadis çalışması", "Bir söz ya da hadis yazın, hadis kitaplarında arayalım",
+        instructions=HADITH_INSTRUCTIONS, tools=("hadith_file",), post=("hadith_places",), libraries=("hadis",)),
 )}
 DEFAULT = "serbest"
 
@@ -130,6 +155,23 @@ VERSE_TOOL = {
         "required": ["sura", "ayah"],
     },
 }
+HADITH_TOOL = {
+    "name": "hadith_file",
+    "description": ("Gather a hadith study's file: the reports in the hadith collections that carry a saying (by its "
+                    "Arabic words, by a citation, by meaning), each with why it came, the scholars' layers and the "
+                    "book's warning; and the places in the Risale-i Nur only if the Risale quotes the saying or is tied "
+                    "to these reports. Call it once at the start of a hadith study."),
+    "input_schema": {
+        "type": "object",
+        "properties": {
+            "saying": {"type": "string", "description": "The saying as the reader wrote it (any language)."},
+            "arabic": {"type": "string", "description": ("Its Arabic wording, if the reader gave it or it has a "
+                                                         "well-known one (a search key only).")},
+            "citation": {"type": "string", "description": "A reference the reader gave, e.g. 'Buharî, Ezân: 148'."},
+        },
+        "required": ["saying"],
+    },
+}
 # S14.4 (genel setin ölçümü, 2026-11-28): genel sayfada model ilk aramayı Risale'nin `semantic_search`'üyle yapıyor,
 # Türkçe ve zengin sonuçla yetinip öbür kütüphanelere hiç bakmıyordu (yalnız Risale'den cevaplanan yedi sorunun
 # yedisinde ilk adım buydu). Bu araç anlamca aramayı bütün açık kütüphanelerde birlikte yapar ve sonuçları kütüphane
@@ -148,4 +190,5 @@ SEARCH_ALL_TOOL = {
         "required": ["query"],
     },
 }
-LOCAL_TOOLS = {"survey": SURVEY_TOOL, "verse_file": VERSE_TOOL, "search_all": SEARCH_ALL_TOOL}
+LOCAL_TOOLS = {"survey": SURVEY_TOOL, "verse_file": VERSE_TOOL, "hadith_file": HADITH_TOOL,
+               "search_all": SEARCH_ALL_TOOL}

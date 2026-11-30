@@ -1,0 +1,241 @@
+"""S15.1: sohbetin hadis çalışması kipinin dosyası (`hadith_file`). Âyet çalışmasının (`ayet_dosyasi.py`) kalıbı:
+dosyayı sunucu mekanik olarak kurar, model okuyacağını seçer, cevapta anılmayanları sunucu ekler.
+
+Kullanıcının kararları (2026-11-30, `PLANLAR.md` S15):
+
+- **Asıl kaynak hadis kütüphanesidir.** Dosya önce rivayetleri verir: sözün kelimeleriyle bulunanlar (kelime araması),
+  okuyucunun verdiği künyenin bölgesindekiler ve anlamca yakın olanlar; her biri neden geldiğiyle, kitabıyla,
+  âlimlerin katmanlarıyla (Zehebî, Elbânî, muhakkik: kitabın verdiği hâliyle) ve kitap uyarısıyla (Keşfü'l-Hafâ).
+- **Risale yalnız o hadisi anıyorsa girer:** kelimeyle ya da künyeyle bulunan rivayete kayıtlı bağı olan yerler
+  (`in_risale`; anlamca yakın rivayetin bağı başka bir hadisin olabilir, alınmaz) ve Risale'de bu Arapçanın
+  hadis parçası olarak geçtiği yerler (`find_hadith`, dayanağıyla). İkisi de yoksa dosyada Risale bölümü yoktur ve
+  talimat cevapta Risale'yi anmayı yasaklar.
+- **Hüküm verilmez:** dosya derece uydurmaz, yalnız kaynağın katmanını taşır. Kelimeyle bulunamamak hadis değildir
+  demek değildir.
+
+Model sözü okuyucunun yazdığı gibi verir; Arapçasını biliyorsa `arabic` olarak da verir (yalnız arama anahtarıdır,
+bulunmadıkça bulgu sayılmaz). Dosya modele kısa gider: rivayetin metni kısaltılır, okunacak olan `hadis_get_hadith`
+ile okunur.
+"""
+
+import asyncio
+import json
+import re
+
+WORD_HITS = 10              # kelime aramasından dosyaya giren en çok rivayet
+WORD_SEARCH = 30            # kelime aramasında istenen (kitap sırasıyla dizilip `WORD_HITS`'e kesilir)
+# Kelimeyle bulunanlar kitapların kütüphanedeki sırasıyla (`lib_books.ord`: Kütüb-i Sitte önde, derlemeler ve
+# Keşfü'l-Hafâ sonda): kelime araması kısa metni öne çıkarıyor, "Ameller niyetlere göredir"de Keşfü'l-Hafâ'nın tek
+# satırlık kayıtları Müslim, Tirmizî ve Nesâî'nin önüne geçiyordu (S15.1 ölçümü, G5).
+BOOK_ORDER = ("bukhari", "muslim", "abudawud", "tirmidhi", "nasai", "ibnmajah", "malik", "musned", "darimi",
+              "mucem-sagir", "mustedrek", "delail", "sifa", "ihsan", "mecma", "kenz", "feyz", "kesfulhafa")
+MEANING_HITS = 6            # anlamca aramadan en çok rivayet
+CITATION_HITS = 6           # künyenin bölgesinden en çok rivayet
+DETAILED = 10               # katmanları ve Risale bağları okunan rivayet (get_hadith)
+TEXT_CHARS = 320            # dosyadaki rivayet metninin en çok karakteri
+RISALE_PLACES = 8           # Risale'de en çok yer
+_ARABIC = re.compile(r"[؀-ۿ]")
+_ARABIC_RUN = re.compile(r"[؀-ۿ][؀-ۿ\s]*[؀-ۿ]")
+
+
+def arabic_of(saying: str, arabic: str = "") -> str:
+    """Aramanın Arapçası: modelin verdiği, yoksa okuyucunun sözündeki en uzun Arapça kısım."""
+    if arabic and _ARABIC.search(arabic):
+        return arabic.strip()
+    runs = _ARABIC_RUN.findall(saying or "")
+    return max(runs, key=len).strip() if runs else ""
+
+
+def _short(text: str, n: int = TEXT_CHARS) -> str:
+    text = " ".join(str(text or "").split())
+    return text if len(text) <= n else text[:n].rstrip() + "…"
+
+
+async def _call(client, name: str, args: dict) -> dict | None:
+    try:
+        text, error = await client.call(name, args)
+    except Exception:
+        import logging
+        logging.exception("sohbet: hadis dosyası %s", name)
+        return None
+    if error:
+        return None
+    try:
+        return json.loads(text)
+    except ValueError:
+        return None
+
+
+def _loose(words: list[str]) -> str:
+    """Son kelimenin sonu yıldızlı: lafız farkı ("بالنيات" / "بالنية", Müslim ve Nesâî'nin rivayeti)."""
+    last = words[-1]
+    return " ".join(words[:-1] + [last[:-2] + "*"]) if len(last) >= 5 else ""
+
+
+async def _word_search(client, arabic: str) -> list[dict]:
+    """Önce bütün kelimeler (son kelimenin sonu serbest olanla birlikte); bulunmazsa ilk beş, sonra ilk üç kelime
+    (müellif ve nâşirler sözü kısaltarak da anar)."""
+    words = arabic.split()
+    tries = [[arabic] + ([_loose(words)] if _loose(words) else [])] + \
+        ([[" ".join(words[:5])]] if len(words) > 5 else []) + ([[" ".join(words[:3])]] if len(words) > 3 else [])
+    for queries in tries:
+        found = await asyncio.gather(*(_call(client, "search_hadith", {"query": q, "limit": WORD_SEARCH})
+                                       for q in queries))
+        rows, seen = [], set()
+        for data in found:
+            for row in (data or {}).get("results", []):
+                if row["id"] not in seen:
+                    seen.add(row["id"])
+                    rows.append(row)
+        if rows:
+            rank = {b: i for i, b in enumerate(BOOK_ORDER)}
+            rows = sorted(rows, key=lambda r: rank.get(r.get("book"), len(BOOK_ORDER)))     # sıralama kararlı
+            kept, per_book = [], {}
+            for row in rows:              # bir kitap dosyayı doldurmasın (İbn Mâce'nin dört tekrarı)
+                if per_book.get(row.get("book"), 0) < 2:
+                    per_book[row.get("book")] = per_book.get(row.get("book"), 0) + 1
+                    kept.append(row)
+            return kept[:WORD_HITS]
+    return []
+
+
+async def hadith_part(client, saying: str, arabic: str, citation: str) -> dict:
+    """Hadis kütüphanesinde sözün rivayetleri, her biri neden geldiğiyle; ilk `DETAILED`'ın katmanları ve Risale
+    bağlarıyla."""
+    words, meaning, cited = await asyncio.gather(
+        _word_search(client, arabic) if arabic else asyncio.sleep(0, []),
+        _call(client, "semantic_search", {"query": (saying + " " + arabic).strip(), "limit": MEANING_HITS}),
+        _call(client, "find_by_citation", {"citation": citation}) if citation else asyncio.sleep(0, None))
+    found: dict[str, dict] = {}
+
+    def add(row: dict, why: str) -> None:
+        entry = found.setdefault(row["id"], {"id": row["id"], "cite_as": row.get("cite_as"), "why": [],
+                                             "text": _short(row.get("text"))})
+        if row.get("book_note"):
+            entry["book_note"] = row["book_note"]
+        if why not in entry["why"]:
+            entry["why"].append(why)
+    for row in words:
+        add(row, "words")
+    citations = []
+    for c in (cited or {}).get("citations", []):
+        citations.append({"citation": c.get("citation"), "found": c.get("found"), **({"note": c["note"]}
+                                                                                  if c.get("note") else {})})
+        for row in (c.get("reports") or [])[:CITATION_HITS]:
+            add(row, "citation")
+    for row in (meaning or {}).get("results", []):
+        add(row, f"meaning {row.get('similarity')}" if row.get("similarity") is not None else "meaning")
+    reports = list(found.values())
+    details = await asyncio.gather(*(_call(client, "get_hadith", {"id": r["id"]}) for r in reports[:DETAILED]))
+    for report, full in zip(reports, details):
+        if not full:
+            continue
+        if full.get("matn"):
+            report["text"] = _short(full["matn"])
+        if full.get("layers"):
+            report["layers"] = [{"by": x.get("by"), "text": _short(x.get("text"), 200)} for x in full["layers"]]
+        if full.get("in_risale"):
+            report["in_risale"] = [{"id": p["id"], "cite_as": p.get("cite_as")} for p in full["in_risale"]]
+    out = {"reports": reports, "by_words": bool(words)}
+    if citations:
+        out["citations"] = citations
+    if not reports:
+        out["note"] = "No report was found in these books by these words or by meaning."
+    elif not words:
+        out["note"] = ("No report has these words" if arabic else "No Arabic wording was given, so no word search "
+                       "was made") + ": the reports listed came by meaning or citation and may not be this saying."
+    return out
+
+
+def risale_part(library, arabic: str, reports: list[dict]) -> dict:
+    """Risale yalnız o hadisi anıyorsa: rivayete kayıtlı bağı olan yerler ve bu Arapçanın Risale'de hadis parçası
+    olarak geçtiği yerler (dayanağıyla). Hiçbiri yoksa boş."""
+    linked: dict[str, dict] = {}
+    for r in reports:
+        if not any(w in ("words", "citation") for w in r.get("why", [])):     # anlamca yakın: başka bir hadis olabilir
+            continue
+        for p in r.get("in_risale", []):
+            if "-osmanlica/" in p["id"]:            # Osmanlıca ciltler Türkçenin tekrarı
+                continue
+            linked.setdefault(p["id"], {"id": p["id"], "cite_as": p.get("cite_as"), "reports": []})["reports"].append(r["id"])
+    parts = []
+    if arabic:
+        try:
+            data = library.find_hadith(arabic, limit=RISALE_PLACES)
+        except Exception:
+            data = {}
+        for part in data.get("parts", []):
+            places = [{"id": p["id"], "ref": p["ref"]} for p in part.get("places", []) if "-osmanlica/" not in p["id"]]
+            if not places:
+                continue
+            parts.append({"hadith_support": part.get("hadith_support"), "occurrences": len(places),
+                          "publisher_footnotes": [c.get("citation") for c in part.get("cited_in", [])][:5],
+                          "places": places[:RISALE_PLACES], "_places": places})
+    if not linked and not parts:
+        return {}
+    out: dict = {}
+    if linked:
+        out["linked"] = list(linked.values())[:RISALE_PLACES]
+    if parts:
+        out["quoted"] = [{k: v for k, v in part.items() if k != "_places"} for part in parts]
+        out["quoted_note"] = ("publisher_footnotes are references the publishers printed in their editions, not the "
+                              "author's words: never say the Risale gives them as its source.")
+    out["_all"] = [{"id": p["id"], "ref": p.get("cite_as")} for p in linked.values()] + \
+        [p for part in parts for p in part["_places"]]
+    return out
+
+
+NOTE_RISALE_NONE = ("The Risale-i Nur has no recorded tie to these reports and does not quote these Arabic words as a "
+                    "hadith: write no Risale section and do not mention the Risale.")
+NOTE = ("Reports are candidates: read the ones you use with hadis_get_hadith. layers are other scholars' notes and "
+        "grades as the edition gives them (name the scholar); book_note warns about the book. Never rule on a "
+        "report yourself. Not found by these words never means it is not a hadith.")
+
+
+async def hadith_file(library, libraries, saying: str, arabic: str = "", citation: str = "") -> dict:
+    """Modele giden dosya; `_page`: cevaptan sonra eklenen liste için bütün yerler (modele gitmez)."""
+    saying = (saying or "").strip()
+    if not saying and not arabic and not citation:
+        raise LookupError("Give the saying (as the reader wrote it), its Arabic wording or a citation.")
+    arabic = arabic_of(saying, arabic)
+    if "hadis" not in libraries.available():
+        return {"error": "The Hadith Library is not available on this page; say so.", "_page": None}
+    hadis = await hadith_part(libraries.clients["hadis"], saying, arabic, (citation or "").strip())
+    risale = await asyncio.to_thread(risale_part, library, arabic, hadis["reports"])
+    out = {"saying": saying, **({"arabic_searched": arabic} if arabic else {}), "hadith": hadis}
+    if risale:
+        out["risale"] = {k: v for k, v in risale.items() if not k.startswith("_")}
+    else:
+        out["risale"] = NOTE_RISALE_NONE
+    out["note"] = NOTE
+    out["_page"] = {"reports": [{"id": r["id"], "cite_as": r.get("cite_as")} for r in hadis["reports"]],
+                    "risale": risale.get("_all", []) if risale else []}
+    return out
+
+
+def hadith_places(page: dict | None, sources: list[dict], read: set[str]) -> str:
+    """Cevaptan sonra, kapalı ek: dosyada olup cevapta anılmayan ve okunmayan rivayetler ve Risale'deki yerler
+    (mekanik liste; sırası hüküm değildir). `read`: okunanlar (rivayetler `hadis:` önekli, Risale'ninkiler öneksiz)."""
+    if not isinstance(page, dict) or not page:
+        return ""
+    cited = {str(s.get("id") or "").split("..")[0] for s in sources} | set(read)
+
+    def used(place: str) -> bool:
+        return any(c == place or c.startswith(place + "/") or place.startswith(c + "/") for c in cited if c)
+    reports = [r for r in page.get("reports", []) if not used("hadis:" + r["id"])]
+    seen, risale = set(), []
+    for p in page.get("risale", []):
+        section = p["id"].rsplit("/c", 1)[0]
+        if section not in seen and not used(p["id"]) and not used(section):
+            seen.add(section)
+            risale.append(p)
+    if not reports and not risale:
+        return ""
+    lines = []
+    if reports:
+        lines.append("- **Dosyadaki öbür rivayetler** (sayfanın aramasından adaylar, okunmadı, sırası hüküm "
+                     "değildir): " + " · ".join(r["cite_as"] or r["id"] for r in reports))
+    if risale:
+        lines.append("- **Risale-i Nur'da anıldığı öbür yerler:** " + "; ".join(
+            (p.get("ref") or p["id"]).rsplit(" › ", 1)[0] for p in risale[:12]) + (" …" if len(risale) > 12 else ""))
+    return ":::ek Sözün okunmayan öbür yerleri\n" + "\n".join(lines) + "\n:::"
