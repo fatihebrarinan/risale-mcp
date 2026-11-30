@@ -67,8 +67,8 @@ notes, never the book author's. A match in Kashf al-Khafa (book_note) means the 
 it is sound. In a Turkish answer write a grade or term in its Turkish spelling, as Turkish hadith books do (جيد \
 ceyyid, حسن hasen, صحيح sahîh, ضعيف zayıf, غريب garîb, مرسل mürsel, منكر münker), never in an English \
 transliteration (jayyid, cayyid). A narrator's or scholar's explanation inside a report is theirs, not the Prophet's words. This is a \
-sensitive field: keep your own interpretation short; the answer is mostly the reports, where they are, and their \
-grades as the books give them. Never give a legal ruling. To ask how a hadith in the Risale-i Nur is sourced, use \
+sensitive field: keep your own interpretation of a report (its soundness, its source, which wording is the original) \
+short; the answer about a report is mostly the reports, where they are, and their grades as the books give them. Never give a legal ruling. To ask how a hadith in the Risale-i Nur is sourced, use \
 find_hadith (Risale tools) first."""
 
 KLASIK_RULES = """\

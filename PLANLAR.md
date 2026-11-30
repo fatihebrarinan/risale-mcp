@@ -80,7 +80,10 @@ tutulur: kullanıcının kararı, 2026-11-19 ve 2026-11-27; eski notlar `KAYIT.m
   yeni adlar incelemede. Risale ("Risale-i Nur Library") bir inceleme uzmanında. **Karar:** Risale başvurusuna
   dokunulmaz (silinmez, yeniden gönderilmez, e-posta yok), yedek yol (`risale.risalemcp.com`) plandan çıktı. Okuyucuya
   plugin üzerinden ulaşılır: yayına girince Claude kurulum sayfalarının başına plugin yolu ve Yenilikler yazısı (S4.7).
-- **Son adım (2026-11-30): S19.1–S19.3 bitti, yayında değil** (kullanıcının sohbet gözlemlerinden üçü; ayrıntı "Sıradaki" › S19 ve `KAYIT.md` › S19): telefonda cevaptan sonra klavye açılmaz, akışta cevap yeniden kurulmaz (titreme yok), bitişte bakılan yer kaymaz, hadis ve âyet çalışmasının eki tıklanır liste. Yerelde başsız tarayıcıda denendi. **Kullanıcıdan:** gönderme onayı (`scripts/deploy.sh --sohbet`); S19.4–S19.6 (yorum, Google girişi, Risale'nin önde tutulması) üçü bitince konuşulacak.
+- **Son adım (2026-11-30): S19 bitti, yayında değil** (kullanıcının sohbet gözlemleri; ayrıntı `KAYIT.md` › S19):
+  telefonda klavye açılmaz, akışta titreme ve bitişte kayma yok, hadis ve âyet ekleri tıklanır liste, genel sayfada
+  Risale'yi öne alan kalıntılar temizlendi, yorumun işi talimatta olumlu yazıldı (ölçüldü: yorum somut, çok okumalı,
+  atıflar aynı). **Kullanıcıdan:** gönderme onayı (`scripts/deploy.sh --sohbet`). **Önde E9.**
 - **Önceki adım (2026-11-30): A5 bitti ve yayında** (konunun geçtiği yerler; ayrıntı `KAYIT.md` › A5). Beş sunucuda araç çıktısı farksız; canlıda bir tarama sorusuyla denendi. **Kullanıcıdan:** duyuru taslağı (`docs/yenilikler/2026-11-30-konunun-gectigi-yerler.md`, önizlemesi lab.ayinedar.org › Okumalar › Yazı taslakları) okunup yayımlanır (`python3 scripts/site-uret.py yayinla yenilikler/konunun-gectigi-yerler --gonder`). **Önde E9.**
 - **Önceki adım (2026-11-30): iki sohbet düzeltmesi yayında** (ayrıntı `KAYIT.md` › S15 sonu): öbür kütüphanenin
   alıntısına tıklanınca Kaynaklar'da cümle koyu vurgulanır; taramanın "bütün yerler" eki Risale'nin yer listesi
@@ -124,29 +127,21 @@ Tefsir verisine 2026-12-13'te, D5 kuyruğu durunca tek dokunuş (B3, E6, D16), o
 
 | Sıra | Kimlik | İş | Eski adı |
 |---:|---|---|---|
-| 1 | S19 | Sohbet: kullanıcının 2026-11-30 gözlemleri (S19.1–S19.3 bitti; S19.4 yorum, S19.5 Google girişi, S19.6 Risale önde: konuşulacak) | |
-| 2 | E9 | Siyer kütüphanesi: seçim ölçütü, eser listesi, `klasik` koleksiyonuna ayrıştırma, siyer soruları (mod yok) | |
-| 3 | E10 | Fıkıh kütüphanesi: sınır belgesi, dört mezhebin dengeli listesi, fetva tuzaklı ölçü, ayrıştırma, fıkıh soruları (mod yok) | |
+| 1 | E9 | Siyer kütüphanesi: seçim ölçütü, eser listesi, `klasik` koleksiyonuna ayrıştırma, siyer soruları (mod yok) | |
+| 2 | E10 | Fıkıh kütüphanesi: sınır belgesi, dört mezhebin dengeli listesi, fetva tuzaklı ölçü, ayrıştırma, fıkıh soruları (mod yok) | |
 | — | B3, E6, D16 | **2026-12-13'te, D5 kuyruğu durunca** (hangi adımda olunursa olunsun): tek tefsir kurulumu (B3 uzun cümleler ve kayan âyet birimleri, E6 Elmalılı, el-Bahru'l-Muhît), Bakara'nın maliyet raporu ve hesap kararı | |
-| 4 | E7 | Hadis: (a) rivayet grupları, (c) yalnız Türkçe aktarılan hadisler | HA7 |
-| 5 | S13.19.2 | Lügat: alıntıda kelimeye dokununca anlamı | S13 (5) |
-| 6 | S13.19.3 | Kaynağı okumak: "devamını oku", âyet görünümü | S13 (7) |
-| 7 | S13.19.4 | Defter: alıntıyı kişisel deftere kaydetmek | S13 (9) |
-| 8 | S13.19.5 | Okuma platformuyla bağ ("bu bölüm hakkında sor") | S13 (6) |
-| 9 | S13.19.6 | Cevap uzunluğu: kısa ya da ayrıntılı | S13 (9) |
-| 10 | E8 | Külliyatın Arapça tercümesi (İhsan Kasım; risaleoku'nun izni, 2026-11-23): ayrıştırma, bölüm eşlemesi, Sîret-i Zâtiyye mecmua, Arapça arama | |
-| 11 | S13.20 | Arapça ve İngilizce arayüz (E8'in ehil okuyucusu ikisini birlikte sınar) | S13 (10) |
-| 12 | B9 | Türk hattının iki kaynağı arasındaki işaret farkları (küçük, araya girebilir) | |
-| 13 | B12 | Anlamsal dizinin bellekteki Python yapılarını sıkıştırmak (sunucunun belleği daralırsa öne alınır) | |
-| 14 | B14 | Sohbetin SVG'leri (ayna, sol üst simge) kullanıcının tarayıcısında görünmedi | |
+| 3 | E7 | Hadis: (a) rivayet grupları, (c) yalnız Türkçe aktarılan hadisler | HA7 |
+| 4 | S13.19.2 | Lügat: alıntıda kelimeye dokununca anlamı | S13 (5) |
+| 5 | S13.19.3 | Kaynağı okumak: "devamını oku", âyet görünümü | S13 (7) |
+| 6 | S13.19.4 | Defter: alıntıyı kişisel deftere kaydetmek | S13 (9) |
+| 7 | S13.19.5 | Okuma platformuyla bağ ("bu bölüm hakkında sor") | S13 (6) |
+| 8 | S13.19.6 | Cevap uzunluğu: kısa ya da ayrıntılı | S13 (9) |
+| 9 | E8 | Külliyatın Arapça tercümesi (İhsan Kasım; risaleoku'nun izni, 2026-11-23): ayrıştırma, bölüm eşlemesi, Sîret-i Zâtiyye mecmua, Arapça arama | |
+| 10 | S13.20 | Arapça ve İngilizce arayüz (E8'in ehil okuyucusu ikisini birlikte sınar) | S13 (10) |
+| 11 | B9 | Türk hattının iki kaynağı arasındaki işaret farkları (küçük, araya girebilir) | |
+| 12 | B12 | Anlamsal dizinin bellekteki Python yapılarını sıkıştırmak (sunucunun belleği daralırsa öne alınır) | |
+| 13 | B14 | Sohbetin SVG'leri (ayna, sol üst simge) kullanıcının tarayıcısında görünmedi | |
 
-- S19 **Sohbet: kullanıcının gözlemleri** (2026-11-30; kullanıcının altı maddesi ve kararı: önerilen 2, 4, 5 yapılır, 1, 3, 6 onlar bitince konuşulur; ayrıntı `KAYIT.md` › S19):
-  - S19.1 Telefonda cevaptan sonra (ve yeni konuşmada) soru kutusuna odaklanılmaz: klavye açılıyordu. Bitti.
-  - S19.2 Akışta yalnız değişen düğümler yenilenir (alıntıların rengi gidip gelmiyor); bitişte bakılan yer kaymaz. Bitti.
-  - S19.3 Hadis çalışmasının eki ("Sözün okunmayan öbür yerleri") ve âyet çalışmasınınki taramadaki gibi tıklanır liste, 10'ar 10'ar. Bitti.
-  - S19.4 Yorum zayıf: metin kısmını tekrar ediyor, yeni bir şey söylemiyor. Öneri: talimatta yorumun işi olumlu yazılır (bağlamak, sonuç çıkarmak, "neden", uygulama), tekrar ve kendi sınırını anlatan kalıplar yasak; ölçü. Kullanıcıdan örnek konuşma istendi.
-  - S19.5 Google girişi: numara eşleştirme ekranı Google'ın iki adımlı doğrulaması; "hangi uygulamayla devam" uygulama içi tarayıcıya benziyor. Kullanıcıdan hangi tarayıcı ve nereden açıldığı istendi.
-  - S19.6 Model Risale'yi önde tutuyor (genel sayfa). Yapıldı (2026-11-30, yayında değil): açılış kuralı ("X'e göre" çerçevesi yalnız soru o eseri soruyorsa), giriş kütüphaneleri Kur'ân ve Sünnet sırasıyla anar, okuma adımı her kütüphanenin aracını anar, Risale'nin katmanları kütüphane bloğunun sonunda adıyla, tefsir kuralında "önce" yok, âyet çalışmasının genel talimatı (tefsirler önce), taramada okuma sayıları eşit, araç sırası (Risale sonda), araç açıklamaları, işaretsiz söz uyarısı. Genel set: ilk okunan Risale 14 → 9 soru, öbür kütüphanelerden okuma 69 → 88; ilk satırında Risale anılan 8 → 4 (G10 hâlâ "Kısa cevap: Risale-i Nur'da…"). Risale sayfası aynı.
 - S13.19 **Okuma ve paylaşma** (eski S13 (5), (6), (7), (9); kullanıcının kararı, 2026-11-28 akşam: parçalar sırada
   ayrı durur):
   - S13.19.2 Lügat: alıntıda kelimeye dokununca anlamı (okuma platformunun `lugatWords`'ü).
@@ -467,6 +462,7 @@ Kod, veri ve belgeler yerinde durur; ileride bir heyet çıkarsa altyapı hazır
   Ölçüt: çizelgeyle V3 gizlenen metnin nüktelerinden daha çoğunu yakalıyor mu.
 ## Biten (özet)
 
+- S19 Sohbet: kullanıcının 2026-11-30 gözlemleri (2026-11-30, yayında değil): telefonda odak yok, akışta yalnız değişen düğüm ve bitişte kayma yok, hadis ve âyet çalışmasının eki tıklanır liste, genel sayfada Risale'yi öne alan kalıntılar (S19.6), yorumun işi olumlu (S19.4); Google girişinde yapılacak bir şey yok (S19.5). Ayrıntı `KAYIT.md` › S19.
 - A5 Konunun geçtiği yerler (2026-11-30, yayında): taramanın iki eki tek listede (öbür kütüphaneler önce, Risale sonra; dosyanın sırası, 10'ar 10'ar, okunanlar işaretli, satırda neden), dokununca konkordans (kelimeler işaretli; tefsirde âyet, meal ve "Bu âyeti incele"); öbür kütüphaneler bütün veriden (`count_places`, yalnız iç erişim). Herkese açmak A5.6 ("Bekleyen"). Ayrıntı `KAYIT.md` › A5.
 - S15 Modlar (2026-11-30, yayında): menüde 5 mod, varsayılan Otomatik (kurallı seçim, `yonlendirici.py`, cevabın
   başında not ve "Serbest soru olarak sor"), Risale-i Nur'dan kalıcı, öbürleri tek soru; hadis çalışması (önce

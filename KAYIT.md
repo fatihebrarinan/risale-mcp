@@ -532,6 +532,30 @@ yapılır, 1 (yorum), 3 (Google girişi) ve 6 (Risale'nin önde tutulması) onla
   veriden (Ameller niyetlere göredir; Bakara 2:255) iki genişlikte denendi.
 - Yan bulgu: `scripts/sohbet-arayuz-dene.py`'nin tarama denetimi A5'ten önceki iki eki arıyordu, A5'in tek listesine
   göre düzeltildi. Arayüz denemesinin geri kalanı geçti.
+- **S19.6 Risale önde** (gözlem 6; kullanıcının kararı: önerilen beş sebep düzeltilir, son bir tarama yapılır):
+  yalnız genel sayfada (Risale sayfası ve "Risale-i Nur'dan" modu aynı, `tests/test_s14_genel.py`). Açılış kuralı
+  ("Risale-i Nur'a göre" örneği kalktı; bir eserin görüşü diye çerçeve yalnız soru onu soruyorsa), giriş kütüphaneleri
+  Kur'ân ve Sünnet sırasıyla anar, `SHAPE`'in tek müellifli maddeleri (`GENERAL_SHAPE`), okuma adımı her kütüphanenin
+  aracını anar (`READ_GENERAL`), Risale'nin katmanları ve lügat kütüphane bloğunun sonunda "Risale-i Nur Library"
+  adıyla (`risale_rules`), tefsir kuralında "önce" yok (`TEFSIR_GENERAL`), âyet çalışmasının genel talimatı (tefsirler
+  önce, soru Risale'yi soruyorsa Risale önce; `VERSE_GENERAL_INSTRUCTIONS`), taramada her kütüphaneden 2–4 yer, araç
+  sırası (get_ayah, search_all, tefsir, hadis, klasik, Risale, kipin aracı), survey, verse_file ve search_all
+  açıklamaları, işaretsiz söz uyarısı ("kaynağı gösterilmemiş söz"), search_all notundaki araç adı. Genel set (26 soru):
+  ilk okunan yer Risale 14 → 9 soru, öbür kütüphanelerden okuma 69 → 88, Risale'den 63 → 58, ilk satırında Risale
+  anılan 8 → 4. Kalan ikisi kader ve haşir: kullanıcının kararı, oralarda Risale'ye gitmesi yerinde, talimat
+  sıkılaştırılmaz.
+- **S19.4 Yorum** (gözlem 1; kullanıcının kararı: öneri yapılır ve ölçülür): talimatta yorum yalnız sıra ve sınırla
+  anılıyordu (`SHAPE` › Order, kesinlik maddesi, kural 1 ve 4, hadiste iki kez "kısa tut"). `SHAPE`'e "Interpretation"
+  maddesi: tekrar etmez, okunan yerleri bağlar, metnin gerektirdiğini çıkarır, "neden"e cevap verir, bugüne uygular,
+  farklı okumaları yan yana koyar, alıntılanan cümlelerden adım adım ve kendi okuması olduğunu söyleyerek; kural 1
+  metnin ne dediğini yönetir, kendi okuması diye sunulan çıkarım serbesttir; kendi sınırını anlatan kalıplarla
+  doldurulmaz. Hadis kuralındaki "kısa tut" rivayetin hükmüyle sınırlandı (genel sayfada hadis hep açık olduğu için
+  her cevaba gidiyordu; hadis modu aynı). Ölçüm (önce/sonra): hızlı set yorum 151 → 189 kelime, genel set 171 → 245;
+  okununca somut örnek, birden çok okuma, uygulama ve "metinde açıkça yazılı değil, ben öneriyorum" ayrımı; atıflar
+  hızlı sette 90/93 → 90/91, genel sette doğrulanamayan kaynak 2 → 0.
+- **S19.5 Google girişi** (gözlem 3): Brave'deki numara eşleştirme Google'ın iki adımlı doğrulaması (Brave telefondaki
+  Google hesabını tanımaz); öbür telefondaki "hangi uygulamayla" ekranı o telefonun genel sorunuymuş (kullanıcının
+  tespiti). Kullanıcının kararı: yapılacak bir şey yok, Brave'e not da konmaz.
 
 **A5. Konunun geçtiği yerler: tek liste, bütün veriden** (2026-11-30, yayında; S15.4'ten doğdu). Kullanıcının
 kararları: araştırmak isteyen okuyucu taramanın sonundaki listeye bakar; çıplak sayıyı kimse kullanmaz, işe yarayan
