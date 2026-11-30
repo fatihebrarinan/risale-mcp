@@ -328,8 +328,8 @@ main > * { max-width: 760px; margin-left: auto; margin-right: auto; }
 .yan .kaynak.secili { background: var(--accent-soft); border-radius: 6px; }
 .kaynak-adi { display: block; font-size: .76rem; color: var(--muted); }
 .yan .kaynak { padding: 4px 6px; font-size: .88rem; }
-.yol { margin: 0; font-size: .86rem; color: var(--muted); }
-#metin-kaynak { margin: 2px 0 6px; }
+.yol { margin: 0; font-size: .95rem; color: var(--muted); }
+#metin-kaynak { margin: 2px 0 6px; font-size: .9rem; }
 #metin-govde { padding: 4px 0 16px; font-family: var(--serif); font-size: calc(var(--cevap) * .98); line-height: 1.75; }
 #metin-govde .uyari { margin-left: 0; }
 #metin-govde .cumle { margin: .35em 0; }
@@ -341,7 +341,7 @@ main > * { max-width: 760px; margin-left: auto; margin-right: auto; }
 .yan .kaynak-grup h3 { position: sticky; top: -10px; z-index: 1; background: var(--card); margin: 0 -14px 4px;
   padding: 10px 14px 6px; border-bottom: 1px solid var(--line); }
 .kaynak-listesi > .kaynak-adi { margin: 4px 0 0; }
-#metin-govde .meal { font-family: "Sohbet Naskh", system-ui, sans-serif; font-size: .82rem; color: var(--muted); margin: 0 0 .5em 1em; }
+#metin-govde .meal { font-family: "Sohbet Naskh", system-ui, sans-serif; font-size: .88rem; color: var(--muted); margin: 0 0 .5em 1em; }
 #metin-govde .hasiye { font-size: .92rem; border-left: 2px solid var(--line); padding-left: 10px; margin: .4em 0 .4em 1em; }
 
 /* ------------------------------------------------ ayarlar penceresi: solda sekmeler (telefonda üstte) */
@@ -465,15 +465,16 @@ body.paylasilan .misafir-serit { display: none !important; }
 .paylasim-marka[hidden] { display: none; }
 @media (max-width: 599.98px) { .paylasim-marka span, .paylasim-marka strong { display: none; } .paylasim-marka img { margin-right: 0; } }
 
-/* S21: kaynağın Arapçasının Türkçesi (yapay zekâ tercümesi) */
+/* S21: kaynağın Arapçasının Türkçesi (yapay zekâ tercümesi); tercüme panelin yazı boyutuna bağlı (em), 2026-11-30'da büyütüldü */
 .tercume-cubuk { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .7rem; margin: 0 0 .8rem;
   padding: .5rem .6rem; border: 1px solid var(--line); border-radius: 8px; background: var(--soft, transparent); }
-.tercume-cubuk .tercume-dugme { font: inherit; font-size: .9rem; padding: .25rem .7rem; border-radius: 6px;
+.tercume-cubuk .tercume-dugme { font: inherit; font-size: .98rem; padding: .25rem .7rem; border-radius: 6px;
   border: 1px solid var(--accent); background: transparent; color: var(--accent); cursor: pointer; }
 .tercume-cubuk .tercume-dugme:disabled { opacity: .6; cursor: progress; }
-.tercume-cubuk .baglanti { font: inherit; font-size: .88rem; background: none; border: 0; padding: 0; color: var(--accent);
+.tercume-cubuk .baglanti { font: inherit; font-size: .95rem; background: none; border: 0; padding: 0; color: var(--accent);
   text-decoration: underline; cursor: pointer; text-align: start; }
-.tercume-cubuk .small, .tercume-cubuk .hata, .tercume-cubuk .kismi { margin: 0; flex-basis: 100%; }
-#metin-govde .tercume { font-size: .92rem; margin: -.2em 0 .9em 1em; padding-left: .6em; border-left: 3px solid var(--line);
+.tercume-cubuk .small, .tercume-cubuk .hata, .tercume-cubuk .kismi { margin: 0; flex-basis: 100%; font-size: .9rem; }
+#metin-govde .tercume { font-size: .96em; margin: -.2em 0 .9em 1em; padding-left: .6em; border-left: 3px solid var(--line);
   text-align: start; }
-#metin-govde .tercume-etiket { font-size: .75rem; color: var(--muted); margin-right: .2em; }
+#metin-govde .tercume-etiket { font-size: .82em; color: var(--muted); margin-right: .2em; }
+#metin-govde .tercume-not { font-size: .9rem; }
