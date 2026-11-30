@@ -7,13 +7,14 @@ metinler (İngilizce; hakemler İngilizce okur) ve göndermeden önceki denetiml
 
 | # | Dizin | Eklenti | Durum | Bu belgede |
 |---|---|---|---|---|
-| 1 | Claude | Risale MCP (eski başvuruda Risale-i Nur) | 2026-10-29'dan beri "In review"; geri çekilip yeniden gönderilecek (2026-11-16) | §2a: sıra ve bütün alanlar |
-| 2 | Claude | Hadis | otomatik incelemeyle "Community" olarak onaylandı (2026-11-16), yayımlanması bizde | §2b |
-| 3 | Claude | Tefsir | gönderilmedi | §2c |
+| 1 | Claude | Risale-i Nur Library (önce Risale-i Nur, Risale MCP) | bir inceleme uzmanında (2026-11-30); dokunulmaz, kullanıcının kararı | §2a, §2f |
+| 2 | Claude | Hadis | yayında, eski adıyla "Risale MCP Hadis"; yeni ad "Hadith Library" incelemede (2026-11-30) | §2b |
+| 3 | Claude | Tefsir | yayında, eski adıyla "Risale MCP Tefsir"; yeni ad "Tafsir Library" incelemede (2026-11-30) | §2c |
 | 4 | OpenAI | Risale | kabul edildi (2026-11-30; ilk başvuru kimlik yüzünden reddedilmişti) | §5–§6: kişisel kimliğe geçiş, düzeltilmiş paket, yeniden başvuru |
 | 5 | OpenAI | Hadis | kabul edildi (2026-11-30) | §7 |
 | 6 | OpenAI | Tefsir | kabul edildi (2026-11-30) | §7 |
-| 7 | Claude | Klasik Eserler | gönderilmedi (eklenti 2026-11-13'te yayında) | §2d |
+| 7 | Claude | Klasik Eserler | yayında, eski adıyla "Risale MCP Klasik Eserler"; yeni ad "Classical Islamic Library" incelemede (2026-11-30) | §2d |
+| 9 | Claude | Plugin (Risale-i Nur Library, dört bağdaştırıcı) | taramadan geçti (≈2026-11-25), yayın istendi (2026-11-30) | §9 |
 | 8 | OpenAI | Klasik Eserler | gönderildi (2026-11-23), incelemede (2026-11-30) | §7 |
 
 Önerilen sıra: §1 (ortak hazırlık; sitedeki yayıncı adı OpenAI için şart) → §2 (Claude formu) → §2a → §2b, §2c, §2d
@@ -401,6 +402,27 @@ Sunucu URL'si `https://klasik.risalemcp.com/mcp`, ad `Classical Islamic Library`
 
   ve ortak son paragraf.
 
+## 2f. Claude Risale: dokunulmaz, okuyucuya plugin ulaştırır (karar 2026-11-30)
+
+**Durum (kullanıcının anlattığı, 2026-11-30):** Risale listelemesi "Bir inceleme uzmanı listelemenizi kontrol ediyor.
+Bir şeye ihtiyacımız olursa birincil iletişim kişinize e-posta göndereceğiz." diyor. Öbür üçü eski adlarıyla yayında ve
+kullanılıyor, yeni adları incelemede ("Son düzenlemeniz incelemede; onaylanana kadar yayındaki kayıt kalır."). Plugin
+taramadan ≈5 gün önce geçmiş, kullanıcı yayın isteği gönderdi. İki e-posta adresine yazıldı, cevap yok.
+
+**Karar (kullanıcı, 2026-11-30):** başvuru silinmez, yeniden gönderilmez, yeni e-posta atılmaz. §2e'deki yedek yol
+(`risale.risalemcp.com/mcp` ile yeniden başvuru) bırakıldı. Gerekçe:
+
+1. Başvuru bir kişinin elinde; silmek o yeri üçüncü kez sıfırlar, aynı sunucuyu yeni adresle yeniden göndermek
+   kuyruğu atlatma denemesi gibi görünebilir.
+2. 2026-11-16'daki yeniden başvuru da kişi incelemesine düştü, öbür üçü otomatik geçti: sebep içerik ya da addır
+   (başkalarının yayımladığı büyük bir külliyat, "Risale-i Nur" adı), adres değil. Eski OAuth'tan iz yok
+   (`mcp.risalemcp.com/.well-known/oauth-*` 404, Hadis'teki gibi; 2026-11-30'da bakıldı).
+3. Plugin dört bağdaştırıcının adresini ve sekiz skill'i taşır: yayına girince Claude kullanıcısı Risale'ye
+   dizinden tek kurulumla ulaşır. Bugün de sitedeki "Claude'a ekle" düğmesi çalışıyor.
+
+Plugin yayına girdikten sonra Risale listelemesi uzun süre beklerse öneri yine dokunmamaktır (ayrı listeleme yalnız
+plugin kullanmayanlar için gerekir); karar o gün verilir.
+
 ## 5. OpenAI: kurum başvurusundan kişisel başvuruya
 
 Ret sebebi (2026-11-12) içerik değil kimlikti: "Nur Hadimleri" adıyla yayımlamak için kurum (işletme) doğrulaması
@@ -650,17 +672,18 @@ Bir hafta cevap gelmezse (≈2026-11-30): başvuru silinir, `risale.risalemcp.co
 
 - [x] §1.1 yayıncı adı "Risale MCP", site ve politikalar yayında (2026-11-16)
 - [x] §1.4 dört ayrı simge, alt alan adları yayında (2026-11-16)
-- [ ] Claude Risale: herkese açık adresli bağdaştırıcı hesapta, test istemleri denendi, eski başvuru silindi, yenisi gönderildi (§2a)
-- [x] Claude Hadis: gönderildi, otomatik taramayla onaylandı (2026-11-16); yayımlanacak
-- [ ] Claude Tefsir: aynı
-- [ ] Claude Klasik Eserler: aynı
+- [x] Claude Risale: eski başvuru silindi, yenisi gönderildi (2026-11-16, §2a); bir inceleme uzmanında, dokunulmaz (§2f, 2026-11-30)
+- [x] Claude Hadis: otomatik taramayla onaylandı (2026-11-16), yayında; yeni ad incelemede (2026-11-30)
+- [x] Claude Tefsir: aynı
+- [x] Claude Klasik Eserler: aynı
 - [x] OpenAI Risale: paket güncellendi, video, jeton, gönderildi (2026-11-23); kabul edildi (2026-11-30)
 - [x] OpenAI Hadis: paket, video, jeton, gönderildi (Risale'yi beklemeden, kullanıcının kararı 2026-11-23); kabul edildi (2026-11-30)
 - [x] OpenAI Tefsir: paket, video, jeton, gönderildi (Risale'yi beklemeden, kullanıcının kararı 2026-11-23); kabul edildi (2026-11-30)
 - [x] OpenAI Klasik Eserler: paket, video, jeton, gönderildi (Risale'yi beklemeden, kullanıcının kararı 2026-11-23); incelemede (2026-11-30)
-- [x] Claude eklentisi (plugin): depo hazır (§9), claude.ai'de denendi, "Plugin bundle" 1.0.1 gönderildi (2026-11-23)
-- [ ] Kabullerden sonra: sitedeki kurulum sayfalarında dizinden ekleme yolu (`site/claude.html`'deki yorum satırı;
-      ChatGPT için `site/chatgpt.html` ve `en/`: Risale, Hadis, Tefsir kabul edildi, 2026-11-30), Yenilikler yazısı
+- [x] Claude eklentisi (plugin): depo hazır (§9), claude.ai'de denendi, "Plugin bundle" 1.0.1 gönderildi (2026-11-23), taramadan geçti, yayın istendi (2026-11-30)
+- [ ] Kabullerden sonra: sitedeki kurulum sayfalarında dizinden ekleme yolu (Claude: plugin yayına girince, `site/claude.html`'deki
+      yorum satırı yerine plugin yolu)
+- [x] ChatGPT: `site/chatgpt.html`, `en/`, eklenti sayfaları ve belgeler dizin yoluyla, Yenilikler yazısı (2026-11-30)
 
 
 ## 9. Claude eklentisi (plugin, S4.7; hazır 2026-11-23)

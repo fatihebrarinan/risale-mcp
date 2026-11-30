@@ -3287,7 +3287,13 @@ eklenir).
   `risale`, `hadis`, `tefsir`, EN'de Plugins › Search plugins, `risale`, `hadith`, `tafsir`; listedeki adlar İngilizce,
   Türkçe aramada da çıkıyor: kullanıcının gözlemi), elle ekleme ikinci yol (`#elle`, `#manual`), Klasik Eserler elle;
   eklenti sayfaları (risale, hadis, tefsir) ve belgeler aynı. Dizindeki düğmenin adı bilinmediği için yazılmadı
-  ("seçin ve bağlayın"), ekran görüntüsü yok. Duyuru taslağı `docs/yenilikler/2026-11-30-chatgpt-listesi.md`.
+  ("seçin ve bağlayın"), ekran görüntüsü yok. Duyuru `docs/yenilikler/2026-11-30-chatgpt-listesi.md` (kullanıcı web
+  düzenleyicide başlığı kısalttı, "Bilmenizde fayda var"ı çıkardı; yayında).
+- S4.3 ve S4.7 **Claude'daki durum ve karar (2026-11-30):** plugin taramadan ≈5 gün önce geçmiş, kullanıcı yayın isteği
+  gönderdi. Hadis, Tefsir, Klasik eski adlarıyla yayında ve kullanılıyor, yeni İngilizce adlar incelemede. Risale bir
+  inceleme uzmanında; iki adrese yazılan e-postalar cevapsız (kullanıcı: "mail atmak çözüm değil"). Karar: Risale
+  başvurusuna dokunulmaz, `risale.risalemcp.com` yedek yolu bırakıldı (kişi incelemesinin sebebi adres değil;
+  `.well-known/oauth-*` 404), okuyucuya plugin ulaştırır. Gerekçe `docs/s4-dizin-basvurulari.md` §2f.
 - S4.7 **Claude eklentisi** (bitti, 2026-11-23; "Sıradaki"den taşındı) (plugin, kullanıcının kararı, 2026-11-22): küçük, herkese açık GitHub deposu (proje
   talimatı skill olarak, dört bağdaştırıcının adresi, README, lisans; metin girmez). Önce yerelde kurulup skill'in
   sohbette ne zaman yüklendiği denenir (her sohbette değil, açıklaması eşleşince yüklenir: proje talimatının birebir
