@@ -83,7 +83,7 @@ tutulur: kullanıcının kararı, 2026-11-19 ve 2026-11-27; eski notlar `KAYIT.m
 - **Son adım (2026-11-30): S15 bitti** (modlar; ayrıntı `KAYIT.md` › S15). Menüde 5 mod: Otomatik (varsayılan,
   kurallarla seçer, seçtiğinde cevabın başında not), Risale-i Nur'dan (kapatılana kadar), Konu taraması (açık
   kütüphanelerde, kavram ekiyle), Âyet çalışması, Hadis çalışması (yeni). Duyuru yazılmaz (kullanıcının kararı).
-  Yayın: YAYIN_SATIRI. **Önde E9** (siyer). Ana depoya push kullanıcıda.
+  Yayında: `scripts/deploy.sh --sohbet` (servis 4 sn'de açıldı, günlükte hata yok, sayfada yeni menü). **Önde E9** (siyer). Ana depoya push kullanıcıda.
 - **Önceki adım (2026-11-29 gece): S13.19.1 bitti ve yayında** (paylaşım bağlantısı; ayrıntı `KAYIT.md` › S13.19.1).
   Kullanıcı canlıda denedi: hepsi çalışıyor.
 - **Önceki adım (2026-11-29 gece): S18 bitti ve yayında** ("Google ile devam et"; ayrıntı `KAYIT.md` › S18).

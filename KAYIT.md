@@ -497,6 +497,8 @@ Yapılan:
   hadis kendi kütüphanesiyle). Rehber ve Ayarlar metinleri, arayüz denemesi (Otomatik'te "nerelerde" sorusu, not ve
   düğme; hepsi geçti).
 
+Yayın (2026-11-30): `scripts/deploy.sh --sohbet`, servis 4 sn'de açıldı, günlükte hata yok.
+
 Ölçüm (2026-11-30, Haiku 5.5 medium, genel sayfa, bütün kütüphaneler, mod Otomatik): genel set 26 soru, beklenen
 yerlerin 73/132'si okundu (2026-11-29: 71), 41/132'si kaynakçada (36), doğrulanamayan 1 (2), 0,20 $. Risale seti 29
 soru: atıf 252/268, K4 hariç (önceki koşu 284/291); 27 soru eskisiyle aynı yoldan geçer (aynı talimat ve araçlar),
