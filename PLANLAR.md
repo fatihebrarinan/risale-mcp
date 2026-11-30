@@ -80,10 +80,10 @@ tutulur: kullanıcının kararı, 2026-11-19 ve 2026-11-27; eski notlar `KAYIT.m
   yeni adlar incelemede. Risale ("Risale-i Nur Library") bir inceleme uzmanında. **Karar:** Risale başvurusuna
   dokunulmaz (silinmez, yeniden gönderilmez, e-posta yok), yedek yol (`risale.risalemcp.com`) plandan çıktı. Okuyucuya
   plugin üzerinden ulaşılır: yayına girince Claude kurulum sayfalarının başına plugin yolu ve Yenilikler yazısı (S4.7).
-- **Şu an (2026-11-30): S20.1–S20.2 ilk tur** (sohbette derin yorum; "Sıradaki" › S20). Yeni yorum paragrafı yerelde
-  (yayında değil), set `tests/golden/yorum_sorular.json`, önce/sonra yan yana `https://lab.ayinedar.org/s20-yorum.html`
-  (sayımlar: yorum 154 → 172 kelime, mutlak kalıp 3,2 → 2,4/1000 kelime, «…» 0 → 9, işaretsiz düz tırnak 21 → 19).
-  **Kullanıcıdan:** sayfanın okunması; sonra S20.3.
+- **Şu an (2026-11-30): S20.1–S20.2 bitti ve yayında** (sohbette derin yorum; "Sıradaki" › S20). Yorumun tarifi
+  (bağ, yol, sınır, okuyucu); kullanıcının kararıyla «…» maddesi çıktı (sayfa Yorum'daki tırnaklı sözü eserlerde arar,
+  bulunan işaret alır: ayrım işarette). Yan yana okuma `https://lab.ayinedar.org/s20-yorum.html` (12 sorunun 9–10'unda
+  yeni daha iyi, 2'si eşit); tam set 316/327 atıf (28 Kasım 314/329). **Sırada:** S20.3'e gerek var mı, konuşulacak.
 - **Son adım (2026-11-30): S19 bitti ve yayında** (kullanıcının sohbet gözlemleri; ayrıntı `KAYIT.md` › S19):
   telefonda klavye açılmaz, akışta titreme ve bitişte kayma yok, hadis ve âyet ekleri tıklanır liste, genel sayfada
   Risale'yi öne alan kalıntılar temizlendi, yorumun işi talimatta olumlu yazıldı (ölçüldü: yorum somut, çok okumalı,
@@ -155,7 +155,7 @@ Tefsir verisine 2026-12-13'te, D5 kuyruğu durunca tek dokunuş (B3, E6, D16), o
     (`scripts/s12-karsilastir.py`), yanında mekanik sayımlar (mutlak kalıplar, düz tırnakta kendi sözü, yorumun
     değindiği okunan yer sayısı). Hakem modeli yok.
   - S20.3 Talimat dışı iki kaldıraç aynı setle: okumanın derinliği (anlam sorusunda alt bölümün tamamı), çaba
-    (`SOHBET_EFFORT` high).
+    (`SOHBET_EFFORT` high). Gerekip gerekmediği konuşulacak (kullanıcı, 2026-11-30).
   - S20.4 Sonra, gerekirse: "Yorumu derinleştir" düğmesi (cevabın kaynaklarının metniyle yalnız yorum, isteyene).
 - S13.19 **Okuma ve paylaşma** (eski S13 (5), (6), (7), (9); kullanıcının kararı, 2026-11-28 akşam: parçalar sırada
   ayrı durur):

@@ -144,8 +144,7 @@ qualify each other. This, not a summary of each passage in turn, is the depth wa
   - Path: every inference starts from a sentence you quoted and shows its steps, so the reader can follow and check \
 it.
   - Limits: give your reading as one possible reading ("Buradan şu anlaşılabilir…"); no "always", "only", "X is in \
-truth Y" unless the text says so; a sentence of your own (an example, an imagined objection or question) goes in \
-«…»: quotation marks hold only the works' words.
+truth Y" unless the text says so.
   - The reader: end by returning to the question and to life today, with a concrete case when it helps.
   Rule 1 governs what you say the works say; your own reading, presented as yours, is expected here. Do not fill \
 this part with what you cannot do; a point that would need a ruling or the author's hidden intention is left out.
