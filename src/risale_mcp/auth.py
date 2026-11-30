@@ -574,6 +574,9 @@ def login_endpoint(provider: Provider) -> Callable[[Request], Awaitable[Response
 
 _DEBUG_REQUEST: contextvars.ContextVar[bool] = contextvars.ContextVar("risale_debug_request", default=False)
 _INTERNAL_REQUEST: contextvars.ContextVar[str | None] = contextvars.ContextVar("risale_internal_request", default=None)
+# A5.1: istek dışarıdan (HTTP, ne iç erişim ne hata ayıklama adresi) mı geldi; süreç içi çağrıda (sohbetin yerel
+# kütüphanesi, testler) ve stdio'da yanlıştır. İç araçlar (`server.INTERNAL_TOOLS`) dışarıdan gelen çağrıyı reddeder.
+_OUTSIDE_REQUEST: contextvars.ContextVar[bool] = contextvars.ContextVar("risale_outside_request", default=False)
 
 
 def is_debug_request() -> bool:
@@ -584,6 +587,11 @@ def is_debug_request() -> bool:
 def is_unlimited_request() -> bool:
     """İstek hata ayıklama ya da iç erişim adresinden mi geldi (araçlar ortak sınırı bunlarda uygulamaz)."""
     return _DEBUG_REQUEST.get() or _INTERNAL_REQUEST.get() is not None
+
+
+def is_outside_request() -> bool:
+    """İstek dışarıdan mı geldi (iç araçları göremez ve çağıramaz)."""
+    return _OUTSIDE_REQUEST.get()
 
 
 def _internal_header(ctx) -> str | None:
@@ -607,6 +615,7 @@ def usage_middleware(store: AuthStore):
         internal = None if debug else _internal_header(ctx)
         _DEBUG_REQUEST.set(debug)
         _INTERNAL_REQUEST.set(internal)
+        _OUTSIDE_REQUEST.set(not debug and internal is None)
         if ctx.request_id is None:                      # bildirim
             return await call_next(ctx)
         start = time.perf_counter()

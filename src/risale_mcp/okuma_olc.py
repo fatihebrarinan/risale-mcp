@@ -34,7 +34,8 @@ OUT_DIR = DATA_DIR / "interim" / "sohbet" / "okuma"
 JUDGE_MODEL = os.environ.get("OKUMA_HAKEM", "claude-sonnet-5-5")
 READ_TOOLS = ("read_section", "get_passage")
 # sayfanın cevaba eklediği bölümler: hakem yalnız modelin yazdığını görür
-PAGE_PARTS = (re.compile(r"\n\*\*Konunun geçtiği öbür yerler\*\*.*", re.S), re.compile(r"\n:::ek .*", re.S))
+PAGE_PARTS = (re.compile(r"\n\*\*Konunun geçtiği öbür yerler\*\*.*", re.S), re.compile(r"\n:::ek .*", re.S),
+              re.compile(r"\n:::yerler\n.*", re.S))
 
 JUDGE_PROMPT = """\
 You are checking one answer of a source-grounded chat about the works of Bediüzzaman Said Nursî (Risale-i Nur). The \

@@ -25,7 +25,8 @@ kelimesiyle (`normalize.search_words`) karşılaştırılır, metin özetiyle de
 risale sayısıdır (kopyalar bir kez); `candidates_total` dört aramanın aday toplamıdır, sayım değildir. Sayım kelimeyedir:
 arama ş ile s'yi bir saydığı için aynı harflerle yazılan başka kelimeler de girebilir ("haşr*" "hasret"i de tutar;
 kullanıcının kararı, 2026-11-26: İngilizce klavyeyle yazan okuyucu için böyle kalır). `places` kelimelerin geçtiği
-bütün yerlerdir; sohbet onu modele göndermez, cevabın sonundaki listeye koyar.
+bütün yerlerdir; sohbet onu modele göndermez. `listing` (A5.3) bütün adaylardır, dosyanın sırasıyla, neden geldikleri
+ve kelime sayılarıyla: cevabın sonundaki "Konunun geçtiği yerler" listesi (modele gitmez).
 
 **Risale düzeyi** (`unit_of`): eserin birinci kat bölümü (Sözler › Onuncu Söz); o bölüm bir kapsa (Lâhikalar,
 Tarihçe, Sikke: `CONTAINER_WORKS`; ya da `BIG_UNIT`'ten çok cümle) bir alt kat (mektup). Fihrist bölümleri özettir,
@@ -50,6 +51,7 @@ from risale_mcp.catalog import Collection
 BIG_UNIT = 2500          # bundan çok cümlesi olan birinci kat bölüm bir kaptır; aday onun alt bölümüdür
 CANDIDATES = 25          # modele ayrıntısıyla giden aday
 OTHERS = 40              # sondaki "öbür yerler" listesine girebilecek en çok aday
+LISTING = 300            # A5.3: cevabın sonundaki listede en çok yer (sayfanın; modele gitmez)
 CLOSEST = 2              # adayın en yakın cümleleri
 FOCUS = 2                # adayın okunacak alt bölümleri
 COPY_SHARE = 0.6         # kelime cümlelerinin bu kadarı daha büyük bir adayda da varsa aday onun kopyasıdır
@@ -169,7 +171,9 @@ class Dossier:
                "candidates": [self._record(c) for c in ranked[:CANDIDATES]],
                "others": [self._brief(c) for c in ranked[CANDIDATES:CANDIDATES + OTHERS]],
                "candidates_total": len(ranked), "note": NOTE,
-               "places": [{**self._brief(c), "sentences": c.words} for c in worded]}
+               "places": [{**self._brief(c), "sentences": c.words} for c in worded],
+               "listing": [self._row(c) for c in ranked[:LISTING]], "listing_total": len(ranked),
+               "query": lexical}
         if not semantic_ok:
             out["meaning_search"] = "unavailable: candidates come from words, headings and names only"
         return out
@@ -216,6 +220,16 @@ class Dossier:
             out["also_in"] = [{"id": u, "ref": self.library._node(u)["ref"]} for u in c.copies]
         return out
 
+    def _row(self, c: Candidate) -> dict:
+        """A5.3: cevabın sonundaki "Konunun geçtiği yerler" listesinin satırı (sayfanın; modele gitmez): neden
+        listede (`why`: named, heading, words, meaning), kelimelerin geçtiği cümle sayısı, en yakın cümleler."""
+        why = [w for w, on in (("named", c.named), ("heading", c.headings), ("words", c.words),
+                               ("meaning", c.meaning_hits)) if on]
+        row = {**self._brief(c), "why": why, "words": c.words}
+        if c.meaning_hits:
+            row["closest"] = [sid for _, sid, _ in sorted(c.meaning_hits, reverse=True)[:CLOSEST]]
+        return row
+
     def _record(self, c: Candidate) -> dict:
         why = []
         if c.named:
@@ -254,8 +268,8 @@ NOTE = ("Candidates the page gathered from every search: names of treatises (nam
         "also_in: the same text also stands there (a copy), not a separate place. Read the central ones (focus) before "
         "relying on them. count is how many sentences and treatises contain the words (it may include other words "
         "spelled alike); candidates_total is not a count of places. If the reader asks how many, give count as the "
-        "page's word count. The page lists the candidates you do not cite, and every place with the words and their "
-        "count, at the end of your answer itself.")
+        "page's word count. The page lists all the candidates, those you read marked, with the word counts, at the end "
+        "of your answer itself.")
 
 
 def survey(library, topic: str, terms: list[str] | None = None) -> dict:

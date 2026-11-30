@@ -44,6 +44,7 @@ from risale_mcp.auth import (
     AnonymousGate,
     OpenGate,
     is_unlimited_request,
+    is_outside_request,
     AuthStore,
     Provider,
     login_endpoint,
@@ -609,6 +610,25 @@ def _version() -> str:
         return "0"
 
 
+# A5.1: yalnız sohbetin iç erişimiyle (ya da süreç içinde) çağrılan araçlar. Hiçbir araç listesinde görünmez (MCP
+# `tools/list`, araç çıktısı kaydı, sohbetin model listesi): dizin listelemeleri ve ChatGPT'nin önbelleğe aldığı
+# tanımlar değişmez. Dışarıdan gelen çağrı bilinmeyen araç gibi reddedilir. Herkese açmak A5.6.
+INTERNAL_TOOLS = frozenset({"count_places"})
+
+
+def _hide_internal_tools(server: MCPServer) -> None:
+    listed = server.list_tools
+
+    async def list_tools():
+        return [t for t in await listed() if t.name not in INTERNAL_TOOLS]
+    server.list_tools = list_tools
+
+
+def _internal_only(name: str) -> None:
+    if is_outside_request():
+        raise ToolError(f"Unknown tool: {name}")
+
+
 def create_server(library: Library, public_url: str | None = None, store: AuthStore | None = None,
                   anonymous: bool = False, anonymous_semantic: int = ANON_SEMANTIC_PER_DAY,
                   warm: bool = False, open_access: bool = False, profile: str = "kisisel") -> MCPServer:
@@ -660,6 +680,7 @@ def create_server(library: Library, public_url: str | None = None, store: AuthSt
                            + (CLASSICAL_INSTRUCTIONS if classical else ""),
                            description="Sentence-level, citable access to the works of Bediüzzaman Said Nursî.",
                            icons=_icons(public_url), **meta, **protected)
+    _hide_internal_tools(server)
     variant = profile if profile in VARIANTS else ""
     for path, (name, media) in _own_static(variant).items():    # ikon: istemciler sunucu adresinden de alabilir
         server.custom_route(path, methods=["GET"], include_in_schema=False)(_static(name, media))
@@ -742,6 +763,20 @@ def create_server(library: Library, public_url: str | None = None, store: AuthSt
         result in context before relying on it."""
         with _tool_errors():
             return _json(library.search(query, work, group, limit, offset, include_related))
+
+    if texts_only:
+        @server.tool(title="Count places", annotations=read_only("Count places"), structured_output=False)
+        def count_places(
+            query: Annotated[str, Field(description="Words, as in search.")],
+            by: Annotated[str, Field(description="section, or verse (tafsir units counted per verse).")] = "section",
+            limit: Annotated[int, Field(ge=1, le=300)] = 300,
+            within: Annotated[list[str] | None, Field(description="Section ids: return the matching sentences "
+                                                                  "there instead of counts.")] = None,
+        ) -> str:
+            """Internal (the chat page's topic survey): where the words occur, counted per section or verse."""
+            _internal_only("count_places")
+            with _tool_errors():
+                return _json(library.count_places(query, by, limit, within))
 
     if not texts_only:
         @server.tool(title="Find a hadith", annotations=read_only("Find a hadith"), structured_output=False)
@@ -1035,6 +1070,16 @@ def _hadis_tools(server: MCPServer, library) -> None:
         matches, search fewer and more distinctive words, add the narrator, or use semantic_search."""
         with _tool_errors():
             return _json(library.search_reports(query, book, limit, offset, narrator))
+
+    @server.tool(title="Count places", annotations=read_only("Count places"), structured_output=False)
+    def count_places(
+        query: Annotated[str, Field(description="Arabic words of the reports, as in search_hadith.")],
+        limit: Annotated[int, Field(ge=1, le=300)] = 300,
+    ) -> str:
+        """Internal (the chat page's topic survey): the reports with the words, counted per book."""
+        _internal_only("count_places")
+        with _tool_errors():
+            return _json(library.count_places(query, limit))
 
     @server.tool(title="Search by meaning", annotations=read_only("Search by meaning"), structured_output=False)
     def semantic_search(

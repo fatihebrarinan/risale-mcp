@@ -193,6 +193,18 @@ main > * { max-width: 760px; margin-left: auto; margin-right: auto; }
 .cevap details.ek summary { cursor: pointer; color: var(--muted); }
 .cevap details.ek summary:hover { color: var(--fg); }
 .cevap details.ek ul { margin-top: 6px; }
+/* A5.3: konunun geçtiği yerler */
+.cevap details.yerler h5 { margin: 12px 0 2px; font-size: 1em; }
+.cevap details.yerler ol { margin: 6px 0; padding-left: 1.6em; }
+.cevap details.yerler li { margin: 2px 0; }
+.cevap .yer { color: var(--accent); text-decoration: none; cursor: pointer; }
+.cevap .yer:hover { text-decoration: underline; }
+.cevap .yer-neden { color: var(--muted); font-size: .9em; }
+.cevap li.okundu .yer { color: var(--muted); }
+.cevap .yer-daha, #metin-govde .yer-incele { margin: 4px 0; padding: 4px 10px; border: 1px solid var(--line);
+  border-radius: 6px; background: none; color: inherit; font: inherit; font-size: .9em; cursor: pointer; }
+.cevap .yer-daha:hover, #metin-govde .yer-incele:hover { background: var(--soft); }
+#metin-govde h5 { margin: 14px 0 4px; font-size: .9rem; color: var(--muted); font-weight: 600; }
 
 .tur { margin: 0 0 28px; }
 .soru-balon { font-size: calc(var(--cevap) * .94); margin: 0 0 12px auto; max-width: 85%; width: fit-content; background: var(--accent-soft);

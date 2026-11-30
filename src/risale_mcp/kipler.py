@@ -45,8 +45,8 @@ concept, also the publisher's dictionary entry (name it as the risaleoku.com dic
 2. Read the central candidates (their focus, with read_section or get_passage): usually four to six. A word match \
 alone is not a treatment; a candidate signed by a student is a student's letter.
 3. Answer: the places grouped by work, the central ones first, each with what it says, quoted and marked. Name only \
-places you read. Do not write a list of further places yourself: the page adds the candidates you did not cite at the \
-end, as candidates, and every place with the words and their count. If the reader asks how many, give the page's \
+places you read. Do not write a list of further places yourself: the page adds at the end one list of all the \
+candidates, those you read marked, with the word counts. If the reader asks how many, give the page's \
 count (sentences and places with the words); the number of candidates is not a count."""
 
 SURVEY_GENERAL_INSTRUCTIONS = """\
@@ -68,7 +68,7 @@ Qur'an: the verses you read, each mark [[kuran:<sura>:<verse>]] on its own line;
 who explain them, by relevance: the Risale-i Nur, the tafsirs (what the exegetes say at those verses), the classical \
 works. If the question asks about the Risale-i Nur (names it or Bediüzzaman), the Risale comes first. Leave out a \
 library that gave nothing relevant, without comment. Name only places you read. Do not write a list of further places \
-yourself: the page adds the candidates you did not cite. If the reader asks how many, give the page's counts \
+yourself: the page adds the list of all the candidates. If the reader asks how many, give the page's counts \
 (count, word_total), which count words, not treatments."""
 
 VERSE_INSTRUCTIONS = """\

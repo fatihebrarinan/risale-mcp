@@ -230,6 +230,115 @@ function inline(s, refs) {
   return t;
 }
 
+// ------------------------------------------------------------ konunun geçtiği yerler (A5.3, A5.4)
+
+// Taramanın sonundaki tek liste: öbür kütüphaneler önce, Risale sonra; her liste 10'ar 10'ar açılır. Satıra dokununca
+// sağ panelde o yerde kelimelerin geçtiği cümleler (konkordans), kelimeler işaretli; tefsirde âyet ve "Bu âyeti incele".
+const PLACES_STEP = 10;
+
+function placesHtml(data) {
+  const lists = (data.lists || []).map((x) => {
+    const rows = (x.rows || []).map((r, k) => {
+      const why = [...(r.why || []), r.also || "", r.read ? "bu konuşmada okundu" : ""].filter(Boolean).join(" · ");
+      const attrs = [`data-lib="${esc(x.lib)}"`, `data-ref="${esc(r.ref || "")}"`,
+        r.id ? `data-id="${esc(r.id)}"` : "", r.units ? `data-units="${esc(r.units.join(","))}"` : "",
+        r.verse ? `data-verse="${esc(r.verse)}"` : "", r.closest ? `data-closest="${esc(r.closest.join(","))}"` : ""]
+        .filter(Boolean).join(" ");
+      return `<li${k >= PLACES_STEP ? " hidden" : ""}${r.read ? ' class="okundu"' : ""}>`
+        + `<a href="#" role="button" class="yer" ${attrs}><bdi>${esc(r.ref || r.id || "")}</bdi></a>`
+        + (why ? ` <span class="yer-neden">${esc(why)}</span>` : "") + "</li>";
+    }).join("");
+    const left = (x.rows || []).length - PLACES_STEP;
+    const more = left > 0 ? `<button type="button" class="yer-daha">${moreLabel(left)}</button>` : "";
+    const cut = x.total > (x.rows || []).length
+      ? `<p class="small">ve ${(x.total - x.rows.length).toLocaleString("tr-TR")} yer daha (listeye alınmadı)</p>` : "";
+    return `<section class="yer-liste" data-q="${esc(x.query || "")}"><h5 dir="auto">${esc(x.title)}</h5>`
+      + (x.summary || (x.words || []).length ? `<p class="small">${(x.words || []).length
+        ? `Arapça kelimeler: <bdi dir="rtl">${esc(x.words.join("، "))}</bdi>${x.summary ? " · " : ""}` : ""}${esc(x.summary || "")}</p>` : "")
+      + `<ol>${rows}</ol>${more}${cut}</section>`;
+  }).join("");
+  return `<details class="ek yerler"><summary dir="auto">${esc(data.title || "Konunun geçtiği yerler")}</summary>`
+    + `<p class="small">${esc(data.note || "")}</p>${lists}</details>`;
+}
+
+function moreLabel(left) {
+  return `${Math.min(PLACES_STEP, left)} yer daha göster (${left.toLocaleString("tr-TR")} kaldı)`;
+}
+
+function showMorePlaces(button) {
+  const hidden = [...button.closest(".yer-liste").querySelectorAll("li[hidden]")];
+  hidden.slice(0, PLACES_STEP).forEach((li) => { li.hidden = false; });
+  const left = hidden.length - PLACES_STEP;
+  if (left > 0) button.textContent = moreLabel(left); else button.remove();
+}
+
+function marked(text, marks) {           // cümle, kelimeleri <mark> içinde
+  let out = "", at = 0;
+  for (const [a, b] of marks || []) {
+    if (a < at) continue;
+    out += esc(text.slice(at, a)) + `<mark>${esc(text.slice(a, b))}</mark>`;
+    at = b;
+  }
+  return out + esc(text.slice(at));
+}
+
+async function openPlace(button) {
+  const lib = button.dataset.lib, ref = button.dataset.ref || "";
+  els.dpath.textContent = ref;
+  els.dsource.textContent = "";
+  els.dbody.innerHTML = '<p class="small">Yükleniyor…</p>';
+  els.sideList.hidden = true;
+  els.sideText.hidden = false;
+  els.back.hidden = false;
+  els.sideTitle.textContent = "Konunun geçtiği yer";
+  els.sideText.scrollTop = 0;
+  setPanel("right", true);
+  const share = SHARED ? `&paylasim=${encodeURIComponent(SHARED.id)}` : "";
+  try {
+    const parts = [];
+    if (lib === "hadis") {                             // rivayet: metnin kendisi
+      const data = await api(`metin?id=${encodeURIComponent(button.dataset.id)}${share}`);
+      if (data.section_ref) els.dpath.textContent = data.section_ref;
+      for (const s of data.sentences || []) parts.push(`<p class="cumle" dir="auto">${esc(s.text)}</p>`);
+    } else {
+      const q = button.closest(".yer-liste").dataset.q || "";
+      const ids = button.dataset.units || button.dataset.id || "";
+      const data = await api(`yerler?lib=${encodeURIComponent(lib)}&id=${encodeURIComponent(ids)}`
+        + `&q=${encodeURIComponent(q)}`
+        + (button.dataset.closest ? `&closest=${encodeURIComponent(button.dataset.closest)}` : "")
+        + (button.dataset.verse ? `&verse=${encodeURIComponent(button.dataset.verse)}` : "") + share);
+      if (data.verse) {
+        for (const s of data.verse.sentences || []) {
+          parts.push(`<p class="cumle ayet" dir="auto">${esc(s.text)}</p>`);
+          for (const r of s.refs || []) if (r.line) parts.push(`<p class="meal">${esc(r.line)}</p>`);
+        }
+      }
+      if (button.dataset.verse && !SHARED && KIPLER.some((k) => k.id === "ayet")) {
+        parts.push(`<p><button type="button" class="yer-incele" data-ref="${esc(ref)}">Bu âyeti incele</button></p>`);
+      }
+      if ((data.closest || []).length) {
+        parts.push('<h5>Anlamca en yakın cümleler</h5>');
+        for (const s of data.closest) parts.push(`<p class="cumle" dir="auto">${esc(s.text)}</p>`);
+      }
+      const groups = (data.groups || []).filter((g) => (g.sentences || []).length);
+      if (groups.length) parts.push(`<h5>Kelimelerin geçtiği cümleler</h5>`);
+      for (const g of groups) {
+        if (groups.length > 1 || lib !== "risale") {
+          parts.push(`<p class="small">${(g.ref || g.id).split(" › ").map((x) => `<bdi>${esc(x)}</bdi>`).join(" › ")}</p>`);
+        }
+        for (const s of g.sentences) parts.push(`<p class="cumle" dir="auto">${marked(s.text, s.marks)}</p>`);
+        if (g.more) parts.push('<p class="small">Burada daha çok cümle var, ilk 20 cümle gösterildi.</p>');
+      }
+      if (!groups.length && !(data.closest || []).length && !data.verse) {
+        parts.push('<p class="small">Bu yer kelimeyle değil anlamca yakınlığıyla listede, kelimelerin geçtiği cümle yok.</p>');
+      }
+    }
+    els.dbody.innerHTML = parts.join("") || '<p class="small">Metin yok.</p>';
+  } catch (e) {
+    els.dbody.innerHTML = `<p class="hata">${esc(e.message)}</p>`;
+  }
+}
+
 function markdown(text, refs) {
   const lines = text.replace(/\r/g, "").split("\n");
   const out = [];
@@ -250,6 +359,15 @@ function markdown(text, refs) {
       i++; continue;
     }
     if (/^\s*(-{3,}|\*{3,})\s*$/.test(line)) { flush(); out.push("<hr>"); i++; continue; }
+    if (/^:::yerler\s*$/.test(line)) {                // A5.3: konunun geçtiği yerler (tek liste, 10'ar 10'ar)
+      flush();
+      const block = [];
+      i++;
+      while (i < lines.length && !/^:::\s*$/.test(lines[i])) { block.push(lines[i]); i++; }
+      i++;
+      try { out.push(placesHtml(JSON.parse(block.join("\n")))); } catch { /* bozuk blok gösterilmez */ }
+      continue;
+    }
     if ((m = line.match(/^:::ek\s+(.*)$/))) {          // S13.13: kapalı ek (taramanın bütün yerleri), sayfanın eki
       flush();
       const block = [];
@@ -1279,6 +1397,12 @@ function sourceOf(box, n) {
 els.list.addEventListener("click", (ev) => {
   const box = ev.target.closest(".tur");
   if (!box || !box._turn) return;
+  const place = ev.target.closest(".yer, .yer-daha");     // A5.3–A5.4: konunun geçtiği yerler
+  if (place) {
+    ev.preventDefault();
+    if (place.classList.contains("yer-daha")) showMorePlaces(place); else openPlace(place);
+    return;
+  }
   let target = ev.target.closest(".ref, .kaynak");
   if (!target) {
     const quote = ev.target.closest("blockquote");
@@ -1299,6 +1423,14 @@ els.sideList.addEventListener("click", (ev) => {
   if (!b) return;
   const piece = catalog.find((p) => p.g === Number(b.dataset.g));
   if (piece) openText(piece);
+});
+els.dbody.addEventListener("click", (ev) => {          // A5.4: "Bu âyeti incele" soruyu yazar, modu seçer; okuyucu gönderir
+  const b = ev.target.closest(".yer-incele");
+  if (!b) return;
+  els.input.value = `${b.dataset.ref} âyetini incele`;
+  els.input.dispatchEvent(new Event("input"));
+  if (!docked.right.matches) closeDrawers();
+  chooseMode("ayet");
 });
 els.back.addEventListener("click", showList);
 els.open.addEventListener("click", () => {

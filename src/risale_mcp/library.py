@@ -36,6 +36,11 @@ from risale_mcp.semantic import SemanticIndex, SemanticUnavailable
 MAX_RANGE = 100          # get_passage'ın bir seferde döndürdüğü en çok cümle
 MAX_CITED = 8            # tek atıfla verilebilecek en çok ardışık cümle (aynı bölümde)
 MAX_RESULTS = 50
+PLACES_CAP = 300                # A5.1: `count_places` listesinde en çok yer
+CONCORDANCE = 20                # konkordansta bölüm başına en çok cümle
+CONCORDANCE_SECTIONS = 13       # konkordansta en çok bölüm (tefsirde bir âyetin müfessirleri)
+VERSE_SPAN = 5                  # bundan uzun âyet aralığı âyetlere açılmaz (bütün bir bölümü işleyen birim)
+VERSE_UNIT = re.compile(r"^[a-z]+/(\d+)/(\d+)(?:-(\d+))?$")    # tefsir birimi: eser/sûre/âyet(-son)
 MAX_SIGNATURES = 5     # S13.12: bölüm künyesinde en çok imza
 FEW_HITS = 10          # S13.11: bundan az sonuçta kelime başı aramasının sayısı da verilir
 PREVIEW_CHARS = 400      # arama sonucunda gösterilen en uzun cümle metni
@@ -956,6 +961,83 @@ class Library:
                               "letters: a phrase written in Latin letters (lealleküm tetefekkerûn) matches nothing. "
                               "Search its Arabic words (لعلكم تتفكرون), or use semantic_search.")
         return result
+
+    def count_places(self, query: str, by: str = "section", limit: int = PLACES_CAP,
+                     within: list[str] | None = None, word_starts: bool = False) -> dict:
+        """A5.1: kelime sorgusunun geçtiği yerler, tek sorguda birim birim (sohbetin konu taraması; yalnız iç
+        erişim, `server.INTERNAL_TOOLS`). Arama `search`'ünkiyle aynıdır (kapsam, gizli eserler, sonuçsuzsa kelime
+        başı), toplamları da aynı çıkar.
+        - `by="section"`: cümlenin bölümü, cümle sayısıyla (çok olan önce);
+        - `by="verse"` (tefsir): âyet birimleri âyetlere açılır (`VERSE_SPAN`'den uzun aralık yalnız başıyla), âyet
+          onu işleyen müfessir sayısıyla (çok olan önce), sonra cümle sayısıyla; sûrenin giriş bölümü âyet değildir.
+        Liste `limit`'le kesilir (yaygın kelimede on binlerce birim olur), `places_total` kesilmeden önceki sayıdır.
+        `within` verilirse sayım yerine o bölümlerde (alt bölümleriyle) eşleşen cümleler, bölüm başına en çok
+        `CONCORDANCE` (konkordans: okuyucu listedeki bir yere dokununca). `word_starts`: her kelime kelime başı olarak
+        (Risale'nin konu taraması öyle sayar; yalnız sohbetin süreç içi çağrısı)."""
+        collection = self._scope(None, None, False)
+        hidden = tuple(sorted(self.search_excluded))
+        where, params = fts._filters(None, None, collection, hidden)
+        limit = min(max(int(limit), 1), PLACES_CAP)
+        try:
+            exact = fts.to_fts(query)
+            wide = fts.to_fts(query, True)
+        except fts.QueryError as error:
+            raise LibraryError(str(error)) from None
+        if within:
+            out = []
+            for ident in within[:CONCORDANCE_SECTIONS]:
+                node = self._node(ident)
+                found = []
+                for expr in ((wide,) if word_starts else (exact, wide)):
+                    found = self.conn.execute(
+                        "SELECT s.id, s.text FROM sentences_fts JOIN sentences s ON s.seq = sentences_fts.rowid"
+                        " JOIN nodes n ON n.id = s.node_id WHERE sentences_fts MATCH ? AND n.work = ?"
+                        " AND n.ord BETWEEN ? AND ? ORDER BY s.seq LIMIT ?",
+                        (expr, node["work"], node["ord"], node["last_ord"], CONCORDANCE + 1)).fetchall()
+                    if found:
+                        break
+                out.append({"id": ident, "ref": node["ref"], "more": len(found) > CONCORDANCE,
+                            "sentences": [{"id": i, "text": t} for i, t in found[:CONCORDANCE]]})
+            return {"sections": out}
+        sql = ("SELECT s.work, s.node_id, count(*) FROM sentences_fts JOIN sentences s ON s.seq = sentences_fts.rowid"
+               f" WHERE sentences_fts MATCH ?{where} GROUP BY s.node_id")
+        expanded = False
+        rows = self.conn.execute(sql, [exact, *params]).fetchall()
+        if not rows:
+            rows = self.conn.execute(sql, [wide, *params]).fetchall()
+            expanded = bool(rows)
+        by_work: dict[str, int] = defaultdict(int)
+        for work, _, n in rows:
+            by_work[work] += n
+        out = {"total": sum(by_work.values()), "by_work": dict(sorted(by_work.items(), key=lambda kv: -kv[1]))}
+        if by == "verse":
+            verses: dict[tuple[int, int], dict] = {}
+            for work, node, n in rows:
+                m = VERSE_UNIT.match(node)
+                if not m:
+                    continue
+                sura, first, last = int(m.group(1)), int(m.group(2)), int(m.group(3) or m.group(2))
+                for ayah in (range(first, last + 1) if last - first + 1 <= VERSE_SPAN else (first,)):
+                    v = verses.setdefault((sura, ayah), {"works": set(), "sentences": 0, "units": []})
+                    v["works"].add(work)
+                    v["sentences"] += n
+                    if node not in v["units"]:
+                        v["units"].append(node)
+            ranked = sorted(verses.items(), key=lambda kv: (-len(kv[1]["works"]), -kv[1]["sentences"], kv[0]))
+            out["places_total"] = len(ranked)
+            out["places"] = [{"verse": f"{s}:{a}", "works": len(v["works"]), "sentences": v["sentences"],
+                              "units": v["units"]} for (s, a), v in ranked[:limit]]
+        else:
+            ranked = sorted(rows, key=lambda r: -r[2])
+            out["places_total"] = len(ranked)
+            refs = dict(self.conn.execute(
+                "SELECT id, ref FROM nodes WHERE id IN (%s)" % ",".join("?" * len(ranked[:limit])),
+                [r[1] for r in ranked[:limit]]).fetchall()) if ranked else {}
+            out["places"] = [{"id": node, "ref": refs.get(node, node), "work": work, "sentences": n}
+                             for work, node, n in ranked[:limit]]
+        if expanded:
+            out["expanded"] = True
+        return out
 
     def semantic_search(self, query: str, work: str | None = None, group: str | None = None,
                         limit: int = 10, offset: int = 0, include_related: bool = False) -> dict:

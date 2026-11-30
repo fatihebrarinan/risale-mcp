@@ -63,7 +63,7 @@ durur, `KAYIT.md`'deki geçmiş onlarla okunur.
 | **D** | Deneme ve araştırma |
 | **B** | Bakım: kontrol ve küçük açıklar |
 
-Son verilen kimlikler: E10, S18, A4, D16, B14 (yeni iş bir sonrakini alır).
+Son verilen kimlikler: E10, S18, A5, D16, B14 (yeni iş bir sonrakini alır).
 
 ## Sıradaki
 
@@ -83,7 +83,7 @@ tutulur: kullanıcının kararı, 2026-11-19 ve 2026-11-27; eski notlar `KAYIT.m
 - **Son adım (2026-11-30): iki sohbet düzeltmesi yayında** (ayrıntı `KAYIT.md` › S15 sonu): öbür kütüphanenin
   alıntısına tıklanınca Kaynaklar'da cümle koyu vurgulanır; taramanın "bütün yerler" eki Risale'nin yer listesi
   olduğunu söyler, açık öbür kütüphanelerin yalnız sayısını ayrı satırlarda verir (S15.4).
-  **Önde A21** (konunun geçtiği yerler: tek liste, bütün veriden; kullanıcının kararı), sonra E9.
+  **Önde A5** (konunun geçtiği yerler: tek liste, bütün veriden; kullanıcının kararı), sonra E9.
 - **Önceki adım (2026-11-30): S15 bitti** (modlar; ayrıntı `KAYIT.md` › S15). Menüde 5 mod: Otomatik (varsayılan,
   kurallarla seçer, seçtiğinde cevabın başında not), Risale-i Nur'dan (kapatılana kadar), Konu taraması (açık
   kütüphanelerde, kavram ekiyle), Âyet çalışması, Hadis çalışması (yeni). Duyuru yazılmaz (kullanıcının kararı).
@@ -123,7 +123,7 @@ Tefsir verisine 2026-12-13'te, D5 kuyruğu durunca tek dokunuş (B3, E6, D16), o
 
 | Sıra | Kimlik | İş | Eski adı |
 |---:|---|---|---|
-| 1 | A21 | Konunun geçtiği yerler: taramanın iki eki tek listede (puan sırası, 10'ar 10'ar, dokununca konkordans, tefsirde "Bu âyeti incele"); öbür kütüphanelerde bütün veriden iç sayım aracı (yalnız iç erişim) | |
+| 1 | A5 | Konunun geçtiği yerler: taramanın iki eki tek listede (puan sırası, 10'ar 10'ar, dokununca konkordans, tefsirde "Bu âyeti incele"); öbür kütüphanelerde bütün veriden iç sayım aracı (yalnız iç erişim) | |
 | 2 | E9 | Siyer kütüphanesi: seçim ölçütü, eser listesi, `klasik` koleksiyonuna ayrıştırma, siyer soruları (mod yok) | |
 | 3 | E10 | Fıkıh kütüphanesi: sınır belgesi, dört mezhebin dengeli listesi, fetva tuzaklı ölçü, ayrıştırma, fıkıh soruları (mod yok) | |
 | — | B3, E6, D16 | **2026-12-13'te, D5 kuyruğu durunca** (hangi adımda olunursa olunsun): tek tefsir kurulumu (B3 uzun cümleler ve kayan âyet birimleri, E6 Elmalılı, el-Bahru'l-Muhît), Bakara'nın maliyet raporu ve hesap kararı | |
@@ -139,31 +139,31 @@ Tefsir verisine 2026-12-13'te, D5 kuyruğu durunca tek dokunuş (B3, E6, D16), o
 | 13 | B12 | Anlamsal dizinin bellekteki Python yapılarını sıkıştırmak (sunucunun belleği daralırsa öne alınır) | |
 | 14 | B14 | Sohbetin SVG'leri (ayna, sol üst simge) kullanıcının tarayıcısında görünmedi | |
 
-- A21 **Konunun geçtiği yerler: tek liste, bütün veriden** (kullanıcının kararları, 2026-11-30; S15.4'ten doğdu).
+- A5 **Konunun geçtiği yerler: tek liste, bütün veriden** (kullanıcının kararları, 2026-11-30; S15.4'ten doğdu).
   Konu taramasının sonunda bugün iki liste var, ikisi de taramanın dosyasından (`dosya.py`): "Konunun geçtiği öbür
   yerler" (dört aramanın puanı: adıyla, başlıkta, kelimeyle, anlamca; ilk 65 adaydan anılmayan ve okunmayanların ilk
   15'i) ve "bütün yerler" (yalnız kelimenin geçtiği yerler, cümle sayısıyla). Öbür kütüphanelerin listeleri örneklemden
   çıkıyor (tefsirde ilk 100, hadis ve klasikte ilk 40 isabet; tamamı tefsirde ≈90 istek eder). Kullanıcının tahmini:
   araştırmak isteyen okuyucu bu listeye bakar; çıplak sayıyı kimse kullanmaz, işe yarayan "buradan okumaya devam".
-  - A21.1 **İç sayım aracı** (tefsir, hadis, klasik sunucuları): kelime sorgusunu tek istekte birim birim sayar;
+  - A5.1 **İç sayım aracı** (tefsir, hadis, klasik sunucuları): kelime sorgusunu tek istekte birim birim sayar;
     tefsirde âyete toplar (müfessir sayısıyla), hadiste kitap ve rivayet, klasikte bölüm; toplamları ve en yoğun
     birkaç yüzünü döndürür (الله gibi kelimede 36 bin birim, ≈2 MB olmasın; kesilirse notla). **Yalnız iç erişim:**
     yalnız sohbetin iç anahtarıyla gelen istekte listelenir ve çağrılır (`auth._INTERNAL_REQUEST`); herkese açık araç
     listesi, dizin listelemeleri ve ChatGPT'nin önbelleğe aldığı tanımlar değişmez. Ölçüm (yerelde, 2026-11-30):
     tefsirde sabır 0,01 sn (1.622 birim), الله 0,17 sn (36.715 birim); klasikte 0,03 sn'nin altında.
-  - A21.2 **Taramanın öbür kütüphaneleri** bu araçla: "konunun âyetleri" bütün isabetten (bugün ilk 100'ün örneklemi),
+  - A5.2 **Taramanın öbür kütüphaneleri** bu araçla: "konunun âyetleri" bütün isabetten (bugün ilk 100'ün örneklemi),
     hadiste kitap başına sayı, klasikte bölüm yoğunluğu; tefsirdeki sayfalı kelime aramaları kalkar (istek azalır).
-  - A21.3 **Tek ek: "Konunun geçtiği yerler"** (iki listenin yerine). Sıra dosyanın puanı; hepsi listede, 10'ar
+  - A5.3 **Tek ek: "Konunun geçtiği yerler"** (iki listenin yerine). Sıra dosyanın puanı; hepsi listede, 10'ar
     10'ar, altında "10 yer daha göster (N kaldı)". Her satırda neden orada olduğu (adıyla, başlıkta, "34 cümlede
     kelime", anlamca yakın); bu cevapta ya da konuşmada okunan ve anılan yer düşmez, "okundu" diye işaretli kalır.
     Başlıkta tek satır sayım (Risale-i Nur'da yer ve cümle, öbür kütüphanelerin toplamları; "kelimeye göre sayıldı"
     notu). Öbür kütüphaneler kendi listeleriyle: tefsirde âyetler (müfessir sayısıyla), hadiste rivayetler, klasikte
     bölümler. "Risale-i Nur'dan" modunda yalnız Risale. Eski cevapların ekleri olduğu gibi kalır.
-  - A21.4 **Satıra dokununca** sağ panelde o yerin en yakın cümleleri ve kelimenin geçtiği cümleler, kelime vurgulu
+  - A5.4 **Satıra dokununca** sağ panelde o yerin en yakın cümleleri ve kelimenin geçtiği cümleler, kelime vurgulu
     (konkordans); paylaşılan sayfada da. Tefsirde âyet satırında "Bu âyeti incele" (Âyet çalışması).
-  - A21.5 **Deploy:** hadis ve tefsir/klasik sunucuları araç çıktısı kaydı ve karşılaştırmayla (herkese açık çıktı
+  - A5.5 **Deploy:** hadis ve tefsir/klasik sunucuları araç çıktısı kaydı ve karşılaştırmayla (herkese açık çıktı
     değişmemeli), sonra sohbet. Ölçü: `sohbet olc` tarama soruları, arayüz denemesi.
-  - A21.6 **Herkese açmak, dizin başvuruları sonuçlanınca** (Claude: Risale incelemede, Klasik ve yeni adlar
+  - A5.6 **Herkese açmak, dizin başvuruları sonuçlanınca** (Claude: Risale incelemede, Klasik ve yeni adlar
     incelemede; OpenAI: Classical Islamic Library incelemede). Yayımlanmış listelemenin araç listesi değişince
     yeniden inceleme gerekebilir: o gün bakılır. Açılırsa modelin de "bu kavram bu eserde en çok nerede" sorusunu
     sayfa sayfa aramadan cevaplaması (konu taraması skill'i, MCP kullanıcıları).

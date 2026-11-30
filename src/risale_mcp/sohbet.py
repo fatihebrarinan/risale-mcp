@@ -1645,7 +1645,10 @@ class Chat:
                     tk.other_libraries(self.libraries, chosen, topic, arabic, str(args.get("arabic_query") or "")),
                     tk.concept_part(self.library, self.libraries, chosen, terms, arabic) if args.get("concept")
                     else asyncio.sleep(0, {}))
-                places = result.pop("places", [])        # S13.13: bütün yerler sayfaya; modele sayımı gider
+                places = {"listing": result.pop("listing", []), "listing_total": result.pop("listing_total", 0),
+                          "query": result.pop("query", None), "count": result.get("count"),
+                          "terms": result.get("terms") or []}   # A5.3: sayfanın listesi; modele sayımı gider
+                result.pop("places", None)
                 page_libraries = others.pop("_page", None) if others else None
                 if others:                              # S15.2: açık öbür kütüphaneler
                     result["libraries"] = others
@@ -1759,9 +1762,12 @@ class Chat:
             if "other_places" in kip.post:
                 earlier = earlier_places(history)
                 if others := other_places(tally.calls, checked.sources, earlier, tally.survey_libraries):
-                    markdown, raw = markdown + "\n\n" + others, raw + "\n\n" + others
-                if every := all_places(tally.survey_places, tally.calls, tally.survey_libraries):    # yalnız sayfada
-                    markdown += "\n\n" + every
+                    raw = raw + "\n\n" + others                # modelin geçmişine kısa liste
+                from risale_mcp import yerler                   # A5.3: sayfaya tek liste (geçmişe girmez)
+                read = mentioned_fn(tally.calls, checked.sources, earlier)
+                page = tally.survey_places if isinstance(tally.survey_places, dict) else None
+                if listing := yerler.block(page, tally.survey_libraries, read):
+                    markdown += "\n\n" + listing
             if "verse_places" in kip.post:                      # S13.17: âyet çalışmasında okunmayan yerler
                 from risale_mcp import ayet_dosyasi
                 done_reads = read_ids(tally.calls) | foreign_read_ids(tally.calls) | {
@@ -1848,11 +1854,10 @@ class Chat:
             messages.append({"role": "user", "content": results})
 
 
-OTHER_PLACES = 15           # konu taramasının sonundaki aday listesinde en çok yer
+OTHER_PLACES = 15           # konu taramasının sonundaki aday listesinde en çok yer (A5.3'ten beri modelin geçmişine)
 OTHER_PLACES_TITLE = "**Konunun geçtiği öbür yerler** (sayfanın aramasından adaylar, okunmadı, sırası hüküm değildir)"
 PAGE_ONLY = "_page"         # yerel aracın sonucunda API'ye gitmeyen kısım (S13.13)
 PAGE_LIBRARIES = "_page_libraries"     # S15.2: taramanın öbür kütüphanelerdeki adayları (API'ye gitmez)
-ALL_PLACES_NOTE = "(kelimeye göre sayıldı, aynı harflerle yazılan başka kelimeler de girmiş olabilir)"
 
 
 def _also(c: dict) -> str:
@@ -1877,6 +1882,22 @@ def earlier_places(history: list[dict]) -> set[str]:
     return {p.split("..")[0] for p in out}
 
 
+def mentioned_fn(calls: list, sources: list[dict], earlier: set[str] = frozenset()):
+    """Bu cevapta ya da konuşmada anılan, okunan yer mi: `(kimlik) -> bool`. Kaynak yerin içindeyse (ya da yer
+    kaynağın içindeyse) anılmış sayılır; öbür kütüphanelerin kimlikleri önekli."""
+    cited = {s["id"].split("..")[0] for s in sources if s.get("id")} | set(earlier)
+    for name, args, _, error in calls:
+        if not error and name in ("read_section", "get_passage"):
+            place = str((args or {}).get("section") or (args or {}).get("id") or "").split("..")[0]
+            if place:
+                cited.add(_SENTENCE_PART.sub("", place))
+    cited |= foreign_read_ids(calls)
+
+    def mentioned(unit: str) -> bool:
+        return any(c == unit or c.startswith(unit + "/") or unit.startswith(c + "/") for c in cited)
+    return mentioned
+
+
 def other_places(calls: list, sources: list[dict], earlier: set[str] = frozenset(),
                  libraries: dict | None = None) -> str:
     """S13.12: konu taramasının dosyasında olup cevapta anılmayan adaylar, mekanik liste (kullanıcının kararı,
@@ -1891,17 +1912,7 @@ def other_places(calls: list, sources: list[dict], earlier: set[str] = frozenset
                 pass
     if not dossier:
         return ""
-    cited = {s["id"].split("..")[0] for s in sources if s.get("id")} | set(earlier)
-    for name, args, _, error in calls:
-        if not error and name in ("read_section", "get_passage"):
-            place = str((args or {}).get("section") or (args or {}).get("id") or "").split("..")[0]
-            if place:
-                cited.add(_SENTENCE_PART.sub("", place))
-
-    cited |= foreign_read_ids(calls)              # S15.2: öbür kütüphanelerde okunanlar (önekli)
-
-    def mentioned(unit: str) -> bool:
-        return any(c == unit or c.startswith(unit + "/") or unit.startswith(c + "/") for c in cited)
+    mentioned = mentioned_fn(calls, sources, earlier)
     rows = [c for c in [*dossier.get("candidates", []), *dossier.get("others", [])] if not mentioned(c["id"])]
     from risale_mcp.tarama_kutuphaneler import other_library_lines
     lines = [f"- {c['ref']}{_also(c)}" for c in rows[:OTHER_PLACES]]
@@ -1911,41 +1922,6 @@ def other_places(calls: list, sources: list[dict], earlier: set[str] = frozenset
     if not lines:
         return ""
     return OTHER_PLACES_TITLE + "\n\n" + "\n".join(lines)
-
-
-def _survey_terms(calls: list) -> list[str]:
-    """Taramanın Risale'de saydığı kelimeler (dosyanın `terms`'i)."""
-    for name, _, result, error in calls or []:
-        if name == "survey" and not error:
-            try:
-                return [str(t) for t in json.loads(result).get("terms") or []]
-            except (ValueError, AttributeError):
-                return []
-    return []
-
-
-def all_places(places: list | None, calls: list | None = None, libraries: dict | None = None) -> str:
-    """S13.13: kelimelerin geçtiği bütün yerler ve sayıları, kapalı bir ek ("her yeri say" isteği; öbür yerler
-    listesi 15'le sınırlı). Okunup okunmadığına bakılmaz: sayımdır, hüküm değildir. Yer listesi yalnız Risale'nindir
-    (başlık bunu söyler). S15.4: açık öbür kütüphanelerin kelime sayıları ayrı satırlarda, kendi (Arapça) kelimeleriyle
-    (`tarama_kutuphaneler.count_lines`); "Risale-i Nur'dan" modunda öbür kütüphane açılmadığı için yalnız Risale."""
-    from risale_mcp.tarama_kutuphaneler import count_lines, number
-    short, others = count_lines(libraries)
-    if not places and not others:
-        return ""
-    sentences, count = sum(p["sentences"] for p in places or []), len(places or [])
-    risale = f"{number(sentences)} cümle, {number(count)} yer"
-    if not others:
-        title = f"Kelimelerin Risale-i Nur'da geçtiği bütün yerler: {risale} {ALL_PLACES_NOTE}"
-        body = [f"- {p['ref']}{_also(p)} · {p['sentences']} cümle" for p in places]
-    else:
-        title = (f"Kelimelerin geçtiği bütün yerler: Risale-i Nur'da {risale}, " + ", ".join(short)
-                 + f" {ALL_PLACES_NOTE}")
-        terms = _survey_terms(calls)
-        body = [f"**Risale-i Nur'da**" + (f", kelimeler: {', '.join(terms)}" if terms else "") + f" ({risale}):", ""]
-        body += [f"- {p['ref']}{_also(p)} · {p['sentences']} cümle" for p in places or []] or ["- Geçmiyor."]
-        body += ["", *others[:1], "", *others[1:]]
-    return f":::ek {title}\n" + "\n".join(body) + "\n:::"
 
 
 SCOPE_TITLE = "Bu cevabın dayandığı okumalar"
@@ -2681,6 +2657,20 @@ def routes(chat: Chat, store: Store, config: Config, limits: Limits = Limits()):
             return JSONResponse({"error": "Bu adreste metin bulunamadı."}, status_code=404, headers=headers)
         return JSONResponse(passage, headers=headers)
 
+    async def places(request: Request):
+        """A5.4: "Konunun geçtiği yerler" listesinde dokunulan satırın paneli (konkordans; `yerler.concordance`)."""
+        if not actor(request) and not shares.exists(request.query_params.get("paylasim", "")[:32]):
+            return JSONResponse({"error": "oturum yok"}, status_code=401, headers=headers)
+        q = request.query_params
+        split = lambda name, n: [x for x in q.get(name, "")[:2000].split(",") if x][:n]
+        try:
+            from risale_mcp import yerler
+            out = await yerler.concordance(chat, q.get("lib", ""), split("id", 13), q.get("q", "")[:500],
+                                           split("closest", 2), q.get("verse", "")[:12])
+        except Exception:
+            return JSONResponse({"error": "Bu yerin cümleleri getirilemedi."}, status_code=404, headers=headers)
+        return JSONResponse(out, headers=headers)
+
     async def ask(request: Request):
         email = actor(request)
         if not email:
@@ -2980,7 +2970,7 @@ def routes(chat: Chat, store: Store, config: Config, limits: Limits = Limits()):
                   Route(f"{p}api/paylasim/sil", unshare, methods=["POST"]),
                   Route(f"{p}api/paylasimlar", share_listing),
                   Route(f"{p}api/paylasim/bildir", report, methods=["POST"]),
-                  Route(f"{p}api/metin", text),
+                  Route(f"{p}api/metin", text), Route(f"{p}api/yerler", places),
                   Route(f"{p}api/geri-bildirim", feedback, methods=["POST"]), Route(f"{p}static/{{name}}", asset),
                   Route(f"{p}api/durum", status), Route(f"{p}api/ayarlar", settings, methods=["POST"]),
                   Route(f"{p}api/konusmalar", listing), Route(f"{p}api/konusma", conversation),

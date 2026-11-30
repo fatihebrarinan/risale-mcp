@@ -74,7 +74,7 @@ def opened(store, item) -> dict | None:
 
 def summary(markdown: str, n: int = 180) -> str:
     """Paylaşım kartının açıklaması: cevabın ilk düz yazısı (alıntı, ek ve numaralar atılır)."""
-    text = re.sub(r":::ek.*?:::", " ", markdown, flags=re.S)
+    text = re.sub(r":::(?:ek|yerler).*?:::", " ", markdown, flags=re.S)
     lines = [l for l in text.splitlines() if l.strip() and not l.lstrip().startswith((">", "#", "|", ":::"))]
     text = re.sub(r"\[\d+\]|\*\*|__|[*_`]", "", " ".join(lines))
     text = " ".join(text.split())

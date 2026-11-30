@@ -458,6 +458,23 @@ def test_internal_header_from_outside_is_ignored(opened, store):
     assert logged[0]["user"] is None
 
 
+def test_internal_tool_is_hidden_and_only_for_the_internal_address(small_db, store):
+    """A5.1: `count_places` hiçbir listede yok; dışarıdan çağrı reddedilir, iç erişim adresinden çalışır."""
+    server = create_server(Library(small_db[0]), PUBLIC, store, anonymous_semantic=0, open_access=True,
+                           profile="klasik")
+    with TestClient(http_app(server, PUBLIC, open_store=store), base_url=PUBLIC, follow_redirects=False) as client:
+        outside = open_path_session(client)
+        listed = client.post("/mcp", headers=outside[1], json={"jsonrpc": "2.0", "id": 3, "method": "tools/list"}).text
+        assert "count_places" not in listed and "semantic_search" in listed
+        refused = open_call(client, outside, "count_places", {"query": "kiyamet"}).text
+        assert "Unknown tool" in refused and "total" not in refused
+        inside = open_path_session(client, f"/mcp/{store.new_internal_key('sohbet')}")
+        listed = client.post(inside[0], headers=inside[1], json={"jsonrpc": "2.0", "id": 3, "method": "tools/list"}).text
+        assert "count_places" not in listed                    # iç erişimde de listelenmez (sohbet adıyla çağırır)
+        counted = open_call(client, inside, "count_places", {"query": "kiyamet"}).text
+        assert '\\"total\\":' in counted and "places_total" in counted
+
+
 def test_debug_header_from_outside_is_ignored(opened, store):
     session = open_path_session(opened, extra={"X-Risale-Debug": "1"})
     open_call(opened, session, "search", {"query": "kiyamet"})

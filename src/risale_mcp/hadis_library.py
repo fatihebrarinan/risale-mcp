@@ -193,6 +193,27 @@ class HadisLibrary(Library):
                      "search fewer, more distinctive words, add narrator, or use semantic_search.")
         return {"total": total, "results": [self._unit(r, full=False) for r in rows], "note": note}
 
+    def count_places(self, query: str, limit: int = 300) -> dict:
+        """A5.1: kelimelerin geçtiği rivayetler tek sorguda (sohbetin konu taraması; yalnız iç erişim): toplam, kitap
+        başına sayı (kitap sırasıyla) ve rivayetler kitap sırasıyla, kitap içinde okuma sırasıyla, `limit`'e kadar.
+        Arama `search_reports`'unkiyle aynıdır (metinde, ابن = بن)."""
+        try:
+            expr = fts.to_fts((query or "").strip(), canon=fts.hadith_word)
+        except fts.QueryError as error:
+            raise LibraryError(str(error)) from None
+        base = "FROM lib_fts JOIN lib_units u ON u.seq = lib_fts.rowid JOIN lib_books b ON b.key = u.book " \
+               "WHERE lib_fts MATCH ?"
+        by_book = dict(self.conn.execute(f"SELECT u.book, count(*) {base} GROUP BY u.book ORDER BY min(b.ord)",
+                                         (expr,)).fetchall())
+        rows = self.conn.execute(
+            f"SELECT u.id, u.book, u.number, b.title AS book_title, b.author, b.source, u.printed {base}"
+            " ORDER BY b.ord, u.seq LIMIT ?", (expr, min(max(int(limit), 1), 300))).fetchall()
+        places = [{"id": r["id"], "book": r["book"], "cite_as": _cite(r)} for r in rows]
+        titles = dict(self.conn.execute("SELECT key, title FROM lib_books WHERE key IN (%s)" % ",".join("?" * len(by_book)),
+                                        list(by_book)).fetchall()) if by_book else {}
+        return {"total": sum(by_book.values()), "by_book": by_book, "book_titles": titles,
+                "places_total": sum(by_book.values()), "places": places}
+
     def semantic(self, query: str, book: str | None = None, limit: int = 10, offset: int = 0) -> dict:
         """Anlamca en yakın hadisler (`hadis_vectors.py`: hadis başına, yalnız metin)."""
         from risale_mcp import semantic

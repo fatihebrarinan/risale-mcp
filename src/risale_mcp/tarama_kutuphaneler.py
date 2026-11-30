@@ -18,6 +18,12 @@ Konu taramasının Risale dosyası (`dosya.py`) aynen kalır. Okuyucunun açtı�
   "sabır" için hiç sonuç yok).
 
 Sayılar kelime aramasının toplamıdır (`total`, `by_work`), sayım değildir: aynı kelime konudan başka yerde de geçer.
+
+**A5.2 (2026-11-30): bütün veriden.** Kelime isabetleri sunucuların iç aracıyla (`count_places`, yalnız iç erişim)
+tek istekte sayılır: tefsirde âyete toplanmış, klasikte bölüm bölüm, hadiste rivayetler kitap sırasıyla. Önceden
+örneklemdi (tefsirde ilk 100, öbürlerinde ilk 40 isabet). Modele giden dosya aynı biçimdedir; sayfanın listesi
+(`_all`, modele gitmez) en çok `PAGE_ROWS` satır ve toplamlarıyla cevabın sonundaki "Konunun geçtiği yerler"
+ekine girer (`sohbet.places_block`).
 """
 
 import asyncio
@@ -26,15 +32,16 @@ import re
 
 from risale_mcp.hadis_dosyasi import BOOK_ORDER, _call, _short
 
-WORD_SEARCH = 40            # kütüphane başına kelime aramasında istenen
+WORD_SEARCH = 40            # hadiste modele giden rivayetler için kelime araması
 MEANING_SEARCH = 20         # kütüphane başına anlamca aramada istenen
 VERSES = 8                  # tefsirden dosyaya giren en çok âyet
 REPORTS = 8                 # hadisten dosyaya giren en çok rivayet
 MEANING_REPORTS = 3         # bunlardan anlamca yakınlara ayrılan
 SECTIONS = 6                # klasikten dosyaya giren en çok bölüm
 TEXT = 200
-WORD_PAGES = 2              # tefsirde kelime aramasının sayfası (50'şer): âyete toplamak için örnek büyük olmalı
-SPAN = 5                    # bundan uzun birim aralığı âyetlere açılmaz
+SPAN = 5                    # bundan uzun birim aralığı âyetlere açılmaz (sunucudaki `library.VERSE_SPAN` ile aynı)
+PAGE_ROWS = 300             # sayfanın listesinde kütüphane başına en çok satır
+DICTIONARIES = ("tarifat/", "mufredat/")     # klasikteki sözlükler kavram ekinde
 _UNIT = re.compile(r"^([a-z]+)/(\d+)/([\d-]+)")      # tefsir birimi: eser/sûre/âyet(ler)
 
 
@@ -43,18 +50,12 @@ def _or(words: list[str]) -> str:
     return " OR ".join(dict.fromkeys(words))
 
 
+def _clean(words: list[str]) -> list[str]:
+    return list(dict.fromkeys(w.strip() for w in words if w and w.strip()))
+
+
 def _section(sentence_id: str) -> str:
     return sentence_id.rsplit("/c", 1)[0] if re.search(r"/c\d{3}$", sentence_id) else sentence_id
-
-
-async def _pages(client, query: str, pages: int) -> dict | None:
-    """Kelime aramasının ilk `pages` sayfası (sayfa en çok 50) tek sonuçta."""
-    found = await asyncio.gather(*(_call(client, "search", {"query": query, "limit": 50, "offset": 50 * i})
-                                   for i in range(pages)))
-    if not found[0]:
-        return None
-    return {"total": found[0].get("total"), "by_work": found[0].get("by_work"),
-            "results": [r for f in found if f for r in f.get("results", [])]}
 
 
 def _verses(sura: str, ayahs: str) -> list[str]:
@@ -67,38 +68,58 @@ def _verses(sura: str, ayahs: str) -> list[str]:
     return [f"{sura}:{n}" for n in range(first, last + 1)]
 
 
+def _author(slug: str) -> str | None:
+    from risale_mcp import catalog
+    try:
+        return catalog.get_work(slug).author or None
+    except Exception:
+        return None
+
+
 async def tefsir_part(client, arabic: list[str], query: str, phrase: str = "") -> dict:
     """Âyetler: kelimelerin ve (varsa) Arapça ifadenin geçtiği birimler âyete toplanır; aynı âyette konuyu işleyen
     müfessir sayısı sırayı verir. Ölçüm (S15.2, "ihlas"): kelimelerle 3:179, 12:24 öne çıkıyordu; Kur'ân'ın lafzıyla
-    ("مخلصين له الدين") 98:5, 7:29, 40:14, ikisi birlikte en iyisi."""
+    ("مخلصين له الدين") 98:5, 7:29, 40:14, ikisi birlikte en iyisi. A5.2: kelimeler ve ifade bütün veriden sayılır
+    (sunucuda âyete toplanmış), anlamca arama ilk `MEANING_SEARCH`."""
+    words_query = _or(arabic)
     words, said, meaning = await asyncio.gather(
-        _pages(client, _or(arabic), WORD_PAGES) if arabic else asyncio.sleep(0, None),
-        _pages(client, phrase, WORD_PAGES) if phrase else asyncio.sleep(0, None),
+        _call(client, "count_places", {"query": words_query, "by": "verse"}) if arabic else asyncio.sleep(0, None),
+        _call(client, "count_places", {"query": phrase, "by": "verse"}) if phrase else asyncio.sleep(0, None),
         _call(client, "semantic_search", {"query": query, "limit": MEANING_SEARCH}))
     verses: dict[str, dict] = {}
 
-    def add(row: dict, why: str) -> None:
+    def verse(key: str) -> dict:
+        return verses.setdefault(key, {"verse": key, "units": {}, "why": set(), "sentences": 0, "closest": None})
+    for data, why in ((words, "words"), (said, "phrase")):
+        for place in (data or {}).get("places", []):
+            v = verse(place["verse"])
+            v["why"].add(why)
+            v["sentences"] = max(v["sentences"], place.get("sentences") or 0)
+            for unit in place.get("units") or []:
+                v["units"].setdefault(unit.split("/")[0], unit)
+    for row in (meaning or {}).get("results", []):
         m = _UNIT.match(row.get("id", ""))
         if not m:
-            return
+            continue
         work, sura, ayahs = m.groups()
         for key in _verses(sura, ayahs):
-            verse = verses.setdefault(key, {"verse": key, "works": {}, "why": set()})
-            verse["why"].add(why)
-            verse["works"].setdefault(work, {"unit": f"{work}/{sura}/{ayahs}", "author": row.get("author"),
-                                             "sentence": row["id"]})
-    for data, why in ((words, "words"), (said, "phrase"), (meaning, "meaning")):
-        for row in (data or {}).get("results", []):
-            add(row, why)
-    ranked = sorted(verses.values(), key=lambda v: (-len(v["works"]), -len(v["why"])))
-    out = {"verses": [{"verse": v["verse"], "why": sorted(v["why"]), "works": len(v["works"]),
-                       "units": [{"id": "tefsir:" + w["unit"], "author": w["author"],
-                                  "closest": "tefsir:" + w["sentence"]} for w in list(v["works"].values())[:4]]}
+            v = verse(key)
+            v["why"].add("meaning")
+            v["units"].setdefault(work, f"{work}/{sura}/{ayahs}")
+            v["closest"] = v["closest"] or row["id"]
+    ranked = sorted(verses.values(), key=lambda v: (-len(v["units"]), -len(v["why"]), -v["sentences"]))
+    out = {"verses": [{"verse": v["verse"], "why": sorted(v["why"]), "works": len(v["units"]),
+                       "units": [{"id": "tefsir:" + u, "author": _author(w)} for w, u in list(v["units"].items())[:4]],
+                       **({"closest": "tefsir:" + v["closest"]} if v["closest"] else {})}
                       for v in ranked[:VERSES]]}
     if words:
         out["word_total"], out["by_work"] = words.get("total"), words.get("by_work")
-    out["_all"] = [{"ids": ["tefsir:" + w["unit"] for w in v["works"].values()],
-                    "ref": f"{_sura_name(v['verse'])} ({len(v['works'])} tefsir)"} for v in ranked]
+    out["_all"] = {"query": words_query, "words": _clean(arabic), "total": (words or {}).get("total"),
+                   "by_work": (words or {}).get("by_work") or {},
+                   "places_total": max(len(verses), (words or {}).get("places_total") or 0),
+                   "rows": [{"verse": v["verse"], "ref": _sura_name(v["verse"]), "works": len(v["units"]),
+                             "sentences": v["sentences"], "why": sorted(v["why"]),
+                             "units": list(v["units"].values())} for v in ranked[:PAGE_ROWS]]}   # öneksiz (boyut)
     return out
 
 
@@ -115,10 +136,14 @@ def _short_ref(ref: str) -> str:
 
 
 async def hadis_part(client, arabic: list[str], query: str) -> dict:
-    words, meaning = await asyncio.gather(
-        _call(client, "search_hadith", {"query": _or(arabic), "limit": WORD_SEARCH}) if arabic
+    """Modele: kelimeyle beş, anlamca üç rivayet (metinleriyle). Sayfaya: bunlar önce, sonra kelimelerin geçtiği
+    bütün rivayetler kitap sırasıyla (`count_places`)."""
+    words_query = _or(arabic)
+    words, meaning, counted = await asyncio.gather(
+        _call(client, "search_hadith", {"query": words_query, "limit": WORD_SEARCH}) if arabic
         else asyncio.sleep(0, None),
-        _call(client, "semantic_search", {"query": query, "limit": REPORTS}))
+        _call(client, "semantic_search", {"query": query, "limit": REPORTS}),
+        _call(client, "count_places", {"query": words_query}) if arabic else asyncio.sleep(0, None))
     rank = {b: i for i, b in enumerate(BOOK_ORDER)}
     rows, per_book = [], {}
     for row in sorted((words or {}).get("results", []), key=lambda r: rank.get(r.get("book"), len(BOOK_ORDER))):
@@ -136,33 +161,57 @@ async def hadis_part(client, arabic: list[str], query: str) -> dict:
                         "text": _short(row.get("text"), TEXT), **({"book_note": row["book_note"]}
                                                                     if row.get("book_note") else {})})
     out = {"reports": reports[:REPORTS]}
-    if words:
-        out["word_total"] = words.get("total")
-    out["_all"] = [{"id": r["id"], "ref": r["cite_as"]} for r in reports]
+    total = (counted or {}).get("total", (words or {}).get("total"))
+    if words or counted:
+        out["word_total"] = total
+    # sayfanın listesi: anlamca yakınlar (kelimesi geçmeyebilir) önce, sonra kelimelerin geçtiği rivayetler kitap sırasıyla
+    listed = [{"id": r["id"], "ref": r["cite_as"], "why": ["meaning"]} for r in reports if r["why"] == "meaning"]
+    known = {r["id"] for r in listed}
+    listed += [{"id": "hadis:" + r["id"], "ref": r["cite_as"], "why": ["words"]}
+               for r in (counted or {}).get("places", []) if "hadis:" + r["id"] not in known]
+    out["_all"] = {"query": words_query, "words": _clean(arabic), "total": total,
+                   "by_work": (counted or {}).get("by_book") or {}, "labels": (counted or {}).get("book_titles") or {},
+                   "places_total": max(len(listed), (counted or {}).get("places_total") or 0),
+                   "rows": listed[:PAGE_ROWS]}
     return out
 
 
 async def klasik_part(client, arabic: list[str], query: str) -> dict:
-    words, meaning = await asyncio.gather(
-        _call(client, "search", {"query": _or(arabic), "limit": WORD_SEARCH}) if arabic else asyncio.sleep(0, None),
+    """Bölümler: kelimelerin geçtiği bölümler bütün veriden (`count_places`), anlamca yakınlar; ikisinde birden
+    gelen önce, sonra kelime cümlesi çok olan. Sözlükler (et-Ta'rîfât, el-Müfredât) kavram ekindedir."""
+    words_query = _or(arabic)
+    counted, meaning = await asyncio.gather(
+        _call(client, "count_places", {"query": words_query}) if arabic else asyncio.sleep(0, None),
         _call(client, "semantic_search", {"query": query, "limit": MEANING_SEARCH}))
     sections: dict[str, dict] = {}
-    for data, why in ((words, "words"), (meaning, "meaning")):
-        for row in (data or {}).get("results", []):
-            if (row.get("id") or "").startswith(("tarifat/", "mufredat/")):      # sözlükler kavram ekinde
-                continue
-            key = _section(row["id"])
-            entry = sections.setdefault(key, {"id": "klasik:" + key, "ref": row.get("cite_as", "").rsplit(" › ", 1)[0],
-                                              "author": row.get("author"), "hits": 0, "why": set(),
-                                              "closest": "klasik:" + row["id"]})
-            entry["hits"] += 1
-            entry["why"].add(why)
+    for place in (counted or {}).get("places", []):
+        if place["id"].startswith(DICTIONARIES):
+            continue
+        sections[place["id"]] = {"id": "klasik:" + place["id"], "ref": place.get("ref") or place["id"],
+                                 "hits": place.get("sentences") or 0, "why": {"words"}, "closest": None}
+    for row in (meaning or {}).get("results", []):
+        if (row.get("id") or "").startswith(DICTIONARIES):
+            continue
+        key = _section(row["id"])
+        entry = sections.setdefault(key, {"id": "klasik:" + key, "ref": row.get("cite_as", "").rsplit(" › ", 1)[0],
+                                          "hits": 0, "why": set(), "closest": None})
+        entry["why"].add("meaning")
+        entry["closest"] = entry["closest"] or "klasik:" + row["id"]
+        entry.setdefault("author", row.get("author"))
+    for key, entry in sections.items():
+        entry["author"] = entry.get("author") or _author(key.split("/")[0])
     ranked = sorted(sections.values(), key=lambda s: (-len(s["why"]), -s["hits"]))
-    out = {"sections": [{**s, "why": sorted(s["why"])} for s in ranked[:SECTIONS]]}
-    if words:
-        out["word_total"], out["by_work"] = words.get("total"), words.get("by_work")
-    out["_all"] = [{"id": s["id"], "ref": _short_ref(s["ref"])} for s in ranked]
+    out = {"sections": [{k: v for k, v in {**s, "why": sorted(s["why"])}.items() if v is not None}
+                        for s in ranked[:SECTIONS]]}
+    if counted:
+        out["word_total"], out["by_work"] = counted.get("total"), counted.get("by_work")
+    out["_all"] = {"query": words_query, "words": _clean(arabic), "total": (counted or {}).get("total"),
+                   "by_work": (counted or {}).get("by_work") or {}, "places_total": len(ranked),
+                   "rows": [{"id": s["id"], "ref": _short_ref(s["ref"]), "sentences": s["hits"],
+                             "why": sorted(s["why"])} for s in ranked[:PAGE_ROWS]]}
     return out
+
+
 
 
 async def concept_part(library, libraries, chosen: tuple[str, ...], terms: list[str], arabic: list[str]) -> dict:
@@ -204,7 +253,8 @@ NOTE = ("Other libraries, in Arabic: candidates, not evidence; read what you use
 
 async def other_libraries(libraries, chosen: tuple[str, ...], topic: str, arabic: list[str],
                           arabic_query: str) -> dict:
-    """Açık her kütüphane için dosya bölümü; `_page` (modele gitmez) sondaki liste için bütün adaylar."""
+    """Açık her kütüphane için dosya bölümü; `_page` (modele gitmez) sondaki liste için: kütüphane başına sorgu,
+    kelimeler, toplamlar ve satırlar."""
     open_ = [k for k in chosen if k in PARTS and k in libraries.available()]
     if not open_:
         return {}
@@ -213,26 +263,20 @@ async def other_libraries(libraries, chosen: tuple[str, ...], topic: str, arabic
     found = await asyncio.gather(*((tefsir_part(libraries.clients[k], arabic, query, phrase) if k == "tefsir" else
                                     PARTS[k](libraries.clients[k], arabic, query)) for k in open_),
                                  return_exceptions=True)
-    out, page, counts = {}, {}, {}
+    out, page = {}, {}
     for k, part in zip(open_, found):
         if isinstance(part, Exception):
             out[k] = {"error": "not reachable now"}
             continue
-        page[k] = part.pop("_all", [])
-        if part.get("word_total") is not None:          # sondaki "bütün yerler" ekine yalnız sayı (yer listesi değil)
-            counts[k] = {"words": list(dict.fromkeys(arabic)), "total": part["word_total"],
-                         "by_work": part.get("by_work") or {}}
+        page[k] = part.pop("_all", None) or {}
         out[k] = part
-    if counts:
-        page[COUNTS] = counts
     out["note"] = NOTE
     out["_page"] = page
     return out
 
 
-COUNTS = "_counts"           # sayfa verisinde öbür kütüphanelerin kelime sayıları (kütüphane adıyla karışmasın)
-COUNT_TITLES = {"tefsir": ("Tefsirlerde", "cümle"), "hadis": ("Hadis kitaplarında", "rivayet"),
-                "klasik": ("Klasik eserlerde", "cümle")}
+TITLES = {"tefsir": "Tefsirlerde", "hadis": "Hadis kitaplarında", "klasik": "Klasik eserlerde"}
+UNITS = {"tefsir": "cümle", "hadis": "rivayet", "klasik": "cümle"}
 COUNT_WORKS = 5             # sayı satırında adıyla anılan en çok eser
 
 
@@ -241,8 +285,11 @@ def number(n: int) -> str:
     return f"{n:,}".replace(",", ".")
 
 
-def _work_label(kutuphane: str, slug: str) -> str:
-    """Tefsirde müfessirin adı (eserler müfessiriyle bilinir), klasikte eserin adı (Gazâlî'nin iki eseri var)."""
+def work_label(kutuphane: str, slug: str, labels: dict | None = None) -> str:
+    """Tefsirde müfessirin adı (eserler müfessiriyle bilinir), klasikte eserin adı (Gazâlî'nin iki eseri var), hadiste
+    kitabın adı (hadis sunucusunun verdiği `labels`)."""
+    if labels and slug in labels:
+        return labels[slug]
     from risale_mcp import catalog
     try:
         work = catalog.get_work(slug)
@@ -251,40 +298,23 @@ def _work_label(kutuphane: str, slug: str) -> str:
     return (work.author if kutuphane == "tefsir" else work.title) or slug
 
 
-def count_lines(page: dict | None) -> tuple[list[str], list[str]]:
-    """S15.4: taramanın "bütün yerler" ekinde öbür kütüphanelerin kelime sayıları: (başlığa girecek kısa sayılar,
-    gövde satırları). Yer listesi verilmez: tefsirde bir kelime binlerce cümlede geçer ve sayfaya yalnız ilk
-    isabetler gelir; sayılar kelime aramasının toplamıdır (`total`, `by_work`). Kelimeler Risale'ninkiyle aynı
-    değildir (modelin Arapça kelimeleri), bu yüzden ayrı satırda kendi kelimeleriyle durur."""
-    counts = (page or {}).get(COUNTS) or {}
-    short, lines = [], []
-    for k in ("tefsir", "hadis", "klasik"):
-        c = counts.get(k)
-        if not c or not c.get("total"):
-            continue
-        title, unit = COUNT_TITLES[k]
-        short.append(f"{title.lower()} {number(c['total'])} {unit}")
-        works = sorted((c.get("by_work") or {}).items(), key=lambda kv: -kv[1])
-        detail = ", ".join(f"{_work_label(k, w)} {number(n)}" for w, n in works[:COUNT_WORKS])
-        if len(works) > COUNT_WORKS:
-            detail += " …"
-        lines.append(f"- {title}: {number(c['total'])} {unit}" + (f" ({detail})" if detail else ""))
-    if lines and (words := next((c["words"] for c in counts.values() if c.get("words")), None)):
-        lines.insert(0, f"**Öbür kütüphanelerde**, Arapça kelimelerle ({'، '.join(words)}). Burada yalnız sayı "
-                        "verilir, yer listesi verilmez:")
-    return short, lines
+def by_work_line(kutuphane: str, by_work: dict, labels: dict | None = None) -> str:
+    """"Fahreddîn er-Râzî 301, Şihâbüddîn el-Âlûsî 299 …" (çok olan önce, en çok `COUNT_WORKS`)."""
+    works = sorted((by_work or {}).items(), key=lambda kv: -kv[1])
+    line = ", ".join(f"{work_label(kutuphane, w, labels)} {number(n)}" for w, n in works[:COUNT_WORKS])
+    return line + (" …" if len(works) > COUNT_WORKS else "")
 
 
 def other_library_lines(page: dict | None, mentioned) -> list[str]:
-    """Sondaki "öbür yerler" listesine öbür kütüphanelerin okunmayan adayları (kütüphane başına bir satır)."""
-    titles = {"tefsir": "Tefsirlerde", "hadis": "Hadis kitaplarında", "klasik": "Klasik eserlerde"}
+    """Modelin geçmişine giden kısa liste ("öbür yerler"): öbür kütüphanelerin okunmayan adayları, kütüphane başına
+    bir satır (tefsirde âyet: birimlerinden biri anıldıysa anılmış)."""
     lines = []
     for k in ("tefsir", "hadis", "klasik"):
-        rows = [r for r in (page or {}).get(k, [])          # tefsirde âyet: birimlerinden biri anıldıysa anılmış
-                if not any(mentioned(i) for i in r.get("ids") or [r.get("id")])]
+        rows = [r for r in ((page or {}).get(k) or {}).get("rows", [])
+                if not any(mentioned(i) for i in r.get("units") or [r.get("id")])]
         if rows:
-            lines.append(f"- **{titles[k]}:** " + " · ".join(r["ref"] or r["id"] for r in rows[:10]) +
-                         (" …" if len(rows) > 10 else ""))
+            refs = [f"{r['ref']} ({r['works']} tefsir)" if k == "tefsir" else r["ref"] or r.get("id") for r in rows]
+            lines.append(f"- **{TITLES[k]}:** " + " · ".join(refs[:10]) + (" …" if len(rows) > 10 else ""))
     return lines
 
 

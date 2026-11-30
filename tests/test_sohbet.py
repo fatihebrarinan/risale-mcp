@@ -691,24 +691,51 @@ def test_s13_13_other_places_skip_earlier_reads_and_full_list():
     listed = sohbet.other_places(calls, [], earlier)
     # önceki turda okunan (Nokta), alıntılanan (Muhakemat) ve bu cevapta okunan (Dokuzuncu Şuâ) "okunmadı" diye girmez
     assert listed.splitlines()[2:] == ["- Şualar › Meyve Risalesi (Tarihçe-i Hayat'ta da)"]
-    every = sohbet.all_places([{"id": "sozler/10", "ref": "Sözler › Onuncu Söz", "sentences": 80},
-                               {"id": "sualar/11", "ref": "Şualar › Meyve Risalesi", "sentences": 28}])
-    assert every.startswith(":::ek Kelimelerin Risale-i Nur'da geçtiği bütün yerler: 108 cümle, 2 yer") \
-        and every.endswith("\n:::")
-    assert "- Sözler › Onuncu Söz · 80 cümle" in every and sohbet.all_places([]) == ""
-    # S15.4: açık öbür kütüphanelerin yalnız sayısı, kendi Arapça kelimeleriyle; yer listesi Risale'nin
-    libraries = {"tefsir": [], "_counts": {
-        "tefsir": {"words": ["الحشر"], "total": 2340, "by_work": {"razi": 610, "alusi": 420}},
-        "hadis": {"words": ["الحشر"], "total": 38, "by_work": {}}}}
-    every = sohbet.all_places([{"id": "sozler/10", "ref": "Sözler › Onuncu Söz", "sentences": 80}],
-                              [("survey", {}, _json.dumps({"terms": ["haşr*"]}), False)], libraries)
-    lines = every.splitlines()
-    assert lines[0] == (":::ek Kelimelerin geçtiği bütün yerler: Risale-i Nur'da 80 cümle, 1 yer, tefsirlerde 2.340 "
-                        "cümle, hadis kitaplarında 38 rivayet " + sohbet.ALL_PLACES_NOTE)
-    assert "**Risale-i Nur'da**, kelimeler: haşr* (80 cümle, 1 yer):" in lines
-    assert "- Tefsirlerde: 2.340 cümle (Fahreddîn er-Râzî 610, Şihâbüddîn el-Âlûsî 420)" in lines
-    assert "- Hadis kitaplarında: 38 rivayet" in lines and any("الحشر" in x for x in lines)
-    assert ";" not in every                       # okuyucuya giden metinde noktalı virgül yok
+
+
+def test_a5_3_one_list_of_places():
+    """A5.3: taramanın iki eki tek listede: öbür kütüphaneler önce, Risale sonra; satır neden orada olduğunu ve
+    okunup okunmadığını söyler; sayfaya JSON bloğu."""
+    import json as _json
+    from risale_mcp import yerler
+    page = {"listing": [{"id": "sozler/10", "ref": "Sözler › Onuncu Söz", "why": ["heading", "words", "meaning"],
+                         "words": 80, "closest": ["sozler/10/c002"]},
+                        {"id": "sualar/11", "ref": "Şualar › Meyve Risalesi", "why": ["meaning"], "words": 0,
+                         "also_in": [{"id": "tarihce-i-hayat/x", "ref": "Tarihçe-i Hayat › X"}]}],
+            "listing_total": 2, "query": "haşir* OR haşr*", "count": {"sentences": 80, "places": 1},
+            "terms": ["haşir*", "haşr*"]}
+    libraries = {"tefsir": {"query": "الحشر", "words": ["الحشر"], "total": 2340, "by_work": {"razi": 610, "alusi": 420},
+                            "places_total": 900, "rows": [{"verse": "59:2", "ref": "Haşr 59:2", "works": 9,
+                                                           "sentences": 14, "why": ["words"],
+                                                           "units": ["razi/59/2", "alusi/59/2-4"]}]}}
+    read = sohbet.mentioned_fn([], [{"id": "tefsir:razi/59/2/c003"}], {"sualar/11/mesele-01"})
+    text = yerler.block(page, libraries, read)
+    assert text.startswith(":::yerler\n") and text.endswith("\n:::")
+    data = _json.loads(text.splitlines()[1])
+    assert data["title"] == "Konunun geçtiği yerler: Tefsirlerde 900 âyet · Risale-i Nur'da 2 yer"
+    tefsir, risale = data["lists"]
+    assert tefsir["lib"] == "tefsir" and risale["lib"] == "risale"
+    assert tefsir["rows"][0]["read"] and tefsir["rows"][0]["why"] == ["9 tefsir", "14 cümlede kelime"]
+    assert "Fahreddîn er-Râzî 610" in tefsir["summary"] and tefsir["words"] == ["الحشر"]
+    onuncu, meyve = risale["rows"]
+    assert onuncu["why"] == ["başlıkta", "80 cümlede kelime", "anlamca yakın"] and not onuncu["read"]
+    assert meyve["read"] and meyve["also"] == "Tarihçe-i Hayat'ta da" and meyve["why"] == ["anlamca yakın"]
+    assert "kelimeler 80 cümlede, 1 yerde geçiyor" in risale["summary"]
+    assert ";" not in text                                   # okuyucuya giden metinde noktalı virgül yok
+    assert yerler.block(None, {}, read) == ""
+    # "Risale-i Nur'dan" modunda öbür kütüphane yok: yalnız Risale
+    only = _json.loads(yerler.block(page, None, read).splitlines()[1])
+    assert [x["lib"] for x in only["lists"]] == ["risale"]
+
+
+def test_a5_4_concordance_marks_words():
+    from risale_mcp import yerler
+    text = "Haşrin ispatı; haşir ve neşir. Hasret değil."
+    spans = [text[a:b] for a, b in yerler.marks(text, "haşir* OR haşr*", word_starts=True)]
+    # arama gibi sayar: ş = s olduğu için "haşr*" "Hasret"i de tutar (kullanıcının kararı, 2026-11-26; sayım da öyle)
+    assert spans == ["Haşrin", "haşir", "Hasret"]
+    arabic = "فصبر جميل والصبر خير وبالصبرين"
+    assert [arabic[a:b] for a, b in yerler.marks(arabic, "الصبر OR صبر")] == ["فصبر", "والصبر"]
 
 
 @needs_db
