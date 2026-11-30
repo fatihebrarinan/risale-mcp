@@ -712,6 +712,30 @@ fark tek koşunun oynaklığı; K4'ün 324 "atfı" taramanın bütün yerler eki
   - **MCP hazır komutları ve eklentinin skill'leri** kip kaydından incelemeler bittikten sonra üretilir (dizinlerde
     inceleme sürüyor, yeni sürüm yeniden taranır).
 
+**S21. Kaynağın Arapçasının Türkçesi — kapanış kaydı** (2026-11-30). Kullanıcının isteği: büyük gruplara açmadan önce
+Arapça asıllar (tefsir, hadis, klasik) Arapça bilmeyene de okunsun. Google Translate önerilmedi (kelime bağlamsız
+yanıltır, dışarıya istek, damgasız). Kararlar: okuma platformunda da, hesapsıza da açık (düşük sınır), rehbere girsin,
+kelime kelime gösterim yok (cümle düzeyi yeter), model Haiku (Sonnet'le fark maliyete değmez, tercüme damgalı).
+- **Çekirdek** `tercume.py`: sayfa yalnız cümle kimliklerini gönderir, metni sunucu kütüphaneden alır (genel çeviri
+  servisi olmaz), bağlamla (önünde ve ardında iki cümle) tek model çağrısı, cevap numaralı satırlar (Sonnet 5.5
+  zorunlu araç çağrısını kabul etmiyor), sayı tutmazsa hata; düşük çaba (düşünmesiz ≈8 sn; varsayılan çaba 16–24 sn ve
+  üç kat çıktı). Önbellek `translations` (kimlik, metin özeti, istem sürümü, model; kişiye bağlı değil), günlük hak
+  modelin çevirdiği cümle (`usage`, `outcome = 'tercume'`), uzun seçimde sığan ilk cümleler (`partial`), okuyucuya
+  giden metinde noktalı virgül virgüle döner (`shown`). Risale'nin Arapça eserinde yayımlanmış Türkçesi (`published`).
+- **Ölçü** (S21.4): 28 parça (`tests/golden/tercume_seti.json`), Haiku 0,026 $, Sonnet 0,25 $, ikisi de hatasız;
+  Sonnet senet ve terimlerde daha isabetli. Haiku ilk istemde yarım âyeti ezberden tamamladı: istem "alıntılanan kadar".
+- **Sohbet:** Kaynaklar panelinde çubuk; düğme ne çevireceğini söyler (bütün metin, koyu cümleler, kalanlar, seçilen
+  yer); bir kez çevirtince Türkçe açık kalır, önbellekteki tercümeler metinle gelir (`metin?tr=1`), "Türkçesini gizle";
+  kopyalanınca damga; rehberde adım; gizlilik sayfaları. Kullanıcının gözleminden: yazılar büyütüldü, tercüme panelin
+  yazı boyutuna bağlı. Sohbetteki model tercümesi önbelleğe alınmaz (cümleyle bire bir tutmuyor, konuşmaya uydurulmuş,
+  konuşmalar yalnız sahibine).
+- **Platform:** Müfessirler bölümünde aynı çubuk (seçmeden sıradaki 8 cümle), önbellektekiler birim açılınca
+  (`/api/tercume/hazir`, metnin özetini tarayıcı karşılaştırır); Caddy `read.`/`lab.ayinedar.org/api/tercume*` →
+  sohbet servisinin `/okuma/api/…`'si, oturum girişin çereziyle; tefsir dosyaları cümle kimlikli (`veri/t2/`).
+  Yeniden kurulum taslak sunucusunda (`d1-arka` işi `oku-t2`, 2.650 dosya, 2026-11-30 23.13). İlk bekleyici bir SSH
+  kopmasını "kod geçti" sandı ve kurulumu eski kodla başlattı (durduruldu); ikincisi kodun depoda olduğunu denetledi.
+- Denemeler `scripts/sohbet-tercume-dene.py`, `scripts/oku-tercume-dene.py`; testler `tests/test_tercume.py`.
+
 **S13.19.2. Lügat sohbette — kapanış kaydı** (2026-11-30). Kullanıcının kararları: lügat yalnız Kaynaklar panelinde
 (cevaptaki alıntıya dokunmak kaynağı açmaya devam eder; alıntıda lügat "belki ileride"), denetimi yapay zekâ yapar,
 bütün aşamalarda deploy izni. Yapılanlar:

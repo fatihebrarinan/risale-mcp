@@ -74,8 +74,7 @@ Sıra kullanıcının kararıdır. Sıranın ve "Sıradaki"nin tarihli geçmiş 
 süren**. Biten adım buraya yazılmaz ("Son adım", "Önceki adım" yok): "Biten"e tek satır, ayrıntısı `KAYIT.md`'ye.
 Haber ve kararlar ilgili işin maddesine ya da "Bekleyen"e yazılır. `tests/test_planlar.py` denetler. Eski notlar
 `KAYIT.md` › "Sıradaki'nin notları".
-- **Şu an: S13.19.3** (devamını oku). S21 ve S13.19.2 sohbette yayında; ikisinin platform tarafı birimlerin yeniden
-  kurulmasını bekliyor (aşağıda "Kendi kendine süren"), kurulunca platformda canlı deneme ve S21'in kapanışı.
+- **Şu an: S13.19.3** (devamını oku: Kaynaklar panelinde kaynağın önünü ve ardını okumak, âyet görünümü).
 - **Kullanıcıdan beklenen:** iki duyuru taslağı okunup yayımlanır (önizleme lab.ayinedar.org › Okumalar › Yazı
   taslakları; `python3 scripts/site-uret.py yayinla yenilikler/<ad> --gonder`): `arapca-metnin-turkcesi`,
   `eski-kelimelerin-anlami`, `konunun-gectigi-yerler`. "Bekleyen"deki cevaplar gelince haber; dizin metinleri başvurular sonuçlanınca
@@ -90,9 +89,7 @@ Haber ve kararlar ilgili işin maddesine ya da "Bekleyen"e yazılır. `tests/tes
   (`scripts/taslak-sunucu.sh dur`; Max 2026-12-14'te biter, kuyruk aynı aboneliği kullanır). Kuyruk durunca B3, E6 ve
   D16.
 - **Kendi kendine süren:** D5 kuyruğu Bakara'nın sonuna kadar (`scripts/taslak-sunucu.sh durum`,
-  `https://lab.ayinedar.org/d5.html`). S21'in platform kodu taslak sunucusunda bekliyor (kuyruk sıradaki birime
-  geçince depoya girer); yerel bekleyici o zaman `d1-arka` işi `oku-t2`'yi başlatır (`oku-veri.py --gonder`,
-  günlük `data/interim/d1-isler/oku-t2.log` sunucuda).
+  `https://lab.ayinedar.org/d5.html`).
 
 Sıra (kullanıcının kararı, 2026-11-30): S21'den sonra S13.19.2 (lügat, bitti) ve S13.19.3 (devamını oku), siyerden (E9)
 önce: erişilebilirlik özellikleri, özellikle İslâmî terimlere yabancı okuyucu için yeni kaynak eklemekten önemli.
@@ -104,34 +101,20 @@ Tefsir verisine 2026-12-13'te, D5 kuyruğu durunca tek dokunuş (B3, E6, D16), o
 
 | Sıra | Kimlik | İş | Eski adı |
 |---:|---|---|---|
-| 1 | S21 | Kaynağın Arapçasının Türkçesi: seçilen cümlelerin yapay zekâ tercümesi (sohbetin Kaynaklar paneli ve okuma platformu) | |
-| 2 | S13.19.3 | Kaynağı okumak: "devamını oku", âyet görünümü | S13 (7) |
-| 3 | E9 | Siyer kütüphanesi: seçim ölçütü, eser listesi, `klasik` koleksiyonuna ayrıştırma, siyer soruları (mod yok) | |
-| 4 | E10 | Fıkıh kütüphanesi: sınır belgesi, dört mezhebin dengeli listesi, fetva tuzaklı ölçü, ayrıştırma, fıkıh soruları (mod yok) | |
+| 1 | S13.19.3 | Kaynağı okumak: "devamını oku", âyet görünümü | S13 (7) |
+| 2 | E9 | Siyer kütüphanesi: seçim ölçütü, eser listesi, `klasik` koleksiyonuna ayrıştırma, siyer soruları (mod yok) | |
+| 3 | E10 | Fıkıh kütüphanesi: sınır belgesi, dört mezhebin dengeli listesi, fetva tuzaklı ölçü, ayrıştırma, fıkıh soruları (mod yok) | |
 | — | B3, E6, D16 | **2026-12-13'te, D5 kuyruğu durunca** (hangi adımda olunursa olunsun): tek tefsir kurulumu (B3 uzun cümleler ve kayan âyet birimleri, E6 Elmalılı, el-Bahru'l-Muhît), Bakara'nın maliyet raporu ve hesap kararı | |
-| 5 | E7 | Hadis: (a) rivayet grupları, (c) yalnız Türkçe aktarılan hadisler | HA7 |
-| 6 | S13.19.4 | Defter: alıntıyı kişisel deftere kaydetmek | S13 (9) |
-| 7 | S13.19.5 | Okuma platformuyla bağ ("bu bölüm hakkında sor") | S13 (6) |
-| 8 | S13.19.6 | Cevap uzunluğu: kısa ya da ayrıntılı | S13 (9) |
-| 9 | E8 | Külliyatın Arapça tercümesi (İhsan Kasım; risaleoku'nun izni, 2026-11-23): ayrıştırma, bölüm eşlemesi, Sîret-i Zâtiyye mecmua, Arapça arama | |
-| 10 | S13.20 | Arapça ve İngilizce arayüz (E8'in ehil okuyucusu ikisini birlikte sınar) | S13 (10) |
-| 11 | B9 | Türk hattının iki kaynağı arasındaki işaret farkları (küçük, araya girebilir) | |
-| 12 | B12 | Anlamsal dizinin bellekteki Python yapılarını sıkıştırmak (sunucunun belleği daralırsa öne alınır) | |
-| 13 | B14 | Sohbetin SVG'leri (ayna, sol üst simge) kullanıcının tarayıcısında görünmedi | |
+| 4 | E7 | Hadis: (a) rivayet grupları, (c) yalnız Türkçe aktarılan hadisler | HA7 |
+| 5 | S13.19.4 | Defter: alıntıyı kişisel deftere kaydetmek | S13 (9) |
+| 6 | S13.19.5 | Okuma platformuyla bağ ("bu bölüm hakkında sor") | S13 (6) |
+| 7 | S13.19.6 | Cevap uzunluğu: kısa ya da ayrıntılı | S13 (9) |
+| 8 | E8 | Külliyatın Arapça tercümesi (İhsan Kasım; risaleoku'nun izni, 2026-11-23): ayrıştırma, bölüm eşlemesi, Sîret-i Zâtiyye mecmua, Arapça arama | |
+| 9 | S13.20 | Arapça ve İngilizce arayüz (E8'in ehil okuyucusu ikisini birlikte sınar) | S13 (10) |
+| 10 | B9 | Türk hattının iki kaynağı arasındaki işaret farkları (küçük, araya girebilir) | |
+| 11 | B12 | Anlamsal dizinin bellekteki Python yapılarını sıkıştırmak (sunucunun belleği daralırsa öne alınır) | |
+| 12 | B14 | Sohbetin SVG'leri (ayna, sol üst simge) kullanıcının tarayıcısında görünmedi | |
 
-- S21 **Kaynağın Arapçasının Türkçesi** (kullanıcının kararları, 2026-11-30; büyük gruplara açmadan önce): Arapça
-  asıllar (tefsir, hadis, klasik eserler, Risale'nin Arapça eserleri) Arapça bilmeyene de okunsun. Google Translate
-  yok (kelime bağlamsız yanıltır, dışarıya istek, damgasız). Okuyucu Kaynaklar panelinde bir yer seçer (seçim cümle
-  sınırına genişler; seçim yoksa işaretli cümleler), "Türkçesi" der; sunucu metni **kimlikten** alır (serbest metin
-  almaz: genel çeviri servisi olmaz), bağlamıyla modele verir, cevap cümle cümle "Yapay zekâ tercümesi" damgalı gelir.
-  Önbellek cümle başınadır (kimlik, metin özeti, istem sürümü, model): aynı cümle bir kez çevrilir, hak düşürmez.
-  Risale'nin Arapça eserlerinde önce yayımlanmış Türkçesi (paralel bölüm). Kelime kelime gösterim ilk sürümde yok
-  (kullanıcı: cümle düzeyi yetebilir). Okumada ilerleme S13.19.3'tür.
-  - S21.1 Çekirdek `tercume.py`: istem, tek model çağrısı, önbellek, kullanım satırı, günlük sınır (hesapsıza düşük).
-  - S21.2 Sohbet paneli: seçim, düğme, damga (kopyalarken de), rehbere adım, gizlilik sayfası.
-  - S21.3 Okuma platformu: Müfessirler ve kaynak kutuları (platform verisine cümle kimlikleri, istek girişin çereziyle).
-  - S21.4 Ölçü: 20–30 cümle (İhyâ, Mevâkıf, Beyzâvî, hadis…), Haiku ve Sonnet yan yana; modeli kullanıcı seçer.
-  - S21.5 Yayın ve duyuru taslağı.
 - S13.19 **Okuma ve paylaşma** (eski S13 (5), (6), (7), (9); kullanıcının kararı, 2026-11-28 akşam: parçalar sırada
   ayrı durur):
   - S13.19.3 Kaynağı okumak: "devamını oku" ve âyet görünümü (Türk hattı, Medine seçilebilir; meal ayrı ve etiketli).
@@ -458,6 +441,9 @@ Kod, veri ve belgeler yerinde durur; ileride bir heyet çıkarsa altyapı hazır
   Ölçüt: çizelgeyle V3 gizlenen metnin nüktelerinden daha çoğunu yakalıyor mu.
 ## Biten (özet)
 
+- S21 Kaynağın Arapçasının Türkçesi (2026-11-30, yayında; sohbet ve okuma platformu): seçilen cümlelerin yapay zekâ
+  tercümesi (Haiku, düşük çaba), damgalı, cümle başına önbellek; Türkçe bir kez açılınca açık kalır, düğme ne
+  çevireceğini söyler; hesap 60, hesapsız 12, platform 150 cümle. Ayrıntı `KAYIT.md` › S21.
 - S13.19.2 Lügat sohbette (2026-11-30, yayında): Kaynaklar panelinde Risale metninde kelimeye dokununca anlamı
   (cevaptaki alıntı kaynağı açar, kullanıcının kararı); eşleme düzeltmesi (şapka sırası, iyelik–nisbet ayrımı) ve
   yapay zekâ denetimi (en sık 800 kayıt, 120 karar `lugat_duzeltme.json`'da). Ayrıntı `KAYIT.md` › S13.19.2.
