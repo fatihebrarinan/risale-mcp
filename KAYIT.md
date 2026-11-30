@@ -712,6 +712,30 @@ fark tek koşunun oynaklığı; K4'ün 324 "atfı" taramanın bütün yerler eki
   - **MCP hazır komutları ve eklentinin skill'leri** kip kaydından incelemeler bittikten sonra üretilir (dizinlerde
     inceleme sürüyor, yeni sürüm yeniden taranır).
 
+**S13.19.2. Lügat sohbette — kapanış kaydı** (2026-11-30). Kullanıcının kararları: lügat yalnız Kaynaklar panelinde
+(cevaptaki alıntıya dokunmak kaynağı açmaya devam eder; alıntıda lügat "belki ileride"), denetimi yapay zekâ yapar,
+bütün aşamalarda deploy izni. Yapılanlar:
+- **Eşlemenin kusurları** (ölçüm `lugat bak`): "Hàlık'ını" → ilk aday "hâlîk: helak olan"; "aklıma" → aklî; "hayatı",
+  "hesabına", "zamanından" → nisbet maddeleri (hayatî, hesabî, zamanîye); Türkçe sesteşler ("fakat" → fâka,
+  "yanında" → yâni, "bakar" → öküz, "denilen" → denî). "hakikat", "fikir", "kısım" lügatta tek başına madde değil:
+  onlara bir şey gösterilmez.
+- **Kurallar** (`lugat.py`): metnin şapkası ve e-Risale'nin ağır vurgusu (à) adayları sıralar (önce metinde olmayan
+  şapka geri, sonra uzun kök öne, sonra eksik şapka geri; aday atılmaz); noktasız ı iyelik ekidir: o harfi ı olan
+  yazılışı bulunmayan madde düşer, yerine kök (ünlüsü geri konarak da) aranır. "fakat", "beri", "defa", "el" ve
+  yalın "müdür" (soru eki) durdurma listesinde.
+- **Denetim:** `lugat sik` en sık kayıtları adaylarıyla ve örnek cümleyle çıkarır (112 bin cümle). 1. tur 1–600 üç
+  denetçi (dogru 507, cikar 58, turkce 18, hicbiri 13, sira 4), 2. tur yeni kurallarla 601–800 bir denetçi (dogru
+  173, ilk adayı yanlış 10). Kuralların çözemediği kararlar `src/risale_mcp/lugat_duzeltme.json`'da (anahtar kökün
+  şapkalı ve noktasız ı'lı yazılışı, madde yazılışıyla; `lugat duzeltme` kurar; "dem" ve "bağ" yalın kullanımı doğru
+  olduğu için uygulanmadı). Sonuç: 120 kararın hepsi uygulanıyor, "doğru" kayıtlarda iki bilinçli değişiklik
+  (kısmı'ya artık yanlış kısmî gösterilmiyor; Kur'âniye'de iki eşdeğer madde yer değiştirdi). 800'den sonrasında
+  hata oranı ölçülmedi (2. turda ilk aday yüzde 5 yanlıştı, kural gevşetmesi bir kısmını çözdü).
+- **Sohbet:** `api/metin?lg=1` ve `api/yerler?lg=1` Risale metninde tabloyu verir (`lugat.glossary`; platformun
+  `oku-veri.py`'si de onu kullanır), panelde "Lügat: açık/kapalı" (varsayılan açık, tarayıcıda), kutu madde, anlam
+  ve "nâşirin lügatıdır" notuyla; Arapça cümle ve tercüme girmez; rehberin panel adımına bir cümle. Deneme
+  `scripts/sohbet-lugat-dene.py` (yerel ve canlı temiz). Yayın `scripts/deploy.sh --code` (`DEPLOY_EXPECT=lookup_word`:
+  "ruhanî"de iki madde yer değiştirdi). Platformun lügatı birimler yeniden kurulunca (S21'in `oku-t2` işiyle).
+
 **S13.19.1. Paylaşım bağlantısı — kapanış kaydı** (2026-11-29 gece; "Sıradaki"deki son hâli, değiştirilmeden).
 Sonuç: `scripts/deploy.sh --sohbet` ile yayında (servis 4 sn'de açıldı, günlükte hata yok). Dışarıdan denetim: kök
 200, olmayan bağlantı 404, çerezsiz `api/paylas` 401, gizlilik sayfasında yeni bölüm. Kullanıcı canlıda denedi

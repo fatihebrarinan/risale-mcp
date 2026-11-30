@@ -566,7 +566,14 @@ Adımların geçmişi `KAYIT.md`'dedir (2026-11-19'a kadar `PLANLAR.md` "Kayıt"
   `lugat olc` (`data/interim/lugat/olcum.md`). Okuma platformunda kelimeye dokununca anlam: `oku-veri.py` her birim
   için `veri/<birim>.lugat.json` yazar (birimin Türkçe metinlerinde bulunan anahtarlar; genel veritabanından), uygulama
   yalnız dokunulan kelimeyi kapsayan en uzun anahtarı arar (`lugatWords` = `search_words`; `tests/test_lugat.py` node
-  ile denetler). Lügat nâşirindir, müellife mal edilmez.
+  ile denetler). Lügat nâşirindir, müellife mal edilmez. **S13.19.2 (2026-11-30):** sohbetin Kaynaklar panelinde de
+  (Risale metninde; cevaptaki alıntıya dokunmak kaynağı açar, kullanıcının kararı), tablo metinle gelir
+  (`api/metin?lg=1`, `lugat.glossary`, platformla aynı), "Lügat: açık/kapalı" anahtarı. Eşleme düzeltmesi: metnin
+  şapkası adayları sıralar (`_by_hats`: Hàlık hâlik, âlem alem değil), noktasız ı iyelik ekidir, nisbet maddesi düşer
+  ve kök aranır (`_not_nisbet`: hayatı hayat), kuralların çözemediği sesteşler denetim düzeltmeleriyle
+  (`src/risale_mcp/lugat_duzeltme.json`, anahtar `signature`: kökün şapkalı yazılışı; madde yazılışıyla saklanır).
+  Denetim listesi `lugat sik` (en sık kayıtlar, `data/interim/lugat/sik*.json`), kararlar denetçilerden
+  (`denetim-*.json`), dosyayı `lugat duzeltme` kurar.
 - **Claude eklentisi (plugin, S4.7):** herkese açık depo `github.com/fatihebrarinan/risale-library-plugin` (dört
   bağdaştırıcının adresi ve sekiz İngilizce skill; metin yok). Kaynakları `packaging/claude-plugin/`, ana skill
   `site/en/instructions.md`'den üretilir (talimat değişirse `scripts/claude-plugin.py`'deki değişiklik listesi tutmaz,
