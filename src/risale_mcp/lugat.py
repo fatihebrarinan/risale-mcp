@@ -42,6 +42,9 @@ from risale_mcp.paths import LIBRARY_DIR, RAW_DIR
 
 LANG = "tr"
 LUGAT_PATH = LIBRARY_DIR / "lugat" / f"risaleoku-{LANG}.json"
+# S13.19.2: elle (denetimle) verilmiş düzeltmeler: metindeki kökün yazılışı -> çıkacak, öne geçecek, eklenecek maddeler
+# (`lugat duzeltme` denetim dosyalarından kurar; kurallarla çözülemeyen sesteşler ve yanlış atılan ekler)
+FIXES_PATH = Path(__file__).with_name("lugat_duzeltme.json")
 SOURCE_NAME = "risaleoku.com lügatı"
 SOURCE_URL = "https://risaleoku.com"
 NOTE = ("A dictionary by the publisher (risaleoku.com), not the author's words. Use it to understand a word; name it "
@@ -72,13 +75,16 @@ def key(text: str) -> str:
 # Anahtar ş/s, ç/c, ğ/g, ö/o, ü/u ve ı/i farkını, kesmeyi yok sayar: "esrar" ile "eşrar", "şu" ile "şu'", "bir" ile
 # "bi'r" aynı anahtara iner. Harflerin metindeki biçimi (`Form`: ş, ç, ğ, ö, ü korunur, ı = i; kesmelerin yeri ayrı)
 # adayları ayırır: metinle harfi ya da kesmesi tutmayan madde eşlenmez.
-_KEEP_MARKS = {"\u0327", "\u0306", "\u0308", "\u0302"}   # çengel (ş, ç), ğ'nin işareti, ö ve ü'nün noktaları, şapka
+_KEEP_MARKS = {"\u0327", "\u0306", "\u0308", "\u0302", "\u0300"}   # çengel (ş, ç), ğ'nin işareti, ö ve ü'nün noktaları, şapka, ağır vurgu
 _APOS = "'’‘ʼ`"
 # Ünlüden sonraki ı ile i (S13.16 (b)): "sâika" (سائقه, sevk eden; hemze) ile "sâıka", "saîka" (صاعقه, yıldırım;
 # ayın) Latin harfle aynı anahtara iner. Maddenin yazılışlarında o yerde yalnız ı varsa metindeki i (ya da tersi)
 # onunla eşlenmez; "î" iki yana da sayılmaz. Anahtarda ve öbür yerlerde ı = i kalır. Şapkanın yeri ayırıcı değildir:
 # lügat şapkaları tutarsız yazar ("ilahî", "İlâhiye").
-_HATS = {"â": "a", "î": "i", "û": "u", "ê": "e", "ô": "o"}
+_HATS = {"â": "a", "î": "i", "û": "u", "ê": "e", "ô": "o", "à": "a", "ì": "i", "ù": "u"}
+# S13.19.2: şapkanın (ve e-Risale'nin kalın harfteki ağır vurgusunun: "Hàlık") yeri eşlemeyi süzmez ama adayları
+# sıralar: metindeki şapkalarla tutan madde öne ("âlem" âlem, "alem" nişan; "Hàlık" hâlik yaratıcı, "hâlîk" helak olan;
+# "aklıma" akıl, "aklî" sonra). Lügat şapkaları tutarsız yazdığı için yalnız sıra değişir, aday atılmaz.
 
 
 @dataclass(frozen=True)
@@ -87,6 +93,8 @@ class Form:
     apos: frozenset[int]         # kesmelerin yeri (ardından gelen harfin sırası)
     gap_i: frozenset[int] = frozenset()  # ünlüden sonra gelen i ("sâika")
     gap_ı: frozenset[int] = frozenset()  # ünlüden sonra gelen ı ("sâıka")
+    hats: frozenset[int] = frozenset()   # şapkalı (ya da ağır vurgulu) harflerin yeri
+    dotless: frozenset[int] = frozenset()  # noktasız ı'ların yeri (iyelik eki; nisbetin î'si olamaz)
 
 
 def form(text: str) -> Form | None:
@@ -94,7 +102,7 @@ def form(text: str) -> Form | None:
     s = unicodedata.normalize("NFD", tr_lower(text))
     s = "".join(ch for ch in s if not unicodedata.category(ch).startswith("M") or ch in _KEEP_MARKS)
     s = unicodedata.normalize("NFC", s).replace("ـ", "")
-    letters, apos, gap_i, gap_ı = [], set(), set(), set()
+    letters, apos, gap_i, gap_ı, hats, dotless = [], set(), set(), set(), set(), set()
     for word in re.findall(rf"[\w{_APOS}]+", s):
         if letters:
             letters.append(" ")
@@ -105,16 +113,29 @@ def form(text: str) -> Form | None:
             else:
                 if ch in _HATS:
                     ch = _HATS[ch]
+                    hats.add(n)
                 elif ch in "iı":
                     if letters and letters[-1] in "aeiou":
                         (gap_i if ch == "i" else gap_ı).add(n)
+                    if ch == "ı":
+                        dotless.add(n)
                     ch = "i"
                 letters.append(ch)
                 n += 1
     out = "".join(letters)
     out = " ".join(w for w in out.split(" ") if w)
-    return (Form(out, frozenset(apos), frozenset(gap_i), frozenset(gap_ı))
+    return (Form(out, frozenset(apos), frozenset(gap_i), frozenset(gap_ı), frozenset(hats), frozenset(dotless))
             if len(out) == len(key(text)) else None)
+
+
+_HAT_OF = {"a": "â", "i": "î", "u": "û", "e": "ê", "o": "ô"}
+
+
+def signature(f: Form, n: int) -> str:
+    """Metindeki kökün yazılışı (ilk `n` harf, şapkalar ve noktasız ı yerinde, kesmesiz): düzeltmelerin anahtarı
+    ("yanı" yan, "yani" yâni değildir)."""
+    return "".join(_HAT_OF.get(c, c) if p in f.hats else "ı" if p in f.dotless else c
+                   for p, c in enumerate(f.letters[:n]))
 
 
 def _gaps_agree(forms: list[Form], text: Form, upto: int) -> bool:
@@ -201,6 +222,8 @@ dahi beni benim belki halde birden biri birisi birer birlikte birdir yedi hata g
 olan olanlar eden edenler alan kalan bazen bazi bazisi bazilari vardi vardir
 """.split())
 # Bu Türkçe köklerle başlayan kelime ek atılarak eşlenmez ("güzele" güz'den, "hastalık" has'tan değildir).
+# S13.19.2 denetimi: "fakat", "ya", "beri" bağlaç; "defa" kere (def'a defetmeye değil, #71). Anahtar biçiminde.
+STOP = STOP | frozenset({"fakat", "beri", "defa", "el", "mudur"})   # "mümkün müdür" soru eki (#783; "müdürü" yönetici)
 STOP_PREFIXES = ("guzel", "hasta", "karanlik", "sevgi", "arkasi", "arasi", "aralari")
 
 
@@ -224,6 +247,20 @@ class Lexicon:
                 parts = k.split(" ")
                 for n in range(1, len(parts)):
                     self.prefixes.add(" ".join(parts[:n]))
+
+        self.fixes = self._load_fixes()
+
+    def _load_fixes(self, path: Path = FIXES_PATH) -> dict[str, dict]:
+        """Düzeltmeler; madde kimliği yazılışıyla birlikte saklanır, lügat yeniden kurulup kimlik kaydıysa o madde
+        yok sayılır (yanlış maddeye uygulanmasın)."""
+        if not path.exists():
+            return {}
+        out: dict[str, dict] = {}
+        for sig, fix in json.loads(path.read_text(encoding="utf-8")).get("duzeltmeler", {}).items():
+            ok = lambda pairs: [i for i, word in pairs if i in self.entries and self.entries[i]["word"] == word]
+            out[sig] = {"cikar": set(ok(fix.get("cikar", []))), "once": ok(fix.get("once", [])),
+                        "ekle": ok(fix.get("ekle", []))}
+        return out
 
     @classmethod
     def load(cls, path: Path = LUGAT_PATH) -> "Lexicon":
@@ -315,7 +352,71 @@ class Lexicon:
         if not stems and not last.startswith(STOP_PREFIXES):
             stems = keep(self._stemmed(head, last, 1 if exact else 2))
         ids = {m.entry["id"] for m in exact}
-        return tuple(exact + [m for m in stems if m.entry["id"] not in ids])
+        stems = [m for m in stems if m.entry["id"] not in ids]
+        found = exact + stems
+        if text:
+            found = self._not_nisbet(found, text, k, keep)
+            found = self._by_hats(found, text)    # şapkası tutmayan tam eşleşme ek atılarak bulunanın ardına
+            if self.fixes:
+                found = self._fixed(found, text, k)
+        return tuple(found)
+
+    def _fixed(self, ms: list[Match], text: Form, k: str) -> list[Match]:
+        """Denetimin düzeltmeleri (`FIXES_PATH`): adayların kök uzunluklarında metnin yazılışı (`signature`) aranır."""
+        lengths = sorted({len(m.stem) if m.stem else len(text.letters) for m in ms}, reverse=True)
+        drop, first, add = set(), [], []
+        for n in lengths:
+            if fix := self.fixes.get(signature(text, n)):
+                drop |= fix["cikar"]
+                first += fix["once"]
+                add += [(i, n) for i in fix["ekle"]]
+        if not (drop or first or add):
+            return ms
+        out = [m for m in ms if m.entry["id"] not in drop]
+        have = {m.entry["id"] for m in out}
+        for i, n in add:
+            if i not in have:
+                out.append(Match(self.entries[i], "stem", k, k[:n], k[:n]))
+                have.add(i)
+        rank = {i: r for r, i in enumerate(first)}
+        return sorted(out, key=lambda m: rank.get(m.entry["id"], len(rank)))
+
+    def _not_nisbet(self, ms: list[Match], text: Form, k: str, keep) -> list[Match]:
+        """S13.19.2: metin kökün son harfini noktasız ı ile yazıyorsa ("hesabı", "zamanından", "insanı") o harf iyelik
+        ekidir: o harfi ı olan bir yazılışı bulunmayan madde ("hesabî", "zamanîye", "insanî") düşer, yerine kökün
+        kendisi aranır ("hesab", "zaman"). Noktalı i'de ("fikri" fikrî mi?) ayırt edilemez: dokunulmaz."""
+        out, extra = [], []
+        for m in ms:
+            n = len(m.stem) if m.stem else len(text.letters)
+            p = n - 1
+            same = [f for f in self.forms[m.entry["id"]] if f.letters[:n] == text.letters[:n]]
+            # noktasız ı nisbetin î'si olamaz: maddenin o harfi ı olan bir yazılışı yoksa (şapkasız yazılışı da olsa) düşer
+            if p in text.dotless and p not in text.hats and same and not any(p in f.dotless for f in same):
+                short = (m.stem or k)[:-1]
+                if len(short.rsplit(" ", 1)[-1]) >= MIN_STEM:
+                    tries = [short]
+                    if short[-1] not in _VOWELS and short[-2] not in _VOWELS:     # kısm -> kısım, ömr -> ömür
+                        tries.append(short[:-1] + "i" + short[-1])
+                    for t in tries:
+                        extra += [Match(e.entry, "stem", k, short, t) for e in self._exact(t)]
+                continue
+            out.append(m)
+        ids = {m.entry["id"] for m in out}
+        return out + [m for n, m in enumerate(extra) if m.entry["id"] not in ids
+                      and all(m.entry["id"] != x.entry["id"] for x in extra[:n])]
+
+    def _by_hats(self, ms: list[Match], text: Form) -> list[Match]:
+        """Şapkayla sıralama (bkz. `_HATS`): önce metinde olmayan şapkayı taşıyan madde geri düşer ("hayatı" hayatî
+        değil), sonra uzun kök öne (lügat iç şapkaları eksik yazabilir: "nurânî" nuranî, nur değil), en son metnin
+        şapkasını taşımayan geri ("âlem" alem değil). Sıralama kararlıdır, aday atılmaz."""
+        def rank(m: Match) -> tuple[int, int, int]:
+            n = len(m.stem) if m.stem else len(text.letters)
+            want = {p for p in text.hats if p < n}
+            forms = self.forms[m.entry["id"]]
+            same = [f for f in forms if f.letters[:n] == text.letters[:n]] or forms   # harfleri tutan yazılışlar
+            best = min(((len({p for p in f.hats if p < n} - want), len(want - f.hats)) for f in same), default=(9, 9))
+            return best[0], -n, best[1]
+        return sorted(ms, key=rank)
 
     def lookup(self, text: str) -> list[Match]:
         return list(self.lookup_key(key(text), form(text)))
@@ -359,14 +460,42 @@ def _token_forms(token: str) -> list[tuple[str, Form | None]]:
 def _join(forms: list[Form | None]) -> Form | None:
     if any(f is None for f in forms):
         return None
-    letters, apos, gap_i, gap_ı, n = [], set(), set(), set(), 0
+    letters, apos, gap_i, gap_ı, hats, dotless, n = [], set(), set(), set(), set(), set(), 0
     for f in forms:
         apos |= {p + n for p in f.apos}
+        hats |= {p + n for p in f.hats}
+        dotless |= {p + n for p in f.dotless}
         gap_i |= {p + n for p in f.gap_i}
         gap_ı |= {p + n for p in f.gap_ı}
         letters.append(f.letters)
         n += len(f.letters) + 1
-    return Form(" ".join(letters), frozenset(apos), frozenset(gap_i), frozenset(gap_ı))
+    return Form(" ".join(letters), frozenset(apos), frozenset(gap_i), frozenset(gap_ı), frozenset(hats),
+                frozenset(dotless))
+
+
+# Noktalama tamlamayı keser (okuma platformu ve sohbet dokunulan kelimede aynı kuralla arar)
+SEGMENT = re.compile(r"[.,;:!?()\[\]{}\"“”«»…\n]+")
+
+
+def glossary(lex: Lexicon, texts: list[str]) -> dict:
+    """Metinlerde lügatta karşılığı olan kelime ve tamlamalar (sayfanın dokunulan kelimede baktığı tablo):
+    `anahtar` (`search_words` biçiminde anahtar -> [[madde, eşleme, kök?], …], gösterilecek sırayla) ve `madde`
+    (madde -> [yazılış, anlam]). Okuma platformu (`oku-veri.py`) ve sohbetin Kaynaklar paneli kullanır."""
+    keys: dict[str, list] = {}
+    used: dict[int, list] = {}
+    for text in texts:
+        for seg in SEGMENT.split(text):
+            words = search_words(seg)
+            for i, n, found in lex.spans(seg):
+                k = " ".join(words[i:i + n])
+                if k in keys:
+                    continue
+                keys[k] = [[m.entry["id"], m.how] + ([m.stem] if m.stem else []) for m in found]
+                for m in found:
+                    used.setdefault(m.entry["id"], [m.entry["word"], m.entry["meaning"]])
+    src = lex.source
+    return {"sema": "lugat/1", "kaynak": {"ad": src.get("name"), "bag": src.get("url"), "surum": src.get("version")},
+            "anahtar": keys, "madde": used}
 
 
 def record(m: Match) -> dict:
@@ -443,6 +572,110 @@ def measure(sample: int = 3000, seed: int = 7) -> Path:
     return out
 
 
+def _root(token: str, letters: int) -> str:
+    """Kelimenin metindeki yazılışından eşlenen kökün kısmı (küçük harf, kesmesiz; şapka ve ı/i olduğu gibi)."""
+    t = unicodedata.normalize("NFC", tr_lower(token)).translate({ord(c): None for c in _APOS})
+    return t[:letters]
+
+
+def frequent(n: int = 400, sample: int | None = None, seed: int = 7) -> Path:
+    """S13.19.2: denetim listesi. Risale'nin Türkçe cümlelerinde lügatta karşılığı bulunan kelime ve tamlamalar, en
+    sık görülenden: metindeki yazılışı (eşlenen kök), sayısı, adaylar (sırasıyla) ve bir örnek cümle.
+    `data/interim/lugat/sik.json` (denetçi bunu okur) ve `sik.md`."""
+    import random
+    import sqlite3
+    from collections import Counter
+    from risale_mcp.paths import DIST_DIR, INTERIM_DIR
+    lex = Lexicon.load()
+    conn = sqlite3.connect(DIST_DIR / "genel" / "risale.db")
+    rows = [r[0] for r in conn.execute(
+        "SELECT s.text FROM sentences s JOIN nodes n ON n.id = s.node_id JOIN works w ON w.slug = n.work"
+        " WHERE w.language = 'tr' AND w.collection = 'risale/kulliyat' AND w.group_name != 'osmanlica'")]
+    if sample:
+        rows = random.Random(seed).sample(rows, min(sample, len(rows)))
+    count: Counter = Counter()
+    example: dict = {}
+    surfaces: dict = {}
+    for text in rows:
+        raw = [m[0] for m in _TOKEN.finditer(text) for _ in _token_forms(m[0])]
+        if len(raw) != len(tokens_of(text)):
+            continue
+        for i, k, found in lex.spans(text):
+            if k == 1 and not raw[i].isalpha() and not any(c in _APOS for c in raw[i]):
+                continue
+            first = found[0]
+            letters = len(first.stem) if first.stem else len(first.matched)
+            surface = " ".join(_root(t, 99) for t in raw[i:i + k - 1]) + (" " if k > 1 else "")
+            surface += _root(raw[i + k - 1], letters - (len(surface)))
+            g = (surface, tuple(m.entry["id"] for m in found))
+            count[g] += 1
+            surfaces.setdefault(g, Counter())[" ".join(raw[i:i + k])] += 1
+            example.setdefault(g, text)
+    out = []
+    for (surface, ids), c in count.most_common(n):
+        out.append({"no": len(out) + 1, "metinde": surface, "sayi": c,
+                    "yazilislar": [w for w, _ in surfaces[(surface, ids)].most_common(4)],
+                    "adaylar": [{"id": i, "madde": lex.entries[i]["word"], "anlam": lex.entries[i]["meaning"][:220]}
+                                for i in ids],
+                    "ornek": example[(surface, ids)][:400]})
+    path = INTERIM_DIR / "lugat" / "sik.json"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
+    md = [f"# Lügat denetim listesi ({len(rows)} cümle, en sık {len(out)})", ""]
+    for r in out:
+        md.append(f"{r['no']}. **{r['metinde']}** ({r['sayi']}; {', '.join(r['yazilislar'])})")
+        md += [f"   - [{a['id']}] {a['madde']}: {a['anlam'][:120]}" for a in r["adaylar"]]
+    path.with_suffix(".md").write_text("\n".join(md) + "\n", encoding="utf-8")
+    return path
+
+
+# Denetimin elle tamamlanan kısmı: "hiçbiri" kararlarında lügatta bulunan doğru madde (denetçinin notundan) ve uygulanmayan
+# kararlar (denetçi yalın kullanımın doğru olduğunu söyledi: "her dem", "bağ ve bostan").
+FIX_ADD = {591: [10503], 444: [18058], 337: [30185], 467: [30185], 537: [19034], 130: [11470]}
+FIX_SKIP = {420, 471, 783}           # 783 müdür: yalın biçim `STOP`'ta, çekimlileri doğru
+
+
+def build_fixes(root: Path | None = None) -> Path:
+    """S13.19.2: denetim kararlarından (`data/interim/lugat/denetim-*.json`, `sik.json`'ın kayıtları) düzeltme dosyası.
+    Kararlar: `cikar` (yanlış maddeler çıkar, doğrusu öne), `sira` (doğrusu öne), `hicbiri` ve `turkce` (o kökte
+    listedeki maddelerin hiçbiri gösterilmez; lügatta doğrusu varsa `FIX_ADD`)."""
+    from risale_mcp.paths import INTERIM_DIR
+    root = root or INTERIM_DIR / "lugat"
+    lex = Lexicon(json.loads(LUGAT_PATH.read_text(encoding="utf-8"))["entries"])
+    lex.fixes = {}
+    rows: dict[int, dict] = {}
+    for name in ("sik-4.json", "sik.json"):               # 1. tur sik.json (1–600), 2. tur sik-4.json (601–800)
+        if (root / name).exists():
+            rows.update({r["no"]: r for r in json.loads((root / name).read_text(encoding="utf-8"))})
+    pair = lambda i: [i, lex.entries[i]["word"]]
+    out: dict[str, dict] = {}
+    for path in sorted(root.glob("denetim-*.json")):
+        for d in json.loads(path.read_text(encoding="utf-8")):
+            if d["karar"] == "dogru" or d["no"] in FIX_SKIP:
+                continue
+            r = rows[d["no"]]
+            f = form(r["metinde"])
+            if f is None:
+                continue
+            fix = out.setdefault(signature(f, len(f.letters)), {"cikar": [], "once": [], "ekle": [], "kaynak": [],
+                                                                "not": []})
+            originals = [a["id"] for a in r["adaylar"]]
+            drop = originals if d["karar"] in ("hicbiri", "turkce") else d.get("yanlis_ids") or []
+            first = [d["dogru_id"]] if d.get("dogru_id") and d["karar"] in ("cikar", "sira") else []
+            add = FIX_ADD.get(d["no"], []) + ([d["ekle_id"]] if d.get("ekle_id") else [])
+            for key, ids in (("cikar", drop), ("once", first), ("ekle", add)):
+                fix[key] += [pair(i) for i in ids if i in lex.entries and pair(i) not in fix[key]]
+            fix["kaynak"].append(f"#{d['no']} {d['karar']}")
+            if d.get("not"):
+                fix["not"].append(d["not"])
+    FIXES_PATH.write_text(json.dumps({
+        "aciklama": "S13.19.2: lügat eşlemesinin denetimle verilen düzeltmeleri (kuralların çözemediği sesteşler, yanlış "
+                    "atılan ekler). Anahtar metindeki kökün şapkalı yazılışıdır (lugat.signature); madde kimliği "
+                    "yazılışıyla saklanır. `uv run python -m risale_mcp.lugat duzeltme` denetim dosyalarından kurar.",
+        "duzeltmeler": dict(sorted(out.items()))}, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    return FIXES_PATH
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -450,9 +683,17 @@ def main() -> None:
     look = sub.add_parser("bak", help="kelime ya da tamlamaların maddesi")
     look.add_argument("words", nargs="+")
     sub.add_parser("olc", help="Risale'nin cümlelerinde kapsam ve örnekler (data/interim/lugat/olcum.md)")
+    sik = sub.add_parser("sik", help="denetim listesi: en sık eşlenen kelimeler ve adayları (data/interim/lugat/sik.*)")
+    sik.add_argument("--n", type=int, default=400)
+    sik.add_argument("--orneklem", type=int, help="bütün cümleler yerine örneklem")
+    sub.add_parser("duzeltme", help="denetim kararlarından düzeltme dosyası (src/risale_mcp/lugat_duzeltme.json)")
     args = ap.parse_args()
-    if args.cmd == "olc":
+    if args.cmd == "duzeltme":
+        print(f"yazıldı: {build_fixes()}")
+    elif args.cmd == "olc":
         print(f"yazıldı: {measure()}")
+    elif args.cmd == "sik":
+        print(f"yazıldı: {frequent(args.n, args.orneklem)}")
     elif args.cmd == "build":
         print(json.dumps(build(), ensure_ascii=False, indent=1))
         print(f"yazıldı: {LUGAT_PATH}")

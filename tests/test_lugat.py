@@ -69,7 +69,7 @@ def test_suffixes(lex):
     assert words(lex, "nurun") == ["nur"]
     assert words(lex, "âb-ı hayatı") == ["âb-ı hayat"]
     assert words(lex, "hikmet-i İlâhiyenin") == ["hikmet-i ilahî"]
-    assert words(lex, "kalbi") == ["kalbî", "kalb"]                  # ikisi de okunabilir
+    assert words(lex, "kalbi") == ["kalb", "kalbî"]                  # ikisi de okunabilir; şapkasız yazılışta kalb önce (S13.19.2)
     assert words(lex, "ihtiyacı") == ["ihtiyaç"]                     # yumuşayan son harf
     assert words(lex, "sabrı")[0] == "sabır"                         # düşen ünlü geri konur (ı = i: sâbir de aday)
     assert words(lex, "ilmi") == ["ilim"]
@@ -118,9 +118,11 @@ SAMPLES = ["Âb-ı hayatı ve kâinatın sırrı, Kur’ân’ın nuru.", "İnş
 
 
 @pytest.mark.skipif(shutil.which("node") is None, reason="node yok")
-def test_platform_tokenizer_matches_python(tmp_path):
-    app = (ROOT / "scripts" / "oku-app.html").read_text(encoding="utf-8")
-    m = re.search(r"const lugatWords = (t => .*?\);)\n", app, re.S)
+@pytest.mark.parametrize("page", ["scripts/oku-app.html", "src/risale_mcp/sohbet_assets/sohbet.js"])
+def test_platform_tokenizer_matches_python(tmp_path, page):
+    """Okuma platformu ve sohbetin Kaynaklar paneli (S13.19.2) kelimeyi Python'la aynı böler."""
+    app = (ROOT / page).read_text(encoding="utf-8")
+    m = re.search(r"const lugatWords = (\(?t\)? => .*?\);)\n", app, re.S)
     t = re.search(r"const re = (/\[.*?\]\+/gu);", app)
     assert m and t, "lugatWords ya da kelime düzeni bulunamadı"
     script = (f"const lugatWords = {m[1]}\nconst re = {t[1]};\nconst out = [];\n"
@@ -131,6 +133,19 @@ def test_platform_tokenizer_matches_python(tmp_path):
     path.write_text(script, encoding="utf-8")
     got = json.loads(subprocess.run(["node", str(path)], capture_output=True, text=True, check=True).stdout)
     assert got == [search_words(s) for s in SAMPLES]
+
+
+def test_circumflex_orders_candidates():
+    # S13.19.2: metnin şapkasıyla tutan madde öne; aday atılmaz (lügat şapkaları tutarsız yazar)
+    lex = Lexicon([
+        {"id": 1, "word": "hâlîk", "meaning": "Helak olan.", "variants": ["hêlik"]},
+        {"id": 2, "word": "hâlik", "meaning": "Yaratıcı.", "variants": []},
+        {"id": 3, "word": "alem", "meaning": "Nişan.", "variants": []},
+        {"id": 4, "word": "âlem", "meaning": "Dünya.", "variants": []},
+    ])
+    assert [m.entry["id"] for m in lex.lookup("Hàlık’ını")] == [2, 1]
+    assert [m.entry["id"] for m in lex.lookup("âlemde")] == [4, 3]
+    assert [m.entry["id"] for m in lex.lookup("alem")] == [3, 4]
 
 
 def test_vowel_then_i_or_dotless_i_tells_homographs_apart():

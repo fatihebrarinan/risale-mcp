@@ -2716,7 +2716,19 @@ def routes(chat: Chat, store: Store, config: Config, limits: Limits = Limits()):
         if request.query_params.get("tr") == "1" and not ayet_isareti.is_mark(ident):
             # S21: okuyucu Türkçeyi açtıysa önbellekteki tercümeler metinle gelir (hak düşmez)
             passage["translations"] = translator.ready(where or "risale", passage.get("sentences") or [])
+        if request.query_params.get("lg") == "1" and not where and not ayet_isareti.is_mark(ident):
+            passage["lugat"] = await asyncio.to_thread(glossary_of, passage.get("sentences") or [])
         return JSONResponse(passage, headers=headers)
+
+    def glossary_of(sentences: list[dict]) -> dict | None:
+        """S13.19.2: Risale metninde lügatta karşılığı olan kelime ve tamlamalar (hâşiyeler dahil; Arapça cümle
+        girmez). Panel dokunulan kelimede bu tabloya bakar (`lugat.glossary`, okuma platformuyla aynı)."""
+        if not chat.library.has_lugat():
+            return None
+        from risale_mcp import lugat
+        texts = [s.get("text") or "" for s in sentences if not tercume.arabic(s.get("text") or "")]
+        texts += [h.get("text") or "" for s in sentences for h in s.get("hasiye") or []]
+        return lugat.glossary(chat.library.lexicon(), texts)
 
     translator = tercume.Translator(chat, store)
     readers: list = []               # okuma platformunun hesapları (`site_auth.Store`), ilk istekte açılır
@@ -2776,9 +2788,11 @@ def routes(chat: Chat, store: Store, config: Config, limits: Limits = Limits()):
                                            split("closest", 2), q.get("verse", "")[:12])
         except Exception:
             return JSONResponse({"error": "Bu yerin cümleleri getirilemedi."}, status_code=404, headers=headers)
+        rows = [s for g in out.get("groups") or [] for s in g.get("sentences") or []] + list(out.get("closest") or [])
         if q.get("tr") == "1":                                   # S21: önbellekteki tercümeler
-            rows = [s for g in out.get("groups") or [] for s in g.get("sentences") or []] + list(out.get("closest") or [])
             out["translations"] = translator.ready(q.get("lib", ""), rows)
+        if q.get("lg") == "1" and q.get("lib") == "risale":      # S13.19.2: lügat
+            out["lugat"] = await asyncio.to_thread(glossary_of, rows)
         return JSONResponse(out, headers=headers)
 
     async def ask(request: Request):

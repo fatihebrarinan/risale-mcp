@@ -1,0 +1,2008 @@
+{
+ "aciklama": "S13.19.2: lügat eşlemesinin denetimle verilen düzeltmeleri (kuralların çözemediği sesteşler, yanlış atılan ekler). Anahtar metindeki kökün şapkalı yazılışıdır (lugat.signature); madde kimliği yazılışıyla saklanır. `uv run python -m risale_mcp.lugat duzeltme` denetim dosyalarından kurar.",
+ "duzeltmeler": {
+  "acz": {
+   "cikar": [],
+   "once": [
+    [
+     180,
+     "acz"
+    ]
+   ],
+   "ekle": [],
+   "kaynak": [
+    "#723 sira"
+   ],
+   "not": [
+    "\"aczi, aczini\" = acz (güçsüzlük) + iyelik; acîz (güçsüz, sıfat) ilk sırada. Acîz anlamca yakın, çıkarılsa da olur."
+   ]
+  },
+  "aded": {
+   "cikar": [
+    [
+     386,
+     "âdet"
+    ]
+   ],
+   "once": [],
+   "ekle": [],
+   "kaynak": [
+    "#495 cikar"
+   ],
+   "not": [
+    "\"âdet: görenek\" (عادت) aded (sayı) değil"
+   ]
+  },
+  "akl": {
+   "cikar": [
+    [
+     745,
+     "âkil"
+    ]
+   ],
+   "once": [],
+   "ekle": [],
+   "kaynak": [
+    "#595 cikar"
+   ],
+   "not": [
+    "\"âkil: yiyen\" akıl ile ilgisiz"
+   ]
+  },
+  "akıl": {
+   "cikar": [
+    [
+     745,
+     "âkil"
+    ]
+   ],
+   "once": [],
+   "ekle": [],
+   "kaynak": [
+    "#132 cikar"
+   ],
+   "not": [
+    "'akıl' için 'âkil: yiyen' (آكل) ilgisiz; 'âkıl: akıllı' yakın anlam, zararsız."
+   ]
+  },
+  "ali": {
+   "cikar": [
+    [
+     1129,
+     "âli"
+    ]
+   ],
+   "once": [],
+   "ekle": [],
+   "kaynak": [
+    "#140 cikar"
+   ],
+   "not": [
+    "Özel ad 'Ali' (çoğu Hz. Ali, bazen İbn Sina'nın künyesi Ebû Ali). 'âli: yüce' bu yazılışa uymaz. Düşük önem."
+   ]
+  },
+  "alâka": {
+   "cikar": [
+    [
+     874,
+     "alaka"
+    ]
+   ],
+   "once": [],
+   "ekle": [],
+   "kaynak": [
+    "#760 cikar"
+   ],
+   "not": [
+    "\"alaka (علقه): kan pıhtısı\" â'sız ve farklı kelime; \"alâka\" ilgi."
+   ]
+  },
+  "amma": {
+   "cikar": [
+    [
+     1234,
+     "âm"
+    ],
+    [
+     1303,
+     "âmm"
+    ]
+   ],
+   "once": [],
+   "ekle": [],
+   "kaynak": [
+    "#645 cikar"
+   ],
+   "not": [
+    "\"Amma\" = fakat; âm/âmm (umumî) farklı kelime, ünlü uzunluğu da tutmuyor."
+   ]
+  },
+  "arzu": {
+   "cikar": [
+    [
+     1477,
+     "arz"
+    ]
+   ],
+   "once": [],
+   "ekle": [],
+   "kaynak": [
+    "#283 cikar"
+   ],
+   "not": [
+    "arzu (istek) -> 'arz: yer, dünya' yanlış ek atma."
+   ]
+  },
+  "arzın": {
+   "cikar": [
+    [
+     1435,
+     "ârız"
+    ]
+   ],
+   "once": [],
+   "ekle": [],
+   "kaynak": [
+    "#504 cikar"
+   ],
+   "not": [
+    "\"ârız: sonradan gelen\" arz (yer) ile ilgisiz"
+   ]
+  },
+  "asıl": {
+   "cikar": [
+    [
+     1703,
+     "asîl"
+    ]
+   ],
+   "once": [
+    [
+     1704,
+     "asıl"
+    ]
+   ],
+   "ekle": [],
+   "kaynak": [
+    "#575 cikar"
+   ],
+   "not": [
+    "\"asıl\" (esas, temel); \"asîl: soylu\" ayrı kelime ilk sırada"
+   ]
+  },
+  "asır": {
+   "cikar": [
+    [
+     1713,
+     "asîr"
+    ]
+   ],
+   "once": [
+    [
+     1714,
+     "asır"
+    ]
+   ],
+   "ekle": [],
+   "kaynak": [
+    "#191 cikar"
+   ],
+   "not": [
+    "'asır' (yüzyıl). İlk aday asîr 'zor, güç; meyve suyu' yanlış; doğrusu asır 'Yüzyıl, devir'."
+   ]
+  },
+  "aynı": {
+   "cikar": [
+    [
+     2159,
+     "aynî"
+    ]
+   ],
+   "once": [
+    [
+     2080,
+     "ayn"
+    ]
+   ],
+   "ekle": [],
+   "kaynak": [
+    "#80 cikar"
+   ],
+   "not": [
+    "Türkçe 'aynı' (tıpkısı, kendisi). İlk aday 'aynî: göze ait; mal şeklinde olan' yanlış; doğrusu ayn: 'Tıpkısı, tâ kendisi, aynısı'."
+   ]
+  },
+  "azîm": {
+   "cikar": [
+    [
+     2238,
+     "azim"
+    ]
+   ],
+   "once": [],
+   "ekle": [],
+   "kaynak": [
+    "#156 cikar"
+   ],
+   "not": [
+    "Yazılış 'azîm' (عظيم, büyük); 'azim' (عزم, kararlılık) bu yazılışa uymaz."
+   ]
+  },
+  "bakar": {
+   "cikar": [
+    [
+     2446,
+     "bakar"
+    ]
+   ],
+   "once": [],
+   "ekle": [],
+   "kaynak": [
+    "#240 turkce"
+   ],
+   "not": [
+    "Türkçe 'bakmak' fiili (bakar, bakarlar, bakarsa); maddenin ilk anlamı 'öküz, sığır'."
+   ]
+  },
+  "beri": {
+   "cikar": [
+    [
+     2842,
+     "berî"
+    ],
+    [
+     2790,
+     "ber"
+    ]
+   ],
+   "once": [],
+   "ekle": [],
+   "kaynak": [
+    "#139 turkce"
+   ],
+   "not": [
+    "Türkçe '-den beri' (since). 'berî: temiz' ve 'ber: üzere' ilgisiz; berî Risale'de şapkalı yazılır."
+   ]
+  },
+  "binâen": {
+   "cikar": [
+    [
+     3249,
+     "bina"
+    ]
+   ],
+   "once": [],
+   "ekle": [],
+   "kaynak": [
+    "#271 cikar"
+   ],
+   "not": [
+    "'bina: gözleri gören' (bînâ) binâen ile ilgisiz; binâ' kök olarak kalabilir."
+   ]
+  },
+  "cereyan": {
+   "cikar": [
+    [
+     4071,
+     "cerr"
+    ]
+   ],
+   "once": [],
+   "ekle": [],
+   "kaynak": [
+    "#747 cikar"
+   ],
+   "not": [
+    "\"cerr: geçimlik, çerçilik\" cereyan ile ilgisiz."
+   ]
+  },
+  "dal": {
+   "cikar": [
+    [
+     4990,
+     "dall"
+    ]
+   ],
+   "once": [],
+   "ekle": [],
+   "kaynak": [
+    "#800 cikar"
+   ],
+   "not": [
+    "\"dall: sapıtmış\" dal (ağaç dalı) ile ilgisiz. Örnek cümledeki \"dalması\" dal- fiili, ayrı mesele."
+   ]
+  },
+  "def": {
+   "cikar": [
+    [
+     5123,
+     "def'"
+    ]
+   ],
+   "once": [],
+   "ekle": [],
+   "kaynak": [
+    "#71 hicbiri"
+   ],
+   "not": [
+    "En sık yazılış 'defa' (kere, 'iki defa', دفعة): def'a 'defetmeye' maddesine yanlış bağlanıyor; lügatta 'defa' maddesi yok (yalnız 'defaat'). Kesmeli yazılışlarda (def', def'e, def'eden) def' (5123) doğrudur: ayrılması gerekir, kesmesiz 'defa' hiç eşlenmemeli."
+   ]
+  },
+  "deni": {
+   "cikar": [
+    [
+     5330,
+     "denî"
+    ]
+   ],
+   "once": [],
+   "ekle": [],
+   "kaynak": [
+    "#421 turkce"
+   ],
+   "not": [
+    "\"denilen\" Türkçe de- fiili; \"denî: alçak, soysuz\" çok yanıltıcı (\"hapishâne denilen\")"
+   ]
+  },
+  "derece": {
+   "cikar": [
+    [
+     5351,
+     "dere"
+    ]
+   ],
+   "once": [],
+   "ekle": [],
+   "kaynak": [
+    "#37 cikar"
+   ],
+   "not": [
+    "'derece' dere+ce diye bölünmüş; 'dere' (akarsu) ilgisiz."
+   ]
+  },
+  "devam": {
+   "cikar": [
+    [
+     5652,
+     "dev"
+    ]
+   ],
+   "once": [],
+   "ekle": [],
+   "kaynak": [
+    "#270 cikar"
+   ],
+   "not": [
+    "devam -> 'dev: masal yaratığı' yanlış ek atma."
+   ]
+  },
+  "dil": {
+   "cikar": [
+    [
+     5761,
+     "dil"
+    ]
+   ],
+   "once": [],
+   "ekle": [],
+   "kaynak": [
+    "#433 turkce"
+   ],
+   "not": [
+    "Çoğunluk Türkçe \"dil\" (organ, lisan: \"yüz bin dil ile\", \"dil uzatan\", \"dil bilgisi\"); lügattaki \"dil: gönül\" Farsça kelime, yalnız \"can u dil\", \"dil-rübâ\" gibi Farsça terkiplerde doğru"
+   ]
+  },
+  "dur": {
+   "cikar": [
+    [
+     5909,
+     "dûr"
+    ]
+   ],
+   "once": [],
+   "ekle": [],
+   "kaynak": [
+    "#552 turkce"
+   ],
+   "not": [
+    "\"durum, duran\" Türkçe durmak; \"dûr: uzak\" yanlış"
+   ]
+  },
+  "dâire": {
+   "cikar": [
+    [
+     4805,
+     "dair"
+    ]
+   ],
+   "once": [],
+   "ekle": [],
+   "kaynak": [
+    "#280 cikar"
+   ],
+   "not": [
+    "Yazılış dâire; 'dair: ilgili' (dâir) bu yazılışa uymaz."
+   ]
+  },
+  "ede": {
+   "cikar": [
+    [
+     6191,
+     "ede"
+    ]
+   ],
+   "once": [],
+   "ekle": [],
+   "kaynak": [
+    "#492 turkce"
+   ],
+   "not": [
+    "\"edeyim, edemeyen, edelim\" Türkçe etmek; \"ede: etsin. Ağabey\" yanıltıcı"
+   ]
+  },
+  "el": {
+   "cikar": [
+    [
+     6845,
+     "el-"
+    ]
+   ],
+   "once": [],
+   "ekle": [],
+   "kaynak": [
+    "#366 turkce"
+   ],
+   "not": [
+    "Türkçe 'el' (el yazma, el ele) Arapça 'el-' takısına bağlanmış."
+   ]
+  },
+  "emir": {
+   "cikar": [],
+   "once": [
+    [
+     7094,
+     "emr"
+    ]
+   ],
+   "ekle": [],
+   "kaynak": [
+    "#306 sira"
+   ],
+   "not": [
+    "Yazılış 'emir' (î'siz): Risale'de çoğunlukla emr (buyruk, nefs-ül emir); emîr (reis) Risale'de î ile yazılır. İlk madde 'Reis, başkan' diye başlıyor."
+   ]
+  },
+  "evvel": {
+   "cikar": [
+    [
+     8058,
+     "evvel"
+    ]
+   ],
+   "once": [],
+   "ekle": [],
+   "kaynak": [
+    "#84 hicbiri"
+   ],
+   "not": [
+    "Lügatın tek 'evvel' maddesi Esmâ'dan 'el-Evvel' (Allah'ın ismi). Risale'de 'evvel' çoğunlukla 'önce' ('tahlilden evvel', 'kırk beş sene evvel'); okuyucuya 'Allah'ın isimlerindendir' göstermek yanıltır. Yalnız 'Evvel' Esmâ olarak geçtiğinde (Evvel ve Âhir) doğru olur."
+   ]
+  },
+  "evvelki": {
+   "cikar": [
+    [
+     8058,
+     "evvel"
+    ]
+   ],
+   "once": [],
+   "ekle": [],
+   "kaynak": [
+    "#590 cikar"
+   ],
+   "not": [
+    "\"evvel\" maddesi yalnız ilâhî ismi tarif ediyor; \"evvelki\" (önceki) için yanıltıcı"
+   ]
+  },
+  "evvelâ": {
+   "cikar": [
+    [
+     8058,
+     "evvel"
+    ]
+   ],
+   "once": [],
+   "ekle": [],
+   "kaynak": [
+    "#456 cikar"
+   ],
+   "not": [
+    "\"evvel\" maddesi yalnız ilâhî ismi (el-Evvel) tarif ediyor; \"Evvelâ\" (ilk olarak) için yanıltıcı"
+   ]
+  },
+  "fakat": {
+   "cikar": [
+    [
+     8302,
+     "fâka"
+    ]
+   ],
+   "once": [],
+   "ekle": [],
+   "kaynak": [
+    "#12 turkce"
+   ],
+   "not": [
+    "'fakat' bağlacı; fâka (fakirlik) ile ilgisi yok. Lügatta 'fakat' maddesi yok."
+   ]
+  },
+  "fenâ": {
+   "cikar": [
+    [
+     8577,
+     "fen"
+    ]
+   ],
+   "once": [],
+   "ekle": [],
+   "kaynak": [
+    "#662 cikar"
+   ],
+   "not": [
+    "\"fen: bilim\" fenâ değil. Ayrıca: Risale'de \"fenâ\" çok yerde \"kötü\" anlamında (\"İş fenâ\", \"fenâ ahlâk\", \"fenâ şeyler\"); lügatta yalnız \"yokluk\" maddesi var, \"kötü\" anlamı eksik (en yakını 8595 fenalık: kötülük). Örnek cümlede de \"kötü\"."
+   ]
+  },
+  "fermân": {
+   "cikar": [
+    [
+     8635,
+     "fer"
+    ]
+   ],
+   "once": [],
+   "ekle": [],
+   "kaynak": [
+    "#699 cikar"
+   ],
+   "not": [
+    "\"fer: ışık, kaçma\" fermân ile ilgisiz."
+   ]
+  },
+  "fikri": {
+   "cikar": [
+    [
+     9008,
+     "fikrî"
+    ]
+   ],
+   "once": [],
+   "ekle": [],
+   "kaynak": [
+    "#362 hicbiri"
+   ],
+   "not": [
+    "fikir + iyelik (fikriyle, fikrine) 'fikrî: fikre ait'e bağlanmış; doğrusu fikir/fikr maddesi."
+   ]
+  },
+  "firâk": {
+   "cikar": [
+    [
+     9026,
+     "fırak"
+    ]
+   ],
+   "once": [],
+   "ekle": [],
+   "kaynak": [
+    "#725 cikar"
+   ],
+   "not": [
+    "\"fırak: fırkalar\" ı ile yazılır; \"firâk\" ayrılık."
+   ]
+  },
+  "fıtrî": {
+   "cikar": [
+    [
+     9094,
+     "fıtr"
+    ]
+   ],
+   "once": [],
+   "ekle": [],
+   "kaynak": [
+    "#697 cikar"
+   ],
+   "not": [
+    "\"fıtr: oruç açmak, fitre\" fıtrî (yaratılıştan) ile ilgisiz."
+   ]
+  },
+  "gaz": {
+   "cikar": [
+    [
+     9559,
+     "gaz"
+    ]
+   ],
+   "once": [],
+   "ekle": [],
+   "kaynak": [
+    "#621 hicbiri"
+   ],
+   "not": [
+    "Yazılışların çoğu gazete/gazeteyi/gazeteleri: \"gazete\" → \"gaz\" yanlış atılan ek. Yalın \"gaz\" külliyatta yalnız birkaç kez (madde orada doğru). Lügatta \"gazete\" maddesi yok."
+   ]
+  },
+  "hadd": {
+   "cikar": [
+    [
+     9950,
+     "hadid"
+    ]
+   ],
+   "once": [],
+   "ekle": [],
+   "kaynak": [
+    "#635 cikar"
+   ],
+   "not": [
+    "\"hadid: demir\" haddi/haddimden ile ilgisiz."
+   ]
+  },
+  "hadîs": {
+   "cikar": [
+    [
+     9967,
+     "hâdis"
+    ]
+   ],
+   "once": [],
+   "ekle": [],
+   "kaynak": [
+    "#314 cikar"
+   ],
+   "not": [
+    "Yazılış hadîs (î ile); 'hâdis: sonradan olan' başka kelime."
+   ]
+  },
+  "hak": {
+   "cikar": [
+    [
+     10132,
+     "hâk"
+    ]
+   ],
+   "once": [],
+   "ekle": [],
+   "kaynak": [
+    "#36 cikar"
+   ],
+   "not": [
+    "Yazılış şapkasız 'hak/Hak' (حق); 'hâk' (خاك, toprak) bu yazılışa uymaz."
+   ]
+  },
+  "hakka": {
+   "cikar": [
+    [
+     10487,
+     "hakkan"
+    ]
+   ],
+   "once": [
+    [
+     10470,
+     "hakk"
+    ]
+   ],
+   "ekle": [],
+   "kaynak": [
+    "#418 cikar"
+   ],
+   "not": [
+    "\"Hakk'a\" ve \"akaid-i hakka\" (hak olan): hakk maddesi; \"hakkan\" (gerçekten) başka kelime, lügatın \"hakka\" varyantı yanıltıyor"
+   ]
+  },
+  "hakkında": {
+   "cikar": [
+    [
+     10470,
+     "hakk"
+    ]
+   ],
+   "once": [],
+   "ekle": [],
+   "kaynak": [
+    "#194 cikar"
+   ],
+   "not": [
+    "'hakkında' (üzerine, ile ilgili) için ikinci aday hakk 'Allah (cc)' diye başlıyor; okuyucuyu yanıltır."
+   ]
+  },
+  "hakîki": {
+   "cikar": [
+    [
+     10132,
+     "hâk"
+    ]
+   ],
+   "once": [],
+   "ekle": [],
+   "kaynak": [
+    "#73 cikar"
+   ],
+   "not": [
+    "'hakîki' için 'hâk' (toprak) ilgisiz; 'hak' (doğru, gerçek) kök olarak zararsız."
+   ]
+  },
+  "hakîm": {
+   "cikar": [
+    [
+     10133,
+     "hak"
+    ],
+    [
+     10132,
+     "hâk"
+    ],
+    [
+     10396,
+     "hâkim"
+    ]
+   ],
+   "once": [],
+   "ekle": [],
+   "kaynak": [
+    "#255 cikar"
+   ],
+   "not": [
+    "hakîm (î ile): 'hak' ve 'hâk: toprak' ek atmadan yanlış; hâkim de bu yazılışa uymaz (Risale hâkim'i â ile yazar)."
+   ]
+  },
+  "hakîmin": {
+   "cikar": [
+    [
+     10448,
+     "hâkimîn"
+    ],
+    [
+     10396,
+     "hâkim"
+    ]
+   ],
+   "once": [
+    [
+     10395,
+     "hakîm"
+    ]
+   ],
+   "ekle": [],
+   "kaynak": [
+    "#341 cikar"
+   ],
+   "not": [
+    "Hakîm'in (iyelik) -> 'hâkimîn: hâkimler' ilk sırada, çok yanlış. Doğrusu hakîm (Hikmet sahibi); hâkim de î'li yazılışa uymaz."
+   ]
+  },
+  "hat": {
+   "cikar": [
+    [
+     11230,
+     "hat"
+    ]
+   ],
+   "once": [],
+   "ekle": [],
+   "kaynak": [
+    "#439 hicbiri"
+   ],
+   "not": [
+    "Yazılışlar \"hatâ\" (yanlış): ek yanlış atılmış, \"hat: çizgi, yazı\" değil. Lügatta yalın \"hata\" maddesi bulunamadı (yalnız terkipler)"
+   ]
+  },
+  "hattâ": {
+   "cikar": [
+    [
+     11230,
+     "hat"
+    ]
+   ],
+   "once": [],
+   "ekle": [],
+   "kaynak": [
+    "#46 cikar"
+   ],
+   "not": [
+    "'hattâ' hat+tâ diye bölünmüş; 'hat' (çizgi, yazı) ilgisiz."
+   ]
+  },
+  "havâle": {
+   "cikar": [
+    [
+     11363,
+     "hava"
+    ]
+   ],
+   "once": [],
+   "ekle": [],
+   "kaynak": [
+    "#535 cikar"
+   ],
+   "not": [
+    "\"hava\" havâle değil"
+   ]
+  },
+  "hayatı": {
+   "cikar": [
+    [
+     11593,
+     "hayatî"
+    ]
+   ],
+   "once": [
+    [
+     11470,
+     "hayat"
+    ]
+   ],
+   "ekle": [
+    [
+     11470,
+     "hayat"
+    ]
+   ],
+   "kaynak": [
+    "#130 hicbiri",
+    "#382 cikar"
+   ],
+   "not": [
+    "'hayatını, hayatında' = hayat + iyelik eki; 'hayatî: hayata ait' (sıfat) değil. Doğrusu hayat (11470); program iyelik ekini atıp hayat'a bağlamalı.",
+    "hayat + ı (hayatı, Hayat'ı) -> 'hayatî: hayata ait' ilk sırada; doğrusu hayat. Risale hayatî'yi î ile yazar."
+   ]
+  },
+  "hayvan": {
+   "cikar": [],
+   "once": [
+    [
+     11670,
+     "hayvan"
+    ]
+   ],
+   "ekle": [],
+   "kaynak": [
+    "#502 sira"
+   ],
+   "not": [
+    "\"hayevan\" (gerçek hayat, Ankebût 64) ayrı kelime; hayvan maddesi önce gelmeli"
+   ]
+  },
+  "hesabı": {
+   "cikar": [
+    [
+     11930,
+     "hesabî"
+    ]
+   ],
+   "once": [],
+   "ekle": [],
+   "kaynak": [
+    "#236 hicbiri"
+   ],
+   "not": [
+    "hesap + iyelik (hesabına, hesabıyla) 'hesabî: sayısal' maddesine bağlanmış; doğrusu 'hesab' maddesi."
+   ]
+  },
+  "hâkim": {
+   "cikar": [
+    [
+     10132,
+     "hâk"
+    ],
+    [
+     10133,
+     "hak"
+    ],
+    [
+     10395,
+     "hakîm"
+    ]
+   ],
+   "once": [],
+   "ekle": [],
+   "kaynak": [
+    "#709 cikar"
+   ],
+   "not": [
+    "\"hâkim\" yazılışı: hâk (toprak), hak ve hakîm (hikmet sahibi) farklı kelimeler; özellikle hakîm Allah'ın ayrı ismi, karışması yanıltır."
+   ]
+  },
+  "hâl": {
+   "cikar": [
+    [
+     10506,
+     "hal'"
+    ]
+   ],
+   "once": [],
+   "ekle": [],
+   "kaynak": [
+    "#144 cikar"
+   ],
+   "not": [
+    "'hâl' (durum) için hal' (خلع, tahttan indirme) ilgisiz; 'hal: şimdiki zaman' yakın kullanım, zararsız."
+   ]
+  },
+  "hâli": {
+   "cikar": [
+    [
+     10683,
+     "hâliye"
+    ],
+    [
+     10578,
+     "hâlî"
+    ]
+   ],
+   "once": [],
+   "ekle": [
+    [
+     10503,
+     "hâl"
+    ]
+   ],
+   "kaynak": [
+    "#591 hicbiri"
+   ],
+   "not": [
+    "\"hâlinde, hâline\" hâl+iyelik; adaylar \"hâliye/hâlî: boş, ıssız\". Doğru madde hâl (10503, \"Durum\") listede yok. Çok sık ve yanıltıcı"
+   ]
+  },
+  "hâlık": {
+   "cikar": [
+    [
+     10601,
+     "hâlîk"
+    ]
+   ],
+   "once": [],
+   "ekle": [],
+   "kaynak": [
+    "#164 cikar"
+   ],
+   "not": [
+    "'Hàlık' (خالق, Yaratıcı) için 'hâlîk: helak olan' çok ağır hata. İlk aday 10602 'Yaratıcı' diye başlıyor ama aynı maddede '(هالك) Helak olan' anlamı da var; temiz madde 'hallak' (10724) ya da tarifin yalnız خالق kısmı gösterilmeli."
+   ]
+  },
+  "hârika": {
+   "cikar": [
+    [
+     11006,
+     "hârik"
+    ]
+   ],
+   "once": [],
+   "ekle": [],
+   "kaynak": [
+    "#170 cikar"
+   ],
+   "not": [
+    "'hàrika' için hârik (حريق, yangın) ilgisiz; hârık (خارق, yırtan) kelimenin köküdür, kalabilir."
+   ]
+  },
+  "icâz": {
+   "cikar": [
+    [
+     13459,
+     "îcaz"
+    ]
+   ],
+   "once": [],
+   "ekle": [],
+   "kaynak": [
+    "#250 cikar"
+   ],
+   "not": [
+    "Yazılış i'câz (kesmeli): îcaz (az sözle çok mâna) başka kelime."
+   ]
+  },
+  "ifâde": {
+   "cikar": [
+    [
+     13612,
+     "ifa"
+    ]
+   ],
+   "once": [],
+   "ekle": [],
+   "kaynak": [
+    "#172 cikar"
+   ],
+   "not": [
+    "'ifâde' ifa+de diye bölünmüş; 'ifa: yerine getirme' ilgisiz."
+   ]
+  },
+  "ilâhi": {
+   "cikar": [
+    [
+     14097,
+     "ilâhi"
+    ],
+    [
+     14098,
+     "ilâhî!"
+    ]
+   ],
+   "once": [
+    [
+     14096,
+     "ilahî"
+    ]
+   ],
+   "ekle": [],
+   "kaynak": [
+    "#55 cikar"
+   ],
+   "not": [
+    "'İlâhiye' (Hikmet-i İlâhiye, Rahmet-i İlâhiye) ilâhî'nin müennesi: 'Allah'a ait'. İlk aday 'ilâhi: Allah'ı övmek için yazılmış şiir' (ilahi) yanlış; 'ilâhî!: Rabbim!' nidası da bu yazılışta olmaz."
+   ]
+  },
+  "ilâhî": {
+   "cikar": [
+    [
+     14097,
+     "ilâhi"
+    ]
+   ],
+   "once": [
+    [
+     14096,
+     "ilahî"
+    ]
+   ],
+   "ekle": [],
+   "kaynak": [
+    "#187 cikar",
+    "#397 cikar"
+   ],
+   "not": [
+    "'ilâhî' Risale'de çoğunlukla sıfat ('emr-i İlâhî', 'inâyet-i İlâhî', 'ilâhî kuvvetler'): 'Allah'a ait' önce gelmeli. 'İlâhî!: Rabbim' nida olarak ikinci sırada kalabilir; 'ilâhi: şiir' (ilahi) yanlış.",
+    "İlâhî'nin, İlâhîdir (Tevhid-i İlâhî) sıfat: 'Allah'a ait' önde olmalı; 'ilâhi: makamla okunan şiir' î'li yazılışa uymaz. 'İlâhî!: Rabbim' münâcâtlarda doğru, kalabilir."
+   ]
+  },
+  "insanı": {
+   "cikar": [
+    [
+     14743,
+     "insanî"
+    ]
+   ],
+   "once": [
+    [
+     14717,
+     "insan"
+    ]
+   ],
+   "ekle": [],
+   "kaynak": [
+    "#749 cikar"
+   ],
+   "not": [
+    "\"insanı\" = insan + belirtme/iyelik; \"insanî: insana ait\" nisbet sıfatı yanlış ilk aday."
+   ]
+  },
+  "irâde": {
+   "cikar": [
+    [
+     14876,
+     "irad"
+    ]
+   ],
+   "once": [],
+   "ekle": [],
+   "kaynak": [
+    "#517 cikar"
+   ],
+   "not": [
+    "\"îrad: gelir, söyleme\" irâde değil"
+   ]
+  },
+  "istifade": {
+   "cikar": [
+    [
+     15311,
+     "istifa"
+    ],
+    [
+     15802,
+     "ıstıfa"
+    ]
+   ],
+   "once": [],
+   "ekle": [],
+   "kaynak": [
+    "#352 cikar"
+   ],
+   "not": [
+    "istifade -> 'istifa: ayrılmak' ve 'ıstıfa: seçmek' yanlış."
+   ]
+  },
+  "itibariyle": {
+   "cikar": [
+    [
+     15558,
+     "itibarî"
+    ]
+   ],
+   "once": [],
+   "ekle": [],
+   "kaynak": [
+    "#322 cikar"
+   ],
+   "not": [
+    "itibariyle = itibar + ıyla; 'itibarî: kendi başına varlığı olmayan' başka kelime, yanıltır."
+   ]
+  },
+  "kahraman": {
+   "cikar": [
+    [
+     16116,
+     "kahr"
+    ]
+   ],
+   "once": [],
+   "ekle": [],
+   "kaynak": [
+    "#692 cikar"
+   ],
+   "not": [
+    "\"kahr: mahvetme\" kahraman ile ilgisiz (Farsça kahraman)."
+   ]
+  },
+  "kal": {
+   "cikar": [
+    [
+     16175,
+     "kal"
+    ]
+   ],
+   "once": [],
+   "ekle": [],
+   "kaynak": [
+    "#470 turkce"
+   ],
+   "not": [
+    "\"kalsa, kalsın, kalması\" Türkçe kalmak; \"kal: konuşma\" yanlış"
+   ]
+  },
+  "kalb": {
+   "cikar": [
+    [
+     16268,
+     "kalıb"
+    ],
+    [
+     16267,
+     "kalîb"
+    ]
+   ],
+   "once": [],
+   "ekle": [],
+   "kaynak": [
+    "#199 cikar"
+   ],
+   "not": [
+    "'kalbime, kalbinde' kalb (yürek); kalıb (kalıp) ve kalîb (kuyu) bu yazılışlara uymaz. kalbî yakın, zararsız."
+   ]
+  },
+  "kanun": {
+   "cikar": [
+    [
+     16364,
+     "kânun"
+    ]
+   ],
+   "once": [],
+   "ekle": [],
+   "kaynak": [
+    "#86 cikar"
+   ],
+   "not": [
+    "Yazılış şapkasız 'kanun'; 'kânun' (kış ayı) bu yazılışa uymaz. Düşük önem: ikinci sırada."
+   ]
+  },
+  "katî": {
+   "cikar": [
+    [
+     16656,
+     "katı"
+    ]
+   ],
+   "once": [],
+   "ekle": [],
+   "kaynak": [
+    "#87 cikar"
+   ],
+   "not": [
+    "'kat'î' (kesin) için Türkçe 'katı' (sert, sıvı olmayan) yanlış. İlk aday kat'iyyet 'kesinlik, kesin' kabul edilebilir; lügatta ayrı 'kat'î' maddesi yok."
+   ]
+  },
+  "kudreti": {
+   "cikar": [
+    [
+     18101,
+     "kudretî"
+    ]
+   ],
+   "once": [],
+   "ekle": [
+    [
+     18058,
+     "kudret"
+    ]
+   ],
+   "kaynak": [
+    "#444 hicbiri"
+   ],
+   "not": [
+    "\"kudretine, kudretiyle\" kudret+iyelik; \"kudretî: kudrete ait\" sıfat. Doğru madde kudret (18058, \"Güç\") listede yok"
+   ]
+  },
+  "kurânı": {
+   "cikar": [
+    [
+     18265,
+     "kur'anî"
+    ],
+    [
+     18290,
+     "kuranî"
+    ]
+   ],
+   "once": [
+    [
+     18248,
+     "kur'an"
+    ]
+   ],
+   "ekle": [],
+   "kaynak": [
+    "#676 cikar"
+   ],
+   "not": [
+    "\"Kur'ân'ı\" belirtme hâli; nisbet sıfatı kur'anî/kuranî yanlış. Doğrusu 18248 kur'an."
+   ]
+  },
+  "kusur": {
+   "cikar": [
+    [
+     18356,
+     "kusûr"
+    ]
+   ],
+   "once": [],
+   "ekle": [],
+   "kaynak": [
+    "#184 cikar"
+   ],
+   "not": [
+    "Yazılış şapkasız 'kusur'; 'kusûr: saraylar' bu yazılışa uymaz."
+   ]
+  },
+  "kâfî": {
+   "cikar": [
+    [
+     16053,
+     "kâf"
+    ],
+    [
+     16054,
+     "kaf"
+    ]
+   ],
+   "once": [],
+   "ekle": [],
+   "kaynak": [
+    "#613 cikar"
+   ],
+   "not": [
+    "kâf ve kaf harf adları; \"kâfî\" yeter demek."
+   ]
+  },
+  "lisânı": {
+   "cikar": [
+    [
+     19111,
+     "lisanî"
+    ]
+   ],
+   "once": [],
+   "ekle": [
+    [
+     19034,
+     "lisan"
+    ]
+   ],
+   "kaynak": [
+    "#537 hicbiri"
+   ],
+   "not": [
+    "\"lisânıyla, lisânında\" lisan+iyelik; \"lisanî: dille ilgili\" sıfat. Doğru madde lisan (19034, \"Dil\") listede yok"
+   ]
+  },
+  "manen": {
+   "cikar": [
+    [
+     19201,
+     "mâ"
+    ],
+    [
+     19202,
+     "ma"
+    ]
+   ],
+   "once": [],
+   "ekle": [],
+   "kaynak": [
+    "#370 cikar"
+   ],
+   "not": [
+    "ma'nen -> 'mâ: su' yanlış."
+   ]
+  },
+  "nevi": {
+   "cikar": [
+    [
+     26668,
+     "nev'î"
+    ]
+   ],
+   "once": [
+    [
+     26702,
+     "nevi"
+    ]
+   ],
+   "ekle": [],
+   "kaynak": [
+    "#108 cikar"
+   ],
+   "not": [
+    "'bir nev'i' = bir çeşit (nev' + iyelik). İlk aday nev'î 'Nev'e ait, türle ilgili' (sıfat) yanlış; doğrusu nevi 'Çeşit, tür'."
+   ]
+  },
+  "nâmına": {
+   "cikar": [
+    [
+     25903,
+     "nâmi"
+    ]
+   ],
+   "once": [],
+   "ekle": [],
+   "kaynak": [
+    "#315 cikar"
+   ],
+   "not": [
+    "'nâmi: büyüyen' nâmına ile ilgisiz."
+   ]
+  },
+  "ola": {
+   "cikar": [
+    [
+     27404,
+     "ola"
+    ]
+   ],
+   "once": [],
+   "ekle": [],
+   "kaynak": [
+    "#496 turkce"
+   ],
+   "not": [
+    "\"olanın, olana, olasılık\" Türkçe olmak; \"ola: olsun\" yalnız eski dilde \"ola ki\" kalıbında anlamlı"
+   ]
+  },
+  "ra": {
+   "cikar": [
+    [
+     27831,
+     "ra"
+    ]
+   ],
+   "once": [],
+   "ekle": [],
+   "kaynak": [
+    "#468 hicbiri"
+   ],
+   "not": [
+    "\"(ra)\" radıyallahu anh kısaltması; \"ra: onuncu harf\" ilgisiz. Kısaltma için ayrı açıklama gerekir ya da eşlenmemeli"
+   ]
+  },
+  "rahîm": {
+   "cikar": [
+    [
+     27960,
+     "râh"
+    ]
+   ],
+   "once": [],
+   "ekle": [],
+   "kaynak": [
+    "#570 cikar"
+   ],
+   "not": [
+    "\"râh: yol\" ayrı (Farsça) kelime"
+   ]
+  },
+  "ricâ": {
+   "cikar": [
+    [
+     28459,
+     "rical"
+    ]
+   ],
+   "once": [],
+   "ekle": [],
+   "kaynak": [
+    "#731 cikar"
+   ],
+   "not": [
+    "\"rical: erkekler, devlet adamları\" ricâ değil."
+   ]
+  },
+  "râzı": {
+   "cikar": [
+    [
+     28166,
+     "râz"
+    ]
+   ],
+   "once": [],
+   "ekle": [],
+   "kaynak": [
+    "#778 cikar"
+   ],
+   "not": [
+    "\"râz: sır\" râzı değil."
+   ]
+  },
+  "sağ": {
+   "cikar": [
+    [
+     29065,
+     "sağ"
+    ]
+   ],
+   "once": [],
+   "ekle": [],
+   "kaynak": [
+    "#752 turkce"
+   ],
+   "not": [
+    "Yalın \"sağ, sağa, sağında\" maddeyle doğru eşleşiyor (Türkçe kelime, lügat gereksiz); ama \"sağlam\" (yazılışlardan biri, külliyatta ≈72) ve \"sağla-\" fiili \"sağ: sağ taraf; siyasette sağ\" maddesine bağlanmamalı. Örnek cümle de \"sağlaması\"."
+   ]
+  },
+  "selâm": {
+   "cikar": [
+    [
+     30002,
+     "sel"
+    ]
+   ],
+   "once": [],
+   "ekle": [],
+   "kaynak": [
+    "#403 cikar"
+   ],
+   "not": [
+    "\"sel\" (taşkın su) selâm değil"
+   ]
+  },
+  "sened": {
+   "cikar": [
+    [
+     30194,
+     "sened"
+    ]
+   ],
+   "once": [],
+   "ekle": [
+    [
+     30185,
+     "sene"
+    ]
+   ],
+   "kaynak": [
+    "#467 hicbiri"
+   ],
+   "not": [
+    "Yazılışların büyük çoğunluğu \"senede, senedeki\" = sene (yıl)+de (\"yirmi üç senede\"); doğru madde sene (30185, \"Yıl\") listede yok. Yalnız ek almamış \"sened\", \"senedi, senedler\" için \"sened: belge\" doğru"
+   ]
+  },
+  "seneden": {
+   "cikar": [
+    [
+     30202,
+     "seneden"
+    ],
+    [
+     30194,
+     "sened"
+    ]
+   ],
+   "once": [],
+   "ekle": [
+    [
+     30185,
+     "sene"
+    ]
+   ],
+   "kaynak": [
+    "#337 hicbiri"
+   ],
+   "not": [
+    "'seneden' Risale'de hep sene (yıl) + den (kırk seneden beri); 'seneden: sened olarak' ve 'sened: belge' yanlış."
+   ]
+  },
+  "su": {
+   "cikar": [
+    [
+     31126,
+     "su'"
+    ]
+   ],
+   "once": [],
+   "ekle": [],
+   "kaynak": [
+    "#520 turkce"
+   ],
+   "not": [
+    "Türkçe \"su\"; \"su': kötü\" yanlış (o madde \"sû\" yazılışı için, bkz. 449)"
+   ]
+  },
+  "sure": {
+   "cikar": [
+    [
+     31381,
+     "sur"
+    ]
+   ],
+   "once": [],
+   "ekle": [],
+   "kaynak": [
+    "#594 cikar"
+   ],
+   "not": [
+    "\"sur: kale duvarı, Sûr\" ayrı kelime"
+   ]
+  },
+  "sâni": {
+   "cikar": [],
+   "once": [
+    [
+     29516,
+     "sâni'"
+    ]
+   ],
+   "ekle": [],
+   "kaynak": [
+    "#206 sira"
+   ],
+   "not": [
+    "Sâni' (kesmeli, ayınlı) Yapıcı demek, Risale'de hep Sâni'-i Âlem/Sâni'-i Hakîm. 'sani: İkinci' yalnız Sânî (î ile) yazılışına uyar; bu yazılış için çıkarılabilir."
+   ]
+  },
+  "sözler": {
+   "cikar": [
+    [
+     31125,
+     "sözler mecmuası"
+    ]
+   ],
+   "once": [],
+   "ekle": [],
+   "kaynak": [
+    "#297 turkce"
+   ],
+   "not": [
+    "Küçük harfli 'sözleri, sözlerini' Türkçe söz'ün çoğulu; madde yalnız büyük harfli Sözler (kitap) için doğru. Mümkünse yalnız 'Sözler' yazılışında eşle."
+   ]
+  },
+  "sûre": {
+   "cikar": [
+    [
+     31381,
+     "sur"
+    ]
+   ],
+   "once": [],
+   "ekle": [],
+   "kaynak": [
+    "#557 cikar"
+   ],
+   "not": [
+    "\"sur: kale duvarı, Sûr\" ayrı kelime"
+   ]
+  },
+  "takdir": {
+   "cikar": [
+    [
+     33492,
+     "tâk"
+    ]
+   ],
+   "once": [],
+   "ekle": [],
+   "kaynak": [
+    "#473 cikar"
+   ],
+   "not": [
+    "\"tâk: çardak, kubbe\" takdir ile ilgisiz"
+   ]
+  },
+  "tarîk": {
+   "cikar": [
+    [
+     33784,
+     "târık"
+    ]
+   ],
+   "once": [],
+   "ekle": [],
+   "kaynak": [
+    "#478 cikar"
+   ],
+   "not": [
+    "\"târık: gece gelen\" ayrı kelime. \"tarîkata\" aslında tarîkat; tarîk'e bağlanması kabaca kabul edilebilir"
+   ]
+  },
+  "top": {
+   "cikar": [
+    [
+     35980,
+     "top"
+    ]
+   ],
+   "once": [],
+   "ekle": [],
+   "kaynak": [
+    "#672 turkce"
+   ],
+   "not": [
+    "Yalın \"top\" (gülle, top ateşi) maddeyle doğru eşleşiyor; ama yazılışların çoğu \"toplansa, toplanan, toplar\" = Türkçe topla-/toplan- fiili, \"top\" maddesine bağlanmamalı. Program bu fiil çekimlerini eşlememeli."
+   ]
+  },
+  "ya": {
+   "cikar": [
+    [
+     37735,
+     "yâ"
+    ]
+   ],
+   "once": [],
+   "ekle": [],
+   "kaynak": [
+    "#99 turkce"
+   ],
+   "not": [
+    "'ya ... ya', 'ya da' bağlacı; ayrıca '’ya' (Asya’ya gibi yönelme eki) ve 'Ya'lâ' de buraya düşmüş. 'yâ: Ey!' ancak şapkalı 'Yâ Rab' gibi yazılışlarda doğru olur."
+   ]
+  },
+  "yakın": {
+   "cikar": [
+    [
+     37786,
+     "yakîn"
+    ]
+   ],
+   "once": [],
+   "ekle": [],
+   "kaynak": [
+    "#243 turkce"
+   ],
+   "not": [
+    "Türkçe 'yakın' (near) 'yakîn: kesin bilgi'ye bağlanmış; Risale yakîn'i î ile yazar."
+   ]
+  },
+  "yanı": {
+   "cikar": [
+    [
+     37812,
+     "yâni"
+    ]
+   ],
+   "once": [],
+   "ekle": [],
+   "kaynak": [
+    "#235 turkce"
+   ],
+   "not": [
+    "Türkçe 'yan' (yanında, yanına) yâni'ye bağlanmış."
+   ]
+  },
+  "yar": {
+   "cikar": [
+    [
+     37815,
+     "yâr"
+    ]
+   ],
+   "once": [],
+   "ekle": [],
+   "kaynak": [
+    "#361 turkce"
+   ],
+   "not": [
+    "Türkçe 'yarı, yarısı, yara' 'yâr: dost'a bağlanmış."
+   ]
+  },
+  "zaman": {
+   "cikar": [
+    [
+     38159,
+     "zam"
+    ]
+   ],
+   "once": [],
+   "ekle": [],
+   "kaynak": [
+    "#41 cikar"
+   ],
+   "not": [
+    "'zaman' zam+an diye bölünmüş; 'zam' (katma, fiyat artışı) ilgisiz."
+   ]
+  },
+  "zamanı": {
+   "cikar": [
+    [
+     38203,
+     "zamanîye"
+    ]
+   ],
+   "once": [],
+   "ekle": [],
+   "kaynak": [
+    "#286 hicbiri"
+   ],
+   "not": [
+    "zaman + iyelik (zamanında, zamanından) 'zamanîye'ye bağlanmış."
+   ]
+  },
+  "zarfında": {
+   "cikar": [
+    [
+     38253,
+     "zarîf"
+    ]
+   ],
+   "once": [],
+   "ekle": [],
+   "kaynak": [
+    "#787 cikar"
+   ],
+   "not": [
+    "\"zarîf\" zarfında ile ilgisiz."
+   ]
+  },
+  "zemin": {
+   "cikar": [
+    [
+     38526,
+     "zem"
+    ]
+   ],
+   "once": [],
+   "ekle": [],
+   "kaynak": [
+    "#329 cikar"
+   ],
+   "not": [
+    "zemin -> 'zem: kötülemek' yanlış ek atma."
+   ]
+  },
+  "ziyâde": {
+   "cikar": [
+    [
+     38925,
+     "ziya"
+    ]
+   ],
+   "once": [],
+   "ekle": [],
+   "kaynak": [
+    "#60 cikar"
+   ],
+   "not": [
+    "'ziyâde' ziya+de diye bölünmüş; 'ziya' (ışık) ilgisiz."
+   ]
+  },
+  "zîra": {
+   "cikar": [
+    [
+     38900,
+     "zîr"
+    ],
+    [
+     38899,
+     "zir"
+    ]
+   ],
+   "once": [],
+   "ekle": [],
+   "kaynak": [
+    "#127 cikar"
+   ],
+   "not": [
+    "'zîra' (çünkü) zîr+a diye bölünmüş; 'zîr/zir' (alt, aşağı) ilgisiz."
+   ]
+  },
+  "âdeta": {
+   "cikar": [
+    [
+     385,
+     "adet"
+    ]
+   ],
+   "once": [],
+   "ekle": [],
+   "kaynak": [
+    "#602 cikar"
+   ],
+   "not": [
+    "\"adet: sayı, tane\" (عدد) âdeta ile ilgisiz; âdet (عادت) kökü olarak zararsız."
+   ]
+  },
+  "âhirin": {
+   "cikar": [
+    [
+     563,
+     "âhirîn"
+    ]
+   ],
+   "once": [],
+   "ekle": [
+    [
+     550,
+     "âhir"
+    ]
+   ],
+   "kaynak": [
+    "#675 hicbiri"
+   ],
+   "not": [
+    "\"âhirinde, âhirine\" = âhir (son) + iyelik; \"âhirîn: sonrakiler\" yanlış (lügatta âhirîn'in variants'ında \"âhirin\" olması sebep). Doğrusu 550 âhir."
+   ]
+  },
+  "âlem": {
+   "cikar": [
+    [
+     957,
+     "alem"
+    ]
+   ],
+   "once": [],
+   "ekle": [],
+   "kaynak": [
+    "#11 cikar"
+   ],
+   "not": [
+    "Yazılış hep 'âlem' (عالم); 'alem' (عَلَم, nişan/bayrak) bu yazılışa uymaz. Düşük önem: ikinci sırada."
+   ]
+  },
+  "âlemin": {
+   "cikar": [
+    [
+     957,
+     "alem"
+    ],
+    [
+     1080,
+     "âlemîn"
+    ]
+   ],
+   "once": [
+    [
+     956,
+     "âlem"
+    ]
+   ],
+   "ekle": [
+    [
+     956,
+     "âlem"
+    ]
+   ],
+   "kaynak": [
+    "#490 cikar",
+    "#711 hicbiri"
+   ],
+   "not": [
+    "\"âlemin\" büyük çoğunlukla âlem+in (âlemin haritası); \"âlemîn\" (âlemler) ikinci sıraya; \"alem: nişan\" ayrı kelime",
+    "\"âleminde, âlemine, âlemini\" = âlem + iyelik; \"âlemîn: âlemler\" yanlış (Rabbü'l-âlemîn ayrı). Doğrusu 956 âlem."
+   ]
+  },
+  "âlim": {
+   "cikar": [
+    [
+     1146,
+     "alîm"
+    ]
+   ],
+   "once": [],
+   "ekle": [],
+   "kaynak": [
+    "#425 cikar"
+   ],
+   "not": [
+    "\"alîm: Sonsuz ilim sahibi\" ilâhî isim; \"âlimler\" (bilginler) için yanıltıcı"
+   ]
+  },
+  "âlî": {
+   "cikar": [
+    [
+     1130,
+     "ali"
+    ]
+   ],
+   "once": [],
+   "ekle": [],
+   "kaynak": [
+    "#445 cikar"
+   ],
+   "not": [
+    "\"àlî\" yüce demek; \"ali: Hz. Ali\" özel isim, \"zekâ-i àlî\" için yanıltıcı"
+   ]
+  },
+  "îmân": {
+   "cikar": [
+    [
+     14307,
+     "im'an"
+    ]
+   ],
+   "once": [],
+   "ekle": [],
+   "kaynak": [
+    "#633 cikar"
+   ],
+   "not": [
+    "\"im'an: derinlemesine inmek\" îmân değil. \"inanç\" ayrı (Türkçe) madde ama anlamı aynı, zararsız."
+   ]
+  },
+  "şahsı": {
+   "cikar": [],
+   "once": [
+    [
+     31727,
+     "şahs"
+    ]
+   ],
+   "ekle": [],
+   "kaynak": [
+    "#427 sira"
+   ],
+   "not": [
+    "\"şahsıma, şahsı\" şahs+iyelik; \"şahsî\" (kişisel) ayrı kelime"
+   ]
+  },
+  "şartı": {
+   "cikar": [
+    [
+     31866,
+     "şartiye"
+    ]
+   ],
+   "once": [
+    [
+     31860,
+     "şart"
+    ]
+   ],
+   "ekle": [],
+   "kaynak": [
+    "#715 cikar"
+   ],
+   "not": [
+    "\"şartı, şartıyla\" = şart + iyelik; \"şartiye\" (mantık terimi, şartlı kaziye) yanlış ilk aday."
+   ]
+  }
+ }
+}

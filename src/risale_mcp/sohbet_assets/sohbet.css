@@ -478,3 +478,19 @@ body.paylasilan .misafir-serit { display: none !important; }
   text-align: start; }
 #metin-govde .tercume-etiket { font-size: .82em; color: var(--muted); margin-right: .2em; }
 #metin-govde .tercume-not { font-size: .9rem; }
+
+/* S13.19.2: lügat (Kaynaklar panelinde kelimeye dokununca) */
+.lugat-cubuk { display: flex; flex-wrap: wrap; align-items: baseline; gap: .2rem .6rem; margin: 0 0 .6rem; }
+.lugat-cubuk .baglanti { font: inherit; font-size: .9rem; background: none; border: 0; padding: 0; color: var(--accent);
+  text-decoration: underline; cursor: pointer; }
+.lugat-cubuk .small { font-size: .88rem; }
+#metin-govde mark.lg { background: var(--accent-soft); color: inherit; border-radius: 3px; }
+#lugat { position: fixed; z-index: 60; max-width: min(420px, calc(100vw - 16px)); max-height: 50vh; overflow-y: auto;
+  background: var(--card); color: var(--fg); border: 1px solid var(--line); border-radius: 10px; padding: .6rem .8rem;
+  box-shadow: 0 6px 24px rgba(0,0,0,.18); font-size: .95rem; line-height: 1.5; }
+#lugat .lugat-madde { font-weight: 600; margin-top: .2rem; }
+#lugat .lugat-madde .small { font-weight: 400; }
+#lugat .lugat-anlam { white-space: pre-line; margin: .1rem 0 .45rem; }
+#lugat .lugat-kaynak { font-size: .8rem; color: var(--muted); border-top: 1px solid var(--line); padding-top: .35rem; }
+#lugat .lugat-kapat { float: right; border: 0; background: none; font-size: 1.1rem; line-height: 1; padding: 0 .2rem;
+  color: var(--muted); cursor: pointer; }

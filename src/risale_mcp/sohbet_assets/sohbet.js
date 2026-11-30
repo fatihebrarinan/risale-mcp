@@ -300,6 +300,8 @@ async function openPlace(button) {
   const share = SHARED ? `&paylasim=${encodeURIComponent(SHARED.id)}` : "";
   const kind = button.closest(".yer-liste")?.dataset.kind || "";
   const ready = {};                      // S21: önbellekteki tercümeler (Türkçe açıksa)
+  let glossary = null;                   // S13.19.2: lügat (Risale metninde)
+  panelReload = () => openPlace(button);
   try {
     const parts = [];
     if (lib === "hadis") {                             // rivayet: metnin kendisi
@@ -308,8 +310,9 @@ async function openPlace(button) {
       if (data.section_ref) els.dpath.textContent = data.section_ref;
       for (const s of data.sentences || []) parts.push(sentenceP(s, esc(s.text), lib));
     } else if (kind === "passage") {                   // hadis ve âyet çalışmasının eki: yerin kendi metni
-      const data = await api(`metin?id=${encodeURIComponent(button.dataset.id)}${share}${trParam()}`);
+      const data = await api(`metin?id=${encodeURIComponent(button.dataset.id)}${share}${trParam()}${lgParam()}`);
       Object.assign(ready, data.translations || {});
+      glossary = data.lugat || glossary;
       if (data.section_ref) els.dpath.textContent = data.section_ref;
       for (const s of data.sentences || []) {
         parts.push(sentenceP(s, s.target ? `<mark>${esc(s.text)}</mark>` : esc(s.text), lib));
@@ -325,8 +328,10 @@ async function openPlace(button) {
       const data = await api(`yerler?lib=${encodeURIComponent(lib)}&id=${encodeURIComponent(ids)}`
         + `&q=${encodeURIComponent(q)}`
         + (button.dataset.closest ? `&closest=${encodeURIComponent(button.dataset.closest)}` : "")
-        + (button.dataset.verse ? `&verse=${encodeURIComponent(button.dataset.verse)}` : "") + share + trParam());
+        + (button.dataset.verse ? `&verse=${encodeURIComponent(button.dataset.verse)}` : "") + share + trParam()
+        + (lib === "risale" ? lgParam() : ""));
       Object.assign(ready, data.translations || {});
+      glossary = data.lugat || glossary;
       if (data.verse) {
         for (const s of data.verse.sentences || []) {
           parts.push(`<p class="cumle ayet" dir="auto">${esc(s.text)}</p>`);
@@ -355,6 +360,7 @@ async function openPlace(button) {
     }
     els.dbody.innerHTML = parts.join("") || '<p class="small">Metin yok.</p>';
     translationBar(null, ready);
+    lugatBar(kind === "passage" || lib === "risale", glossary);
     const first = kind === "passage" && els.dbody.querySelector("mark");
     if (first) first.scrollIntoView({ block: "center" });
   } catch (e) {
@@ -1560,7 +1566,8 @@ async function openText(piece, focus) {  // parça; `focus` metindeki atfın kay
   const textId = piece ? pieceId(piece) : src.id;
   const textLib = (String(textId).match(/^(tefsir|hadis|klasik|kuran):/) || [, "risale"])[1];
   try {
-    const data = await api(`metin?id=${encodeURIComponent(textId)}${trParam()}`
+    panelReload = () => openText(piece, focus);
+    const data = await api(`metin?id=${encodeURIComponent(textId)}${trParam()}${textLib === "risale" ? lgParam() : ""}`
       + (SHARED ? `&paylasim=${encodeURIComponent(SHARED.id)}` : ""));
     els.dpath.textContent = data.section_ref && piece && piece.node
       ? `${data.section_ref} › ${pieceLabel(piece)}` : data.section_ref || cite || "Adresi bulunamadı";
@@ -1581,6 +1588,7 @@ async function openText(piece, focus) {  // parça; `focus` metindeki atfın kay
     if (data.note) parts.push(`<p class="small">${esc(data.note)}</p>`);
     els.dbody.innerHTML = parts.join("") || '<p class="small">Metin yok.</p>';
     translationBar(data.published, data.translations);
+    lugatBar(textLib === "risale" && !String(textId).startsWith("kuran:"), data.lugat);
     const first = els.dbody.querySelector("mark:not(.acik)") || els.dbody.querySelector("mark");
     if (first) first.scrollIntoView({ block: "center" });
   } catch (e) {
@@ -1740,10 +1748,12 @@ async function openPublished(pub) {      // Risale'nin Arapça eserinin yayımla
   els.dbody.innerHTML = '<p class="small">Yükleniyor…</p>';
   els.sideText.scrollTop = 0;
   try {
-    const data = await api(`metin?id=${encodeURIComponent(pub.id)}`);
+    panelReload = () => openPublished(pub);
+    const data = await api(`metin?id=${encodeURIComponent(pub.id)}${lgParam()}`);
     if (data.section_ref) els.dpath.textContent = data.section_ref;
     els.dbody.innerHTML = (data.sentences || []).map((s) => `<p class="cumle" dir="auto">${esc(s.text)}</p>`).join("")
       + '<p class="small">Bölümün başı gösterildi. Mütercimin tercümesidir.</p>';
+    lugatBar(true, data.lugat);
   } catch (e) {
     els.dbody.innerHTML = `<p class="hata">${esc(e.message)}</p>`;
   }
@@ -1761,6 +1771,118 @@ document.addEventListener("copy", (e) => {
   e.preventDefault();
   e.clipboardData.setData("text/plain", `${sel.toString()}\n\n(Türkçesi yapay zekâ tercümesidir, yayımlanmış bir tercüme değildir. Âyinedâr)`);
 });
+
+// ------------------------------------------------------------ lügat (S13.19.2)
+
+// Kullanıcının kararları (2026-11-30): Kaynaklar panelindeki Risale metninde eski bir kelimeye dokununca risaleoku.com
+// lügatındaki anlamı (cevaptaki alıntıya dokunmak kaynağı açmaya devam eder). Panelin metniyle birlikte sunucu, lügatta
+// karşılığı olan kelime ve tamlamaları gönderir (`metin?lg=1`, `lugat.glossary`; okuma platformuyla aynı tablo); burada
+// yalnız dokunulan kelimeyi kapsayan en uzun anahtar aranır. `lugatWords` Python'daki `normalize.search_words`'ün
+// aynısıdır. "Lügat" anahtarı panelde, varsayılan açık (tarayıcıda `LG_KEY`). Arapça cümle ve tercüme girmez.
+const LG_KEY = "sohbet:lugat";
+let panelReload = null, panelGlossary = null;
+function lgOn() { try { return localStorage.getItem(LG_KEY) !== "0"; } catch { return true; } }
+function lgParam() { return lgOn() ? "&lg=1" : ""; }
+const lugatWords = (t) => (t.replace(/I/g, "ı").replace(/İ/g, "i").toLowerCase().normalize("NFD").replace(/\p{M}/gu, "")
+  .replace(/['’‘ʼ`]/g, "").replace(/ı/g, "i").replace(/ـ/g, "").match(/[\p{L}\p{N}_]+/gu) || []);
+
+function lugatBar(turkish, glossary) {
+  panelGlossary = glossary || null;
+  if (!turkish || !els.dbody.querySelector("p.cumle:not([data-id])")) return;
+  const bar = tx("div", "lugat-cubuk");
+  const button = tx("button", "baglanti", lgOn() ? "Lügat: açık" : "Lügat: kapalı");
+  button.type = "button";
+  button.addEventListener("click", () => {
+    try { localStorage.setItem(LG_KEY, lgOn() ? "0" : "1"); } catch { /* yok */ }
+    lugatClose();
+    if (panelReload) panelReload();
+  });
+  bar.append(button, tx("span", "small", lgOn() ? "Eski bir kelimeye dokununca lügattaki anlamı çıkar." : ""));
+  els.dbody.prepend(bar);
+}
+
+function caretAt(x, y) {
+  if (document.caretPositionFromPoint) { const p = document.caretPositionFromPoint(x, y); return p && [p.offsetNode, p.offset]; }
+  if (document.caretRangeFromPoint) { const r = document.caretRangeFromPoint(x, y); return r && [r.startContainer, r.startOffset]; }
+  return null;
+}
+
+function lugatClose() {
+  $("lugat")?.remove();
+  for (const m of document.querySelectorAll("mark.lg")) m.replaceWith(...m.childNodes);
+}
+
+els.dbody.addEventListener("click", (e) => {
+  if (e.target.closest("#lugat")) return;
+  lugatClose();
+  const g = panelGlossary;
+  if (!g || !lgOn() || String(getSelection() || "").trim()) return;    // seçim yapılıyor (tercüme için)
+  const host = e.target.closest("p.cumle:not([data-id]), .hasiye");
+  if (!host || e.target.closest("a, button, .tercume, .meal")) return;
+  const c = caretAt(e.clientX, e.clientY);
+  if (!c || c[0].nodeType !== 3 || !host.contains(c[0])) return;
+  const walker = document.createTreeWalker(host, NodeFilter.SHOW_TEXT);
+  const nodes = []; let at = -1, n;
+  while ((n = walker.nextNode())) { if (n === c[0]) at = nodes.reduce((s, x) => s + x.data.length, 0) + c[1]; nodes.push(n); }
+  if (at < 0) return;
+  const text = nodes.map((x) => x.data).join("");
+  const toks = []; const re = /[\p{L}\p{M}\p{N}_'’‘ʼ`]+/gu; let m;
+  while ((m = re.exec(text))) for (const w of lugatWords(m[0])) toks.push({ w, a: m.index, b: m.index + m[0].length,
+    cut: /[.,;:!?()\[\]{}"“”«»…]/.test(text.slice(toks.length ? toks[toks.length - 1].b : 0, m.index)) });
+  const i = toks.findIndex((t) => t.a <= at && at <= t.b);
+  if (i < 0) return;
+  // dokunulan kelimeyi kapsayan anahtarlar, en uzundan; noktalama tamlamayı keser
+  const found = [];
+  for (let len = 6; len >= 1; len--) for (let s0 = Math.max(0, i - len + 1); s0 <= i; s0++) {
+    if (s0 + len > toks.length || toks.slice(s0 + 1, s0 + len).some((t) => t.cut)) continue;
+    const k = toks.slice(s0, s0 + len).map((t) => t.w).join(" ");
+    if (g.anahtar[k] && !found.some((f) => f.k === k)) found.push({ k, s0, len, hits: g.anahtar[k] });
+  }
+  if (!found.length) return;
+  const box = tx("div", "");
+  box.id = "lugat";
+  const close = tx("button", "lugat-kapat", "×");
+  close.type = "button";
+  close.setAttribute("aria-label", "Kapat");
+  close.addEventListener("click", lugatClose);
+  box.append(close);
+  const seen = new Set();
+  let rows = 0;
+  for (const f of found) for (const [id, how] of f.hits) {
+    if (seen.has(id) || !g.madde[id]) continue;
+    seen.add(id);
+    if (++rows > 6) continue;
+    const [word, meaning] = g.madde[id];
+    const head = tx("div", "lugat-madde", word);
+    if (how === "stem") head.append(tx("span", "small", ` (metinde «${text.slice(toks[f.s0].a, toks[f.s0 + f.len - 1].b)}»)`));
+    box.append(head, tx("div", "lugat-anlam", meaning));
+  }
+  if (!rows) return;
+  box.append(tx("div", "lugat-kaynak", `${(g.kaynak && g.kaynak.ad) || "risaleoku.com lügatı"} · nâşirin lügatıdır, metnin parçası değildir`
+    + (rows > 6 ? ` · ${rows - 6} madde daha` : "")));
+  // en uzun eşleşme metinde işaretlenir
+  const best = found[0], from = toks[best.s0].a, to = toks[best.s0 + best.len - 1].b;
+  let pos = 0;
+  for (const x of nodes) {
+    const a = Math.max(from, pos), b = Math.min(to, pos + x.data.length);
+    if (a < b) {
+      const mid = a > pos ? x.splitText(a - pos) : x;
+      if (b - a < mid.data.length) mid.splitText(b - a);
+      const mk = document.createElement("mark"); mk.className = "lg";
+      mid.parentNode.insertBefore(mk, mid); mk.appendChild(mid);
+    }
+    pos += x.data.length;
+  }
+  document.body.append(box);
+  const r = (document.querySelector("mark.lg") || host).getBoundingClientRect();
+  const w = box.offsetWidth;
+  box.style.left = `${Math.min(Math.max(8, r.left), document.documentElement.clientWidth - w - 8)}px`;
+  const below = r.bottom + 6, h = box.offsetHeight;
+  box.style.top = `${below + h > innerHeight - 8 && r.top - h - 6 > 8 ? r.top - h - 6 : below}px`;
+});
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") lugatClose(); });
+els.sideText.addEventListener("scroll", lugatClose, { passive: true });
+document.addEventListener("click", (e) => { if (!e.target.closest("#lugat, #metin-govde")) lugatClose(); });
 
 // ------------------------------------------------------------ soru
 
@@ -2012,7 +2134,7 @@ const TOUR = [
     text: "Alıntının ardındaki numara, onun eserdeki yeridir. Numaraya ya da alıntıya dokununca o yer açılır.",
     after: () => els.list.querySelector(".cevap .ref")?.click() },
   { target: () => els.side, title: "Metni bağlamıyla okuyun",
-    text: "Kaynaklar panelinde alıntının geçtiği bölüm açılır: üstte eserdeki yeri, alıntılanan cümleler koyu yazılı. Önünü ve ardını buradan okuyabilirsiniz." },
+    text: "Kaynaklar panelinde alıntının geçtiği bölüm açılır: üstte eserdeki yeri, alıntılanan cümleler koyu yazılı. Önünü ve ardını buradan okuyabilirsiniz. Eski bir kelimeye dokununca lügattaki anlamı çıkar." },
   // S21: Arapça kaynağın Türkçesi (kullanıcının kararı, 2026-11-30: rehbere girsin)
   { target: () => els.side, title: "Arapça metnin Türkçesi",
     text: "Kaynak Arapçaysa (tefsirler, hadis kitapları, klasik eserler) panelin üstünde “Türkçesi” düğmesi çıkar. Metinden bir yer seçerseniz yalnız orası çevrilir. Bir kez çevirtince Türkçe açık kalır, “Türkçesini gizle” ile kapanır. Tercümeyi yapay zekâ yapar, yayımlanmış bir tercüme değildir, her cümlenin altında öyle yazılıdır.",
