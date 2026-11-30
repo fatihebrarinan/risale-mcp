@@ -29,20 +29,45 @@ class Kip:
     risale_scope: bool = False
     general_title: str = ""
     general_hint: str = ""          # S14.5: genel sayfadaki açıklama (boşsa `hint`)
+    # S15.2: genel sayfada (öbür kütüphaneler açıkken) modele giden talimat (boşsa `instructions`)
+    general_instructions: str = ""
 
 
 SURVEY_INSTRUCTIONS = """\
 Mode chosen by the reader: topic survey (where a topic is treated across the works).
 1. First call survey once, with the topic and its words: the words the text itself would use, old and suffixed \
-forms with * (ihlâs*, ihlas*; sabr*, sabır*; ye's, me'yus*), and names of treatises if the reader used one. The page \
-gathers the candidate places from every search (names, headings, words, meaning) and returns them ranked, each with \
-why it came and where to read (focus).
+forms with * (ihlâs*, ihlas*; sabr*, sabır*; ye's, me'yus*), and names of treatises if the reader used one; set \
+concept to true if the reader asks what a term means. The page gathers the candidate places from every search \
+(names, headings, words, meaning) and returns them ranked, each with why it came and where to read (focus); with \
+concept, also the publisher's dictionary entry (name it as the risaleoku.com dictionary, never as the author's words).
 2. Read the central candidates (their focus, with read_section or get_passage): usually four to six. A word match \
 alone is not a treatment; a candidate signed by a student is a student's letter.
 3. Answer: the places grouped by work, the central ones first, each with what it says, quoted and marked. Name only \
 places you read. Do not write a list of further places yourself: the page adds the candidates you did not cite at the \
 end, as candidates, and every place with the words and their count. If the reader asks how many, give the page's \
 count (sentences and places with the words); the number of candidates is not a count."""
+
+SURVEY_GENERAL_INSTRUCTIONS = """\
+Mode chosen by the reader: topic survey (where a topic is treated, across the open libraries).
+1. First call survey once, with: topic; terms, the Risale-i Nur's own Turkish words for it, old and suffixed forms \
+with * (ihlâs*, ihlas*; sabr*, sabır*), and treatise names if the reader used one; arabic, the topic's Arabic words \
+without the article, with its root for al-Mufradat (إخلاص، مخلص، خلص); arabic_query, a short Arabic phrase of the \
+topic, best the Qur'an's own wording if it has one (مخلصين له الدين); concept true if the reader asks what a term \
+means. The page returns the Risale's \
+candidates ranked (why, focus) and, for each open library, its candidates: tefsir.verses (verses where several \
+exegetes treat the topic), hadis.reports, klasik.sections; with concept, the dictionary entry (the publisher's), \
+al-Ta'rifat's definition and al-Mufradat's root entry.
+2. Read what you will use: in the Risale usually three to five central candidates; in each other library that gave \
+candidates, one to three (the verses most exegetes treat, reports found by words first, classical sections). A word match alone is not \
+a treatment; a candidate signed by a student is a student's letter.
+3. Answer grouped by library, each place in a sentence or two with its quotation marked: if concept, open with a \
+short definition part (the dictionary named as the risaleoku.com dictionary, al-Ta'rifat, al-Mufradat); then the \
+Qur'an: the verses you read, each mark [[kuran:<sura>:<verse>]] on its own line; then the hadith books; then those \
+who explain them, by relevance: the Risale-i Nur, the tafsirs (what the exegetes say at those verses), the classical \
+works. If the question asks about the Risale-i Nur (names it or Bediüzzaman), the Risale comes first. Leave out a \
+library that gave nothing relevant, without comment. Name only places you read. Do not write a list of further places \
+yourself: the page adds the candidates you did not cite. If the reader asks how many, give the page's counts \
+(count, word_total), which count words, not treatments."""
 
 VERSE_INSTRUCTIONS = """\
 Mode chosen by the reader: verse study (one verse of the Qur'an, in the Risale-i Nur and in the classical tafsirs).
@@ -88,10 +113,12 @@ KIPLER: dict[str, Kip] = {k.id: k for k in (
     Kip("serbest", "Serbest soru", "Risale-i Nur'a dair bir soru yazın", general_hint="Bir soru yazın"),
     # S14.1 K2 (kullanıcının kararı, 2026-11-28): "Risale-i Nur'dan cevapla" seçeneği; açıkken bugünkü davranış aynen
     Kip("risale", "Risale-i Nur'dan", "Cevap yalnız Risale-i Nur'dan gelsin", general_only=True, risale_only=True),
+    # S15.2 (kullanıcının kararı, 2026-11-30): genel sayfada açık kütüphanelerde de tarar (2.10'daki "Risale-i Nur'da
+    # konu taraması" kalktı); "Risale-i Nur'dan" seçiliyken yalnız Risale
     Kip("tarama", "Konu taraması", "Bir konu yazın, eserlerde geçtiği yerleri toplayalım",
         instructions=SURVEY_INSTRUCTIONS, tools=("survey",), post=("other_places",),
-        risale_scope=True, general_title="Risale-i Nur'da konu taraması",
-        general_hint="Bir konu yazın, Risale-i Nur'da geçtiği yerleri toplayalım"),
+        general_instructions=SURVEY_GENERAL_INSTRUCTIONS,
+        general_hint="Bir konu yazın, kütüphanelerde geçtiği yerleri toplayalım"),
     Kip("ayet", "Âyet çalışması", "Bir âyet yazın (Bakara 255, Âyetü'l-Kürsî), Risale'de ve tefsirlerde birlikte bakalım",
         instructions=VERSE_INSTRUCTIONS, tools=("verse_file",), post=("verse_places",), libraries=("tefsir",),
         general_hint="Bir âyet yazın (Bakara 255, Âyetü'l-Kürsî), tefsirlerde ve Risale-i Nur'da birlikte bakalım"),
@@ -136,6 +163,15 @@ SURVEY_TOOL = {
             "terms": {"type": "array", "items": {"type": "string"},
                       "description": ("The text's own words for it, old and suffixed forms with * (ihlâs*, ihlas*), "
                                       "and treatise names if any (İhlâs Risalesi).")},
+            "arabic": {"type": "array", "items": {"type": "string"},
+                       "description": ("The topic's Arabic words without the article, with its root (إخلاص, خلص): "
+                                       "searched in the other open libraries.")},
+            "arabic_query": {"type": "string",
+                             "description": ("A short Arabic phrase of the topic, best the Qur'an's own wording if it "
+                                             "has one (مخلصين له الدين): searched by words in the tafsirs and by "
+                                             "meaning in every open library.")},
+            "concept": {"type": "boolean",
+                        "description": "True if the reader asks what a term means: adds its dictionary definitions."},
         },
         "required": ["topic"],
     },

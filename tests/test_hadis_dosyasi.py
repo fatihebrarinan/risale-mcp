@@ -65,3 +65,16 @@ def test_hadith_file_words_first_and_risale_only_when_tied():
     assert tied["_page"]["reports"] and tied["_page"]["risale"]
     assert cited["hadith"]["citations"][0]["found"]
     assert any("citation" in r["why"] for r in cited["hadith"]["reports"])
+
+
+def test_s15_2_other_library_lines():
+    from risale_mcp import tarama_kutuphaneler as tk
+    assert tk._verses("7", "28-30") == ["7:28", "7:29", "7:30"] and tk._verses("98", "1-8") == ["98:1"]
+    assert tk._sura_name("40:14") == "Mü'min 40:14"
+    assert tk._short_ref("İhyâ › كتاب › الباب › فضيلة الإخلاص") == "İhyâ › فضيلة الإخلاص"
+    page = {"tefsir": [{"ids": ["tefsir:razi/40/14", "tefsir:taberi/40/10-14"], "ref": "Mü'min 40:14 (2 tefsir)"},
+                       {"ids": ["tefsir:razi/7/29-30"], "ref": "A'râf 7:29 (1 tefsir)"}],
+            "hadis": [{"id": "hadis:tirmidhi/869", "ref": "Tirmizî 869"}]}
+    seen = {"tefsir:razi/7/29-30/c009"}
+    lines = tk.other_library_lines(page, lambda u: any(c == u or c.startswith(u + "/") for c in seen))
+    assert lines[0] == "- **Tefsirlerde:** Mü'min 40:14 (2 tefsir)" and "Tirmizî 869" in lines[1]

@@ -1273,6 +1273,7 @@ class Tally:
     model_text: str = ""                           # modelin son cevabı, sunucu düzeltmeden önce (`olc`)
     steps: list = field(default_factory=list)      # S13.3: okuyucuya gösterilen adımlar ("… okunuyor")
     survey_places: list | None = None              # S13.13: taramanın bütün yerleri (modele gitmez, sona eklenir)
+    survey_libraries: dict | None = None          # S15.2: taramanın öbür kütüphanelerdeki adayları (modele gitmez)
     libraries: tuple = ()                          # S13.17: bu soruda açık olan öbür kütüphaneler
 
     def add(self, model: str, usage) -> None:
@@ -1526,7 +1527,8 @@ class Chat:
             return prefixed_text(self.system_general + "\n" + library_instructions(usable, missing, general=True))
         return self.system + ("\n" + library_instructions(usable, missing) if chosen else "")
 
-    def messages(self, history: list[dict], question: str, mode: str | None = None) -> list[dict]:
+    def messages(self, history: list[dict], question: str, mode: str | None = None,
+                 general: bool = False) -> list[dict]:
         question = (question or "").strip()
         if not question:
             raise Refusal("Soru boş.")
@@ -1548,7 +1550,9 @@ class Chat:
             question = ("[Page note, not the reader's words: the tools you called for your earlier answers.\n"
                         + "\n".join(notes) + "]\n\n" + question)
         from risale_mcp import kipler
-        if instructions := kipler.get(mode).instructions:    # S13.12: kipin talimatı, sistem talimatı önbellekte kalsın
+        kip = kipler.get(mode)
+        # S13.12: kipin talimatı, sistem talimatı önbellekte kalsın; S15.2: genel sayfada kipin genel talimatı
+        if instructions := (kip.general_instructions if general and kip.general_instructions else kip.instructions):
             question = f"[Page note, not the reader's words. {instructions}]\n\n" + question
         return out + [{"role": "user", "content": question}]
 
@@ -1634,9 +1638,21 @@ class Chat:
                 if not topic:
                     raise ValueError("Give the topic.")
                 terms = [str(t) for t in (args.get("terms") or []) if str(t).strip()][:12]
-                result = await asyncio.to_thread(dosya.survey, self.library, topic, terms)
+                arabic = [str(t) for t in (args.get("arabic") or []) if str(t).strip()][:8]
+                from risale_mcp import tarama_kutuphaneler as tk
+                result, others, concept = await asyncio.gather(
+                    asyncio.to_thread(dosya.survey, self.library, topic, terms),
+                    tk.other_libraries(self.libraries, chosen, topic, arabic, str(args.get("arabic_query") or "")),
+                    tk.concept_part(self.library, self.libraries, chosen, terms, arabic) if args.get("concept")
+                    else asyncio.sleep(0, {}))
                 places = result.pop("places", [])        # S13.13: bütün yerler sayfaya; modele sayımı gider
+                page_libraries = others.pop("_page", None) if others else None
+                if others:                              # S15.2: açık öbür kütüphaneler
+                    result["libraries"] = others
+                if concept:
+                    result["concept"] = concept
                 return {"type": "tool_result", "tool_use_id": block.id, PAGE_ONLY: places,
+                        PAGE_LIBRARIES: page_libraries,
                         "content": json.dumps(result, ensure_ascii=False, separators=(",", ":"))}
             if block.name == "search_all":            # S14.4
                 query = str(args.get("query") or "").strip()
@@ -1693,7 +1709,7 @@ class Chat:
         general = self.settings.general and not only_risale
         if only_risale:
             chosen = ()
-        messages = self.messages(history, question, kip.id)
+        messages = self.messages(history, question, kip.id, general)
         tools, missing = await self.tools(kip.id, chosen, general)
         system = self.system_for(chosen, missing, general)
         tally.libraries = chosen
@@ -1725,7 +1741,7 @@ class Chat:
                 markdown += "\n\n" + scope                       # S13.14: yalnız sayfada, geçmişe girmez
             if "other_places" in kip.post:
                 earlier = earlier_places(history)
-                if others := other_places(tally.calls, checked.sources, earlier):
+                if others := other_places(tally.calls, checked.sources, earlier, tally.survey_libraries):
                     markdown, raw = markdown + "\n\n" + others, raw + "\n\n" + others
                 if every := all_places(tally.survey_places):    # yalnız sayfada: geçmişe (modele) girmez
                     markdown += "\n\n" + every
@@ -1807,6 +1823,8 @@ class Chat:
                 result = await self._call_tool(block, chosen)
                 if PAGE_ONLY in result:                  # API'ye gitmeyen, sayfanın kullandığı kısım
                     tally.survey_places = result.pop(PAGE_ONLY)
+                if PAGE_LIBRARIES in result:             # S15.2: taramanın öbür kütüphanelerdeki adayları
+                    tally.survey_libraries = result.pop(PAGE_LIBRARIES)
                 results.append(result)
                 tally.calls.append((block.name, block.input or {}, result["content"], bool(result.get("is_error"))))
             messages.append({"role": "user", "content": results})
@@ -1815,6 +1833,7 @@ class Chat:
 OTHER_PLACES = 15           # konu taramasının sonundaki aday listesinde en çok yer
 OTHER_PLACES_TITLE = "**Konunun geçtiği öbür yerler** (sayfanın aramasından adaylar, okunmadı, sırası hüküm değildir)"
 PAGE_ONLY = "_page"         # yerel aracın sonucunda API'ye gitmeyen kısım (S13.13)
+PAGE_LIBRARIES = "_page_libraries"     # S15.2: taramanın öbür kütüphanelerdeki adayları (API'ye gitmez)
 ALL_PLACES_TITLE = ("Kelimelerin geçtiği bütün yerler: {sentences} cümle, {places} yer (kelimeye göre sayıldı, aynı "
                     "harflerle yazılan başka kelimeler de girmiş olabilir)")
 
@@ -1841,7 +1860,8 @@ def earlier_places(history: list[dict]) -> set[str]:
     return {p.split("..")[0] for p in out}
 
 
-def other_places(calls: list, sources: list[dict], earlier: set[str] = frozenset()) -> str:
+def other_places(calls: list, sources: list[dict], earlier: set[str] = frozenset(),
+                 libraries: dict | None = None) -> str:
     """S13.12: konu taramasının dosyasında olup cevapta anılmayan adaylar, mekanik liste (kullanıcının kararı,
     2026-11-26). Cevabın bir kaynağı adayın içindeyse (ya da aday kaynağın içindeyse) aday anılmış sayılır; bu
     cevapta ya da önceki turlarda okunan yer de (S13.13: liste "okunmadı" der)."""
@@ -1861,12 +1881,19 @@ def other_places(calls: list, sources: list[dict], earlier: set[str] = frozenset
             if place:
                 cited.add(_SENTENCE_PART.sub("", place))
 
+    cited |= foreign_read_ids(calls)              # S15.2: öbür kütüphanelerde okunanlar (önekli)
+
     def mentioned(unit: str) -> bool:
         return any(c == unit or c.startswith(unit + "/") or unit.startswith(c + "/") for c in cited)
     rows = [c for c in [*dossier.get("candidates", []), *dossier.get("others", [])] if not mentioned(c["id"])]
-    if not rows:
+    from risale_mcp.tarama_kutuphaneler import other_library_lines
+    lines = [f"- {c['ref']}{_also(c)}" for c in rows[:OTHER_PLACES]]
+    if more := other_library_lines(libraries, mentioned):
+        lines = ([f"- **Risale-i Nur'da:** " + " · ".join(c["ref"] + _also(c) for c in rows[:OTHER_PLACES])]
+                 if rows else []) + more
+    if not lines:
         return ""
-    return OTHER_PLACES_TITLE + "\n\n" + "\n".join(f"- {c['ref']}{_also(c)}" for c in rows[:OTHER_PLACES])
+    return OTHER_PLACES_TITLE + "\n\n" + "\n".join(lines)
 
 
 def all_places(places: list | None) -> str:

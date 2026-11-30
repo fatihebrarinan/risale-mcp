@@ -87,13 +87,15 @@ def test_prefixed_names():
     assert "risale_get_passage" in text and "tefsir_get_passage" in text and "tefsir_risale_" not in text
 
 
-def test_survey_is_risale_scope_in_general():
+def test_survey_spans_the_open_libraries_in_general():
+    """S15.2 (2026-11-30): genel sayfada tarama artık açık kütüphanelerde de (önce "Risale-i Nur'da konu taraması")."""
     today = {k["id"]: k for k in kipler.public()}
     general = {k["id"]: k for k in kipler.public(general=True)}
     assert today["tarama"]["title"] == "Konu taraması" and "risale_only" not in today["tarama"]
-    assert general["tarama"]["title"] == "Risale-i Nur'da konu taraması" and general["tarama"]["risale_only"]
+    assert general["tarama"]["title"] == "Konu taraması" and "risale_only" not in general["tarama"]
     assert general["risale"]["risale_only"] and "risale_only" not in general["serbest"]
-    assert kipler.risale_only(kipler.get("tarama"), True) and not kipler.risale_only(kipler.get("tarama"), False)
+    assert not kipler.risale_only(kipler.get("tarama"), True)
+    assert "tefsir.verses" in kipler.get("tarama").general_instructions
 
 
 def test_s14_8_general_instructions_do_not_push_the_risale():
