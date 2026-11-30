@@ -2713,6 +2713,9 @@ def routes(chat: Chat, store: Store, config: Config, limits: Limits = Limits()):
                     passage["published"] = pub
         except Exception:
             return JSONResponse({"error": "Bu adreste metin bulunamadı."}, status_code=404, headers=headers)
+        if request.query_params.get("tr") == "1" and not ayet_isareti.is_mark(ident):
+            # S21: okuyucu Türkçeyi açtıysa önbellekteki tercümeler metinle gelir (hak düşmez)
+            passage["translations"] = translator.ready(where or "risale", passage.get("sentences") or [])
         return JSONResponse(passage, headers=headers)
 
     translator = tercume.Translator(chat, store)
@@ -2736,13 +2739,27 @@ def routes(chat: Chat, store: Store, config: Config, limits: Limits = Limits()):
             return reply({"error": "Tercüme için sohbet sayfasını açın."}, 401)
         return await translate(request, who)
 
-    async def translate_reader(request: Request):
-        """S21.3: okuma platformundan (read.ayinedar.org/api/tercume, Caddy buraya geçirir); oturum girişin
-        çereziyle denetlenir (`site_auth`), hesabın adı değil özeti kaydedilir."""
+    def reader(request: Request) -> str | None:
         from risale_mcp import site_auth
         if not readers:
             readers.append(site_auth.Store())
-        email = readers[0].check(request.cookies.get(site_auth.COOKIE))
+        return readers[0].check(request.cookies.get(site_auth.COOKIE))
+
+    async def ready_reader(request: Request):
+        """S21: platformda açılan tefsir biriminin önbellekteki tercümeleri (metnin özetiyle; tarayıcı karşılaştırır)."""
+        if not reader(request):
+            return reply({"error": "Oturumunuz kapanmış, yeniden giriş yapın."}, 401)
+        body = await json_body(request)
+        if body is None or not isinstance(body.get("ids"), list) or body.get("lib") not in tercume.LIBRARIES:
+            return reply({"error": "geçersiz istek"}, 400)
+        found = await asyncio.to_thread(translator.stored, body["lib"], body["ids"])
+        return reply({"translations": {i: {"hash": h, "text": t} for i, (h, t) in found.items()},
+                      "label": tercume.LABEL})
+
+    async def translate_reader(request: Request):
+        """S21.3: okuma platformundan (read.ayinedar.org/api/tercume, Caddy buraya geçirir); oturum girişin
+        çereziyle denetlenir (`site_auth`), hesabın adı değil özeti kaydedilir."""
+        email = reader(request)
         if not email:
             return reply({"error": "Oturumunuz kapanmış, yeniden giriş yapın."}, 401)
         return await translate(request, tercume.reader_key(email))
@@ -2759,6 +2776,9 @@ def routes(chat: Chat, store: Store, config: Config, limits: Limits = Limits()):
                                            split("closest", 2), q.get("verse", "")[:12])
         except Exception:
             return JSONResponse({"error": "Bu yerin cümleleri getirilemedi."}, status_code=404, headers=headers)
+        if q.get("tr") == "1":                                   # S21: önbellekteki tercümeler
+            rows = [s for g in out.get("groups") or [] for s in g.get("sentences") or []] + list(out.get("closest") or [])
+            out["translations"] = translator.ready(q.get("lib", ""), rows)
         return JSONResponse(out, headers=headers)
 
     async def ask(request: Request):
@@ -3062,7 +3082,8 @@ def routes(chat: Chat, store: Store, config: Config, limits: Limits = Limits()):
                   Route(f"{p}api/paylasim/bildir", report, methods=["POST"]),
                   Route(f"{p}api/metin", text), Route(f"{p}api/yerler", places),
                   Route(f"{p}api/tercume", translate_chat, methods=["POST"]),
-                  Route(f"{p}okuma/tercume", translate_reader, methods=["POST"]),
+                  Route(f"{p}okuma/api/tercume", translate_reader, methods=["POST"]),
+                  Route(f"{p}okuma/api/tercume/hazir", ready_reader, methods=["POST"]),
                   Route(f"{p}api/geri-bildirim", feedback, methods=["POST"]), Route(f"{p}static/{{name}}", asset),
                   Route(f"{p}api/durum", status), Route(f"{p}api/ayarlar", settings, methods=["POST"]),
                   Route(f"{p}api/konusmalar", listing), Route(f"{p}api/konusma", conversation),

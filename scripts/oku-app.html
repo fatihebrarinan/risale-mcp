@@ -102,6 +102,7 @@ mark { background: var(--warn-soft); color: inherit; }
 .trbar { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; margin: 6px 0 10px; }
 .trbtn { font: inherit; font-size: .88rem; padding: 3px 10px; border-radius: 6px; border: 1px solid var(--ai); background: transparent; color: var(--ai); cursor: pointer; }
 .trbtn:disabled { opacity: .6; cursor: progress; }
+.trhide { font-size: .85rem; color: var(--ai); text-decoration: underline; cursor: pointer; }
 .trbar .hata { color: #a3271f; flex-basis: 100%; margin: 0; }
 .trx { border-left: 3px solid var(--ai); padding: 2px 0 2px 10px; margin: -4px 0 12px; font-size: .95rem; }
 span.cm[data-tr] { background: color-mix(in srgb, var(--ai) 8%, transparent); }
@@ -695,20 +696,29 @@ document.addEventListener('toggle', async e => {
       : `<p class="ar" style="font-size:1.15rem">${esc(o.t)}</p>`;
     const ids = x.ogeler.some(o => o.s);
     d.querySelector('.tfx').outerHTML = (ids ? `<div class="trbar"><button type="button" class="trbtn" data-lib="tefsir">Türkçesi</button>`
-        + `<span class="small muted">Bir yer seçerseniz yalnız orası, seçmezseniz sıradaki cümleler çevrilir (en çok ${TR_MAX}). Tercümeyi yapay zekâ yapar.</span></div>` : '')
+        + `<a class="trhide" hidden>Türkçesini gizle</a>`
+        + `<span class="small muted">Yalnız bir yeri çevirmek için önce onu seçin. Tercümeyi yapay zekâ yapar.</span></div>` : '')
       + x.ogeler.map(o => o.k === 'baslik' ? `<h3>${esc(o.t)}</h3>` : para(o)).join('')
       + `<p class="small muted">Kaynak: ${esc(x.kaynak.ad)}</p>`;
     trLabels();
+    if (ids && trOn()) trReady(d);
   } catch (err) { d.querySelector('.tfx').textContent = 'yüklenemedi'; }
 }, true);
 
 // ---------------------------------------------------------------- S21.3: müfessirlerin Türkçesi (yapay zekâ tercümesi)
-// Kullanıcının kararı (2026-11-30): okuma platformunda da. Okuyucu bir yer seçer (seçim cümle sınırına genişler) ya da
-// seçmeden "Türkçesi" der (birimin sıradaki çevrilmemiş cümleleri); en çok 8 cümle. İstek `/api/tercume`'ye gider,
-// Caddy sohbet servisine geçirir (girişin çereziyle denetlenir, `tercume.py`); metni sunucu kimlikten alır. Tercüme
-// paragrafın altında, cümle cümle, "Yapay zekâ tercümesi" damgasıyla; kopyalanırken de damgalı.
-const TR_MAX = 8;
-function trUnitOf(node) { return node && (node.nodeType === 1 ? node : node.parentElement)?.closest('details.tf'); }
+// Kullanıcının kararları (2026-11-30): okuma platformunda da. Okuyucu bir yer seçer (seçim cümle sınırına genişler) ya da
+// seçmeden düğmeye basar; düğme ne çevireceğini söyler (birim 8 cümleye sığıyorsa hepsi, değilse ilk ya da sıradaki 8
+// cümle). İstek `/api/tercume`'ye gider, Caddy sohbet servisine geçirir (girişin çereziyle denetlenir, `tercume.py`);
+// metni sunucu kimlikten alır. Tercüme paragrafın altında, cümle sırasıyla, "Yapay zekâ tercümesi" damgasıyla;
+// kopyalanırken de damgalı. Bir kez çevirten okuyucuya Türkçe açık kalır (tarayıcıda `TR_KEY`): birim açılınca
+// önbellekteki tercümeler gelir (`/api/tercume/hazir`; metnin özetini tarayıcı karşılaştırır, hak düşmez).
+const TR_MAX = 8, TR_KEY = 'oku:tercume-acik';
+function trOn() { try { return localStorage.getItem(TR_KEY) === '1'; } catch (e) { return false; } }
+function setTrOn(on) { try { on ? localStorage.setItem(TR_KEY, '1') : localStorage.removeItem(TR_KEY); } catch (e) {} }
+async function sha12(text) {          // tercume.digest ile aynı: SHA-1'in ilk 12 hanesi
+  const h = await crypto.subtle.digest('SHA-1', new TextEncoder().encode(text));
+  return [...new Uint8Array(h)].map(b => b.toString(16).padStart(2, '0')).join('').slice(0, 12);
+}
 function trChosen(unit) {
   const sel = getSelection();
   if (!sel || sel.isCollapsed || !sel.rangeCount) return null;
@@ -716,29 +726,80 @@ function trChosen(unit) {
   if (!unit.contains(range.commonAncestorContainer)) return null;
   return [...unit.querySelectorAll('span.cm')].filter(x => range.intersectsNode(x));
 }
-function trTargets(unit) {
+function trTargets(unit) {             // seçimsiz basışın hedefi ve düğmenin adı birlikte (ne yazıyorsa onu yapsın)
   const chosen = trChosen(unit);
-  if (chosen && chosen.length) return {list: chosen.slice(0, TR_MAX), chosen: true, n: chosen.length};
-  return {list: [...unit.querySelectorAll('span.cm:not([data-tr])')].slice(0, TR_MAX), chosen: false};
+  if (chosen && chosen.length) {
+    const open = chosen.filter(x => !x.dataset.tr);
+    return {list: open.slice(0, TR_MAX), label: `Seçtiğiniz yerin Türkçesi (${Math.min(open.length, TR_MAX)} cümle)`, chosen: true};
+  }
+  const all = [...unit.querySelectorAll('span.cm')], open = all.filter(x => !x.dataset.tr);
+  if (!open.length) return {list: [], label: ''};
+  const label = all.length <= TR_MAX && open.length === all.length ? 'Bütün metnin Türkçesi'
+    : open.length === all.length ? `İlk ${TR_MAX} cümlenin Türkçesi`
+    : open.length <= TR_MAX ? 'Kalan cümlelerin Türkçesi' : `Sıradaki ${TR_MAX} cümlenin Türkçesi`;
+  return {list: open.slice(0, TR_MAX), label};
 }
 function trLabels() {
   for (const b of document.querySelectorAll('button.trbtn')) {
     if (b.disabled) continue;
     const unit = b.closest('details.tf'), t = trTargets(unit);
-    const done = unit.querySelector('span.cm[data-tr]');
-    b.textContent = t.chosen ? `Seçilen yerin Türkçesi (${Math.min(t.n, TR_MAX)} cümle)`
-      : !t.list.length ? 'Hepsi çevrildi' : done ? 'Sıradaki cümlelerin Türkçesi' : 'Türkçesi';
-    b.hidden = !t.chosen && !t.list.length;
+    b.textContent = t.label || 'Hepsi çevrildi';
+    b.hidden = !t.list.length;
+    const hide = b.parentElement.querySelector('.trhide');
+    if (hide) hide.hidden = !unit.querySelector('.trx');
   }
 }
+function trPut(span, text, label) {   // cümlenin Türkçesi paragrafın altındaki kutuya, cümle sırasıyla
+  if (span.dataset.tr) return;
+  span.dataset.tr = '1';
+  const p = span.closest('p');
+  let box = p.nextElementSibling;
+  if (!box || !box.classList.contains('trx')) {
+    box = document.createElement('div');
+    box.className = 'trx';
+    box.innerHTML = `<div class="lab">${esc(label || 'Yapay zekâ tercümesi')} (yayımlanmış bir tercüme değildir)</div>`;
+    p.after(box);
+  }
+  const line = document.createElement('p');
+  line.className = 'tr';
+  line.dataset.id = span.dataset.id;
+  line.textContent = text;
+  const order = [...p.querySelectorAll('span.cm')].map(x => x.dataset.id);
+  const at = order.indexOf(span.dataset.id);
+  const next = [...box.querySelectorAll('p.tr')].find(x => order.indexOf(x.dataset.id) > at);
+  next ? box.insertBefore(line, next) : box.append(line);
+}
+async function trReady(unit) {        // önbellekteki tercümeler (Türkçe açıksa birim açılınca)
+  const spans = [...unit.querySelectorAll('span.cm:not([data-tr])')];
+  if (!spans.length) return;
+  try {
+    const r = await fetch(API + 'tercume/hazir', {method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({lib: unit.querySelector('button.trbtn').dataset.lib, ids: spans.map(x => x.dataset.id)})});
+    if (!r.ok) return;
+    const data = await r.json();
+    for (const x of spans) {
+      const t = (data.translations || {})[x.dataset.id];
+      if (t && t.hash === await sha12(x.textContent)) trPut(x, t.text, data.label);
+    }
+  } catch (e) { /* önbellek gelmezse düğme yine çalışır */ }
+  trLabels();
+}
 document.addEventListener('selectionchange', () => { if (document.querySelector('button.trbtn')) trLabels(); });
+document.addEventListener('click', e => {             // Türkçesini gizle: açık birimlerden kalkar, sonra kendiliğinden gelmez
+  const a = e.target.closest('a.trhide');
+  if (!a) return;
+  setTrOn(false);
+  for (const x of document.querySelectorAll('#main .trx')) x.remove();
+  for (const x of document.querySelectorAll('#main span.cm[data-tr]')) delete x.dataset.tr;
+  trLabels();
+});
 document.addEventListener('click', async e => {
   const b = e.target.closest('button.trbtn');
   if (!b || b.disabled) return;
   const unit = b.closest('details.tf'), bar = b.closest('.trbar');
-  const list = trTargets(unit).list.filter(x => !x.dataset.tr);
+  const list = trTargets(unit).list;
   if (!list.length) { trLabels(); return; }
-  bar.querySelector('.hata')?.remove();
+  for (const x of bar.querySelectorAll('.hata, .kismi')) x.remove();
   b.disabled = true;
   b.textContent = 'Çevriliyor…';
   try {
@@ -746,32 +807,20 @@ document.addEventListener('click', async e => {
       body: JSON.stringify({lib: b.dataset.lib, ids: list.map(x => x.dataset.id)})});
     const data = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error(data.error || 'Tercüme yapılamadı.');
+    const first = !trOn();
+    setTrOn(true);                    // bir kez çevirten okuyucuya Türkçe açık kalır
     const by = Object.fromEntries((data.translations || []).map(x => [x.id, x.text]));
-    for (const x of list) {
-      if (!(x.dataset.id in by)) continue;
-      x.dataset.tr = '1';
-      const p = x.closest('p');
-      let box = p.nextElementSibling;
-      if (!box || !box.classList.contains('trx')) {
-        box = document.createElement('div');
-        box.className = 'trx';
-        box.innerHTML = `<div class="lab">${esc(data.label || 'Yapay zekâ tercümesi')} (yayımlanmış bir tercüme değildir)</div>`;
-        p.after(box);
-      }
-      const line = document.createElement('p');
-      line.className = 'tr';
-      line.textContent = by[x.dataset.id];
-      box.append(line);
-    }
+    for (const x of list) if (x.dataset.id in by) trPut(x, by[x.dataset.id], data.label);
     if (data.partial) {
       const m = document.createElement('p');
-      m.className = 'small muted';
+      m.className = 'small muted kismi';
       m.style.margin = '0';
       m.textContent = 'Seçilen yer uzun olduğu için ilk cümleleri çevrildi, devamı için düğmeye yeniden basın.';
       bar.append(m);
     }
     getSelection()?.removeAllRanges();
     list[0].closest('p').nextElementSibling?.scrollIntoView({block: 'nearest', behavior: 'smooth'});
+    if (first) for (const u of document.querySelectorAll('#main details.tf[open]')) if (u.querySelector('span.cm')) trReady(u);
   } catch (err) {
     const m = document.createElement('p');
     m.className = 'small hata';
@@ -1176,7 +1225,7 @@ const TOUR = [
   // S21.3 (kullanıcının kararı, 2026-11-30: rehbere girsin)
   {target: () => [...document.querySelectorAll('#main details > summary')].find(x => /Müfessirler/.test(x.textContent)) || $('main'),
    title: 'Müfessirlerin Türkçesi',
-   text: 'Sayfanın altındaki "Müfessirler" bölümünde klasik tefsirler Arapça asıllarıyla durur. Birini açınca "Türkçesi" düğmesi çıkar: bir yer seçerseniz orası, seçmezseniz sıradaki cümleler çevrilir. Tercümeyi yapay zekâ yapar, yayımlanmış bir tercüme değildir.'},
+   text: 'Sayfanın altındaki "Müfessirler" bölümünde klasik tefsirler Arapça asıllarıyla durur. Birini açınca "Türkçesi" düğmesi çıkar: bir yer seçerseniz orası, seçmezseniz sıradaki cümleler çevrilir. Bir kez çevirtince Türkçe açık kalır. Tercümeyi yapay zekâ yapar, yayımlanmış bir tercüme değildir.'},
   {target: () => $('notlarimBtn'), title: 'Notlarım',
    text: 'Bütün notlarınız burada toplanır; Word dosyası olarak da indirebilirsiniz. Bu tanıtımı soldaki panelin altındaki "Tanıtım" bağlantısından yeniden açabilirsiniz.'},
 ];

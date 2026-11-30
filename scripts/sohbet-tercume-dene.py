@@ -35,7 +35,9 @@ async def run(url: str) -> None:
         await page.wait_for_timeout(800)
         found = False                     # Arapça cümlesi olan ilk kaynak (örnekte İhyâ, Râzî, Mecma')
         refs = page.locator(".cevap .ref")
+        at = 0
         for i in range(await refs.count()):
+            at = i
             await refs.nth(i).click()
             await page.wait_for_selector("#metin-govde p.cumle", timeout=30000)
             await page.wait_for_timeout(300)
@@ -75,6 +77,18 @@ async def run(url: str) -> None:
         await page.wait_for_timeout(200)
         clip = await page.evaluate("navigator.clipboard.readText()")
         print("kopya damgalı:", "yapay zekâ tercümesidir" in clip)
+        # S21: aynı kaynağa yeniden girince Türkçe kendiliğinden gelir (önbellekten, metinle); gizlenince kalkar
+        await refs.nth(0 if at else 1).click()
+        await page.wait_for_timeout(1500)
+        await refs.nth(at).click()
+        await page.wait_for_selector("#metin-govde p.cumle[data-id]")
+        await page.wait_for_timeout(800)
+        print("yeniden girince tercüme:", await page.locator("#metin-govde .tercume").count(),
+              "| düğme:", await button.inner_text() if await button.is_visible() else "(gizli)")
+        await page.locator("#tercume-gizle").click()
+        print("gizleyince:", await page.locator("#metin-govde .tercume").count(),
+              "| düğme:", await button.inner_text())
+        await page.screenshot(path=str(OUT / "3-gizli.png"))
         print("sayfa hataları:", errors or "yok")
         await browser.close()
 

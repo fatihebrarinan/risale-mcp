@@ -131,3 +131,13 @@ def test_long_selection_is_cut(tmp_path, monkeypatch):
     assert [x["id"] for x in out["translations"]] == IDS[0:2] and out["partial"]
     out = run(t.translate("a@b.c", "klasik", IDS[0:4], Limits()))     # ikisi önbellekte: sonraki ikisi sığar
     assert [x["id"] for x in out["translations"]] == IDS[0:4] and not out["partial"]
+
+
+def test_stored_and_ready(tmp_path):
+    t = translator(tmp_path)
+    run(t.translate("a@b.c", "klasik", IDS[0:2], Limits()))
+    found = t.stored("klasik", IDS + ["../x"])
+    assert set(found) == set(IDS[0:2]) and found[IDS[0]][0] == tercume.digest(AR[0])
+    rows = [{"id": IDS[0], "text": AR[0]}, {"id": IDS[1], "text": AR[1] + " تغير"}, {"id": IDS[2], "text": AR[2]}]
+    assert t.ready("klasik", rows) == {IDS[0]: found[IDS[0]][1]}       # metni değişen cümlenin eski tercümesi gelmez
+    assert t.ready("kuran", rows) == {}

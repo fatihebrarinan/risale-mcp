@@ -12,7 +12,9 @@ Kullanıcının kararları (2026-11-30, `PLANLAR.md` S21):
   Cevap numaralı satırlardır ("[1] …"): cümle başına bir tercüme, sayısı tutmazsa hata (cümleler kaymasın).
 - **Önbellek cümle başınadır** (`translations` tablosu, sohbetin veritabanı): anahtar kütüphane, kimlik, metnin
   özeti, istem sürümü ve model. Aynı cümle bir kez çevrilir, ikinci okuyucuya aynı gelir; önbellekten gelen hak
-  düşürmez. Kişiye bağlı değildir (kimin istediği saklanmaz).
+  düşürmez. Kişiye bağlı değildir (kimin istediği saklanmaz). **Okuyucu Türkçeyi açtıysa** (tarayıcıda tutulan anahtar)
+  önbellekteki tercümeler kendiliğinden gelir (kullanıcının kararı, 2026-11-30): sohbette metinle birlikte
+  (`api/metin?tr=1`, `ready`), platformda ayrı okuma ucuyla (`stored`; metnin özetini tarayıcı karşılaştırır).
 - **Sınır:** günlük hak modelin çevirdiği cümle sayısıdır (`usage` tablosunda `outcome = 'tercume'`, `sources` =
   çevrilen cümle). Hesap, hesapsız (düşük; kullanıcının kararı) ve okuma platformu ayrı (`TranslationLimits`);
   maliyet sohbetin günlük ve aylık bütçesine, hesapsızınki hesapsızların payına girer. Kişi başına aynı anda tek istek.
@@ -39,8 +41,12 @@ MODEL = "claude-haiku-5-5"
 MAX_SENTENCES = 8             # bir istekte en çok cümle (atıf aralığıyla aynı)
 MAX_CHARS = 6000              # bir istekte çevrilecek en çok karakter (noktalaması seyrek baskılarda cümle uzun)
 MAX_ONE = 12000               # tek başına çevrilebilecek en uzun cümle
+MAX_LOOKUP = 3000             # önbellekten bir seferde sorulan en çok kimlik (platformda bir tefsir birimi)
 CONTEXT_CHARS = 1500          # bağlamın her yanı, karakter
 MAX_TOKENS = 12000
+# Düşük çaba: model düşünme adımını atlar. Taberî'nin 8 cümlesinde (2026-11-30) varsayılan 16–24 sn ve 3.200–3.800
+# çıktı tokeni, düşük çaba ≈7,7 sn ve ≈1.200 token; tercüme düz bir iş, uzun düşünme gerekmiyor.
+EFFORT = "low"
 LIBRARIES = ("risale", "tefsir", "hadis", "klasik")
 LABEL = "Yapay zekâ tercümesi"
 NOTE = "Yapay zekâ tercümesidir, yayımlanmış bir tercüme değildir. Müellife ve mütercimlere mal edilmez."
@@ -127,7 +133,7 @@ async def call_model(client, model: str, where: str, before: list[str], chosen: 
     """Tek model çağrısı: (tercümeler, usage). Cevap numaralı satırlardır ("[1] …"); her numara bir kez ve sayı tam
     olmalı, yoksa `TranslationError` (cümleler kaymasın). Zorunlu araç çağrısı kullanılmaz: Sonnet 5.5 desteklemiyor."""
     response = await client.messages.create(
-        model=model, max_tokens=MAX_TOKENS, system=SYSTEM,
+        model=model, max_tokens=MAX_TOKENS, system=SYSTEM, output_config={"effort": EFFORT},
         messages=[{"role": "user", "content": prompt(where, before, chosen, after)}])
     text = "".join(getattr(b, "text", "") for b in response.content if getattr(b, "type", None) == "text")
     marks = list(NUMBERED.finditer(text))
@@ -289,6 +295,29 @@ class Translator:
             if hit:
                 out[s["id"]] = hit[0][0]
         return out
+
+    def stored(self, lib: str, ids: list[str]) -> dict[str, tuple[str, str]]:
+        """Önbellekteki tercümeler (bu istem sürümü ve modelle): kimlik -> (metnin özeti, tercüme). Metin değişmişse
+        özet tutmaz: karşılaştırmayı çağıran yapar (sohbet sunucuda, platform tarayıcıda)."""
+        out: dict[str, tuple[str, str, float]] = {}
+        ids = [i for i in ids if isinstance(i, str) and ID.match(i)][:MAX_LOOKUP]
+        for k in range(0, len(ids), 500):
+            chunk = ids[k:k + 500]
+            for row in self.store._run(
+                    f"SELECT id, hash, text, ts FROM translations WHERE lib = ? AND version = ? AND model = ? "
+                    f"AND id IN ({','.join('?' * len(chunk))})", (lib, PROMPT_VERSION, self.model, *chunk)):
+                if row[0] not in out or row[3] > out[row[0]][2]:
+                    out[row[0]] = (row[1], row[2], row[3])
+        return {i: (h, t) for i, (h, t, _) in out.items()}
+
+    def ready(self, lib: str, sentences: list[dict]) -> dict[str, str]:
+        """Panelin cümlelerinden önbellekte tercümesi olanlar (metnin özeti tutanlar): kimlik -> tercüme."""
+        if lib not in LIBRARIES:
+            return {}
+        rows = [s for s in sentences if s.get("id") and arabic(s.get("text") or "")]
+        found = self.stored(lib, [s["id"] for s in rows])
+        return {s["id"]: found[s["id"]][1] for s in rows
+                if s["id"] in found and found[s["id"]][0] == digest(s["text"])}
 
     async def translate(self, who: str, lib: str, ids: list[str], budget, unlimited=frozenset()) -> dict:
         """Okuyucunun seçtiği cümlelerin tercümesi: {translations: [{id, text}], label, note, published?}."""

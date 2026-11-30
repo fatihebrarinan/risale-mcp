@@ -299,14 +299,17 @@ async function openPlace(button) {
   setPanel("right", true);
   const share = SHARED ? `&paylasim=${encodeURIComponent(SHARED.id)}` : "";
   const kind = button.closest(".yer-liste")?.dataset.kind || "";
+  const ready = {};                      // S21: önbellekteki tercümeler (Türkçe açıksa)
   try {
     const parts = [];
     if (lib === "hadis") {                             // rivayet: metnin kendisi
-      const data = await api(`metin?id=${encodeURIComponent(button.dataset.id)}${share}`);
+      const data = await api(`metin?id=${encodeURIComponent(button.dataset.id)}${share}${trParam()}`);
+      Object.assign(ready, data.translations || {});
       if (data.section_ref) els.dpath.textContent = data.section_ref;
       for (const s of data.sentences || []) parts.push(sentenceP(s, esc(s.text), lib));
     } else if (kind === "passage") {                   // hadis ve âyet çalışmasının eki: yerin kendi metni
-      const data = await api(`metin?id=${encodeURIComponent(button.dataset.id)}${share}`);
+      const data = await api(`metin?id=${encodeURIComponent(button.dataset.id)}${share}${trParam()}`);
+      Object.assign(ready, data.translations || {});
       if (data.section_ref) els.dpath.textContent = data.section_ref;
       for (const s of data.sentences || []) {
         parts.push(sentenceP(s, s.target ? `<mark>${esc(s.text)}</mark>` : esc(s.text), lib));
@@ -322,7 +325,8 @@ async function openPlace(button) {
       const data = await api(`yerler?lib=${encodeURIComponent(lib)}&id=${encodeURIComponent(ids)}`
         + `&q=${encodeURIComponent(q)}`
         + (button.dataset.closest ? `&closest=${encodeURIComponent(button.dataset.closest)}` : "")
-        + (button.dataset.verse ? `&verse=${encodeURIComponent(button.dataset.verse)}` : "") + share);
+        + (button.dataset.verse ? `&verse=${encodeURIComponent(button.dataset.verse)}` : "") + share + trParam());
+      Object.assign(ready, data.translations || {});
       if (data.verse) {
         for (const s of data.verse.sentences || []) {
           parts.push(`<p class="cumle ayet" dir="auto">${esc(s.text)}</p>`);
@@ -350,7 +354,7 @@ async function openPlace(button) {
       }
     }
     els.dbody.innerHTML = parts.join("") || '<p class="small">Metin yok.</p>';
-    translationBar();
+    translationBar(null, ready);
     const first = kind === "passage" && els.dbody.querySelector("mark");
     if (first) first.scrollIntoView({ block: "center" });
   } catch (e) {
@@ -1556,7 +1560,7 @@ async function openText(piece, focus) {  // parça; `focus` metindeki atfın kay
   const textId = piece ? pieceId(piece) : src.id;
   const textLib = (String(textId).match(/^(tefsir|hadis|klasik|kuran):/) || [, "risale"])[1];
   try {
-    const data = await api(`metin?id=${encodeURIComponent(textId)}`
+    const data = await api(`metin?id=${encodeURIComponent(textId)}${trParam()}`
       + (SHARED ? `&paylasim=${encodeURIComponent(SHARED.id)}` : ""));
     els.dpath.textContent = data.section_ref && piece && piece.node
       ? `${data.section_ref} › ${pieceLabel(piece)}` : data.section_ref || cite || "Adresi bulunamadı";
@@ -1576,7 +1580,7 @@ async function openText(piece, focus) {  // parça; `focus` metindeki atfın kay
     }
     if (data.note) parts.push(`<p class="small">${esc(data.note)}</p>`);
     els.dbody.innerHTML = parts.join("") || '<p class="small">Metin yok.</p>';
-    translationBar(data.published);
+    translationBar(data.published, data.translations);
     const first = els.dbody.querySelector("mark:not(.acik)") || els.dbody.querySelector("mark");
     if (first) first.scrollIntoView({ block: "center" });
   } catch (e) {
@@ -1587,11 +1591,18 @@ async function openText(piece, focus) {  // parça; `focus` metindeki atfın kay
 // ------------------------------------------------------------ tercüme (S21)
 
 // Kullanıcının kararları (2026-11-30, PLANLAR S21): Kaynaklar panelindeki Arapça cümleler istenince Türkçesiyle. Okuyucu
-// metinden bir yer seçer (seçim cümle sınırına genişler), seçim yoksa işaretli cümleler (yoksa panelin ilk cümleleri)
-// çevrilir; bir seferde en çok 8 cümle. Metni sunucu kimlikten alır, tercüme her cümlenin altında "Yapay zekâ
-// tercümesi" damgasıyla durur, kopyalanırken de damgası gider. Risale'nin Arapça eserinde önce yayımlanmış Türkçesi.
+// metinden bir yer seçer (seçim cümle sınırına genişler); seçmezse düğme ne çevireceğini söyler: panelin cümleleri 8'e
+// sığıyorsa hepsi, değilse koyu (alıntılanan) cümleler, sonra kalanlar. Bir seferde en çok 8 cümle. Metni sunucu
+// kimlikten alır, tercüme her cümlenin altında "Yapay zekâ tercümesi" damgasıyla durur, kopyalanırken de damgası gider.
+// Okuyucu bir kez çevirtince Türkçe açık kalır (tarayıcıda `TR_KEY`): panel açılırken önbellekteki tercümeler metinle
+// gelir (`metin?tr=1`, hak düşmez); "Türkçesini gizle" kapatır. Risale'nin Arapça eserinde önce yayımlanmış Türkçesi.
 const TR_MAX = 8;
+const TR_KEY = "sohbet:tercume-acik";
 const AR_LETTER = /[؀-ۿݐ-ݿࢠ-ࣿﭐ-﷿ﹰ-﻿]/;
+
+function trOn() { try { return localStorage.getItem(TR_KEY) === "1"; } catch { return false; } }
+function setTrOn(on) { try { if (on) localStorage.setItem(TR_KEY, "1"); else localStorage.removeItem(TR_KEY); } catch { /* yok */ } }
+function trParam() { return trOn() ? "&tr=1" : ""; }
 
 function isArabic(text) {
   const letters = [...text].filter((c) => /\p{L}/u.test(c));
@@ -1620,24 +1631,43 @@ function trSelected() {                  // seçimin dokunduğu Arapça cümlele
   return trAll().filter((p) => range.intersectsNode(p));
 }
 
+// Seçimsiz basışın hedefi ve düğmenin adı birlikte (ne yazıyorsa onu yapsın)
 function trTargets() {
-  const chosen = trSelected();
-  if (chosen.length) return { list: chosen, chosen: true };
-  const all = trAll().filter((p) => !trDone(p));
-  const marked = all.filter((p) => p.querySelector("mark"));
-  return { list: marked.length ? marked : all, chosen: false };
+  const chosen = trSelected().filter((p) => !trDone(p));
+  if (trSelected().length) return { list: chosen.slice(0, TR_MAX), label: `Seçtiğiniz yerin Türkçesi (${Math.min(chosen.length, TR_MAX)} cümle)`, chosen: true };
+  const all = trAll(), open = all.filter((p) => !trDone(p));
+  if (!open.length) return { list: [], label: "" };
+  if (all.length <= TR_MAX && open.length === all.length) return { list: open, label: "Bütün metnin Türkçesi" };
+  const marked = open.filter((p) => p.querySelector("mark"));
+  if (marked.length) return { list: marked.slice(0, TR_MAX), label: `Koyu cümlelerin Türkçesi (${Math.min(marked.length, TR_MAX)})` };
+  return { list: open.slice(0, TR_MAX), label: open.length <= TR_MAX ? "Kalan cümlelerin Türkçesi" : `Sıradaki ${TR_MAX} cümlenin Türkçesi` };
 }
 
 function trLabel() {
   const button = $("tercume-dugme");
   if (!button || button.disabled) return;
   const t = trTargets();
-  const n = Math.min(t.list.length, TR_MAX);
-  button.textContent = t.chosen ? `Seçilen yerin Türkçesi (${n} cümle)` : n ? "Türkçesi" : "Hepsi çevrildi";
-  button.hidden = !t.chosen && !n;
+  button.textContent = t.label || "Hepsi çevrildi";
+  button.hidden = !t.list.length;
+  const hide = $("tercume-gizle");
+  if (hide) hide.hidden = !els.dbody.querySelector(".tercume");
 }
 
-function translationBar(published) {
+function trPut(p, text, label) {         // cümlenin altına (âyet ve hadis satırlarının ardına) tercümesi
+  if (trDone(p)) return;
+  p.dataset.tr = "1";
+  let after = p;
+  while (after.nextElementSibling && after.nextElementSibling.classList.contains("meal")) after = after.nextElementSibling;
+  const box = tx("div", "tercume");
+  box.dir = "ltr";
+  box.append(tx("span", "tercume-etiket", `${label || "Yapay zekâ tercümesi"}:`), document.createTextNode(" " + text));
+  after.after(box);
+  if (!els.dbody.querySelector(".tercume-not")) {
+    els.dbody.append(tx("p", "small tercume-not", "Yapay zekâ tercümesidir, yayımlanmış bir tercüme değildir. Müellife ve mütercimlere mal edilmez."));
+  }
+}
+
+function translationBar(published, ready) {
   if (!trAll().length && !published) return;
   const bar = tx("div", "tercume-cubuk");
   if (published) {
@@ -1651,10 +1681,22 @@ function translationBar(published) {
     button.type = "button";
     button.id = "tercume-dugme";
     button.addEventListener("click", translateChosen);
-    const hint = tx("span", "small", "Bir yeri seçerseniz yalnız orası çevrilir. Tercümeyi yapay zekâ yapar.");
-    bar.append(button, hint);
+    const hide = tx("button", "baglanti", "Türkçesini gizle");
+    hide.type = "button";
+    hide.id = "tercume-gizle";
+    hide.addEventListener("click", hideTranslations);
+    const hint = tx("span", "small", "Yalnız bir yeri çevirmek için önce onu seçin. Tercümeyi yapay zekâ yapar.");
+    bar.append(button, hide, hint);
   }
   els.dbody.prepend(bar);
+  for (const p of trAll()) if (ready && p.dataset.id in ready) trPut(p, ready[p.dataset.id]);
+  trLabel();
+}
+
+function hideTranslations() {            // Türkçe kapanır: bu paneldekiler kalkar, sonraki panellerde kendiliğinden gelmez
+  setTrOn(false);
+  for (const x of els.dbody.querySelectorAll(".tercume, .tercume-not")) x.remove();
+  for (const p of trAll()) delete p.dataset.tr;
   trLabel();
 }
 
@@ -1662,34 +1704,22 @@ document.addEventListener("selectionchange", () => { if (!els.sideText.hidden) t
 
 async function translateChosen() {
   const button = $("tercume-dugme");
-  const t = trTargets();
-  const list = t.list.filter((p) => !trDone(p)).slice(0, TR_MAX);
+  const list = trTargets().list;
   if (!list.length) { trLabel(); return; }
   const lib = list[0].dataset.lib;
   const bar = button.closest(".tercume-cubuk");
-  bar.querySelector(".hata")?.remove();
+  for (const x of bar.querySelectorAll(".hata, .kismi")) x.remove();
   button.disabled = true;
   button.textContent = "Çevriliyor…";
   try {
     const data = await api("tercume", { lib, ids: list.filter((p) => p.dataset.lib === lib).map((p) => p.dataset.id) });
+    setTrOn(true);                       // bir kez çevirten okuyucuya Türkçe açık kalır
     const byId = Object.fromEntries((data.translations || []).map((x) => [x.id, x.text]));
-    for (const p of trAll()) {
-      if (!(p.dataset.id in byId) || trDone(p)) continue;
-      p.dataset.tr = "1";
-      let after = p;                       // âyet ve hadis satırlarının (meal) ardına
-      while (after.nextElementSibling && after.nextElementSibling.classList.contains("meal")) after = after.nextElementSibling;
-      const box = tx("div", "tercume");
-      box.dir = "ltr";
-      box.append(tx("span", "tercume-etiket", `${data.label || "Yapay zekâ tercümesi"}:`), document.createTextNode(" " + byId[p.dataset.id]));
-      after.after(box);
-    }
-    if (!els.dbody.querySelector(".tercume-not")) {
-      els.dbody.append(tx("p", "small tercume-not", data.note || "Yapay zekâ tercümesidir, yayımlanmış bir tercüme değildir."));
-    }
-    if (data.partial) bar.append(tx("p", "small", "Seçilen yer uzun olduğu için ilk cümleleri çevrildi, devamı için düğmeye yeniden basın."));
+    for (const p of trAll()) if (p.dataset.id in byId) trPut(p, byId[p.dataset.id], data.label);
+    if (data.partial) bar.append(tx("p", "small kismi", "Seçilen yer uzun olduğu için ilk cümleleri çevrildi, devamı için düğmeye yeniden basın."));
     getSelection()?.removeAllRanges();
-    els.dbody.querySelector(`p.cumle[data-id="${CSS.escape(list[0].dataset.id)}"] + .tercume, p.cumle[data-id="${CSS.escape(list[0].dataset.id)}"] ~ .tercume`)
-      ?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    const first = els.dbody.querySelector(`p.cumle[data-id="${CSS.escape(list[0].dataset.id)}"]`);
+    first?.nextElementSibling?.scrollIntoView({ block: "nearest", behavior: "smooth" });
   } catch (e) {
     const err = tx("p", "hata small", e.message);
     if (GUEST && /Hesap açarak/.test(e.message)) {
@@ -1985,7 +2015,7 @@ const TOUR = [
     text: "Kaynaklar panelinde alıntının geçtiği bölüm açılır: üstte eserdeki yeri, alıntılanan cümleler koyu yazılı. Önünü ve ardını buradan okuyabilirsiniz." },
   // S21: Arapça kaynağın Türkçesi (kullanıcının kararı, 2026-11-30: rehbere girsin)
   { target: () => els.side, title: "Arapça metnin Türkçesi",
-    text: "Kaynak Arapçaysa (tefsirler, hadis kitapları, klasik eserler) panelin üstünde “Türkçesi” düğmesi çıkar. Metinden bir yer seçerseniz yalnız orası çevrilir. Tercümeyi yapay zekâ yapar, yayımlanmış bir tercüme değildir, her cümlenin altında öyle yazılıdır.",
+    text: "Kaynak Arapçaysa (tefsirler, hadis kitapları, klasik eserler) panelin üstünde “Türkçesi” düğmesi çıkar. Metinden bir yer seçerseniz yalnız orası çevrilir. Bir kez çevirtince Türkçe açık kalır, “Türkçesini gizle” ile kapanır. Tercümeyi yapay zekâ yapar, yayımlanmış bir tercüme değildir, her cümlenin altında öyle yazılıdır.",
     after: () => { showList(); if (!docked.right.matches) closeDrawers(); } },
   { target: () => $("kip-dugme"), title: "Mod",
     text: GENEL ? "Mod kendiliğinden seçilir: âyet sorusu âyet çalışmasıyla, hadis sorusu hadis çalışmasıyla, “nerelerde geçer” sorusu konu taramasıyla cevaplanır. İsterseniz buradan kendiniz seçersiniz. “Risale-i Nur'dan” seçilirse cevaplar siz kapatana kadar yalnız Risale-i Nur'dan gelir."

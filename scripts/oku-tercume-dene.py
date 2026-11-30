@@ -6,7 +6,7 @@
     uv run --no-project --with playwright python scripts/oku-tercume-dene.py [--birim 34] [--sohbet http://127.0.0.1:8011/sohbet/]
 
 Platformun statik dosyaları geçici bir sunucudan açılır; `/ben` taklit edilir, `/api/tercume` Caddy'nin yaptığı gibi
-sohbet servisinin `okuma/tercume` yoluna, yerel giriş veritabanındaki deneme hesabının oturumuyla geçirilir
+sohbet servisinin `okuma/api/tercume…` yollarına, yerel giriş veritabanındaki deneme hesabının oturumuyla geçirilir
 (`deneme-tercume@example.com`, yalnız bu makinede). Ekran görüntüleri `data/interim/oku-tercume/`.
 """
 import argparse
@@ -58,11 +58,13 @@ async def run(unit: str, sohbet: str) -> None:
                                                              "toured": True}))
 
         async def proxy(route):
-            api = await ctx.request.post(sohbet + "okuma/tercume", data=route.request.post_data,
+            path = route.request.url.split("/api/", 1)[1]
+            api = await ctx.request.post(sohbet + "okuma/api/" + path, data=route.request.post_data,
                                          headers={"Content-Type": "application/json",
-                                                  "Cookie": f"taslak_oturum={token}"})
+                                                  "Cookie": f"taslak_oturum={token}"}, timeout=120000)
             await route.fulfill(status=api.status, body=await api.body(), content_type="application/json")
         await page.route("**/api/tercume", proxy)
+        await page.route("**/api/tercume/hazir", proxy)
         await page.route("**/api/yer", lambda r: r.fulfill(json={}))
         await page.goto(f"http://127.0.0.1:{port}/index.html#/{unit}")
         await page.wait_for_selector("#main h1")
@@ -95,6 +97,17 @@ async def run(unit: str, sohbet: str) -> None:
         await page.keyboard.press("Control+C")
         await page.wait_for_timeout(200)
         print("kopya damgalı:", "yapay zekâ tercümesidir" in await page.evaluate("navigator.clipboard.readText()"))
+        # S21: sayfayı yeniden açınca birimdeki tercümeler önbellekten kendiliğinden gelir; gizlenince kalkar
+        await page.reload()
+        await page.wait_for_selector("#main h1")
+        await page.locator("#main details > summary", has_text="Müfessirler").click()
+        unit_box = page.locator("#main details.tf").first
+        await unit_box.locator("summary").click()
+        await page.wait_for_selector("#main details.tf .trx p.tr", timeout=20000)
+        print("yeniden açınca tercüme:", await unit_box.locator(".trx p.tr").count(),
+              "| düğme:", await unit_box.locator("button.trbtn").inner_text())
+        await unit_box.locator("a.trhide").click()
+        print("gizleyince:", await unit_box.locator(".trx").count(), "| düğme:", await unit_box.locator("button.trbtn").inner_text())
         print("sayfa hataları:", errors or "yok")
         await browser.close()
 

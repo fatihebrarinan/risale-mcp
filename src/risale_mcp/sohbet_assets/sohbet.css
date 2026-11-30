@@ -473,7 +473,7 @@ body.paylasilan .misafir-serit { display: none !important; }
 .tercume-cubuk .tercume-dugme:disabled { opacity: .6; cursor: progress; }
 .tercume-cubuk .baglanti { font: inherit; font-size: .88rem; background: none; border: 0; padding: 0; color: var(--accent);
   text-decoration: underline; cursor: pointer; text-align: start; }
-.tercume-cubuk .small, .tercume-cubuk .hata { margin: 0; flex-basis: 100%; }
+.tercume-cubuk .small, .tercume-cubuk .hata, .tercume-cubuk .kismi { margin: 0; flex-basis: 100%; }
 #metin-govde .tercume { font-size: .92rem; margin: -.2em 0 .9em 1em; padding-left: .6em; border-left: 3px solid var(--line);
   text-align: start; }
 #metin-govde .tercume-etiket { font-size: .75rem; color: var(--muted); margin-right: .2em; }

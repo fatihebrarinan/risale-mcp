@@ -649,9 +649,11 @@ Adımların geçmişi `KAYIT.md`'dedir (2026-11-19'a kadar `PLANLAR.md` "Kayıt"
   altında "Yapay zekâ tercümesi" damgalı (kopyalanınca da). Önbellek cümle başına `translations` (sohbetin
   veritabanı; kişiye bağlı değil, önbellekten gelen hak düşürmez); günlük hak modelin çevirdiği cümle (`usage`,
   `outcome = 'tercume'`): hesap, hesapsız (düşük), platform `TranslationLimits` (`SOHBET_TERCUME*`). Model
-  `SOHBET_TERCUME_MODEL` (varsayılan `tercume.MODEL`). Risale'nin Arapça eserinde önce yayımlanmış Türkçesi
-  (`published`, paralel bölüm). Platformun isteği `read.`/`lab.ayinedar.org/api/tercume` → Caddy → sohbet servisinin
-  `/okuma/tercume`'si, oturum girişin çereziyle (`site_auth.db`); platformun tefsir dosyaları cümle kimlikli
+  `SOHBET_TERCUME_MODEL` (varsayılan `tercume.MODEL`, Haiku, düşük çaba). Bir kez çevirten okuyucuya Türkçe açık kalır
+  (tarayıcıda anahtar): önbellektekiler kendiliğinden gelir (sohbette `api/metin?tr=1`, platformda `…/hazir`),
+  "Türkçesini gizle" kapatır; düğme ne çevireceğini söyler. Risale'nin Arapça eserinde önce yayımlanmış Türkçesi
+  (`published`, paralel bölüm). Platformun isteği `read.`/`lab.ayinedar.org/api/tercume[/hazir]` → Caddy → sohbet
+  servisinin `/okuma/api/tercume[/hazir]`'ı, oturum girişin çereziyle (`site_auth.db`); platformun tefsir dosyaları cümle kimlikli
   (`oku-veri.py` `slim_ids`, `veri/t2/`). Ölçü `uv run --extra sohbet python -m risale_mcp.tercume olc` (set
   `tests/golden/tercume_seti.json`, yan yana sayfa `data/interim/tercume/`); tarayıcı denemeleri
   `scripts/sohbet-tercume-dene.py`, `scripts/oku-tercume-dene.py`.
