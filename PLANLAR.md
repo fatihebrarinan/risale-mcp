@@ -77,8 +77,9 @@ Sıra kullanıcının kararıdır. Sıranın ve "Sıradaki"nin tarihli geçmiş 
 süren**. Biten adım buraya yazılmaz ("Son adım", "Önceki adım" yok): "Biten"e tek satır, ayrıntısı `KAYIT.md`'ye.
 Haber ve kararlar ilgili işin maddesine ya da "Bekleyen"e yazılır. `tests/test_planlar.py` denetler. Eski notlar
 `KAYIT.md` › "Sıradaki'nin notları".
-- **Şu an: B3 ve E6** (tek tefsir kurulumu; kullanıcının kararı, 2026-12-01: D5 bitti, S13.19.3'ten önce). 174-176
-  sunucuda yeniden yazılıyor (`d5-174-yeniden`). Sonra S13.19.3.
+- **Şu an: B3 ve E6** (tek tefsir kurulumu; kullanıcının kararı, 2026-12-01: D5 bitti, S13.19.3'ten önce). B3.1:
+  uzun cümleler modelle bölünecek; Haiku ile Sonnet'in kör karşılaştırması kullanıcıda (lab › Okumalar,
+  `b3-sinir-kor`; `scripts/b3-sinir-kor.py`). Sonra S13.19.3.
 - **Kullanıcıdan beklenen:** iki duyuru taslağı okunup yayımlanır (önizleme lab.ayinedar.org › Okumalar › Yazı
   taslakları; `python3 scripts/site-uret.py yayinla yenilikler/<ad> --gonder`): `arapca-metnin-turkcesi`,
   `eski-kelimelerin-anlami`, `konunun-gectigi-yerler`. "Bekleyen"deki cevaplar gelince haber; dizin metinleri başvurular sonuçlanınca
