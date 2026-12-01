@@ -221,6 +221,11 @@ araştır, varsa düzelt"):
   kendisi yanılıyor: `razi/53/4` "إن هو إلا وحي يوحى" birimin başında). Gerçek kayma birkaç düzine: âyetin kendi
   satırı önceki birimin sonunda, şerhi doğru birimde (`razi/30/57`, `razi/57/5`, `razi/68/23`); bir gerçek kaydırma
   `bursevi/38/85` (metni 86'nın). Etkisi küçük; düzeltmek de kimlik değiştirir, (1) ile birlikte konuşulur.
+  **Kararlar (kullanıcı, 2026-12-01):** (1) uzun cümle **parça kimliğiyle** bölünür: `c010` → `c010a`, `c010b`…;
+  öbür cümleler yeniden numaralanmaz, `c010` parçaların tamamını gösteren kimlik olarak yaşar (Bakara'nın yayın
+  dosyaları, sohbet geçmişi, tercüme önbelleği değişmeden çalışır; eşleme tablosu gerekmez). Kayan âyet birimlerinde
+  eskiler takma adla yenilerine çözülür. (2) E6 aynı kurulumda: el-Bahru'l-Muhît ve Elmalılı (YEK'ten haber yok;
+  yedek yol A, archive.org'daki Mürşit metni).
 
 
 ## Bekleyen (başkasının cevabı)
@@ -250,7 +255,11 @@ fikir olanlar "Fikirler"de, gereği kalmayanlar "Dondurulan"da). Kalanlar:
   (b) **Kısa sûrelerin usul kararı:** b6 Bakara'dan çıktı; kısa sûrelerde birim ne kadar olmalı (sûre tek birim mi,
   bir nazmın bütünü mü), ahkâm âyetleri. D16'ya göre en büyük maliyet kaldıracı budur: Amme cüzü bölmeye göre
   37–346 birim (`data/d1/d16-rapor.md`).
-  (c) **Denemeler:** kararın birkaç kısa sûrede sınanması ve okunması; gerekirse istem sürümü ("Fikirler"deki "kelime
+  (c) **Tefsirlerin atıflarda dengesizliği** (kullanıcının gözlemi, 2026-12-01: "geri kalanı için büyük bir problem"):
+  Bakara'nın yayın dosyalarındaki atıflar Keşşâf 848, Ebüssuûd 666, Râzî 541, Âlûsî 333, Beyzâvî 272; Taberî 10,
+  Kurtubî 7, Mâtürîdî 6, ed-Dürrü'l-Mensûr 1, İbn Kesîr 1, Nesefî, Celâleyn ve Bursevî 0. Sebebi aranır (istem, araç
+  sırası, eserin dili ve uzunluğu, İşârât'ın belâgat ekseni) ve hatta karşılığı bulunur.
+  (d) **Denemeler:** kararın birkaç kısa sûrede sınanması ve okunması; gerekirse istem sürümü ("Fikirler"deki "kelime
   mânâsında tek müfessire dayanma" adayı da burada sınanabilir). Kapsam ve hesap D16'nın raporuyla ("Fikirler" ›
   "Kur'ân'ın geri kalanı").
 - **Okuyucu notunun paragrafı değişirse** (S10'un açığı; kullanıcının kararı, 2026-11-23: "aklımızda bulunsun"):
