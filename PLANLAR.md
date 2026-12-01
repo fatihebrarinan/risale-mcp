@@ -41,6 +41,9 @@ sunucularının iyileşmesi, taslakların ve sunucuların insanlara, özellikle 
 (S8 sonuç yazısı ile başlar). (3) Max'tan sonra Pro plana dönülür: **ondan önce taslak sunucusundaki D5 kuyruğu
 durdurulur** (aynı aboneliği kullanır, Pro kotasını yer). (4) Taslak usulünün değişmesi ve vecih haritası
 "Fikirler"de.
+**2026-12-01'de geri alındı** (kullanıcının kararı): "taslak hattı geliştirilebilir, hatta geliştirmeliyiz; zaten bunun
+için yaptık." Hattın genellenmesi, kısa sûrelerin usul kararı ve denemeler "Sonra"nın başında; odak şimdilik
+Âyinedâr'da. (1)'in Bakara'sı bitti (2026-11-30), (3)'ün kuyruğu kendisi durdu.
 
 **Kullanımdan öğrenmek bir süreçtir, adım değildir** (kullanıcının kararı, 2026-11-28; eski S13.21): sohbetin
 kullanım kaydına (`sohbet usage`), geri bildirimlerine (`geri-bildirim`), 👎 alan ve doğrulanamayan alıntılı cevaplara
@@ -238,6 +241,18 @@ kaynağı (A2'nin ön şartı değil).
 "Sonra" 2026-11-22'de baştan gözden geçirildi (kullanıcının kararı: her iş tek tek; sıraya girenler "Sıradaki"nde,
 fikir olanlar "Fikirler"de, gereği kalmayanlar "Dondurulan"da). Kalanlar:
 
+- **Taslak hattının Bakara'dan sonrası** (kullanıcının kararı, 2026-12-01: hat geliştirilir; odak şimdilik Âyinedâr'da
+  olduğu için "Sonra"nın başında). Üç parça, sırayla:
+  (a) **Hattı genellemek:** birim kimliği bugün sûresiz âyet aralığı (`174-176`); kayıt (`d5/bakara.json`), garaz
+  özeti, yayın dosyaları, masa, okuma platformu ve bölme betiği (`d1-bolme.py`) kodda ≈175 yerde Bakara'ya bağlı.
+  Sûreli kimlik (ör. `3/1-9`) ve sûre başına kayıt; Bakara'nın bugünkü kimlikleri ve yayın adresleri değişmez
+  (takma ad ya da sûre 2'nin varsayılan olması).
+  (b) **Kısa sûrelerin usul kararı:** b6 Bakara'dan çıktı; kısa sûrelerde birim ne kadar olmalı (sûre tek birim mi,
+  bir nazmın bütünü mü), ahkâm âyetleri. D16'ya göre en büyük maliyet kaldıracı budur: Amme cüzü bölmeye göre
+  37–346 birim (`data/d1/d16-rapor.md`).
+  (c) **Denemeler:** kararın birkaç kısa sûrede sınanması ve okunması; gerekirse istem sürümü ("Fikirler"deki "kelime
+  mânâsında tek müfessire dayanma" adayı da burada sınanabilir). Kapsam ve hesap D16'nın raporuyla ("Fikirler" ›
+  "Kur'ân'ın geri kalanı").
 - **Okuyucu notunun paragrafı değişirse** (S10'un açığı; kullanıcının kararı, 2026-11-23: "aklımızda bulunsun"):
   platformda paragrafın kimliği metninden üretilir (`d1-yayin.py`). Taslağın yeni sürümünde paragrafın metni değişirse
   kimliği de değişir; o paragrafa yazılmış not sayfada hiç görünmez, yalnız Notlarım'da ve Word dosyasında kalır.
