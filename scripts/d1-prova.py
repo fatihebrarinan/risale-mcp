@@ -887,6 +887,16 @@ def yazdir(unit: str, times: int, model: str, effort: str, istem: str = "tam", s
                 raise SystemExit(f"taslak {n}: çağrı hatayla bitti (çıkış {done.returncode}): {error[:200]}; "
                                  f"döküm {failed.relative_to(out)}")
             answer, calls, cost = transcript(log)
+            # 174-176, 2026-11-26: model taslağı iki iletiye böldü (arada İngilizce düşünce, yer tutucu kaynaklar),
+            # hat yalnız son iletiyi taslak diye aldı ve yarım taslak yayımlandı. Başlık son iletide değil de önceki
+            # bir iletideyse taslak bölünmüştür: çağrı başarısızdır, birleştirilmez.
+            if split_draft(log, answer):
+                failed = out / "basarisiz" / f"taslak-{n}.bolunmus-{datetime.now():%Y%m%d-%H%M}.jsonl"
+                failed.parent.mkdir(exist_ok=True)
+                shutil.move(log, failed)
+                (out / f"taslak-{n}.stderr.txt").unlink(missing_ok=True)
+                raise SystemExit(f"taslak {n}: taslak birden çok iletiye bölünmüş, son ileti başlıksız; "
+                                 f"döküm {failed.relative_to(out)}; yeniden yazdırın")
             meta = {"model": model, "effort": effort, "istem": istem, "surum": surum, "prompt_sha": _sha(prompt), "seconds": round(time.monotonic() - started),
                     "returncode": done.returncode, "calls": calls, "cost_usd": cost, "at": datetime.now().isoformat()}
             (out / f"taslak-{n}.json").write_text(json.dumps(meta, ensure_ascii=False, indent=1), encoding="utf-8")
@@ -1028,6 +1038,25 @@ def transcript(log: Path) -> tuple[str, dict, float | None]:
             answer = event.get("result") or ""
             cost = event.get("total_cost_usd")
     return answer, dict(calls), cost
+
+
+DRAFT_HEADING = re.compile(r"^# Yapay zekâ taslağı", re.M)
+
+
+def split_draft(log: Path, answer: str) -> bool:
+    """Taslağın başlığı son iletide (`result`) yok ama önceki bir iletide varsa True (taslak iletilere bölünmüş)."""
+    if DRAFT_HEADING.search(answer):
+        return False
+    for line in log.read_text(encoding="utf-8").splitlines():
+        try:
+            event = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        if event.get("type") == "assistant":
+            if any(b.get("type") == "text" and DRAFT_HEADING.search(b.get("text", ""))
+                   for b in event["message"].get("content", [])):
+                return True
+    return False
 
 
 def result_error(log: Path) -> str | None:
