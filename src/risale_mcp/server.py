@@ -224,9 +224,14 @@ link's kind and evidence, not "tafsir"."""
 
 TEFSIR_INSTRUCTIONS = """\
 Read access to classical works of Qur'anic exegesis (tafsir) and to the Qur'an: al-Tabari, al-Maturidi, \
-al-Zamakhshari, al-Razi, al-Qurtubi, al-Baydawi, al-Nasafi, Ibn Kathir, al-Jalalayn, al-Suyuti (al-Durr al-Manthur), \
-Abu al-Su'ud, Isma'il Haqqi Bursawi and al-Alusi (list_works). Texts are in their original Arabic, split into \
-sentences with stable ids; each work is divided into verse units (the part that treats a verse or verses).
+al-Zamakhshari, al-Razi, al-Qurtubi, al-Baydawi, al-Nasafi, Abu Hayyan (al-Bahr al-Muhit), Ibn Kathir, al-Jalalayn, \
+al-Suyuti (al-Durr al-Manthur), Abu al-Su'ud, Isma'il Haqqi Bursawi, al-Alusi, and Elmalili Hamdi Yazir's Turkish Hak \
+Dini Kur'an Dili (list_works). The Arabic works are in their original Arabic, split into parts with stable ids (a part \
+follows the edition's paragraphs and lemmas, since classical prose has few sentence marks: its id ends in p012); \
+each work is divided into verse units (the part that treats a verse or verses). An older id ending in c012 is \
+resolved to its parts. Elmalili is in Turkish and only searched when named (work): his edition's Arabic could not \
+be read, so where it quotes the Qur'an the text shows the verse's address ("[Yûnus Sûresi, 10:2]": quote the verse \
+with get_ayah) and elsewhere "[Arapça: çözülemedi]": never fill it in, say his Arabic is not available here.
 
 Workflow:
 1. For a verse: find_ayah(sura, ayah) gives the verse and, for each work in the order of its author's death, the \

@@ -77,9 +77,11 @@ Sıra kullanıcının kararıdır. Sıranın ve "Sıradaki"nin tarihli geçmiş 
 süren**. Biten adım buraya yazılmaz ("Son adım", "Önceki adım" yok): "Biten"e tek satır, ayrıntısı `KAYIT.md`'ye.
 Haber ve kararlar ilgili işin maddesine ya da "Bekleyen"e yazılır. `tests/test_planlar.py` denetler. Eski notlar
 `KAYIT.md` › "Sıradaki'nin notları".
-- **Şu an: A6** (tefsirin lemma düzeyi; B3 ve E6 içinde, tek tefsir kurulumu; kullanıcının kararı, 2026-12-01).
-  Sonra S13.19.3.
-- **Kullanıcıdan beklenen:** iki duyuru taslağı okunup yayımlanır (önizleme lab.ayinedar.org › Okumalar › Yazı
+- **Şu an: A6** (tefsirin lemma düzeyi; B3 ve E6 içinde; kullanıcının kararı, 2026-12-01): bölme, kimlikler (`p`),
+  lemma, `get_lemma`, Bahr ve Elmalılı bitti; tefsir bağları, vektörler ve deploy sürüyor (`KAYIT.md` › A6). Sonra
+  S13.19.3.
+- **Kullanıcıdan beklenen:** A6'nın okuması (lab.ayinedar.org › Okumalar › `a6-orneklem`: her tefsirden 6 lemma ve
+  Elmalılı'dan 12 paragraf); `b3-sinir-kor` okuması artık gerekmiyor (model bölmesi bırakıldı). İki duyuru taslağı okunup yayımlanır (önizleme lab.ayinedar.org › Okumalar › Yazı
   taslakları; `python3 scripts/site-uret.py yayinla yenilikler/<ad> --gonder`): `arapca-metnin-turkcesi`,
   `eski-kelimelerin-anlami`, `konunun-gectigi-yerler`. "Bekleyen"deki cevaplar gelince haber; dizin metinleri başvurular sonuçlanınca
   (`docs/e5-dizin-metni-taslagi.md`); okuma platformunun karşılaması (`read.ayinedar.org/#/~hosgeldin`) ve ilk davetler
