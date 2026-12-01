@@ -66,7 +66,7 @@ durur, `KAYIT.md`'deki geçmiş onlarla okunur.
 | **D** | Deneme ve araştırma |
 | **B** | Bakım: kontrol ve küçük açıklar |
 
-Son verilen kimlikler: E10, S21, A5, D16, B14 (yeni iş bir sonrakini alır).
+Son verilen kimlikler: E10, S21, A6, D16, B14 (yeni iş bir sonrakini alır).
 
 ## Sıradaki
 
@@ -77,9 +77,8 @@ Sıra kullanıcının kararıdır. Sıranın ve "Sıradaki"nin tarihli geçmiş 
 süren**. Biten adım buraya yazılmaz ("Son adım", "Önceki adım" yok): "Biten"e tek satır, ayrıntısı `KAYIT.md`'ye.
 Haber ve kararlar ilgili işin maddesine ya da "Bekleyen"e yazılır. `tests/test_planlar.py` denetler. Eski notlar
 `KAYIT.md` › "Sıradaki'nin notları".
-- **Şu an: B3 ve E6** (tek tefsir kurulumu; kullanıcının kararı, 2026-12-01: D5 bitti, S13.19.3'ten önce). B3.1:
-  uzun cümleler modelle bölünecek; Haiku ile Sonnet'in kör karşılaştırması kullanıcıda (lab › Okumalar,
-  `b3-sinir-kor`; `scripts/b3-sinir-kor.py`). Sonra S13.19.3.
+- **Şu an: A6** (tefsirin lemma düzeyi; B3 ve E6 içinde, tek tefsir kurulumu; kullanıcının kararı, 2026-12-01).
+  Sonra S13.19.3.
 - **Kullanıcıdan beklenen:** iki duyuru taslağı okunup yayımlanır (önizleme lab.ayinedar.org › Okumalar › Yazı
   taslakları; `python3 scripts/site-uret.py yayinla yenilikler/<ad> --gonder`): `arapca-metnin-turkcesi`,
   `eski-kelimelerin-anlami`, `konunun-gectigi-yerler`. "Bekleyen"deki cevaplar gelince haber; dizin metinleri başvurular sonuçlanınca
@@ -107,7 +106,7 @@ Tefsir verisine D5 kuyruğu durunca tek dokunuş (B3, E6): D5 2026-11-30'da bitt
 | 1 | S13.19.3 | Kaynağı okumak: "devamını oku", âyet görünümü | S13 (7) |
 | 2 | E9 | Siyer kütüphanesi: seçim ölçütü, eser listesi, `klasik` koleksiyonuna ayrıştırma, siyer soruları (mod yok) | |
 | 3 | E10 | Fıkıh kütüphanesi: sınır belgesi, dört mezhebin dengeli listesi, fetva tuzaklı ölçü, ayrıştırma, fıkıh soruları (mod yok) | |
-| — | B3, E6 | **Şimdi** (kullanıcının kararı, 2026-12-01: D5 bitti): tek tefsir kurulumu (B3 uzun cümleler ve kayan âyet birimleri, E6 Elmalılı, el-Bahru'l-Muhît) | |
+| — | A6, B3, E6 | **Şimdi** (kullanıcının kararı, 2026-12-01): tefsirin lemma düzeyi; tek tefsir kurulumu, B3 (uzun cümleler, kayan âyet birimleri) ve E6 (Elmalılı, el-Bahru'l-Muhît) içinde | |
 | 4 | E7 | Hadis: (a) rivayet grupları, (c) yalnız Türkçe aktarılan hadisler | HA7 |
 | 5 | S13.19.4 | Defter: alıntıyı kişisel deftere kaydetmek | S13 (9) |
 | 6 | S13.19.5 | Okuma platformuyla bağ ("bu bölüm hakkında sor") | S13 (6) |
@@ -124,6 +123,23 @@ Tefsir verisine D5 kuyruğu durunca tek dokunuş (B3, E6): D5 2026-11-30'da bitt
   - S13.19.4 Defter: alıntıyı kişisel deftere kaydetmek.
   - S13.19.5 Okuma platformuyla bağ ("bu bölüm hakkında sor").
   - S13.19.6 Cevap uzunluğu: kısa ya da ayrıntılı.
+- A6 **Tefsirin lemma düzeyi** (kullanıcının kararları, 2026-12-01; B3'ün uzun cümle araştırmasından doğdu, B3 ve
+  E6 bunun içinde, tek tefsir kurulumu). Bulgular: tefsire cümleyle atıf usul değil (klasik atıf âyet, lemma ve
+  baskının cilt/sayfası; OpenITI 300 kelimelik dönüm taşları, QUL yalnız âyet); modelle cümle bölme (Haiku ile
+  Sonnet kör karşılaştırması, kullanıcı 10 cümle okudu: 6 eşit) asıl sorunu çözmedi, bırakıldı. En uzun bloklar
+  kaynaktan değil yazıcıdan: noktasız metinde baskının paragraflarını nokta görene kadar birleştiriyordu (Bursevî'nin
+  en uzun paragrafı 543 kelime, bizim "cümlemiz" 3.407); birleştirme yalnız sayfa sınırında gerekli (Shamela sayfada
+  cümle ortasından keser). Kararlar: (1) **kimlikler baştan verilir, bir kez**, eski her kimlik metin konumundan yeni
+  kimliğe ya da aralığa kalıcı eşleme tablosuyla çözülür (silinmez; D5 yayın dosyaları, sohbet geçmişi, paylaşımlar,
+  tercüme önbelleği kırılmaz); `c010a` parça kimliği kararı bunun yerine geçti. (2) **Lemma kimliğe değil katmana
+  girer**: kimlik yalnız kaynağın yapısından (birim, baskının paragrafı, noktalama); lemma "şu aralık âyetin şu
+  sözünü şerh ediyor" diyen, yöntemi ve güveni olan, iyileştikçe değişen katman; "âyetin geneli" ayrı yer. Adımlar:
+  A6.1 yazıcı (yalnız tefsir koleksiyonu; klasik eserlerin kimlikleri değişmez) ve kimliklerin baştan verilmesi,
+  eşleme tablosu, kimlik değişikliği raporu; A6.2 kayan âyet birimleri (B3); A6.3 lemma katmanı, önce `{ }` ile
+  işaretli eserler, sonra işaretsizler Kur'ân alıntısı tespitiyle, her eserde örneklemle isabet; A6.4 âyet
+  kelimelerine adres (Y1.1'in Tanzil'den kurulan kısmı) ve araçlar (`get_lemma`, `find_ayah`'ta söz bilgisi),
+  Âyinedâr'ın âyet çalışmasında söz düzeyi; A6.5 Bahr ve Elmalılı (E6) aynı kurulumda; A6.6 bağlar, vektörler,
+  kayıt, deploy. Atıf dengesizliğine etkisi "Sonra"daki taslak hattı işinde ölçülür.
 - E9 **Siyer kütüphanesi** (S14'ten doğdu; `docs/s14-acilis-plani.md` › E9): E9.1 genel platform için yazılı seçim
   ölçütü, E9.2 eser listesi ve kaynak (kullanıcı onaylar; bugün Mevâhib, eş-Şifâ, Delâil var; İbn Hişâm, İbn Sa'd
   aday), E9.3 `klasik` koleksiyonuna ayrıştırma (ayrı eklenti yok), E9.4 siyer soruları (ayrı mod yok, S15; 2026-11-30).
