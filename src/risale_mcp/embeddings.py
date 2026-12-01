@@ -348,14 +348,18 @@ def _document_batches(docs: list[list[Unit]], model: Model) -> Iterator[list[lis
         yield batch
 
 
-def build(model: Model, variant: str, conn: sqlite3.Connection, max_tokens: int | None = None) -> VectorStore:
-    """Depoda olmayan birimlerin vektörlerini çıkarır; artık hiçbir birime ait olmayanları siler. `max_tokens`:
+def build(model: Model, variant: str, conn: sqlite3.Connection, max_tokens: int | None = None,
+          prune: bool = True) -> VectorStore:
+    """Depoda olmayan birimlerin vektörlerini çıkarır; `prune` ise artık hiçbir birime ait olmayanları siler. Depo
+    bütün profillerindir: budama yalnız yerel profilin (bütün koleksiyonlar) veritabanıyla yapılır; başka bir profilin
+    veritabanı verilirse (`--db data/dist/tefsir/risale.db`) yalnız eksikler çıkarılır (2026-12-01: tefsir
+    veritabanıyla budama Risale'nin ve klasiklerin vektörlerini sildi, dışa aktarımlardan kurtarıldı). `max_tokens`:
     harcanan token bu sınıra varınca depo kaydedilip durulur (kalan bir sonraki çalıştırmada; ücret sınırı)."""
     if (variant == "context") != model.contextual:
         raise EmbeddingError("`context` yalnızca bağlamlı modellerle, bağlamlı modeller yalnızca `context` ile.")
     store = VectorStore(model.name, variant, dtype=np.int8 if model.int8 else np.float16)
     current = units(conn, variant)
-    if removed := store.keep({u.key for u in current}):
+    if prune and (removed := store.keep({u.key for u in current})):
         print(f"{model.name}.{variant}: artık ya da tekrar eden {removed} vektör silindi", flush=True)
     todo = list({u.key: u for u in current if u.key not in store}.values())   # aynı metinli bölümler bir kez
     print(f"{model.name}.{variant}: {len(store.keys)} vektör var, {len(todo)} eksik", flush=True)
@@ -446,7 +450,8 @@ def main() -> None:
         model = MODELS[args.model]
         variant = args.variant or ("context" if model.contextual else "sentence")
         try:
-            build(model, variant, conn, int(args.max_tokens * 1e6) if args.max_tokens else None)
+            build(model, variant, conn, int(args.max_tokens * 1e6) if args.max_tokens else None,
+                  prune=args.db.resolve() == DB_PATH.resolve())          # yalnız yerel profilin veritabanı budar
         except EmbeddingError as error:
             sys.exit(str(error))
     else:
