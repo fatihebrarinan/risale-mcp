@@ -581,7 +581,10 @@ def mvp_links(db: Path = DB_PATH, processes: int = 8, only: list[str] | None = N
 
 if __name__ == "__main__":
     import sys
-    if "--mvp" in sys.argv:              # --mvp [eser…]: yalnız verilen eserlerin bağları yenilenir
-        print(mvp_links(only=[a for a in sys.argv[1:] if not a.startswith("--")] or None))
+    if "--mvp" in sys.argv:              # --mvp [--db yol] [eser…]: yalnız verilen eserlerin bağları yenilenir
+        argv = sys.argv[1:]
+        db = Path(argv[argv.index("--db") + 1]) if "--db" in argv else DB_PATH
+        skip = {argv.index("--db") + 1} if "--db" in argv else set()
+        print(mvp_links(db=db, only=[a for i, a in enumerate(argv) if not a.startswith("--") and i not in skip] or None))
     else:
         main()

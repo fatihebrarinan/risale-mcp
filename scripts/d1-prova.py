@@ -1308,15 +1308,29 @@ class SourceTexts:
             self.conns[path] = sqlite3.connect(f"file:{path}?mode=ro", uri=True) if path.exists() else None
         return self.conns[path]
 
+    @staticmethod
+    def _alias(conn: sqlite3.Connection, sid: str) -> tuple[str, str] | None:
+        try:
+            return conn.execute("SELECT new_first, new_last FROM sentence_aliases WHERE old_id = ?", (sid,)).fetchone()
+        except sqlite3.OperationalError:                # A6'dan önceki veritabanı
+            return None
+
     def sentences(self, conn: sqlite3.Connection, sid: str) -> str | None:
         first, _, last = sid.partition("..")
+        end_id = (first.rsplit("/", 1)[0] + "/" + last if "/" not in last else last) if last else ""
         row = conn.execute("SELECT seq, node_id FROM sentences WHERE id = ?", (first,)).fetchone()
+        if not row and (alias := self._alias(conn, first)):         # A6: yeniden numaralanmış tefsir kimliği
+            first = alias[0]
+            row = conn.execute("SELECT seq, node_id FROM sentences WHERE id = ?", (first,)).fetchone()
+            if not last and alias[1] != alias[0]:
+                end_id = last = alias[1]
         if not row:
             return None
         if not last:
             return conn.execute("SELECT text FROM sentences WHERE id = ?", (first,)).fetchone()[0]
-        end_id = first.rsplit("/", 1)[0] + "/" + last if "/" not in last else last
         end = conn.execute("SELECT seq FROM sentences WHERE id = ?", (end_id,)).fetchone()
+        if not end and (alias := self._alias(conn, end_id)):
+            end = conn.execute("SELECT seq FROM sentences WHERE id = ?", (alias[1],)).fetchone()
         rows = conn.execute("SELECT text FROM sentences WHERE seq BETWEEN ? AND ? ORDER BY seq",
                             (row[0], end[0] if end else row[0])).fetchall()
         return " ".join(t for (t,) in rows)

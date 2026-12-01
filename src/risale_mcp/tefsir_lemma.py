@@ -58,20 +58,38 @@ def verse_words(quran: Quran, sura: int, start: int, end: int) -> list[tuple[int
     return out
 
 
-def _head(text: str) -> tuple[list[str], bool]:
-    """Parçanın başındaki kelimeler (iskelet, anma sözleri atlanmış) ve lemmanın ayraçta olup olmadığı."""
+_CITED = re.compile(r"\s*\[([^\]:]{2,25}):\s*(\d+)")      # ayraçtan sonra baskının künyesi: "[المائدة: 47]"
+_SURA_BY_NAME: dict[str, int] = {}
+
+
+def _cited_verse(after: str, quran: Quran) -> tuple[int, int] | None:
+    """Ayraçtan hemen sonraki künyenin âyeti (Taberî, İbn Kesîr: "{…} [المائدة: 47]"), yoksa None."""
+    m = _CITED.match(after)
+    if not m:
+        return None
+    if not _SURA_BY_NAME:
+        for s in quran.data["suras"]:
+            _SURA_BY_NAME[skeleton(s["name_ar"])] = s["number"]
+    n = _SURA_BY_NAME.get(skeleton(m.group(1)))
+    return (n, int(m.group(2))) if n else None
+
+
+def _head(text: str, quran: Quran | None = None) -> tuple[list[str], bool, tuple[int, int] | None]:
+    """Parçanın başındaki kelimeler (iskelet, anma sözleri atlanmış), lemmanın ayraçta olup olmadığı ve ayraçtan sonra
+    künye varsa onun âyeti."""
     stripped = text.lstrip(" \t(«\"'*-")
-    braced = False
+    braced, cited = False, None
     m = _BRACE.match(stripped) or (_BRACE.search(stripped[:60]) if stripped[:60].count("{") else None)
     if m and len(stripped[:m.start()].split()) <= 3:
         words = [skeleton(w) for w in m.group(1).split()]
         braced = True
+        cited = _cited_verse(stripped[m.end():m.end() + 40], quran) if quran is not None else None
     else:
         words = [skeleton(w) for w in stripped.split()[:HEAD_WORDS]]
     words = [w for w in words if w]
     while words and words[0] in _MENTION:
         words.pop(0)
-    return words, braced
+    return words, braced, cited
 
 
 def _match(head: list[str], verse: list[tuple[int, int, str, str]], floor: int) -> tuple[int, int] | None:
@@ -95,8 +113,10 @@ def unit_lemmas(sura: int, start: int, end: int, parts: list[dict], quran: Quran
     groups: list[dict] = []
     floor = 0
     for p in parts:
-        head, braced = _head(p["text"])
+        head, braced, cited = _head(p["text"], quran)
         hit = _match(head, verse, floor) if head else None
+        if cited and not (cited[0] == sura and start <= cited[1] <= end):
+            hit = None                               # başka âyetin alıntısı (künyesi var): lemma değil
         ok = False
         if hit:
             s, k = hit

@@ -179,7 +179,8 @@ def diff(old: Manifest, new: Manifest) -> Changes:
     changes.renamed_nodes = [(n, ref, new_n[n]) for n, ref in old.nodes if n in new_n and new_n[n] != ref]
     listed = set(changes.removed_sentences) | set(changes.changed_sentences) | set(changes.added_sentences)
     changes.node_of = {sid: node for sid, node, _ in (*old.sentences, *new.sentences) if sid in listed}
-    touched = {s[1] for s in old.sentences if s[0] in set(changes.removed_sentences) | set(changes.changed_sentences)}
+    gone = set(changes.removed_sentences) | set(changes.changed_sentences)        # bir kez (A6: yarım milyon değişiklik)
+    touched = {s[1] for s in old.sentences if s[0] in gone}
     if touched:
         old_seq, new_seq = defaultdict(list), defaultdict(list)
         for sid, node, h in old.sentences:

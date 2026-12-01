@@ -528,6 +528,38 @@ ve sırası `docs/tefsir-pilot-degerlendirme.md` "Nihai adım listesi"nde.
 
 #### Kimlikli işler (2026-11-09'dan sonra)
 
+**A6. Tefsirin lemma düzeyi (B3 ve E6 içinde) — kayıt** (2026-12-01; kullanıcı dışarıdayken baştan sona, okumalar
+sonda). Kararlar ve bulgular:
+- **Cümle değil parça.** B3'ün ölçümü: beş eserde metnin %44–79'u 100 kelimeyi aşan "cümlelerde"di (Bursevî ortalama
+  97 kelime, en uzunu 3.407). Modelle bölme denendi (kör karşılaştırma, `scripts/b3-sinir-kor.py`, lab › Okumalar
+  `b3-sinir-kor`: Haiku sınırların %12'sini metinde olmayan sözlerle yazdı ve 7 kez âyet ayracını böldü, Sonnet temiz;
+  kullanıcı 10 cümle okudu, 6'sı eşit) ve bırakıldı: kullanıcının gözlemi "Türkçedeki gibi cümle ayrımı yok". Başkaları
+  (klasik atıf: âyet, lemma, cilt/sayfa; OpenITI: 300 kelimelik dönüm taşları; QUL: yalnız âyet) cümleyle bölmüyor.
+  En uzun blokları yazıcı üretiyordu: noktasız metinde baskının paragraflarını nokta görene kadar birleştiriyordu.
+  Çözüm baskının kendi yapısı: noktalaması seyrek eserde (100 kelimede 2,5'ten az . ؟ !) kaynağın paragrafı korunur
+  (sayfa sınırında birleştirme denendi: Ebüssuûd'da en uzun parça 593'ten 1.656'ya çıktı, bırakıldı), Ebüssuûd ve
+  Nesefî'de lemma ("{…}") parça açar, Bursevî'de söz başları (örneklemdeki 10 sınırın 10'u yerinde). 300 kelimeyi aşan
+  pay: Taberî %21,8 → %0,3, Bursevî %38,1 → %7,9, Ebüssuûd %16,4 → %7,3, Âlûsî %13,8 → %4,8, Râzî %7,3 → %1,7.
+- **Kimlik `c` → `p`** (kullanıcının kararı: baştan verilsin; biçimi ben seçtim, kullanıcı dışarıdaydı): aynı `c` ile
+  baştan numaralamak eski `c010` ile yeni `c010`'u farklı metne götürürdü. Eski 528 bin kimlik metin konumundan
+  eşlendi (`kimlik_esleme.py`, `books/kimlik_eslemesi/a6-20261201/`; 2.100'lük örneklemde 2 yaklaşık), araçlar
+  sessizce çözer. Kimlik kalıpları `[cp]\d{3,}` (Râzî'de birimde 999'dan çok parça). Celâleyn ve Dürr'ün bölmesi
+  değişmedi ama kimlikleri `p` oldu (kayan birim düzeltmesi bütün eserlerde birim sınırlarını oynatabilirdi).
+- **Kayan âyet birimleri (A6.2):** Râzî'de âyet satırından sonra tek başına "أي" satırı, Bursevî/Âlûsî'de çapanın bir
+  lemma ileri düşmesi; denetim de düzeltildi (birim baskının âyet satırıyla ya da tek kelimelik lemmayla açılıyorsa
+  geçer). Geçmeyen 367 → 159 (çoğu Dürr'ün senetle açılan birimi ve hurûf-u mukattaa). Geriye bakışın ilk, geniş hâli
+  Celâleyn'de 221 birimi bozdu, 30 birimi birleştirdi: daraltıldı.
+- **Lemma katmanı (A6.3) ve `get_lemma` (A6.4):** bkz. CLAUDE.md. Kapsam: Beyzâvî, Ebüssuûd, İbn Kesîr %98–100,
+  Âlûsî, Bahr %93, Bursevî %86, Taberî %71 (senetle açılan birimler), Râzî %56 (meseleler). Künyesi başka âyeti
+  gösteren ayraç alıntıdır (Taberî'de 62 bin künye). `get_lemma` iç araç; sohbetin âyet dosyasına `by_word`.
+- **E6:** el-Bahru'l-Muhît (OpenITI Shamela0023591, Sıdkî Muhammed Cemîl, Dâru'l-Fikr 1420; sûre başındaki âyet
+  blokları `ayah`), Elmalılı (archive.org, A yolu; 114 sûre, 711 birim, âyetlerin %95'i birimde; Arapça parçaların
+  16 bininin yeri Kur'ân'da bulundu, 9 bini "çözülemedi"; çözücü Kur'ân'dan öğrenildi, harf hatası ≈%7, metne
+  yazılmaz). Elmalılı'nın üç sûresi (Ahkâf, Hâkka, Fecr) birimsiz.
+- **Yan bulgular:** `manifest.diff`'te her eleman için küme yeniden kuruluyordu (yarım milyon değişiklikte saatler);
+  `sentences.segment`'te değişken adı çakışması (hâşiye harfi); Bakara'nın yayın dosyalarındaki eski kimlikler
+  `d1-prova.Sources.sentences` ile çözülür.
+
 **D16. Bakara'nın maliyet raporu ve hesap kararı — kapanış kaydı** (2026-12-01). D5 kuyruğu 2026-11-30 23.37'de
 Bakara'nın sonunda kendisi durdu (154/154). Rapor `data/d1/d16-rapor.md` (sûre başına tablo dahil). Ölçülen: 9,5 gün,
 birim başına 62 dk, API eşdeğeri ≈2.270 $ (birim başına 14,6 $; taslak %31, düzeltme %25, kapalı eleştirmen %19,

@@ -41,6 +41,7 @@ Genel sunucunun kaynakları (kim, hangi şartla izin verdi: `docs/izinler.md`; y
 | Keşif Yolculukları Risale-i Nur Eğitim Programı | Ta'likat'ın Türkçesi | Ediz Sözüer'in programı; Word dosyası Google Drive'da, Protranslate'in tam tercümesi. Telif bildirimi "asliyetini korumak ve kaynak belirtmek şartıyla" serbest kullanım tanır. |
 | **nurpedia.org** (`nurpedia`) | Rumuzat-ı Semaniye'nin metni; hadis işaretleri ve künyeleri (Aşama 14) | Elindeki her şeye izin verdi (2026-11-02). MediaWiki sayfaları; `fetch nurpedia` (metin), `fetch hadis` (hadis sayfaları). |
 | Kullanıcının dosyaları (`kullanici`) | Rumuzat-ı Semaniye'nin tabloları | Rumuzat'ın PDF'i (`data/raw/kullanici/<kitap>/<kitap>.pdf`); nurpedia tabloları resim verdiği için yalnız tablolar buradan, kullanıcının kararı ve sorumluluğuyla (2026-11-04). |
+| archive.org (`archive_org`) | Elmalılı'nın Hak Dîni Kur'ân Dili (E6, tefsir sunucusu) | Telifi düşmüş eser, öğede hak saklı notu yok (izin türü `kamu`; kullanıcının kararı 2026-11-22, avukat görüşü). Mürşit 3.2 metni, sûre başına PDF; Arapçası metne yazılmaz (bkz. Elmalılı) |
 | tanzil.net | Kur'ân-ı Kerîm | Arapça metin üç biçimde ve Türkiye Diyanet Vakfı meali, XML (Diyanet İşleri Başkanlığı meali 2026-11-12'de çıkarıldı: Başkanlık yeniden yayına izin vermedi). Metin değiştirilmeden, kaynağı (Tanzil Project) ve bağlantısı belirtilerek kullanılır; mealler yalnızca ticari olmayan kullanım içindir. Meal dosyalarının açıklama satırları XML'de geçersiz `--` taşır; ayrıştırmadan önce atılır. |
 
 - **Yalnız yerelde (`Work.private`):** Badıllı'nın harekeli Mesnevî'si (`el-mesnevi-el-arabi-harekeli`; rasaelalnour Word dosyası, kullanıcının isteği), Sirâcü'n-Nûr'un Hayrat baskısı (`siracun-nur-hayrat`, risale.online, JSON API `/risale-api/fihrist`, `/risale-api/paragraf`; Onikinci Şuâ'ya bağlı raporlar ve müdafaalar başka yerde yok), sonradan yapılmış derlemeler Esasat-ı Nuriye (İttihad, "her hakkı mahfuz") ve Hizmet Rehberi ve Düsturları (Ahmet Koçoğlu, 2018): ikisinde derleyicinin ≈28 bin kelimesi var, müellife mal edilmemeli. `build` iki profil kurar: `kisisel` (hepsi) ve `genel` (private'sız); `deploy.sh` sunucuya ikincisini ve yalnız onun vektörlerini gönderir (`embeddings export-public` → `data/dist/genel/vectors/`); private eserlerin vektörleri stdio kullanımı için yerelde kalır.
@@ -465,11 +466,36 @@ Adımların geçmişi `KAYIT.md`'dedir (2026-11-19'a kadar `PLANLAR.md` "Kayıt"
   (âyet birimi, Kur'ân alıntısı, hadis lafzı, âyet ilişkileri) sürer, 94 karar yüklenmeye devam eder.
 - **OpenITI (H6):** indirme `sources/openiti.py` (sabit commit), okuma `openiti.py`; `PageV01P003` 3. sayfanın
   sonudur, son işaretten sonraki metnin sayfası bilinmez, tahmin edilmez.
-- **Tefsir:** 13 müfessir `data/library/tefsir/` (Beyzâvî `books/beyzavi.py`; öbürleri `books/tefsir_openiti.py`:
-  metin Shamela'dan, âyet sınırları altafsir sürümünden, ön metinler `FRONT`, muhakkik girişleri ayrı katman).
-  Bağlar `uv run python -m risale_mcp.links_tefsir --mvp` (≈77 dk; âyet birimi ve Kur'ân alıntısı). Profil `tefsir`;
-  `find_ayah` müfessirleri vefat sırasıyla verir (`catalog/tefsir.DIED`), Risale'nin yerlerini önce, metinsiz,
-  atıfla (`risale_refs`).
+- **Tefsir:** 15 eser `data/library/tefsir/` (Beyzâvî `books/beyzavi.py`; Elmalılı `books/elmalili.py`; öbürleri ve
+  el-Bahru'l-Muhît `books/tefsir_openiti.py`: metin Shamela'dan, âyet sınırları altafsir sürümünden, ön metinler
+  `FRONT`, muhakkik girişleri ayrı katman).
+  Bağlar `uv run python -m risale_mcp.links_tefsir --mvp [eser…]` (≈77 dk; âyet birimi ve Kur'ân alıntısı). Profil
+  `tefsir`; `find_ayah` müfessirleri vefat sırasıyla verir (`catalog/tefsir.DIED`), Risale'nin yerlerini önce,
+  metinsiz, atıfla (`risale_refs`).
+- **Tefsirin parçası (A6, 2026-12-01):** noktalaması seyrek klasik Arapçada Türkçedeki anlamda cümle yoktur; OpenITI
+  tefsirlerinin atıf birimi **parça**dır: kimlik `razi/2/3/p012`, atıf "› 12. parça" (`unit: "parca"`). Bölme baskının
+  yapısından: noktalaması seyrek eserde (100 kelimede 2,5'ten az . ؟ !) kaynağın paragrafı korunur (sayfa sınırında da;
+  birleştirmek noktasız metinde sayfaları tek bloğa çeviriyordu), Ebüssuûd ve Nesefî'de lemma ("{…}") yeni parça açar
+  (`stops: "{"`), Bursevî'de söz başları ("وفي الحديث", "يقول الفقير"…; `starts`). Model kullanılmadı (Haiku ve Sonnet
+  denendi, `scripts/b3-sinir-kor.py`: asıl sorunu çözmedi). Eski `c` kimlikleri silinmez: `kimlik_esleme.py` metin
+  konumundan yeni parçaya ya da aralığa eşler (`books/kimlik_eslemesi/<ad>/<eser>.json.gz`, depoda), `build_db`
+  `sentence_aliases`'a yükler, `library.resolve_old` araçlarda (`get_passage`, `cite`) sessizce çözer ve not düşer.
+  Biçim `p` olduğu için eski ve yeni kimlik çakışmaz (aynı `c` ile baştan numaralamak eski atıfları başka metne
+  götürürdü). Kimlik kalıpları `[cp]\d{3,}` (birimde 999'dan çok parça olabilir). Beyzâvî ve Elmalılı `c` kalır.
+- **Lemma katmanı (A6.3):** `tefsir_lemma.py`; birimin hangi parçalarının âyetin hangi sözünü şerh ettiği (lemma:
+  müfessirin şerh etmek için andığı âyet sözü), kimliğe girmez, `build_db` her kurulumda `tefsir_lemmas`'a yazar.
+  Kelime adresi Tanzil'in harekesiz metninin boşluklarından (`2:3:2-3`). Güven: ayraçta `yuksek`, en az iki kelime
+  `orta`, tek kelime `dusuk`; lemmalar âyette ileri gider; künyesi başka âyeti gösteren ayraç ("{…} [المائدة: 47]")
+  alıntıdır. Araç `get_lemma(sura, ayah, word?)` **iç araçtır** (`server.INTERNAL_TOOLS`, tefsir sunucusu; dizin
+  başvuruları sonuçlanınca açılır); sohbetin âyet dosyası `by_word` ile kullanır (`ayet_dosyasi._by_word`).
+  Ölçüm `uv run python -m risale_mcp.tefsir_lemma olc [eser…]`.
+- **Elmalılı (E6, A yolu):** archive.org `ElmaliliKuranTefsiri` (`fetch elmalili`, `sources/archive_org.py`; izin türü
+  `kamu`, `docs/izinler.md`), Türkçe, `c` kimlikli, tefsir sunucusunda eser verilmeden aranmaz
+  (`catalog/tefsir.SEARCH_EXCLUDED`). Arapçası eski bir yazı tipinin kodlarıyla: çözme tablosu Kur'ân'dan öğrenilir
+  (`python -m risale_mcp.books.elmalili tablo` → `books/elmalili_tablo.json`; harf hatası ≈%7), çözülen harf **metne
+  yazılmaz** (kullanıcının kararı): Kur'ân'da yeri bulunan parçanın yerinde adres ("[Yûnus Sûresi, 10:2]"), öbürlerinde
+  "[Arapça: çözülemedi]". Birim baskının âyet grubu ("Meali Şerifi"den önceki numaralı âyet bloğu). Ahkâf, Hâkka ve
+  Fecr'in yazı tipi kodları farklı: birimsiz (sûrenin metni), Türkçe harfleri sûreye özgü tabloyla düzeltilir.
 - **Hadis kütüphanesi:** Kütüb-i Sitte ve Muvatta `hadis_kutub.py`; Müsned, Müstedrek ve öbür 9 kitap, eş-Şifâ,
   Delâil `hadis_openiti.py` (Zehebî, Esed, Elbânî katmanları `layers`). Risale'nin hadisleri yalnız kütüphaneyle
   eşlenir (HA2; Sanadset rivayet kaynağı değil). Hadis sunucusunun veritabanı `hadis_db.py` →
