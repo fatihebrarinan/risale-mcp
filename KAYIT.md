@@ -528,6 +528,20 @@ ve sırası `docs/tefsir-pilot-degerlendirme.md` "Nihai adım listesi"nde.
 
 #### Kimlikli işler (2026-11-09'dan sonra)
 
+**D16. Bakara'nın maliyet raporu ve hesap kararı — kapanış kaydı** (2026-12-01). D5 kuyruğu 2026-11-30 23.37'de
+Bakara'nın sonunda kendisi durdu (154/154). Rapor `data/d1/d16-rapor.md` (sûre başına tablo dahil). Ölçülen: 9,5 gün,
+birim başına 62 dk, API eşdeğeri ≈2.270 $ (birim başına 14,6 $; taslak %31, düzeltme %25, kapalı eleştirmen %19,
+nisbet %13, izah %10), Max'ın haftalık penceresinin birim başına %1,6–2,0'ı (haftada ≈50–60 birim). Bulgu: maliyeti
+uzunluk değil birim sayısı belirler (≈13,2 $ sabit + 100 harf başına 0,9 $, r = 0,49), yani en büyük kaldıraç bölme
+kuralıdır. Kur'ân'ın geri kalanı ≈1.950 (birim Bakara kadar metin taşırsa) – 3.640 (Bakara kadar âyet taşırsa) birim,
+≈28–53 bin $ ya da tek Max aboneliğiyle ≈8–17 ay; Amme cüzü 37–70 birim. **Kullanıcının kararı (2026-12-01): hesap
+için şimdilik hiçbir yol** (ayrı abonelik de API de açılmaz); Max 2026-12-14'te biter, Pro'ya dönülür; Kur'ân'ın geri
+kalanı "Fikirler"de kalır, destekçi ya da yeni karar gelince rapor kullanılır. Kalan kotanın kullanımı ayrıca konuşuldu.
+**Yan bulgu:** 174-176'nın taslağı iletilere bölünmüştü (arada İngilizce düşünce, 6 yer tutucu kaynak), hat yalnız son
+iletiyi alıp yarım taslağı yayımladı (`v1`). `d1-prova.split_draft` artık böyle çağrıyı başarısız sayar (153 birimde
+yalnız bunu yakalar). Eski çalışma `provalar/174-176/gecersiz-20261126/` (KAYIT.json), birim sunucuda yeniden yazıldı.
+177'nin istemindeki önceki birim özeti bozuk taslaktandı ("..."), 177 yeniden yazılmadı.
+
 **S15. Modlar — kapanış kaydı** (2026-11-30; "Sıradaki"deki son hâli aşağıda, değiştirilmeden). Kullanıcının
 kararları aynı gün: az mod (kafa karışmasın), menüde 5 mod; ders, beni sına, müzakere, karşılaştırma yapılmaz
 (gerekirse sonra); siyer ve fıkıh ayrı mod olmaz; MCP hazır komutları ve skill'ler incelemelerden sonra (S4.7'nin
