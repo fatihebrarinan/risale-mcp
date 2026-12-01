@@ -288,7 +288,11 @@ def _opening_matches(display: str, row: sqlite3.Row) -> bool:
     if not (quoted := re.findall(r"“([^”]+)”", display)):
         return True
     shown = quoted[-1].rstrip("…").strip()
-    return row["text"].startswith(shown) or row["incipit"].startswith(shown) or shown.startswith(row["incipit"])
+    text, incipit = (row["text"] or "").translate(_BRACES), (row["incipit"] or "").translate(_BRACES)
+    return text.startswith(shown) or incipit.startswith(shown) or shown.startswith(incipit)
+
+
+_BRACES = str.maketrans("{}", "﴿﴾")     # atıf ayracı Kur'ân ayracıyla gösterir (`library.opening`)
 
 
 def check_files(db: Path = DB_PATH, root: Path = LINKS_DIR) -> dict[str, Counter]:

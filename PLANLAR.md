@@ -77,9 +77,7 @@ Sıra kullanıcının kararıdır. Sıranın ve "Sıradaki"nin tarihli geçmiş 
 süren**. Biten adım buraya yazılmaz ("Son adım", "Önceki adım" yok): "Biten"e tek satır, ayrıntısı `KAYIT.md`'ye.
 Haber ve kararlar ilgili işin maddesine ya da "Bekleyen"e yazılır. `tests/test_planlar.py` denetler. Eski notlar
 `KAYIT.md` › "Sıradaki'nin notları".
-- **Şu an: A6** (tefsirin lemma düzeyi; B3 ve E6 içinde; kullanıcının kararı, 2026-12-01): bölme, kimlikler (`p`),
-  lemma, `get_lemma`, Bahr ve Elmalılı bitti; tefsir bağları, vektörler ve deploy sürüyor (`KAYIT.md` › A6). Sonra
-  S13.19.3.
+- **Şu an: S13.19.3** (devamını oku: Kaynaklar panelinde kaynağın önünü ve ardını okumak, âyet görünümü).
 - **Kullanıcıdan beklenen:** A6'nın okuması (lab.ayinedar.org › Okumalar › `a6-orneklem`: her tefsirden 6 lemma ve
   Elmalılı'dan 12 paragraf); `b3-sinir-kor` okuması artık gerekmiyor (model bölmesi bırakıldı). İki duyuru taslağı okunup yayımlanır (önizleme lab.ayinedar.org › Okumalar › Yazı
   taslakları; `python3 scripts/site-uret.py yayinla yenilikler/<ad> --gonder`): `arapca-metnin-turkcesi`,
@@ -108,7 +106,6 @@ Tefsir verisine D5 kuyruğu durunca tek dokunuş (B3, E6): D5 2026-11-30'da bitt
 | 1 | S13.19.3 | Kaynağı okumak: "devamını oku", âyet görünümü | S13 (7) |
 | 2 | E9 | Siyer kütüphanesi: seçim ölçütü, eser listesi, `klasik` koleksiyonuna ayrıştırma, siyer soruları (mod yok) | |
 | 3 | E10 | Fıkıh kütüphanesi: sınır belgesi, dört mezhebin dengeli listesi, fetva tuzaklı ölçü, ayrıştırma, fıkıh soruları (mod yok) | |
-| — | A6, B3, E6 | **Şimdi** (kullanıcının kararı, 2026-12-01): tefsirin lemma düzeyi; tek tefsir kurulumu, B3 (uzun cümleler, kayan âyet birimleri) ve E6 (Elmalılı, el-Bahru'l-Muhît) içinde | |
 | 4 | E7 | Hadis: (a) rivayet grupları, (c) yalnız Türkçe aktarılan hadisler | HA7 |
 | 5 | S13.19.4 | Defter: alıntıyı kişisel deftere kaydetmek | S13 (9) |
 | 6 | S13.19.5 | Okuma platformuyla bağ ("bu bölüm hakkında sor") | S13 (6) |
@@ -125,23 +122,6 @@ Tefsir verisine D5 kuyruğu durunca tek dokunuş (B3, E6): D5 2026-11-30'da bitt
   - S13.19.4 Defter: alıntıyı kişisel deftere kaydetmek.
   - S13.19.5 Okuma platformuyla bağ ("bu bölüm hakkında sor").
   - S13.19.6 Cevap uzunluğu: kısa ya da ayrıntılı.
-- A6 **Tefsirin lemma düzeyi** (kullanıcının kararları, 2026-12-01; B3'ün uzun cümle araştırmasından doğdu, B3 ve
-  E6 bunun içinde, tek tefsir kurulumu). Bulgular: tefsire cümleyle atıf usul değil (klasik atıf âyet, lemma ve
-  baskının cilt/sayfası; OpenITI 300 kelimelik dönüm taşları, QUL yalnız âyet); modelle cümle bölme (Haiku ile
-  Sonnet kör karşılaştırması, kullanıcı 10 cümle okudu: 6 eşit) asıl sorunu çözmedi, bırakıldı. En uzun bloklar
-  kaynaktan değil yazıcıdan: noktasız metinde baskının paragraflarını nokta görene kadar birleştiriyordu (Bursevî'nin
-  en uzun paragrafı 543 kelime, bizim "cümlemiz" 3.407); birleştirme yalnız sayfa sınırında gerekli (Shamela sayfada
-  cümle ortasından keser). Kararlar: (1) **kimlikler baştan verilir, bir kez**, eski her kimlik metin konumundan yeni
-  kimliğe ya da aralığa kalıcı eşleme tablosuyla çözülür (silinmez; D5 yayın dosyaları, sohbet geçmişi, paylaşımlar,
-  tercüme önbelleği kırılmaz); `c010a` parça kimliği kararı bunun yerine geçti. (2) **Lemma kimliğe değil katmana
-  girer**: kimlik yalnız kaynağın yapısından (birim, baskının paragrafı, noktalama); lemma "şu aralık âyetin şu
-  sözünü şerh ediyor" diyen, yöntemi ve güveni olan, iyileştikçe değişen katman; "âyetin geneli" ayrı yer. Adımlar:
-  A6.1 yazıcı (yalnız tefsir koleksiyonu; klasik eserlerin kimlikleri değişmez) ve kimliklerin baştan verilmesi,
-  eşleme tablosu, kimlik değişikliği raporu; A6.2 kayan âyet birimleri (B3); A6.3 lemma katmanı, önce `{ }` ile
-  işaretli eserler, sonra işaretsizler Kur'ân alıntısı tespitiyle, her eserde örneklemle isabet; A6.4 âyet
-  kelimelerine adres (Y1.1'in Tanzil'den kurulan kısmı) ve araçlar (`get_lemma`, `find_ayah`'ta söz bilgisi),
-  Âyinedâr'ın âyet çalışmasında söz düzeyi; A6.5 Bahr ve Elmalılı (E6) aynı kurulumda; A6.6 bağlar, vektörler,
-  kayıt, deploy. Atıf dengesizliğine etkisi "Sonra"daki taslak hattı işinde ölçülür.
 - E9 **Siyer kütüphanesi** (S14'ten doğdu; `docs/s14-acilis-plani.md` › E9): E9.1 genel platform için yazılı seçim
   ölçütü, E9.2 eser listesi ve kaynak (kullanıcı onaylar; bugün Mevâhib, eş-Şifâ, Delâil var; İbn Hişâm, İbn Sa'd
   aday), E9.3 `klasik` koleksiyonuna ayrıştırma (ayrı eklenti yok), E9.4 siyer soruları (ayrı mod yok, S15; 2026-11-30).
@@ -190,20 +170,6 @@ Tefsir verisine D5 kuyruğu durunca tek dokunuş (B3, E6): D5 2026-11-30'da bitt
   Model çağrısı yok (Voyage hariç): Pro'da yürür.
 - S13.20 **Arapça ve İngilizce arayüz** (eski S13 (10)): E8'den sonra; E8.6'nın Arapça okuyan ehil denetçisi ikisini
   birlikte sınar.
-- E6 **Elmalılı'nın Hak Dini Kur'an Dili, asıl metni:** sadeleştirilmemiş, aslına sadık metin (kullanıcının kararı,
-  2026-11-12: Diyanet'in baskısı yok). Müellif 1942'de vefat etti, metnin hakkı 2013'te düştü; ama harf çevirisi ve
-  dizgisi baskının yayıncısınındır: kaynak seçilirken bakılır. Bir arkadaşın gönderdiği PDF'ler biçimi bozuk, son çare.
-  **Karar (kullanıcı, 2026-11-22, bir avukatla görüştükten sonra):** telifi bitmiş eseri internette yayımlayan,
-  onu kullanıma açmıştır; amaç ticari değil. Yazım ve imlânın hakkının saklı olduğunu **açıkça belirtmeyen** bir
-  yerden alınabilir. Sıra: (1) kaynak adayları aranır (aslına sadık, sadeleştirilmemiş; metin olarak alınabilen;
-  telif notu olmayan), kullanıcıya örnekleriyle gösterilir; (2) seçilenden ekleme: tefsir koleksiyonuna, âyet
-  birimleriyle, Türkçe cümle bölücüyle; Türkçe anlamsal aramada öne geçmesin diye eser ya da dil seçilmeden
-  varsayılan aramaya girmez (`find_ayah` etkilenmez, vefat sırasıyla sonda gelir).
-  **E6.1 bitti (2026-11-23):** kaynak adayları bulundu: (A) archive.org'daki Mürşit metni (sadeleştirilmemiş, telif
-  notu yok; Arapçası eski yazı tipinin kodlarıyla, çözülmesi gerekir), (B) islamilimleri.com (aynı metin, Arapçası
-  silinmiş), (C) Türkiye Yazma Eserler Kurumu'nun tenkitli neşri (en iyi metin; "Her hakkı mahfuzdur": izin
-  istendi, "Bekleyen"). Ayrıntı `KAYIT.md` › "Kimlikli işler" › E6.1. **E6.2 ekleme:** Aralık'taki tefsir
-  kurulumunda (B3 ile, kullanıcının kararı 2026-11-23); kaynak YEK'in cevabına göre C ya da A.
 - B12 **Anlamsal dizini sıkıştırmak** (S13.17.1'in yan bulgusu, kullanıcının kararıyla plana girdi, 2026-11-26):
   `semantic.SemanticIndex` her cümle için kimlik demeti, `VectorStore` anahtar listesi ve sözlüğü tutuyor; tefsirde
   552 bin cümlede vektörler 269 MB, bu yapılar ≈650 MB (servis 1,3 GB). Kimlikler ve eserler numpy dizileri (ya da
@@ -215,37 +181,6 @@ Tefsir verisine D5 kuyruğu durunca tek dokunuş (B3, E6): D5 2026-11-30'da bitt
   simge görünmedi; ekran görüntüsü `~/Videolar/2026-11-29_15-24.png`. Başsız Brave'de aynı sayfa (koyu tema dahil)
   ikisini de 200 ile yüklüyor, canlıda da görünüyor. Bakılacaklar: tarayıcı ve koruması (Shields, reklam engelleyici),
   Ağ sekmesinde iki isteğin durumu, deneme sırasında yerel sunucunun yeniden başlatılması.
-
-**Küçük açıklar** (kullanıcının kararı, 2026-11-21: "önerdiğin sıraya başla"; B3 için: "gerçekten bir problem var mı
-araştır, varsa düzelt"):
-- B3 Tefsirde noktalaması seyrek eserlerin uzun cümleleri (Bursevî ortalama 97 kelime) ve âyet birimlerinin %0,9'unun
-  denetimden geçmemesi (`data/interim/tefsir/mvp-denetim.md`, çoğu yanlış alarm): ölçüldü, düzeltilmedi.
-  **Araştırıldı (2026-11-21):** (1) **Uzun cümleler gerçek:** 300 kelimeyi aşan cümle Bursevî'de %7,3 (en uzunu
-  3.407 kelime, `bursevi/48/10/c001`), Taberî %3,6 (2.002), Âlûsî %2,5, Ebüssuûd %2,3, Râzî %1,0; öbürlerinde yok.
-  Sebep kaynakta: Bursevî'nin Shamela metninde hiç nokta yok, Taberî'de yalnız virgül ve iki nokta; bölücü kurala
-  uygun çalışıyor. Bedeli: atıf birimi bir sayfa olur, `get_passage` binlerce kelime verir. **Düzeltmenin bedeli:**
-  yeniden bölmek bu eserlerin cümle kimliklerini değiştirir ("kimlikler değişmez"); tefsir bağları (âyet birimi
-  43 bin, Kur'ân alıntısı 403 bin; `links_tefsir --mvp` ≈77 dk yeniden) ve taslak arşivi (yayın dosyaları,
-  kaynak tercümeleri) bu kimlikleri anıyor; D5 kuyruğu sunucuda sürerken tefsir veritabanı değişirse eski ve yeni
-  taslaklar farklı kimliklere atıf yapar. **Karar (kullanıcı, 2026-11-21): Aralık'ta, D5 kuyruğu durunca yapılır**
-  (2026-12-13'te ya da Bakara daha önce biterse; o zamana kadar tefsir verisine dokunulmaz). Yapılacaklar: (a) uzun
-  cümle için ikinci bölme kuralı yalnız noktalaması seyrek eserlerde (eşik ve sınır işaretleri: önce ölçülür;
-  kaynakta işaret yoksa Bursevî'de kaynağın satır ya da sayfa sınırı); (b) kayan âyet birimleri (`razi/30/57`,
-  `razi/57/5`, `razi/68/23`, `bursevi/38/85`…; listeyi `verify`'ın düzeltilmiş hâli verir: kısa kelimeli âyet ve
-  hurûf-u mukattaa yanlış alarmı kalkar); (c) eski kimlikler yenilerine çözülür (takma ad, Rumuzat'taki gibi), kimlik
-  değişikliği raporu kullanıcıya; (d) tefsir bağları yeniden (`links_tefsir --mvp`, ≈77 dk), tefsir vektörleri,
-  taslak arşivinin tefsir atıflarının yeni kimliklere eşlenmesi (yayın dosyaları değişmez; eşleme tablosu);
-  (e) deploy (`scripts/tefsir-sunucu.sh gonder`, beklenen farklar). (2) **Âyet birimleri:** 367
-  geçmeyenin çoğu yanlış alarm (âyetin kelimeleri birimde var; hurûf-u mukattaa ve kısa kelimeli âyetlerde ölçünün
-  kendisi yanılıyor: `razi/53/4` "إن هو إلا وحي يوحى" birimin başında). Gerçek kayma birkaç düzine: âyetin kendi
-  satırı önceki birimin sonunda, şerhi doğru birimde (`razi/30/57`, `razi/57/5`, `razi/68/23`); bir gerçek kaydırma
-  `bursevi/38/85` (metni 86'nın). Etkisi küçük; düzeltmek de kimlik değiştirir, (1) ile birlikte konuşulur.
-  **Kararlar (kullanıcı, 2026-12-01):** (1) uzun cümle **parça kimliğiyle** bölünür: `c010` → `c010a`, `c010b`…;
-  öbür cümleler yeniden numaralanmaz, `c010` parçaların tamamını gösteren kimlik olarak yaşar (Bakara'nın yayın
-  dosyaları, sohbet geçmişi, tercüme önbelleği değişmeden çalışır; eşleme tablosu gerekmez). Kayan âyet birimlerinde
-  eskiler takma adla yenilerine çözülür. (2) E6 aynı kurulumda: el-Bahru'l-Muhît ve Elmalılı (YEK'ten haber yok;
-  yedek yol A, archive.org'daki Mürşit metni).
-
 
 ## Bekleyen (başkasının cevabı)
 
@@ -479,6 +414,10 @@ Kod, veri ve belgeler yerinde durur; ileride bir heyet çıkarsa altyapı hazır
   Ölçüt: çizelgeyle V3 gizlenen metnin nüktelerinden daha çoğunu yakalıyor mu.
 ## Biten (özet)
 
+- A6 Tefsirin lemma düzeyi (2026-12-01, yayında; B3 ve E6 içinde): tefsirlerin atıf birimi parça (`p`, baskının
+  paragrafı, lemma, söz başları; eski `c` kimlikleri kalıcı eşlemeyle çözülür), kayan âyet birimleri, lemma katmanı ve
+  iç araç `get_lemma` (sohbetin âyet dosyasında `by_word`), el-Bahru'l-Muhît ve Elmalılı (archive.org; Arapçası
+  adresle). Ayrıntı `KAYIT.md` › A6; okuması kullanıcıda (`a6-orneklem`).
 - D16 Bakara'nın maliyet raporu (2026-12-01): ≈2.270 $ eşdeğer, birim başına 14,6 $, maliyeti birim sayısı belirler;
   Kur'ân'ın geri kalanı ≈28–53 bin $ ya da tek Max'la 8–17 ay. Hesap için şimdilik hiçbir yol (kullanıcının kararı).
   Rapor `data/d1/d16-rapor.md`, ayrıntı `KAYIT.md` › D16.
