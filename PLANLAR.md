@@ -85,11 +85,9 @@ Haber ve kararlar ilgili işin maddesine ya da "Bekleyen"e yazılır. `tests/tes
   (sunucuda `.venv/bin/python -m risale_mcp.sohbet …`; başlangıç kaydı
   `data/interim/sohbet/deneme-baslangic-20261125.md`), kullanımdan öğrenmenin ilk turu ("Yön"). ≈2026-12-04 e-posta
   teslim süreleri ve spam yeniden bakılır (`sohbet_hesap eposta-sure`, Postmaster Tools). ≈2026-12-10 DMARC
-  `p=quarantine`. **2026-12-13** kullanıcı mesaj gönderecek; taslaklar bitmediyse D5 kuyruğu durdurulur
-  (`scripts/taslak-sunucu.sh dur`; Max 2026-12-14'te biter, kuyruk aynı aboneliği kullanır). Kuyruk durunca B3, E6 ve
-  D16.
-- **Kendi kendine süren:** D5 kuyruğu Bakara'nın sonuna kadar (`scripts/taslak-sunucu.sh durum`,
-  `https://lab.ayinedar.org/d5.html`).
+  `p=quarantine`. **2026-12-13** kullanıcı mesaj gönderecek (Max 2026-12-14'te biter; D5 kuyruğu 2026-11-30'da
+  Bakara'nın sonunda kendisi durdu, hizmet kapalı: Pro kotasını yemez).
+- **Kendi kendine süren:** yok (D5 kuyruğu bitti: 154/154 birim, 2026-11-30 23.37).
 
 Sıra (kullanıcının kararı, 2026-11-30): S21'den sonra S13.19.2 (lügat, bitti) ve S13.19.3 (devamını oku), siyerden (E9)
 önce: erişilebilirlik özellikleri, özellikle İslâmî terimlere yabancı okuyucu için yeni kaynak eklemekten önemli.
