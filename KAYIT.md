@@ -830,6 +830,30 @@ fark tek koşunun oynaklığı; K4'ün 324 "atfı" taramanın bütün yerler eki
   - **MCP hazır komutları ve eklentinin skill'leri** kip kaydından incelemeler bittikten sonra üretilir (dizinlerde
     inceleme sürüyor, yeni sürüm yeniden taranır).
 
+**S22. Sohbetin örnek soruları** (2026-12-01). Kullanıcının isteği: yeni konuşma sayfasındaki örnek sorular artsın ve
+çeşitlensin; genel sayfada 100 soru, zayıf cevap verenler ayıklansın, en iyi 100'ü kalsın. Kararlar (kullanıcı):
+- **İki liste.** Genel liste herkesin sorabileceği sorulardır; Risale-i Nur'la uğraşanların bilebileceği sorular
+  (bölüm adları, temsiller, müellifin hayatı; "Bir bölümü anlamak" ve "Temsiller" grupları) yalnız Risale listesinde,
+  genel sayfada "Risale-i Nur'dan" modu açıkken (Risale sayfasında hep). Mod değişince örnekler yenilenir.
+- **Abonelikle sorulur**, API'den değil (kullanıcının isteği; ilk API denemesi 30 cevapta durduruldu). Adaylar
+  `claude -p` ile, Haiku, genel adaylar dört bağdaştırıcıyla (risale genel profil, hadis, tefsir, klasik), Risale
+  adayları yalnız Risale ile soruldu (`data/interim/ornek-sorular/sor.py`, `d1-arka.sh` ile; `d1-prova.claude_p`).
+  Bu, sohbet servisinin kendisi değildir (kipler, dosyalar ve sunucunun alıntı düzeltmesi yok); kütüphanelerin soruya
+  ne kadar malzeme verdiğini ölçer. Kullanıcı cevapları okumadı (kendisi gerek görmedi).
+- **Seçim:** 156 genel aday (128 + ikinci turda 28: ilk turda Haiku "“Fıtrat” ne demektir?" gibi kısa kelime
+  sorularında ve kişisel tavsiye sorularında araç çağırmadan kendi bilgisiyle cevap verdi; bunlar kaynağa yönelten
+  dille yeniden yazıldı: "“Fıtrat” kelimesi kaynaklarda nasıl açıklanır?", "Öfkeyi yenmek hakkında neler
+  söylenmiş?"). Cevaplar dört değerlendiriciyle aynı ölçüyle 1–5 puanlandı (doğrudan cevap, birden çok uygun kaynak,
+  Kaynaklar, genel okuyucuya uygunluk; doğruluk denetlenmedi). 120 aday 4 ve üstü aldı: 5 puanlıların 56'sı ve 4
+  puanlılardan değerlendiricinin bir kusur not etmedikleri (kendi hükmü, yanlış tercüme etiketi, konudan kayma)
+  seçildi. Gruplar: Âyetler 12, Konu taraması 9, Hadisler 9, Kelimeler 8, Meseleler 8, Kalp ve ahlâk 8, Bugünün
+  diliyle 7, İbadetin hikmeti 7, Kur'ân'ın i'câzı 7, Esmâ-i Hüsnâ 5, Tefekkür 5, Aile ve toplum 5, Kelâm 4, Siyer 3,
+  Âhiret 3. Risale listesine 18 adaydan 16'sı girdi (Uhuvvet Risalesi bulunamadı, Yedinci Söz'ün tılsımı zayıf).
+  Adaylar, dökümler, puanlar ve seçim `data/interim/ornek-sorular/` (`birlesik.json`).
+- **Arayüz:** altı kart; genel listede Âyetler ve Hadisler, Risale listesinde Bir bölümü anlamak ve Temsiller hep
+  vardır, öbürleri rastgele (`sohbet.js` `renderExamples`). Başsız tarayıcıda denendi (soru sorulmadan).
+- Siyer grubu (3 soru: hicret, mi'rac, Hendek) E9.4'te siyer kütüphanesiyle genişler.
+
 **S21. Kaynağın Arapçasının Türkçesi — kapanış kaydı** (2026-11-30). Kullanıcının isteği: büyük gruplara açmadan önce
 Arapça asıllar (tefsir, hadis, klasik) Arapça bilmeyene de okunsun. Google Translate önerilmedi (kelime bağlamsız
 yanıltır, dışarıya istek, damgasız). Kararlar: okuma platformunda da, hesapsıza da açık (düşük sınır), rehbere girsin,

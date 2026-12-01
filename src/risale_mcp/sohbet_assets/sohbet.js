@@ -151,6 +151,7 @@ function chooseMode(id) {
   if (id === "otomatik" || id === RISALE_ONLY) {      // S15.3: kalıcı seçimler; öbürleri tek soru
     state.base = id;
     if (GENEL) { try { localStorage.setItem(MODE_KEY, id === RISALE_ONLY ? RISALE_ONLY : ""); } catch { /* yok */ } }
+    if (GENEL && !cur.turns.length) renderExamples();      // S22: örnekler kalıcı seçime göre (Risale listesi)
   }
   closeModes();
   renderModes();
@@ -719,46 +720,118 @@ function showList() {
 
 // ------------------------------------------------------------ yeni konuşma: örnek sorular (S13.3)
 
+// S22 (kullanıcının kararı, 2026-12-01): iki liste. Genel liste herkesin sorabileceği sorulardır (kütüphanelerin
+// hepsinden: kelâm, ahlâk, belâgat, hadis, âyet); Risale-i Nur'la uğraşanların bilebileceği sorular (bölüm adları,
+// temsiller, müellifin hayatı) yalnız Risale listesindedir: Risale sayfasında ve genel sayfada "Risale-i Nur'dan"
+// modu açıkken. Genel listenin 100 sorusu 156 adaydan seçildi: hepsi abonelikle soruldu (Haiku, dört kütüphane),
+// cevaplar puanlandı, en iyileri kaldı (KAYIT.md › S22; adaylar ve puanlar data/interim/ornek-sorular/).
+// Kipin adını taşıyan grup o kipi seçer (Konu taraması); öbürleri okuyucunun kalıcı seçimiyle (Otomatik ya da Risale).
 const EXAMPLES = [
-  ["Konu taraması", ["Risale-i Nur'da şefkat hangi eserlerde, nasıl anlatılır?", "Tevekkül hangi risalelerde işlenir?",
-    "Haşir meselesi hangi eserlerde ele alınır?"]],
-  ["Bugünün diliyle", ["Hayatı anlamsız bulan birine Risale ne söyler?", "Ümitsizliğe düşen birine ne tavsiye edilir?",
-    "Yalnızlık duygusuyla nasıl baş edilir?"]],
+  ["Konu taraması", ["Risale-i Nur'da şefkat hangi eserlerde, nasıl anlatılır?",
+    "Tevekkül hangi risalelerde işlenir?", "Haşir meselesi hangi eserlerde ele alınır?",
+    "İhlas hangi risalelerde işlenir?"]],
+  ["Bugünün diliyle", ["Hayatı anlamsız bulan birine Risale ne söyler?",
+    "Ümitsizliğe düşen birine ne tavsiye edilir?", "Yalnızlık duygusuyla nasıl baş edilir?",
+    "Gençliğini boşa harcadığını düşünen birine Risale ne söyler?",
+    "Yaşlılığın hüznüne Risale nasıl teselli verir?"]],
   ["Bir bölümü anlamak", ["Onuncu Söz'ün Dokuzuncu Hakikati'ni sade bir dille özetler misin?",
-    "Hastalar Risalesi'nin ilk devalarını özetler misin?", "Yirmi Üçüncü Söz imanın insana ne kazandırdığını nasıl anlatır?"]],
-  ["Temsiller", ["Birinci Söz'deki iki yolcu temsili neyi anlatır?", "Sekizinci Söz'deki kuyu temsilini açıklar mısın?",
-    "Altıncı Söz'deki alışveriş temsili ne anlatır?"]],
-  ["Âyetler", ["Âyetü'l-Kürsî Risale-i Nur'da nerelerde geçer?", "Yâsîn Sûresi'nin son âyetleri hangi bağlamlarda anılır?",
+    "Hastalar Risalesi'nin ilk devalarını özetler misin?",
+    "Yirmi Üçüncü Söz imanın insana ne kazandırdığını nasıl anlatır?", "İhlas Risalesi'nin düsturları nelerdir?",
+    "Otuzuncu Söz'deki ene bahsini sade anlatır mısın?"]],
+  ["Temsiller", ["Birinci Söz'deki iki yolcu temsili neyi anlatır?",
+    "Sekizinci Söz'deki kuyu temsilini açıklar mısın?", "Altıncı Söz'deki alışveriş temsili ne anlatır?",
+    "Dördüncü Söz'deki yirmi dört altın temsili neyi anlatır?"]],
+  ["Âyetler", ["Âyetü'l-Kürsî Risale-i Nur'da nerelerde geçer?",
+    "Yâsîn Sûresi'nin son âyetleri hangi bağlamlarda anılır?",
     "“Her nefis ölümü tadacaktır” âyeti nerelerde geçer?"]],
-  ["Kelimeler", ["“Mânâ-yı harfî” ne demek, Risale'de nasıl kullanılır?", "“Tefekkür” ile “tezekkür” arasında fark var mı?",
-    "“Hiss-i kable'l-vuku” ne demektir?"]],
+  ["Kelimeler", ["“Mânâ-yı harfî” ne demek, Risale'de nasıl kullanılır?",
+    "“Tefekkür” ile “tezekkür” arasında fark var mı?", "“Hiss-i kable'l-vuku” ne demektir?",
+    "“Ene” ne demektir, Risale'de nasıl kullanılır?"]],
   ["Hadisler", ["“Bir saat tefekkür” hadisi Risale'de nerede geçer, kaynağı nedir?",
     "“Dünya âhiretin tarlasıdır” sözü nerede geçer, kaynağı ne?"]],
-  ["Meseleler", ["Kader ile cüz-i ihtiyarî nasıl bağdaşır?", "Musibetler insan için neden hayır olabilir?"]],
+  ["Meseleler", ["Kader ile cüz-i ihtiyarî nasıl bağdaşır?", "Musibetler insan için neden hayır olabilir?",
+    "Kur'ân'da tekrarlar neden var?", "Meleklerin varlığının delili nedir?"]],
+  ["Müellifin hayatı", ["Eski Said'den Yeni Said'e geçiş nasıl anlatılır?", "Bediüzzaman Barla'da nasıl yaşadı?",
+    "Risale-i Nur'un yazılışı nasıl başladı?"]],
+  ["İbadetin hikmeti", ["Dokuzuncu Söz namaz vakitlerinin hikmetini nasıl anlatır?",
+    "Ramazan Risalesi orucun hikmetlerini nasıl anlatır?"]],
+  ["Esmâ-i Hüsnâ", ["Otuzuncu Lem'a hangi isimleri İsm-i Âzam diye anlatır?", "Rahîm ismi kâinatta nasıl görünür?"]],
 ];
-// S14.5 (kullanıcının onayı, 2026-11-28): genel sayfanın örnek soruları; türler korunur, sorular genel ve Risale'ye dair
-// karışık, yeni tür Siyer. S15.3: konu taraması soru Risale'yi anıyorsa yalnız Risale'de, anmıyorsa açık kütüphanelerde.
+// S14.5'ten (2026-11-28) beri genel sayfanın listesi; S22'de Risale'ye özgü gruplar (Bir bölümü anlamak, Temsiller)
+// ve sorular Risale listesine geçti. Siyer E9.4'te genişler (siyer kütüphanesi).
 const EXAMPLES_GENERAL = [
-  ["Konu taraması", ["Risale-i Nur'da şefkat hangi eserlerde, nasıl anlatılır?", "Tevekkül hangi risalelerde işlenir?"]],
-  ["Bugünün diliyle", ["Ümitsizliğe düşen birine ne tavsiye edilir?", "Hayatı anlamsız bulan birine Kur'ân ne söyler?",
-    "Yalnızlık duygusuyla nasıl baş edilir?"]],
-  ["Bir bölümü anlamak", ["Onuncu Söz'ün Dokuzuncu Hakikati'ni sade bir dille özetler misin?",
-    "Hastalar Risalesi'nin ilk devalarını özetler misin?"]],
-  ["Temsiller", ["Birinci Söz'deki iki yolcu temsili neyi anlatır?", "Sekizinci Söz'deki kuyu temsilini açıklar mısın?"]],
-  ["Âyetler", ["Âyetü'l-Kürsî'yi müfessirler ve Risale-i Nur nasıl açıklar?",
-    "“Her nefis ölümü tadacaktır” âyeti nasıl anlaşılmış?"]],
-  ["Kelimeler", ["“Takvâ” ne demektir?", "“Mânâ-yı harfî” ne demek, Risale'de nasıl kullanılır?"]],
-  ["Hadisler", ["“Ameller niyetlere göredir” hadisi hangi kitaplarda geçer?", "“Bir saat tefekkür” hadisinin kaynağı nedir?"]],
-  ["Meseleler", ["Kader ile cüz-i ihtiyarî nasıl bağdaşır?", "Musibetler insan için neden hayır olabilir?"]],
-  ["Siyer", ["Vahyin başlangıcı nasıl anlatılır?", "Hendek Savaşı'nda neler olmuştu?"]],
+  ["Konu taraması", ["Şefkat konusu kaynaklarda nasıl işlenir?", "Tevekkül hangi eserlerde anlatılır?",
+    "Sabır hakkında neler söylenmiş?", "Şükür konusu nerelerde ele alınır?", "Kanaat hakkında neler söylenmiş?",
+    "Ölüm konusu hangi eserlerde anlatılır?", "Kardeşlik konusu nerelerde anlatılır?",
+    "Rızık konusu kaynaklarda nasıl ele alınır?", "İsraf konusu nasıl ele alınır?"]],
+  ["Bugünün diliyle", ["Yaşlılığın hüznüne nasıl teselli bulunur?", "Evladını kaybeden biri nasıl teselli bulur?",
+    "Hastalıkta sabretmek için ne düşünmeli?", "Ölüm korkusu nasıl yenilir?",
+    "Yalnızlık hissine kaynaklar nasıl teselli verir?", "Öfkeyi yenmek hakkında neler söylenmiş?",
+    "Kaygı ve endişeye karşı kaynaklar ne tavsiye eder?"]],
+  ["Âyetler", ["Âyetü'l-Kürsî'yi müfessirler nasıl açıklar?", "“Her nefis ölümü tadacaktır” âyeti nasıl anlaşılmış?",
+    "“Allah göklerin ve yerin nûrudur” âyeti nasıl açıklanmış?", "Fâtiha'daki “sırât-ı müstakîm” ne demektir?",
+    "“Sabır ve namazla yardım isteyin” âyeti nasıl açıklanmış?",
+    "“Kalpler ancak Allah'ı anmakla huzur bulur” âyeti ne anlatır?", "İhlâs Sûresi'ni müfessirler nasıl açıklar?",
+    "“Biz insanı en güzel biçimde yarattık” âyeti nasıl anlaşılmış?",
+    "“Allah'ın rahmetinden ümit kesmeyin” âyeti nasıl açıklanmış?",
+    "“Cinleri ve insanları ancak bana kulluk etsinler diye yarattım” âyeti nasıl açıklanmış?",
+    "“Şüphesiz güçlükle beraber bir kolaylık vardır” âyeti nasıl açıklanmış?",
+    "Felak ve Nâs sûrelerini müfessirler nasıl açıklar?"]],
+  ["Kelimeler", ["“Zühd” ne demektir?", "“Mârifet” ne demektir?", "“Fıtrat” kelimesi kaynaklarda nasıl açıklanır?",
+    "“Tevhid” klasik eserlerde nasıl tarif edilir?", "“Nefs-i emmâre” ne demektir, nasıl anlatılır?",
+    "“Hikmet” kelimesi kaynaklarda hangi anlamlarda geçer?", "“İhsan” kelimesi kaynaklarda nasıl tarif edilir?",
+    "“Şükür” kelimesi nasıl tarif edilir?"]],
+  ["Hadisler", ["“Ameller niyetlere göredir” hadisi hangi kitaplarda geçer?",
+    "“Bir saat tefekkür” hadisinin kaynağı nedir?", "“Kolaylaştırın, zorlaştırmayın” hadisi hangi kitaplarda geçer?",
+    "“Müslüman elinden ve dilinden emin olunan kimsedir” hadisi nerede geçer?",
+    "“Cennet annelerin ayakları altındadır” sözü hadis mi?", "“Din nasihattir” hadisi hangi kitaplarda geçer?",
+    "“Kişi sevdiğiyle beraberdir” hadisi nerede geçer?", "“Öfkelenme” tavsiyesinin geçtiği hadis hangi kitaplarda?",
+    "“Hayâ imandandır” hadisi hangi kitaplarda geçer?"]],
+  ["Meseleler", ["Kader ile cüz-i ihtiyarî nasıl bağdaşır?", "Musibetler insan için neden hayır olabilir?",
+    "Kur'ân'da tekrarlar neden var?", "Meleklerin varlığının delili nedir?", "Cehennem neden ebedîdir?",
+    "Kötülükler neden yaratılmıştır?", "Dua neden kabul olmuyor gibi görünür?", "Ruh ölümden sonra ne olur?"]],
+  ["Kelâm", ["İman artar ve eksilir mi?", "Peygamberliğin delili nedir?", "Akıl ile nakil arasındaki ilişki nedir?",
+    "Kaza ve kader kelâm kitaplarında nasıl tarif edilir?"]],
+  ["Kalp ve ahlâk", ["İhlas nedir, nasıl kazanılır?", "Kibirden nasıl kurtulunur?", "Tevbe nasıl olur?",
+    "Gıybetten nasıl korunulur?", "Hased nasıl tedavi edilir?", "Riyâ nedir, nasıl korunulur?",
+    "Dilin âfetleri nelerdir?", "Dünya sevgisi neden zararlıdır?"]],
+  ["Kur'ân'ın i'câzı", ["Kur'ân'ın i'câzı nedir?", "Belâgatte “nazm” ne demektir?",
+    "Teşbih ile istiare arasındaki fark nedir?", "Kinaye nedir?", "Fesâhat ile belâgat arasındaki fark nedir?",
+    "Kur'ân'ın üslûbu öbür sözlerden neden farklıdır?", "Hurûf-u mukattaa nedir?"]],
+  ["İbadetin hikmeti", ["Ramazan orucunun hikmetleri nelerdir?", "Zekâtın hikmeti nedir?",
+    "Haccın hikmetleri nelerdir?", "Abdestin manevî faydası nedir?", "Cemaatle namazın fazileti nedir?",
+    "Namazdan sonraki tesbihat neden önemlidir?", "Namazın hikmetleri nelerdir?"]],
+  ["Esmâ-i Hüsnâ", ["İsm-i Âzam nedir?", "Rahîm ismi kâinatta nasıl görünür?",
+    "Allah'ın isimleri kâinatta nasıl tecelli eder?", "Allah'ın “Vedûd” ismi ne anlatır?",
+    "“Hakem” ismi kâinatta nasıl görünür?"]],
+  ["Tefekkür", ["Kâinat Allah'ın varlığına nasıl şahitlik eder?", "Gökyüzüne bakan insan ne düşünmeli?",
+    "İnsan bedenindeki sanat neye işaret eder?", "Bir arıyı düşünmek insana ne öğretir?",
+    "Yağmur nasıl bir rahmet eseridir?"]],
+  ["Âhiret", ["Cennetin nimetleri nasıl anlatılır?", "Şefaat nedir?", "Haşir günü nasıl anlatılır?"]],
+  ["Aile ve toplum", ["Anne babaya iyilik hakkında neler söylenmiş?", "Komşu hakkı nedir?",
+    "Yetime iyilik hakkında neler söylenmiş?", "Akrabayı ziyaret (sıla-i rahim) hakkında neler söylenmiş?",
+    "Misafire ikram hakkında neler söylenmiş?"]],
+  ["Siyer", ["Hendek Savaşı'nda neler olmuştu?", "Hicret nasıl gerçekleşti?", "Mi'rac nasıl anlatılır?"]],
 ];
-const EXAMPLE_GROUPS = GENEL ? EXAMPLES_GENERAL : EXAMPLES;
+// Her açılışta bu gruplardan biri hep vardır (tamamen rastgele seçimde altı kart bazen aynı türden çıkıyordu)
+const EXAMPLES_ALWAYS = ["Bir bölümü anlamak", "Temsiller"];
+const EXAMPLES_GENERAL_ALWAYS = ["Âyetler", "Hadisler"];
+const EXAMPLE_COUNT = 6;
 const pick = (list) => list[Math.floor(Math.random() * list.length)];
+const shuffle = (list) => {
+  const a = [...list];
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+};
 
 function renderExamples() {
   const box = $("ornekler");
-  const groups = [...EXAMPLE_GROUPS].sort(() => Math.random() - .5).slice(0, 6);
-  box.replaceChildren(...groups.map(([label, questions]) => {
+  const risale = !GENEL || state.base === RISALE_ONLY;
+  const all = risale ? EXAMPLES : EXAMPLES_GENERAL;
+  const always = risale ? EXAMPLES_ALWAYS : EXAMPLES_GENERAL_ALWAYS;
+  const fixed = all.filter(([label]) => always.includes(label));
+  const rest = shuffle(all.filter(([label]) => !always.includes(label))).slice(0, EXAMPLE_COUNT - fixed.length);
+  box.replaceChildren(...shuffle([...fixed, ...rest]).map(([label, questions]) => {
     const b = el("button", "ornek");
     b.type = "button";
     const q = pick(questions);
