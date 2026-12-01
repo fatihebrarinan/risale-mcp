@@ -10,6 +10,13 @@ Bölme kuralları (CLAUDE.md "Cümle kuralları"):
   madde numarasından ("1.") sonra da bölünmez.
 - Arapça parçanın içinde bölünmez. Tamamen Arapça paragraf ve imza tek cümledir,
   tablonun her satırı bir cümledir. Şiir de düz metin gibi bölünür.
+- Eser `stops: "{"` taşıyorsa (Ebüssuûd ve Nesefî: lemma şerhin başıdır; A6) cümle içindeki lemma da yeni cümle
+  açar (`_lemma_split`).
+- Eser `unit: "parca"` taşıyorsa (A6'dan sonraki tefsirler) birimin adı "parça"dır: kimlik `…/p012`, atıf
+  "› 12. parça". Noktalaması seyrek klasik Arapçada Türkçedeki anlamda cümle yoktur; parça baskının paragrafı,
+  noktalaması, lemması ve söz başlarıyla ayrılan okuma birimidir. Eski `c` kimlikleri `kimlik_esleme` ile çözülür.
+- Eser `starts` (söz başları listesi) taşıyorsa (Bursevî; A6) bu sözler de, önceki parça en az 8 kelimeyse, yeni
+  cümle açar (`_marker_split`).
 - Eser `stops: "*"` taşıyorsa (Badıllı'nın el-Mesnevî el-Arabî baskısı cümleleri klasik baskılardaki gibi
   " * " ile ayırır) iki yanı boşluklu "*" de, ardından Arapça harf gelirse cümleyi bitirir.
 
@@ -76,7 +83,47 @@ def _starts_sentence(text: str, i: int, arabic: list[bool]) -> bool:
             or bool(_LIST_MARKER.match(text, i)) or bool(_NUMBER_MARK.match(text, i)))
 
 
-def split(text: str, arabic: list[dict] | None = None, star: bool = False) -> list[tuple[int, int]]:
+_LEMMA = re.compile(r"(?<=\s)\{")
+_LEMMA_QUOTING = ("قوله", "وقوله", "لقوله", "بقوله", "تعالى", "سبحانه", "وعلا", "وجل", "عز", "جل", "قال", "وقال")
+LEMMA_MIN_WORDS = 8               # lemmadan önceki parça en az bu kadar kelime (kısa şerh ardındaki lemmaya katılır)
+
+
+def _lemma_split(text: str, start: int, end: int) -> list[tuple[int, int]]:
+    """Lemma ("{…}") şerhin başını işaretleyen eserde (`stops: "{"`, Ebüssuûd, Nesefî; A6) cümlenin içindeki lemma da
+    yeni cümle açar: öncesinde en az `LEMMA_MIN_WORDS` kelime varsa, açık bir parantezin içinde değilse ve âyeti anan
+    sözden ("بقوله تعالى {…}") hemen sonra gelmiyorsa."""
+    out, cur = [], start
+    for m in _LEMMA.finditer(text, start, end):
+        i = m.start()
+        before = text[cur:i]
+        prev = before.split()[-1] if before.split() else ""
+        if (len(before.split()) < LEMMA_MIN_WORDS or prev in _LEMMA_QUOTING or prev.endswith(":")
+                or before.count("(") > before.count(")") or before.count("{") > before.count("}")):
+            continue
+        out.append((cur, len(text[:i].rstrip())))
+        cur = i
+    out.append((cur, end))
+    return out
+
+
+def _marker_split(text: str, start: int, end: int, markers: re.Pattern) -> list[tuple[int, int]]:
+    """Esere özgü söz başları (`starts`, Bursevî: "وفي الحديث", "يقول الفقير"…; A6) yeni cümle açar: önceki parça en az
+    `LEMMA_MIN_WORDS` kelimeyse."""
+    out, cur = [], start
+    for m in markers.finditer(text, start, end):
+        if len(text[cur:m.start()].split()) >= LEMMA_MIN_WORDS:
+            out.append((cur, len(text[:m.start()].rstrip())))
+            cur = m.start()
+    out.append((cur, end))
+    return out
+
+
+def starts_pattern(starts: list[str] | None) -> re.Pattern | None:
+    return re.compile(r"(?<=\s)(?=(?:%s)(?!\w))" % "|".join(map(re.escape, starts))) if starts else None
+
+
+def split(text: str, arabic: list[dict] | None = None, star: bool = False,
+          lemma: bool = False, markers: re.Pattern | None = None) -> list[tuple[int, int]]:
     """Düz metni cümlelere böler: (başlangıç, bitiş) karakter konumları, boşluksuz."""
     mask = _arabic_mask(text, arabic or [])
     bounds, start = [], 0
@@ -95,10 +142,15 @@ def split(text: str, arabic: list[dict] | None = None, star: bool = False) -> li
         bounds.append((start, match.end()))
         start = nxt
     bounds.append((start, len(text.rstrip())))
+    if lemma:
+        bounds = [part for s, e in bounds for part in _lemma_split(text, s, e)]
+    if markers is not None:
+        bounds = [part for s, e in bounds for part in _marker_split(text, s, e, markers)]
     return [(s, e) for s, e in bounds if e > s]
 
 
-def split_paragraph(paragraph: dict, star: bool = False) -> list[tuple[int, int]]:
+def split_paragraph(paragraph: dict, star: bool = False, lemma: bool = False,
+                    markers: re.Pattern | None = None) -> list[tuple[int, int]]:
     text = paragraph["text"]
     if paragraph["kind"] == "ayah":                 # müfessirin baskısındaki âyet satırı: adresi âyetin kendisi
         return []
@@ -112,7 +164,7 @@ def split_paragraph(paragraph: dict, star: bool = False) -> list[tuple[int, int]
                 out.append((pos, pos + len(line)))
             pos += len(line) + 1
         return out
-    return split(text, paragraph.get("arabic"), star)
+    return split(text, paragraph.get("arabic"), star, lemma, markers)
 
 
 # ---------------------------------------------------------------- eserin cümleleri
@@ -144,6 +196,8 @@ def segment(book: dict) -> list[dict]:
     """Eser JSON'undan cümle kayıtları üretir; hâşiye paragraflarına `anchor` (bağlı oldukları
     cümle ya da başlıktaysa düğüm) yazar."""
     node_refs = {n["id"]: n["ref"] for n in book["outline"]}
+    markers = starts_pattern(book.get("starts"))
+    unit_letter, unit = ("p", "parça") if book.get("unit") == "parca" else ("c", "cümle")
     sentences: list[dict] = []
     spans_of: dict[str, list[tuple[int, int, str]]] = {}   # paragraf -> cümleleri
     count_in_node: dict[str, int] = defaultdict(int)
@@ -163,14 +217,14 @@ def segment(book: dict) -> list[dict]:
             k = hasiye_count[anchor, letter]
             hasiye_prefix[p["id"]] = (f"{anchor}/{letter}{k}", (anchor, letter), k)
         spans = []
-        for m, (start, end) in enumerate(split_paragraph(p, book.get("stops") == "*"), 1):
+        for m, (start, end) in enumerate(split_paragraph(p, book.get("stops") == "*", book.get("stops") == "{", markers), 1):
             if p["kind"] == "hasiye":
                 prefix, anchor, k = hasiye_prefix[p["id"]]
                 sid, n = f"{prefix}/c{m:03d}", m
             else:
                 count_in_node[p["node_id"]] += 1
                 n = count_in_node[p["node_id"]]
-                sid, anchor, k = f"{p['node_id']}/c{n:03d}", None, None
+                sid, anchor, k = f"{p['node_id']}/{unit_letter}{n:03d}", None, None
             text = p["text"][start:end]
             sentences.append({"id": sid, "node_id": p["node_id"], "paragraph_id": p["id"], "n": n,
                               "start": start, "end": end, "text": text,
@@ -188,7 +242,7 @@ def segment(book: dict) -> list[dict]:
             name = "Şerh" if anchor[1] == "s" else "Hâşiye"
             label = name if hasiye_count[anchor] == 1 else f"{name} {k}"
             base = f"{refs[anchor[0]]}{REF_SEPARATOR}{label}"
-        s["ref"] = f"{base}{REF_SEPARATOR}{s['n']}. cümle"
+        s["ref"] = f"{base}{REF_SEPARATOR}{s['n']}. {unit}"
         refs[s["id"]] = s["ref"]
 
     by_node = defaultdict(list)

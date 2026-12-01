@@ -55,7 +55,7 @@ def _clean(words: list[str]) -> list[str]:
 
 
 def _section(sentence_id: str) -> str:
-    return sentence_id.rsplit("/c", 1)[0] if re.search(r"/c\d{3}$", sentence_id) else sentence_id
+    return sentence_id.rsplit("/", 1)[0] if re.search(r"/[cp]\d{3,}$", sentence_id) else sentence_id
 
 
 def _verses(sura: str, ayahs: str) -> list[str]:

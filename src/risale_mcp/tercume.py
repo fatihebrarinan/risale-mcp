@@ -160,16 +160,16 @@ async def call_model(client, model: str, where: str, before: list[str], chosen: 
 def _run(ids: list[str]) -> str | None:
     """Kimlikler tek bölümde ve en çok `MAX_SENTENCES` cümlelik bir aralıktaysa aralık (`…/c010..c015`), değilse None
     (konunun geçtiği yerlerde seçilen cümleler ardışık olmayabilir)."""
-    pattern = re.compile(r"^(.*)/c(\d{3})$")
+    pattern = re.compile(r"^(.*)/([cp])(\d{3,})$")          # A6: tefsirin parçası `…/p012`
     found = [pattern.match(i) for i in ids]
-    if not all(found) or len({m.group(1) for m in found}) != 1:
+    if not all(found) or len({(m.group(1), m.group(2)) for m in found}) != 1:
         return ids[0] if len(ids) == 1 else None
-    numbers = [int(m.group(2)) for m in found]
+    numbers = [int(m.group(3)) for m in found]
     lo, hi = min(numbers), max(numbers)
     if hi - lo + 1 > MAX_SENTENCES:
         return None
-    stem = found[0].group(1)
-    return f"{stem}/c{lo:03d}" if lo == hi else f"{stem}/c{lo:03d}..c{hi:03d}"
+    stem, L = found[0].group(1), found[0].group(2)
+    return f"{stem}/{L}{lo:03d}" if lo == hi else f"{stem}/{L}{lo:03d}..{L}{hi:03d}"
 
 
 async def _passage(chat, lib: str, ident: str, context: int) -> dict:
@@ -211,7 +211,7 @@ def published(checker, section_or_id: str) -> dict | None:
     if not turkish or not rest:
         return None
     checker.refresh()
-    parts = [x for x in re.sub(r"(^|/)c\d{3}(/[hs]\d+/c\d{3})?$", "", rest).split("/") if x]
+    parts = [x for x in re.sub(r"(^|/)[cp]\d{3,}(/[hs]\d+/c\d{3})?$", "", rest).split("/") if x]
     while True:
         node = checker.nodes.get("/".join([turkish, *parts]))
         if node is not None:

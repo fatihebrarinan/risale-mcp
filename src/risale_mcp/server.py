@@ -419,7 +419,7 @@ def _section_markdown(section: dict) -> str:
         elif "gap" in item:
             lines += [f"[{item['gap']}]", ""]
         else:
-            text = " ".join(f"[{int(s['id'].rsplit('/c', 1)[1])}] {s['text']}" for s in item["sentences"])
+            text = " ".join(f"[{int(s['id'].rsplit('/', 1)[1][1:])}] {s['text']}" for s in item["sentences"])
             if "canonical" in item:
                 text += f" (main volume: {item['canonical']['ref']})"
             if item["kind"] == "hasiye":
@@ -613,7 +613,7 @@ def _version() -> str:
 # A5.1: yalnız sohbetin iç erişimiyle (ya da süreç içinde) çağrılan araçlar. Hiçbir araç listesinde görünmez (MCP
 # `tools/list`, araç çıktısı kaydı, sohbetin model listesi): dizin listelemeleri ve ChatGPT'nin önbelleğe aldığı
 # tanımlar değişmez. Dışarıdan gelen çağrı bilinmeyen araç gibi reddedilir. Herkese açmak A5.6.
-INTERNAL_TOOLS = frozenset({"count_places"})
+INTERNAL_TOOLS = frozenset({"count_places", "get_lemma"})        # get_lemma: A6.4, tefsir sunucusunda
 
 
 def _hide_internal_tools(server: MCPServer) -> None:
@@ -666,6 +666,8 @@ def create_server(library: Library, public_url: str | None = None, store: AuthSt
                            description="Report-level, citable access to hadith collections and the Qur'an.",
                            icons=_icons(public_url, "hadis"), **meta, **protected)
     elif tefsir:
+        from risale_mcp.catalog.tefsir import SEARCH_EXCLUDED as _TEFSIR_EXCLUDED
+        library.search_excluded = library.search_excluded | _TEFSIR_EXCLUDED     # E6: Türkçe Elmalılı eser verilmeden aranmaz
         server = MCPServer("tefsir", title=VARIANTS["tefsir"][0], instructions=TEFSIR_INSTRUCTIONS,
                            description="Sentence-level, citable access to classical tafsir works and the Qur'an.",
                            icons=_icons(public_url, "tefsir"), **meta, **protected)
@@ -831,6 +833,24 @@ def create_server(library: Library, public_url: str | None = None, store: AuthSt
             show the user a sign-in card; afterwards it reports who is signed in."""
             token = get_access_token()
             return _json({"signed_in_as": token.subject if token else None})
+
+    if tefsir:
+        @server.tool(title="Commentary on a word of a verse", annotations=read_only("Commentary on a word of a verse"),
+                     structured_output=False)
+        def get_lemma(
+            sura: Annotated[str, Field(description="Sura number or name, e.g. '2' or 'Bakara'.")],
+            ayah: Annotated[int, Field(ge=1, description="Verse number.")],
+            word: Annotated[str | None, Field(description="Only the commentary on these words of the verse: a word "
+                                                          "number ('3'), a range ('2-3') or the Arabic words "
+                                                          "('بالغيب'). Omit for all the verse's lemmas.")] = None,
+        ) -> str:
+            """Internal: how each tafsir explains the words of a verse, word by word, in the order of the authors'
+            death. A lemma is the words of the verse a commentator quotes before explaining them; for each, the
+            parts that explain it (id, cite_as, text, cut at about 250 words: read the rest with get_passage). The
+            verse's words are numbered in verse.words."""
+            _internal_only("get_lemma")
+            with _tool_errors():
+                return _json(library.lemma(sura, ayah, word))
 
     if classical:
         @server.tool(title="Links between texts", annotations=read_only("Links between texts"), structured_output=False)

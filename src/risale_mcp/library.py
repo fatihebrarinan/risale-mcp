@@ -172,10 +172,48 @@ def opening(incipit: str, text: str) -> str:
     return words.translate(_BRACES)
 
 
-def cite(section_ref: str, opening_words: str, count: int = 1) -> str:
+_PART_ID = re.compile(r"/p\d{3,}$")
+
+
+LEMMA_TEXT_WORDS = 250                  # get_lemma: lemma başına verilen en çok kelime (gerisi get_passage ile)
+LEMMA_NOTE = ("A lemma is the words of the verse a commentator quotes before explaining them; the parts after it, up "
+              "to the next lemma, are its explanation. Lemmas are detected mechanically (confidence: high = the "
+              "edition marks the words with braces, medium = two or more words match, low = one word): a reading aid, "
+              "not the commentator's own division, and not a link between works. A work in missing has no lemma for "
+              "these words: read its unit with find_ayah and read_section. Quote and cite each work apart.")
+
+
+def _wanted_words(word: str, words: list[str]) -> set[int]:
+    """İstenen kelimeler: numara ("3"), aralık ("2-3") ya da Arapça söz (iskelet eşleşmesi; ardışık)."""
+    w = word.strip()
+    if re.fullmatch(r"\d+(?:\s*-\s*\d+)?", w):
+        a, _, b = w.partition("-")
+        lo, hi = int(a), int(b or a)
+        return {i for i in range(lo, hi + 1) if 1 <= i <= len(words)}
+    want = [skeleton(x) for x in w.split() if skeleton(x)]
+    skel = [skeleton(x) for x in words]
+    for s in range(len(skel)):
+        if skel[s:s + len(want)] == want:
+            return set(range(s + 1, s + len(want) + 1))
+    if len(want) == 1:                          # tek kelime: önek ve ekleriyle ("الغيب" → "بالغيب")
+        hits = {i + 1 for i, x in enumerate(skel) if want[0] and want[0] in x}
+        return hits
+    return set()
+
+
+RENUMBERED_NOTE = ("The ids of this work were renumbered on 2026-12-01 (its long unpunctuated sentences were split "
+                   "into parts): {old} is now {new}. Use the new id from here on.")
+
+
+def unit_word(sentence_id: str) -> str:
+    """Atıf biriminin adı: A6'dan sonraki tefsirlerde "parça" (`…/p012`), öbürlerinde "cümle"."""
+    return "parça" if _PART_ID.search(sentence_id) else "cümle"
+
+
+def cite(section_ref: str, opening_words: str, count: int = 1, unit: str = "cümle") -> str:
     """Kullanıcıya gösterilen atıf: yol › “ilk kelimeler…”; ardışık cümlelerde “…” ile başlayan N cümle."""
     quoted = f"{section_ref} › “{opening_words}”"
-    return quoted if count == 1 else f"{quoted} ile başlayan {count} cümle"
+    return quoted if count == 1 else f"{quoted} ile başlayan {count} {unit}"
 
 
 # Arama sonuçlarına eklenen hatırlatma: claude.ai gibi genel istemcilerde model aramadan doğrudan cevaba geçiyordu
@@ -639,8 +677,38 @@ class Library:
 
     # ------------------------------------------------------------ cümleler
 
+    def _alias(self, sentence_id: str) -> tuple[str, str] | None:
+        """Yeniden numaralanmış eski kimliğin yeni karşılığı (ilk, son); tablo yoksa ya da kimlik eski değilse None (A6)."""
+        try:
+            row = self.conn.execute("SELECT new_first, new_last FROM sentence_aliases WHERE old_id = ?",
+                                    (sentence_id,)).fetchone()
+        except sqlite3.OperationalError:            # A6'dan önce kurulmuş veritabanı
+            return None
+        return (row[0], row[1]) if row else None
+
+    def resolve_old(self, passage_id: str) -> tuple[str, str | None]:
+        """Eski kimlik ya da aralık yenisine çevrilir; değişmediyse aynısı ve None. Not modele gider."""
+        first_id, _, last_id = passage_id.strip().partition("..")
+        first_id, last_id = first_id.strip(), last_id.strip()
+        full_last = (last_id if "/" in last_id else f"{first_id.rsplit('/', 1)[0]}/{last_id}") if last_id else ""
+        a = self._alias(first_id) if first_id else None
+        b = self._alias(full_last) if full_last else None
+        if not a and not b:
+            return passage_id, None
+        nf = a[0] if a else first_id
+        nl = (b[1] if b else full_last) if last_id else (a[1] if a else nf)
+        if nl == nf:
+            new = nf
+        elif nl.rsplit("/", 1)[0] == nf.rsplit("/", 1)[0]:
+            new = f"{nf}..{nl.rsplit('/', 1)[1]}"
+        else:
+            new = f"{nf}..{nl}"
+        return new, RENUMBERED_NOTE.format(old=passage_id.strip(), new=new)
+
     def _sentence(self, sentence_id: str) -> sqlite3.Row:
         row = self.conn.execute("SELECT * FROM sentences WHERE id = ?", (sentence_id,)).fetchone()
+        if row is None and (alias := self._alias(sentence_id)):      # A6: yeniden numaralanmış eski kimlik
+            row = self.conn.execute("SELECT * FROM sentences WHERE id = ?", (alias[0],)).fetchone()
         if row is None:
             raise LibraryError(f"No sentence with id {sentence_id!r}; ids come from search, read_section or find_sentence.")
         return row
@@ -648,9 +716,10 @@ class Library:
     def passage(self, passage_id: str, context: int = 0) -> dict:
         """Bir cümle ya da aralık ("…/c010..c015" veya iki tam kimlik), istenirse komşu cümlelerle.
         Ana metin cümlelerine bağlı hâşiyeler cümlenin altında gelir."""
+        passage_id, renumbered = self.resolve_old(passage_id)
         first_id, _, last_id = passage_id.partition("..")
         first = self._sentence(first_id.strip())
-        notes: list[str] = []
+        notes: list[str] = [renumbered] if renumbered else []
         if last_id:
             last_id = last_id.strip()
             if "/" not in last_id:                     # kısa biçim: aynı düğümde "c015"
@@ -660,7 +729,11 @@ class Library:
             if last["work"] != first["work"] or last["seq"] < first["seq"]:
                 raise LibraryError("A range must run forward inside one work: first..last.")
             if last["seq"] - first["seq"] >= MAX_RANGE:
-                raise LibraryError(f"Ranges are limited to {MAX_RANGE} sentences; use read_section for longer text.")
+                if not renumbered:
+                    raise LibraryError(f"Ranges are limited to {MAX_RANGE} sentences; use read_section for longer text.")
+                last = self.conn.execute("SELECT * FROM sentences WHERE work = ? AND seq = ?",
+                                         (first["work"], first["seq"] + MAX_RANGE - 1)).fetchone()
+                notes.append(f"The old id covers more than {MAX_RANGE} parts; shown up to {last['id']}.")
         else:
             last = first
 
@@ -707,7 +780,8 @@ class Library:
             elif len(rows) > MAX_CITED:
                 notes.append(f"Cite at most {MAX_CITED} consecutive sentences at once; quote the key part.")
             else:
-                result["cite_as"] = cite(node["ref"], opening(rows[0]["incipit"], rows[0]["text"]), len(rows))
+                result["cite_as"] = cite(node["ref"], opening(rows[0]["incipit"], rows[0]["text"]), len(rows),
+                                         unit_word(rows[0]["id"]))
         if not hasiye_only:
             total = self.conn.execute("SELECT count(*) FROM sentences WHERE node_id = ? AND hasiye = 0",
                                       (node["id"],)).fetchone()[0]
@@ -727,7 +801,7 @@ class Library:
             return self._sentence(sentence_id), None
         except LibraryError:
             node_id, _, local = sentence_id.rpartition("/")
-            number = re.fullmatch(r"c(\d+)", local)
+            number = re.fullmatch(r"[cp](\d+)", local)
             last = self.conn.execute("SELECT * FROM sentences WHERE node_id = ? AND hasiye = 0 ORDER BY n DESC LIMIT 1",
                                      (node_id,)).fetchone()
             if number is None or last is None or int(number[1]) <= last["n"]:
@@ -1174,6 +1248,70 @@ class Library:
     def _classical_works(self) -> dict[str, sqlite3.Row]:
         return {r["slug"]: r for r in self.conn.execute(
             "SELECT slug, title, author FROM works WHERE collection = ? AND built = 1 ORDER BY ord", (Collection.TEFSIR,))}
+
+    def lemma(self, sura: str, ayah: int, word: str | None = None, max_words: int = LEMMA_TEXT_WORDS) -> dict:
+        """A6.4: âyetin sözlerini müfessirlerin nasıl şerh ettiği (lemma katmanı, `tefsir_lemma.py`). `word` verilmezse
+        âyetin bütün lemmaları eser eser; verilirse yalnız o sözü kapsayanlar: kelime numarası ("3"), aralık ("2-3")
+        ya da Arapça söz ("بالغيب"). Her lemmanın parça aralığı, atfı ve metni (uzunsa kesilir, `get_passage` ile
+        sürer)."""
+        number = self._sura_number(sura)
+        row = self.conn.execute("SELECT text_simple FROM quran_ayahs WHERE sura = ? AND ayah = ?",
+                                (number, ayah)).fetchone()
+        if row is None:
+            raise LibraryError(f"No verse {number}:{ayah}.")
+        words = row[0].split()
+        try:
+            rows = self.conn.execute(
+                "SELECT * FROM tefsir_lemmas WHERE sura = ? AND genel = 0 AND ayah_start <= ? AND ayah_end >= ?",
+                (number, ayah, ayah)).fetchall()
+        except sqlite3.OperationalError:
+            raise LibraryError("This library has no lemma layer.") from None
+        wanted = _wanted_words(word, words) if word else None
+        if word and not wanted:
+            raise LibraryError(f"{word!r} is not a word of {number}:{ayah}; the verse's words are numbered in "
+                               "verse.words.")
+        works = self._classical_works()
+        out: dict[str, dict] = {}
+        for r in rows:
+            lo = r["word_start"] if r["ayah_start"] == ayah else 1
+            hi = r["word_end"] if r["ayah_end"] == ayah else len(words)
+            if wanted and not (wanted & set(range(lo, hi + 1))):
+                continue
+            if r["work"] not in works:
+                continue
+            first, last = self._sentence(r["first_id"]), self._sentence(r["last_id"])
+            parts = self.conn.execute("SELECT id, text, incipit FROM sentences WHERE node_id = ? AND seq BETWEEN ? AND ?"
+                                      " ORDER BY seq", (first["node_id"], first["seq"], last["seq"])).fetchall()
+            text, count = [], 0
+            for p in parts:
+                if count >= max_words:
+                    break
+                text.append(p["text"])
+                count += len(p["text"].split())
+            span = r["first_id"] if r["first_id"] == r["last_id"] else f"{r['first_id']}..{r['last_id'].rsplit('/', 1)[1]}"
+            item = {"words": f"{number}:{r['ayah_start']}:{r['word_start']}"
+                             + (f"-{r['word_end']}" if (r["ayah_end"], r["word_end"]) != (r["ayah_start"], r["word_start"])
+                                and r["ayah_end"] == r["ayah_start"] else
+                                f"-{r['ayah_end']}:{r['word_end']}" if r["ayah_end"] != r["ayah_start"] else ""),
+                    "lemma": r["text"], "confidence": r["confidence"], "id": span, "parts": len(parts),
+                    "cite_as": cite(self._node(first["node_id"])["ref"], opening(parts[0]["incipit"], parts[0]["text"]),
+                                    len(parts), unit_word(parts[0]["id"])) if len(parts) <= MAX_CITED
+                    else hit_cite(first["ref"], parts[0]["incipit"], parts[0]["text"]),
+                    "text": " ".join(text)}
+            if len(text) < len(parts) or count > max_words:
+                item["truncated"] = True
+            entry = out.setdefault(r["work"], {"work": r["work"], "title": works[r["work"]]["title"],
+                                               "author": works[r["work"]]["author"], "lemmas": []})
+            entry["lemmas"].append(item)
+        order = {slug: n for n, slug in enumerate(works)}
+        result = {"verse": {"ref": self._verse_ref(number, ayah, ayah),
+                            "words": [{"n": i, "word": w} for i, w in enumerate(words, 1)]},
+                  "commentaries": sorted(out.values(), key=lambda e: order[e["work"]]),
+                  "missing": [works[w]["title"] for w in works if w not in out],
+                  "note": LEMMA_NOTE}
+        if word:
+            result["asked"] = {"word": word, "numbers": sorted(wanted)}
+        return result
 
     def _classical(self, sura: int, ayah: int, limit: int = MAX_LINKS) -> list[dict]:
         """Âyetin müfessirlerin eserlerindeki yerleri (T6): âyeti işleyen birim (yapı bağı) ve şerhteki alıntıları

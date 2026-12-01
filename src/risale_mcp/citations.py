@@ -47,7 +47,7 @@ from dataclasses import dataclass, field
 
 from risale_mcp.catalog import Group
 from risale_mcp.headings import parse_heading
-from risale_mcp.library import MAX_CITED, REF_SEP, Library, LibraryError, cite, opening
+from risale_mcp.library import MAX_CITED, REF_SEP, Library, LibraryError, cite, opening, unit_word
 from risale_mcp.normalize import parse_ordinal, search_words
 
 MAX_TITLE_WORDS = 12        # bir başlık en çok bu kadar kelime sayılır
@@ -626,6 +626,8 @@ class CitationChecker:
                 "note": CITE_NOTE}
 
     def _source(self, source_id: str, quote: str | None) -> dict:
+        asked = source_id
+        source_id, renumbered = self.library.resolve_old(source_id)          # A6: eski kimlik yenisine
         first_id, _, last_id = source_id.strip().partition("..")
         try:
             first = self.library._sentence(first_id.strip())
@@ -639,7 +641,7 @@ class CitationChecker:
         scope = ("paragraph_id = ?", first["paragraph_id"]) if first["hasiye"] else ("node_id = ? AND hasiye = 0", first["node_id"])
         rows = self.conn.execute(f"SELECT * FROM sentences WHERE {scope[0]} AND seq BETWEEN ? AND ? ORDER BY seq",
                                  (scope[1], first["seq"], max(first["seq"], last["seq"]))).fetchall()
-        record: dict = {"id": source_id}
+        record: dict = {"id": source_id, **({"asked_id": asked, "note": renumbered} if renumbered else {})}
         problems = []
         if last["seq"] < first["seq"]:
             problems.append("A range runs forward: first..last.")
@@ -651,7 +653,7 @@ class CitationChecker:
                             "cite the key sentences or split the passage.")
             rows = rows[:MAX_CITED]
         section = first["ref"].rsplit(REF_SEP, 1)[0] if first["hasiye"] else self.nodes[first["node_id"]].ref
-        record["cite_as"] = cite(section, _opening(rows[0]), len(rows))
+        record["cite_as"] = cite(section, _opening(rows[0]), len(rows), unit_word(rows[0]["id"]))
         if quote and (parts := _block_parts(quote)):
             covered = _key(" ".join(r["text"] for r in rows))
             if not all(p in covered for p in parts):

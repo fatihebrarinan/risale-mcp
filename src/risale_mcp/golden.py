@@ -222,9 +222,9 @@ class Checker:
                 read.add(call.arguments.get("id") or "")
             elif call.name == "get_passage":
                 first = call.arguments.get("id", "").split("..")[0]
-                read.add(re.sub(r"/c\d+(/.*)?$", "", first))
+                read.add(re.sub(r"/[cp]\d+(/.*)?$", "", first))
             elif call.name == "find_sentence" and call.result:
-                read |= {re.sub(r"/c\d+(/.*)?$", "", m["id"]) for m in json.loads(call.result).get("matches", [])}
+                read |= {re.sub(r"/[cp]\d+(/.*)?$", "", m["id"]) for m in json.loads(call.result).get("matches", [])}
         return read - {""}
 
     def title(self, node_id: str) -> str:

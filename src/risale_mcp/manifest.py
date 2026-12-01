@@ -159,9 +159,9 @@ class Changes:
 def _node_of(sentence_id: str) -> str:
     """Cümlenin düğümü (hâşiye cümlesinde ana cümlenin düğümü): kimlikten, veritabanına bakmadan."""
     parts = sentence_id.split("/")
-    while parts and not (parts[-1].startswith("c") and parts[-1][1:].isdigit()):
+    while parts and not (parts[-1].startswith(("c", "p")) and parts[-1][1:].isdigit()):
         parts.pop()
-    while parts and (parts[-1].startswith(("c", "h", "s")) and parts[-1][1:].isdigit()):
+    while parts and (parts[-1].startswith(("c", "p", "h", "s")) and parts[-1][1:].isdigit()):
         parts.pop()
     return "/".join(parts)
 

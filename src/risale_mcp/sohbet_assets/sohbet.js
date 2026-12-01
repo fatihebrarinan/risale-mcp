@@ -581,14 +581,15 @@ let catalog = [];                       // parçalar, numara sırasıyla
 
 function num(src) { const p = pieceOf.get(src); return p ? p.g : src.n; }
 
-const SENTENCE_ID = /^(.+)\/c(\d{3,})(?:\.\.c(\d{3,}))?$/;
+const SENTENCE_ID = /^(.+)\/[cp](\d{3,})(?:\.\.[cp](\d{3,}))?$/;   // A6: tefsirin parçası `…/p012`
+const unitLetter = (id) => (String(id).match(/\/([cp])\d{3,}(?:\.\.|$)/) || [, "c"])[1];
 const pad = (n) => String(n).padStart(3, "0");
 
 function span(src) {                    // birleşebilen kaynakta {node, start, end}
   if (!src.id || src.problem || src.unverified) return null;
   const m = src.id.match(SENTENCE_ID);
   if (!m || /\/c\d{3,}\/[hs]\d+$/.test(m[1])) return null;          // hâşiye ve şerh cümlesi birleşmez
-  return { node: m[1], start: Number(m[2]), end: Number(m[3] || m[2]) };
+  return { node: m[1], start: Number(m[2]), end: Number(m[3] || m[2]), letter: unitLetter(src.id) };
 }
 
 function libHeader(src) {               // S13.17: künyesi tek parça olan kaynakta (hadis) başlık kütüphanenin adı
@@ -619,7 +620,7 @@ function numberSources() {
         piece = byKey.get(src.id ? src.id + (src.problem || src.unverified ? "!" : "") : `#${i}:${src.n}`) || null;
       }
       if (!piece) {
-        piece = { g: catalog.length + 1, node: sp && sp.node, start: sp && sp.start, end: sp && sp.end,
+        piece = { g: catalog.length + 1, node: sp && sp.node, start: sp && sp.start, end: sp && sp.end, letter: sp && sp.letter,
           first: src, header: libHeader(src), members: [], turns: [] };
         catalog.push(piece);
         if (!sp) byKey.set(src.id ? src.id + (src.problem || src.unverified ? "!" : "") : `#${i}:${src.n}`, piece);
@@ -633,8 +634,9 @@ function numberSources() {
 
 function pieceId(piece) {               // parçanın metni istenirken
   if (!piece.node) return piece.first.id;
-  return piece.start === piece.end ? `${piece.node}/c${pad(piece.start)}`
-    : `${piece.node}/c${pad(piece.start)}..c${pad(piece.end)}`;
+  const L = piece.letter || "c";
+  return piece.start === piece.end ? `${piece.node}/${L}${pad(piece.start)}`
+    : `${piece.node}/${L}${pad(piece.start)}..${L}${pad(piece.end)}`;
 }
 
 function pieceLabel(piece) {            // "“İlk kelimeler…”" ya da "“İlk kelimeler…” ile başlayan 3 cümle"

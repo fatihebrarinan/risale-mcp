@@ -199,6 +199,13 @@ def cmd_tefsir(args: argparse.Namespace) -> None:
     print(f"openiti: {', '.join(tefsir.TEXTS)}")
 
 
+def cmd_elmalili(args: argparse.Namespace) -> None:
+    # E6 (A yolu): archive.org'daki Mürşit metni, sûre başına bir PDF.
+    from risale_mcp.sources import archive_org
+    done = archive_org.fetch(RAW_DIR / "archive_org" / "elmalili", PoliteClient(args.delay), refresh=args.refresh)
+    print(f"archive.org elmalili: {len(done)} sûre")
+
+
 def cmd_klasik(args: argparse.Namespace) -> None:
     # Klasik eserler (E2, `docs/e2-adaylar.md`): seçilen sürümler ve karşılaştırma sürümleri.
     klasik.fetch(RAW_DIR / "openiti", PoliteClient(args.delay), refresh=args.refresh)
@@ -268,6 +275,10 @@ def main() -> None:
     tafsir.add_argument("--refresh", action="store_true", help="diskte olsa da yeniden indir")
     tafsir.add_argument("--delay", type=float, default=2.0, help="istekler arası bekleme (sn)")
     tafsir.set_defaults(func=cmd_tefsir)
+    elm = sub.add_parser("elmalili", help="Elmalılı'nın Hak Dîni Kur'ân Dili (archive.org, E6)")
+    elm.add_argument("--refresh", action="store_true", help="diskte olsa da yeniden indir")
+    elm.add_argument("--delay", type=float, default=2.0, help="istekler arası bekleme (sn)")
+    elm.set_defaults(func=cmd_elmalili)
     classic = sub.add_parser("klasik", help="klasik eserler (E2; OpenITI, sabit commit)")
     classic.add_argument("--refresh", action="store_true", help="diskte olsa da yeniden indir")
     classic.add_argument("--delay", type=float, default=2.0, help="istekler arası bekleme (sn)")

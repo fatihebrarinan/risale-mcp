@@ -42,6 +42,7 @@ from risale_mcp.normalize import search_words
 from risale_mcp.paths import HADIS_PATH, INTERIM_DIR, QURAN_PATH, RAW_DIR, ROOT
 from risale_mcp.profiles import KISISEL, PROFILES, Profile
 from risale_mcp.hadis_okumalar import READINGS_PATH
+from risale_mcp import kimlik_esleme, tefsir_lemma
 from risale_mcp.lugat import LUGAT_PATH
 from risale_mcp.hadis_bolge import REGION_PATH
 from risale_mcp.arabic_kinds import AYAH_FIXES, AYAH_SUSPECTS, Classifier, read_meal_evidence, write_report
@@ -720,6 +721,22 @@ def _insert_quran(conn: sqlite3.Connection, quran: Quran, report: BuildReport) -
         report.counts["quran_ayahs"] += len(sura["ayahs"])
 
 
+def _insert_sentence_aliases(conn: sqlite3.Connection, report: BuildReport) -> None:
+    """Yeniden numaralanan cümlelerin eski kimlikleri (A6; `kimlik_esleme.py`): yalnız profildeki eserlerinki, ve
+    yalnız hedefi bu veritabanında olanlar."""
+    works = {r[0] for r in conn.execute("SELECT slug FROM works WHERE built = 1")}
+    rows = []
+    for old, new, work in kimlik_esleme.load_all(works):
+        first, _, last = new.partition("..")
+        if last and "/" not in last:
+            last = first.rsplit("/", 1)[0] + "/" + last
+        rows.append((old, first, last or first, work, None))
+    present = {r[0] for r in conn.execute("SELECT id FROM sentences")} if rows else set()
+    rows = [r for r in rows if r[1] in present and r[2] in present and r[0] not in present]
+    conn.executemany("INSERT INTO sentence_aliases VALUES (?, ?, ?, ?, ?)", rows)
+    report.counts["sentence_aliases"] = len(rows)
+
+
 def _insert_lugat(conn: sqlite3.Connection, path: Path, report: BuildReport) -> None:
     data = json.loads(path.read_text(encoding="utf-8"))
     conn.executemany("INSERT INTO lugat VALUES (?, ?, ?, ?, ?)", [
@@ -744,6 +761,13 @@ def _insert_book(conn: sqlite3.Connection, book: dict, suras: SuraNames, quran: 
                       for g in book.get("gaps", [])])
     conn.executemany("INSERT INTO node_aliases VALUES (?, ?, ?, ?)",
                      [(a["old"], a["new"], work, a.get("note")) for a in book.get("aliases", [])])
+    if quran is not None and WORK_BY_SLUG.get(work) and WORK_BY_SLUG[work].collection == Collection.TEFSIR:
+        rows = tefsir_lemma.book_lemmas(book, quran)            # A6.3: lemma katmanı, her kurulumda
+        conn.executemany("INSERT INTO tefsir_lemmas VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", [
+            (work, g["node_id"], g["first"], g["last"], g["sura"], g.get("ayah_start"), g.get("word_start"),
+             g.get("ayah_end"), g.get("word_end"), g.get("text"), g.get("guven"), g.get("yontem"), int(bool(g.get("genel"))))
+            for g in rows])
+        report.counts["tefsir_lemmas"] += sum(not g.get("genel") for g in rows)
     c = report.counts
     c["nodes"] += len(book["outline"])
     c["paragraphs"] += len(book["paragraphs"])
@@ -884,6 +908,7 @@ def build(books_dir: Path | Iterable[Path], out: Path, quran_path: Path | None =
                     _insert_readings(conn, READINGS_PATH, report)
             if lugat_path and lugat_path.exists():
                 _insert_lugat(conn, lugat_path, report)
+            _insert_sentence_aliases(conn, report)
             sura_rows = suras.rows()
             # Veride hiç numarasıyla geçmeyen sûreler de adıyla aranabilsin (Kur'ân katmanının Türkçe adları).
             learned = {key for key, _, _ in sura_rows}

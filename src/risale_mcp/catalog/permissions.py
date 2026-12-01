@@ -20,6 +20,7 @@ class Kind(StrEnum):
     LICENCE = "lisans"         # genel lisans ya da telif bildirimiyle serbest
     UNRECORDED = "kayit-yok"   # izin kaydı yok
     REFUSED = "reddetti"       # kaynak izin vermedi
+    PUBLIC_DOMAIN = "kamu"     # telifi düşmüş eser; yayımlandığı yer yazım ve imlânın hakkını saklamıyor
 
 
 @dataclass(frozen=True)
@@ -32,7 +33,7 @@ class Permission:
 
     @property
     def public(self) -> bool:
-        return self.kind in (Kind.GRANTED, Kind.LICENCE)
+        return self.kind in (Kind.GRANTED, Kind.LICENCE, Kind.PUBLIC_DOMAIN)
 
 
 PERMISSIONS: dict[str, Permission] = {p.key: p for p in (
@@ -51,6 +52,9 @@ PERMISSIONS: dict[str, Permission] = {p.key: p for p in (
     Permission("openiti", "OpenITI (KITAB projesi, Aga Khan University)", Kind.LICENCE,
                "CC BY-NC-SA 4.0: kaynak gösterilir (dosya ve sürüm), ticari kullanılmaz, aynı lisansla paylaşılır",
                "Lisans (Zenodo sürüm kaydı)"),
+    Permission("archive-org-elmalili", "archive.org (ElmaliliKuranTefsiri; Mürşit 3.2 metni)", Kind.PUBLIC_DOMAIN,
+               "Müellif 1942'de vefat etti, telif 2013'te düştü; sayfada telif ya da hak saklı notu yok; kaynak "
+               "gösterilir", "Kullanıcının kararı 2026-11-22 (avukat görüşü) ve 2026-12-01 (A yolu)"),
     Permission("yeniasya", "Yeni Asya", Kind.UNRECORDED, "Ortak proje planda; mevcut veri kullanılmıyor", "Kayıt yok"),
 )}
 
@@ -59,14 +63,14 @@ PERMISSIONS: dict[str, Permission] = {p.key: p for p in (
 SOURCE_LABELS = {
     "erisale": "e-Risale", "risaleoku": "risaleoku.com", "kesif": "Keşif Yolculukları Risale-i Nur Eğitim Programı",
     "nurpedia": "nurpedia.org", "openiti": "OpenITI", "kastamonur": "kastamonur.com",
-    "risale-online": "risale.online", "rasaelalnour": "rasaelalnour.com",     # yalnız yerel (`private`) eserler
+    "risale-online": "risale.online", "rasaelalnour": "rasaelalnour.com", "archive-org-elmalili": "archive.org",     # yalnız yerel (`private`) eserler
 }
 
 SITE_PERMISSION = {
     Site.ERISALE: "erisale", Site.RISALEOKU_APP: "risaleoku", Site.RISALEOKU: "risaleoku", Site.KESIF: "kesif",
     Site.KASTAMONUR: "kastamonur", Site.KULLANICI: "kullanici", Site.RISALE_ONLINE: "risale-online",
     Site.RASAELALNOUR: "rasaelalnour", Site.YENIASYA: "yeniasya", Site.NURPEDIA: "nurpedia",
-    Site.OPENITI: "openiti",
+    Site.OPENITI: "openiti", Site.ARCHIVE_ORG: "archive-org-elmalili",
 }
 
 

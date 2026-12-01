@@ -86,10 +86,10 @@ CACHE_WRITE, CACHE_READ = 1.25, 0.10
 
 INLINE_QUOTE = re.compile(r"[\"“]([^\"“”]{8,})[\"”]\s*$")
 # Düz metne yazılmış kimlik ya da cümle numarası: "(sozler/1/c016)", "(c033)", "(c034–c036)", "sozler/1/c016"
-_ID = r"(?:[a-z0-9][a-z0-9-]*/)*c\d{3}(?:/[hs]\d+/c\d{3})?"
-BARE_ID = re.compile(rf"[ \t]*\(\s*{_ID}(?:\s*(?:\.\.|[–—-])\s*{_ID})?\s*\)|(?<![\w/])[a-z][a-z0-9-]*(?:/[a-z0-9-]+)+/c\d{{3}}\b"
+_ID = r"(?:[a-z0-9][a-z0-9-]*/)*[cp]\d{3,}(?:/[hs]\d+/c\d{3})?"            # A6: tefsirin parçası `…/p012`
+BARE_ID = re.compile(rf"[ \t]*\(\s*{_ID}(?:\s*(?:\.\.|[–—-])\s*{_ID})?\s*\)|(?<![\w/])[a-z][a-z0-9-]*(?:/[a-z0-9-]+)+/[cp]\d{{3,}}\b"
                      # S13.11: cümle içinde tek başına "c013" ("(c013 sonrası … karşılaştırması)")
-                     rf"|(?<![\w/\[])c\d{{3}}(?:\.\.c\d{{3}})?\b(?![\]/])")
+                     rf"|(?<![\w/\[])[cp]\d{{3,}}(?:\.\.[cp]\d{{3,}})?\b(?![\]/])")
 MARK = re.compile(r"\[\[\s*([^\[\]\s]+?)\s*\]\]")
 RELOCATE_CANDIDATES = 30      # başka yerde aranan alıntının bakılan en çok geçişi
 SOURCES_HEADING = re.compile(r"^\s*(?:#{1,6}\s*)?(?:\*\*)?(?:Kaynaklar|Kaynakça|Sources)(?:\*\*)?\s*:?\s*(?:\*\*)?\s*$",
@@ -2112,7 +2112,7 @@ def reads_note(n: int, calls, library=None) -> str:
 
 
 _READ_CALL = re.compile(r"^(?:(read_section|get_outline)\(section=|get_passage\(id=)([^,)\s]+)")
-_SENTENCE_PART = re.compile(r"/c\d{3}(?:/[hs]\d+/c\d{3})?(?:\.\.c\d{3})?$")
+_SENTENCE_PART = re.compile(r"/[cp]\d{3,}(?:/[hs]\d+/c\d{3})?(?:\.\.[cp]\d{3,})?$")
 
 
 def read_place(library, call: str) -> str:
@@ -2160,7 +2160,7 @@ def foreign_read_ids(calls: list) -> set[str]:
         if place := (args or {}).get("section"):         # okunan bölümün kendisi
             out.add(f"{head}:{place}")
     return out
-_RESULT_ID = re.compile(r'"id"\s*:\s*"([^"]+/c\d{3}(?:/[hs]\d+/c\d{3})?)"')
+_RESULT_ID = re.compile(r'"id"\s*:\s*"([^"]+/[cp]\d{3,}(?:/[hs]\d+/c\d{3})?)"')
 
 
 def read_ids(calls: list) -> set[str]:

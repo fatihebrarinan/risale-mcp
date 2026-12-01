@@ -9,12 +9,14 @@ paragrafın sayfası bilinmiyorsa cümleninki de yoktur.
 
 
 def _page(value: str) -> dict:
+    if "/" not in value:                          # ciltsiz sayfa (Elmalılı: Eser Neşriyat'ın sayfası ciltler boyunca)
+        return {"page": int(value)}
     volume, page = value.split("/")
     return {"volume": int(volume), "page": int(page)}
 
 
 def label(printed: dict) -> str:
-    return f"{printed['volume']}/{printed['page']}"
+    return f"{printed['volume']}/{printed['page']}" if printed.get("volume") else str(printed["page"])
 
 
 def apply(data: dict) -> int:

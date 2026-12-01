@@ -69,6 +69,7 @@ class Site(StrEnum):
     KULLANICI = "kullanici"          # kullanıcının sağladığı dosya (PDF): internette serbest metni olmayan eserler
     NURPEDIA = "nurpedia"            # nurpedia.org (MediaWiki): Rumuzat-ı Semaniye'nin metni
     OPENITI = "openiti"              # OpenITI (KITAB projesi): klasik eserlerin sabit commit'teki sürümleri (`sources/openiti.py`)
+    ARCHIVE_ORG = "archive_org"      # archive.org: Elmalılı'nın Hak Dîni Kur'ân Dili (Mürşit metni, PDF; E6)
 
 
 # Bu kaynaklardaki eserler ana metin sayılmaz: ana ciltlerde de geçen parçaları oraya eşlenir.

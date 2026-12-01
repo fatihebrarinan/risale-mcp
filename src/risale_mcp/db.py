@@ -386,6 +386,38 @@ CREATE TABLE node_aliases (
     note    TEXT
 );
 
+-- Yeniden numaralanan cümlelerin eski kimlikleri (A6; `kimlik_esleme.py`): eski kimlik metnin aynı yerini kaplayan
+-- yeni cümleye ya da aralığa (`new_first`..`new_last`) çözülür. Eşleme silinmez. Tablo A6'dan önceki veritabanlarında
+-- yoktur (şema sürümü artmadı): kütüphane varsa kullanır.
+CREATE TABLE sentence_aliases (
+    old_id    TEXT PRIMARY KEY,
+    new_first TEXT NOT NULL,
+    new_last  TEXT NOT NULL,
+    work      TEXT NOT NULL,
+    note      TEXT
+);
+
+-- Tefsirin lemma katmanı (A6.3; `tefsir_lemma.py`, her kurulumda hesaplanır): birimin `first_id`..`last_id`
+-- parçaları âyetin `ayah_start`:`word_start` .. `ayah_end`:`word_end` sözünü şerh eder (`text`); `genel` 1 ise
+-- birimin ilk lemmasından önceki kısım (âyetin geneli). Kelime adresi Tanzil'in harekesiz metninin boşluklarından.
+CREATE TABLE tefsir_lemmas (
+    work        TEXT NOT NULL,
+    node_id     TEXT NOT NULL,
+    first_id    TEXT NOT NULL,
+    last_id     TEXT NOT NULL,
+    sura        INTEGER NOT NULL,
+    ayah_start  INTEGER,
+    word_start  INTEGER,
+    ayah_end    INTEGER,
+    word_end    INTEGER,
+    text        TEXT,
+    confidence  TEXT,
+    method      TEXT,
+    genel       INTEGER NOT NULL DEFAULT 0
+);
+CREATE INDEX tefsir_lemmas_verse ON tefsir_lemmas (sura, ayah_start);
+CREATE INDEX tefsir_lemmas_node ON tefsir_lemmas (node_id);
+
 CREATE TABLE gaps (
     work           TEXT NOT NULL REFERENCES works(slug),
     node_id        TEXT NOT NULL,

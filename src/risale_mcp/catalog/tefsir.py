@@ -29,6 +29,9 @@ _MVP = tuple(
          "Shamela0020855", "Dâru'l-Kütübi'l-Mısriyye, 2. baskı 1384"),
         ("nesefi", "Medâriku't-Tenzîl", "Ebü'l-Berekât en-Nesefî", "Yûsuf Ali Bedîvî",
          "Shamela0001394", "Dâru'l-Kelimi't-Tayyib, 1419"),
+        # E6 (A6, 2026-12-01): muhakkik üst bilgide; OpenITI sürümünde baskının editör bölümleri çıkarılmış
+        ("bahr", "el-Bahru'l-Muhît", "Ebû Hayyân el-Endelüsî", "Sıdkî Muhammed Cemîl",
+         "Shamela0023591", "Dâru'l-Fikr, Beyrut, 1420"),
         ("ibnkesir", "Tefsîru'l-Kur'âni'l-Azîm", "İbn Kesîr", "Sâmî b. Muhammed Selâme",
          "Shamela0008473", "Dâru Tayyibe, 2. baskı 1420"),
         ("celaleyn", "Tefsîru'l-Celâleyn", "Celâleddîn el-Mahallî ve Celâleddîn es-Suyûtî", None,
@@ -41,7 +44,18 @@ _MVP = tuple(
     )
 )
 
+# E6 (2026-12-01): Türkçe tefsir; Arapçası çözülmeden adresle (`books/elmalili.py`). Türkçe olduğu için tefsir
+# sunucusunda eser verilmemiş aramaya girmez (`SEARCH_EXCLUDED`), `find_ayah`'ta vefat sırasıyla sonda gelir.
+_ELMALILI = (
+    Work("elmalili", "Hak Dîni Kur'ân Dili", Group.TEFSIR, SourceRef(Site.ARCHIVE_ORG, "ElmaliliKuranTefsiri"),
+         language="tr", private=True, collection=Collection.TEFSIR, author="Elmalılı Muhammed Hamdi Yazır",
+         note="archive.org ElmaliliKuranTefsiri (Mürşit 3.2 metni, sadeleştirilmemiş; Eser Neşriyat 1979 baskısının "
+              "sayfaları). Arapçası eski bir yazı tipinin kodlarıyla: metne yazılmadı, Kur'ân'da yeri bulunanların "
+              "yerinde adres, öbürlerinde \"[Arapça: çözülemedi]\"."),
+)
+SEARCH_EXCLUDED = frozenset({"elmalili"})
+
 # Katalog sırası müellifin vefatına göre (hicrî): araçlar müfessirleri bu sırayla verir (`find_ayah` classical_works).
-DIED = {"taberi": 310, "maturidi": 333, "kessaf": 538, "razi": 606, "kurtubi": 671, "beyzavi": 685, "nesefi": 710,
-        "ibnkesir": 774, "celaleyn": 864, "durr": 911, "ebussuud": 982, "bursevi": 1127, "alusi": 1270}
-TEFSIR_WORKS: tuple[Work, ...] = tuple(sorted(_BEYZAVI + _MVP, key=lambda w: DIED[w.slug]))
+DIED = {"taberi": 310, "maturidi": 333, "kessaf": 538, "razi": 606, "kurtubi": 671, "beyzavi": 685, "nesefi": 710, "bahr": 745,
+        "ibnkesir": 774, "celaleyn": 864, "durr": 911, "ebussuud": 982, "bursevi": 1127, "alusi": 1270, "elmalili": 1361}
+TEFSIR_WORKS: tuple[Work, ...] = tuple(sorted(_BEYZAVI + _MVP + _ELMALILI, key=lambda w: DIED[w.slug]))

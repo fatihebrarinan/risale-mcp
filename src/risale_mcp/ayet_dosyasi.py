@@ -76,7 +76,37 @@ async def tefsir_part(client, sura: int, ayah: int) -> dict:
                           "words": words, "share": round(words / verses)})
         works.append(entry)
     ranked = sorted((w for w in works if w.get("unit")), key=lambda w: -w["share"])
-    return {"works": works, "read_first": [w["unit"] for w in ranked[:READ_FIRST]]}
+    out = {"works": works, "read_first": [w["unit"] for w in ranked[:READ_FIRST]]}
+    if by_word := await _by_word(client, sura, ayah):
+        out["by_word"] = by_word
+        out["by_word_note"] = BY_WORD_NOTE
+    return out
+
+
+BY_WORD_NOTE = ("by_word: for each word of the verse, the parts of each tafsir that explain it (a lemma: the words "
+                "the commentator quotes before explaining them; detected mechanically, a reading aid). When the "
+                "question is about a word or phrase of the verse, read those ranges with tefsir_get_passage "
+                "instead of the whole unit; quote and cite each tafsir apart.")
+
+
+async def _by_word(client, sura: int, ayah: int) -> list[dict] | None:
+    """A6.4: âyetin sözleri ve her sözü şerh eden tefsir parçaları (iç araç `get_lemma`; metinsiz, kısa). Araç yoksa
+    (eski sunucu) None."""
+    text, error = await client.call("get_lemma", {"sura": str(sura), "ayah": ayah})
+    if error:
+        return None
+    data = json.loads(text)
+    words = {w["n"]: {"n": w["n"], "word": w["word"], "explained_by": []} for w in data["verse"]["words"]}
+    for c in data.get("commentaries", []):
+        for lem in c["lemmas"]:
+            m = re.match(r"\d+:(\d+):(\d+)(?:-(\d+))?", lem["words"])
+            if not m or int(m.group(1)) != ayah:
+                continue
+            first, last = int(m.group(2)), int(m.group(3) or m.group(2))
+            for n in range(first, last + 1):
+                if n in words:
+                    words[n]["explained_by"].append({"work": c["work"], "id": lem["id"], "parts": lem["parts"]})
+    return [w for w in words.values() if w["explained_by"]] or None
 
 
 async def verse_file(library, libraries, sura: str, ayah: int, hadis_open: bool) -> dict:

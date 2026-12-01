@@ -46,6 +46,15 @@ Bize özel bir izin değildir; yayımlanan şartlara uyarak kullanıyoruz.
 | Hadith API (fawazahmed0/hadith-api) | Unlicense. Yalnız Arapça ve dereceler; `tur-*` mealler alınmaz, mütercimleri belli değil | Hadis dereceleri (Aşama 14), genel sunucuda eşleşen rivayetlerle |
 | Türkiye Diyanet Vakfı meali (Tanzil üzerinden) | Ticari olmayan kullanım; ortak derlemlere girerse Vakıf'tan izin gerekir | Genel sunucuda. Diyanet İşleri Başkanlığı meali 2026-11-12'de çıkarıldı (bkz. Reddeden) |
 
+## Telifi düşmüş, kaynağı hak saklamayan
+
+Kullanıcının kararı (2026-11-22, bir avukatla görüştükten sonra): telifi bitmiş eseri internette yayımlayan onu
+kullanıma açmıştır; amaç ticari değil; yazım ve imlânın hakkının saklı olduğunu **açıkça belirtmeyen** yerden alınabilir.
+
+| Kaynak | Şart | Şu anki kullanım |
+|---|---|---|
+| archive.org `ElmaliliKuranTefsiri` (Mürşit 3.2 metni, 2015; Eser Neşriyat 1979 baskısının sayfaları) | Elmalılı Hamdi Yazır 1942'de vefat etti, telif 2013'te düştü; öğede telif ya da hak saklı notu yok, lisans alanı boş; kaynak gösterilir ("archive.org") | Hak Dîni Kur'ân Dili (E6, A yolu; 2026-12-01, Türkiye Yazma Eserler Kurumu'ndan cevap gelmediği için kullanıcının kararı). Tefsir sunucusunda. Arapçası eski yazı tipinin kodlarıyla: metne yazılmadı (`books/elmalili.py`) |
+
 ## Açık izin kaydı olmayanlar
 
 Bu kaynaklar için izin kaydı bulunamadı. Rumuzat'ın açık meselesi 2026-11-04'te kapandı: metin izin veren

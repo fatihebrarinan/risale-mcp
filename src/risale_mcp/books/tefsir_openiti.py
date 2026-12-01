@@ -57,6 +57,22 @@ ANCHOR_WORDS = 60             # birimin ilk kaç kelimesinde dizi aranır
 MIN_SCORE = 1.0               # bir yerin kabulü: onu gösteren dizilerin 1/sıklık toplamı
 SHORT_GRAM = 3                # kısa birimde (az kelime) ek dizi uzunluğu
 MAX_PLACES = 200              # bundan sık geçen dizi aday üretmez (puanı zaten çok küçük)
+# A6 (2026-12-01): 100 kelimede bundan az cümle sonu işareti (. ؟ !) taşıyan eserde kaynağın paragrafları korunur.
+# Ölçüm: Taberî 1,08, Âlûsî 1,41, Bursevî 1,63, Râzî 1,69; İbn Kesîr 3,32 ve üstü (Mâtürîdî, Beyzâvî, Keşşâf, Kurtubî)
+# noktalamaya göre birleştirir. Celâleyn, ed-Dürrü'l-Mensûr, Ebüssuûd ve Nesefî zaten 1'in altındaydı.
+SOURCE_PARAGRAPHS_BELOW = 2.5
+# Lemma ("{…}") şerhin başını işaretleyen eserler: paragraf içinde de yeni lemma yeni cümle açar (`sentences.split`,
+# `stops: "{"`). Taberî, İbn Kesîr ve ed-Dürrü'l-Mensûr'da ayraç rivayetlerin içinde de geçer: orada sınır değildir.
+LEMMA_STOP_WORKS = frozenset({"ebussuud", "nesefi"})
+# Baskı her sûrenin başında sûrenin âyetlerini blok hâlinde basar ("الآيات 1 الى 88"): numaralı Kur'ân satırları
+# birimin neresinde olursa olsun `ayah`tır, cümle sayılmaz (A6; önce önceki birimin sonunda 1.459 kelimelik "cümle").
+VERSE_BLOCK_WORKS = frozenset({"bahr"})
+# Esere özgü söz başları: yeni bir nakil ya da müellifin kendi sözü yeni cümle açar (`sentences._marker_split`).
+# Bursevî'nin baskısı noktasız ve paragrafları uzun (A6: 300 kelimeyi aşan pay %18,7 → %7,9; örneklemdeki 10 sınırın
+# 10'u yerinde). "كما في" ve "يقال" cümle içinde de geçtiği için yok.
+SENTENCE_STARTS = {"bursevi": ["يقول الفقير", "وفى الحديث", "وفي الحديث", "وفى التأويلات", "وفي التأويلات",
+                               "وفى الخبر", "وفي الخبر", "قال فى", "قال في", "وقال فى", "وقال في", "وفى الآية",
+                               "وفي الآية", "واعلم ان", "وروى", "وعن ابن", "وقيل", "وفى المثنوى", "وفي المثنوى"]}
 UNIT_SUBTITLE = "Birim sınırı OpenITI'nin altafsir.com sürümünden; metin ve sayfa {edition}"
 FRONT_NOTE = ("İlk âyet biriminden önceki metin (muhakkikin girişi ve müellifin mukaddimesi bu sürümde ayrı işaretli "
               "değil) alınmadı.")
@@ -334,7 +350,10 @@ def parse(work: Work, key: str | None = None, raw_root=RAW_DIR / "openiti") -> t
     spans = _ranges(units, counts)
     report.alignment = align
     book = Book(work.slug, work.title, {"group": str(work.group), "language": work.language,
-                                        "source": {"site": str(work.source.site), "book": work.source.book}})
+                                        "source": {"site": str(work.source.site), "book": work.source.book},
+                                        "unit": "parca",           # A6: kimlik `…/p012` (eski `c` kimlikleri eşlemede)
+                                        **({"stops": "{"} if work.slug in LEMMA_STOP_WORKS else {}),
+                                        **({"starts": SENTENCE_STARTS[work.slug]} if work.slug in SENTENCE_STARTS else {})})
     book.notes.append({"node_id": book.root.id, "after": None,
                        "text": FRONT_TAKEN_NOTE if work.slug in FRONT else FRONT_NOTE})
     if align.merged:
@@ -344,7 +363,10 @@ def parse(work: Work, key: str | None = None, raw_root=RAW_DIR / "openiti") -> t
                                    + (" …" if len(align.merged) > 50 else "")})
     edition = doc.edition.get("editor") or doc.edition.get("publisher") or "Shamela sürümünden"
     subtitle = UNIT_SUBTITLE.format(edition=f"{edition}" if edition.startswith("Shamela") else f"baskıdan ({edition})")
-    starts = [_start_line(P, u.line, u, _verse_words(quran, u)) for u in spans]
+    starts, floor = [], -1
+    for u in spans:
+        starts.append(_start_line(P, u.line, u, _verse_words(quran, u), _opening_word(quran, u), floor))
+        floor = starts[-1]
     # baskının numaralı birim başlığı ("[سورة الفجر (89) : الآيات 15 …") çapadan güçlü kanıttır: birimin kendi
     # başlığı başından sonra ve sonraki birimden önce duruyorsa birim oradan başlar
     for n, u in enumerate(spans):
@@ -390,9 +412,9 @@ def parse(work: Work, key: str | None = None, raw_root=RAW_DIR / "openiti") -> t
         merged_spans.append(u)
         merged_starts.append(st)
     spans, starts = merged_spans, merged_starts
-    # noktalaması seyrek eserde kaynağın paragrafları korunur (cümle sonuna kadar birleştirilmez)
+    # noktalaması seyrek eserde kaynağın paragrafları korunur (cümle sonuna kadar birleştirilmez; A6)
     marks = sum(sum(p.text.count(c) for c in ".؟!") for p in P)
-    keep_source = marks < len(words) / 100
+    keep_source = marks < SOURCE_PARAGRAPHS_BELOW * len(words) / 100
     report.keep_source_paragraphs = keep_source
     # sûre başı: Shamela'da sûrenin adıyla başlayan kısa satır (başlık ya da düz satır), sırayla aranır. Sûrenin ilk
     # birimi bu satırdan önceye düşemez; düşmüşse sûrenin kendi âyet satırına (yoksa satırın ardına) ilerler.
@@ -440,6 +462,7 @@ def parse(work: Work, key: str | None = None, raw_root=RAW_DIR / "openiti") -> t
                 continue
             _write(w, P[i], keep_source)
     sura_node = None
+    sura_words: dict[int, set[str]] = {}
     for n, unit in enumerate(spans):
         last = len(P) if n + 1 == len(spans) else (heads.get(n + 1) or starts[n + 1])
         if sura_node is None or sura_node.number != unit.sura:
@@ -448,6 +471,10 @@ def parse(work: Work, key: str | None = None, raw_root=RAW_DIR / "openiti") -> t
             w.start(sura_node)
             if heads.get(n) is not None:                 # sûrenin kendi metni: başlıktan ilk birime
                 for i in range(heads[n] + 1, starts[n]):
+                    if work.slug in VERSE_BLOCK_WORKS and not P[i].level and \
+                            (s := _block_sura(P[i], unit.sura, quran, counts, sura_words)):
+                        w.ayah([P[i]], _verse_range(s, P[i]))
+                        continue
                     _write(w, P[i], keep_source)
             elif n == 0 and sura_text:                   # Fâtiha'nın ön metindeki kendi metni
                 a, b = sura_text
@@ -474,6 +501,12 @@ def parse(work: Work, key: str | None = None, raw_root=RAW_DIR / "openiti") -> t
             if opening and _is_verse_line(p, unit):
                 w.ayah([p], _verse_range(unit.sura, p))
                 continue
+            if work.slug in VERSE_BLOCK_WORKS:            # sûre başındaki âyet bloğu (Bahr)
+                if p.level and "سورة" in (p.text or "") and len(p.text.split()) <= 4:
+                    continue                             # baskının sûre başlığı: düğümün başlığıdır
+                if not p.level and (s := _block_sura(p, unit.sura, quran, counts, sura_words)):
+                    w.ayah([p], _verse_range(s, p))
+                    continue
             if p.text:
                 opening = False
             _write(w, p, keep_source)
@@ -578,7 +611,9 @@ def _clean(p: openiti.Paragraph) -> openiti.Paragraph:
 
 def _write(w: Writer, p: openiti.Paragraph, keep_source: bool = False) -> None:
     """Satır: başlık kendi paragrafını açar (birimin ilk paragrafı olabilir), metin satırı açık paragrafa eklenir;
-    noktalaması seyrek eserde her kaynak paragrafı yeni paragraf açar."""
+    noktalaması seyrek eserde her kaynak paragrafı yeni paragraf açar. Sayfa sınırında da: Shamela sayfada cümle
+    ortasından kesebilir, ama noktasız metinde cümlenin bittiği bilinemez, birleştirmek sayfaları tek bloğa çevirir
+    (A6'da denendi: Ebüssuûd'da en uzun cümle 593 kelimeden 1.656'ya çıktı); sayfanın kestiği yer sınır kalır."""
     p = _clean(p)
     if not p.text:
         if p.breaks and w.open is not None:
@@ -603,6 +638,20 @@ def _is_verse_line(p: openiti.Paragraph, unit: Unit) -> bool:
     return bool(numbers) and unit.start <= min(numbers) <= unit.end and not p.level
 
 
+def _block_sura(p: openiti.Paragraph, sura: int, quran: Quran, counts: dict, cache: dict[int, set[str]]) -> int | None:
+    """Numaralı ve metni bu ya da bir sonraki sûrenin âyetlerinden olan satır: sûresi (Bahr'ın sûre başı bloğu; A6)."""
+    if not _verse_numbers(p):
+        return None
+    for s in (sura, sura + 1):
+        if s not in counts:
+            continue
+        if s not in cache:
+            cache[s] = _verse_words(quran, Unit(s, 1, counts[s], []))
+        if _is_own_verse_text(p, cache[s]):
+            return s
+    return None
+
+
 def _verse_range(sura: int, p: openiti.Paragraph) -> str:
     numbers = sorted(set(_verse_numbers(p)))
     return f"quran:{sura}:{numbers[0]}" + (f"-{numbers[-1]}" if numbers[-1] != numbers[0] else "")
@@ -623,17 +672,51 @@ def _is_own_verse_text(p: openiti.Paragraph, verse: set[str]) -> bool:
     return len(ws) >= 2 and sum(w in verse for w in ws) >= 0.8 * len(ws)
 
 
-def _start_line(P: list[openiti.Paragraph], line: int, unit: Unit, verse: set[str] = frozenset()) -> int:
+def _opening_word(quran: Quran, unit: Unit) -> str | None:
+    """Birimin ilk âyetinin ilk kelimesi (iskelet; en az iki harf)."""
+    a = quran.ayahs.get((unit.sura, unit.start))
+    ws = [w for w in skeleton_words(a["text_clean"]) if len(w) >= 2] if a else []
+    return ws[0] if ws else None
+
+
+LEMMA_LOOKBACK = 2           # birim lemmayla açılmıyorsa geriye bakılan satır sayısı (A6.2)
+
+
+def _start_line(P: list[openiti.Paragraph], line: int, unit: Unit, verse: set[str] = frozenset(),
+                opening: str | None = None, floor: int = -1) -> int:
     """Çapanın satırından geri: önündeki âyet satırları (numaralı ya da kelimeleri birimin âyetinden), yalnız sayfa
-    işareti olan satırlar ve başlıklar birimindir."""
+    işareti olan satırlar ve başlıklar birimindir. Âyet satırıyla çapa arasında kalan bir iki kelimelik satır da
+    (Râzî: "(57)" satırının ardından tek başına "أي", çapa onun ardındaki şerhe düşer; A6.2) birimindir."""
+    def own_verse(q: openiti.Paragraph) -> bool:
+        return _is_verse_line(q, unit) or bool(verse and not q.level and _is_own_verse_text(q, verse))
+
     i = line
     while i > 0:
         p = P[i - 1]
-        if not p.text or (p.level and "سورة" not in p.text) or _is_verse_line(p, unit) \
-                or (verse and not p.level and _is_own_verse_text(p, verse)):
+        if not p.text or (p.level and "سورة" not in p.text) or own_verse(p):
+            i -= 1
+            continue
+        if i > 1 and not p.level and len(p.text.split()) <= 2 and own_verse(P[i - 2]):
             i -= 1
             continue
         break
+    # Lemmayla açılan şerhte (Bursevî, Âlûsî) çapa bir lemma ileri düşebilir: başlangıç satırı âyetin ilk kelimesiyle
+    # değil sonraki bir kelimesiyle açılıyorsa ve hemen önceki satırlardan biri ilk kelimeyle açılıyorsa sınır oraya
+    # çekilir; önceki birimin başına ulaşmaz (A6.2; `bursevi/23/54` "في غمرتهم" ile başlıyordu, "فذرهم" satırı önceki
+    # birimdeydi. İlk denemede koşul yalnız "ilk kelimeyle açılmıyor"du: Celâleyn'de 221 birim bozuldu, 30 birim
+    # birleşti.)
+    def first_word(q: openiti.Paragraph) -> str | None:     # ilk iki kelimeden ilk iki harflisi ("في غمرتهم")
+        ws = [w for w in skeleton_words(q.text or "")[:2] if len(w) >= 2]
+        return ws[0] if ws else None
+
+    head = first_word(P[i]) if i < len(P) and P[i].text else None
+    if opening and head and head != opening and head in verse:
+        for back in range(1, LEMMA_LOOKBACK + 1):
+            j = i - back
+            if j <= floor or P[j].level:
+                break
+            if P[j].text and first_word(P[j]) == opening:
+                return j
     return i
 
 
@@ -642,7 +725,12 @@ def verify(book_json: dict, quran: Quran, words: int = 300) -> tuple[int, list[s
     geçiyor mu. Çapa doğruysa geçer (müfessir âyeti ya da lemmasını birimin başında anar; Celâleyn gibi âyeti kelime
     kelime bölen şerhte de). Geçmeyenler listelenir; hüküm değil, bakılacak yer."""
     by_node: dict[str, list[str]] = {}
+    opens_with_verse: set[str] = set()           # birim baskının basılı âyet satırıyla açılıyor (A6.2)
+    seen: dict[str, int] = {}
     for p in book_json["paragraphs"]:
+        seen[p["node_id"]] = seen.get(p["node_id"], 0) + 1
+        if p.get("kind") == "ayah" and seen[p["node_id"]] <= 2:
+            opens_with_verse.add(p["node_id"])
         if (t := p.get("text")) and len(by_node.setdefault(p["node_id"], [])) < words:
             by_node[p["node_id"]] += skeleton_words(_MARKUP.sub(" ", t))
     checked, failed = 0, []
@@ -654,8 +742,12 @@ def verify(book_json: dict, quran: Quran, words: int = 300) -> tuple[int, list[s
         verse = set()
         for a in range(v["start"], v["end"] + 1):
             verse |= {w for w in skeleton_words(quran.ayahs[(v["sura"], a)]["text_clean"]) if len(w) >= 2}
-        head = set(by_node.get(node["id"], [])[:60])
+        opening = skeleton_words(quran.ayahs[(v["sura"], v["start"])]["text_clean"])[:1]
+        own = by_node.get(node["id"], [])
+        head = set(own[:60])
         need = min(2, len(verse)) or 1
-        if len(head & verse) < need:
+        # birim lemmayla açılıyor: ilk kelimelerinden biri âyetin ilk kelimesi (tek kelimelik lemma, A6.2)
+        lemma_open = bool(opening) and opening[0] in own[:3]
+        if node["id"] not in opens_with_verse and not lemma_open and len(head & verse) < need:
             failed.append(node["id"])
     return checked, failed

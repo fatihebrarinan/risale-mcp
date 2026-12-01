@@ -28,7 +28,7 @@ from risale_mcp.books import risale_online as risale_online_parser
 from risale_mcp.books import risaleoku as risaleoku_parser
 from risale_mcp.books import risaleoku_app as risaleoku_app_parser
 from risale_mcp.books import nurpedia as nurpedia_parser
-from risale_mcp.books import beyzavi, klasik_openiti, printed, rumuzat, saykal, tefsir_openiti, telif
+from risale_mcp.books import beyzavi, elmalili, klasik_openiti, printed, rumuzat, saykal, tefsir_openiti, telif
 from risale_mcp.books import yeniasya as yeniasya_parser
 from risale_mcp.books.mecmua import CanonicalIndex, MappingReport, map_to_canonical
 from risale_mcp.books.model import Book
@@ -187,6 +187,12 @@ def parse(work: Work) -> tuple[Book, list[str]]:
                       f"  satır → paragraf     : {report.lines} → {report.paragraphs}; sayfası bilinmeyen {report.unknown_pages}",
                       f"  metne katılan başlık : {len(report.inline)} {report.inline[:6]}",
                       f"  atılan başlık satırı : {report.dropped}; beyit {report.verses}"]
+    if work.source.site is Site.ARCHIVE_ORG and work.slug == "elmalili":
+        book, report = elmalili.build(work)
+        return book, [f"  sûre, birim, paragraf: {report.suras}, {report.units}, {report.paragraphs}; eksik sûre {report.missing}",
+                      f"  Arapça parça         : {report.arabic}; Kur'ân'da yeri bulunan {report.found_own}, "
+                      f"çözülemeyen {report.unreadable}, süs {report.ornaments}",
+                      f"  bozuk kodlu Türkçe harf: {report.fixed}"]
     if work.source.site is Site.OPENITI and work.source.book != "beyzavi-shamela":
         book, report = tefsir_openiti.parse(work)
         a = report.alignment
