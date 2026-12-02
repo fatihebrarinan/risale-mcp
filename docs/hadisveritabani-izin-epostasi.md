@@ -1,4 +1,4 @@
-# Hadis Veritabanı (hadisveritabani.info) için izin e-postası (taslak, 2026-12-02)
+# Hadis Veritabanı (hadisveritabani.info) için izin e-postası (gönderildi, 2026-12-02)
 
 E-postayı kullanıcı gönderir; köşeli ayraçlı yerleri kullanıcı doldurur. Telefon numarası depoya yazılmaz. İzin
 gelmeden siteden hiçbir veri alınmaz.
@@ -35,7 +35,9 @@ gelmeden siteden hiçbir veri alınmaz.
   baskılarının numarasıyla. Eşleme kitap, numara ve metinle yapılır; baskı farkı olabilir (Hadith API'de olduğu gibi).
 - Hüküm verilmez kuralı değişmez: derece ve güvenilirlik yine "kaynağın dediği", sitenin adıyla.
 
-## Taslak
+## Gönderilen metin
+
+Kullanıcı "otomatik veri çekilmez" maddesini çıkarıp gönderdi (2026-12-02): izin gelirse veri çekmek de seçenek kalsın.
 
 **Kime:** hadisveritabani@meridyendernegi.org
 
@@ -51,7 +53,6 @@ Hadislerin güvenilir bir Türkçesi elimizde yok. Onaylı tercümelerinizi ve r
 rica ediyorum. Şartlarımız şunlar:
 - Her tercümenin yanında adınız ve rivayetin sitenizdeki sayfasına bağlantı bulunur.
 - Metin değiştirilmez, ayrıca yayımlanmaz, onaylanmamış tercüme kullanılmaz.
-- Sitenizden otomatik veri çekilmez. İzin verirseniz veriyi sizin uygun gördüğünüz yoldan bir kez alırım.
 - Şartınız varsa uyarım, vazgeçerseniz çıkarırım.
 
 Hizmetinizden dolayı Allah razı olsun.
