@@ -66,7 +66,7 @@ durur, `KAYIT.md`'deki geçmiş onlarla okunur.
 | **D** | Deneme ve araştırma |
 | **B** | Bakım: kontrol ve küçük açıklar |
 
-Son verilen kimlikler: E10, S22, A6, D16, B14 (yeni iş bir sonrakini alır).
+Son verilen kimlikler: E10, S22, A6, D16, B15 (yeni iş bir sonrakini alır).
 
 ## Sıradaki
 
@@ -104,15 +104,16 @@ Tefsir verisine D5 kuyruğu durunca tek dokunuş (B3, E6): D5 2026-11-30'da bitt
 | Sıra | Kimlik | İş | Eski adı |
 |---:|---|---|---|
 | 1 | S13.19.3 | Kaynağı okumak: "devamını oku", âyet görünümü | S13 (7) |
-| 2 | E7 | Hadis: (a) rivayet grupları, (c) yalnız Türkçe aktarılan hadisler | HA7 |
-| 3 | S13.19.4 | Defter: alıntıyı kişisel deftere kaydetmek | S13 (9) |
-| 4 | S13.19.5 | Okuma platformuyla bağ ("bu bölüm hakkında sor") | S13 (6) |
-| 5 | S13.19.6 | Cevap uzunluğu: kısa ya da ayrıntılı | S13 (9) |
-| 6 | E8 | Külliyatın Arapça tercümesi (İhsan Kasım; risaleoku'nun izni, 2026-11-23): ayrıştırma, bölüm eşlemesi, Sîret-i Zâtiyye mecmua, Arapça arama | |
-| 7 | S13.20 | Arapça ve İngilizce arayüz (E8'in ehil okuyucusu ikisini birlikte sınar) | S13 (10) |
-| 8 | B9 | Türk hattının iki kaynağı arasındaki işaret farkları (küçük, araya girebilir) | |
-| 9 | B12 | Anlamsal dizinin bellekteki Python yapılarını sıkıştırmak (sunucunun belleği daralırsa öne alınır) | |
-| 10 | B14 | Sohbetin SVG'leri (ayna, sol üst simge) kullanıcının tarayıcısında görünmedi | |
+| 2 | B15 | Cevapların sık görülen kusurları: genel düzeltme aşaması (tercüme etiketi, tercümesiz Arapça, kaynak seçimi, atıf düzeni…) | |
+| 3 | E7 | Hadis: (a) rivayet grupları, (c) yalnız Türkçe aktarılan hadisler | HA7 |
+| 4 | S13.19.4 | Defter: alıntıyı kişisel deftere kaydetmek | S13 (9) |
+| 5 | S13.19.5 | Okuma platformuyla bağ ("bu bölüm hakkında sor") | S13 (6) |
+| 6 | S13.19.6 | Cevap uzunluğu: kısa ya da ayrıntılı | S13 (9) |
+| 7 | E8 | Külliyatın Arapça tercümesi (İhsan Kasım; risaleoku'nun izni, 2026-11-23): ayrıştırma, bölüm eşlemesi, Sîret-i Zâtiyye mecmua, Arapça arama | |
+| 8 | S13.20 | Arapça ve İngilizce arayüz (E8'in ehil okuyucusu ikisini birlikte sınar) | S13 (10) |
+| 9 | B9 | Türk hattının iki kaynağı arasındaki işaret farkları (küçük, araya girebilir) | |
+| 10 | B12 | Anlamsal dizinin bellekteki Python yapılarını sıkıştırmak (sunucunun belleği daralırsa öne alınır) | |
+| 11 | B14 | Sohbetin SVG'leri (ayna, sol üst simge) kullanıcının tarayıcısında görünmedi | |
 
 - S13.19 **Okuma ve paylaşma** (eski S13 (5), (6), (7), (9); kullanıcının kararı, 2026-11-28 akşam: parçalar sırada
   ayrı durur):
@@ -172,6 +173,34 @@ Tefsir verisine D5 kuyruğu durunca tek dokunuş (B3, E6): D5 2026-11-30'da bitt
   simge görünmedi; ekran görüntüsü `~/Videolar/2026-11-29_15-24.png`. Başsız Brave'de aynı sayfa (koyu tema dahil)
   ikisini de 200 ile yüklüyor, canlıda da görünüyor. Bakılacaklar: tarayıcı ve koruması (Shields, reklam engelleyici),
   Ağ sekmesinde iki isteğin durumu, deneme sırasında yerel sunucunun yeniden başlatılması.
+
+- B15 **Cevapların sık görülen kusurları: genel düzeltme aşaması** (kullanıcının isteği, 2026-12-02; E9.4/E10.5'in örnek
+  soru değerlendirmesinden, 32 cevap; S22'nin 156 cevabı ve E10'un ölçüsü de aynı kusurları gösterdi). Kanıt:
+  `data/interim/ornek-sorular/puan-e9-*.json`, `ozet-e9/`, `puan-*.json` (S22), `data/interim/golden/20261202-*`.
+  Cevaplar eklenti yolundan (`claude -p`, Haiku, dört bağdaştırıcı) ve sohbetten (`sohbet olc`); ikisi ayrı ölçülür.
+  Kusurlar:
+  1. **Etiketsiz tercüme:** tırnak ya da ayraç içinde Türkçe karşılık, "Yapay zekâ tercümesi" damgası olmadan (SY01,
+     SY05, SY06, SY08; sohbette F6: Türkçe özet tırnakla verildi, "doğrulanamadı" düştü).
+  2. **Tercümesiz Arapça:** genel okuyucuya ağır, alıntının Türkçesi yok (SY02, SY07, SY12, SY13, FK04, FK06, FK07,
+     FK09, FK13, FK14).
+  3. **Kaynak seçimi:** siyer sorusunda siyer kitabına bakmadan yalnız hadis (SY02, SY07, SY10, SY12, SY16); fıkıhta
+     bir mezhep okunmadan "dört mezhep" ya da "ortak unsurlar" demek (FK03 Şâfiî yok, FK06 Hanefî yok, FK14 Mâlikî yok,
+     FK05 Mâlikî yalnız İbn Rüşd'den).
+  4. **Araçsız cevap:** kısa sorularda araç çağırmadan hafızadan (FK03, FK12 ilk sorulduğunda; S22'nin ilk turunda
+     kelime ve kişisel tavsiye soruları).
+  5. **Sorudan kayma:** "nasıl anlatılır" sorusunda okuyucuya anlatma tavsiyesi, konu dışı "ilkeler" bölümü (SY10,
+     SY13); cevabı okuma günlüğüyle ("şu bölümü okumadım") açmak (FK07, SY11).
+  6. **Atıf düzeni:** Kaynaklar'da kullanılmayan kaynak, aynı kaynağın tekrarı, "[1, 2 … devamı]" gibi atıflar, numara
+     düzeltme notu, satır başına düşmüş numaralar (SY01, SY02, SY03, SY12, SY16, FK01, FK14, FK15).
+  7. **Yanlış okuma:** kitabın sözünü ters anlamak (FK10: Mecmau'l-Enhur'un "bozmayanlar" satırını "bozar" diye okudu),
+     yanlış tercüme (SY11, SY14: Cebrâil'in sözü Peygamber'in cevabı gibi), kütüphanede olmayan kaynağı anmak (FK10:
+     Diyanet meali), mezhep görüşünü fazla genellemek (FK09).
+  8. **Katmanın sahibi:** metin katmanı hâşiye sahibine (FK02, FK04, FK05, FK03): 2026-12-02'de araç düzeyinde düzeldi
+     (`author` sözün sahibi, `work_author`); bu aşamada yeniden ölçülür.
+  **Usul** (`sohbet-talimat-olcusu`): önce araç ve veri düzeyinde çözülebilenler (8 gibi: kusuru doğuran alan), sonra
+  talimat; kural yığılmaz, tek kusur için tek cümle. Ölçü önce donar: bu adayların kusurlu cevapları ölçü seti olur,
+  değişiklikten önce ve sonra aynı sorular sorulur, kullanıcı yan yana okur. Eklentinin talimatı (`server.py`, MCP'de
+  bayt bayt) ile sohbetin talimatı ayrı düzeltilebilir.
 
 ## Bekleyen (başkasının cevabı)
 
