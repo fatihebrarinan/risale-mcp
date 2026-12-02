@@ -32,6 +32,17 @@ def test_author_and_title_spellings(raw, book):
     assert books(raw) == [book]
 
 
+def test_albani_sahih_al_jami_is_one_citation():
+    """B16 Tur 4: "el-Elbânî, Sahîhu'l-Câmii's-Sağîr" kesmeden bölünüp "el-Elbânî, Sahîhu'l" diye ayrı künye oluyordu;
+    sondaki "]" künyede kalıyordu (Mektubat › Yirmibirinci Mektûb'un salavatı)."""
+    parts = parse("Süyûtî, el-Câmiu’s-Sağîr, 3642; el-Aclûnî, Keşfü’l-Hafâ, 1:335; "
+                  "el-Elbânî, Sahîhu’l-Câmii’s-Sağîr ve Ziyâdetuhu, 1259, 1260]").citations
+    assert [c.book for c in parts] == ["camius-sagir", "keşfu", "camius-sagir"]
+    assert parts[2].raw == "el-Elbânî, Sahîhu’l-Câmii’s-Sağîr ve Ziyâdetuhu, 1259, 1260"
+    assert [(l.kind, l.number) for l in parts[2].locators] == [("number", "1259,1260")]
+    assert books("Müsned, 5:220; el-Elbânî, Sahîhu Câmiu's-Sağîr, no: 3336") == ["musned-ahmed", "camius-sagir"]
+
+
 def test_ranges_and_numbers_keep_their_kind():
     c = parse("Süyûtî, el-Hasâisü'l-Kübrâ, 1:252-271").citations[0]
     assert (c.book, c.locators[0].page) == ("hasais", "252-271")

@@ -124,7 +124,7 @@ BOOKS = (
     Book("sifa", "eş-Şifâ", r"(kadi ?iyad?z?|kadi ?iyaz|kad[ -]?i ?iyaz)(, ?(es ?)?sifa)?|(es ?)?sifa\b(?!\w)", "الشفا بتعريف حقوق المصطفى", "ikincil", sanadset=("الشفا بأحوال المصطفى للقاضي عياض",)),
     Book("serhus-sifa-hafaci", "Nesîmü'r-Riyâz (Hafâcî)", r"(el ?)?hafac[iî](, ?serh\w* ?sifa)?", "نسيم الرياض", "serh"),
     Book("serhus-sifa-kari", "Şerhu'ş-Şifâ (Ali el-Kârî)", r"(a?li\w* ?(el ?)?kar[iî]|aliyyu\w* ?kar[iî])(, ?serh\w* ?sifa)?", "شرح الشفا", "serh"),
-    Book("camius-sagir", "el-Câmiu's-Sağîr", r"((es ?)?suyuti, ?)?(el ?)?camiu?\w* ?sagir|(sahihu? )?cami\w* ?sagir", "الجامع الصغير", "ikincil"),
+    Book("camius-sagir", "el-Câmiu's-Sağîr", r"((es ?)?suyuti, ?)?(el ?)?camiu?\w* ?sagir|((el ?)?elbani, ?)?(sahihu?l? ?)?cami\w* ?sagir( ?ve ?ziyadetuhu)?", "الجامع الصغير", "ikincil"),
     Book("fethul-kebir", "el-Fethü'l-Kebîr", r"(el ?)?feth\w* ?kebir", "الفتح الكبير", "ikincil"),
     Book("durer", "ed-Dürerü'l-Müntesire", r"(ed ?)?durer\w* ?muntesire", "الدرر المنتثرة", "ikincil"),
     Book("hasais", "el-Hasâisü'l-Kübrâ", r"((es ?)?suyuti, ?)?(el ?)?hasais\w*", "الخصائص الكبرى", "ikincil"),

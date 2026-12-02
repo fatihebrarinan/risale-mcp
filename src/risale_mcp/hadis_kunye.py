@@ -101,7 +101,7 @@ def _locators(book: str, segment: str) -> tuple[list[Locator], str]:
     return found, "".join(rest)
 
 
-_RAW_EDGE = " ;,.(:"
+_RAW_EDGE = " ;,.(:[]"
 _SEE_TAIL = re.compile(r"(?:;[^;]*?)?\b(?:ayrica\s+)?(?:bk|bkz|bakiniz)\b[.:\s]*$")
 
 
