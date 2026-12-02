@@ -662,7 +662,8 @@ def check(checker, text: str, read: frozenset[str] | set[str] = frozenset(), for
     out.append(raw_out[-1])
     raw = _dedupe(_tidy("".join(raw_out)), MARK_REPEAT)
     counts.update(_paragraphs(raw))
-    markdown = _same_sentence(_dedupe(re.sub(r"[ \t]+(\[\d+\])", r" \1", _tidy("".join(out))), NUMBER_REPEAT))
+    markdown = _lone_numbers(_same_sentence(_dedupe(re.sub(r"[ \t]+(\[\d+\])", r" \1", _tidy("".join(out))),
+                                                    NUMBER_REPEAT)))
     return Checked(markdown, sources, problems, raw, counts)
 
 
@@ -788,6 +789,22 @@ def _same_sentence(text: str) -> str:
     while (new := SAME_SENTENCE.sub(one, text)) != text:
         text = new
     return text
+
+
+LONE_NUMBERS = re.compile(r"\n\n((?:\[\d+\][ \t]*)+)(?=\n|$)")
+
+
+def _lone_numbers(text: str) -> str:
+    """B16 Tur 12 (QR63): model düz yazıyla özetlediği yerin işaretini ayrı satıra yazınca ("…the Prophet wiped
+    over his turban.\n\n[[…]]") okuyucu tek başına "[5]" paragrafı görüyordu; numara önceki paragrafın sonuna geçer.
+    Önceki satır başlık, tercüme, alıntı bloğu ya da âyet bloğuysa dokunulmaz."""
+    def one(m: re.Match) -> str:
+        before = text[:m.start()].rsplit("\n", 1)[-1]
+        if (not before.strip() or before.lstrip().startswith(("#", ">", "|")) or TRANSLATION_LINE.match(before)
+                or before.rstrip().endswith((":", "**")) or ARABIC.search(before[-40:])):
+            return m[0]
+        return " " + m[1].strip()
+    return LONE_NUMBERS.sub(one, text)
 
 
 # S13.11: model alıntı bloğunu satırın ortasına yazınca ("… söyler: > "…" [[…]] > "…" [[…]]") Markdown onu blok

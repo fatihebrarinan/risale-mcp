@@ -1506,3 +1506,14 @@ def test_b16_unmarked_arabic_hadith_wording_is_not_tied_to_a_translators_arabic(
     # öbür kütüphanenin paragrafındaki Kur'ân sözü yine âyetine bağlanır
     text, _ = sohbet.unmarked_quotes(checker, 'Kurtubî "من ذا الذي يشفع عنده" der. [[tefsir:kurtubi/2/255/p001]]')
     assert "[[kuran:2:255]]" in text
+
+
+def test_b16_lone_number_paragraph_joins_the_prose_before_it():
+    """B16 Tur 12 (QR63): ayrı satıra yazılan işaret tek başına "[5]" paragrafı oluyordu; önceki düz paragrafın sonuna
+    geçer. Başlık, alıntı bloğu, tercüme ve iki noktayla biten satırın ardındaki numaraya dokunulmaz."""
+    text = "He wiped over his turban.\n\n[5]\n\nSome who allowed part:\n\n[6]\n\nNext."
+    assert sohbet._lone_numbers(text) == "He wiped over his turban. [5]\n\nSome who allowed part:\n\n[6]\n\nNext."
+    for kept in ['> "وأجمع العلماء"\n\n[3]', "**Başlık**\n\n[2]", "Yapay zekâ tercümesi: söz.\n\n[4] [5]",
+                 "## Başlık\n\n[1]"]:
+        assert sohbet._lone_numbers(kept) == kept
+    assert sohbet._lone_numbers("Biri dedi.\n\n[7] [8]") == "Biri dedi. [7] [8]"
