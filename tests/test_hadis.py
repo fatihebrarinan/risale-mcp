@@ -294,3 +294,16 @@ def test_b16_find_hadith_gives_every_report_its_hadith_library_id():
     assert reports["muslim:4927"]["hadith_library_id"] == "muslim/1907"
     assert lib.hadith("muslim:4927")["hadith_library_id"] == "muslim/1907"
     assert "never build one" in found["note"]
+
+
+def test_b16_find_hadith_does_not_count_the_ottoman_volumes_as_places():
+    """B16 Tur 10 (PR52): Osmanlıca ciltler Türkçe metnin tekrarıdır; eklenti "dört yerde" diyordu, iki yerdi."""
+    from risale_mcp.profiles import GENEL
+    if not GENEL.db.exists():
+        pytest.skip("genel veritabanı yok")
+    lib = Library(GENEL.db)
+    found = lib.find_hadith("المرء مع من أحب")
+    part = found["parts"][0]
+    assert part["occurrences"] == len(part["places"]) == 2
+    assert not any("-osmanlica/" in p["id"] for p in part["places"])
+    assert part["ottoman_repeats"] == 2 and "Ottoman-script" in found["note"]

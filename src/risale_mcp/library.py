@@ -1823,11 +1823,16 @@ class Library:
             found = {r[0] for r in self.conn.execute("SELECT DISTINCT hadith_support FROM arabic WHERE hadith_key = ?", (k,))}
             support = next((s for s in SUPPORT_ORDER if s in found), None)     # kısa ifadede geçişler ayrılabilir
             part = self.conn.execute("SELECT total FROM hadith_parts WHERE hadith_key = ?", (k,)).fetchone()
-            places = self.conn.execute(
-                "SELECT s.id, s.ref FROM arabic a JOIN sentences s ON s.id = a.sentence_id"
-                " WHERE a.hadith_key = ? ORDER BY s.seq", (k,)).fetchall()
+            # B16 Tur 10 (PR52): Osmanlıca ciltler Türkçe metnin tekrarıdır (hadis ve âyet dosyası gibi); yer
+            # sayılmaz, yalnız kaç kez tekrarlandığı söylenir (eklenti "dört yerde" diyordu, iki yerdi)
+            rows = self.conn.execute(
+                "SELECT s.id, s.ref, w.language = 'os' AS ottoman FROM arabic a JOIN sentences s ON s.id = a.sentence_id"
+                " JOIN works w ON w.slug = s.work WHERE a.hadith_key = ? ORDER BY s.seq", (k,)).fetchall()
+            places = [r for r in rows if not r["ottoman"]]
+            ottoman = len(rows) - len(places)
             parts.append({
-                "hadith_support": support, "occurrences": len(places), "reports_total": part[0] if part else 0,
+                "hadith_support": support, "occurrences": len(places),
+                **({"ottoman_repeats": ottoman} if ottoman else {}), "reports_total": part[0] if part else 0,
                 "cited_in": self._hadith_citations(k),
                 "read_reports": [self._with_library_id({**_report_summary(r), "relation": r["relation"]}) for r in self.conn.execute(
                     "SELECT DISTINCT r.*, g.relation FROM arabic a JOIN hadith_region g ON g.paragraph_id = a.paragraph_id"
@@ -1843,6 +1848,9 @@ class Library:
         note = HADITH_NOTE + (" " + READING_NOTE if any("model_readings" in p or "report_flags" in p for p in parts) else "")
         if any("parallels" in r for p in parts for r in p["reports"]):
             note += " " + PARALLELS_NOTE
+        if any("ottoman_repeats" in p for p in parts):
+            note += (" ottoman_repeats: the same sentences again in the Ottoman-script volumes; they are not further "
+                     "places in the works and are not counted in occurrences.")
         return {"parts": parts, "note": note}
 
     def _turkish_readings(self, text: str, limit: int) -> dict | None:
