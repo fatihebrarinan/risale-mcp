@@ -41,6 +41,7 @@ Kullanıcının kararları (2026-11-25, `PLANLAR.md` S12): yalnız Risale, model
 
 import argparse
 import asyncio
+import functools
 import json
 import os
 import re
@@ -302,7 +303,8 @@ GENERAL_SHAPE = (
      "these libraries. To a question asking for a ruling (\"can I…\", \"is it permissible…\"), give no ruling of "
      "your own: show what the verses, reports and the law books of the schools you read say, each book with its "
      "madhhab, say that the answer depends on one's madhhab and circumstances, and refer the reader to a mufti or a "
-     "scholar they trust for their own case. Never apply a rule to the reader's own case to reach a result for them "
+     "scholar they trust for their own case. To a general question about what the schools or the books hold, add no "
+     "such referral. Never apply a rule to the reader's own case to reach a result for them "
      "(inheritance shares, amounts, whether their act counts), even when asked to calculate."),
 )
 
@@ -446,6 +448,7 @@ def check(checker, text: str, read: frozenset[str] | set[str] = frozenset(), for
 
     S14.4: öneksiz yazılmış ama Risale'de olmayan kimlik, bu cevapta tek bir öbür kütüphanede okunduysa
     (`foreign_read`: `foreign_read_ids`) o kütüphanenin işareti sayılır (model `[[ihya/4/3/4/c041]]` yazmıştı)."""
+    text, cyrillic = latin_words(text)
     text = _marks_before_translation(_translations_out_of_blocks(_split_blocks(strip_own_sources(text))))
     if foreign is not None:
         text = _foreign_quote_fixes(text)                      # S14.4
@@ -454,7 +457,8 @@ def check(checker, text: str, read: frozenset[str] | set[str] = frozenset(), for
     leaks = list(dict.fromkeys(m.group().strip() for m in BARE_ID.finditer(MARK.sub(" ", text))))
     problems = [{"id": leak, "problem": "An id or sentence number written in the prose: the reader must not see ids. "
                  "Put an id only inside [[ ]] right after the words it supports, or drop it."} for leak in leaks]
-    counts = {"fixed": 0, "repaired": 0, "unverified": 0, "dropped": 0, "leaks": len(leaks), **unmarked}
+    counts = {"fixed": 0, "repaired": 0, "unverified": 0, "dropped": 0, "leaks": len(leaks), **unmarked,
+              **({"cyrillic": cyrillic} if cyrillic else {})}
     found = [(_risale_id(ident), quote, span) for ident, quote, span in marks(text)]
     if foreign is not None and foreign_read:
         found = [(_prefix_foreign(checker, ident, foreign_read), quote, span) for ident, quote, span in found]
@@ -476,7 +480,7 @@ def check(checker, text: str, read: frozenset[str] | set[str] = frozenset(), for
                 resolved.append((None, None, True, span))
                 continue
             verses[v.id] = v
-            if not quote and _alone_on_line(text, span):
+            if not quote and (_alone_on_line(text, span) or _after_colon(text, span)):
                 shown.add(len(resolved))
             resolved.append((v.id, None, True, span))
             continue
@@ -589,6 +593,8 @@ def check(checker, text: str, read: frozenset[str] | set[str] = frozenset(), for
             number = keys[(ident,) if ok else (ident, i)]
             if i in shown:                                     # S16.4: âyetin kendisi, meali ve numarası
                 out[-1] = out[-1].rstrip(" \t>")
+                if out[-1] and not out[-1].endswith("\n"):     # B16: "…şu âyetler okundu: [[kuran:…]]"
+                    out[-1] += "\n\n"
                 out.append(ayet_isareti.block(verses[ident], number))
             else:
                 out.append(f"[{number}]")
@@ -597,8 +603,17 @@ def check(checker, text: str, read: frozenset[str] | set[str] = frozenset(), for
     out.append(raw_out[-1])
     raw = _dedupe(_tidy("".join(raw_out)), MARK_REPEAT)
     counts.update(_paragraphs(raw))
-    markdown = _dedupe(re.sub(r"[ \t]+(\[\d+\])", r" \1", _tidy("".join(out))), NUMBER_REPEAT)
+    markdown = _same_sentence(_dedupe(re.sub(r"[ \t]+(\[\d+\])", r" \1", _tidy("".join(out))), NUMBER_REPEAT))
     return Checked(markdown, sources, problems, raw, counts)
+
+
+def _after_colon(text: str, span: tuple[int, int]) -> bool:
+    """B16 (A1): işaret satırın sonunda ve önünde ":" ("Üçüncü seferde şu âyetler okundu: [[kuran:96:1-5]]"): model
+    âyeti göstermek istemiş, cümlenin içinde değil; işaret ayrı satıra alınır."""
+    end = text.find("\n", span[1])
+    if text[span[1]:len(text) if end < 0 else end].strip(" \t.*_"):
+        return False
+    return text[:span[0]].rstrip(" \t*_").endswith(":")
 
 
 def _alone_on_line(text: str, span: tuple[int, int]) -> bool:
@@ -676,6 +691,22 @@ def _dedupe(text: str, pattern: re.Pattern) -> str:
     return pattern.sub(r"\1", text)
 
 
+# B16 (A4): aynı numara aynı cümlede iki kez ("“…temâs etme!” [7] hükmünü koymuştur. [7]"): sunucunun işaretlediği
+# tırnaklı söz ile modelin cümle sonundaki işareti aynı kaynağa gidince. Sonraki düşer; arada cümle sınırı ya da
+# başka bir numara varsa dokunulmaz.
+SAME_SENTENCE = re.compile(r"(\[(\d+)\])([^\[\]\n]*?)[ \t]*\[\2\]")
+SENTENCE_BREAK = re.compile(r"[.!?…][\"”»)]*\s+\S")
+
+
+def _same_sentence(text: str) -> str:
+    def one(m: re.Match) -> str:
+        return m[0] if SENTENCE_BREAK.search(m[3]) else m[1] + m[3]
+
+    while (new := SAME_SENTENCE.sub(one, text)) != text:
+        text = new
+    return text
+
+
 # S13.11: model alıntı bloğunu satırın ortasına yazınca ("… söyler: > "…" [[…]] > "…" [[…]]") Markdown onu blok
 # saymıyor, okuyucu ">" görüyordu; her blok kendi satırına alınır. Yalnız tırnakla açılan ">" (karşılaştırma değil).
 MIDLINE_BLOCK = re.compile(r"(?<=\S)[ \t]+>[ \t]*(?=[\"“])")
@@ -699,8 +730,10 @@ DANGLING_COLON = re.compile(r":(\s*(?:\[\[[^\[\]]+\]\]\s*)+)$")
 def _dangling_colons(text: str) -> str:
     lines = text.split("\n")
     for i, line in enumerate(lines):
-        if line.lstrip().startswith(">") or not DANGLING_COLON.search(line):
+        if line.lstrip().startswith(">") or not (m := DANGLING_COLON.search(line)):
             continue
+        if all(ayet_isareti.is_mark(x) for x in re.findall(r"\[\[([^\[\]]+)\]\]", m.group(1))):
+            continue                                   # B16 (A1): âyetin işareti ayrı satırda âyet olur (`_after_colon`)
         following = next((l.strip() for l in lines[i + 1:] if l.strip()), "")
         if not re.match(r">|[-*•+]\s|\d+[.)]\s", following):          # "**Yorum**" liste değildir
             lines[i] = DANGLING_COLON.sub(lambda m: "." + m.group(1), line)
@@ -720,6 +753,34 @@ def _heading_quote(node, quote: str) -> bool:
     from risale_mcp.citations import _key
     q = _key(quote)
     return bool(q) and any(q in _key(t) for t in (node.ref.rsplit(" › ", 1)[-1], node.subtitle or "") if t)
+
+
+# B16: Haiku Latin harfli bir kelimenin ortasına Kiril harfi yazabiliyor ("Verakа", "bi'ситtu"); okuyucu farkı görmez
+# ama kelime aranamaz, kopyalanınca bozuk gider. Latin ve Kiril harfini birlikte taşıyan kelimede Kiril harfi okunuşuyla
+# Latine çevrilir (yalnız Kiril yazılmış kelimeye dokunulmaz).
+CYRILLIC = str.maketrans({
+    "а": "a", "б": "b", "в": "v", "г": "g", "д": "d", "е": "e", "ж": "j", "з": "z", "и": "i", "й": "y", "к": "k",
+    "л": "l", "м": "m", "н": "n", "о": "o", "п": "p", "р": "r", "с": "s", "т": "t", "у": "u", "ф": "f", "х": "h",
+    "ц": "ts", "ч": "ç", "ш": "ş", "ы": "ı", "э": "e", "ё": "yo", "ю": "yu", "я": "ya", "і": "i",
+    "А": "A", "Б": "B", "В": "V", "Г": "G", "Д": "D", "Е": "E", "Ж": "J", "З": "Z", "И": "İ", "Й": "Y", "К": "K",
+    "Л": "L", "М": "M", "Н": "N", "О": "O", "П": "P", "Р": "R", "С": "S", "Т": "T", "У": "U", "Ф": "F", "Х": "H",
+    "Ц": "Ts", "Ч": "Ç", "Ш": "Ş", "Ы": "I", "Э": "E", "Ю": "Yu", "Я": "Ya", "І": "İ"})
+MIXED_WORD = re.compile(r"[\w'’‘]*[\u0400-\u04FF][\w'’‘]*")
+LATIN = re.compile(r"[A-Za-zÀ-ɏ]")
+
+
+def latin_words(text: str) -> tuple[str, int]:
+    """(metin, düzeltilen kelime sayısı)."""
+    fixed = 0
+
+    def one(m: re.Match) -> str:
+        nonlocal fixed
+        if not LATIN.search(m[0]):
+            return m[0]
+        fixed += 1
+        return m[0].translate(CYRILLIC)
+
+    return MIXED_WORD.sub(one, text), fixed
 
 
 def _tidy(text: str) -> str:
@@ -1141,7 +1202,37 @@ def _title_like(quote: str) -> bool:
     return len(words) >= 2 and all(w[0].isupper() for w in words if w[0].isalpha())
 
 
-def _place_unmarked(checker, quote: str, read) -> str | tuple[str, str] | None:
+@functools.cache
+def _quran():
+    from risale_mcp.quran import Quran
+    return Quran.load()
+
+
+VERSE_IN_TEXT = re.compile(r"\[\[kuran:(\d+):(\d+)(?:-(\d+))?\]\]")
+
+
+def _in_quran(quote: str, context: str = "") -> str | None:
+    """B16 (A3): tırnaklı Arapça söz Kur'ân'daysa işareti âyetindir ("من ذا الذي يشفع عنده" → kuran:2:255), onu
+    alıntılayan Risale ya da Hizb cümlesinin değil. Birden çok âyette geçiyorsa cevapta işareti geçen âyet seçilir;
+    o da yoksa dokunulmaz (Risale'deki yeri aranır)."""
+    if not ARABIC.search(quote) or (q := _quran()) is None:
+        return None
+    from risale_mcp.quran import MIN_UNIQUE, pieces
+    parts = pieces(quote)
+    if not parts or len(longest := max(parts, key=len)) < MIN_UNIQUE:
+        return None
+    hits = {h for h in q.find(longest) if q.contains(parts, h.sura, h.start, h.end)}
+    if len(hits) > 1:
+        named = {(int(m[1]), a) for m in VERSE_IN_TEXT.finditer(context)
+                 for a in range(int(m[2]), int(m[3] or m[2]) + 1)}
+        hits = {h for h in hits if any((h.sura, a) in named for a in range(h.start, h.end + 1))}
+    if len(hits) != 1:
+        return None
+    h = hits.pop()
+    return f"kuran:{h.sura}:{h.start}" + (f"-{h.end}" if h.end != h.start else "")
+
+
+def _place_unmarked(checker, quote: str, read, context: str = "") -> str | tuple[str, str] | None:
     """İşaretsiz sözün yeri: kimlik, (kimlik, metnin sözleri: yakın karşılık), uyarı ("") ya da dokunulmaz (None)."""
     from risale_mcp.citations import _block_parts, _key
     # S13.17: kapanış tırnağından sonraki künye ("…indirdik." (Türkiye Diyanet Vakfı meali, Kadr Sûresi, 97:1)) sözden
@@ -1158,6 +1249,8 @@ def _place_unmarked(checker, quote: str, read) -> str | tuple[str, str] | None:
         return None
     if _title_like(quote):        # S14.4: kitap ya da bölüm adı ("Kitâbu Esrâri's-Salât ve Mühimmâtihâ") söz değildir
         return None
+    if verse := _in_quran(quote, context):
+        return verse
     if found := _relocate(checker, "", quote, read):
         return found
     if near := _near_read(checker, quote, read):
@@ -1175,7 +1268,7 @@ def unmarked_quotes(checker, text: str, read=frozenset(), note: str = UNMARKED_N
     def place(quote: str, foreign: bool = False, own: bool = False) -> tuple[str, str | None] | None:
         """(eklenecek işaret ya da uyarı, sözün yerine geçecek metin sözleri ya da None). `foreign`: öbür kütüphanenin
         paragrafında Risale'de bulunmayan söz uyarı almaz (S13.17: Arapça kaynağın sözlerinin modelce tercümesidir)."""
-        where = _place_unmarked(checker, quote, read)
+        where = _place_unmarked(checker, quote, read, text)
         if where == "" and foreign:
             counts["unmarked_foreign"] += 1
             return None

@@ -6,7 +6,7 @@
 
 ## (a) Eklenenler
 
-- **Kütüphanede:** 19 kitap, 169.543 birim.
+- **Kütüphanede:** 19 kitap, 169.540 birim.
 
 ### Kütüb-i Sitte ve Muvatta
 
@@ -28,7 +28,7 @@
 | 9 | Sünen-i Dârimî | Abdullah b. Abdurrahman ed-Dârimî | `Shamela0021795-ara3` | حسين سليم أسد الداراني، دار المغني للنشر والتوزيع، المملكة العربية السعودية، الأولى، 1412 هـ - 2000 م | 3.542 hadis | Muhakkik Hüseyin Selîm Esed'in hükmü |
 | 10 | el-Mu'cemü's-Sağîr | Ebü'l-Kāsım et-Taberânî | `Shamela0013068-ara1` | محمد شكور محمود الحاج أمرير، المكتب الإسلامي , دار عمار - بيروت , عمان، الأولى، 1405 - 1985 | 1.192 hadis |  |
 | 11 | el-Müstedrek ale's-Sahîhayn | Hâkim en-Nîsâbûrî | `Shamela0002266-ara1` | مصطفى عبد القادر عطا، دار الكتب العلمية - بيروت، الأولى، 1411 - 1990 | 8.811 hadis | Zehebî, Telhîsü'l-Müstedrek |
-| 12 | el-İhsân fî Takrîbi Sahîhi İbn Hibbân | İbn Hibbân (tertip: İbn Balbân) | `Sham19Y0001734-ara1` |  | 7.527 hadis | Elbânî'nin hükmü ve nâşirin notları (baskının ta'lîkı) |
+| 12 | el-İhsân fî Takrîbi Sahîhi İbn Hibbân | İbn Hibbân (tertip: İbn Balbân) | `Sham19Y0001734-ara1` |  | 7.524 hadis | Şuayb el-Arnaût'un hükmü (Müessesetü'r-Risâle baskısı) |
 | 13 | Mecmaü'z-Zevâid | Nûreddîn el-Heysemî | `Shamela0000061-ara1` | حسام الدين القدسي، مكتبة القدسي، القاهرة، 1414 هـ، 1994 م | 19.035 hadis |  |
 | 14 | Kenzü'l-Ummâl | Alî el-Müttakī el-Hindî | `Shamela0002677-ara1` | بكري حياني - صفوة السقا، مؤسسة الرسالة، الطبعة الخامسة، 1401هـ/1981م | 44.088 hadis |  |
 | 15 | Feyzü'l-Kadîr | Abdürraûf el-Münâvî | `Shamela0021660-ara1` | المكتبة التجارية الكبرى - مصر، الأولى، 1356 | 9.426 hadis |  |

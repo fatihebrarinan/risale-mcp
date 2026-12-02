@@ -267,7 +267,7 @@ def test_translation_inside_the_block_is_taken_out():
 
 
 def test_quoted_rendering_next_to_foreign_marks_is_not_searched_in_the_risale(monkeypatch):
-    monkeypatch.setattr(sohbet, "_place_unmarked", lambda checker, quote, read: "")     # Risale'de yok
+    monkeypatch.setattr(sohbet, "_place_unmarked", lambda checker, quote, read, context="": "")     # Risale'de yok
     text = ('Taberî halifeyi "yeryüzünde birbirinin yerine geçen nesil" diye anlar. Şöyle der:\n\n'
             '> هذه آية الكرسي [[tefsir:ibnkesir/2/255/c001]]\n\n'
             'Risale ise "hiç kimsenin söylemediği bir söz burada" der. Bakınız [[a/c001]].')
@@ -278,7 +278,7 @@ def test_quoted_rendering_next_to_foreign_marks_is_not_searched_in_the_risale(mo
 
 
 def test_translation_label_variants(monkeypatch):
-    monkeypatch.setattr(sohbet, "_place_unmarked", lambda checker, quote, read: "")
+    monkeypatch.setattr(sohbet, "_place_unmarked", lambda checker, quote, read, context="": "")
     tefsir = FakeClient(TEXTS)
     text = ('> هذه آية الكرسي\n> Yapay zekâ tercümesi (AI translation): "This is the Throne Verse, it is great." '
             '[[tefsir:ibnkesir/2/255/c001]]\n\nRisale der ki (Yapay zekâ tercümesi: "bu satır modelin kendi '
@@ -290,7 +290,7 @@ def test_translation_label_variants(monkeypatch):
 
 
 def test_warning_text_when_libraries_are_open(monkeypatch):
-    monkeypatch.setattr(sohbet, "_place_unmarked", lambda checker, quote, read: "")
+    monkeypatch.setattr(sohbet, "_place_unmarked", lambda checker, quote, read, context="": "")
     text = 'Risale ise "hiç kimsenin söylemediği bir söz burada" der. Bakınız [[a/c001]].'
     assert sohbet.UNMARKED_NOTE_LIBRARIES in _check(text, {"tefsir": FakeClient(TEXTS)}).markdown
     assert sohbet.UNMARKED_NOTE in sohbet.check(FakeChecker(), text).markdown      # yalnız Risale: eski metin
@@ -340,3 +340,13 @@ def test_b15_7_closed_classical_groups():
     assert k.closed_call("search", {"query": "x", "work": "tarifat"}, works) is None
     note = k.instructions(("klasik",), general=True, groups=("tasavvuf",))
     assert "closed these groups for this question: tasavvuf (ihya, munkiz)" in note
+
+
+def test_own_prefix_is_stripped():
+    """B16 (A2): `search_all`'ın önekli kimliği aracın kendi kütüphanesine öneksiz gider."""
+    from risale_mcp.kutuphaneler import own_ids
+    assert own_ids("klasik", {"section": "klasik:hasiyetud-desuki/3/8/metin", "depth": 2}) == \
+        {"section": "hasiyetud-desuki/3/8/metin", "depth": 2}
+    assert own_ids("tefsir", {"sources": [{"id": "tefsir:razi/2/255/p001", "quote": "x"}]}) == \
+        {"sources": [{"id": "razi/2/255/p001", "quote": "x"}]}
+    assert own_ids("tefsir", {"id": "hadis:bukhari/3"}) == {"id": "hadis:bukhari/3"}     # başkasınınki kalır

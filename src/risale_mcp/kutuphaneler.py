@@ -229,6 +229,24 @@ def split_id(ident: str) -> tuple[str | None, str]:
     return (None if m.group(1) == "risale" else m.group(1)), m.group(2)
 
 
+ID_KEYS = ("id", "section", "work", "first", "last")
+
+
+def own_ids(kutuphane: str, args: dict) -> dict:
+    """B16 (A2): `search_all` kimlikleri kütüphanenin önekiyle verir ("klasik:hasiyetud-desuki/3/8"), model onları
+    olduğu gibi önekli araca geçiriyordu (hata, boşa tur). Aracın kendi kütüphanesinin öneki atılır; `cite`'ın
+    kaynaklarında da."""
+    prefix = kutuphane + ":"
+
+    def strip(value):
+        return value.removeprefix(prefix) if isinstance(value, str) else value
+
+    out = {k: (strip(v) if k in ID_KEYS else v) for k, v in (args or {}).items()}
+    if isinstance(out.get("sources"), list):
+        out["sources"] = [{**s, "id": strip(s.get("id"))} if isinstance(s, dict) else s for s in out["sources"]]
+    return out
+
+
 def selected(value) -> tuple[str, ...]:
     """Okuyucunun seçimi, bilinen kütüphaneler sabit sırayla."""
     wanted = {str(v) for v in value} if isinstance(value, (list, tuple, set)) else set()
@@ -419,6 +437,7 @@ class Kutuphaneler:
         return (head, name) if head in chosen and head in self.clients and name else None
 
     async def call(self, kutuphane: str, name: str, args: dict) -> tuple[str, bool]:
+        args = own_ids(kutuphane, args)
         try:
             text, error = await self.clients[kutuphane].call(name, args)
         except Unavailable:

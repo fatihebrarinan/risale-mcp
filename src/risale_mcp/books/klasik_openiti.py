@@ -216,11 +216,14 @@ def parse(work: Work, raw_root=RAW_DIR / "openiti") -> tuple[Book, Report]:
 
 class Assembler:
     """Paragraf kurma: kaynağın satırı baskının paragrafıdır; yalnız sayfa sınırında bölünmüşse (arada sayfa işareti
-    var ve önceki satırın cümlesi bitmemiş) öncekine katılır. Metne geri katılan başlıkta boşluk kaynağa göredir."""
+    var ve önceki satırın cümlesi bitmemiş) öncekine katılır. Metne geri katılan başlıkta boşluk kaynağa göredir.
+    `join_pages` kapalıysa (noktalaması seyrek eser; B16, tefsirin A6 kuralı) sayfa sınırında da birleşmez: noktasız
+    metinde cümlenin bittiği bilinemez, birleştirmek sayfaları tek bloğa çevirir."""
 
-    def __init__(self, w: Writer, report: Report) -> None:
+    def __init__(self, w: Writer, report: Report, join_pages: bool = True) -> None:
         self.w, self.report = w, report
         self.page_gap = False
+        self.join_pages = join_pages
 
     def page(self, p: openiti.Paragraph) -> None:
         if self.w.open is not None:
@@ -245,7 +248,7 @@ class Assembler:
             self.page_gap = False
             return
         para = self.w.open
-        if para is not None and not new and (sep is not None or (self.page_gap and not _ends(para))):
+        if para is not None and not new and (sep is not None or (self.page_gap and self.join_pages and not _ends(para))):
             self._append(line, sep if sep is not None else ("" if line.text[:1] in ".،:؛" else " "))
         else:
             self.w.flush()

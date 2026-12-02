@@ -7,6 +7,14 @@ Paragraf kurma 1. dilimdeki gibidir (`books/klasik_openiti.py`: kaynağın satı
 sınırında birleşir; tek beyit kendi paragrafı; muhakkikin dipnot işaretleri ayrılır). Kurallar ham verinin
 incelemesinden (2026-12-02):
 
+**Parça ve sayfa sınırı (B16, 2026-12-02; tefsirin A6 kuralı).** Atıf birimi "parça"dır (`unit: "parca"`, kimlik
+`…/p012`, "› 12. parça"); eski `c` kimlikleri `kimlik_esleme` ile çözülür (`books/kimlik_eslemesi/b16-20261202/`).
+Yalnız sayfa işareti taşıyan satır sayfa olayıdır (önceden düşüyordu: sayfa sınırında cümle yarıda bölünüyordu,
+Bidâye'de Mâlikî görüşü yanlış okundu). Noktalaması seyrek eserde (100 kelimede `SOURCE_PARAGRAPHS_BELOW`'dan az
+. ؟ !; ölçü ham satırlardan) kaynağın paragrafı sayfa sınırında da korunur: birleştirmek Kayrevânî'de 1.675,
+Desûkî'de 1.139 kelimelik bloklar yapıyordu (`data/interim/b16/tur-01/a6-deneme.md`). Sık olanlarda (siyer,
+Fethu'l-Muîn, Bidâye) sayfa sınırında bitmemiş paragraf sonrakiyle birleşir.
+
 **Nüsha.** Fıkıh eserlerinin JK sürümlerinde başlık satırı yoktur; metin aynı ya da muteber bir baskının başlıklı
 Shamela sürümünden alınır (`Plan.raw`). er-Risâle'nin Shamela sürümünde müellifin mukaddimesi yoktur: aynı baskının
 (Dâru'l-Fikr) JK sürümünden alınır, notta yazılıdır.
@@ -38,6 +46,7 @@ from dataclasses import dataclass, field
 
 from risale_mcp import openiti
 from risale_mcp.books import klasik_openiti as K
+from risale_mcp.books.tefsir_openiti import SOURCE_PARAGRAPHS_BELOW
 from risale_mcp.books.klasik_serh import _title, fold
 from risale_mcp.books.model import Book, Node
 from risale_mcp.books.openiti_writer import Writer
@@ -82,6 +91,7 @@ class Plan:
 @dataclass
 class Report(K.Report):
     rejected: list[str] = field(default_factory=list)
+    density: float = 0.0                         # 100 kelimede . ؟ ! (B16: seyrekse sayfada birleşmez)
     layers: int = 0
     shamela_headings: int = 0
     split: int = 0                               # cümlesi bitmeden gelen köşeli başlıklar (paragraf bölündü)
@@ -179,6 +189,8 @@ class _Section:
 class _Book:
     """Başlık ağacı ve bölüm bölüm yazım (metin katmanı bölüm kapanınca yazılır: modülün açıklaması)."""
 
+    join_pages = True                                 # B16: noktalaması seyrek eserde kapalı (`parse`)
+
     def __init__(self, book: Book, work: Work, plan: Plan, report: Report) -> None:
         self.book, self.work, self.plan, self.report = book, work, plan, report
         self.w = Writer(book, report)
@@ -212,7 +224,7 @@ class _Book:
 
     def _write(self, node: Node, events: list) -> None:
         self.w.start(node)
-        asm = K.Assembler(self.w, self.report)
+        asm = K.Assembler(self.w, self.report, join_pages=self.join_pages)
         for kind, p in events:
             if kind == "page":
                 asm.page(p)
@@ -241,6 +253,8 @@ class _Book:
 def _pieces(p: openiti.Paragraph, in_matn: bool) -> tuple[list[tuple[bool, openiti.Paragraph]], bool]:
     """Satırı metin işaretlerinden böler: (katman mı, parça) listesi ve satır sonundaki durum."""
     out, at, text = [], 0, p.text
+    if not text and p.breaks:                             # yalnız sayfa işareti: sayfa olayı olarak kalır (B16)
+        return [(in_matn, p)], in_matn
     marks = sorted([(m.start(), m.end(), True) for m in _OPEN.finditer(text)]
                    + [(m.start(), m.end(), False) for m in _CLOSE.finditer(text)])
     for start, end, opens in marks + [(len(text), len(text), None)]:
@@ -302,15 +316,29 @@ def _risale_preface(raw_root) -> list[openiti.Paragraph]:
     return out
 
 
+def density(P: list[openiti.Paragraph]) -> float:
+    """100 kelimede . ؟ ! sayısı (başlıklar hariç); tefsirin A6 ölçüsü."""
+    words = marks = 0
+    for p in P:
+        if p.level:
+            continue
+        words += len(p.text.split())
+        marks += sum(p.text.count(c) for c in ".؟!")
+    return 100 * marks / max(words, 1)
+
+
 def parse(work: Work, raw_root=RAW_DIR / "openiti") -> tuple[Book, Report]:
     plan = PLANS[work.slug]
     K.MARKS["removed"] = 0
     P = openiti.load(plan.raw, raw_root).paragraphs
     report, book = Report(), K._book(work)
     book.meta["source"]["version"] = plan.raw
+    book.meta["unit"] = "parca"                          # B16: kimlik `…/p012` (eski `c` kimlikleri eşlemede)
     b = _Book(book, work, plan, report)
     start = plan.start.find(P) if plan.start else 0
     end = plan.end.find(P, start) if plan.end else len(P)
+    report.density = density(P[start:end])
+    b.join_pages = report.density >= SOURCE_PARAGRAPHS_BELOW
 
     if plan.intro:                                       # muhakkikin girişi: ayrı katman
         node = b.add_node(book.root, "تقديم", f"Muhakkikin girişi ({work.editor}): müellifin metni değil")

@@ -1063,6 +1063,16 @@ def test_verse_mark_alone_shows_verse_and_translation(checker):
 
 
 @needs_db
+def test_verse_mark_after_colon_is_shown(checker):
+    """B16 (A1): "…şu âyetler okundu: [[kuran:96:1-5]]" yalnız numara olmaz, âyet ayrı satırda gösterilir."""
+    checked = sohbet.check(checker, "Üçüncü seferde şu âyetler okundu: [[kuran:8:2]]\n\nSonra eve döndü.")
+    md = checked.markdown
+    assert "okundu:\n\n> " in md and "﴿٢﴾ [1]" in md and "Türkiye Diyanet Vakfı meali" in md
+    inline = sohbet.check(checker, "İman artar [[kuran:8:2]] ve sürer.").markdown
+    assert "> " not in inline and "[1]" in inline                       # cümlenin içinde: yalnız numara
+
+
+@needs_db
 def test_verse_mark_inline_range_cut_and_unknown(checker):
     checked = sohbet.check(checker, "İman artar [[kuran:8:2-4]]. Bilinmeyen [[kuran:115:1]] yer.")
     assert checked.markdown == "İman artar [1]. Bilinmeyen yer."                 # cümle içinde yalnız numara
@@ -1379,3 +1389,23 @@ def test_source_text_reads_on(library):
     chat = sohbet.Chat(library, FakeClient([]))
     out = sohbet.source_text(chat, f"{H9}/c032", "after")
     assert out["sentences"] and not any(s["target"] for s in out["sentences"])
+
+
+@needs_db
+def test_unmarked_quran_phrase_goes_to_the_verse(checker):
+    """B16 (A3): tırnaklı Kur'ân sözü onu alıntılayan Risale cümlesine değil âyete bağlanır."""
+    text, _ = sohbet.unmarked_quotes(checker, 'Âyet "من ذا الذي يشفع عنده" der.')
+    assert "[[kuran:2:255]]" in text
+    assert sohbet._in_quran("يعلم ما بين أيديهم") is None                  # dört âyette: hangisi belli değil
+    assert sohbet._in_quran("يعلم ما بين أيديهم", "[[kuran:2:255]]") == "kuran:2:255"
+    assert sohbet._in_quran("bir Türkçe söz burada") is None
+
+
+def test_same_sentence_number_and_cyrillic():
+    """B16 (A4 ve Kiril harfleri)."""
+    assert sohbet._same_sentence("“Abdest bozulur, temâs etme!” [7] hükmünü koymuştur. [7]") == \
+        "“Abdest bozulur, temâs etme!” [7] hükmünü koymuştur."
+    assert sohbet._same_sentence("Bir şey [7]. Başka cümle [7].") == "Bir şey [7]. Başka cümle [7]."
+    assert sohbet._same_sentence("Bir [2] ve [3] sonra [2].") == "Bir [2] ve [3] sonra [2]."
+    assert sohbet.latin_words("Varaka (Verakа) ve bi'ситtu, Русский kalır") == \
+        ("Varaka (Veraka) ve bi'sittu, Русский kalır", 2)
