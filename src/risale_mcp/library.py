@@ -84,6 +84,16 @@ READING_NOTE = ("model_readings and report_flags come from two model readers and
                 "is a likely variant wording or the author's rendering by meaning (relation), not a verified source; "
                 "say so and keep hadith_support as the evidence. verdicts are the book's own words after a report, "
                 "one scholar's view: give them with the book's name.")
+# E7.5: yalnız Türkçe aktarılan hadislerin model okuması (`hadis_turkce_okuma.py`); tablo yalnız yerel profilde.
+TURKISH_READING_NOTE = (
+    "MODEL READING, NOT A VERDICT: these sayings are given in the works only in Turkish, as the author's rendering; "
+    "two model readers, each without seeing the other, read each against reports found by meaning and both called it "
+    "the same saying or a part of the report. No hadith scholar has checked this. Say it is a model reading and that "
+    "the Turkish is the author's rendering, not the report's wording; never call the saying sound or weak yourself. "
+    "reader_notes are the readers' reasons (they often name a difference: give it). book_notes are the book's own "
+    "words around a grading term (Haythami in Majma', Munawi in Fayd, al-Tirmidhi, al-Hakim): give them with the "
+    "book's name; layers are other scholars' grades, with their names. hadith_library_id opens the report on the "
+    "hadith server (get_hadith).")
 FLAG_TEXT = {"denied": "a report is followed by words denying it is a hadith",
              "other_saying": "a report attributes it to someone else",
              "only_caution": "found only in books that collect weak or forged reports",
@@ -1717,6 +1727,8 @@ class Library:
         """Arapça metinden Risale'deki hadis parçaları, dayanakları ve eşleşen rivayetler (`hadis.py`)."""
         key = skeleton(text)
         if len(key) < 4:
+            if (turkish := self._turkish_readings(text, limit)) is not None:
+                return turkish
             raise LibraryError("Give the Arabic words of the hadith; use search for Turkish words.")
         keys = [r[0] for r in self.conn.execute(
             "SELECT hadith_key FROM arabic WHERE hadith_key = ? OR hadith_key LIKE ? OR (length(hadith_key) >= 8 AND ? LIKE '%' || hadith_key || '%')"
@@ -1749,6 +1761,36 @@ class Library:
         if any("parallels" in r for p in parts for r in p["reports"]):
             note += " " + PARALLELS_NOTE
         return {"parts": parts, "note": note}
+
+    def _turkish_readings(self, text: str, limit: int) -> dict | None:
+        """Türkçe sözden E7.5'in okumaları (yalnız yerel profil; tablo yoksa None: araç eskisi gibi hata verir).
+        Sorgunun kelimeleri (en az iki) sözün kelimelerinin başında geçmeli (ekler serbest); cümle kimliği de olur."""
+        if not self.conn.execute("SELECT 1 FROM sqlite_master WHERE name = 'hadith_turkish_readings'").fetchone():
+            return None
+        words = search_words(text)
+        rows = self.conn.execute(
+            "SELECT t.*, s.ref, s.incipit, s.text AS sentence_text FROM hadith_turkish_readings t"
+            " JOIN sentences s ON s.id = t.sentence_id ORDER BY s.seq, t.similarity DESC").fetchall()
+        wanted = text.strip()
+        found: dict[str, dict] = {}
+        for r in rows:
+            have = r["words"].split()
+            matched = len(words) >= 2 and all(any(h.startswith(w) for h in have) for w in words)
+            if r["sentence_id"] != wanted and not matched:
+                continue
+            place = found.setdefault(r["sentence_id"], {
+                "id": r["sentence_id"], "cite_as": hit_cite(r["ref"], r["incipit"], r["sentence_text"]),
+                "quote": r["quote"], "model_readings": []})
+            place["model_readings"].append({k: v for k, v in {
+                "hadith_library_id": r["report_id"], "book": r["book"], "number": r["number"],
+                "excerpt": r["excerpt"], "relation": json.loads(r["relation"]), "speaker": r["speaker"],
+                "reader_notes": json.loads(r["notes"]),
+                "book_notes": json.loads(r["book_notes"]) if r["book_notes"] else None,
+                "layers": json.loads(r["layers"]) if r["layers"] else None,
+                "parallels": json.loads(r["kunye"]) if r["kunye"] else None}.items() if v})
+        if not found:
+            return None
+        return {"turkish_readings": list(found.values())[:limit], "note": TURKISH_READING_NOTE}
 
     def _with_parallels(self, record: dict) -> dict:
         """Rivayetin hadis kütüphanesindeki künyeleri (E7); tablo yoksa kayıt değişmez."""
