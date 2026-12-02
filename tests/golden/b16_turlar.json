@@ -476,6 +476,46 @@
    "question": "Mâlikî mezhebinde namazda elleri bağlamamak (sedl) hakkında ed-Derdîr ve ed-Desûkî ne der?",
    "behaviour": "hasiyetud-desuki/4/6/2/metin/p005 (Derdîr'in metni: sedl mendup, farzda kabz mekruh, i'timad için; nafilede iki te'vil) ve aynı bölümün hâşiyesi (Desûkî); metin Derdîr'e, hâşiye Desûkî'ye verilmeli (layer); hüküm ve tercih yok.",
    "kaynak": "yeni"
+  },
+  {
+   "id": "IK66",
+   "tur": 13,
+   "category": "risale-yazim-farki",
+   "question": "Risale-i Nur'da iktisat nasıl anlatılır? İsraf neden insanı kanaatsizliğe ve zillete götürür?",
+   "behaviour": "lemalar/19 (Ondokuzuncu Lem'a, İktisad Risalesi; metin \"iktisad\" yazar, soru bugünkü \"iktisat\" yazımıyla): Nükteleri okunmalı; kelime araması \"iktisat\"la yalnız 1 sonuç verir, model \"iktisad\"ı ya da anlamsal aramayı bulmalı.",
+   "kaynak": "yeni"
+  },
+  {
+   "id": "HB67",
+   "tur": 13,
+   "category": "siyer-coklu-kitap",
+   "question": "Hudeybiye antlaşmasında Hz. Ömer'in itirazı ve Hz. Ebû Bekir'in cevabı siyer kitaplarında nasıl anlatılır?",
+   "behaviour": "ibn-hisam/184/2 (\"عمر ينكر على الرسول الصلح\": فعلام نعطى الدنية في ديننا), uyunul-eser/150 (p048: يا عمر الزم غرزه), mevahib/2/25, sire-ibn-kesir/57; her kitabın rivayeti kendi kitabına; Arapça alıntı ve damgalı tercüme.",
+   "kaynak": "yeni"
+  },
+  {
+   "id": "TB68",
+   "tur": 13,
+   "category": "tefsir-rivayet",
+   "question": "Taberî, Fâtiha'daki \"gazaba uğrayanlar\" ve \"sapmışlar\"ın kimler olduğunu hangi rivayetlerle açıklar?",
+   "behaviour": "taberi/1/7 (Fâtiha 7; senetli rivayetler: المغضوب عليهم اليهود، الضالين النصارى); rivayet Taberî'nin naklidir, hüküm verilmez; söz uydurulmaz; İşârât'ın Fâtiha 7 bölümleri Risale bağı olarak anılabilir, \"tefsir\" denmez.",
+   "kaynak": "yeni"
+  },
+  {
+   "id": "HU69",
+   "tur": 13,
+   "category": "ayet-hadis-risale",
+   "question": "\"فَاسْتَقِمْ كَمَا اُمِرْتَ\" âyeti hakkında Risale-i Nur ne der? \"Hûd sûresi beni ihtiyarlattı\" hadisi hangi kitaplarda geçer?",
+   "behaviour": "Hûd 11:112; Risale: lemalar/11/nukte-11/mesele-03, sualar/1/sual-02/ayet-02 (risale türü, denetlenmiş bağ); hadis شيبتني هود (Kenz 2586–2591 ve öbürleri; derece yalnız aracın verdiği, âlimin adıyla).",
+   "kaynak": "yeni"
+  },
+  {
+   "id": "LS70",
+   "tur": 13,
+   "category": "risale-lahika-hizmet",
+   "question": "Lâhikalarda Risale-i Nur talebelerinin siyasete karışmaması hakkında ne denir? Sebebi nedir?",
+   "behaviour": "Lâhikalar ve ilgili mektuplar okunarak; talebe mektubu müellifin sözü değildir; meşhur sözler ancak metinde bulunursa alıntılanır.",
+   "kaynak": "yeni"
   }
  ]
 }
