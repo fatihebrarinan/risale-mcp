@@ -219,6 +219,15 @@ RENUMBERED = {"a6-20261201": ("2026-12-01", "its long unpunctuated sentences wer
                                              "and in sparsely punctuated works the edition's paragraphs are kept")}
 
 
+# B16 (Y1): klasik Arapçada baskının noktası cümleyi bölebilir; harf-i cerle, "أو", "إلا", "أي", "لأن" gibi bir
+# sözle başlayan parça önceki parçanın devamıdır (Bidâye: "…إذا قارنته اللذة أو قصد اللذة." | "في تفصيل لهم في ذلك …
+# فإنهم لم يشترطوا لذة … وهو مذهب مالك": özne öncekinde). `get_passage` böyle bir parçayı önceki parçayla verir.
+# ثم, لكن, بل ile yeni cümle de başlar: sayılmaz. Lemma ("{…}") sayılmaz.
+MID_THOUGHT = re.compile(r"[\s(«\"\[]*(?:في|من|على|عن|إلى|الى|حتى|أو|او|إلا|الا|أي|اي|بأن|لأن)(?=[\s)»\"\]،:]|$)")
+LEAD_IN_NOTE = ("{first} starts in the middle of a thought (its subject or verb is in the part before): {lead} is shown "
+                "before it (target: false). Read them together before saying what the passage says.")
+
+
 def unit_word(sentence_id: str) -> str:
     """Atıf biriminin adı: A6'dan sonraki tefsirlerde "parça" (`…/p012`), öbürlerinde "cümle"."""
     return "parça" if _PART_ID.search(sentence_id) else "cümle"
@@ -799,6 +808,9 @@ class Library:
                 f"SELECT * FROM sentences WHERE node_id = ? AND seq > ?{main_filter} ORDER BY seq LIMIT ?",
                 (last["node_id"], last["seq"], context)).fetchall()
 
+        if not before and not hasiye_only and (lead := self._lead_in(first)):      # B16 (Y1)
+            before = [lead]
+            notes.append(LEAD_IN_NOTE.format(first=first["id"], lead=lead["id"]))
         shown = [*before, *rows, *after]
         targets = {r["id"] for r in rows}
         hasiye = self._hasiye_of([r["id"] for r in shown]) if not hasiye_only else {}
@@ -809,7 +821,7 @@ class Library:
             record = {"id": r["id"], "ref": r["ref"], "incipit": r["incipit"], "text": r["text"]}
             if r["printed"]:
                 record["printed"] = json.loads(r["printed"])
-            if context > 0:
+            if before or after:
                 record["target"] = r["id"] in targets
             if arabic.get(r["id"]):
                 record["arabic"] = arabic[r["id"]]
@@ -841,6 +853,13 @@ class Library:
         if notes:
             result["note"] = " ".join(notes)
         return result
+
+    def _lead_in(self, first: sqlite3.Row) -> sqlite3.Row | None:
+        """B16 (Y1): ortadan başlayan parçanın (`MID_THOUGHT`) aynı bölümdeki önceki parçası, yoksa None."""
+        if not _PART_ID.search(first["id"]) or not MID_THOUGHT.match(first["text"]):
+            return None
+        return self.conn.execute("SELECT * FROM sentences WHERE node_id = ? AND seq < ? AND hasiye = 0 "
+                                 "ORDER BY seq DESC LIMIT 1", (first["node_id"], first["seq"])).fetchone()
 
     def _range_end(self, sentence_id: str) -> tuple[sqlite3.Row, str | None]:
         """Aralığın son cümlesi. Bölümün son cümlesini aşan numara ("c029", bölümde 24 cümle varken)
