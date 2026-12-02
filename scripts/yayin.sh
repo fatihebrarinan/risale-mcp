@@ -132,13 +132,13 @@ CALLER="$HERE ($(git -C "$HERE" rev-parse --abbrev-ref HEAD))"
 if ! git -C "$HERE" merge-base --is-ancestor HEAD master; then
     echo "Bu çalışma kopyasının commit'leri master'da değil ($CALLER)." >&2
     echo "Yayına yalnız master gider: önce dalı master'a alın (kullanıcıya sorun), sonra yeniden deneyin." >&2
-    git -C "$HERE" log --oneline master..HEAD | head -10 | sed 's/^/  /' >&2
+    git -C "$HERE" log --oneline -n 10 master..HEAD | sed 's/^/  /' >&2
     exit 1
 fi
 dirty=$(git -C "$HERE" status --porcelain --untracked-files=no | cut -c4-)
 if [[ -n "$dirty" ]]; then
     echo "uyarı: bu çalışma kopyasındaki commit edilmemiş değişiklikler GİTMEYECEK (yalnız master'ın commit'i gider):"
-    sed 's/^/  /' <<<"$dirty" | head -20
+    head -20 <<<"$dirty" | sed 's/^/  /'
 fi
 
 # ---- kilit
@@ -189,7 +189,7 @@ for t in "${TARGETS[@]}"; do
     echo "== $t: $cmd"
     if [[ -n "$srv" && "$srv" != "$SHA" ]]; then
         echo "   yayına girecek commit'ler (sunucuda ${srv:0:7}):"
-        git -C "$MAIN" log --oneline "$srv..$SHA" | head -15 | sed 's/^/     /'
+        git -C "$MAIN" log --oneline -n 15 "$srv..$SHA" | sed 's/^/     /'
     elif [[ -z "$srv" ]]; then echo "   sunucuda işaret yok: bu akışla ilk gönderim"
     else echo "   kod sunucudakiyle aynı commit (${SHA:0:7})"; fi
     start=$(date +%s); stamp=$(date '+%F %T')
