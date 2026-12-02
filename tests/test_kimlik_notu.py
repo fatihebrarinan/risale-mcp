@@ -31,3 +31,14 @@ def test_mid_thought_pattern():
         assert MID_THOUGHT.match(text), text
     for text in ("فيه نظر", "ثم قال", "{من ذا الذي}", "وقال مالك", "أيضا قال", "عليه السلام"):
         assert not MID_THOUGHT.match(text), text
+
+
+@pytest.mark.skipif(not DB.exists(), reason="klasik veritabanı yok")
+def test_same_source_twice_gets_one_number():
+    """B16 Tur 2 (KL10): aynı yerden iki söz alıntılanınca Kaynaklar'da tek satır, iki alıntı aynı numara."""
+    from risale_mcp.citations import CitationChecker
+    lib = Library(DB)
+    r = CitationChecker(lib).sources([{"id": "bidayetul-muctehid/4/4/p032"}, {"id": "bidayetul-muctehid/4/4/p033"},
+                                      {"id": "bidayetul-muctehid/4/4/p032"}, {"id": "bidayetul-muctehid/4/4/p031"}], 3)
+    assert [s["n"] for s in r["sources"]] == [3, 4, 3, 5] and r["sources"][2]["same_as"] == 3
+    assert [line[:3] for line in r["bibliography"].split("\n")] == ["[3]", "[4]", "[5]"]

@@ -238,6 +238,29 @@ class Citation:
 # `cite` sonucu kaynakçanın nasıl kullanılacağını da söyler: ChatGPT talimattaki kuralı izlemeyip satırları kendisi
 # yazıyordu ("Sözler, Yirmi Altıncı Söz, İkinci Mebhas — …"), cümlenin ilk kelimeleri kayboluyordu (2026-10-29).
 # Web kaynakları serbesttir ama ayrı listede durur (kullanıcının kararı).
+SAME_SOURCE_NOTE = "Same source as [{n}]: give this quotation the number [{n}] too; the Kaynaklar list has it once."
+
+
+def number_sources(records: list[dict], first: int = 1) -> list[dict]:
+    """Kaynakça numaraları (B16 Tur 2): aynı kimlik ikinci kez gelirse ilk numarasını alır, Kaynaklar'da bir kez durur
+    (`same_as`); öbürleri sırayla numaralanır. Kimliği bulunamayan kayıt da numara alır (eskisi gibi)."""
+    seen: dict[str, int] = {}
+    n, out = first, []
+    for record in records:
+        key = record.get("id") if "cite_as" in record else None
+        if key is not None and key in seen:
+            out.append({"n": seen[key], **record, "same_as": seen[key], "note": SAME_SOURCE_NOTE.format(n=seen[key])}
+                       if "note" not in record else
+                       {"n": seen[key], **record, "same_as": seen[key],
+                        "note": record["note"] + " " + SAME_SOURCE_NOTE.format(n=seen[key])})
+            continue
+        if key is not None:
+            seen[key] = n
+        out.append({"n": n, **record})
+        n += 1
+    return out
+
+
 CITE_NOTE = ("Finish the answer with a Kaynaklar list made of these bibliography lines, copied unchanged and in this "
              "order: do not reword, shorten or renumber them, their opening words are each sentence's address. The "
              "indented lines under a source (Âyet: …, Hadis: …) give the verses and hadiths inside the quoted words "
@@ -614,7 +637,7 @@ class CitationChecker:
         kullanıcıya gösterilecek atıf ve kaynakça. Kaynakların sırası kaynakça numaralarıdır; `first` ilk numaradır
         (cevap başka bağdaştırıcının kaynaklarını da veriyorsa numara tek listede sürer)."""
         self.refresh()
-        out = [{"n": n, **self._source(item.get("id", ""), item.get("quote"))} for n, item in enumerate(items, first)]
+        out = number_sources([self._source(item.get("id", ""), item.get("quote")) for item in items], first)
         for o in out:                  # B11: izinlerin şartı, kaynak gösterilir ("e-Risale", "risaleoku.com", "OpenITI")
             if "cite_as" in o and (label := self.labels.get(o["id"].split("/")[0])):
                 o["source_name"] = label
@@ -622,7 +645,7 @@ class CitationChecker:
                 "sources": out,
                 "bibliography": "\n".join(f"[{o['n']}] {o['cite_as']}" + (f" ({o['source_name']})" if o.get("source_name") else "")
                                           + "".join(f"\n  - {e['line']}" for e in o.get("embedded", ()))
-                                          for o in out if "cite_as" in o),
+                                          for o in out if "cite_as" in o and not o.get("same_as")),
                 "note": CITE_NOTE}
 
     def _source(self, source_id: str, quote: str | None) -> dict:

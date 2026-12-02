@@ -297,13 +297,17 @@ class HadisLibrary(Library):
         """Kaynakça satırları ve alıntı denetimi (2026-11-09; Risale'nin `cite`'ı gibi): her alıntı o rivayetin
         metninde aranır. Hareke, "ابن"/"بن" ve baskının dipnot işaretleri yok sayılır, "…" atlanan yerdir. Söz yalnız
         başkasının katmanındaysa (Zehebî, Şuayb el-Arnaût) ya da başka rivayetteyse problem o yeri söyler."""
-        lines, issues, out = [], [], []
-        for n, source in enumerate(sources, first):
+        lines, issues, out, seen = [], [], [], {}
+        n = first - 1
+        for source in sources:
             source = {"id": source} if isinstance(source, str) else source
             unit_id, quote = (source.get("id") or "").strip(), (source.get("quote") or "").strip()
+            again = seen.get(unit_id)              # B16 Tur 2: aynı rivayet ilk numarasını alır, satırı bir kez
+            if again is None:
+                n += 1
             row = self.conn.execute("SELECT u.*, b.title AS book_title, b.author, b.source FROM lib_units u"
                                     " JOIN lib_books b ON b.key = u.book WHERE u.id = ?", (unit_id,)).fetchone()
-            record = {"n": n, "id": unit_id}
+            record = {"n": again or n, "id": unit_id}
             if row is None:
                 record.update(status="problem", problem="Unknown report id; use the ids the tools return.")
                 issues.append(record)
@@ -312,7 +316,11 @@ class HadisLibrary(Library):
             record["cite_as"] = _cite(row)
             if label := book_source_label(json.loads(row["source"] or "{}")):    # B11: kaynak gösterilir
                 record["source_name"] = label
-            lines.append(f"[{n}] {record['cite_as']}" + (f" ({label})" if label else ""))
+            if again is None:
+                seen[unit_id] = n
+                lines.append(f"[{n}] {record['cite_as']}" + (f" ({label})" if label else ""))
+            else:
+                record.update(same_as=again, note=SAME_SOURCE_NOTE.format(n=again))
             if quote and (parts := _quote_parts(quote)) and not all(p in _quote_key(row["text"]) for p in parts):
                 layers = [layer for layer in json.loads(row["layers"] or "[]")
                           if all(p in _quote_key(layer.get("text") or "") for p in parts)]
@@ -405,6 +413,8 @@ def _edition(source: dict) -> str | None:
     return ", ".join(parts) or None
 
 
+# citations.SAME_SOURCE_NOTE ile aynı (hadis sunucusu Risale'nin modüllerini yüklemesin)
+SAME_SOURCE_NOTE = "Same source as [{n}]: give this quotation the number [{n}] too; the Kaynaklar list has it once."
 CITE_NOTE = ("Finish the answer with a Kaynaklar list made of these bibliography lines, copied unchanged and in this "
              "order. End every quotation, and every claim drawn from a report, with that report's number, e.g. [1]: a "
              "grade or a note belongs to the report it comes from. List only reports you use in the answer. Quote "

@@ -1409,3 +1409,20 @@ def test_same_sentence_number_and_cyrillic():
     assert sohbet._same_sentence("Bir [2] ve [3] sonra [2].") == "Bir [2] ve [3] sonra [2]."
     assert sohbet.latin_words("Varaka (Verakа) ve bi'ситtu, Русский kalır") == \
         ("Varaka (Veraka) ve bi'sittu, Русский kalır", 2)
+
+
+@needs_db
+def test_b16_unmarked_warning_spares_question_translation_gloss_and_plain_yorum(checker):
+    """B16 Tur 2 (HD06, SY04): okuyucunun sorusundaki söz, tercümenin ardındaki açıklama paragrafı ve düz "Yorum:" ile
+    açılan yorum uyarı almaz; bunların dışındaki uydurma söz yine alır."""
+    q = "\"İlim Çin'de de olsa arayınız\" hadis midir?"
+    checked = sohbet.check(checker, "\"İlim Çin'de de olsa arayınız\" sözü kitaplarda geçer.", question=q)
+    assert "⚠" not in checked.markdown and checked.counts["unmarked_question"] == 1
+    lines = sohbet.unmarked_quotes(checker, "\n\n".join([
+        "İbn Hişâm şöyle verir:",
+        '> "هذا ما صالح عليه محمد بن عبد الله سهيل بن عمرو" [[klasik:ibn-hisam/184/3/p002]]',
+        "Yapay zekâ tercümesi: Bu, Muhammed b. Abdullah'ın Süheyl b. Amr ile yaptığı sulhtur.",
+        'Buradaki "Gizli baskın ve hainlik" ise "sinsi akın ve ihanet" diye de anlaşılabilir.',
+        'Sonra gelen "Bu söz hiçbir eserde bulunmayan uydurma bir sözdür" der.',
+        'Yorum: Buhârî\'deki "bir sonraki yıl girip üç gün kalma" maddesi âyetle örtüşür.']))[0].split("\n\n")
+    assert "⚠" not in lines[3] and "⚠" in lines[4] and "⚠" not in lines[5]
