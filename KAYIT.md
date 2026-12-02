@@ -529,7 +529,7 @@ ve sırası `docs/tefsir-pilot-degerlendirme.md` "Nihai adım listesi"nde.
 #### Kimlikli işler (2026-11-09'dan sonra)
 
 **B16 Tur 3: bulgular ve düzeltmeler** (kullanıcının kararları, 2026-12-02; ilk çatal, main ve çatallar düzeniyle;
-master'a alındı, yayın E7 ile birlikte):
+yayında 2026-12-02 22.51, E7 ile birlikte):
 - Sorular AY02 (Bakara 286), HD07 (komşu hakkı), KL09 (sıfatlar), AH19 (kibir), FK23 (80 km, kasr); kaynakları G2, G7,
   G9, G19, G23. Bulgular `data/interim/b16/tur-03/bulgular.md`, önce ve sonra `once-sonra.md`, ters okuma
   `ters-okuma.md`.
@@ -4673,3 +4673,11 @@ deploylama" dedi; dal `worktree-e7`, yayında değil).
   Hata türü kalıp zikir ve kalıp ifade (aynı bağlamda farklı söz): eşikle değil kendi kuralıyla ele alınabilir, ayrı
   iş, karar yok. Dal master'a alındı (35a2fae; worktree'de master alınıp `hadis_library.cite_reports` çakışması
   çözüldü: künye kimliği de B2'nin numaralamasından geçer); bütün testler geçti (960, 5 atlandı). Yayında değil.
+
+**E7 ve B16 Tur 3 yayında** (2026-12-02, `yayin.sh`): klasik (İhyâ'nın yeni başlıkları ve vektörleri; klasik profilin
+vektörleri `export-public --profile klasik` ile yeniden aktarıldı, ilk denemede 10.522 cümle vektörsüz görünmüştü),
+tefsir-kod (C2, C4), hadis (risale ile: genel ve hadis veritabanı, kod, sohbet; künyeler, `get_parallels`, hadis
+talimatına künyenin iki cümlesi, C5, C6). Beklenmeyen farklar kullanıcıya gösterildi, onayla gönderildi (klasikte
+`find_ayah`'taki İhyâ kimliği; hadiste `tools` ve `instructions`). `yayin.sh`'de 15'ten uzun commit listesi SIGPIPE ile
+betiği düşürüyordu, düzeltildi (de6c8db). Kişisel profil B16'nın klasik kimlik değişiklikleriyle kuruldu
+(`--accept-id-changes`). Kalıp kuralı ertelendi (PLANLAR › E7).
