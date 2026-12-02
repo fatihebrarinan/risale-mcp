@@ -4571,3 +4571,10 @@ deploylama" dedi; dal `worktree-e7`, yayında değil).
   ölçüt (hata en az) yüzünden konmadı. Üyenin ortak lafzı kelime aralığı yerine metindeki yeriyle (`excerpt`).
 - **E7.6:** hadis sunucusunun iç aracı `read_on` (aynı bâbın önceki ve sonraki rivayeti, kendi künye başlığıyla;
   bâb sınırında durur); sohbet önce onu dener, sunucu tanımıyorsa eski yoldan devamsız; panelde düğmeler hadiste de.
+- **E7.5 kör okuma** (`hadis_turkce_okuma.py`; iş `d1-arka` `e7-turkce`, ≈3,2 $): 38 Türkçe söz (benzerlik > 0,5; hadis
+  olmadığı görülen 4 cümle bu listede zaten yoktu) × en yakın 3 rivayet = 114 çift ve 8 kontrol (başka sözün
+  rivayeti), okuyucular Fable 5.2 ve Opus 5.5, birbirini görmeden. İkisi de same/part dedi: **17 söz, 35 çift**; iki
+  okuyucunun aynı ilişkiyi dediği çift 96/114; kontrolde "aynı" diyen yok (0/8, tek okuyucu da 0). Notlar farkları
+  söylüyor ("âhirzaman kaydı rivayette yok", "متعمدا lafzı yok", "hûri yerine iki zevce"): kullanıcı okur. Sonuç
+  yalnız yerelde, bulunan rivayetin künyeleriyle (`data/library/hadis/turkce-okuma.json`, rapor
+  `data/interim/hadis/turkce-okuma/sonuc.md`); veritabanına ve araçlara girmedi (hadisçi görmeden çıkmaz).
