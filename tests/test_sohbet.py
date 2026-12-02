@@ -1490,3 +1490,19 @@ def test_b16_tur11_translation_out_of_block_leaves_no_empty_quote_line():
     assert out.split("\n") == ['> "أن لا تطلق الاستعارة" [[klasik:esrarul-belaga/28/c004]]', "",
                                'Yapay zekâ tercümesi: "istiâre denmez"', "", "Sonra."]
     assert sohbet._translations_out_of_blocks("> a\n>\n> b") == "> a\n>\n> b"   # tercümesiz blok değişmez
+
+
+@needs_db
+def test_b16_unmarked_arabic_hadith_wording_is_not_tied_to_a_translators_arabic(checker):
+    """B16 Tur 12 (HD64): hadisin lafzı ("إنما بعثت لأتمم مكارم الأخلاق") hadis kitabının paragrafında da, işaretsiz
+    giriş cümlesinde de Hutbe-i Şamiye'nin Arapçasına (İhsan Kasım'ın tercümesi) bağlanıyordu. Öbür kütüphanenin
+    paragrafındaki Arapça söz Risale'de aranmaz; mütercimin Arapçasında bulunan söz işaret almaz."""
+    lines = sohbet.unmarked_quotes(checker, "\n\n".join([
+        'Bu sözün Arapça karşılığı olan "إنما بعثت لأتمم مكارم الأخلاق" ifadesi hadis kitaplarında geçer.',
+        '- Kenzü\'l-Ummâl: Sözü "إنما بعثت لأتمم مكارم الأخلاق" lafzıyla kaydeder. [[hadis:kenz/5217]]']))[0]
+    assert "hutbe-i-samiye-arabi" not in lines
+    assert sohbet._translator_arabic("hutbe-i-samiye-arabi/x/c002")
+    assert not sohbet._translator_arabic("isaratul-icaz-arabi/x/c002") and not sohbet._translator_arabic("sozler/1/c001")
+    # öbür kütüphanenin paragrafındaki Kur'ân sözü yine âyetine bağlanır
+    text, _ = sohbet.unmarked_quotes(checker, 'Kurtubî "من ذا الذي يشفع عنده" der. [[tefsir:kurtubi/2/255/p001]]')
+    assert "[[kuran:2:255]]" in text

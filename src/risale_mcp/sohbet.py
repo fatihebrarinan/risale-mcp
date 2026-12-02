@@ -1402,8 +1402,22 @@ def _in_quran(quote: str, context: str = "") -> str | None:
     return f"kuran:{h.sura}:{h.start}" + (f"-{h.end}" if h.end != h.start else "")
 
 
-def _place_unmarked(checker, quote: str, read, context: str = "") -> str | tuple[str, str] | None:
-    """İşaretsiz sözün yeri: kimlik, (kimlik, metnin sözleri: yakın karşılık), uyarı ("") ya da dokunulmaz (None)."""
+def _translator_arabic(ident: str) -> bool:
+    """B16 Tur 12 (HD64): yer mütercimin Arapçası mı (Hutbe-i Şamiye'nin Arapçası İhsan Kasım'ın Türkçeden
+    tercümesidir): işaretsiz Arapça söz orada bulununca müellifin sözü gibi işaret almaz."""
+    from risale_mcp.catalog import get_work
+    try:
+        work = get_work(ident.split("/")[0])
+    except Exception:
+        return False
+    return bool(work.translation and work.language == "ar")
+
+
+def _place_unmarked(checker, quote: str, read, context: str = "",
+                    foreign: bool = False) -> str | tuple[str, str] | None:
+    """İşaretsiz sözün yeri: kimlik, (kimlik, metnin sözleri: yakın karşılık), uyarı ("") ya da dokunulmaz (None).
+    `foreign`: öbür kütüphanenin paragrafındaki Arapça söz o kütüphanenin metnidir (B16 Tur 12, HD64: Kenzü'l-Ummâl'in
+    lafzı Hutbe-i Şamiye'nin Arapçasına bağlanıyordu); yalnız Kur'ân'da aranır."""
     from risale_mcp.citations import _block_parts, _key
     # S13.17: kapanış tırnağından sonraki künye ("…indirdik." (Türkiye Diyanet Vakfı meali, Kadr Sûresi, 97:1)) sözden
     # sayılmaz: meal ancak künyesiz karşılaştırılınca bulunur
@@ -1421,8 +1435,10 @@ def _place_unmarked(checker, quote: str, read, context: str = "") -> str | tuple
         return None
     if verse := _in_quran(quote, context):
         return verse
+    if foreign and ARABIC.search(quote):
+        return None
     if found := _relocate(checker, "", quote, read):
-        return found
+        return None if ARABIC.search(quote) and _translator_arabic(found) else found
     if near := _near_read(checker, quote, read):
         return near
     return None if ARABIC.search(quote) else ""
@@ -1444,7 +1460,7 @@ def unmarked_quotes(checker, text: str, read=frozenset(), note: str = UNMARKED_N
         if asked and (words := " ".join(search_words(quote))) and f" {words} " in f" {asked} ":
             counts["unmarked_question"] = counts.get("unmarked_question", 0) + 1   # yalnız varsa sayılır
             return None
-        where = _place_unmarked(checker, quote, read, text)
+        where = _place_unmarked(checker, quote, read, text, foreign)
         if where == "" and foreign:
             counts["unmarked_foreign"] += 1
             return None
