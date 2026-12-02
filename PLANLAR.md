@@ -77,9 +77,8 @@ Sıra kullanıcının kararıdır. Sıranın ve "Sıradaki"nin tarihli geçmiş 
 süren**. Biten adım buraya yazılmaz ("Son adım", "Önceki adım" yok): "Biten"e tek satır, ayrıntısı `KAYIT.md`'ye.
 Haber ve kararlar ilgili işin maddesine ya da "Bekleyen"e yazılır. `tests/test_planlar.py` denetler. Eski notlar
 `KAYIT.md` › "Sıradaki'nin notları".
-- **Şu an: B16** okuma turları: Tur 3 soruldu ve incelendi (`data/interim/b16/tur-03/bulgular.md`), düzeltmeler
-  çatalda. Kullanıcının kararları: C1–C4 düzeltilir, C5 ve C6 E7 çatalında (C6'yı model okur, denetçi yok), C7 bekler,
-  ters okuma için öneri gelecek; sohbetin doğrulanamayan alıntılı cevaplarından yalnız kullanıcının kendi 2'si okunur.
+- **Şu an: B16 ve E7'nin yayını:** Tur 3'ün düzeltmeleri master'da; E7 çatalı (kalıp kuralının ölçüsü, E7.5 yerel
+  profilde, C5, C6) bitince ikisi tek gönderimle yayına. Sonra Tur 4'ün soruları.
 - **Kullanıcıdan beklenen:** E9/E10'un Yenilikler taslağı (`yenilikler/2026-12-02-siyer-ve-fikih`); A6'nın okuması (lab.ayinedar.org › Okumalar › `a6-orneklem`: her tefsirden 6 lemma ve
   Elmalılı'dan 12 paragraf); `b3-sinir-kor` okuması artık gerekmiyor (model bölmesi bırakıldı). İki duyuru taslağı okunup yayımlanır (önizleme lab.ayinedar.org › Okumalar › Yazı
   taslakları; `python3 scripts/site-uret.py yayinla yenilikler/<ad> --gonder`): `arapca-metnin-turkcesi`,
@@ -95,9 +94,8 @@ Haber ve kararlar ilgili işin maddesine ya da "Bekleyen"e yazılır. `tests/tes
   teslim süreleri ve spam yeniden bakılır (`sohbet_hesap eposta-sure`, Postmaster Tools). ≈2026-12-10 DMARC
   `p=quarantine`. **2026-12-13** kullanıcı mesaj gönderecek (Max 2026-12-14'te biter; D5 kuyruğu 2026-11-30'da
   Bakara'nın sonunda kendisi durdu, hizmet kapalı: Pro kotasını yemez).
-- **Kendi kendine süren:** iki çatal (2026-12-02): B16 Tur 3'ün düzeltmeleri (C1 İhyâ başlıkları, C2 paragraf kimliği,
-  C3 öbür kütüphanelerde alıntı onarımı, C4 parça devamı işareti; sonra yeniden sorma) ve E7'nin son adımları (kalıp
-  kuralının ölçüsü, E7.5 yerel profilde araçta, Tur 3'ün C5 ve C6'sı). Kalıp kuralının seçimi kullanıcıda.
+- **Kendi kendine süren:** E7 çatalı (2026-12-02): kalıp kuralının ölçüsü, E7.5 yerel profilde araçta, Tur 3'ün C5
+  ve C6'sı. Kalıp kuralının seçimi kullanıcıda.
 
 Sıra (kullanıcının kararı, 2026-11-30): S21'den sonra S13.19.2 (lügat, bitti) ve S13.19.3 (devamını oku), siyerden (E9)
 önce: erişilebilirlik özellikleri, özellikle İslâmî terimlere yabancı okuyucu için yeni kaynak eklemekten önemli.
@@ -249,7 +247,11 @@ Tefsir verisine D5 kuyruğu durunca tek dokunuş (B3, E6): D5 2026-11-30'da bitt
     `data/interim/b16/tur-01/bulgular.md` (sistemden 8, talimat ya da modelden 9 başlık). Kullanıcının kararı: A1–A4,
     Kiril harfleri ve iki talimat cümlesi düzeltilir, A5 kalır, A6 için klasik eserler tefsir gibi bölünür (deneme
     `a6-deneme.md`). Düzeltildi ve yayında (2026-12-02), tur yeniden soruldu: `tur-01/once-sonra.md`. Y1 (baskının noktası
-    özneyi önceki parçada bırakıyor) kullanıcının kararıyla araçta düzeltildi. Sırada Tur 2'nin 5 sorusu.
+    özneyi önceki parçada bırakıyor) kullanıcının kararıyla araçta düzeltildi.
+  - **Tur 2** (2026-12-02): HD06, KL10, FK06, SY04, BL15; B1–B3 düzeltildi, yayında (`KAYIT.md` › B16 Tur 2).
+  - **Tur 3** (2026-12-02): AY02, HD07, KL09, AH19, FK23; C1–C4 ve C8 düzeltildi, master'da, yayın E7 ile birlikte
+    (`KAYIT.md` › B16 Tur 3). Bekleyen: C7 (Fihrist özet satırları), ters okumanın ikinci ölçüsü (FK10 iki modelde
+    üçer kez önerildi, karar kullanıcıda), eklentinin fıkıhta hüküm vermesi sonraki turda izlenir. Sırada Tur 4'ün 5 sorusu.
 
   Cevap kusurları (E9.4/E10.5'in örnek soru değerlendirmesinden, 32 cevap; S22'nin 156 cevabı ve E10'un ölçüsü de aynı
   kusurları gösterdi). Kanıt: `data/interim/ornek-sorular/puan-e9-*.json`, `ozet-e9/`, `puan-*.json` (S22),

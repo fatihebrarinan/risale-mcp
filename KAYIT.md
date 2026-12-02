@@ -528,6 +528,39 @@ ve sırası `docs/tefsir-pilot-degerlendirme.md` "Nihai adım listesi"nde.
 
 #### Kimlikli işler (2026-11-09'dan sonra)
 
+**B16 Tur 3: bulgular ve düzeltmeler** (kullanıcının kararları, 2026-12-02; ilk çatal, main ve çatallar düzeniyle;
+master'a alındı, yayın E7 ile birlikte):
+- Sorular AY02 (Bakara 286), HD07 (komşu hakkı), KL09 (sıfatlar), AH19 (kibir), FK23 (80 km, kasr); kaynakları G2, G7,
+  G9, G19, G23. Bulgular `data/interim/b16/tur-03/bulgular.md`, önce ve sonra `once-sonra.md`, ters okuma
+  `ters-okuma.md`.
+- **C1 (veri):** İhyâ'nın 645 bölümünün 280'inde başlık satırı önceki bölümde kalıyordu (E5'in başlık yerleştirmesi;
+  kibrin ilmî tedavisi kaçtı). Bölüm başlık satırında açılır, kitap girişindeki bâb listesi bölüm açmaz, ardındaki
+  paragrafların doğrulamadığı uzak ileri eşleşme reddedilir (`books/klasik_serh.py`); kalan 14 içindekiler listesi.
+  Sıra değiştiği için bölümler yeni kimlik aldı (`ihya/k29/8`…); eski kimlikler eşlemeyle (`kimlik_eslemesi/
+  b16d-20261202/`: 20.192 tek parça, 407 yaklaşık, 19.489 eski `c` zincirle, 643 bölüm takma adla). Klasik profil
+  `--accept-id-changes`, vektörler 10.522 cümle (0,97 M token).
+- **C2 (araç):** parça birimli eserlerde `read_section` paragraf kimliğini göstermez (`p` paragraf ile `p` parça
+  karışıyordu); kimlikler ve `next_cursor` değişmedi.
+- **C3 (sohbet):** tefsir, hadis ve klasik alıntısı da önce işaretin metninde yakın karşılığıyla onarılır, olmazsa o
+  kütüphanenin aramasıyla aynı eserde yerine taşınır, o kütüphanenin `cite`'ıyla yeniden denetlenir.
+- **C4 (araç):** `get_passage` sayfa sonunda noktasız biten parçaya `continues`, öncesi öyle biten parçaya
+  `continues_from` ve not koyar (A6 kuralı ve kimlikler değişmedi).
+- **C8 (sohbet):** "Yapay zekâ tercümesi:" damgasından sonraki tırnaklı söz modelin tercümesidir, alıntı diye
+  denetlenmez (`sohbet.marks`); damgasız söz eskisi gibi denetlenir. Kullanıcının 11-28 cevabından çıktı.
+- **C5, C6** (Muvatta'nın sayfa işareti, Kenz 25613'ün notu) E7 çatalında; C6'yı model okur, denetçi yok (kullanıcının
+  kararı). **C7** (Fihrist özet satırları asıl metinle yarışıyor) bekliyor.
+- **Sohbetin doğrulanamayan alıntılı cevapları** (deneme haftası 6/147): gizlilik sözü ("yalnız sahibine gösterilir,
+  ekip okumaz") gereği yalnız kullanıcının kendi 2 cevabı okundu, öbür 4'ünün (1 hesapsız, 3 başka hesap) yalnız
+  sayaçlarına bakıldı. Biri bugünkü kodla onarılıyor, öbürü C8.
+- **Ters okuma** (sohbet, Haiku; FK03, FK10, KL10, KL09): FK10 üç koşunun üçünde ters, öbürleri ilk koşuda ters,
+  sonrakinde doğru. Sonnet 5.5 dördünde ters okumadı (0,10–0,13 $ soru başı, ≈10 kat; FK03'te hiç okumadı, önizlemeden
+  aldı); doğrudan karşılaştırılabilen yalnız FK10. Talimata kural eklenmedi; model değişikliği için ölçü yetmez
+  (öneri: FK10 iki modelde üçer kez).
+- **Eklenti fıkıhta hüküm verdi** (FK23, Haiku, tek mezhep): kural `KLASIK_INSTRUCTIONS`'ta var; kullanıcının kararıyla
+  talimat değişmez, sonraki turda izlenir.
+- Yeniden soruş: AH19 iki yolda ilmî tedaviyi okudu, FK23 sohbet üç mezhep ve Risale (hüküm yok), HD07 sohbet Arapça
+  ve damgalı, KL09 ve AY02 ters okuma ve doğrulanamayan alıntı yok. Sohbet ≈0,12 $, Sonnet ölçümü 0,46 $.
+
 **B16 Tur 2: bulgular ve düzeltmeler** (kullanıcının kararları, 2026-12-02; yayında 19.45, `yayin.sh` ile ilk gönderim: klasik, tefsir-kod, risale-kod, hadis-kod, commit 8ccf8aa; araç farkı yalnız klasikte, beklenen 15):
 - Sorular HD06, KL10, FK06, SY04, BL15; bulgular `data/interim/b16/tur-02/bulgular.md`. İyi: FK06 sohbet (müftü yerinde),
   HD06 iki yol, BL15 ve SY04 sohbet. Model: sohbet KL10'da "ilim ma'lûma tâbidir"i ters verdi (üçüncü ters okuma,
