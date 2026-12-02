@@ -183,7 +183,7 @@ def test_find_hadith_gives_places_evidence_and_reports(library):
     part = library.find_hadith("انما الاعمال بالنيات")["parts"][0]
     assert part["hadith_support"] == "found" and part["reports_total"] == 3 and part["places"][0]["id"].startswith("sozler/11/")
     ids = {r["id"]: r for r in part["reports"]}
-    assert ids["abudawud:7"]["grades"] == [{"scholar": "Al-Albani", "grade": "Sahih"}]
+    assert "grades" not in ids["abudawud:7"]            # B15.5: yalnız Elbânî'nin derecesi vardı, alınmaz
     assert "grades" not in ids["bukhari:1"] and "no per-hadith grade" in ids["bukhari:1"]["collection_note"]
     assert "forged" in ids["sanadset:9"]["book_note"]
 
@@ -218,3 +218,15 @@ def test_get_hadith_lists_where_the_works_quote_it(library):
     """Ters yön (HA1, B5): rivayetten Risale'deki cümleye, bağ tablosundan."""
     places = library.hadith("bukhari:1")["linked_in_works"]
     assert places[0]["id"] == "sozler/11/c009" and places[0]["method"] == "corpus" and places[0]["relation"] == "verbatim"
+
+
+def test_excluded_graders_not_served(library):
+    """B15.5 (kullanıcının kararı, 2026-12-02): Elbânî ve Zübeyr Ali Zâî'nin dereceleri hiçbir rivayette yok; öbürleri
+    kalır."""
+    from risale_mcp.hadis import EXCLUDED_GRADERS, kept_grades
+    names = set()
+    for (grades,) in library.conn.execute("SELECT grades FROM hadith_reports WHERE grades IS NOT NULL"):
+        names |= {g[0] for g in json.loads(grades)}
+    assert not names & EXCLUDED_GRADERS
+    assert kept_grades([{"name": "Al-Albani", "grade": "Sahih"}, ["Zubair Ali Zai", "Hasan"],
+                        ["Ahmad Muhammad Shakir", "Sahih"]]) == (("Ahmad Muhammad Shakir", "Sahih"),)

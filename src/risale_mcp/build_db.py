@@ -35,7 +35,7 @@ from risale_mcp.catalog import Collection, Site, WORKS, Work
 from risale_mcp.catalog.editions import edition
 from risale_mcp.catalog.permissions import PERMISSIONS
 from risale_mcp.db import NORMALIZATION, SCHEMA, SCHEMA_VERSION
-from risale_mcp.hadis import row_cited, support
+from risale_mcp.hadis import kept_grades, row_cited, support
 from risale_mcp.hadis_kitaplar import BOOKS
 from risale_mcp.hadis_kunye import parse as parse_citation
 from risale_mcp.normalize import search_words
@@ -654,7 +654,7 @@ def _insert_reports(conn: sqlite3.Connection, wanted: set[str], store: dict[str,
         raise ValueError(f"metni olmayan rivayet: {sorted(missing)[:5]}")
     conn.executemany("INSERT INTO hadith_reports VALUES (?, ?, ?, ?, ?, ?)",
                      [(rid, store[rid]["title"], store[rid]["number"], store[rid]["text"], store[rid]["source"],
-                       json.dumps(store[rid]["grades"], ensure_ascii=False) if store[rid]["grades"] else None)
+                       json.dumps(grades, ensure_ascii=False) if (grades := kept_grades(store[rid]["grades"])) else None)
                       for rid in sorted(wanted - have)])
 
 

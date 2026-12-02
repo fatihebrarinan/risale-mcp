@@ -5,7 +5,7 @@ Kullanıcının kararları (2026-11-30, `PLANLAR.md` S15):
 
 - **Asıl kaynak hadis kütüphanesidir.** Dosya önce rivayetleri verir: sözün kelimeleriyle bulunanlar (kelime araması),
   okuyucunun verdiği künyenin bölgesindekiler ve anlamca yakın olanlar; her biri neden geldiğiyle, kitabıyla,
-  âlimlerin katmanlarıyla (Zehebî, Elbânî, muhakkik: kitabın verdiği hâliyle) ve kitap uyarısıyla (Keşfü'l-Hafâ).
+  âlimlerin katmanlarıyla (Zehebî, Şuayb el-Arnaût, muhakkik: kitabın verdiği hâliyle) ve kitap uyarısıyla (Keşfü'l-Hafâ).
 - **Risale yalnız o hadisi anıyorsa girer:** kelimeyle ya da künyeyle bulunan rivayete kayıtlı bağı olan yerler
   (`in_risale`; anlamca yakın rivayetin bağı başka bir hadisin olabilir, alınmaz) ve Risale'de bu Arapçanın
   hadis parçası olarak geçtiği yerler (`find_hadith`, dayanağıyla). İkisi de yoksa dosyada Risale bölümü yoktur ve

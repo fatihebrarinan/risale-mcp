@@ -198,7 +198,7 @@ REGION_PATH = LIBRARY_DIR / "hadis" / "region.json"
 
 def export(result: dict, raw: Path = RAW_DIR, out: Path = REGION_PATH) -> int:
     """İki okuyucunun da aynı söz dediği gerçek çiftler: (parça, kitap, künye) -> rivayet, metniyle."""
-    from risale_mcp.hadis import TITLES as API_TITLES
+    from risale_mcp.hadis import TITLES as API_TITLES, kept_grades
     from risale_mcp.hadis_kutub import TITLES as BOOK_TITLES
     found = [r for r in result["rows"] if not r["decoy"] and all(same(a) for a in r["answers"])]
     api: dict[str, dict] = {}
@@ -214,7 +214,7 @@ def export(result: dict, raw: Path = RAW_DIR, out: Path = REGION_PATH) -> int:
         else:
             h = api[rid]
             reports[rid] = {"title": API_TITLES[r["book"]], "number": str(h["hadithnumber"]), "text": h["text"],
-                            "source": "hadith_api", "grades": [[g["name"], g["grade"]] for g in h.get("grades") or ()]}
+                            "source": "hadith_api", "grades": [list(g) for g in kept_grades(h.get("grades"))]}
         entries.append({"key": r["key"], "book": r["book"], "citation": r["citation"], "report": rid,
                         "relation": sorted({a["relation"] for a in r["answers"]})})
     out.write_text(json.dumps({"entries": entries, "reports": reports}, ensure_ascii=False, indent=0), "utf-8")

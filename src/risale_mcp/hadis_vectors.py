@@ -4,7 +4,7 @@
     uv run python -m risale_mcp.hadis_vectors status                    # eksik sayısı ve metin seçiminin dağılımı
 
 Birim hadistir (atıf birimi). Vektöre yalnız metin (matn) girer: senet râvi adlarıyla dolu olduğu için anlamı ezer
-("sabır" arayan aynı râvileri bulur), başkasının katmanları (Zehebî, Elbânî) hiç girmez. Metin:
+("sabır" arayan aynı râvileri bulur), başkasının katmanları (Zehebî, Şuayb el-Arnaût) hiç girmez. Metin:
     matn       baskı senedi ayırmışsa (Kütüb-i Sitte JK) metin kısmı
     quote      «…» içindeki söz (ilk açılıştan sonrası)
     after_said "قال رسول الله صلى الله عليه وسلم" (ya da "عن النبي صلى الله عليه وسلم") gibi bir ifadenin son geçişinden sonrası

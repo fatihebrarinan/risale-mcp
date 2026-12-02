@@ -4,7 +4,7 @@
 
 Şema (kullanıcı onayladı, 2026-11-06): atıf birimi hadistir. Kimlik `musned/14870` (baskının numarası) ya da
 numarasız kitapta bizim sıramız `sifa/s00007`; kitap, bâb ve sahâbî müsnedi ağacı adrestir. Başkasının katmanı
-(Zehebî, Elbânî, muhakkik) `layers`'ta, kimin olduğu yazılı; birimin metnine girmez.
+(Zehebî, Şuayb el-Arnaût, muhakkik) `layers`'ta, kimin olduğu yazılı; birimin metnine girmez.
 
 Kaynaklar: `data/library/hadis/kutub/*.json` (Kütüb-i Sitte ve Muvatta: `hadis_kutub.py`; MVP kitapları:
 `hadis_openiti.py`). Kur'ân tabloları genel profilin veritabanından kopyalanır (Kur'ân her sunucudadır); şema ortak

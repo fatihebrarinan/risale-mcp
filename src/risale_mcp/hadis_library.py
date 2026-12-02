@@ -2,7 +2,7 @@
 
 Atıf birimi hadistir (`musned/14870`; numarasız kitapta bizim sıramız `sifa/s00007`). Kur'ân araçları ortak
 `Library`'den gelir (aynı şema). Hüküm verilmez: dereceler yalnız kaynağın verdiği (Hadith API'de âlimin adıyla,
-Kütüb-i Sitte için) ve başkasının katmanı (`layers`: Zehebî, Elbânî, muhakkik) kimin olduğuyla.
+Kütüb-i Sitte için) ve başkasının katmanı (`layers`: Zehebî, Şuayb el-Arnaût, muhakkik) kimin olduğuyla.
 """
 
 import json
@@ -296,7 +296,7 @@ class HadisLibrary(Library):
     def cite_reports(self, sources: list[dict], first: int = 1, legacy: bool = False) -> dict:
         """Kaynakça satırları ve alıntı denetimi (2026-11-09; Risale'nin `cite`'ı gibi): her alıntı o rivayetin
         metninde aranır. Hareke, "ابن"/"بن" ve baskının dipnot işaretleri yok sayılır, "…" atlanan yerdir. Söz yalnız
-        başkasının katmanındaysa (Zehebî, Elbânî) ya da başka rivayetteyse problem o yeri söyler."""
+        başkasının katmanındaysa (Zehebî, Şuayb el-Arnaût) ya da başka rivayetteyse problem o yeri söyler."""
         lines, issues, out = [], [], []
         for n, source in enumerate(sources, first):
             source = {"id": source} if isinstance(source, str) else source

@@ -58,7 +58,7 @@ be called tafsir; your own summary or comparison never is."""
 
 HADIS_RULES = """\
 Hadith Library (tools hadis_…): hadith collections in their original Arabic (the Six Books and the Muwatta, Ahmad's \
-Musnad, al-Darimi, al-Mustadrak with al-Dhahabi's notes, Ibn Hibban with al-Albani's grading, Majma' al-Zawa'id, \
+Musnad, al-Darimi, al-Mustadrak with al-Dhahabi's notes, Ibn Hibban with Shu'ayb al-Arna'ut's grading, Majma' al-Zawa'id, \
 Kanz al-'Ummal, Fayd al-Qadir, Kashf al-Khafa, al-Shama'il, al-Shifa, Dala'il al-Nubuwwa); the unit is the report (id \
 bukhari/1, musned/14870). Read a report with hadis_get_hadith before relying on it, and mark every claim drawn \
 from a report (a grade, a scholar's note, where it is) with that report's id. Never rule on a report's \

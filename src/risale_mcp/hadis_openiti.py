@@ -15,7 +15,8 @@ Biçim (ham veri incelendi, 2026-11-06):
     ### | [التعليق - من تلخيص الذهبي]   Müstedrek: Zehebî'nin Telhîs'i, hadisin ardında ayrı katman
     ### | كتاب … / باب … / مسند …   başlık: seviyesine göre ağaç
     # 47 - أخبرنا …             el-İhsân: numara paragrafın başında (bazen satırın ortasında "…# 48 - …")
-    # __________L               el-İhsân: ayraç; ardından Elbânî'nin hükmü ve nâşirin notları (ayrı katman)
+    # __________L               el-İhsân: ayraç; ardından Elbânî'nin hükmü (alınmaz, B15.5), "S" satırından sonra
+                                Şuayb el-Arnaût'un hükmü (ayrı katman), "Z (n)" Bâvezîr baskısının numarası (alınmaz)
     # 1461 ( … )                Keşfü'l-Hafâ (JK): numara ve parantezli söz
     # 143 – …                   Kenz: numaranın bir kısmı başlıkta değil paragrafın başında, uzun tireyle
     ### | [تعليق المحقق]        Dârimî: muhakkik Hüseyin Selîm Esed'in senet hükmü, ayrı katman
@@ -51,6 +52,7 @@ class Spec:
     unit: str = "number"                       # number: baskının numarası; isnad: "أخبرنا/حدثنا" ile açılan rivayet;
                                                # paragraph: kaynağın paragrafı (ikisinde kimlik bizim sıramız: s00001)
     editor_head: str | None = None             # bu başlığın altı muhakkikin metnidir (sonraki başlığa kadar)
+    marks: bool = False                        # el-İhsân'ın işaretleri: Z, L, S, "§ذكر …" (bkz. `_ihsan_mark`)
 
 
 SPECS = {
@@ -63,8 +65,9 @@ SPECS = {
     "mustedrek": Spec("el-Müstedrek ale's-Sahîhayn", "Hâkim en-Nîsâbûrî",
                       layer_head="[التعليق - من تلخيص الذهبي]", layer_by="Zehebî, Telhîsü'l-Müstedrek"),
     "ihsan": Spec("el-İhsân fî Takrîbi Sahîhi İbn Hibbân", "İbn Hibbân (tertip: İbn Balbân)",
-                  inline=re.compile(r"(?:^|#\s*)(\d{1,5})\s*-\s+"), layer_sep="__________",
-                  layer_by="Elbânî'nin hükmü ve nâşirin notları (baskının ta'lîkı)"),
+                  inline=re.compile(r"(?:^|#\s*)(\d{1,5})\s*-\s+"), marks=True,
+                  layer_by="Şuayb el-Arnaût'un hükmü (Müessesetü'r-Risâle baskısı)",
+                  note="Baskının ta'lîkındaki Elbânî'nin hükmü alınmadı (kullanıcının kararı, 2026-12-02)."),
     "mecma": Spec("Mecmaü'z-Zevâid", "Nûreddîn el-Heysemî"),
     "kenz": Spec("Kenzü'l-Ummâl", "Alî el-Müttakī el-Hindî", inline=re.compile(r"(?:^|#\s*)(\d{1,5})\s*[-–]\s+"),
                  note="Her hadisin sonundaki parantez içi remizler (\"(هب عن …)\") müellifin kaynak işaretleridir."),
@@ -95,6 +98,8 @@ class Report:
     repeats: int = 0
     unpaged: int = 0
     before_first: int = 0                       # ilk hadisten önceki paragraf (mukaddime, başlıklar)
+    dropped: int = 0                            # el-İhsân: alınmayan Elbânî hükmü paragrafları (B15.5)
+    inline_heads: int = 0                       # el-İhsân: notların ardına karışmış başlık ("§ذكر …"), düğüm oldu
 
 
 def _real_pages(doc: openiti.Document) -> bool:
@@ -112,6 +117,7 @@ def parse(key: str, raw_root: Path = RAW_DIR / "openiti") -> tuple[dict, Report]
     hadiths: list[dict] = []
     current: dict | None = None
     layer = False
+    drop = False                               # el-İhsân: Elbânî'nin hükmü (alınmaz)
     inline_page: int | None = None
     seen: set[int] = set()
     occurrences: Counter = Counter()
@@ -120,7 +126,7 @@ def parse(key: str, raw_root: Path = RAW_DIR / "openiti") -> tuple[dict, Report]
         return stack[-1][1] if stack else key
 
     def start(number: int, text: str, p: openiti.Paragraph) -> None:
-        nonlocal current, layer
+        nonlocal current, layer, drop
         if number in seen:
             report.repeats += 1
         seen.add(number)
@@ -131,7 +137,7 @@ def parse(key: str, raw_root: Path = RAW_DIR / "openiti") -> tuple[dict, Report]
         if current["printed"] is None:
             report.unpaged += 1
         hadiths.append(current)
-        layer = False
+        layer = drop = False
         if text:
             current["paragraphs"].append(text)
 
@@ -151,6 +157,9 @@ def parse(key: str, raw_root: Path = RAW_DIR / "openiti") -> tuple[dict, Report]
             current["paragraphs"].append(text)
 
     def add(text: str) -> None:
+        if drop:
+            report.dropped += 1
+            return
         if editor:
             report.before_first += 1             # muhakkikin metni: alınmaz, sayılır
             return
@@ -188,11 +197,45 @@ def parse(key: str, raw_root: Path = RAW_DIR / "openiti") -> tuple[dict, Report]
             kind = "kitab" if _KITAB.match(title) else "bab"
             outline.append({"id": nid, "parent_id": node_id(), "level": kind, "number": None, "title": title})
             stack.append((p.level, nid))
-            current, layer = None, False
+            current, layer, drop = None, False, False
             report.nodes += 1
             continue
         if not text:
             continue
+        if spec.marks:
+            if len(outline) == 1:                # baskının açıklama satırları (ilk başlıktan önce): rivayet değil
+                report.before_first += 1
+                continue
+            mark = _ihsan_mark(text)
+            if mark == "Z":                      # Bâvezîr baskısının (Elbânî tahkiki) numarası: alınmaz
+                continue
+            if mark in ("L", "S"):
+                drop, layer = mark == "L", mark == "S"
+                continue
+            if mark == "§" and (layer or drop) and current is not None:
+                titles = [x.strip("# ").strip() for x in re.split(r"#\s*§", "#" + text.lstrip("§"))]
+                last = titles[-1]
+                found = _inline(spec.inline, last)
+                if found:
+                    titles[-1] = last[:found[0]].rstrip("# ").strip()
+                # Yalnız yaprak bâb açılır (seviye 3, ayrı sayaçla): üst düğüm açmak sonraki bölümlerin kimliklerini
+                # kaydırırdı. Zincirdeki kitâb ve bâb adları (bir yerde) başlığa katılır.
+                title = " › ".join(filter(None, titles))
+                if title:
+                    while stack and stack[-1][0] >= 3:
+                        stack.pop()
+                    counters[node_id() + "#x"] += 1
+                    nid = f"{node_id()}/x{counters[node_id() + '#x']:03d}"
+                    outline.append({"id": nid, "parent_id": node_id(), "level": "bab", "number": None, "title": title})
+                    stack.append((3, nid))
+                    report.nodes += 1
+                    report.inline_heads += 1
+                current, layer, drop = None, False, False
+                if found:
+                    start(found[1], found[2], p)
+                continue
+            if mark == "§" and not text.strip("§ "):
+                continue                         # tek başına ayraç; başlıktan sonraki "§ذكر …# 22 - …" aşağıda
         if spec.layer_sep and text.startswith(spec.layer_sep):
             layer = True
             continue
@@ -224,6 +267,24 @@ def parse(key: str, raw_root: Path = RAW_DIR / "openiti") -> tuple[dict, Report]
               **({"pages": "inline [ص: n] işaretinden; cilt bilinmez"} if not real else {}),
               **({"note": spec.note} if spec.note else {})}
     return {"book": key, "title": spec.title, "source": source, "outline": outline, "hadiths": hadiths}, report
+
+
+_IHSAN_HEAD = re.compile(r"§\s*(ذكر|باب|كتاب|فصل)")
+
+
+def _ihsan_mark(text: str) -> str | None:
+    """el-İhsân'ın satır işaretleri (B15.5): "Z (n)" Bâvezîr numarası, "__________L"/"L" Elbânî'nin hükmü, "S" Şuayb
+    el-Arnaût'un hükmü, "§" tek başına ayraç ya da notların ardına karışmış başlık ("§ذكر …"). Metnin içindeki "§"
+    (matnın başı) işaret değildir."""
+    if re.match(r"Z\s*\(", text):
+        return "Z"
+    if text.startswith("__________L") or text == "L":
+        return "L"
+    if text == "S":
+        return "S"
+    if text.strip() == "§" or _IHSAN_HEAD.match(text):
+        return "§"
+    return None
 
 
 def _inline(pattern: re.Pattern, text: str) -> tuple[int, int, str] | None:

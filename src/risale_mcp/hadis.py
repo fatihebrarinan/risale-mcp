@@ -81,6 +81,19 @@ ATTRIBUTION = {"hadith_api": "Hadith API (github.com/fawazahmed0/hadith-api), Un
 # API'den gelir (kimlikleri ve âlimlerin dereceleri onda; okuma bağları bu kimliklere bağlı), öbür kitaplar
 # `data/library/hadis/kutub/`'tan (`hadis_openiti.py`). Sanadset rivayet kaynağı değildir (`--sanadset` eskisini kurar).
 LIBRARY_COLLECTIONS = ("bukhari", "muslim", "abudawud", "tirmidhi", "nasai", "ibnmajah", "malik")
+# B15.5 (kullanıcının kararı, 2026-12-02; bir kullanıcının geri bildirimi): Hadith API'nin derece listesinden Ehl-i
+# Hadis çizgisindeki iki âlimin dereceleri alınmaz. Öbür âlimlerin dereceleri kalır.
+EXCLUDED_GRADERS = frozenset({"Al-Albani", "Zubair Ali Zai"})
+
+
+def kept_grades(grades) -> tuple[tuple[str, str], ...]:
+    """Derece listesi ([âlim, derece] ya da {"name", "grade"}), alınmayan âlimler çıkmış."""
+    out = []
+    for g in grades or ():
+        name, grade = (g["name"], g["grade"]) if isinstance(g, dict) else (g[0], g[1])
+        if name not in EXCLUDED_GRADERS:
+            out.append((name, grade))
+    return tuple(out)
 
 
 @dataclass(frozen=True)
@@ -116,7 +129,7 @@ def read_reports(raw: Path = RAW_DIR, library: bool = True) -> Iterator[Report]:
         for h in json.loads((raw / "hadith_api" / f"ara-{name}.json").read_text(encoding="utf-8"))["hadiths"]:
             if (text := (h.get("text") or "").strip()):
                 yield Report(f"{name}:{h['hadithnumber']}", TITLES[name], str(h["hadithnumber"]), text, "hadith_api",
-                             tuple((g["name"], g["grade"]) for g in h.get("grades") or ()),
+                             kept_grades(h.get("grades")),
                              (h.get("reference") or {}).get("book"))
     if library:
         yield from library_reports()
