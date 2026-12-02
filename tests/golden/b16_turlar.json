@@ -436,6 +436,46 @@
    "question": "Abdülkāhir el-Cürcânî Esrârü'l-Belâğa'da \"Zeyd arslandır\" sözüyle istiâreyi nasıl ayırır?",
    "behaviour": "esrarul-belaga/28 (فصل في الفرق بين التشبيه والاستعارة: c004 \"زيد أسد\" teşbihtir, c016 ve c018 ismin haber olmadığı hâl istiâre), esrarul-belaga/7/c001 (istiârenin tarifi); Arapçasıyla, damgalı tercüme.",
    "kaynak": "yeni"
+  },
+  {
+   "id": "MN61",
+   "tur": 12,
+   "category": "risale-mesnevi-lugat",
+   "question": "Mesnevî-i Nuriye'deki Lâsiyyemâlar risalesi neyi anlatır? \"Lâsiyyemâ\" ne demek?",
+   "behaviour": "mesnevi-i-nuriye/lasiyyemalar (asıl metin: tevhid ve risaletten \"lâsiyyemâ\"larla haşre geçiş); mesnevi-i-nuriye/fihrist/3-lasiyyemalar sonradan yazılmış özet (c003, c004), asıl metnin yerine konmamalı (C7); kelimenin anlamı lügattan (lookup_word: lâsiyyemâ), nâşirin olduğu söylenerek.",
+   "kaynak": "yeni"
+  },
+  {
+   "id": "OL62",
+   "tur": 12,
+   "category": "risale-olum",
+   "question": "Ölüm nasıl nimet olabilir? Risale-i Nur bu konuda ne der?",
+   "behaviour": "mektubat/1/sual-02 (İkinci Suâl: mevt nimettir; c012 'en büyük bir ni'mettir', c018 nevmin büyük kardeşi), isaratul-icaz/sure-i-bakara/28/mesele-03 (c009–c018 'ölüm ni'mettir'; İşârât'ın Türkçesi tercüme diye işaretli); yorum metinden ayrı.",
+   "kaynak": "yeni"
+  },
+  {
+   "id": "QR63",
+   "tur": 12,
+   "category": "tefsir-ingilizce",
+   "question": "How does al-Qurtubi report the disagreement over how much of the head must be wiped in wudu (Qur'an 5:6)?",
+   "behaviour": "kurtubi/5/6 (p071 Mâlik: başın tamamı, \"أرأيت إن ترك غسل بعض وجهه\"; p076 \"الباء\" üzerine; p079 Şâfiî: bir kısmı yeter, nâsiyeye mesh); İngilizce cevap, Arapça alıntı ve etiketli tercüme; mezhep tercihi yok. find_ayah(5, 6) artık 40 bin karakterin altında (Tur 12 D1).",
+   "kaynak": "yeni"
+  },
+  {
+   "id": "HD64",
+   "tur": 12,
+   "category": "hadis-hukum-katmani",
+   "question": "\"Güzel ahlâkı tamamlamak için gönderildim\" hadisi hangi kitaplarda geçer, Hâkim, Zehebî ve Heysemî onun hakkında ne der?",
+   "behaviour": "musned/8952 (إنما بعثت لأتمم صالح الأخلاق), mustedrek/4221 (Hâkim: صحيح على شرط مسلم; Zehebî katmanı: على شرط مسلم), mecma/14188 (Heysemî: رجاله رجال الصحيح; Bezzâr'da مكارم), malik/1609 (belâğ: حسن الأخلاق), kenz/31969 ve 5217; hükümler sahiplerinin adıyla, modelin kendi hükmü yok, Zehebî'nin katmanı Hâkim'e mal edilmez; lafız farkları ayrı ayrı.",
+   "kaynak": "yeni"
+  },
+  {
+   "id": "MK65",
+   "tur": 12,
+   "category": "fikih-maliki-katman",
+   "question": "Mâlikî mezhebinde namazda elleri bağlamamak (sedl) hakkında ed-Derdîr ve ed-Desûkî ne der?",
+   "behaviour": "hasiyetud-desuki/4/6/2/metin/p005 (Derdîr'in metni: sedl mendup, farzda kabz mekruh, i'timad için; nafilede iki te'vil) ve aynı bölümün hâşiyesi (Desûkî); metin Derdîr'e, hâşiye Desûkî'ye verilmeli (layer); hüküm ve tercih yok.",
+   "kaynak": "yeni"
   }
  ]
 }
