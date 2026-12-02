@@ -66,7 +66,7 @@ durur, `KAYIT.md`'deki geçmiş onlarla okunur.
 | **D** | Deneme ve araştırma |
 | **B** | Bakım: kontrol ve küçük açıklar |
 
-Son verilen kimlikler: E10, S22, A6, D16, B15 (yeni iş bir sonrakini alır).
+Son verilen kimlikler: E10, S22, A6, D16, B16 (yeni iş bir sonrakini alır).
 
 ## Sıradaki
 
@@ -77,7 +77,7 @@ Sıra kullanıcının kararıdır. Sıranın ve "Sıradaki"nin tarihli geçmiş 
 süren**. Biten adım buraya yazılmaz ("Son adım", "Önceki adım" yok): "Biten"e tek satır, ayrıntısı `KAYIT.md`'ye.
 Haber ve kararlar ilgili işin maddesine ya da "Bekleyen"e yazılır. `tests/test_planlar.py` denetler. Eski notlar
 `KAYIT.md` › "Sıradaki'nin notları".
-- **Şu an: B15.8** (cevap kusurlarının ölçüsü donar; B15.1–B15.7 2026-12-02'de yayında).
+- **Şu an: B16 Tur 1** (okuma turları, her turda 5 soru; ilk turun soruları kullanıcının onayında).
 - **Kullanıcıdan beklenen:** E9/E10'un Yenilikler taslağı (`yenilikler/2026-12-02-siyer-ve-fikih`); A6'nın okuması (lab.ayinedar.org › Okumalar › `a6-orneklem`: her tefsirden 6 lemma ve
   Elmalılı'dan 12 paragraf); `b3-sinir-kor` okuması artık gerekmiyor (model bölmesi bırakıldı). İki duyuru taslağı okunup yayımlanır (önizleme lab.ayinedar.org › Okumalar › Yazı
   taslakları; `python3 scripts/site-uret.py yayinla yenilikler/<ad> --gonder`): `arapca-metnin-turkcesi`,
@@ -103,7 +103,7 @@ Tefsir verisine D5 kuyruğu durunca tek dokunuş (B3, E6): D5 2026-11-30'da bitt
 
 | Sıra | Kimlik | İş | Eski adı |
 |---:|---|---|---|
-| 1 | B15 | Düzeltmeler: çatı ve sohbet sayfası, Elbânî'nin katmanı, kütüphane seçimi (Risale kapatılır, Klasik'in ilim grupları), cevapların sık görülen kusurları | |
+| 1 | B16 | Okuma turları: her turda 5 yeni soru, iki yoldan; inceleme, tespit, düzeltme (B15.8–B15.10 katıldı) | |
 | 2 | E7 | Hadis: (a) rivayet grupları, (c) yalnız Türkçe aktarılan hadisler | HA7 |
 | 3 | S13.19.4 | Defter: alıntıyı kişisel deftere kaydetmek | S13 (9) |
 | 4 | S13.19.5 | Okuma platformuyla bağ ("bu bölüm hakkında sor") | S13 (6) |
@@ -181,17 +181,24 @@ Tefsir verisine D5 kuyruğu durunca tek dokunuş (B3, E6): D5 2026-11-30'da bitt
   ikisini de 200 ile yüklüyor, canlıda da görünüyor. Bakılacaklar: tarayıcı ve koruması (Shields, reklam engelleyici),
   Ağ sekmesinde iki isteğin durumu, deneme sırasında yerel sunucunun yeniden başlatılması.
 
-- B15 **Düzeltmeler ve cevapların sık görülen kusurları** (kullanıcının isteği, 2026-12-02). Alt adımlar sırasıyla;
-  B15.1–B15.7 kullanıcının 2026-12-02 önerileri (5 ve 6'da görüş istendi, plan onaylandı), B15.8–B15.10 cevap kusurları.
-  - B15.1–B15.7 **bitti ve yayında (2026-12-02)**; ayrıntı `KAYIT.md` › "Kimlikli işler" › B15.1–B15.7. Kodu
-    S13.19.3'ün `deploy.sh --code`'uyla (12.16), verisi kullanıcının onayıyla `deploy.sh --hadis` ile (12.23; iki araç
-    çıktısı kaydında fark yok, sunucudaki hadis.db yerelle aynı).
-  - B15.8 **Cevap kusurlarının ölçüsü donar:** aşağıdaki kusurlu cevapların soruları ölçü seti olur; değişiklikten önce
-    ve sonra aynı sorular sorulur, kullanıcı yan yana okur. Cevaplar eklenti yolundan (`claude -p`, Haiku, dört
-    bağdaştırıcı) ve sohbetten (`sohbet olc`); ikisi ayrı ölçülür.
-  - B15.9 **Araç ve veri düzeyinde çözülenler** (kusuru doğuran alan; 8 gibi).
-  - B15.10 **Talimat:** kural yığılmaz, tek kusur için tek cümle (`sohbet-talimat-olcusu`). Eklentinin talimatı
-    (`server.py`, MCP'de bayt bayt) ile sohbetin talimatı ayrı düzeltilebilir.
+- B16 **Okuma turları** (kullanıcının isteği, 2026-12-02): tefsir kimliklerinin değişmesi (A6), siyer ve fıkıh (E9,
+  E10) gibi değişikliklerden sonra cevaplar tur tur okunur. B15.8–B15.10 (cevap kusurlarının ölçüsü, araç ve veri,
+  talimat) buraya katıldı. **Her turda 5 soru, her turda farklı sorular** (kullanıcının kararı: az soru, derin
+  inceleme). Bir tur:
+  1. **Sorular:** turun 5 sorusu kullanıcıya gösterilir, onayla donar (`tests/golden/b16_turlar.json`, tur başına).
+     Her soru iki yoldan sorulur, ikisi ayrı okunur: eklenti yolu (`claude -p`, Haiku, dört bağdaştırıcı) ve sohbet
+     (`sohbet olc`, genel sayfa, bütün kütüphaneler).
+  2. **İnceleme:** her cevap araç günlüğüyle okunur; alıntı kitapta mı, atıf doğru mu, okunmadan söylenen var mı,
+     tercüme damgalı mı, araçlarla denetlenir.
+  3. **Tespit:** kusurlar aşağıdaki başlıklara (yenisi yeni başlık) ve kusuru doğuran katmana göre (araç ya da veri,
+     talimat, model) kanıtıyla tek tabloda; ne düzeltileceğine kullanıcı karar verir.
+  4. **Düzeltme:** önce araç ve veri, sonra talimat (kural yığılmaz, tek kusur için tek cümle,
+     `sohbet-talimat-olcusu`; eklentinin talimatı `server.py`'de MCP'de bayt bayt, sohbetinki ayrı düzeltilebilir).
+     Turun 5 sorusu yeniden sorulur, kullanıcı önce ve sonrayı yan yana okur.
+
+  Turlar:
+  - **Tur 1** (önerildi, onay bekliyor): SY02 ilk vahiy, SY11 Peygamberimizin ahlâkı siyer kitaplarında, FK03
+    teyemmüm, FK10 kadına dokunmak abdesti bozar mı, G1 Âyetü'l-Kürsî'deki "kürsî" müfessirlerde.
 
   Cevap kusurları (E9.4/E10.5'in örnek soru değerlendirmesinden, 32 cevap; S22'nin 156 cevabı ve E10'un ölçüsü de aynı
   kusurları gösterdi). Kanıt: `data/interim/ornek-sorular/puan-e9-*.json`, `ozet-e9/`, `puan-*.json` (S22),
@@ -447,6 +454,9 @@ Kod, veri ve belgeler yerinde durur; ileride bir heyet çıkarsa altyapı hazır
   Ölçüt: çizelgeyle V3 gizlenen metnin nüktelerinden daha çoğunu yakalıyor mu.
 ## Biten (özet)
 
+- B15 Düzeltmeler (2026-12-02, yayında): çatının ana sayfası, Kaynaklar panelinin sabit başlığı, "Türkçesi"nin
+  kapsamı, örneklerde kayma, Elbânî ve öbür iki âlimin dereceleri çıktı, genel sayfada Risale kapatılır, Klasik'in ilim
+  grupları. Cevap kusurları (B15.8–B15.10) B16'ya katıldı. Ayrıntı `KAYIT.md` › B15.1–B15.7.
 - E9 ve E10 Siyer ve fıkıh (2026-12-02, yayında): klasik sunucusunda 14 eser (dört siyer, dört mezhepten on fıkıh
   kitabı ve Bidâyetü'l-Müctehid), ilim grupları ve mezhep, Shamela'nın metin katmanı; Şemâil hadis kütüphanesinde;
   fıkıh sınırı talimatta (K5), fetva tuzaklı ölçü seti; sohbetin örneklerinde Siyer 7, Fıkıh 5 soru. Ayrıntı
