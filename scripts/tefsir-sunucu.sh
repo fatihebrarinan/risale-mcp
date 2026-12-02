@@ -43,6 +43,10 @@ kur)
         echo kuruldu; ufw status | head -5"
     ;;
 gonder)
+    if [[ -z "${YAYIN_AGACI:-}${YAYIN_ELLE:-}" ]]; then   # B17: gönderim yalnız ortak akıştan (kilit, master'ın commit'i)
+        echo "doğrudan çalıştırılmaz: scripts/yayin.sh <tefsir|tefsir-kod|klasik|klasik-kod> --not \"<iş>\" (acil durumda, kullanıcı isterse: YAYIN_ELLE=1)" >&2
+        exit 2
+    fi
     # H0/H1: profilin sürüm etiketi ve kendi çağrı setiyle son `<profil>-yayin-*` kaydına karşı araç çıktısı
     SNAPSHOTS=data/interim/tool_snapshot
     STAMP=$(date +%Y%m%d-%H%M%S)
