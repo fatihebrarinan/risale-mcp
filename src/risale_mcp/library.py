@@ -826,6 +826,22 @@ class Library:
             if self.conn.execute("SELECT 1 FROM nodes WHERE id = ?", (sentence_id,)).fetchone():
                 raise LibraryError(f"{sentence_id!r} is a section id, not a sentence id: read it with "
                                    f"read_section({sentence_id!r}), or give get_passage a sentence id from it.")
+            # B16 Tur 9: bölümün kendi metni bitince numara alt bölümlerde baştan başlar (AB46: ayet-01/c009 yok,
+            # metin cumle-05/c001'de); model numarayı sürdürüp hata alıyordu, ileti nerede sürdüğünü söyler
+            node_id, _, tail = sentence_id.rpartition("/")
+            if re.fullmatch(r"[cp]\d{3,}", tail) and self.conn.execute(
+                    "SELECT 1 FROM nodes WHERE id = ?", (node_id,)).fetchone():
+                own = self.conn.execute("SELECT max(n) FROM sentences WHERE node_id = ? AND hasiye = 0",
+                                        (node_id,)).fetchone()[0]
+                subs = [r[0] for r in self.conn.execute(
+                    "SELECT id FROM nodes WHERE parent_id = ? ORDER BY ord LIMIT 6", (node_id,))]
+                if own or subs:
+                    have = (f"its own text has {own} sentence{'s' if own != 1 else ''} ({tail[0]}001..{tail[0]}{own:03d})"
+                            if own else "it has no text of its own")
+                    more = (f"; the text after it is in its subsections, each numbered from 1: {', '.join(subs)}"
+                            if subs else "")
+                    raise LibraryError(f"No sentence {tail!r} in section {node_id!r}: {have}{more}. "
+                                       f"Read the whole section with read_section({node_id!r}).")
             raise LibraryError(f"No sentence with id {sentence_id!r}; ids come from search, read_section or find_sentence.")
         return row
 

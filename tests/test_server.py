@@ -122,6 +122,15 @@ def test_passage_given_a_section_id_says_read_section(library):
         library.passage("sozler/10/hakikat-01")
 
 
+def test_passage_past_the_sections_own_text_points_to_its_subsections(library):
+    # B16 Tur 9 (AB46): model ayet-01/c009'u istedi; bölümün kendi metni c008'de biter, metin alt bölümlerde sürer
+    with pytest.raises(LibraryError, match=r"No sentence 'c009' in section 'sozler/10': its own text has 2 "
+                                           r"sentences \(c001\.\.c002\).*sozler/10/hakikat-01.*read_section"):
+        library.passage("sozler/10/c009")
+    with pytest.raises(LibraryError, match=r"No sentence with id 'sozler/10/yok/c001'"):
+        library.passage("sozler/10/yok/c001")
+
+
 def test_passage_range_gives_one_reference_for_its_sentences(library):
     passage = library.passage("sozler/10/c001..c002")
     assert passage["cite_as"] == f"Sözler › Onuncu Söz › “{FIRST[:20]}…” ile başlayan 2 cümle"   # örnek incipit: ilk 20 harf
