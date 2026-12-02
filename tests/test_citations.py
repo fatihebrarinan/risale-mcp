@@ -232,6 +232,9 @@ def test_with_a_quote_only_the_parts_it_takes_in_are_listed():
     # metin künyedeki kitapta (Buhârî) kelimesi kelimesine bulundu: notsuz
     ("sualar/15/makam-02/dort-kudsi-kelime-i-miraciye/birincisi/c001", "Hadis: Buharî, Ezân: 148, 150, el-Amel Fi's-Salât: 4, "
      "İsti'zân: 3, 28, Da'avât: 16, Tevhîd: 5; Müslim, Salât: 56, 60, 62; Ebu Davud, Salât: 178; Tirmizî, Salât: 100"),
+    # B16 Tur 9 (ZH48): künyedeki kitap hadis kütüphanesinde (Müstedrek 4637): notsuz
+    ("sikke-i-tasdik-i-gaybi/ikinci-keramet-i-aleviye/keramet-i-aleviyenin-neticesi/c001",
+     "Hadis: Tirmizî, Menakıb: 20; Hakîm, Müstedrek, 3: 126"),
     # künyedeki kitaplar derlemde yok: nâşirin künyesi verilir, doğrulanmadı
     ("lemalar/11/nukte-01/c001", "Hadis: Müsnedü'l-Firdevs, 4:198; Cem'ü'l-Fevaid, 1:29; Feyzü'l-Kadîr, hadis no: 9:171; "
      "Fethu'l-Kebir, 3:353 (doğrulanmadı)"),
@@ -242,6 +245,17 @@ def test_embedded_lines_in_the_real_database(sentence_id, line):
         assert line in [p["line"] for p in lib.embedded([sentence_id])]
     finally:
         lib.close()
+
+
+def test_a_report_of_the_hadith_library_counts_for_its_cited_book():
+    """B16 Tur 9 (ZH48): rivayet hadis kütüphanesinden gelir, başlığı Sanadset adı değildir; kimliğin öneki sayılır.
+    Şerh kitaplarının eşleşmesi çoğu yerde başka hadisin şerhindedir: sayılmaz."""
+    from risale_mcp.library import _in_books
+    assert _in_books([("mustedrek:4637", "el-Müstedrek ale's-Sahîhayn")], {"tirmidhi", "mustedrek"})
+    assert _in_books([("musned:18600", "Müsned (Ahmed b. Hanbel)")], {"musned-ahmed"})
+    assert not _in_books([("mustedrek:4637", "el-Müstedrek ale's-Sahîhayn")], {"tirmidhi"})
+    assert not _in_books([("feyz:2", "Feyzü'l-Kadîr")], {"feyzul-kadir"})
+    assert not _in_books([("kesfulhafa:618", "Keşfü'l-Hafâ")], {"keşfu"})
 
 
 @pytest.mark.skipif(not DB_PATH.exists(), reason="gerçek veritabanı yok")

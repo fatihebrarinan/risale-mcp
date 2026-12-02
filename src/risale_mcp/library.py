@@ -25,7 +25,7 @@ from risale_mcp.catalog import Authority, Collection
 from risale_mcp.catalog.model import AUTHOR
 from risale_mcp.db import connect
 from risale_mcp.hadis import ATTRIBUTION, CAUTION_BOOKS, SUPPORT_ORDER, TITLES
-from risale_mcp.hadis_kitaplar import BY_ID
+from risale_mcp.hadis_kitaplar import BY_ID, CITED_BOOK
 from risale_mcp import lugat
 from risale_mcp import pointers
 from risale_mcp.quran import skeleton
@@ -326,12 +326,20 @@ def _citation_text(raw: str, qualifier: str | None) -> str:
     return ("bk. " if qualifier == "see" else "") + raw
 
 
+UNCREDITED = {"feyz", "kesfulhafa"}
+
+
 def _in_books(report_ids: list[tuple[str, str]], books: set[str]) -> bool:
-    """Bulunan rivayetlerden biri künyedeki kitaplardan birinde mi (Hadith API derlemi ya da Sanadset adı)."""
+    """Bulunan rivayetlerden biri künyedeki kitaplardan birinde mi (Hadith API derlemi ya da Sanadset adı; HA2'den beri
+    rivayetler hadis kütüphanesinden gelir: kimliğin öneki kütüphanedeki kitaptır, `mustedrek:4637`).
+    B16 Tur 9 (ZH48): kütüphane rivayetinin başlığı Sanadset adıyla tutmadığı için künyedeki kitapta bulunan hadis
+    (Müstedrek 4637, "أنا مدينة العلم") kaynakçada "doğrulanmadı" diye çıkıyordu. Şerh kitapları (`UNCREDITED`) sayılmaz:
+    eşleşme çoğu yerde başka bir hadisin şerhinde geçen sözdür (Feyz 2 "آتي باب الجنة"nın şerhi; kararı bekliyor)."""
     titles = set()
     for b in filter(None, (BY_ID.get(book) for book in books)):
         titles |= {TITLES[b.api]} if b.api else set(b.sanadset)
-    return any(title in titles for _, title in report_ids)
+    library = {CITED_BOOK[book] for book in books if book in CITED_BOOK} - UNCREDITED
+    return any(title in titles or rid.split(":", 1)[0] in library for rid, title in report_ids)
 
 
 class _Rows(list):

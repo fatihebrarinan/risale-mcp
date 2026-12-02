@@ -163,6 +163,12 @@ BOOKS = (
     Book("musned-ahmed", "Müsned (Ahmed b. Hanbel)", r"((imam[ -]?i? ?)?ahmed (bin|ibni|ibn|b\.) ?hanbel, ?)?(el ?)?musned\b|(imam[ -]?i? ?)?ahmed (bin|ibni|ibn|b\.) ?hanbel", "مسند أحمد بن حنبل", sanadset=("مسند أحمد بن حنبل",)),
 )
 BY_ID = {b.id: b for b in BOOKS}
+# künye kitap kimliği -> hadis kütüphanesindeki kitap (rivayet kimliğinin öneki: `musned/14870`, genelde `musned:14870`)
+CITED_BOOK = {"bukhari": "bukhari", "muslim": "muslim", "abudawud": "abudawud", "tirmidhi": "tirmidhi",
+              "nasai": "nasai", "ibnmajah": "ibnmajah", "muvatta": "malik", "musned-ahmed": "musned",
+              "sunen-darimi": "darimi", "mucemus-sagir": "mucem-sagir", "mustedrek": "mustedrek",
+              "sahih-ibn-hibban": "ihsan", "mecmauz-zevaid": "mecma", "kenzul-ummal": "kenz", "feyzul-kadir": "feyz",
+              "keşfu": "kesfulhafa", "sifa": "sifa", "delail-beyhaki": "delail"}
 MENTION = re.compile("|".join(f"(?P<b{i}>(?:{b.pattern}))" for i, b in enumerate(BOOKS)))
 
 

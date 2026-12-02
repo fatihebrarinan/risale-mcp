@@ -17,12 +17,7 @@ from risale_mcp.hadis_kunye import parse as parse_citation
 from risale_mcp.library import Library, LibraryError
 from risale_mcp.normalize import search_words
 
-# künye kitap kimliği (`hadis_kitaplar`) -> kütüphanedeki kitap
-CITED_BOOK = {"bukhari": "bukhari", "muslim": "muslim", "abudawud": "abudawud", "tirmidhi": "tirmidhi",
-              "nasai": "nasai", "ibnmajah": "ibnmajah", "muvatta": "malik", "musned-ahmed": "musned",
-              "sunen-darimi": "darimi", "mucemus-sagir": "mucem-sagir", "mustedrek": "mustedrek",
-              "sahih-ibn-hibban": "ihsan", "mecmauz-zevaid": "mecma", "kenzul-ummal": "kenz", "feyzul-kadir": "feyz",
-              "keşfu": "kesfulhafa", "sifa": "sifa", "delail-beyhaki": "delail"}
+from risale_mcp.hadis_kitaplar import CITED_BOOK  # noqa: E402  künye kitap kimliği -> kütüphanedeki kitap
 # İngilizce künye (2026-11-22; dizin hakemleri ve yabancı kullanıcılar "Bukhari, Adhan: 148" yazar): künye ayrıştırıcı
 # Risale'nin Türkçe künyeleri içindir ve onlara dokunulmaz; sunucu girdiyi ayrıştırmadan önce kitap adını Türkçe
 # yazılışa çevirir, tanınmayan bölüm adını da harf iskeletiyle (`_skeleton`) kitabın bölüm adlarında arar.
