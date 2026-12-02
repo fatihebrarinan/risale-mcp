@@ -156,6 +156,24 @@ def test_foreign_marks_are_checked_and_numbered_with_risale():
     assert {"id": "ibnkesir/2/255/c001", "quote": "هذه آية الكرسي"} in cites[0][1]["sources"]
 
 
+def test_misspelled_book_resolves_to_the_report_read():
+    """B16 Tur 4: model okuduğu tirmidhi/3364'ü [[hadis:tirmizi/3364]] diye yazmıştı; işaret düşüyordu."""
+    hadis = FakeClient({"tirmidhi/3364": "انسب لنا ربك فأنزل الله", "bukhari/1": "إنما الأعمال بالنيات"})
+    libs = k.Kutuphaneler({"hadis": hadis})
+    loop = asyncio.new_event_loop()
+    foreign = lambda lib, items: loop.run_until_complete(libs.verify(lib, items))    # noqa: E731
+    try:
+        text = 'Rivayet [[hadis:tirmizi/3364]]. Okunmamış [[hadis:tirmizi/1]]. Başka sayı [[hadis:tirmizi/9]].'
+        checked = sohbet.check(FakeChecker(), text, foreign=foreign,
+                               foreign_read={"hadis:tirmidhi/3364", "hadis:bukhari/1"})
+    finally:
+        loop.close()
+    assert [s["id"] for s in checked.sources] == ["hadis:tirmidhi/3364"]
+    assert checked.counts["fixed"] == 1 and checked.counts["dropped"] == 2      # benzemeyen ve okunmayan düşer
+    assert sohbet._read_spelling("hadis", "buhari/1", {"hadis:bukhari/1"}) == "bukhari/1"
+    assert sohbet._read_spelling("hadis", "musned/1", {"hadis:bukhari/1"}) is None
+
+
 def test_without_libraries_foreign_marks_are_dropped():
     checked = sohbet.check(FakeChecker(), 'Söz [[tefsir:ibnkesir/2/255/c001]] ve [[risale:a/c001]].')
     assert [s["id"] for s in checked.sources] == ["a/c001"] and checked.counts["dropped"] == 1

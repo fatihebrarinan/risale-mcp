@@ -491,6 +491,14 @@ def check(checker, text: str, read: frozenset[str] | set[str] = frozenset(), for
             continue
         if (where := _foreign(ident)) is not None:
             record = outside.get((where[0], where[1], quote))
+            if (record is not None and record.get("unknown") and foreign is not None
+                    and (alt := _read_spelling(where[0], where[1], foreign_read))):
+                again = foreign(where[0], [{"id": alt, **({"quote": quote} if quote else {})}])[0]
+                if not again.get("problem"):                 # B16 Tur 4: [[hadis:tirmizi/3364]] → tirmidhi/3364
+                    outside[(where[0], alt, quote)] = again
+                    counts["fixed"] += 1
+                    resolved.append((f"{where[0]}:{alt}", quote if not again.get("section") else None, True, span))
+                    continue
             if record is None or (record.get("problem") and (record.get("unknown") or not quote)):
                 problems.append({"id": ident, "quote": quote, "problem": (record or {}).get("problem")
                                  or "This library is not open in this conversation."})
@@ -667,6 +675,19 @@ def _prefix_foreign(checker, ident: str, foreign_read) -> str:
     libs = {r.split(":", 1)[0] for r in foreign_read
             if (local := r.split(":", 1)[1]) == first or first.startswith(local + "/") or local.startswith(first + "/")}
     return f"{libs.pop()}:{ident}" if len(libs) == 1 else ident
+
+
+def _read_spelling(kutuphane: str, local: str, foreign_read) -> str | None:
+    """B16 Tur 4: bilinmeyen kimliğin kitap adı başka yazılmışsa (`tirmizi/3364`, okunan `tirmidhi/3364`) bu
+    konuşmada aynı kütüphanede okunan, kitaptan sonrası aynı ve kitap adı benzer tek kimlik."""
+    from difflib import SequenceMatcher
+    book, sep, rest = local.partition("/")
+    if not sep:
+        return None
+    hits = {r for r in (x.split(":", 1)[1] for x in foreign_read if x.startswith(kutuphane + ":"))
+            if (b := r.partition("/"))[1] and b[2] == rest and b[0] != book
+            and SequenceMatcher(None, b[0], book).ratio() >= 0.7}
+    return hits.pop() if len(hits) == 1 else None
 
 
 def _foreign(ident: str) -> tuple[str, str] | None:
