@@ -259,6 +259,28 @@ def test_b16_library_id_comes_from_the_books_api_field_not_the_number(monkeypatc
     assert build_db._library_ids(conn) == {}            # kitaplar yoksa (sunucu) tablo kurulmaz
 
 
+def test_b16_kunye_of_a_report_is_its_own_hadiths_not_the_same_numbers(tmp_path):
+    """`muslim:196` (API) "الدين النصيحة"dır, `muslim/196` başka hadis: künyesi `muslim/55`'inki olmalı."""
+    import sqlite3
+    from risale_mcp import build_db
+    kunye = {"kunye": [
+        {"id": "kunye/1", "core": "muslim/196", "members": [{"id": "muslim/196", "api": 483, "excerpt": "أنا أول الناس يشفع"},
+                                                             {"id": "nasai/9", "excerpt": "أنا أول"}]},
+        {"id": "kunye/2", "core": "muslim/55", "members": [{"id": "muslim/55", "excerpt": "الدين النصيحة"},
+                                                            {"id": "abudawud/4944", "excerpt": "الدين النصيحة"}]}]}
+    path = tmp_path / "kunye.json"
+    path.write_text(json.dumps(kunye, ensure_ascii=False), "utf-8")
+    conn = sqlite3.connect(":memory:")
+    conn.execute("CREATE TABLE hadith_reports (id TEXT, text TEXT)")
+    conn.execute("INSERT INTO hadith_reports VALUES ('muslim:196', 'الدين النصيحة')")
+    report = build_db.BuildReport()
+    build_db._insert_kunye(conn, path, report, {"muslim:196": "muslim/55"})
+    assert conn.execute("SELECT kunye_id, library_id FROM hadith_kunye").fetchall() == [("kunye/2", "muslim/55")]
+    conn.execute("DROP TABLE hadith_kunye")
+    build_db._insert_kunye(conn, path, report, {})      # kimliği bilinmeyen Kütüb-i Sitte rivayeti künyesiz kalır
+    assert conn.execute("SELECT COUNT(*) FROM hadith_kunye").fetchone()[0] == 0
+
+
 def test_b16_find_hadith_gives_every_report_its_hadith_library_id():
     from risale_mcp.profiles import GENEL
     if not GENEL.db.exists():

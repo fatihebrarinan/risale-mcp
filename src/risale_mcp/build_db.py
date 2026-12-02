@@ -800,9 +800,14 @@ CREATE INDEX hadith_kunye_report ON hadith_kunye(report_id);
 """
 
 
-def _insert_kunye(conn: sqlite3.Connection, path: Path, report: BuildReport) -> None:
+def _insert_kunye(conn: sqlite3.Connection, path: Path, report: BuildReport,
+                  library_ids: dict[str, str] | None = None) -> None:
     """Risale'nin rivayetleri künyelere (`rivayet_kunye.py`): Kütüb-i Sitte'de Hadith API numarasıyla (`bukhari:6094`),
-    öbür kitaplarda baskının numarasıyla (`musned:14870` -> `musned/14870`); `hadis_db.resolve_target` ile aynı kural."""
+    öbür kitaplarda baskının numarasıyla (`musned:14870` -> `musned/14870`); `hadis_db.resolve_target` ile aynı kural.
+    Kimlik `_library_ids`'ten (kitapların api alanı). B16 Tur 5: önceden API numarası yalnız künye üyelerinden
+    biliniyordu, bilinmeyende Kütüb-i Sitte'de de numara kimlik sayılıyordu (`muslim:196` -> `muslim/196`, oysa
+    `muslim/55`): rivayete başka hadisin künyesi bağlanıyordu. Kütüb-i Sitte'de numara kimlik sayılmaz."""
+    from risale_mcp.hadis_db import AUTHORS
     data = json.loads(path.read_text(encoding="utf-8"))
     by_api, by_id = {}, defaultdict(list)
     for k in data["kunye"]:
@@ -817,8 +822,10 @@ def _insert_kunye(conn: sqlite3.Connection, path: Path, report: BuildReport) -> 
     rows = []
     for (rid,) in conn.execute("SELECT id FROM hadith_reports").fetchall():
         book, _, number = rid.partition(":")
-        lib = by_api.get((book, int(number))) if number.isdigit() else None
-        lib = lib or f"{book}/{number}"
+        lib = (library_ids or {}).get(rid)
+        if lib is None:
+            lib = by_api.get((book, int(number))) if number.isdigit() else None
+            lib = lib or (None if book in AUTHORS else f"{book}/{number}")
         rows += [(rid, kid, lib, size, books, wording) for kid, size, books, wording in by_id.get(lib, ())]
     conn.executemany("INSERT INTO hadith_kunye VALUES (?, ?, ?, ?, ?, ?)", rows)
     report.counts["hadith_kunye"] = len({r[0] for r in rows})
@@ -1045,9 +1052,10 @@ def build(books_dir: Path | Iterable[Path], out: Path, quran_path: Path | None =
                     _insert_readings(conn, READINGS_PATH, report)
                 if profile.private and TURKCE_OKUMA_PATH.exists():  # E7.5: aynı kural
                     _insert_turkish_readings(conn, TURKCE_OKUMA_PATH, report)
+                library_ids = _library_ids(conn)
                 if KUNYE_PATH.exists():
-                    _insert_kunye(conn, KUNYE_PATH, report)
-                _insert_library_ids(conn, report, _library_ids(conn))
+                    _insert_kunye(conn, KUNYE_PATH, report, library_ids)
+                _insert_library_ids(conn, report, library_ids)
             if lugat_path and lugat_path.exists():
                 _insert_lugat(conn, lugat_path, report)
             _insert_sentence_aliases(conn, report)
