@@ -1479,3 +1479,14 @@ def test_mark_cluster_pairs_with_the_quotes_before_it():
     assert sohbet._clustered(two) == set()
     one = '"Demek, niyet bir rûhtur." [[m/c006]] [[m/c007]]'
     assert [q for _, q, _ in sohbet.marks(one)] == ["Demek, niyet bir rûhtur.", None]
+
+
+def test_b16_tur11_translation_out_of_block_leaves_no_empty_quote_line():
+    """B16 Tur 11 (IS60): "> alıntı\\n>\\n> Yapay zekâ tercümesi: …" tercüme bloktan çıkınca alıntının altında boş `>`
+    satırı kalıyordu."""
+    text = ('> "أن لا تطلق الاستعارة" [[klasik:esrarul-belaga/28/c004]]\n>\n'
+            '> Yapay zekâ tercümesi: "istiâre denmez"\n\nSonra.')
+    out = sohbet._translations_out_of_blocks(text)
+    assert out.split("\n") == ['> "أن لا تطلق الاستعارة" [[klasik:esrarul-belaga/28/c004]]', "",
+                               'Yapay zekâ tercümesi: "istiâre denmez"', "", "Sonra."]
+    assert sohbet._translations_out_of_blocks("> a\n>\n> b") == "> a\n>\n> b"   # tercümesiz blok değişmez

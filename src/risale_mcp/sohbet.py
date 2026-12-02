@@ -1180,10 +1180,14 @@ BLOCK_TRANSLATION = re.compile(rf"^\s*>\s?(?=\s*(?:[*_]{{1,2}})?{TRANSLATION_LAB
 
 def _translations_out_of_blocks(text: str) -> str:
     """S13.17: model tercümesini alıntı bloğunun içine yazınca ("> Yapay zekâ tercümesi: …") tercüme alıntıya karışıyor,
-    alıntı tutmuyordu; tercüme (ve bloğun ardından gelen satırları) bloğun dışına, kendi paragrafına alınır."""
+    alıntı tutmuyordu; tercüme (ve bloğun ardından gelen satırları) bloğun dışına, kendi paragrafına alınır. B16 Tur 11:
+    alıntıyla tercüme arasındaki boş `>` satırı blokta artık kalıyordu (okuyucu alıntının altında boş satır görüyordu),
+    atılır."""
     lines, out, moving = text.split("\n"), [], False
     for line in lines:
         if BLOCK_TRANSLATION.match(line):
+            while out and out[-1].strip() == ">":
+                out.pop()
             out += ["", BLOCK_TRANSLATION.sub("", line, 1)]
             moving = True
         elif moving and line.lstrip().startswith(">"):
