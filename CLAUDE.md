@@ -447,6 +447,23 @@ Metin–yorum ayrımı, özetin doğruluğu ve tuzak sorulardaki davranış elle
   master'da olmayan yayındaysa durur. Hedefler ve adımlar `.claude/skills/yayin/SKILL.md`; önce `scripts/yayin.sh
   durum`. `deploy.sh`, `tefsir-sunucu.sh gonder`, `taslak-sunucu.sh gonder` doğrudan çalışmaz (acil: `YAYIN_ELLE=1`,
   yalnız kullanıcı isterse). Kilit elle açılmaz.
+- **Oturum düzeni: main ve çatallar** (kullanıcının kararı, 2026-12-02; birden çok oturumla paralel çalışma):
+  - **Main** kullanıcının tek muhatabıdır, ana kopyada (master) durur, kod yazmaz. Bir adımın kararları main'de
+    konuşulur; iş kararlaşınca main onu **çatala** (Agent, `subagent_type: "fork"`, `isolation: "worktree"`) verir:
+    çatal konuşmayı devralır, kendi dalında çalışır, commit eder, main'e rapor verir. Çatal karar gerektiren yere
+    gelirse durur ve main'e döner; main soruları biriktirip kullanıcıya tek mesajda sorar.
+  - İş kimliğini main verir (iki oturum aynı "sıradaki kimliği" almasın). `PLANLAR.md`, `KAYIT.md` ve `CLAUDE.md`'yi
+    yalnız main yazar (çatal bulgusunu raporunda verir): birleştirme çakışmalarının çoğu bu dosyalardandır. Main'in
+    konuştuğu iş "Şimdi" › Şu an'dadır, çatalların süren işleri "Kendi kendine süren"de.
+  - Çatalın dalını master'a main alır, kullanıcının onayıyla; deploy yalnız main'den, birleştirmeden sonra
+    (`scripts/yayin.sh`). Çatal deploy etmez, `git stash` kullanmaz.
+  - Çatallar main'in içinde yaşar, main kapanınca durur: saatler süren işler (uzun model çağrıları `d1-arka.sh` ile,
+    toplu ölçüm, büyük ayrıştırma) kullanıcının açtığı ayrı oturumda ya da `d1-arka.sh`'te döner; main onlarla
+    `SendMessage` ile konuşur (`ListAgents` açık oturumları verir).
+  - Paralel gidenler farklı dosyalara dokunan kod işleridir. Aynı veriyi üreten işler (aynı profilde `build`,
+    `build_db`, vektör çıkarma, `tool_snapshot` kaydı) sırayla: `data/` git dışıdır, bütün worktree'lerde ortaktır.
+    Çatalın tarifinde "dokunma" listesi olur. Aynı anda en çok iki üç çatal: darboğaz kullanıcının dikkatidir, ortak
+    abonelik penceresini D5 kuyruğu da kullanır.
 - **`data/d1` her adımın sonunda commit ve push edilir** (kullanıcının kararı, 2026-11-19): kendi git deposudur, uzak kopyası özel depo `fatihebrarinan/risale-mcp-taslak`; taslaklar, envanterler ve okumalar yeniden üretilemez. `git -C data/d1 add -A && git -C data/d1 commit -m "…" && git -C data/d1 push`. Sormadan yapılır; ana depoya push kullanıcıdadır.
 
 ## Altyapının kalıcı parçaları (H, T, MVP)
