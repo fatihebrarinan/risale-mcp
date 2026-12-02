@@ -26,7 +26,7 @@ from risale_mcp import manifest
 from risale_mcp.db import NORMALIZATION, SCHEMA, SCHEMA_VERSION
 from risale_mcp.normalize import search_words
 from risale_mcp.search import hadith_word
-from risale_mcp.paths import DIST_DIR, LIBRARY_DIR, LINKS_DIR, PUBLIC_DB_PATH
+from risale_mcp.paths import DIST_DIR, KUNYE_PATH, LIBRARY_DIR, LINKS_DIR, PUBLIC_DB_PATH
 
 KUTUB_DIR = LIBRARY_DIR / "hadis" / "kutub"
 HADIS_DB = DIST_DIR / "hadis" / "hadis.db"
@@ -83,6 +83,36 @@ CREATE TABLE lib_risale (                     -- Risale'den bağlar: Risale'nin 
     strength  TEXT
 );
 CREATE INDEX lib_risale_unit ON lib_risale(unit_id);
+-- Rivayet künyeleri (E7, `rivayet_kunye.py`): lafzı ortak rivayetler, mekanik; "aynı hadis" hükmü değildir.
+CREATE TABLE lib_kunye (
+    id      TEXT PRIMARY KEY,                    -- kunye/12 (kalıcı: books/kunye_kayit.json.gz)
+    core    TEXT NOT NULL,                       -- çekirdek rivayet: üyeler onun lafzını taşır
+    size    INTEGER NOT NULL,
+    books   INTEGER NOT NULL,
+    title   TEXT NOT NULL                        -- çekirdeğin ortak lafzının başı
+);
+CREATE TABLE lib_kunye_members (
+    kunye_id  TEXT NOT NULL,
+    unit_id   TEXT NOT NULL,
+    ord       INTEGER NOT NULL,                  -- kitap sırası
+    score     REAL,                              -- çekirdeğin dizilerinden üyede bulunan pay (kitap bağında NULL)
+    how       TEXT NOT NULL,                     -- senedin ayrımı: kaynak, isaret, kural, yok (`hadis_senet.py`)
+    method    TEXT NOT NULL,                     -- lafiz | kitap ("بمثله / نحوه": kitabın kendi bağı)
+    refers_to TEXT,                              -- kitap bağında gönderilen rivayet
+    excerpt   TEXT                               -- üyenin metninde ortak lafzın yeri
+);
+CREATE INDEX lib_kunye_members_unit ON lib_kunye_members(unit_id);
+CREATE INDEX lib_kunye_members_kunye ON lib_kunye_members(kunye_id);
+CREATE TABLE lib_kunye_alias (                -- birleşen (alias), bölünen (split_from), dağılan (retired) künye
+    id      TEXT PRIMARY KEY,
+    kind    TEXT NOT NULL,
+    target  TEXT,                                -- alias: yaşayan künye; split_from: ayrıldığı künye
+    members TEXT                                 -- retired: son üyeleri (JSON)
+);
+CREATE TABLE lib_fil_bab (                    -- Tirmizî'nin "وفي الباب عن …" sözü (onun sözü; eşlenmez)
+    unit_id TEXT PRIMARY KEY,
+    text    TEXT NOT NULL
+);
 """
 
 COPIED = ("quran_suras", "quran_ayahs", "quran_translators", "quran_translations", "sura_names")
@@ -177,6 +207,7 @@ def build(out: Path = HADIS_DB, source_db: Path = PUBLIC_DB_PATH, manifest_check
             conn.execute("INSERT INTO lib_risale VALUES (?, ?, ?, ?, ?, ?)",
                          (unit, rec["source"], rec.get("display"), rec["method"], rec.get("relation"), rec.get("strength")))
             counts["risale_links"] += 1
+    counts.update(load_kunye(conn))
     conn.executemany("INSERT INTO meta VALUES (?, ?)", [
         ("schema_version", str(SCHEMA_VERSION)), ("normalization", NORMALIZATION),
         ("built_at", datetime.now(timezone.utc).isoformat(timespec="seconds")), ("profile", "hadis")])
@@ -192,6 +223,40 @@ def build(out: Path = HADIS_DB, source_db: Path = PUBLIC_DB_PATH, manifest_check
         conn.commit()
     conn.close()
     tmp.replace(out)
+    return counts
+
+
+def load_kunye(conn: sqlite3.Connection, path: Path = KUNYE_PATH) -> Counter:
+    """Künyeler (`rivayet_kunye.py` çıktısı): yalnız veritabanında bulunan rivayetler; dosya yoksa tablolar boş."""
+    counts: Counter = Counter()
+    if not path.exists():
+        return counts
+    data = json.loads(path.read_text(encoding="utf-8"))
+    units = {r[0]: r[1] for r in conn.execute("SELECT id, seq FROM lib_units")}
+    for k in data["kunye"]:
+        members = [m for m in k["members"] if m["id"] in units]
+        if len(members) < 2 or k["core"] not in units:
+            counts["kunye_skipped"] += 1
+            continue
+        core = next(m for m in members if m["id"] == k["core"])
+        title = " ".join((core.get("excerpt") or "").split()[:10])
+        conn.execute("INSERT INTO lib_kunye VALUES (?, ?, ?, ?, ?)",
+                     (k["id"], k["core"], len(members), len({m["id"].split("/")[0] for m in members}), title))
+        conn.executemany("INSERT INTO lib_kunye_members VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                         [(k["id"], m["id"], units[m["id"]], m.get("score"), m["how"], m["method"], m.get("refers_to"),
+                           m.get("excerpt")) for m in members])
+        counts["kunye"] += 1
+        counts["kunye_members"] += len(members)
+    for kind in ("aliases", "split_from"):
+        for old, new in (data.get(kind) or {}).items():
+            conn.execute("INSERT OR REPLACE INTO lib_kunye_alias VALUES (?, ?, ?, NULL)",
+                         (old, "alias" if kind == "aliases" else "split_from", new))
+    for old, members in (data.get("retired") or {}).items():
+        conn.execute("INSERT OR REPLACE INTO lib_kunye_alias VALUES (?, 'retired', NULL, ?)", (old, json.dumps(members)))
+    for uid, text in (data.get("fil_bab") or {}).items():
+        if uid in units:
+            conn.execute("INSERT INTO lib_fil_bab VALUES (?, ?)", (uid, text))
+            counts["fil_bab"] += 1
     return counts
 
 

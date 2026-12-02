@@ -114,6 +114,10 @@ def _arabic_record(row) -> dict:
     if "model_reading" in row.keys() and row["model_reading"]:
         record["model_reading"] = "find_hadith lists two model readers' leads for it (not a verdict)"
     return record
+PARALLELS_NOTE = (
+    "parallels: groups (kunye/N) of reports in the hadith books that share this report's wording, found mechanically "
+    "by words, not a ruling that they are one hadith; the Hadith Library's get_parallels lists them (its id for this "
+    "report: hadith_library_id). Never call them the same narration or rule on them.")
 MAX_CITATIONS = 12       # find_hadith'in bir parça için döndürdüğü en çok künye
 MAX_LINKS = 30           # find_ayah'ın bir âyet için döndürdüğü en çok ilişki
 MAX_AYAHS = 30           # get_ayah'ın bir seferde döndürdüğü en çok âyet (bağlam hariç)
@@ -1732,11 +1736,23 @@ class Library:
                     " JOIN hadith_reports r ON r.id = l.report_id WHERE a.hadith_key = ? LIMIT ?", (k, MAX_CITATIONS))],
                 **self._readings(k),
                 "places": [{"id": p["id"], "ref": p["ref"]} for p in places[:limit]],
-                "reports": [_report_summary(r) for r in self.conn.execute(
+                "reports": [self._with_parallels(_report_summary(r)) for r in self.conn.execute(
                     "SELECT r.* FROM hadith_matches m JOIN hadith_reports r ON r.id = m.report_id"
                     " WHERE m.hadith_key = ? ORDER BY m.rank", (k,))]})
         note = HADITH_NOTE + (" " + READING_NOTE if any("model_readings" in p or "report_flags" in p for p in parts) else "")
+        if any("parallels" in r for p in parts for r in p["reports"]):
+            note += " " + PARALLELS_NOTE
         return {"parts": parts, "note": note}
+
+    def _with_parallels(self, record: dict) -> dict:
+        """Rivayetin hadis kütüphanesindeki künyeleri (E7); tablo yoksa kayıt değişmez."""
+        if not self.conn.execute("SELECT 1 FROM sqlite_master WHERE name = 'hadith_kunye'").fetchone():
+            return record
+        rows = self.conn.execute("SELECT * FROM hadith_kunye WHERE report_id = ? ORDER BY size DESC", (record["id"],)).fetchall()
+        if rows:
+            record["parallels"] = [{"id": r["kunye_id"], "reports": r["size"], "books": r["books"],
+                                    "wording": r["wording"], "hadith_library_id": r["library_id"]} for r in rows]
+        return record
 
     def _readings(self, key: str) -> dict:
         """Model okuması, rivayet denetiminin uyarıları ve kitapların ifadeleri; yoksa boş (genel profil)."""
@@ -1782,9 +1798,10 @@ class Library:
                                    "library (with their editions), Sanadset ids are no longer used. Call find_hadith "
                                    "again with the Arabic words and use the ids it returns.")
             raise LibraryError(f"No report with id {report_id!r}; use the ids find_hadith returns.")
-        return _report_summary(row) | {"text": row["text"], "source": ATTRIBUTION[row["source"]],
-                                       **({"linked_in_works": places} if (places := self._report_places(report_id)) else {}),
-                                       "note": HADITH_NOTE}
+        record = self._with_parallels(_report_summary(row))
+        return record | {"text": row["text"], "source": ATTRIBUTION[row["source"]],
+                         **({"linked_in_works": places} if (places := self._report_places(report_id)) else {}),
+                         "note": HADITH_NOTE + (" " + PARALLELS_NOTE if "parallels" in record else "")}
 
     def _report_places(self, report_id: str, limit: int = MAX_CITATIONS) -> list[dict]:
         """Ters yön: rivayete bağlı Risale cümleleri, bağ tablosundan (`links`). Model okumalarının adayları

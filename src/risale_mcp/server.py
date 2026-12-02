@@ -374,7 +374,9 @@ Workflow:
 article; ابن and بن count as one) or a Companion's or narrator's name in the chain (narrator), semantic_search for a meaning or a question in any language, find_by_citation for a reference such as \
 "Buharî, Ezân: 148" or "Müsned 14870". Results are candidates. Browse with list_books, get_outline, read_chapter.
 2. Read the report with get_hadith before relying on it: its text, chain (isnad) and text (matn) where the edition \
-separates them, printed page, other scholars' layers, and the places in the Risale-i Nur linked to it.
+separates them, printed page, other scholars' layers, and the places in the Risale-i Nur linked to it. Its \
+parallels are the groups (kunye/N) of other reports that share its wording; get_parallels lists a group. A group is \
+found by words, not by a scholar: never call its reports one hadith or the same narration because they are grouped.
 3. Before writing the answer, call cite once with every report you quote or rely on and the exact words of every \
 quotation you will show (sources: [{id, quote}]); fix what it flags. End each quotation and each claim drawn from a \
 report (a grade, a remark) with that report's number [1], and finish with the "Kaynaklar" list cite returns, unchanged. If the same answer also cites another connector (Risale-i Nur, tafsir, hadith), keep one Kaynaklar list: \
@@ -1116,6 +1118,18 @@ def _hadis_tools(server: MCPServer, library) -> None:
         scholars' layers (by), and the places in the Risale-i Nur linked to it (in_risale: id and citation)."""
         with _tool_errors():
             return _json(library.report(id))
+
+    @server.tool(title="Reports sharing wording", annotations=read_only("Reports sharing wording"),
+                 structured_output=False)
+    def get_parallels(
+        id: Annotated[str, Field(description="A group id from get_hadith's parallels (kunye/12), or a report id to get "
+                                             "all its groups.")],
+    ) -> str:
+        """The reports in these books that share a report's wording (a group, kunye/N): for each, its citation, the
+        share of the core report's wording it contains, and where the shared words stand. Found mechanically by words,
+        not a ruling that they are one hadith; a group may miss reports worded differently."""
+        with _tool_errors():
+            return _json(library.parallels(id))
 
     @server.tool(title="Search the reports", annotations=read_only("Search the reports"), structured_output=False)
     def search_hadith(

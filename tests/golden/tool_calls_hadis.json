@@ -252,6 +252,63 @@
    "args": {
     "id": "semail/1"
    }
+  },
+  {
+   "name": "hadith_muslim_1907_parallels",
+   "tool": "get_hadith",
+   "args": {
+    "id": "muslim/1907"
+   }
+  },
+  {
+   "name": "parallels_kunye_39",
+   "tool": "get_parallels",
+   "args": {
+    "id": "kunye/39"
+   }
+  },
+  {
+   "name": "parallels_report_muslim_1907",
+   "tool": "get_parallels",
+   "args": {
+    "id": "muslim/1907"
+   }
+  },
+  {
+   "name": "parallels_report_none",
+   "tool": "get_parallels",
+   "args": {
+    "id": "bukhari/1"
+   }
+  },
+  {
+   "name": "parallels_bad",
+   "tool": "get_parallels",
+   "args": {
+    "id": "kunye/99999999"
+   }
+  },
+  {
+   "name": "hadith_tirmidhi_289_fil_bab",
+   "tool": "get_hadith",
+   "args": {
+    "id": "tirmidhi/289"
+   }
+  },
+  {
+   "name": "cite_kunye",
+   "tool": "cite",
+   "args": {
+    "sources": [
+     {
+      "id": "kunye/39"
+     },
+     {
+      "id": "muslim/1907",
+      "quote": "إنما الأعمال بالنية"
+     }
+    ]
+   }
   }
  ]
 }

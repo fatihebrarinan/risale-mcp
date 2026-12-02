@@ -66,7 +66,9 @@ soundness yourself: give grades only as the tools hold them, with the scholar's 
 notes, never the book author's. A match in Kashf al-Khafa (book_note) means the saying is discussed there, not that \
 it is sound. In a Turkish answer write a grade or term in its Turkish spelling, as Turkish hadith books do (جيد \
 ceyyid, حسن hasen, صحيح sahîh, ضعيف zayıf, غريب garîb, مرسل mürsel, منكر münker), never in an English \
-transliteration (jayyid, cayyid). A narrator's or scholar's explanation inside a report is theirs, not the Prophet's words. This is a \
+transliteration (jayyid, cayyid). A narrator's or scholar's explanation inside a report is theirs, not the Prophet's words. \
+hadis_get_parallels lists the reports that share a report's wording (a group, kunye/N): found by words, never call \
+them one hadith or the same narration; mark the reports you name with their own ids, never a group id. This is a \
 sensitive field: keep your own interpretation of a report (its soundness, its source, which wording is the original) \
 short; the answer about a report is mostly the reports, where they are, and their grades as the books give them. Never give a legal ruling. To ask how a hadith in the Risale-i Nur is sourced, use \
 find_hadith (Risale tools) first."""
@@ -101,7 +103,8 @@ KUTUPHANELER = {
                         "search_hadith": "Hadis kitaplarında “{query}” aranıyor",
                         "semantic_search": "Hadis kitaplarında “{query}” anlamına yakın rivayetler aranıyor",
                         "find_by_citation": "Hadis kitaplarında “{citation}” künyesi aranıyor",
-                        "read_chapter": "Hadis kitabında bir bâb okunuyor"}),
+                        "read_chapter": "Hadis kitabında bir bâb okunuyor",
+                        "get_parallels": "Lafzı ortak rivayetlere bakılıyor"}),
     "klasik": Kutuphane("klasik", "Klasik eserler", "Classical Islamic Library", "klasik", "klasik.risalemcp.com",
                         "Belâgat, kelâm, tasavvuf, siyer ve dört mezhebin fıkıh kitapları (İhyâ, İbn Hişâm, Reddü'l-Muhtâr…)", KLASIK_RULES,
                         {"read_section": "{section} okunuyor", "get_passage": "{id} okunuyor",

@@ -39,7 +39,7 @@ from risale_mcp.hadis import kept_grades, row_cited, support
 from risale_mcp.hadis_kitaplar import BOOKS
 from risale_mcp.hadis_kunye import parse as parse_citation
 from risale_mcp.normalize import search_words
-from risale_mcp.paths import HADIS_PATH, INTERIM_DIR, QURAN_PATH, RAW_DIR, ROOT
+from risale_mcp.paths import HADIS_PATH, INTERIM_DIR, KUNYE_PATH, QURAN_PATH, RAW_DIR, ROOT
 from risale_mcp.profiles import KISISEL, PROFILES, Profile
 from risale_mcp.hadis_okumalar import READINGS_PATH
 from risale_mcp import kimlik_esleme, tefsir_lemma
@@ -737,6 +737,45 @@ def _insert_sentence_aliases(conn: sqlite3.Connection, report: BuildReport) -> N
     report.counts["sentence_aliases"] = len(rows)
 
 
+KUNYE_SCHEMA = """
+-- Rivayet künyeleri (E7): Risale'deki rivayetin hadis kütüphanesinde girdiği künyeler. Şema sürümü artmadı: tablo
+-- yoksa alan yoktur. Künyenin üyeleri hadis sunucusundadır (`get_parallels`), burada yalnız kimliği ve boyutu.
+CREATE TABLE hadith_kunye (
+    report_id  TEXT NOT NULL,            -- hadith_reports.id
+    kunye_id   TEXT NOT NULL,            -- kunye/12
+    library_id TEXT NOT NULL,            -- rivayetin hadis kütüphanesindeki kimliği (bukhari/6094)
+    size       INTEGER NOT NULL,
+    books      INTEGER NOT NULL,
+    wording    TEXT NOT NULL
+);
+CREATE INDEX hadith_kunye_report ON hadith_kunye(report_id);
+"""
+
+
+def _insert_kunye(conn: sqlite3.Connection, path: Path, report: BuildReport) -> None:
+    """Risale'nin rivayetleri künyelere (`rivayet_kunye.py`): Kütüb-i Sitte'de Hadith API numarasıyla (`bukhari:6094`),
+    öbür kitaplarda baskının numarasıyla (`musned:14870` -> `musned/14870`); `hadis_db.resolve_target` ile aynı kural."""
+    data = json.loads(path.read_text(encoding="utf-8"))
+    by_api, by_id = {}, defaultdict(list)
+    for k in data["kunye"]:
+        core = next((m for m in k["members"] if m["id"] == k["core"]), k["members"][0])
+        row = (k["id"], len(k["members"]), len({m["id"].split("/")[0] for m in k["members"]}),
+               " ".join((core.get("excerpt") or "").split()[:10]) + "…")
+        for m in k["members"]:
+            by_id[m["id"]].append(row)
+            if m.get("api") is not None:
+                by_api[(m["id"].split("/")[0], m["api"])] = m["id"]
+    conn.executescript(KUNYE_SCHEMA)
+    rows = []
+    for (rid,) in conn.execute("SELECT id FROM hadith_reports").fetchall():
+        book, _, number = rid.partition(":")
+        lib = by_api.get((book, int(number))) if number.isdigit() else None
+        lib = lib or f"{book}/{number}"
+        rows += [(rid, kid, lib, size, books, wording) for kid, size, books, wording in by_id.get(lib, ())]
+    conn.executemany("INSERT INTO hadith_kunye VALUES (?, ?, ?, ?, ?, ?)", rows)
+    report.counts["hadith_kunye"] = len({r[0] for r in rows})
+
+
 def _insert_lugat(conn: sqlite3.Connection, path: Path, report: BuildReport) -> None:
     data = json.loads(path.read_text(encoding="utf-8"))
     conn.executemany("INSERT INTO lugat VALUES (?, ?, ?, ?, ?)", [
@@ -906,6 +945,8 @@ def build(books_dir: Path | Iterable[Path], out: Path, quran_path: Path | None =
                 _insert_region(conn, report)                          # okumayla bulunan: iki profilde de
                 if profile.private and READINGS_PATH.exists():      # hadisçi görmeden genel sunucuya çıkmaz
                     _insert_readings(conn, READINGS_PATH, report)
+                if KUNYE_PATH.exists():
+                    _insert_kunye(conn, KUNYE_PATH, report)
             if lugat_path and lugat_path.exists():
                 _insert_lugat(conn, lugat_path, report)
             _insert_sentence_aliases(conn, report)
