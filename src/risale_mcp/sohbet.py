@@ -1630,7 +1630,12 @@ SENTENCE_NUMBER = re.compile(r"[ \t]*\(\s*\d+\.\s*cümle(?:si)?\s*\)")
 def _drop_leaks(text: str) -> str:
     """Düz kimlikler ve cümle numaraları okuyucuya gösterilmez."""
     text = SENTENCE_NUMBER.sub("", BARE_ID.sub("", text))
+    # B16 Tur 14 (BS74): "(p031 ve p042)" kimlikler silinince "(ve )" kalıyordu: içi yalnız bağlaç olan ayraç gider
+    text = EMPTY_PARENS.sub("", text)
     return re.sub(r"\([ \t]+", "(", re.sub(r"[ \t]+([.,;:])", r"\1", text))
+
+
+EMPTY_PARENS = re.compile(r"[ \t]*\((?:\s|,|;|ve\b|ile\b|veya\b|and\b|or\b)*\)")
 
 
 def correction(problems: list[dict]) -> str:

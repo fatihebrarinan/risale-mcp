@@ -650,6 +650,12 @@ def test_s13_11_lone_sentence_number_is_a_leak():
     assert checked.markdown == "Bir cümlesi (sonrası karşılaştırma) yok." and checked.counts["leaks"] == 1
 
 
+def test_ids_joined_by_a_conjunction_leave_no_empty_parens():
+    """B16 Tur 14 (BS74): "(p031 ve p042)" silinince "(ve )" kalıyordu."""
+    checked = sohbet.check(NS(refresh=lambda: None, nodes={}), "Ayrı tutar (p031 ve p042). Sonra (p038) bina eder (asm).")
+    assert checked.markdown == "Ayrı tutar. Sonra bina eder (asm)." and checked.counts["leaks"] == 3
+
+
 def test_s13_11_colon_without_quote_becomes_full_stop():
     assert sohbet._dangling_colons("Sonra iki yön belirtilir: [[a/c002]]\n\nBu yönler…") == \
         "Sonra iki yön belirtilir. [[a/c002]]\n\nBu yönler…"
