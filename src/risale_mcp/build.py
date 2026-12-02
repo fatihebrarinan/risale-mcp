@@ -183,10 +183,12 @@ def parse(work: Work) -> tuple[Book, list[str]]:
                       f" {report.pdf.unresolved[:5]}, bağlanamayan hareke {report.pdf.stray_marks}"]
     if work.collection is Collection.KLASIK:
         book, report = klasik_openiti.parse(work)
-        return book, [f"  bölüm                : {report.sections}, fıkra {report.fikra}, madde {report.entries}",
+        return book, ([f"  bölüm                : {report.sections}, fıkra {report.fikra}, madde {report.entries}",
                       f"  satır → paragraf     : {report.lines} → {report.paragraphs}; sayfası bilinmeyen {report.unknown_pages}",
                       f"  metne katılan başlık : {len(report.inline)} {report.inline[:6]}",
                       f"  atılan başlık satırı : {report.dropped}; beyit {report.verses}"]
+                     + ([f"  metin katmanı        : {report.layers}; cümlesi bitmeden gelen başlık {report.split}"]
+                        if hasattr(report, "split") else []))
     if work.source.site is Site.ARCHIVE_ORG and work.slug == "elmalili":
         book, report = elmalili.build(work)
         return book, [f"  sûre, birim, paragraf: {report.suras}, {report.units}, {report.paragraphs}; eksik sûre {report.missing}",

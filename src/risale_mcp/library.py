@@ -149,6 +149,13 @@ RISALE_REFS_NOTE = ("Places in the Risale-i Nur tied to this verse (kind: isaret
                     "first), given by id and citation only: the text is on the Risale-i Nur server. Give them first. A "
                     "Risale passage is not called a tafsir of the verse: name the kind of tie.")
 
+def _madhhab(slug: str) -> str | None:
+    """Fıkıh eserinin mezhebi (`Work.madhhab`, E10; veritabanında değil, katalogda: şema değişmesin)."""
+    from risale_mcp.catalog import _BY_SLUG
+    work = _BY_SLUG.get(slug)
+    return work.madhhab if work else None
+
+
 class LibraryError(ValueError):
     """Modelin düzeltebileceği hata: bilinmeyen kimlik, geçersiz sorgu…"""
 
@@ -341,6 +348,8 @@ class Library:
                 record["written"] = json.loads(written[w["slug"]])
             if refs := self._work_refs().get(w["slug"]):
                 record["risale_refs"] = refs
+            if madhhab := _madhhab(w["slug"]):                   # E10: fıkıh eserinin mezhebi (katalogdan)
+                record["madhhab"] = madhhab
             out.append(record)
         return out
 

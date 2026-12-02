@@ -6,7 +6,7 @@
 
 ## (a) Eklenenler
 
-- **Kütüphanede:** 18 kitap, 169.137 birim.
+- **Kütüphanede:** 19 kitap, 169.543 birim.
 
 ### Kütüb-i Sitte ve Muvatta
 
@@ -40,6 +40,7 @@
 |---:|---|---|---|---|---:|---|
 | 17 | eş-Şifâ bi-Ta'rîfi Hukūki'l-Mustafâ | Kādî İyâz | `Shamela0023645-ara1` | دار الفيحاء - عمان، الثانية - 1407 هـ | 5.952 paragraf |  |
 | 18 | Delâilü'n-Nübüvve | Ebû Bekr el-Beyhakī | `Shamela0013115-ara1` | د. عبد المعطي قلعجي، دار الكتب العلمية، دار الريان للتراث، الأولى - 1408 هـ - 1988 م | 2.948 rivayet |  |
+| 19 | eş-Şemâilü'l-Muhammediyye | Ebû Îsâ et-Tirmizî | `Shamela0013037-ara1` | سيد بن عباس الجليمي، المكتبة التجارية، مصطفى أحمد الباز- مكة المكرمة، الأولى، 1413 هـ - 1993 م | 406 hadis |  |
 
 <!-- Bu satırın altı elle tutulur; checklist yeniden üretirken korur. -->
 

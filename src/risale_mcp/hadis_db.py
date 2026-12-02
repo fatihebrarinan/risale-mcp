@@ -31,7 +31,7 @@ from risale_mcp.paths import DIST_DIR, LIBRARY_DIR, LINKS_DIR, PUBLIC_DB_PATH
 KUTUB_DIR = LIBRARY_DIR / "hadis" / "kutub"
 HADIS_DB = DIST_DIR / "hadis" / "hadis.db"
 # Kitapların sırası: Kütüb-i Sitte ve Muvatta, sonra müellifin vefatına göre (hicrî)
-ORDER = ("bukhari", "muslim", "abudawud", "tirmidhi", "nasai", "ibnmajah", "malik", "musned", "darimi", "mucem-sagir",
+ORDER = ("bukhari", "muslim", "abudawud", "tirmidhi", "nasai", "ibnmajah", "malik", "musned", "darimi", "semail", "mucem-sagir",
          "mustedrek", "delail", "sifa", "ihsan", "mecma", "kenz", "feyz", "kesfulhafa")
 AUTHORS = {"bukhari": "Muhammed b. İsmâil el-Buhârî", "muslim": "Müslim b. Haccâc", "abudawud": "Ebû Dâvûd es-Sicistânî",
            "tirmidhi": "Ebû Îsâ et-Tirmizî", "nasai": "Ahmed b. Şuayb en-Nesâî", "ibnmajah": "İbn Mâce",

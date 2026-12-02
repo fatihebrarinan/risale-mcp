@@ -47,7 +47,13 @@ class Group(StrEnum):
     HIZB = "hizb"
     OSMANLICA = "osmanlica"
     TEFSIR = "tefsir"                # müfessirlerin eserleri
-    KLASIK = "klasik"                # klasik eserler (E2): belâgat ve terim (1. dilim)
+    KLASIK = "klasik"                # klasik eserler (E2): belâgat ve terim (1. dilim); E9'dan beri ilim grupları:
+    # Klasik eserlerin ilim grupları (kullanıcının kararı, 2026-12-02: tek sunucu, içinde gruplar; araçlarda süzgeç)
+    BELAGAT = "belagat"              # belâgat, dil ve terim
+    KELAM = "kelam"                  # kelâm ve akâid
+    TASAVVUF = "tasavvuf"
+    SIYER = "siyer"
+    FIKIH = "fikih"                  # fıkıh ve usûl; eser mezhebini taşır (`Work.madhhab`)
 
 
 class Status(StrEnum):
@@ -115,6 +121,7 @@ class Work:
     # İzin (H3): `catalog/permissions.py`'deki kayıt; verilmezse kaynağın sitesinden.
     permission: str | None = None
     public_without_record: str = "" # izin kaydı olmadan genel profilde: kullanıcının kararını bekleyen açık mesele
+    madhhab: str | None = None      # fıkıh eserinin mezhebi (E10, K5: kitapların dediği mezhebiyle)
 
     @property
     def book_path(self) -> Path:

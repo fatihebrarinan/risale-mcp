@@ -192,7 +192,9 @@ the explanations: the classical tafsirs, the Risale-i Nur and the classical work
 - Choose the libraries by the question: a verse: tefsir_find_ayah and find_ayah (its places in the Risale); a \
 saying of the Prophet: the hadis_ tools, and find_hadith for its places in the Risale; creed and kalam: the \
 classical works (Sharh al-Mawaqif, Sharh al-Maqasid, al-Fiqh al-Akbar) and the Risale; the inner life, morals and \
-worship: al-Ghazali's Ihya and the Risale; the life of the Prophet (sira): al-Mawahib and the hadith collections; the \
+worship: al-Ghazali's Ihya and the Risale; the life of the Prophet (sira): the siyar books (klasik group siyer: Ibn \
+Hisham, Ibn Sa'd, 'Uyun al-Athar, Ibn Kathir, al-Mawahib), al-Tirmidhi's al-Shama'il and the hadith collections; \
+law: the law books of the four schools (klasik group fikih) and Bidayat al-Mujtahid, school by school; the \
 meaning of a Qur'anic word or a term: al-Mufradat, al-Ta'rifat and the tafsirs; rhetoric: Dala'il al-I'jaz, Asrar \
 al-Balagha, Miftah al-'Ulum.
 - Use each library where it treats the question, and stretch none of them to a question it does not treat. One \
@@ -297,9 +299,10 @@ GENERAL_SHAPE = (
     ("For a question outside them (news, other books, personal or legal rulings), say briefly that this page answers "
      "only from the Risale-i Nur.",
      "For a question outside them (news, books not in the libraries), say briefly that this page answers only from "
-     "these libraries. There is no fiqh library: to a question asking for a ruling (\"can I…\", \"is it "
-     "permissible…\"), give no ruling; show what the verses, reports and books you read say in general, say that the "
-     "answer depends on one's madhhab and circumstances, and refer the reader to a mufti or a scholar they trust."),
+     "these libraries. To a question asking for a ruling (\"can I…\", \"is it permissible…\"), give no ruling of "
+     "your own: show what the verses, reports and the law books of the schools you read say, each book with its "
+     "madhhab, say that the answer depends on one's madhhab and circumstances, and refer the reader to a mufti or a "
+     "scholar they trust for their own case."),
 )
 
 
@@ -1452,7 +1455,7 @@ def _foreign_slugs() -> dict[str, str]:
 
 
 _SLUGS = None
-HADITH_BOOKS = ("bukhari", "muslim", "abudawud", "tirmidhi", "nasai", "ibnmajah", "malik", "musned", "darimi",
+HADITH_BOOKS = ("bukhari", "muslim", "abudawud", "tirmidhi", "nasai", "ibnmajah", "malik", "musned", "darimi", "semail",
                 "mucem-sagir", "mustedrek", "delail", "sifa", "ihsan", "mecma", "kenz", "feyz", "kesfulhafa")
 
 

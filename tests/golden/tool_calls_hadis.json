@@ -245,6 +245,13 @@
    "name": "cite_empty",
    "tool": "cite",
    "args": {}
+  },
+  {
+   "name": "get_hadith_semail",
+   "tool": "get_hadith",
+   "args": {
+    "id": "semail/1"
+   }
   }
  ]
 }

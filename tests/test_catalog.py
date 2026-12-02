@@ -24,7 +24,11 @@ def test_every_listed_work_is_present():
     # altı eser. Sıra müellifin vefatına göre.
     assert [w.slug for w in WORKS if w.collection is Collection.KLASIK] == [
         "fikhul-ekber", "delailul-icaz", "esrarul-belaga", "mufredat", "ihya", "munkiz", "miftahul-ulum", "telvih",
-        "serhul-makasid", "tarifat", "serhul-mevakif", "mevahib"]
+        "serhul-makasid", "tarifat", "serhul-mevakif", "mevahib",
+        # E9 siyer ve E10 fıkıh (2026-12-02): grubun içinde vefata göre
+        "ibn-hisam", "tabakat", "uyunul-eser", "sire-ibn-kesir", "risale-kayrevani", "bidayetul-muctehid",
+        "mugnil-muhtac", "fethul-muin", "kessaful-kina", "ravzul-murbi", "merakil-felah", "mecmaul-enhur",
+        "hasiyetud-desuki", "reddul-muhtar"]
     assert sum(w.group == "osmanlica" for w in WORKS) == 16
     # Müfessirlerin eserleri ayrı sayılır: MVP'nin 13 tefsiri (`docs/mvp-kitaplar.md`); genel çıkış kararına (M7)
     # kadar hepsi yalnız yerelde.

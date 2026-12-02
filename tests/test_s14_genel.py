@@ -9,7 +9,7 @@ def test_legacy_instructions_untouched_and_general_differs():
     old, new = sohbet.instructions("X"), sohbet.instructions("X", general=True)
     assert "Risale-i Nur chat page" in old and "only from the Risale-i Nur" in old
     assert "Qur'an and the Sunna come first" in new and "Risale-i Nur chat page" not in new
-    assert "There is no fiqh library" in new and "only from the Risale-i Nur." not in new
+    assert "law books of the schools" in new and "only from the Risale-i Nur." not in new
     assert old.split("Rules:")[1].split("Layers that")[0] == new.split("Rules:")[1]   # kaynağa bağlılık kuralları aynı
     assert "Layers that are not the author's words" in old and "Layers that" not in new    # S19.6: genelde kütüphanede
 

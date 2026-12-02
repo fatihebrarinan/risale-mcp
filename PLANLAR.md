@@ -77,7 +77,8 @@ Sıra kullanıcının kararıdır. Sıranın ve "Sıradaki"nin tarihli geçmiş 
 süren**. Biten adım buraya yazılmaz ("Son adım", "Önceki adım" yok): "Biten"e tek satır, ayrıntısı `KAYIT.md`'ye.
 Haber ve kararlar ilgili işin maddesine ya da "Bekleyen"e yazılır. `tests/test_planlar.py` denetler. Eski notlar
 `KAYIT.md` › "Sıradaki'nin notları".
-- **Şu an: S13.19.3** (devamını oku: Kaynaklar panelinde kaynağın önünü ve ardını okumak, âyet görünümü).
+- **Şu an: E9 ve E10 birlikte** (siyer ve fıkıh kütüphaneleri; kullanıcının kararı, 2026-12-02: S13.19.3'ün önüne
+  alındı). Liste onaylı (`docs/e9-e10-secim.md`); nüshalar, ayrıştırma, talimat, ölçü ve yayın E5 gibi.
 - **Kullanıcıdan beklenen:** A6'nın okuması (lab.ayinedar.org › Okumalar › `a6-orneklem`: her tefsirden 6 lemma ve
   Elmalılı'dan 12 paragraf); `b3-sinir-kor` okuması artık gerekmiyor (model bölmesi bırakıldı). İki duyuru taslağı okunup yayımlanır (önizleme lab.ayinedar.org › Okumalar › Yazı
   taslakları; `python3 scripts/site-uret.py yayinla yenilikler/<ad> --gonder`): `arapca-metnin-turkcesi`,
@@ -103,9 +104,9 @@ Tefsir verisine D5 kuyruğu durunca tek dokunuş (B3, E6): D5 2026-11-30'da bitt
 
 | Sıra | Kimlik | İş | Eski adı |
 |---:|---|---|---|
-| 1 | S13.19.3 | Kaynağı okumak: "devamını oku", âyet görünümü | S13 (7) |
-| 2 | E9 | Siyer kütüphanesi: seçim ölçütü, eser listesi, `klasik` koleksiyonuna ayrıştırma, siyer soruları (mod yok) | |
-| 3 | E10 | Fıkıh kütüphanesi: sınır belgesi, dört mezhebin dengeli listesi, fetva tuzaklı ölçü, ayrıştırma, fıkıh soruları (mod yok) | |
+| 1 | E9 | Siyer kütüphanesi: seçim ölçütü, eser listesi, `klasik` koleksiyonuna ayrıştırma, siyer soruları (mod yok) | |
+| 2 | E10 | Fıkıh kütüphanesi: sınır belgesi, dört mezhebin dengeli listesi, fetva tuzaklı ölçü, ayrıştırma, fıkıh soruları (mod yok) | |
+| 3 | S13.19.3 | Kaynağı okumak: "devamını oku", âyet görünümü | S13 (7) |
 | 4 | E7 | Hadis: (a) rivayet grupları, (c) yalnız Türkçe aktarılan hadisler | HA7 |
 | 5 | S13.19.4 | Defter: alıntıyı kişisel deftere kaydetmek | S13 (9) |
 | 6 | S13.19.5 | Okuma platformuyla bağ ("bu bölüm hakkında sor") | S13 (6) |
@@ -125,10 +126,19 @@ Tefsir verisine D5 kuyruğu durunca tek dokunuş (B3, E6): D5 2026-11-30'da bitt
 - E9 **Siyer kütüphanesi** (S14'ten doğdu; `docs/s14-acilis-plani.md` › E9): E9.1 genel platform için yazılı seçim
   ölçütü, E9.2 eser listesi ve kaynak (kullanıcı onaylar; bugün Mevâhib, eş-Şifâ, Delâil var; İbn Hişâm, İbn Sa'd
   aday), E9.3 `klasik` koleksiyonuna ayrıştırma (ayrı eklenti yok), E9.4 siyer soruları (ayrı mod yok, S15; 2026-11-30).
+  **Kararlar (kullanıcı, 2026-12-02):** E9 ve E10 birlikte, S13.19.3'ten önce; ölçüt ve liste `docs/e9-e10-secim.md`:
+  siyerde İbn Hişâm, İbn Sa'd, Uyûnü'l-Eser, İbn Kesîr'in Sîre'si; Tirmizî'nin eş-Şemâil'i hadis kütüphanesine;
+  ilerleyiş E5 gibi (nüsha kötüyse başka sürüm, sebebiyle; deneme temiz ve fark beklenense yayın sorulmadan).
+  **Tek klasik sunucusu, içinde ilim grupları** (kullanıcının kararı, 2026-12-02; bölmek şişmeye karşı soruldu):
+  belâgat ve dil, kelâm, tasavvuf, siyer, fıkıh; araçlarda grup süzgeci, fıkıh eserinde mezhep. Ayrı fıkıh eklentisi
+  ihtiyaç olursa (E10.5). Bellek: klasik ≈260 → ≈850 MB (tefsir 1,8 GB).
 - E10 **Fıkıh kütüphanesi** (siyerden sonra, kullanıcının kararı 2026-11-28 akşam; önce "en son"du;
   `docs/s14-acilis-plani.md` › E10): E10.1 sınır belgesi (kitapların dediği mezhebiyle, hüküm yok, kişiye özel soruda
   ehline yönlendirme; S14.1 K5), E10.2 dört mezhebin dengeli eser listesi, E10.3 fetva tuzaklı ölçü seti,
   E10.4 ayrıştırma, E10.5 fıkıh soruları (ayrı mod yok, sınır kuralları talimatta, S15; 2026-11-30); ayrı eklenti ileride.
+  **Liste (kullanıcı, 2026-12-02; geniş liste):** her mezhepte müftâ bih büyük kaynak ve kısa metin (Hanefî
+  Reddü'l-Muhtâr, Mecmau'l-Enhur, Merâki'l-Felâh; Şâfiî Muğni'l-Muhtâc, Fethu'l-Muîn; Mâlikî Desûkî'nin Hâşiyesi,
+  er-Risâle; Hanbelî Keşşâfü'l-Kınâ', er-Ravzu'l-Murbi'), mukayeseli Bidâyetü'l-Müctehid.
 - E7 **Hadis tarafını derinleştirmek** (kullanıcının kararı, 2026-11-22; kullanımda hadis eklentisi Risale'yi geçti,
   2026-11-20–22): (a) hadis – hadis rivayet grupları (Y2.1'in kalanı): aynı hadisin rivayetleri, lafızla (mekanik);
   (c) yalnız Türkçe aktarılan hadisler (HA7, 101 aday cümle, Adım 4): künye varsa künyenin bölgesinde aranır. (b) yeni

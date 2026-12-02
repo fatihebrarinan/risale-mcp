@@ -27,7 +27,7 @@ WORD_SEARCH = 30            # kelime aramasında istenen (kitap sırasıyla dizi
 # Kelimeyle bulunanlar kitapların kütüphanedeki sırasıyla (`lib_books.ord`: Kütüb-i Sitte önde, derlemeler ve
 # Keşfü'l-Hafâ sonda): kelime araması kısa metni öne çıkarıyor, "Ameller niyetlere göredir"de Keşfü'l-Hafâ'nın tek
 # satırlık kayıtları Müslim, Tirmizî ve Nesâî'nin önüne geçiyordu (S15.1 ölçümü, G5).
-BOOK_ORDER = ("bukhari", "muslim", "abudawud", "tirmidhi", "nasai", "ibnmajah", "malik", "musned", "darimi",
+BOOK_ORDER = ("bukhari", "muslim", "abudawud", "tirmidhi", "nasai", "ibnmajah", "malik", "musned", "darimi", "semail",
               "mucem-sagir", "mustedrek", "delail", "sifa", "ihsan", "mecma", "kenz", "feyz", "kesfulhafa")
 MEANING_HITS = 6            # anlamca aramadan en çok rivayet
 CITATION_HITS = 6           # künyenin bölgesinden en çok rivayet

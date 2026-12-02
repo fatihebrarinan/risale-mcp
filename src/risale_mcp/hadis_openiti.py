@@ -57,6 +57,8 @@ SPECS = {
     "musned": Spec("Müsned", "Ahmed b. Hanbel"),
     "darimi": Spec("Sünen-i Dârimî", "Abdullah b. Abdurrahman ed-Dârimî", layer_head="[تعليق المحقق]",
                    layer_by="Muhakkik Hüseyin Selîm Esed'in hükmü"),
+    "semail": Spec("eş-Şemâilü'l-Muhammediyye", "Ebû Îsâ et-Tirmizî",
+                   note="Seyyid Abbas el-Celîmî baskısı (Mustafa el-Bâz, Mekke); numaralar baskının."),
     "mucem-sagir": Spec("el-Mu'cemü's-Sağîr", "Ebü'l-Kāsım et-Taberânî"),
     "mustedrek": Spec("el-Müstedrek ale's-Sahîhayn", "Hâkim en-Nîsâbûrî",
                       layer_head="[التعليق - من تلخيص الذهبي]", layer_by="Zehebî, Telhîsü'l-Müstedrek"),

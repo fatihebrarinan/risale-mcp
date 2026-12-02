@@ -282,9 +282,11 @@ TEFSIR_INSTRUCTIONS = TEFSIR_INSTRUCTIONS.replace("{work_ids}", ", ".join(
 # aynı zemin: eser kendi yazarınındır, muhakkikin girişi ve fıkra numaraları ayrı katmandır, modelin yazdığı tefsir
 # değildir; Risale'nin metni burada yoktur ve eserler arasındaki ilişki kayıtlı değilse kurulmaz.
 KLASIK_INSTRUCTIONS = """\
-Read access to the classical works the Risale-i Nur refers its reader to and relies on, and to the Qur'an: \
-rhetoric (balagha), language and terms, kalam, usul, Sufism and the Prophet's life (siyar): {work_list} \
-(list_works). \
+Read access to classical works of Islamic learning, many of them works the Risale-i Nur refers its reader to and \
+relies on, and to the Qur'an, by field (group in list_works; search and semantic_search take it): belagat \
+(rhetoric, language and terms), kelam (theology), tasavvuf, siyer (the Prophet's life and his Companions) and fikih \
+(law and its principles: authoritative books of the four schools and a comparative one; each law book gives its \
+madhhab): {work_list} (list_works). \
 Texts are in their original Arabic, split into sentences with stable ids, in the sections of the chosen edition \
 (al-Mufradat: by root; al-Ta'rifat: by chapter of the alphabet; some unpunctuated editions give long sentences).
 
@@ -332,17 +334,33 @@ Risale-i Nur connector (find_hadith). In al-Ihya, commentary_by marks al-'Iraqi'
 hadiths), never al-Ghazali's words.
 6. Your own summary, comparison or draft is never a tafsir. A rhetorical point you derive yourself is your \
 interpretation: say so.
-7. Answer in the user's language."""
-KLASIK_INSTRUCTIONS = KLASIK_INSTRUCTIONS.replace("{work_list}", "Abu Hanifa's al-Fiqh al-Akbar, al-Jurjani's "
-    "Dala'il al-I'jaz and Asrar al-Balagha, al-Raghib al-Isfahani's al-Mufradat fi Gharib al-Qur'an, al-Ghazali's "
-    "al-Munqidh min al-Dalal and Ihya' 'Ulum al-Din (with al-'Iraqi's takhrij as commentary), al-Sakkaki's Miftah al-'Ulum, al-Taftazani's al-Talwih and Sharh al-Maqasid, al-Sayyid "
-    "al-Sharif al-Jurjani's al-Ta'rifat and Sharh al-Mawaqif, and al-Qastallani's al-Mawahib al-Laduniyya").replace("{work_ids}", ", ".join(f"{w.slug} ({w.author})" for w in KLASIK_WORKS))
+7. Law (fikih): say what each book says, with the book, its author and its madhhab ("Ibn 'Abidin, a Hanafi, writes \
+in Radd al-Muhtar that …"), and keep the schools apart. Never state a ruling in your own voice ("it is permitted", \
+"you must"), never prefer one school or one book, and never give a fatwa. When the user asks about their own case \
+(what they should do, whether their act is valid), show in general what the books say and tell them plainly to ask \
+a qualified scholar (a mufti) about their case; these books are not a fatwa. In a law book a section titled \
+المتن is the base text another author wrote (layer, by): in Radd al-Muhtar al-Haskafi's al-Durr al-Mukhtar, in \
+Hashiyat al-Dasuqi al-Dardir's al-Sharh al-Kabir; never attribute it to the author of the commentary.
+8. Siyar books report narrations, mostly with their chains: give what a book reports as its report ("Ibn Hisham \
+reports from Ibn Ishaq that …"), never as a fact on your own authority, and never grade a report yourself.
+9. Answer in the user's language."""
+KLASIK_INSTRUCTIONS = KLASIK_INSTRUCTIONS.replace("{work_list}", "rhetoric and terms: al-Jurjani's Dala'il "
+    "al-I'jaz and Asrar al-Balagha, al-Raghib al-Isfahani's al-Mufradat fi Gharib al-Qur'an, al-Sakkaki's Miftah "
+    "al-'Ulum, al-Sayyid al-Sharif al-Jurjani's al-Ta'rifat; theology: Abu Hanifa's al-Fiqh al-Akbar, al-Taftazani's "
+    "Sharh al-Maqasid, al-Sayyid al-Sharif's Sharh al-Mawaqif; Sufism: al-Ghazali's al-Munqidh min al-Dalal and Ihya' "
+    "'Ulum al-Din (with al-'Iraqi's takhrij as commentary); siyar: Ibn Hisham's al-Sira al-Nabawiyya, Ibn Sa'd's "
+    "al-Tabaqat al-Kubra, Ibn Sayyid al-Nas's 'Uyun al-Athar, Ibn Kathir's al-Sira al-Nabawiyya, al-Qastallani's "
+    "al-Mawahib al-Laduniyya; law: Hanafi: Ibn 'Abidin's Radd al-Muhtar, Damad Efendi's Majma' al-Anhur, "
+    "al-Shurunbulali's Maraqi al-Falah; Shafi'i: al-Khatib al-Shirbini's Mughni al-Muhtaj, al-Malibari's Fath "
+    "al-Mu'in; Maliki: Ibn Abi Zayd's al-Risala, al-Dasuqi's Hashiya on al-Dardir's al-Sharh al-Kabir; Hanbali: "
+    "al-Buhuti's Kashshaf al-Qina' and al-Rawd al-Murbi'; comparative: Ibn Rushd's Bidayat al-Mujtahid; law's "
+    "principles: al-Taftazani's al-Talwih").replace("{work_ids}", ", ".join(f"{w.slug} ({w.author})" for w in KLASIK_WORKS))
 
 HADIS_INSTRUCTIONS = """\
 Read access to hadith collections and to the Qur'an: the Six Books and the Muwatta (with scholars' grades where the \
 source holds them), Ahmad's Musnad, al-Darimi, al-Tabarani's al-Mu'jam al-Saghir, al-Hakim's al-Mustadrak (with \
 al-Dhahabi's notes), Ibn Hibban (al-Ihsan, with al-Albani's grading as the edition's notes), al-Haythami's Majma' \
-al-Zawa'id, Kanz al-'Ummal, al-Munawi's Fayd al-Qadir, al-'Ajluni's Kashf al-Khafa, Qadi 'Iyad's al-Shifa and \
+al-Zawa'id, Kanz al-'Ummal, al-Munawi's Fayd al-Qadir, al-'Ajluni's Kashf al-Khafa, al-Tirmidhi's al-Shama'il, Qadi 'Iyad's al-Shifa and \
 al-Bayhaqi's Dala'il al-Nubuwwa (list_books). The unit is the report: its id is the edition's number \
 (musned/14870) or, where the edition has none, this library's sequence (sifa/s00007).
 
@@ -560,9 +578,10 @@ TEXTS_DOCS = {
             "\"[n] cite_as\" for the answer's Kaynaklar list (copy them unchanged).",
 }
 KLASIK_DOCS = TEXTS_DOCS | {      # E5: Risale'nin eseri andığı yerler (`risale_refs`) yalnız klasik sunucuda
-    "list_works": "List the works on this server with their ids, titles, authors, language, sizes (sections, "
-                  "sentences), the edition each comes from (note) and where the Risale-i Nur names each work "
-                  "(risale_refs: id, citation, kind, note).",
+    "list_works": "List the works on this server with their ids, titles, authors, field of learning (group: "
+                  "belagat, kelam, tasavvuf, siyer, fikih), the madhhab of a law book (madhhab), language, sizes "
+                  "(sections, sentences), the edition each comes from (note) and where the Risale-i Nur names each "
+                  "work (risale_refs: id, citation, kind, note).",
 }
 TEFSIR_DOCS = TEXTS_DOCS | {
     "get_outline": TEXTS_DOCS["get_outline"] + " A tafsir is divided by sura, then into verse units (the part that "
@@ -580,7 +599,8 @@ TEFSIR_DOCS = TEXTS_DOCS | {
 PARAM_HELP = {
     "group": ("Only this group: eski-said, ana-cilt, mecmua, hizb or osmanlica.",
               "Only this group (list_works gives each work's group).",
-              "Only this group (list_works gives each work's group)."),
+              "Only this field of learning: belagat (rhetoric, language, terms), kelam (theology), tasavvuf, siyer "
+              "(the Prophet's life), fikih (law and its principles; each work gives its madhhab)."),
     "related": (RELATED_HELP, "Has no effect on this server: all its works are searched by default.",
                 "Has no effect on this server: all its works are searched by default."),
     "outline": ("A work id (e.g. 'sozler') or a section id (e.g. 'sozler/10').",

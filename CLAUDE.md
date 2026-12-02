@@ -526,6 +526,14 @@ Adımların geçmişi `KAYIT.md`'dedir (2026-11-19'a kadar `PLANLAR.md` "Kayıt"
   ettiği ve dayandığı klasikler". Ayrıştırma `books/klasik_serh.py` (kurallar başında: seri kuralıyla başlık ağacı,
   Mevâkıf'ta Îcî'nin metni katman `authority: metin`, Makāsıd'da bölümler metin içi "قال …" aktarmalarından, Telvîh
   ve İhyâ'da başlıklar başka sürümden ilk kelime eşleştirmesiyle, İhyâ'da Irâkî'nin tahrici şerh `commentator`).
+  **E9 ve E10 (2026-12-02): siyer ve fıkıh** (14 eser, `docs/e9-e10-secim.md`). Klasik sunucusu tek kalır, içi ilim
+  gruplarıdır (`Group`: `belagat`, `kelam`, `tasavvuf`, `siyer`, `fikih`; araçların `group` süzgeci), fıkıh eseri
+  mezhebini taşır (`Work.madhhab`, `list_works` `madhhab`; veritabanında değil, katalogdan). Ayrıştırma
+  `books/klasik_fikih.py` (kurallar başında: başlıklı Shamela sürümleri, ağaç seviye işaretinden, tür kelimesinden
+  (كتاب > باب > فصل) ya da düz; Shamela'nın `matn` işareti bölümde "المتن" katmanı (`metin`, `by`) ve şerh ya da
+  hâşiye (`serh`) alt bölümü: Reddü'l-Muhtâr'da Haskefî, Desûkî'de Derdîr). Talimat (K5): kitabın dediği mezhebiyle,
+  hüküm ve tercih yok, kişiye özel soruda müftüye; siyerde rivayet kitabın rivayetidir. Ölçü seti
+  `tests/golden/siyer_fikih_sorular.json`. Tirmizî'nin eş-Şemâil'i hadis kütüphanesinde (`semail`).
   Risale'nin eseri andığı yerler `catalog/klasik.RISALE_REFS` (elle, onaylı; yalnız müellifin sözü, türüyle: havale,
   nakil, değerlendirme; adıyla anılmayan `RISALE_UNNAMED`), `build_db` klasik profilde `work_refs` (atıf genel
   veritabanından), `list_works` `risale_refs`; İhyâ künyeli Risale hadislerine lafız bağı `risale_quotes` (her

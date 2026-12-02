@@ -9,9 +9,18 @@ kendi bağdaştırıcısındadır (`profiles.KLASIK`, E2.4). Ayrıştırma `book
 from risale_mcp.catalog.model import Collection, Group, Site, SourceRef, Work
 
 
-def _klasik(slug: str, title: str, author: str, editor: str | None, note: str) -> Work:
-    return Work(slug, title, Group.KLASIK, SourceRef(Site.OPENITI, slug), language="ar", private=True,
-                collection=Collection.KLASIK, author=author, editor=editor, note=note)
+GROUPS = {   # ilim grupları (kullanıcının kararı, 2026-12-02: tek sunucu, içinde gruplar)
+    "fikhul-ekber": Group.KELAM, "delailul-icaz": Group.BELAGAT, "esrarul-belaga": Group.BELAGAT,
+    "mufredat": Group.BELAGAT, "ihya": Group.TASAVVUF, "munkiz": Group.TASAVVUF, "miftahul-ulum": Group.BELAGAT,
+    "telvih": Group.FIKIH, "serhul-makasid": Group.KELAM, "tarifat": Group.BELAGAT, "serhul-mevakif": Group.KELAM,
+    "mevahib": Group.SIYER,
+}
+
+
+def _klasik(slug: str, title: str, author: str, editor: str | None, note: str, group: Group | None = None,
+            madhhab: str | None = None) -> Work:
+    return Work(slug, title, group or GROUPS[slug], SourceRef(Site.OPENITI, slug), language="ar", private=True,
+                collection=Collection.KLASIK, author=author, editor=editor, note=note, madhhab=madhhab)
 
 
 # Sıra müellifin vefatına göre (hicrî): Ebû Hanîfe 150, Cürcânî 471, Râgıb 502, Gazâlî 505, Sekkâkî 626, Teftâzânî 792,
@@ -46,6 +55,50 @@ KLASIK_WORKS: tuple[Work, ...] = (
             "metni baskının \"المتن\" diye ayırdığı yerde ayrı katmandır. Başlıklar Şâmile'nin içindekilerinden."),
     _klasik("mevahib", "el-Mevâhibü'l-Ledünniyye", "Kastalânî", None,
             "OpenITI Shamela0023685 (Tevfîkıyye, Kahire; muhakkik yazılmamış)."),
+    # E9 siyer ve E10 fıkıh (kullanıcının seçimi, 2026-12-02; `docs/e9-e10-secim.md`); ayrıştırma
+    # `books/klasik_fikih.py`. Sıra grubun içinde vefata göre.
+    _klasik("ibn-hisam", "es-Sîretü'n-Nebeviyye", "İbn Hişâm", "Mustafa es-Sakkâ, İbrâhîm el-Ebyârî, Abdülhafîz Şelebî",
+            "OpenITI Shamela0023833 (Halebî, Kahire 1375/1955). İbn İshak'ın siyerinin İbn Hişâm rivayeti.",
+            Group.SIYER),
+    _klasik("tabakat", "et-Tabakātü'l-Kübrâ", "İbn Sa'd", "Ali Muhammed Ömer",
+            "OpenITI ShamAY0035884 (Hâncî, Kahire 1421/2001). Siyerden sonra sahâbe, tâbiîn ve hanımların tabakaları.",
+            Group.SIYER),
+    _klasik("uyunul-eser", "Uyûnü'l-Eser", "İbn Seyyidinnâs", None,
+            "OpenITI Shamela0023653 (Dâru'l-Kalem, Beyrut; muhakkik yazılmamış). Muhaddisin siyeri, senetleriyle.",
+            Group.SIYER),
+    _klasik("sire-ibn-kesir", "es-Sîretü'n-Nebeviyye", "İbn Kesîr", "Mustafa Abdülvâhid",
+            "OpenITI Shamela0000930 (Dâru'l-Ma'rife 1395/1976): el-Bidâye ve'n-Nihâye'nin siyer kısmı.",
+            Group.SIYER),
+    _klasik("risale-kayrevani", "er-Risâle", "İbn Ebî Zeyd el-Kayrevânî", None,
+            "OpenITI Shamela0011373 (Dâru'l-Fikr); mukaddime JK000171'den. Mâlikî fıkhın kısa metni.",
+            Group.FIKIH, "Mâlikî"),
+    _klasik("bidayetul-muctehid", "Bidâyetü'l-Müctehid ve Nihâyetü'l-Muktesıd", "İbn Rüşd (el-Hafîd)", None,
+            "OpenITI Shamela0021739 (Dâru'l-Hadîs, Kahire 1425/2004). Mukayeseli fıkıh: mezheplerin görüşleri ve "
+            "ihtilafın sebepleri; müellif Mâlikîdir.", Group.FIKIH, "mukayeseli"),
+    _klasik("mugnil-muhtac", "Muğni'l-Muhtâc", "Hatîb eş-Şirbînî", None,
+            "OpenITI Shamela0011444BK2 (Dâru'l-Kütübi'l-İlmiyye). Nevevî'nin Minhâcü't-Tâlibîn'inin şerhi.",
+            Group.FIKIH, "Şâfiî"),
+    _klasik("fethul-muin", "Fethu'l-Muîn", "Zeynüddîn el-Melîbârî", None,
+            "OpenITI Shamela0011327 (Dâru İbn Hazm). Müellifin kendi metni Kurretü'l-Ayn'ın şerhi; metin katman.",
+            Group.FIKIH, "Şâfiî"),
+    _klasik("kessaful-kina", "Keşşâfü'l-Kınâ'", "Mansûr el-Behûtî", None,
+            "OpenITI Shamela0021642 (Dâru'l-Kütübi'l-İlmiyye). Haccâvî'nin el-İknâ'ının şerhi.",
+            Group.FIKIH, "Hanbelî"),
+    _klasik("ravzul-murbi", "er-Ravzu'l-Murbi'", "Mansûr el-Behûtî", None,
+            "OpenITI Shamela0001679 (Dâru'l-Müeyyed ve Müessesetü'r-Risâle). Haccâvî'nin Zâdü'l-Müstakni'inin şerhi.",
+            Group.FIKIH, "Hanbelî"),
+    _klasik("merakil-felah", "Merâki'l-Felâh", "Hasan eş-Şürünbülâlî", None,
+            "OpenITI Shamela0000412 (el-Mektebetü'l-Asriyye). Müellifin Nûru'l-Îzâh'ının şerhi; metin katman.",
+            Group.FIKIH, "Hanefî"),
+    _klasik("mecmaul-enhur", "Mecmau'l-Enhur", "Dâmad Efendi (Şeyhîzâde)", None,
+            "OpenITI Shamela0021644 (Dâru İhyâi't-Türâsi'l-Arabî). İbrâhîm el-Halebî'nin Mülteka'l-Ebhur'unun şerhi.",
+            Group.FIKIH, "Hanefî"),
+    _klasik("hasiyetud-desuki", "Hâşiyetü'd-Desûkî ale'ş-Şerhi'l-Kebîr", "Muhammed b. Ahmed ed-Desûkî", None,
+            "OpenITI Shamela0021604 (Dâru'l-Fikr). Derdîr'in eş-Şerhu'l-Kebîr'i (Halîl'in Muhtasar'ının şerhi) "
+            "üstte, katman.", Group.FIKIH, "Mâlikî"),
+    _klasik("reddul-muhtar", "Reddü'l-Muhtâr ale'd-Dürri'l-Muhtâr", "İbn Âbidîn", None,
+            "OpenITI Shamela0021613 (Dâru'l-Fikr). Haskefî'nin ed-Dürrü'l-Muhtâr'ı (Timurtâşî'nin Tenvîrü'l-Ebsâr'ının "
+            "şerhi) üstte, katman. Hanefî mezhebinde fetvada esas alınan hâşiye.", Group.FIKIH, "Hanefî"),
 )
 
 

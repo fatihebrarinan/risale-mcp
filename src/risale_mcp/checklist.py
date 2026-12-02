@@ -43,6 +43,11 @@ GROUP_TITLES = {
     Group.OSMANLICA: "Osmanlıca eserler",
     Group.TEFSIR: "Müfessirlerin eserleri",
     Group.KLASIK: "Belâgat ve terim (1. dilim)",
+    Group.BELAGAT: "Belâgat, dil ve terim",
+    Group.KELAM: "Kelâm ve akâid",
+    Group.TASAVVUF: "Tasavvuf",
+    Group.SIYER: "Siyer",
+    Group.FIKIH: "Fıkıh ve usûl",
 }
 
 DONE, PARTIAL, TODO, NONE, PAUSED = "✅", "⚠️", "⬜", "❌", "⏸️"
@@ -66,7 +71,7 @@ PARTED = {Collection.TEFSIR, Collection.KLASIK}
 # Kütüb-i Sitte ve Muvatta (`hadis_kutub.py`), sonra öbürleri (`hadis_openiti.SPECS`) bu sırayla
 KUTUB_AUTHORS = {"bukhari": "Buhârî", "muslim": "Müslim", "abudawud": "Ebû Dâvûd", "tirmidhi": "Tirmizî",
                  "nasai": "Nesâî", "ibnmajah": "İbn Mâce", "malik": "İmam Mâlik"}
-SIYER = ("sifa", "delail")
+SIYER = ("sifa", "delail", "semail")
 
 
 @dataclass(frozen=True)

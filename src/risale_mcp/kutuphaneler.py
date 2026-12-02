@@ -59,7 +59,7 @@ be called tafsir; your own summary or comparison never is."""
 HADIS_RULES = """\
 Hadith Library (tools hadis_…): hadith collections in their original Arabic (the Six Books and the Muwatta, Ahmad's \
 Musnad, al-Darimi, al-Mustadrak with al-Dhahabi's notes, Ibn Hibban with al-Albani's grading, Majma' al-Zawa'id, \
-Kanz al-'Ummal, Fayd al-Qadir, Kashf al-Khafa, al-Shifa, Dala'il al-Nubuwwa); the unit is the report (id \
+Kanz al-'Ummal, Fayd al-Qadir, Kashf al-Khafa, al-Shama'il, al-Shifa, Dala'il al-Nubuwwa); the unit is the report (id \
 bukhari/1, musned/14870). Read a report with hadis_get_hadith before relying on it, and mark every claim drawn \
 from a report (a grade, a scholar's note, where it is) with that report's id. Never rule on a report's \
 soundness yourself: give grades only as the tools hold them, with the scholar's name; layers are other scholars' \
@@ -76,10 +76,17 @@ Classical Islamic Library (tools klasik_…): the classical works the Risale-i N
 on, in their original Arabic: al-Fiqh al-Akbar, al-Jurjani's Dala'il al-I'jaz and Asrar al-Balagha, al-Raghib's \
 al-Mufradat, al-Ghazali's al-Munqidh and Ihya' (with al-'Iraqi's takhrij as commentary), al-Sakkaki's Miftah \
 al-'Ulum, al-Taftazani's al-Talwih and Sharh al-Maqasid, al-Sayyid al-Sharif's al-Ta'rifat and Sharh al-Mawaqif, \
-al-Qastallani's al-Mawahib. klasik_list_works gives, for each work, risale_refs: the places where the Risale-i Nur \
+al-Qastallani's al-Mawahib; the Prophet's life (group siyer): Ibn Hisham's Sira, Ibn Sa'd's Tabaqat, Ibn Sayyid \
+al-Nas's 'Uyun al-Athar, Ibn Kathir's Sira; law (group fikih, each book with its madhhab): Hanafi Radd al-Muhtar, \
+Majma' al-Anhur, Maraqi al-Falah; Shafi'i Mughni al-Muhtaj, Fath al-Mu'in; Maliki al-Risala, Hashiyat al-Dasuqi; \
+Hanbali Kashshaf al-Qina', al-Rawd al-Murbi'; comparative Bidayat al-Mujtahid. klasik_search and \
+klasik_semantic_search take group (belagat, kelam, tasavvuf, siyer, fikih). klasik_list_works gives, for each work, risale_refs: the places where the Risale-i Nur \
 names it, with their kind (havale, nakil, degerlendirme). Each work belongs to its author; a section with layer is \
-another person's text (in Sharh al-Mawaqif the base text by al-Iji); commentary_by in al-Ihya is al-'Iraqi's, not \
-al-Ghazali's. Section titles are the edition's. A rhetorical point you derive yourself is your interpretation."""
+another person's text (in Sharh al-Mawaqif the base text by al-Iji, in Radd al-Muhtar al-Haskafi's al-Durr \
+al-Mukhtar, in Hashiyat al-Dasuqi al-Dardir's commentary); commentary_by in al-Ihya is al-'Iraqi's, not \
+al-Ghazali's. Section titles are the edition's. A rhetorical point you derive yourself is your interpretation. In \
+law, say what each book says with its madhhab, keep the schools apart, prefer none and never state a ruling in your \
+own voice; a siyar book's account is its report ("Ibn Hisham reports…"), never a fact on your own authority."""
 
 KUTUPHANELER = {
     "tefsir": Kutuphane("tefsir", "Tefsir", "Tafsir Library", "tefsir", "tefsir.risalemcp.com",
@@ -96,7 +103,7 @@ KUTUPHANELER = {
                         "find_by_citation": "Hadis kitaplarında “{citation}” künyesi aranıyor",
                         "read_chapter": "Hadis kitabında bir bâb okunuyor"}),
     "klasik": Kutuphane("klasik", "Klasik eserler", "Classical Islamic Library", "klasik", "klasik.risalemcp.com",
-                        "Risale'nin havale ettiği klasikler (Delâil, Müfredât, İhyâ, Şerhu'l-Mevâkıf…)", KLASIK_RULES,
+                        "Belâgat, kelâm, tasavvuf, siyer ve dört mezhebin fıkıh kitapları (İhyâ, İbn Hişâm, Reddü'l-Muhtâr…)", KLASIK_RULES,
                         {"read_section": "{section} okunuyor", "get_passage": "{id} okunuyor",
                          "search": "Klasik eserlerde “{query}” aranıyor",
                          "semantic_search": "Klasik eserlerde “{query}” anlamına yakın yerler aranıyor",
@@ -388,7 +395,8 @@ class Kutuphaneler:
 
 # S14.4: genel sayfada (Kur'ân ve Sünnet merkezli, K1) klasik eserler Risale'ye göre tarif edilmez (K3)
 KLASIK_GENERAL = ("the classical works the Risale-i Nur refers its reader to and relies on",
-                  "classical works of the Islamic sciences (kalam, rhetoric, terms, the inner life, the Prophet's life; "
+                  "classical works of the Islamic sciences (kalam, rhetoric, terms, the inner life, the Prophet's life, "
+                  "law of the four schools; "
                   "among them the works the Risale-i Nur refers its reader to)")
 
 

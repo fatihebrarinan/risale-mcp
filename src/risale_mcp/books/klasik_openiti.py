@@ -171,7 +171,9 @@ def _book(work: Work) -> Book:
 def parse(work: Work, raw_root=RAW_DIR / "openiti") -> tuple[Book, Report]:
     if work.slug == "mufredat":
         return parse_mufredat(work, raw_root)
-    from risale_mcp.books import klasik_serh
+    from risale_mcp.books import klasik_fikih, klasik_serh
+    if work.slug in klasik_fikih.PLANS:
+        return klasik_fikih.parse(work, raw_root)
     if work.slug in klasik_serh.PARSERS:
         return klasik_serh.PARSERS[work.slug](work, raw_root)
     plan = PLANS[work.slug]

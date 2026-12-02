@@ -274,6 +274,81 @@
     "section": "ihya/1/1/1",
     "max_words": 300
    }
+  },
+  {
+   "name": "list_works_fikih",
+   "tool": "list_works",
+   "args": {
+    "group": "fikih"
+   }
+  },
+  {
+   "name": "outline_reddul_muhtar",
+   "tool": "get_outline",
+   "args": {
+    "section": "reddul-muhtar/3",
+    "depth": 2
+   }
+  },
+  {
+   "name": "read_reddul_muhtar_metin",
+   "tool": "read_section",
+   "args": {
+    "section": "reddul-muhtar/3/1/metin",
+    "max_words": 300
+   }
+  },
+  {
+   "name": "read_reddul_muhtar_hasiye",
+   "tool": "read_section",
+   "args": {
+    "section": "reddul-muhtar/3/1/serh",
+    "max_words": 300
+   }
+  },
+  {
+   "name": "read_kayrevani_bab",
+   "tool": "read_section",
+   "args": {
+    "section": "risale-kayrevani/2",
+    "max_words": 300
+   }
+  },
+  {
+   "name": "search_fikih_tayammum",
+   "tool": "search",
+   "args": {
+    "query": "التيمم",
+    "group": "fikih",
+    "limit": 5
+   }
+  },
+  {
+   "name": "outline_ibn_hisam",
+   "tool": "get_outline",
+   "args": {
+    "section": "ibn-hisam",
+    "depth": 1
+   }
+  },
+  {
+   "name": "search_siyer_hendek",
+   "tool": "search",
+   "args": {
+    "query": "الخندق",
+    "group": "siyer",
+    "limit": 5
+   }
+  },
+  {
+   "name": "semantic_siyer_hicret",
+   "tool": "semantic_search",
+   "args": {
+    "query": "Hz. Peygamber'in Medine'ye hicreti",
+    "group": "siyer",
+    "limit": 5
+   },
+   "semantic": true
   }
  ]
 }

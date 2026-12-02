@@ -153,3 +153,43 @@ def test_ihya_tahric_is_iraqis_commentary():
     assert any(p["text"].startswith("الحمد لله الذي أحيا علوم الدين") for p in notes)  # Irâkî'nin mukaddimesi
     assert not any(p["text"].startswith("الحمد لله الذي أحيا علوم الدين") for p in body)
     assert len(book["outline"]) > 600
+
+
+# ---------------------------------------------------------------- E9 ve E10: siyer ve fıkıh (`books/klasik_fikih.py`)
+
+from risale_mcp.books import klasik_fikih  # noqa: E402
+from risale_mcp.catalog.model import Group  # noqa: E402
+
+
+def _fikih(slug):
+    if not (RAW / f"{klasik_fikih.PLANS[slug].raw}.txt").exists():
+        pytest.skip("ham veri yok (uv run python -m risale_mcp.fetch klasik)")
+    book, report = klasik_fikih.parse(get_work(slug))
+    return book.to_json(), report
+
+
+def test_matn_layer_is_not_the_commentators():
+    """Merâki'l-Felâh: Şâmile'nin `matn` işareti "المتن" katmanı olur; şerh ayrı alt bölümde; etiket metne girmez."""
+    book, report = _fikih("merakil-felah")
+    matn = [n for n in book["outline"] if n.get("authority") == "metin"]
+    assert len(matn) > 60 and all(n["title"] == "المتن" and n["by"] == "Hasan eş-Şürünbülâlî" for n in matn)
+    assert any(n["id"].endswith("/serh") and n["title"] == "الشرح" for n in book["outline"])
+    assert not any("span" in p["text"] or "matn" in p["text"] for p in book["paragraphs"])
+    first = next(n for n in book["outline"] if n["title"] == "كتاب الطهارة")      # içi metin katmanında başlık
+    assert first["parent_id"] == "merakil-felah"
+
+
+def test_fiqh_tree_from_kind_words():
+    book, report = _fikih("risale-kayrevani")
+    nodes = book["outline"]
+    assert nodes[1]["title"] == "مقدمة" and "Başlık kaynakta yok" in nodes[1]["subtitle"]   # JK'dan mukaddime
+    assert sum(n["title"].startswith("باب") for n in nodes) >= 44 and not report.inline
+
+
+def test_works_carry_group_and_madhhab():
+    works = {w: get_work(w) for w in klasik_fikih.PLANS}
+    assert works["reddul-muhtar"].madhhab == "Hanefî" and works["kessaful-kina"].madhhab == "Hanbelî"
+    assert {w.group for w in works.values()} == {Group.SIYER, Group.FIKIH}
+    assert all(w.madhhab for w in works.values() if w.group is Group.FIKIH)
+    assert {w.madhhab for w in works.values()} >= {"Hanefî", "Şâfiî", "Mâlikî", "Hanbelî"}
+    assert get_work("mevahib").group is Group.SIYER and get_work("delailul-icaz").group is Group.BELAGAT
