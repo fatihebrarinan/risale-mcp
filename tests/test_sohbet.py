@@ -55,6 +55,14 @@ def test_marks_quotes():
         assert text[start:end].strip("[]").strip() == ident
 
 
+def test_marks_translation_is_not_a_quote():
+    """B16 Tur 3 (C8): damgalı tercümenin tırnaklı sözü alıntı değildir; damgasız söz alıntıdır."""
+    text = ('Arapça aslı: Yapay zekâ tercümesi: "Bana bir şey parlayıp göründü" [[a/c001]] ve '
+            '**Yapay zekâ tercümesi:** "ikinci tercüme cümlesi" [[b/c002]]; metin "sekiz harften uzun söz" [[c/c003]].')
+    got = [(i, q) for i, q, _ in sohbet.marks(text)]
+    assert got == [("a/c001", None), ("b/c002", None), ("c/c003", "sekiz harften uzun söz")]
+
+
 def test_strip_own_sources():
     text = "Cevap [[a/c001]].\n\n**Kaynaklar**\n[1] Sözler › …"
     assert sohbet.strip_own_sources(text) == "Cevap [[a/c001]]."
@@ -237,6 +245,18 @@ def test_server_trims_and_drops_marks_without_quote(checker):
     assert checked.counts["fixed"] == 1 and checked.counts["dropped"] == 1
     assert checked.markdown == "Uzun aralık [1]. Uydurma yer."
     assert "c999" not in checked.raw
+
+
+@needs_db
+def test_own_translation_after_label_is_not_unverified(checker):
+    """B16 Tur 3 (C8): 2026-11-28'deki cevap; tercüme Arapça cümlenin işaretini taşır, "doğrulanamadı" almaz. Aynı
+    yerden damgasız uydurma söz yine doğrulanamaz."""
+    ident = "el-mesnevi-el-arabi/sule/c365"
+    text = (f'Yapay zekâ tercümesi: "Bana bir şey parlayıp göründü, ama net olarak belirmedi." [[{ident}]]\n\n'
+            f'Metin: "Bana bir şey parlayıp göründü, ama net olarak belirmedi." [[{ident}]]')
+    checked = sohbet.check(checker, text)
+    assert checked.sources[0]["id"] == ident and not checked.sources[0].get("unverified")
+    assert checked.counts["unverified"] == 1 and checked.sources[1].get("unverified")
 
 
 @needs_db

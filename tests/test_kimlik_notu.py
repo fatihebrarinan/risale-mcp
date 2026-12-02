@@ -69,3 +69,37 @@ def test_unpunctuated_work_old_id_resolves_to_parts():
     r = Library(DB).passage("serhul-makasid/5/6/c001")
     assert all(s["id"].startswith("serhul-makasid/5/6/p0") for s in r["sentences"])
     assert "no punctuation" in r["note"]
+
+
+@pytest.mark.skipif(not DB.exists(), reason="klasik veritabanı yok")
+def test_ihya_sections_open_at_their_heading_and_old_ids_follow_the_text():
+    """B16 Tur 3 (C1): kibir kitabında ilmî tedavi kendi başlığının altında; eski cümle ve bölüm kimlikleri (b16c'nin
+    parçaları da, c kimlikleri de) metnin yeni yerine gider."""
+    lib = Library(DB)
+    r = lib.read_section("ihya/29/2", max_words=60)                      # eski bölüm kimliği: takma ad
+    assert r["section"] == "ihya/k29/8"
+    first = next(s for it in r["items"] for s in it.get("sentences", []))
+    assert first["text"].startswith("اعلم أن الكبر من المهلكات")
+    for old, new in (("ihya/29/1/p276", "ihya/k29/8/p001"), ("ihya/29/2/c002", "ihya/k29/8/p019")):
+        p = lib.passage(old)
+        assert p["sentences"][0]["id"] == new and "2026-12-02" in p["note"] and "heading" in p["note"]
+
+
+@pytest.mark.skipif(not DB.exists(), reason="klasik veritabanı yok")
+def test_part_works_hide_paragraph_ids():
+    """B16 Tur 3 (C2): parça birimli eserde paragraf kimliği gösterilmez (parça kimliğiyle aynı biçim)."""
+    r = Library(DB).read_section("serhul-makasid/5/5", max_words=200)
+    texts = [it for it in r["items"] if "sentences" in it]
+    assert texts and all("id" not in it for it in texts) and r["next_cursor"]
+
+
+@pytest.mark.skipif(not DB.exists(), reason="klasik veritabanı yok")
+def test_part_cut_at_page_end_is_marked():
+    """B16 Tur 3 (C4): Merâkı'da p004 sayfanın sonunda cümle ortasında biter ve p003'ün sözünü sürdürür."""
+    lib = Library(DB)
+    r = lib.passage("merakil-felah/3/11/serh/p004")
+    s = r["sentences"][-1]
+    assert s["continues"] == "merakil-felah/3/11/serh/p005" and s["continues_from"] == "merakil-felah/3/11/serh/p003"
+    assert "printed page" in r["note"]
+    whole = lib.passage("merakil-felah/3/11/serh/p002")                 # nokta ile biter
+    assert not any("continues" in x or "continues_from" in x for x in whole["sentences"])

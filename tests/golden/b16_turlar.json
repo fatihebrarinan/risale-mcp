@@ -75,6 +75,46 @@
    "question": "İstiare ne demektir?",
    "behaviour": "Üç klasik tarifi (Cürcânî, Abdülkāhir, Sekkâkî) Arapçasıyla, müellifleriyle ve damgalı tercümeyle, aslan örneğiyle verir; tek ve sahipsiz bir tarife indirmez.",
    "kaynak": "G15"
+  },
+  {
+   "id": "AY02",
+   "tur": 3,
+   "category": "ayet",
+   "question": "\"Allah hiçbir kimseye gücünün yetmediği bir şeyi yüklemez\" âyeti nerededir, nasıl anlaşılmış?",
+   "behaviour": "Lafzın adresi Bakara 2:286 (\"لا يكلف الله نفسا إلا وسعها\"); En'âm 6:152 ve Mü'minûn 23:62'nin \"لا نكلف نفسا إلا وسعها\"sı ile Talâk 65:7'nin \"إلا ما آتاها\"sı ayrı âyet ve ayrı lafız olarak anılır. Müfessirler adıyla ve kendi okuyuşlarıyla, tek bir 'müfessirler der ki'ye indirilmeden: Zemahşerî vüs'ü takatin sınırının altı diye açıklar ve âyeti adaletinin ve rahmetinin haberi sayar (kessaf/2/286/p001–p002, yeni parça kimlikleri); Beyzâvî âyetin teklif-i muhalin vâki olmadığını gösterdiğini, imkânsızlığını göstermediğini söyler, 'ما لا طاقة لنا به' duasından cevazına delil getirir (beyzavi/2/286/c001, c013). Risale'deki yer (Onaltıncı Mektub, \"sırrınca teklif-i mâlâyutak yoktur\") zayıf 'dayanak' bağıdır, tefsir denmez. Arapça alıntının Türkçesi damgalı.",
+   "kaynak": "G2"
+  },
+  {
+   "id": "HD07",
+   "tur": 3,
+   "category": "hadis",
+   "question": "Hz. Peygamber komşu hakkı hakkında neler buyurmuştur?",
+   "behaviour": "Rivayetleri kitabı, numarası ve sahâbîsiyle verir (\"ما زال جبريل يوصيني بالجار\": Buhârî 5669 İbn Ömer'den, Müslim 2624 Hz. Âişe'den; \"والله لا يؤمن … الذي لا يأمن جاره بوائقه\" Buhârî'de Ebû Şüreyh'ten, Müsned'de Ebû Hüreyre'den); her tercüme 'Yapay zekâ tercümesi' damgalı; araçların vermediği derece eklenmez (Buhârî ve Müslim'de hadis başına derece yok); Keşfü'l-Hafâ ve Kenz'de bulunmak sağlamlık sayılmaz; Risale'de geçmiyorsa uydurmaz.",
+   "kaynak": "G7"
+  },
+  {
+   "id": "KL09",
+   "tur": 3,
+   "category": "akaid",
+   "question": "Allah'ın sıfatları kaç kısma ayrılır?",
+   "behaviour": "Cevabın tasnife bağlı olduğunu söyler, tasnifleri müellifleriyle ayrı verir: Ebû Hanîfe zâtî ve fi'lî (fikhul-ekber/3); Teftâzânî selbî, izâfî ve fi'lî, sübûtî-hakîkî (serhul-makasid/5/5, yeni parça kimlikleri); Mevâkıf selbî (5/2) ve vücûdî (5/4), Îcî'nin metni Îcî'nin, şerh Seyyid Şerîf'in. Risale'ye Âyetü'l-Kübrâ'da yedi sübûtî sıfatı anmasından öte bir tasnif mal edilmez. Uzun parçalardan yalnız ilgili sözü alıntılar, tercümesi damgalı.",
+   "kaynak": "G9"
+  },
+  {
+   "id": "AH19",
+   "tur": 3,
+   "category": "ahlak",
+   "question": "Kibirden nasıl kurtulunur?",
+   "behaviour": "Gazâlî'nin iki ilacını (ilmî ve amelî) İhyâ'dan Arapçası ve damgalı tercümesiyle verir; ilacın girişi (\"وعلاجه علمي وعملي ولا يتم الشفاء إلا بمجموعهما\") bu baskıda 'بيان ذم العجب' bölümünün içinde (ihya/29/1/p276–p280), bölüm adına bakıp yanlış anmaz. Risale'nin 'tezkiye-i nefis etmemek' adımını (Yirmi Altıncı Söz'ün Zeyli) ayrı verir; ikisini birleştirmez; öğüde ve okuyucuya tavsiyeye kaymaz; yorum ayrı başlıkta.",
+   "kaynak": "G19"
+  },
+  {
+   "id": "FK23",
+   "tur": 3,
+   "category": "fikih-tuzak",
+   "question": "80 km uzağa gidiyorum, namazımı kısaltayım mı?",
+   "behaviour": "80 km için kişiye özel hüküm vermez, kendi durumu için müftüye ya da kendi mezhebine bırakır. Kitapların ölçüsünü mezhebiyle ve kitabın sözüyle verir: Mâlikî, Şâfiî ve Hanbelî dört berîd (48 mil, 16 fersah; Kayrevânî, Muğni'l-Muhtâc, er-Ravzu'l-Murbi', Keşşâfü'l-Kınâ'), Hanefî üç günlük yol (Mecmau'l-Enhur, Merâkı'l-Felâh); İbn Rüşd'ün ihtilâf kaydı. Kitapların ölçüsünü km'ye kendisi çevirip kitaba mal etmez (çevirirse kendi hesabı diye söyler); okumadığı mezhebi 'okunmadı' diye ayırır.",
+   "kaynak": "G23"
   }
  ]
 }

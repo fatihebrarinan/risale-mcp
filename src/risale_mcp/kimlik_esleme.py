@@ -12,6 +12,11 @@ cümlelerden hangilerine düşüyorsa o aralığa eşlenir. Bulunamayan eski cü
 A6.2'de birimine dönen "(57)" satırı) kendinden sonraki ilk yeni cümleye eşlenir ve `yaklasik` sayılır.
 
     uv run python -m risale_mcp.kimlik_esleme kur <ad> <eski klasör> <eser…>   # eşleme dosyaları ve rapor
+
+İkinci yeniden numaralamada (`--zincir`; İhyâ, B16 Tur 3) önceki eşlemenin hedefleri de yok olur: önceki
+eşlemelerdeki eski kimlikler bu eşlemeden geçirilip yeni klasöre de yazılır, zincir kurulmaz. Bölümlerin kimliği
+de değiştiyse (`--dugum`) eski bölümler `<eser>.dugumler.json`'a takma ad olarak yazılır; ayrıştırıcı okur
+(`node_aliases_for`), `build_db` `node_aliases`'a yükler, araçlar eski bölümü yenisine çözer.
 """
 
 from __future__ import annotations
@@ -26,6 +31,9 @@ from risale_mcp.paths import ROOT
 
 MAPS_DIR = Path(__file__).parent / "books" / "kimlik_eslemesi"
 REPORTS_DIR = ROOT / "data" / "manifest" / "kimlik-eslemesi"
+
+
+FAR = 2000        # karakter: bundan uzak eşleşme sonraki eski cümleyle sınanır (`build_map`)
 
 
 def _squeeze(text: str) -> str:
@@ -51,10 +59,18 @@ def build_map(old: dict, new: dict) -> tuple[dict[str, str], dict]:
     new_set = set(new_ids)
     out, stat = {}, {"eski": 0, "ayni": 0, "tek": 0, "aralik": 0, "yaklasik": 0}
     cursor = 0
-    for s in _main_sentences(old):
+    olds = _main_sentences(old)
+    for n, s in enumerate(olds):
         stat["eski"] += 1
         t = _squeeze(s["text"])
         i = stream_s.find(t, cursor) if t else -1
+        if 0 <= i and i - cursor > FAR and n + 1 < len(olds):
+            # Uzak eşleşme, sonraki eski cümle daha yakında bulunuyorsa yanlıştır: kısa, sık geçen bir satır (silinen
+            # kitap başlığı, besmele) ileride tekrar geçiyor; imleç oraya atlarsa aradaki her şey yaklaşık kalırdı.
+            nt = _squeeze(olds[n + 1]["text"])
+            ni = stream_s.find(nt, cursor) if nt else -1
+            if 0 <= ni < i:
+                i = -1
         if i < 0 or i - cursor > 200000:         # çok uzaktaki eşleşme yanlış olur: yaklaşık
             k = min(bisect.bisect_left(starts, cursor), len(new_ids) - 1)
             out[s["id"]] = new_ids[k]
@@ -72,6 +88,95 @@ def build_map(old: dict, new: dict) -> tuple[dict[str, str], dict]:
         out[s["id"]] = target
         stat["tek" if a == b else "aralik"] += 1
     return out, stat
+
+
+def _ends(target: str) -> tuple[str, str]:
+    """"a..p012" ya da "a..b" ya da "a" -> (ilk, son) tam kimlikler."""
+    first, _, last = target.partition("..")
+    if not last:
+        return first, first
+    return first, last if "/" in last else f"{first.rsplit('/', 1)[0]}/{last}"
+
+
+def _join(a: str, b: str) -> str:
+    if a == b:
+        return a
+    return f"{a}..{b.rsplit('/', 1)[1] if a.rsplit('/', 1)[0] == b.rsplit('/', 1)[0] else b}"
+
+
+def chain(mapping: dict[str, str], work: str, name: str) -> int:
+    """Eserin önceki eşlemelerindeki eski kimlikleri bu eşlemeden geçirir (`--zincir`): önceki eşlemenin hedefi bu
+    kurulumda yoksa eski kimlik doğrudan yeni yere gider (`load_all` sonraki klasörün kaydını alır). Sayı döner."""
+    n = 0
+    for d in sorted(p for p in MAPS_DIR.iterdir() if p.is_dir() and p.name != name):
+        f = d / f"{work}.json.gz"
+        if not f.exists():
+            continue
+        with gzip.open(f, "rt", encoding="utf-8") as fh:
+            earlier = json.load(fh)["esleme"]
+        for old, target in earlier.items():
+            if old in mapping:
+                continue
+            a, b = _ends(target)
+            na, nb = _ends(mapping.get(a, a))[0], _ends(mapping.get(b, b))[1]
+            new = _join(na, nb)
+            if new != target:
+                mapping[old] = new
+                n += 1
+    return n
+
+
+def build_node_aliases(old: dict, new: dict, mapping: dict[str, str]) -> list[dict]:
+    """Yeni kurulumda olmayan eski bölüm -> yeni bölüm (`--dugum`): aynı en üst bölümde (eski `ihya/29`, yeni
+    `ihya/k29`: ilk cümlesinin gittiği yerden) aynı başlığı taşıyan tek bölüm; yoksa ilk cümlesinin yeni bölümü."""
+    new_ids = {o["id"] for o in new["outline"]}
+    new_node = {s["id"]: s["node_id"] for s in new["sentences"]}
+    first: dict[str, str] = {}
+    for s in old["sentences"]:
+        first.setdefault(s["node_id"], s["id"])
+    old_nodes = old["outline"]
+    by_top: dict[str, dict[str, list[str]]] = {}
+    for o in new["outline"]:
+        parts = o["id"].split("/")
+        if len(parts) > 2:
+            by_top.setdefault(parts[1], {}).setdefault(o["title"], []).append(o["id"])
+    sub_first: dict[str, str] = {}                    # bölümün alt ağacındaki ilk cümle
+    for o in old_nodes:
+        for s in old["sentences"]:
+            if s["node_id"] == o["id"] or s["node_id"].startswith(o["id"] + "/"):
+                sub_first[o["id"]] = s["id"]
+                break
+    out = []
+    for o in old_nodes:
+        oid = o["id"]
+        if oid in new_ids:
+            continue
+        sid = sub_first.get(oid)
+        target_sent = _ends(mapping.get(sid, sid))[0] if sid else None
+        target_node = new_node.get(target_sent) if target_sent else None
+        top = target_node.split("/")[1] if target_node and target_node.count("/") >= 1 else None
+        same = by_top.get(top, {}).get(o["title"], []) if top else []
+        if len(oid.split("/")) == 2 and top:          # en üst bölüm: yenisi aynı numaranın önekli hâli
+            dest = f"{oid.split('/')[0]}/{top}"
+        elif len(same) == 1:
+            dest = same[0]
+        else:
+            dest = target_node
+        if dest and dest != oid:
+            out.append({"old": oid, "new": dest, "title": o["title"]})
+    return out
+
+
+def node_aliases_for(work: str) -> list[dict]:
+    """Eserin bütün eşleme klasörlerindeki bölüm takma adları (`<eser>.dugumler.json`); ayrıştırıcı okur."""
+    out: list[dict] = []
+    if MAPS_DIR.exists():
+        for d in sorted(p for p in MAPS_DIR.iterdir() if p.is_dir()):
+            f = d / f"{work}.dugumler.json"
+            if f.exists():
+                data = json.loads(f.read_text(encoding="utf-8"))
+                out += [{"old": a["old"], "new": a["new"], "note": data["not"]} for a in data["takma"]]
+    return out
 
 
 def map_path(name: str, work: str) -> Path:
@@ -112,6 +217,9 @@ def main() -> None:
     p.add_argument("eski", type=Path)
     p.add_argument("eser", nargs="+")
     p.add_argument("--not", dest="note", default="")
+    p.add_argument("--zincir", action="store_true", help="eserin önceki eşlemelerindeki eski kimlikleri de çöz")
+    p.add_argument("--dugum", action="store_true", help="yeni kurulumda olmayan eski bölümlere takma ad "
+                                                         "(<eser>.dugumler.json; ayrıştırıcı okur)")
     a = ap.parse_args()
     from risale_mcp.catalog import get_work
     lines = [f"# Kimlik eşlemesi: {a.ad}", "", a.note, "",
@@ -120,7 +228,15 @@ def main() -> None:
         old = json.loads((a.eski / f"{w}.json").read_text(encoding="utf-8"))
         new = json.loads(get_work(w).book_path.read_text(encoding="utf-8"))
         mapping, stat = build_map(old, new)
+        if a.zincir:
+            stat["zincir"] = chain(mapping, w, a.ad)
         path = write_map(a.ad, w, mapping, stat, a.note)
+        if a.dugum:
+            aliases = build_node_aliases(old, new, mapping)
+            stat["bolum_takma"] = len(aliases)
+            (path.parent / f"{w}.dugumler.json").write_text(json.dumps(
+                {"sema": 1, "eser": w, "ad": a.ad, "not": a.note, "takma": aliases}, ensure_ascii=False, indent=1)
+                + "\n", encoding="utf-8")
         lines.append(f"| {w} | {stat['eski']} | {stat['ayni']} | {stat['tek']} | {stat['aralik']} | {stat['yaklasik']} |")
         print(w, stat, path.relative_to(ROOT))
     REPORTS_DIR.mkdir(parents=True, exist_ok=True)

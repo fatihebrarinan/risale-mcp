@@ -407,7 +407,10 @@ def marks(text: str) -> list[tuple[str, str | None, tuple[int, int]]]:
                 pending = []
             else:
                 inline = INLINE_QUOTE.search(before)
-                quote = _quote_text(inline.group(1)) if inline else None
+                # B16 Tur 3 (C8): damgalı tercümenin sözü ("Yapay zekâ tercümesi: "…" [[…]]") alıntı değildir:
+                # işaret kaynağı gösterir, söz denetlenmez
+                own = inline is not None and TRANSLATION_BEFORE.search(before[:inline.start()])
+                quote = _quote_text(inline.group(1)) if inline and not own else None
             out.append((m.group(1), quote, (pos + m.start(), pos + m.end())))
             last = m.end()
         if in_block:
@@ -426,7 +429,7 @@ def _quote_text(text: str) -> str | None:
 
 
 def check(checker, text: str, read: frozenset[str] | set[str] = frozenset(), foreign=None,
-          foreign_read: frozenset[str] | set[str] = frozenset(), question: str = "") -> Checked:
+          foreign_read: frozenset[str] | set[str] = frozenset(), question: str = "", foreign_tool=None) -> Checked:
     """İşaretleri denetler, düzeltir ve numaralar (S12.9: düzeltmeyi sunucu yapar). Her işaret ayrı denetlenir:
 
     - tutan işaret kalır;
@@ -443,8 +446,10 @@ def check(checker, text: str, read: frozenset[str] | set[str] = frozenset(), for
     Aynı kimlik aynı numarayı alır; birden çok alıntısı "…" ile birleşip birlikte denetlenir.
 
     S13.17: öbür kütüphanenin işareti (`[[tefsir:…]]`) o kütüphanenin `cite`'ıyla denetlenir (`foreign(kütüphane,
-    öğeler) -> kayıtlar`, `Kutuphaneler.verify`); tutmayan alıntı "doğrulanamadı" olur (taşınmaz), bilinmeyen kimlik
-    silinir. `foreign` yoksa öneki olan işaret silinir. Risale'nin `risale:` öneki atılır.
+    öğeler) -> kayıtlar`, `Kutuphaneler.verify`); bilinmeyen kimlik silinir. `foreign` yoksa öneki olan işaret
+    silinir. Risale'nin `risale:` öneki atılır. B16 Tur 3 (C3): tutmayan alıntı Risale'deki gibi onarılır ya da
+    taşınır, o kütüphanenin araçlarıyla (`foreign_tool(kütüphane, araç, girdi) -> (metin, hata)`, `_foreign_fix`);
+    olmazsa "doğrulanamadı" olur.
 
     S14.4: öneksiz yazılmış ama Risale'de olmayan kimlik, bu cevapta tek bir öbür kütüphanede okunduysa
     (`foreign_read`: `foreign_read_ids`) o kütüphanenin işareti sayılır (model `[[ihya/4/3/4/c041]]` yazmıştı)."""
@@ -493,6 +498,16 @@ def check(checker, text: str, read: frozenset[str] | set[str] = frozenset(), for
                 resolved.append((None, None, True, span))
             elif record.get("problem"):
                 problems.append({"id": ident, "quote": quote, "problem": record["problem"]})
+                segment = text[resolved[-1][3][1] if resolved else 0:span[0]]
+                if (foreign_tool is not None and (moved := _foreign_fix(foreign_tool, where[0], where[1], quote,
+                                                                         segment, foreign_read))
+                        and not (again := foreign(where[0], [{"id": moved[0], "quote": moved[1]}])[0]).get("problem")):
+                    outside[(where[0], moved[0], moved[1])] = again              # B16 Tur 3 (C3)
+                    if moved[2]:
+                        edits[len(resolved)] = moved[2]
+                    counts["fixed" if moved[0] != where[1] else "repaired"] += 1
+                    resolved.append((f"{where[0]}:{moved[0]}", moved[1], True, span))
+                    continue
                 counts["unverified"] += 1
                 resolved.append((ident, quote, False, span))
             else:
@@ -961,6 +976,81 @@ def _near_marked(checker, ident: str, quote: str, segment: str) -> tuple[str, li
     if not new or new == words or not _passes(checker, ident, new):
         return None
     return new, [(words, new)]
+
+
+FOREIGN_CANDIDATES = 5        # B16 Tur 3 (C3): öbür kütüphanede alıntı için okunan en çok aday
+
+
+def _foreign_fix(tool, kutuphane: str, local: str, quote: str, segment: str,
+                 read: frozenset[str] | set[str] = frozenset()) -> tuple[str, str, list[tuple[str, str]]] | None:
+    """B16 Tur 3 (C3), kullanıcının kararı (2026-12-02): öbür kütüphanenin tutmayan alıntısı Risale'deki gibi onarılır.
+    Önce işaretin kendi metni, sonra aynı eserde (hadiste aynı kitapta) o kütüphanenin aramasıyla bulunan yerler
+    (modelin okudukları önce): alıntının her parçası ("…" ile ayrılan) metinde ya aynen vardır ya da çok yakın
+    karşılığı (`NEAR_RATIO`, `_counterpart`) metnin sözleriyle yerini alır; karşılık cevapta olduğu gibi
+    (`segment`) bulunmazsa onarılmaz. (yeni kimlik, yeni alıntı, [(eski söz, yeni söz)]) ya da None; sonucu
+    çağıran o kütüphanenin `cite`'ıyla yeniden denetler. AY02: `taberi/2/286/p010` için "فلا يضيق عليها…"
+    yazıldı, metin "ولا يضيق عليها…"."""
+    pieces = [p.strip().strip('"“”«» ') for p in re.split(r"…|\.\.\.", quote)]
+    pieces = [p for p in pieces if search_words(p)]
+    if not pieces:
+        return None
+    hadis = kutuphane == "hadis"
+
+    def call(name: str, args: dict) -> dict | None:
+        try:
+            body, error = tool(kutuphane, name, args)
+            return None if error else json.loads(body)
+        except Exception:
+            return None
+
+    def source_text(ident: str) -> str | None:
+        if hadis:
+            r = call("get_hadith", {"id": ident})
+            return (r.get("matn") or r.get("text")) if r else None
+        r = call("get_passage", {"id": ident})
+        return " ".join(x["text"] for x in r.get("sentences", []) if x.get("target", True)) if r else None
+
+    def fit(body: str) -> tuple[str, list[tuple[str, str]]] | None:
+        have = " ".join(search_words(body))
+        kept, edits = [], []
+        for piece in pieces:
+            if " ".join(search_words(piece)) in have:
+                kept.append(piece)
+                continue
+            must = set(search_words(piece)) & set(search_words(body))
+            new = _counterpart(piece, body, NEAR_RATIO, must)
+            if not new or piece not in segment:
+                return None
+            kept.append(new)
+            edits.append((piece, new))
+        return " … ".join(kept), edits
+
+    tried = set()
+    first = local.split("..")[0]
+    if (body := source_text(local)) and (got := fit(body)):
+        return local, *got
+    tried.add(local)
+    # aday yerler: alıntının en uzun kelimeleri, aynı eserde; bir kelime yanlışsa daha azıyla
+    longest = max(pieces, key=len)
+    words = sorted(dict.fromkeys(w for w in re.findall(r"\w+", longest) if len(w) >= 3), key=len, reverse=True)
+    scope = {"book": first.split("/")[0]} if hadis else {"work": first.split("/")[0]}
+    ids: list[str] = []
+    for n in (4, 3, 2):
+        if len(words) < n and n != 2:
+            continue
+        found = call("search_hadith" if hadis else "search", {"query": " ".join(words[:n]), "limit": 10, **scope})
+        ids = [r["id"] for r in (found or {}).get("results", []) if r.get("id")]
+        if ids:
+            break
+    node = first.rpartition("/")[0]
+    ids.sort(key=lambda i: (f"{kutuphane}:{i}" not in read and i not in read, not i.startswith(node + "/")))
+    for ident in ids[:FOREIGN_CANDIDATES]:
+        if ident in tried:
+            continue
+        tried.add(ident)
+        if (body := source_text(ident)) and (got := fit(body)):
+            return ident, *got
+    return None
 
 
 # S13.16 (d), kullanıcının kararı (2026-11-26): işaretsiz tırnaklı söz. Dört ve daha çok kelimelik, ardında işaret
@@ -1945,6 +2035,9 @@ class Chat:
 
         def foreign(kutuphane: str, items: list[dict]) -> list[dict]:      # denetim iş parçacığından
             return asyncio.run_coroutine_threadsafe(self.libraries.verify(kutuphane, items), loop).result(90)
+
+        def foreign_tool(kutuphane: str, name: str, args: dict) -> tuple[str, bool]:     # B16 Tur 3 (C3)
+            return asyncio.run_coroutine_threadsafe(self.libraries.call(kutuphane, name, args), loop).result(60)
         corrected = False
         while True:
             text = None
@@ -1958,7 +2051,8 @@ class Chat:
             tally.model_text = text
             yield "status", {"text": CHECKING}
             checked = await asyncio.to_thread(check, self.checker, text, read_ids(tally.calls),
-                                              foreign if chosen else None, foreign_seen_ids(tally.calls), question)
+                                              foreign if chosen else None, foreign_seen_ids(tally.calls), question,
+                                              foreign_tool if chosen else None)
             if (self.settings.model_fix and checked.problems and not corrected and tally.rounds < MAX_ROUNDS):
                 corrected = True
                 messages.append({"role": "user", "content": correction(checked.problems)})
