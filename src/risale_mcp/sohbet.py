@@ -407,7 +407,10 @@ def marks(text: str) -> list[tuple[str, str | None, tuple[int, int]]]:
                 pending = []
             else:
                 inline = INLINE_QUOTE.search(before)
-                quote = _quote_text(inline.group(1)) if inline else None
+                # B16 Tur 3 (C8): damgalı tercümenin sözü ("Yapay zekâ tercümesi: "…" [[…]]") alıntı değildir:
+                # işaret kaynağı gösterir, söz denetlenmez
+                own = inline is not None and TRANSLATION_BEFORE.search(before[:inline.start()])
+                quote = _quote_text(inline.group(1)) if inline and not own else None
             out.append((m.group(1), quote, (pos + m.start(), pos + m.end())))
             last = m.end()
         if in_block:
