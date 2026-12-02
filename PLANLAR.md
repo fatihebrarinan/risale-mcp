@@ -77,7 +77,7 @@ Sıra kullanıcının kararıdır. Sıranın ve "Sıradaki"nin tarihli geçmiş 
 süren**. Biten adım buraya yazılmaz ("Son adım", "Önceki adım" yok): "Biten"e tek satır, ayrıntısı `KAYIT.md`'ye.
 Haber ve kararlar ilgili işin maddesine ya da "Bekleyen"e yazılır. `tests/test_planlar.py` denetler. Eski notlar
 `KAYIT.md` › "Sıradaki'nin notları".
-- **Şu an: B16 Tur 1** (okuma turları, her turda 5 soru; ilk turun soruları kullanıcının onayında).
+- **Şu an: B16 Tur 1** (okuma turları, her turda 5 soru; ilk turun bulguları çıktı, düzeltme kararı kullanıcıda).
 - **Kullanıcıdan beklenen:** E9/E10'un Yenilikler taslağı (`yenilikler/2026-12-02-siyer-ve-fikih`); A6'nın okuması (lab.ayinedar.org › Okumalar › `a6-orneklem`: her tefsirden 6 lemma ve
   Elmalılı'dan 12 paragraf); `b3-sinir-kor` okuması artık gerekmiyor (model bölmesi bırakıldı). İki duyuru taslağı okunup yayımlanır (önizleme lab.ayinedar.org › Okumalar › Yazı
   taslakları; `python3 scripts/site-uret.py yayinla yenilikler/<ad> --gonder`): `arapca-metnin-turkcesi`,
@@ -121,7 +121,7 @@ Tefsir verisine D5 kuyruğu durunca tek dokunuş (B3, E6): D5 2026-11-30'da bitt
     (paragraf payın iki katını aşarsa cümle sonunda), cümle ve parça bölünmez; âyette en çok 5 âyet, 80 kelime, en az
     bir; bölüm ve sûre sınırında akış sürer, yeni bölümün başlığı ara başlık; ilk görünüm işaretli cümlenin paragrafı
     (Arapçada önünden ve ardından bir parça); panelde üst sınır yok (okuma platformuna bağ S13.19.5). Medine hattı
-    B9'a, hadisin devamı E7'ye.
+    S13.20'ye (B9 üzerinden), hadisin devamı E7'ye.
   - S13.19.4 Defter: alıntıyı kişisel deftere kaydetmek.
   - S13.19.5 Okuma platformuyla bağ ("bu bölüm hakkında sor").
   - S13.19.6 Cevap uzunluğu: kısa ya da ayrıntılı.
@@ -133,8 +133,9 @@ Tefsir verisine D5 kuyruğu durunca tek dokunuş (B3, E6): D5 2026-11-30'da bitt
   raporun sonundaki beş kararı kullanıcıya sormak; kullanıcı onları E7'nin başında verecek (2026-11-25).
 - B9 **Türk hattının iki kaynağı** (S7'nin açığı, 2026-11-21): Diyanet baskısının Türk hattıyla risaleoku'nun Türk hattı
   arasındaki küçük işaret farkları (ör. durak işaretleri) bakılmadı; kaynak risaleoku. Kısa karşılaştırma, rapor.
-  Medine hattının seçilebilmesi de burada (S13.19.3'ten, kullanıcının kararı 2026-12-02): sohbetin Kaynaklar panelinde
-  ve cevaptaki âyet bloğunda Türk / Medine seçimi (bugün ikisi de yalnız Türk hattı; okuma platformunda seçim var).
+  Diyanet'in metni toplu indirilmez (Başkanlığın reddi, 2026-11-12): Tanzil'e karşı işaret işaret karşılaştırma ve
+  Diyanet'in sitesinden küçük elle örneklem (kullanıcının kararı, 2026-12-02). Sohbette Medine hattı seçimi S13.20'ye
+  taşındı.
 - E8 **Külliyatın Arapça tercümesi** (kullanıcının kararları, 2026-11-23; izin `docs/izinler.md`, geçmişi `KAYIT.md`; Sözler'e e-posta şimdilik
   gitmez, taslak `docs/e8-arapca-kulliyat-izin-epostasi.md` durur).
   Kaynak risaleoku'nun "كتب عربية" rafı (`data/raw/risaleoku_app/ar_*`, diskte; Türkçe risaleoku ciltleriyle aynı
@@ -168,7 +169,9 @@ Tefsir verisine D5 kuyruğu durunca tek dokunuş (B3, E6): D5 2026-11-30'da bitt
   - Sonra (ayrı iş): sitenin, proje talimatının ve dizin metinlerinin Arapçası.
   Model çağrısı yok (Voyage hariç): Pro'da yürür.
 - S13.20 **Arapça ve İngilizce arayüz** (eski S13 (10)): E8'den sonra; E8.6'nın Arapça okuyan ehil denetçisi ikisini
-  birlikte sınar.
+  birlikte sınar. Kur'ân hattı arayüzün diline bağlanır: Arapça arayüzde varsayılan Medine Mushafı, Türkçede Türk hattı;
+  seçim gerekirse o zaman (sohbetin Kaynaklar paneli ve cevaptaki âyet bloğu; B9'dan, kullanıcının kararı 2026-12-02:
+  Türkçe okuyucunun çoğu Türk hattıyla okur, Medine hattına ihtiyacı olan Arapça okuyucu S13.20 ile gelir).
 - B12 **Anlamsal dizini sıkıştırmak** (S13.17.1'in yan bulgusu, kullanıcının kararıyla plana girdi, 2026-11-26):
   `semantic.SemanticIndex` her cümle için kimlik demeti, `VectorStore` anahtar listesi ve sözlüğü tutuyor; tefsirde
   552 bin cümlede vektörler 269 MB, bu yapılar ≈650 MB (servis 1,3 GB). Kimlikler ve eserler numpy dizileri (ya da
@@ -197,8 +200,9 @@ Tefsir verisine D5 kuyruğu durunca tek dokunuş (B3, E6): D5 2026-11-30'da bitt
      Turun 5 sorusu yeniden sorulur, kullanıcı önce ve sonrayı yan yana okur.
 
   Turlar:
-  - **Tur 1** (önerildi, onay bekliyor): SY02 ilk vahiy, SY11 Peygamberimizin ahlâkı siyer kitaplarında, FK03
-    teyemmüm, FK10 kadına dokunmak abdesti bozar mı, G1 Âyetü'l-Kürsî'deki "kürsî" müfessirlerde.
+  - **Tur 1** (onaylandı ve soruldu, 2026-12-02): SY02 ilk vahiy, SY11 Peygamberimizin ahlâkı siyer kitaplarında, FK03
+    teyemmüm, FK10 kadına dokunmak abdesti bozar mı, G1 Âyetü'l-Kürsî'deki "kürsî" müfessirlerde. Bulgular
+    `data/interim/b16/tur-01/bulgular.md` (sistemden 8, talimat ya da modelden 9 başlık); düzeltme kararı kullanıcıda.
 
   Cevap kusurları (E9.4/E10.5'in örnek soru değerlendirmesinden, 32 cevap; S22'nin 156 cevabı ve E10'un ölçüsü de aynı
   kusurları gösterdi). Kanıt: `data/interim/ornek-sorular/puan-e9-*.json`, `ozet-e9/`, `puan-*.json` (S22),
