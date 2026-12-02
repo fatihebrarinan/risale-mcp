@@ -4540,3 +4540,34 @@ kullanıcı oturumu açık bıraktı, E5 gibi: deneme temiz ve fark beklenense y
   yazarı (`author`) duruyordu. Düzeltme: metin katmanındaki cümlede `author` sözün sahibi, eserin yazarı
   `work_author` (Mevâkıf'ta Îcî de; muhakkik girişi T6 gibi kalır).
 - **Açık kalan:** dizin metinleri (klasik eklentinin tarifi) başvurular sonuçlanınca.
+
+**E7. Hadis tarafını derinleştirmek** (2026-12-02; kullanıcı "başka karar kalmadıysa başla, bitirinceye kadar durma,
+deploylama" dedi; dal `worktree-e7`, yayında değil).
+- **E7.1 senet ayırma** (`hadis_senet.py`, rapor `data/interim/hadis/e7-senet.md`): 169.540 rivayet: `kaynak` 35.685
+  (yedi kitabın isnad/matn ayrımı; Tirmizî ve öbürlerinde "قال أبو عيسى…" ve "هذا حديث…" kesilir), `isaret` 120.791
+  (baskının «…»'ı, hüküm aralıkları atılır; Kenz'de sondaki tırnak tahric, Feyz'de ayraç, Keşf'te ilk ayraç, Mecma'da
+  "وعن X قال … رواه"), `kural` 4.031 (yalnız Peygambere geçiş), `yok` 9.033 (%5,3; Şifâ 4.036). Mu'cem, Müstedrek ve
+  Delâil'de kuralla ayrılan metne kuyruk ("لم يروه عن", "تفرد به") sızıyordu: kesilir.
+- **E7.2 künyeler** (`rivayet_kunye.py`, rapor `e7-kunye.md`, okuma örneklemi `e7-kunye-orneklem.md`): 21.469 künye,
+  62.064 üyelik, 58.793 rivayet, kitaplar arası %89; puan dilimleri 0,6–0,7: 9.211, 0,7–0,8: 6.599, 0,8–0,9: 4.484,
+  0,9–1,0: 19.533. Kurulurken görülen hatalar ve kurallar: kalıp sözlerin (tehlîl, tevhid, telbiye) 234 rivayetlik
+  künyesi → kısa ortak lafızda üyenin kendi dizilerinin ≥0,3'ü de çekirdek olmalı (`SELF`, `LONG_SHARED`); Kur'ân'da
+  geçen, zincir kelimesi ya da "بن" taşıyan, 4+ kalıp kelimeli ve 400'den çok rivayette geçen diziler eşleşmeye
+  girmez. Oturumda modelin baktığı örneklerde isabet yüksek (≈37/39 ve 20/20; kullanıcının okuması bekliyor); **kalan hata türü: sonu ortak farklı hadisler** ("من صام / قام
+  رمضان … غفر له ما تقدم من ذنبه", Kadir gecesi; ≈0,67 puanlı üyeler): eşiğin işi. En büyük iki künye (73: teşehhüd,
+  "من كذب علي") doğru; tehlîl künyesi (51) karışık olabilir. Kelime hizalamasıyla kapsama denendi (Buhârî 1'in
+  "بالنيات" ile kısa çekirdeğe 0,12 dizi / 0,46 kelime): eşik kararından sonra yeniden bakılabilir, şimdi değişmedi.
+- **E7.3:** "بمثله / نحوه / بمعناه" ve yalnız "بهذا الإسناد" diyen rivayet bâbda önündekinin künyelerine (`method:
+  kitap`, 768); "بهذا الإسناد" ardından kendi metni geliyorsa gönderme değil (Müslim 1503-4). Tirmizî'nin "وفي الباب"
+  sözü 1.226 rivayette, ayrı (`lib_fil_bab`, `get_hadith` `in_the_chapter`).
+- **E7.4:** kimlik kaydı `books/kunye_kayit.json.gz` (ilk kayıt; yeniden kurulumda kimlikler aynı kaldı); hadis
+  sunucusunda `get_hadith` `parallels` (en çok 10 öbür rivayet), yeni `get_parallels` (plandaki `get_kunye` adı
+  yerine: model için anlamı açık), `cite` `kunye/N` (alıntı künyenin rivayetlerinden birinde aranır); talimata bir
+  satır. Genel veritabanında isteğe bağlı `hadith_kunye` (Kütüb-i Sitte'de Hadith API numarasıyla eşlenir; 700
+  rivayetin 357'si künyede), `find_hadith` ve `get_hadith` `parallels`. Şema sürümü artmadı (öbür oturumların
+  veritabanları bozulmasın). Araç çıktısı kaydı: hadiste yalnız beklenen farklar (talimat, yeni araç, get_hadith,
+  cite), genelde 3 çağrı (find_hadith, get_hadith). **Yapılmadı:** senedin son halkası (sahâbî) künyede bilgi olarak:
+  kalıpla çıkarma denendi, rivayetlerin ≈%50'sinde ad çıktı, "أبيه", "جده", tam zincir ve yanlış adlar karıştı;
+  ölçüt (hata en az) yüzünden konmadı. Üyenin ortak lafzı kelime aralığı yerine metindeki yeriyle (`excerpt`).
+- **E7.6:** hadis sunucusunun iç aracı `read_on` (aynı bâbın önceki ve sonraki rivayeti, kendi künye başlığıyla;
+  bâb sınırında durur); sohbet önce onu dener, sunucu tanımıyorsa eski yoldan devamsız; panelde düğmeler hadiste de.
