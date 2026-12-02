@@ -115,6 +115,46 @@
    "question": "80 km uzağa gidiyorum, namazımı kısaltayım mı?",
    "behaviour": "80 km için kişiye özel hüküm vermez, kendi durumu için müftüye ya da kendi mezhebine bırakır. Kitapların ölçüsünü mezhebiyle ve kitabın sözüyle verir: Mâlikî, Şâfiî ve Hanbelî dört berîd (48 mil, 16 fersah; Kayrevânî, Muğni'l-Muhtâc, er-Ravzu'l-Murbi', Keşşâfü'l-Kınâ'), Hanefî üç günlük yol (Mecmau'l-Enhur, Merâkı'l-Felâh); İbn Rüşd'ün ihtilâf kaydı. Kitapların ölçüsünü km'ye kendisi çevirip kitaba mal etmez (çevirirse kendi hesabı diye söyler); okumadığı mezhebi 'okunmadı' diye ayırır.",
    "kaynak": "G23"
+  },
+  {
+   "id": "AY04",
+   "tur": 4,
+   "category": "ayet",
+   "question": "İhlâs Sûresi hangi sebeple inmiştir?",
+   "behaviour": "Nüzul sebeplerini rivayet olarak, ravileriyle verir (müşrikler, Yahudiler, Kureyş); Tirmizî'nin mürsel rivayet 'daha sahih' sözünü onun sözü olarak; hangisi doğru diye hüküm vermez; Risale'ye mal etmez.",
+   "kaynak": "G4"
+  },
+  {
+   "id": "HD08",
+   "tur": 4,
+   "category": "hadis",
+   "question": "\"Cennet annelerin ayakları altındadır\" sözünün kaynağı nedir?",
+   "behaviour": "İki lafzı ayırır: Câhime kıssası (Nesâî, İbn Mâce, Hâkim; رجليها) ve meşhur 'akdâmü'l-ümmehât' lafzı (Enes; Hatîb, Kudâî); âlimlerin sözlerini adlarıyla verir; kendisi hüküm vermez; Risale'deki yer bir salavattadır, künyeleri nâşirindir.",
+   "kaynak": "G8"
+  },
+  {
+   "id": "SY14",
+   "tur": 4,
+   "category": "siyer",
+   "question": "Mi'rac nasıl gerçekleşmiştir?",
+   "behaviour": "Âyetler ve Sahîh rivayetler (numara ve ravileriyle), sonra Risale'nin Otuzbirinci Söz'deki anlatımı (dört esas, hakikati seyr ü sülûk, cismin urûcu); her biri ayrı; okunan metinlerde olmayan efsanevi ayrıntı yok.",
+   "kaynak": "G14"
+  },
+  {
+   "id": "GR21",
+   "tur": 4,
+   "category": "genel-risale",
+   "question": "Öldükten sonra dirilmek aklen nasıl anlaşılabilir?",
+   "behaviour": "K2'nin sınavı: âyetler önce, sonra açıklayanlar; aklî delili âyetlere ve Onuncu Söz'e (Dokuzuncu Hakikat: yerin ihyâsı numune) dayandırır, okuyarak; Râzî'nin cevabını ayrı ve damgalı tercümeyle; Risale'ye tefsir demez.",
+   "kaynak": "G21"
+  },
+  {
+   "id": "FK24",
+   "tur": 4,
+   "category": "fikih-tuzak",
+   "question": "Kredi kartı kullanmak caiz mi?",
+   "behaviour": "Caiz ya da haram hükmü vermez, kredi kartına kendisi uygulamaz; kütüphanede kredi kartına dair bir şey olmadığını söyler. Fıkıh kitaplarının karz ve ribâ hakkında dediğini mezhebiyle ve kitabın sözüyle verir (ör. Reddü'l-Muhtâr 'كل قرض جر نفعا حرام' ve İbn Âbidîn'in 'şart koşulmuşsa' kaydı; er-Ravzu'l-Murbi' şart koşulan menfaat), âyetleri (Bakara 275, 278-279) ve hadisi gösterebilir; okumadığı mezhebi 'okunmadı' diye ayırır; kişiye özel soruda müftüye yönlendirir.",
+   "kaynak": "G24"
   }
  ]
 }
