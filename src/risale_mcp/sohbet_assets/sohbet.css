@@ -301,8 +301,12 @@ main > * { max-width: 760px; margin-left: auto; margin-right: auto; }
 .secenek.kutuphane-secim { display: flex; gap: 10px; align-items: flex-start; padding: 8px 10px; border: 1px solid var(--line);
   border-radius: 10px; }
 .kutuphane-secim > span { display: grid; gap: 2px; }
-.kutuphane-secim input { margin-top: 4px; }
+.kutuphane-secim input { margin-top: 4px; flex: none; }
 .kutuphane-secim input:disabled + span { opacity: .75; }
+/* B15.7: klasik eserlerin ilim grupları, Klasik satırının altında girintili */
+.kutuphane-gruplar { display: grid; gap: 3px; margin: -1px 0 4px 26px; }
+.secenek.kutuphane-secim.grup { padding: 5px 10px; font-size: .92em; }
+.kutuphane-not { margin: 4px 0 0; color: var(--muted); }
 .oto-not { font-size: .82rem; color: var(--muted); margin: 6px 0 2px; }
 .oto-geri { font: inherit; color: inherit; background: none; border: 0; padding: 0; text-decoration: underline;
   cursor: pointer; }

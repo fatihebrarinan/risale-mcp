@@ -312,3 +312,31 @@ def test_s14_8_unknown_report_points_to_find_by_citation():
     assert error and "hadis_find_by_citation" in text and "never build one from memory" in text
     text, error = asyncio.run(libs.call("hadis", "search_hadith", {"query": "x"}))
     assert "find_by_citation" not in text
+
+
+def test_b15_6_risale_fields_are_trimmed_when_closed():
+    """B15.6: Risale kapalıyken öbür kütüphanelerin ve Kur'ân'ın sonuçlarındaki Risale alanları süzülür."""
+    text = json.dumps({"ayah": 255, "risale": [{"id": "sozler/1"}], "risale_note": "x", "results": [
+        {"id": "razi/2/255/p001", "in_risale": [1]}], "ayahs": [{"quoted_in_works": 3, "linked_in_works": {}}]})
+    trimmed = json.loads(k.trim(text, risale=False))
+    assert trimmed == {"ayah": 255, "results": [{"id": "razi/2/255/p001"}], "ayahs": [{}]}
+    assert k.trim(text) == text and k.trim("not json", risale=False) == "not json"
+    note = k.instructions(("tefsir",), general=True, risale=False)
+    assert "beside the Risale-i Nur" not in note and note.endswith(k.RISALE_CLOSED)
+
+
+def test_b15_7_closed_classical_groups():
+    groups = k.klasik_groups()
+    assert [g["id"] for g in groups] == ["fikih", "siyer", "kelam", "tasavvuf", "belagat"]
+    assert groups[3]["hint"].endswith("(2 eser)")
+    works = k.closed_works(k.closed_groups(["tasavvuf", "bilinmeyen"]))
+    assert works == {"ihya", "munkiz"}
+    text = json.dumps({"results": [{"id": "ihya/1/c001"}, {"id": "tarifat/2/c001"}], "by_work": {"ihya": 3, "tarifat": 1},
+                       "works": [{"id": "munkiz"}, {"id": "mufredat"}]})
+    assert json.loads(k.trim(text, True, works)) == {"results": [{"id": "tarifat/2/c001"}], "by_work": {"tarifat": 1},
+                                                      "works": [{"id": "mufredat"}]}
+    assert k.closed_call("read_section", {"section": "ihya/3"}, works)
+    assert k.closed_call("search", {"group": "tasavvuf"}, works)
+    assert k.closed_call("search", {"query": "x", "work": "tarifat"}, works) is None
+    note = k.instructions(("klasik",), general=True, groups=("tasavvuf",))
+    assert "closed these groups for this question: tasavvuf (ihya, munkiz)" in note

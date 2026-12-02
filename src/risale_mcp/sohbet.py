@@ -1517,6 +1517,13 @@ class Settings:
 SEARCH_EXCLUDED = frozenset({"hizbul-kuranil-muazzam"})
 
 
+@dataclass(frozen=True)
+class Closed:
+    """B15.6, B15.7: okuyucunun bu soru için kapattıkları (Risale; klasik grupların eserleri)."""
+    risale: bool = False
+    works: frozenset = frozenset()
+
+
 class Chat:
     def __init__(self, library, client, config: Config = Config(), settings: Settings = Settings(),
                  libraries=None) -> None:
@@ -1541,9 +1548,10 @@ class Chat:
         self.libraries = libraries if libraries is not None else Kutuphaneler()    # S13.17: öbür kütüphaneler
 
     async def tools(self, mode: str | None = None, chosen: tuple[str, ...] = (),
-                    general: bool = False) -> tuple[list[dict], tuple[str, ...]]:
+                    general: bool = False, risale_off: bool = False) -> tuple[list[dict], tuple[str, ...]]:
         """MCP araçları; seçilen kütüphanelerin araçları (S13.17, önekli) ve kipin sohbete özgü araçları sona eklenir
-        (S13.12: önbellek önek tutar). (araçlar, ulaşılamayan kütüphaneler)."""
+        (S13.12: önbellek önek tutar). (araçlar, ulaşılamayan kütüphaneler). `risale_off` (B15.6): Risale'nin araçları
+        gitmez, Kur'ân'ınki (`get_ayah`) kalır."""
         from risale_mcp import kipler
         from risale_mcp.kutuphaneler import Unavailable
         if self._tools is None:
@@ -1570,7 +1578,7 @@ class Chat:
             risale = [t for t in tools if t["name"].startswith("risale_")]
             local = [t for t in tools if t["name"] in kipler.LOCAL_TOOLS]
             others = [t for t in tools if t not in core and t not in risale and t not in local]
-            tools = core + [kipler.SEARCH_ALL_TOOL] + others + risale + local
+            tools = core + [kipler.SEARCH_ALL_TOOL] + others + ([] if risale_off else risale) + local
         return tools, tuple(missing)
 
     def chosen(self, libraries) -> tuple[str, ...]:
@@ -1578,13 +1586,16 @@ class Chat:
         from risale_mcp.kutuphaneler import selected
         return tuple(k for k in selected(libraries) if k in self.libraries.available())
 
-    def system_for(self, chosen: tuple[str, ...], missing: tuple[str, ...] = (), general: bool = False) -> str:
-        """`general` (S14.4): genel sayfanın talimatı; kütüphane bloğu hiçbiri açık değilken de (okuyucu kapattı)."""
+    def system_for(self, chosen: tuple[str, ...], missing: tuple[str, ...] = (), general: bool = False,
+                   risale_off: bool = False, groups: tuple[str, ...] = ()) -> str:
+        """`general` (S14.4): genel sayfanın talimatı; kütüphane bloğu hiçbiri açık değilken de (okuyucu kapattı).
+        B15.6: Risale kapalıyken Risale'nin kuralları düşer, kapalı olduğu söylenir; B15.7: kapalı klasik gruplar."""
         from risale_mcp.kutuphaneler import instructions as library_instructions
         usable = tuple(k for k in chosen if k not in missing)
         if general:
-            return prefixed_text(self.system_general + "\n" + library_instructions(usable, missing, general=True)
-                                 + "\n\n" + self.risale_general)
+            block = library_instructions(usable, missing, general=True, risale=not risale_off, groups=groups)
+            return prefixed_text(self.system_general + "\n" + block
+                                 + ("" if risale_off else "\n\n" + self.risale_general))
         return self.system + ("\n" + library_instructions(usable, missing) if chosen else "")
 
     def messages(self, history: list[dict], question: str, mode: str | None = None,
@@ -1622,25 +1633,36 @@ class Chat:
                 "tools": tools, "messages": messages, "cache_control": {"type": "ephemeral"},
                 "output_config": {"effort": self.settings.effort}}
 
-    async def _call_tool(self, block, chosen: tuple[str, ...] = ()) -> dict:
+    async def _call_tool(self, block, chosen: tuple[str, ...] = (), closed: Closed = Closed()) -> dict:
         from mcp.server.mcpserver.exceptions import ToolError
         from risale_mcp import kipler
+        from risale_mcp.kutuphaneler import closed_call, trim
         args = block.input if isinstance(block.input, dict) else {}
         if block.name in kipler.LOCAL_TOOLS:        # S13.12: sohbetin kendi araçları (kipin)
-            return await self._call_local(block, args, chosen)
+            return await self._call_local(block, args, chosen, closed)
         if owner := self.libraries.owner(block.name, chosen):      # S13.17: öbür kütüphane
+            works = closed.works if owner[0] == "klasik" else frozenset()
+            if refusal := closed_call(owner[1], args, works):        # B15.7: kapalı grup
+                return {"type": "tool_result", "tool_use_id": block.id, "content": refusal, "is_error": True}
             try:
                 text, error = await self.libraries.call(owner[0], owner[1], args)
             except Exception:
                 import logging
                 logging.exception("sohbet: araç hatası %s", block.name)
                 text, error = f"The tool {block.name} failed; try another way.", True
+            if not error:                            # B15.6, B15.7: okuyucunun kapattıkları sonuçtan süzülür
+                text = trim(text, not closed.risale, works)
             return {"type": "tool_result", "tool_use_id": block.id, "content": text,
                     **({"is_error": True} if error else {})}
+        if closed.risale and block.name in RISALE_PREFIXED:          # B15.6: Risale kapalı (eski adla çağrı da)
+            return {"type": "tool_result", "tool_use_id": block.id, "is_error": True,
+                    "content": "The reader closed the Risale-i Nur library for this question; use the open libraries."}
         try:
             result = await self.server.call_tool(block.name, args)
             text = "".join(getattr(c, "text", "") for c in result.content)
             error = bool(getattr(result, "is_error", False))
+            if closed.risale and not error:          # Kur'ân'ın sonucundaki Risale sayıları
+                text = trim(text, False)
             return {"type": "tool_result", "tool_use_id": block.id, "is_error": True,
                     "content": text + wrong_library_hint(block.name, args, chosen)} if error else \
                 {"type": "tool_result", "tool_use_id": block.id, "content": text}
@@ -1653,19 +1675,22 @@ class Chat:
             return {"type": "tool_result", "tool_use_id": block.id, "is_error": True,
                     "content": f"The tool {block.name} failed; try another way."}
 
-    async def _search_all(self, query: str, chosen: tuple[str, ...]) -> str:
-        """S14.4: anlamca arama bütün açık kütüphanelerde birlikte; sonuç kütüphane başına, kısa (kimlik önekli)."""
-        from risale_mcp.kutuphaneler import KUTUPHANELER
+    async def _search_all(self, query: str, chosen: tuple[str, ...], closed: Closed = Closed()) -> str:
+        """S14.4: anlamca arama bütün açık kütüphanelerde birlikte; sonuç kütüphane başına, kısa (kimlik önekli).
+        B15.6: Risale kapalıysa aranmaz; B15.7: kapalı klasik grupların eserleri süzülür."""
+        from risale_mcp.kutuphaneler import KUTUPHANELER, trim
 
         async def risale():
             r = await self.server.call_tool("semantic_search", {"query": query, "limit": SEARCH_ALL_RISALE})
             return "".join(getattr(c, "text", "") for c in r.content), bool(getattr(r, "is_error", False))
 
         async def other(k):
-            return await self.libraries.call(k, "semantic_search", {"query": query, "limit": SEARCH_ALL_OTHER})
+            text, error = await self.libraries.call(k, "semantic_search", {"query": query, "limit": SEARCH_ALL_OTHER})
+            return (trim(text, True, closed.works) if k == "klasik" and not error else text), error
 
-        names = ("risale",) + chosen
-        found = dict(zip(names, await asyncio.gather(risale(), *(other(k) for k in chosen), return_exceptions=True)))
+        names = (() if closed.risale else ("risale",)) + chosen
+        found = dict(zip(names, await asyncio.gather(*(() if closed.risale else (risale(),)), *(other(k) for k in chosen),
+                                                     return_exceptions=True)))
         out = {}
         for name in sorted(names, key=lambda n: SEARCH_ALL_ORDER.index(n) if n in SEARCH_ALL_ORDER else 99):
             got = found[name]
@@ -1690,7 +1715,7 @@ class Chat:
                        "klasik_get_passage for the others, with the id after the library's name).")
         return json.dumps(out, ensure_ascii=False, separators=(",", ":"))
 
-    async def _call_local(self, block, args: dict, chosen: tuple[str, ...] = ()) -> dict:
+    async def _call_local(self, block, args: dict, chosen: tuple[str, ...] = (), closed: Closed = Closed()) -> dict:
         from risale_mcp import dosya
         try:
             if block.name == "survey":
@@ -1701,13 +1726,17 @@ class Chat:
                 arabic = [str(t) for t in (args.get("arabic") or []) if str(t).strip()][:8]
                 from risale_mcp import tarama_kutuphaneler as tk
                 result, others, concept = await asyncio.gather(
-                    asyncio.to_thread(dosya.survey, self.library, topic, terms),
-                    tk.other_libraries(self.libraries, chosen, topic, arabic, str(args.get("arabic_query") or "")),
-                    tk.concept_part(self.library, self.libraries, chosen, terms, arabic) if args.get("concept")
+                    asyncio.to_thread(dosya.survey, self.library, topic, terms) if not closed.risale
+                    else asyncio.sleep(0, {"topic": topic, "risale": "closed by the reader"}),     # B15.6
+                    tk.other_libraries(self.libraries, chosen, topic, arabic, str(args.get("arabic_query") or ""),
+                                       closed.works),
+                    tk.concept_part(None if closed.risale else self.library, self.libraries, chosen, terms, arabic,
+                                    closed.works) if args.get("concept")
                     else asyncio.sleep(0, {}))
-                places = {"listing": result.pop("listing", []), "listing_total": result.pop("listing_total", 0),
-                          "query": result.pop("query", None), "count": result.get("count"),
-                          "terms": result.get("terms") or []}   # A5.3: sayfanın listesi; modele sayımı gider
+                places = None if closed.risale else {
+                    "listing": result.pop("listing", []), "listing_total": result.pop("listing_total", 0),
+                    "query": result.pop("query", None), "count": result.get("count"),
+                    "terms": result.get("terms") or []}   # A5.3: sayfanın listesi; modele sayımı gider
                 result.pop("places", None)
                 page_libraries = others.pop("_page", None) if others else None
                 if others:                              # S15.2: açık öbür kütüphaneler
@@ -1722,7 +1751,7 @@ class Chat:
                 if not query:
                     raise ValueError("Give the query.")
                 return {"type": "tool_result", "tool_use_id": block.id,
-                        "content": await self._search_all(query, chosen)}
+                        "content": await self._search_all(query, chosen, closed)}
             if block.name == "verse_file":           # S13.17: âyet çalışması
                 from risale_mcp import ayet_dosyasi
                 try:
@@ -1731,7 +1760,7 @@ class Chat:
                     raise ValueError("Give the verse number (ayah).") from None
                 try:
                     result = await ayet_dosyasi.verse_file(self.library, self.libraries, str(args.get("sura") or ""),
-                                                           ayah, "hadis" in chosen)
+                                                           ayah, "hadis" in chosen, risale=not closed.risale)
                 except LookupError as e:
                     raise ValueError(str(e)) from None
                 page = result.pop("_page", None)
@@ -1742,7 +1771,7 @@ class Chat:
                 try:
                     result = await hadis_dosyasi.hadith_file(self.library, self.libraries, str(args.get("saying") or ""),
                                                              str(args.get("arabic") or ""),
-                                                             str(args.get("citation") or ""))
+                                                             str(args.get("citation") or ""), risale=not closed.risale)
                 except LookupError as e:
                     raise ValueError(str(e)) from None
                 page = result.pop("_page", None)
@@ -1758,12 +1787,16 @@ class Chat:
                     "content": f"The tool {block.name} failed; try another way."}
 
     async def ask(self, history: list[dict], question: str, tally: Tally | None = None,
-                  mode: str | None = None, libraries=(), risale_base: bool = False) -> AsyncIterator[tuple[str, dict]]:
+                  mode: str | None = None, libraries=(), risale_base: bool = False, risale_off: bool = False,
+                  groups=()) -> AsyncIterator[tuple[str, dict]]:
         """(olay, veri) üretir; sonuncusu `done` ya da `error`. `tally` kullanım satırı için doldurulur. `mode`: kip
         (S13.12, `kipler.py`); yoksa serbest soru; "otomatik" (S15.3): kuralların seçtiği kip (`yonlendirici.py`),
         kural tutmazsa serbest soru. `libraries`: okuyucunun açtığı öbür kütüphaneler (S13.17). `risale_base` (S15.3):
         okuyucunun kalıcı "Risale-i Nur'dan" seçimi açıkken bu soru için başka bir kip seçildi: tarama yalnız Risale'de,
-        âyet ve hadis çalışması yalnız kendi kütüphanesiyle (kullanıcının kararı, 2026-11-30)."""
+        âyet ve hadis çalışması yalnız kendi kütüphanesiyle (kullanıcının kararı, 2026-11-30). `risale_off` (B15.6):
+        genel sayfada okuyucu Risale'yi kapattı ("Risale-i Nur'dan" kipi ve kalıcı seçimi yine açar; öbür kütüphane
+        açık değilse yok sayılır). `groups` (B15.7): kapalı klasik gruplar; hepsi kapalıysa klasik kapalıdır."""
+        from risale_mcp.kutuphaneler import closed_groups, closed_works, klasik_works_by_group
         from risale_mcp import kipler
         kip, auto, scope_risale = kipler.get(mode), None, False
         if kip.id == kipler.AUTO:
@@ -1776,6 +1809,9 @@ class Chat:
         if kip.id == "tarama" and not auto:              # S15.3: elle seçilen taramada da kapsamı soru belirler
             from risale_mcp import yonlendirici
             scope_risale = yonlendirici.mentions_risale(question)
+        risale_off = bool(risale_off) and self.settings.general and not risale_base and not kip.risale_only
+        if risale_off:                                    # B15.6: Risale'yi anan soru da kapalı Risale'ye gitmez
+            scope_risale = False
         tally = tally if tally is not None else Tally()
         # kipin açtıkları da (âyet: tefsir); konuşmada işareti geçen kütüphane de açık kalır (âyet çalışmasından sonra
         # takip sorusu tefsiri okuyabilsin)
@@ -1789,9 +1825,14 @@ class Chat:
         general = self.settings.general and not only_risale
         if only_risale:
             chosen = ()
+        groups = closed_groups(groups) if "klasik" in chosen else ()
+        if groups and len(groups) == len(klasik_works_by_group()):
+            chosen, groups = tuple(k for k in chosen if k != "klasik"), ()
+        risale_off = risale_off and general and bool(chosen)
+        closed = Closed(risale_off, closed_works(groups))
         messages = self.messages(history, question, kip.id, general)
-        tools, missing = await self.tools(kip.id, chosen, general)
-        system = self.system_for(chosen, missing, general)
+        tools, missing = await self.tools(kip.id, chosen, general, risale_off)
+        system = self.system_for(chosen, missing, general, risale_off, groups)
         tally.libraries = chosen
         loop = asyncio.get_running_loop()
 
@@ -1800,7 +1841,7 @@ class Chat:
         corrected = False
         while True:
             text = None
-            async for event in self._loop(tools, messages, tally, system, chosen):
+            async for event in self._loop(tools, messages, tally, system, chosen, closed):
                 if event[0] == "final":
                     text = event[1]["text"]
                 else:
@@ -1843,13 +1884,15 @@ class Chat:
             yield "done", {"markdown": markdown, "raw": raw, "sources": checked.sources, "mode": kip.id,
                            **({"auto": True} if auto else {}),
                            "libraries": list(chosen),
+                           **({"risale_off": True} if risale_off else {}),
+                           **({"closed_groups": list(groups)} if groups else {}),
                            "problems": checked.counts["unverified"], "corrected": corrected, "checks": checked.counts,
                            "steps": tally.steps, "reads": reads(tally.calls),
                            "usage": {"cost": round(tally.cost, 5), "tools": tally.tools, "rounds": tally.rounds}}
             return
 
     async def _loop(self, tools: list[dict], messages: list[dict], tally: Tally, system: str | None = None,
-                    chosen: tuple[str, ...] = ()):
+                    chosen: tuple[str, ...] = (), closed: Closed = Closed()):
         while True:
             if tally.rounds >= MAX_ROUNDS:
                 yield "error", {"message": "Bu soru için okuma sınırına ulaşıldı. Soruyu daraltarak yeniden sorun."}
@@ -1904,7 +1947,7 @@ class Chat:
                     line = status_line(self.library, block.name, block.input or {})
                 tally.steps.append(line)
                 yield "status", {"text": line, "step": True}
-                result = await self._call_tool(block, chosen)
+                result = await self._call_tool(block, chosen, closed)
                 if PAGE_ONLY in result:                  # API'ye gitmeyen, sayfanın kullandığı kısım
                     tally.survey_places = result.pop(PAGE_ONLY)
                 if PAGE_LIBRARIES in result:             # S15.2: taramanın öbür kütüphanelerdeki adayları
@@ -2813,6 +2856,8 @@ def routes(chat: Chat, store: Store, config: Config, limits: Limits = Limits()):
             mode = kipler.get(str(body.get("mode") or "")).id      # S13.12: bilinmeyen kip serbest soru sayılır
             risale_base = bool(body.get("risale"))                 # S15.3: kalıcı "Risale-i Nur'dan" seçimi
             libraries = chat.chosen(body.get("libraries"))         # S13.17: bilinmeyen ya da olmayan atılır
+            risale_off = bool(body.get("risale_off"))              # B15.6: genel sayfada Risale kapalı
+            groups = body.get("closed_groups") or []                # B15.7: kapalı klasik gruplar
             conversation = None if visitor else body.get("conversation")
             if conversation is not None:
                 conversation = str(conversation)[:64]
@@ -2836,15 +2881,18 @@ def routes(chat: Chat, store: Store, config: Config, limits: Limits = Limits()):
             return JSONResponse({"error": message}, status_code=429, headers=headers)
         job = jobs[email] = Job(question, mode, libraries, conversation)
         job.task = asyncio.create_task(answer(job, email, history, question, mode, libraries, conversation, keep,
-                                              client_ip(request) if visitor else None, risale_base))
+                                              client_ip(request) if visitor else None, risale_base, risale_off,
+                                              groups))
         return deliver(email, job, 0)
 
     async def answer(job: Job, email: str, history: list, question: str, mode: str, libraries: list,
-                     conversation: str | None, keep: bool, ip: str | None = None, risale_base: bool = False) -> None:
+                     conversation: str | None, keep: bool, ip: str | None = None, risale_base: bool = False,
+                     risale_off: bool = False, groups=()) -> None:
         """Cevabı yazar; sayfa bağlantısı kopsa da sürer (B13). Hak yalnız biten cevaptan düşer (`asked_today`)."""
         tally, start, outcome, done = Tally(), time.time(), "cancelled", None
         try:
-            async for event, data in chat.ask(history, question, tally, mode, libraries, risale_base):
+            async for event, data in chat.ask(history, question, tally, mode, libraries, risale_base, risale_off,
+                                              groups):
                 if event == "done":
                     outcome, done = "done", data
                     left = None if email.startswith(GUEST) else remaining(email)    # misafire hak söylenmez
@@ -3281,6 +3329,8 @@ def main(argv: list[str] | None = None) -> None:
     p.add_argument("question")
     p.add_argument("--kutuphane", default="", help="öbür kütüphaneler, virgülle (S13.17): tefsir,hadis,klasik")
     p.add_argument("--kip", default=None, help="kip (kipler.py): serbest, tarama, ayet")
+    p.add_argument("--risale-kapali", action="store_true", help="B15.6: genel sayfada Risale kapalı")
+    p.add_argument("--kapali-gruplar", default="", help="B15.7: kapalı klasik gruplar, virgülle (fikih,tasavvuf)")
     p = sub.add_parser("ornek", help="S13.23.6: ilk girişteki örnek konuşmayı gerçek sohbetten üret "
                        "(sohbet_assets/ornek-konusma.json; yayından önce kullanıcı okur)")
     p.add_argument("--soru", default=EXAMPLE_QUESTION)
@@ -3324,7 +3374,9 @@ def main(argv: list[str] | None = None) -> None:
 
         async def run():
             tally, start = Tally(), time.time()
-            async for event, data in chat.ask([], args.question, tally, args.kip, args.kutuphane.split(",")):
+            async for event, data in chat.ask([], args.question, tally, args.kip, args.kutuphane.split(","),
+                                              risale_off=args.risale_kapali,
+                                              groups=[g for g in args.kapali_gruplar.split(",") if g]):
                 if event == "status":
                     print(f"  · {data['text']}", flush=True)
                 elif event == "restart":

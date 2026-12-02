@@ -192,8 +192,10 @@ NOTE = ("Reports are candidates: read the ones you use with hadis_get_hadith. la
         "report yourself. Not found by these words never means it is not a hadith.")
 
 
-async def hadith_file(library, libraries, saying: str, arabic: str = "", citation: str = "") -> dict:
-    """Modele giden dosya; `_page`: cevaptan sonra eklenen liste için bütün yerler (modele gitmez)."""
+async def hadith_file(library, libraries, saying: str, arabic: str = "", citation: str = "",
+                      risale: bool = True) -> dict:
+    """Modele giden dosya; `_page`: cevaptan sonra eklenen liste için bütün yerler (modele gitmez). `risale` (B15.6):
+    okuyucu Risale'yi kapattıysa Risale'nin kısmı yok, rivayetlerin Risale bağları da süzülür."""
     saying = (saying or "").strip()
     if not saying and not arabic and not citation:
         raise LookupError("Give the saying (as the reader wrote it), its Arabic wording or a citation.")
@@ -201,16 +203,21 @@ async def hadith_file(library, libraries, saying: str, arabic: str = "", citatio
     if "hadis" not in libraries.available():
         return {"error": "The Hadith Library is not available on this page; say so.", "_page": None}
     hadis = await hadith_part(libraries.clients["hadis"], saying, arabic, (citation or "").strip())
-    risale = await asyncio.to_thread(risale_part, library, arabic, hadis["reports"])
+    if not risale:
+        from risale_mcp.kutuphaneler import trim
+        hadis = json.loads(trim(json.dumps(hadis, ensure_ascii=False), False))
+    part = await asyncio.to_thread(risale_part, library, arabic, hadis["reports"]) if risale else None
     out = {"saying": saying, **({"arabic_searched": arabic} if arabic else {}), "hadith": hadis}
-    if risale:
-        out["risale"] = {k: v for k, v in risale.items() if not k.startswith("_")}
+    if not risale:
+        out["risale"] = "closed by the reader for this question"
+    elif part:
+        out["risale"] = {k: v for k, v in part.items() if not k.startswith("_")}
     else:
         out["risale"] = NOTE_RISALE_NONE
     out["note"] = NOTE
     out["_page"] = {"reports": [{"id": r["id"], "cite_as": r.get("cite_as"), "why": r.get("why", []),
                                  **({"book_note": True} if r.get("book_note") else {})} for r in hadis["reports"]],
-                    "risale": risale.get("_all", []) if risale else []}
+                    "risale": part.get("_all", []) if part else []}
     return out
 
 

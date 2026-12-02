@@ -851,7 +851,7 @@ yerleri bulur.</span></div></li>
 # S12.6: sohbet sayfasının kendi gizlilik politikası ve kullanım şartları (kullanıcının kararı, 2026-11-25: sitenin
 # ana sayfaları eklentilerin dizin başvurularında gösterildi, onlara dokunulmaz; sohbet kendi alan adına taşınınca
 # sayfaları da onunla gider). Metinler `sohbet_assets/`'te; tarih yayında değişir.
-POLICY_DATE = ("30 Kasım 2026", "30 November 2026")
+POLICY_DATE = ("2 Aralık 2026", "2 December 2026")
 DOCS = {   # yol: (dosya, dil, başlık, öbür dildeki yol)
     "gizlilik": ("gizlilik.html", "tr", "Gizlilik", "en/privacy"),
     "sartlar": ("sartlar.html", "tr", "Kullanım şartları", "en/terms"),

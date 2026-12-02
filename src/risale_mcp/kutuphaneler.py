@@ -118,6 +118,108 @@ UNKNOWN_REPORT_HINT = (" A report id comes only from a tool result (search_hadit
 MARK_PREFIX = re.compile(r"^(risale|tefsir|hadis|klasik):(.+)$")
 
 
+# ---------------------------------------------------------------- okuyucunun kapattıkları (B15.6, B15.7)
+
+# B15.6 (kullanıcının onayı, 2026-12-02): genel sayfada okuyucu Risale-i Nur'u da kapatabilir. Kur'ân kapanmaz
+# (ortak adres: `get_ayah` kalır); kapalıyken öbür kütüphanelerin ve Kur'ân'ın sonuçlarındaki Risale alanları
+# süzülür, yoksa model kapalı kütüphaneden söz eder.
+RISALE_KEYS = frozenset({"risale", "risale_note", "in_risale", "in_risale_note", "risale_refs", "risale_quotes",
+                         "quoted_in_works", "linked_in_works"})
+RISALE_CLOSED = (
+    "The reader closed the Risale-i Nur library for this question: its tools (risale_…) are not available and the "
+    "other libraries' results leave out its places. Answer from the open libraries and the Qur'an; do not quote, "
+    "cite or mention the Risale-i Nur. If the question is about the Risale-i Nur itself, say in one sentence that its "
+    "library is closed and the reader can open it in Ayarlar › Kütüphaneler.")
+
+# B15.7 (kullanıcının onayı, 2026-12-02): klasik eserlerin ilim grupları ayrı kütüphane değil, "Klasik eserler"in alt
+# seçenekleri; okuyucu tek tek kapatır. Sıra ve sayfadaki adları; eserler katalogdan.
+KLASIK_GROUP_TITLES = {"fikih": "Fıkıh", "siyer": "Siyer", "kelam": "Kelâm", "tasavvuf": "Tasavvuf",
+                       "belagat": "Belâgat ve dil"}
+KLASIK_GROUP_HINTS = {
+    "fikih": "Dört mezhebin muteber kitapları, İbn Rüşd'ün Bidâye'si, usûlde Telvîh",
+    "siyer": "İbn Hişâm, İbn Sa'd, Uyûnü'l-Eser, İbn Kesîr, Mevâhib",
+    "kelam": "el-Fıkhu'l-Ekber, Şerhu'l-Makāsıd, Şerhu'l-Mevâkıf",
+    "tasavvuf": "İhyâ ve el-Munkız",
+    "belagat": "Delâilü'l-İ'câz, Esrârü'l-Belâğa, Miftâhu'l-Ulûm, el-Müfredât, et-Ta'rîfât",
+}
+
+
+def klasik_works_by_group() -> dict[str, tuple[str, ...]]:
+    from risale_mcp.catalog.klasik import KLASIK_WORKS
+    out: dict[str, list[str]] = {g: [] for g in KLASIK_GROUP_TITLES}
+    for w in KLASIK_WORKS:
+        out.setdefault(str(w.group), []).append(w.slug)
+    return {g: tuple(v) for g, v in out.items() if v}
+
+
+def klasik_groups() -> list[dict]:
+    """Sayfanın alt seçenekleri: id, ad, içi ve eser sayısı."""
+    works = klasik_works_by_group()
+    return [{"id": g, "title": KLASIK_GROUP_TITLES[g], "hint": f"{KLASIK_GROUP_HINTS[g]} ({len(works[g])} eser)"}
+            for g in KLASIK_GROUP_TITLES if g in works]
+
+
+def closed_groups(value) -> tuple[str, ...]:
+    """Okuyucunun kapattığı klasik gruplar (bilinmeyen atılır); hepsi kapalıysa klasik kapalı sayılır (seçimden)."""
+    wanted = {str(v) for v in value} if isinstance(value, (list, tuple, set)) else set()
+    return tuple(g for g in KLASIK_GROUP_TITLES if g in wanted)
+
+
+def closed_works(groups: tuple[str, ...]) -> frozenset[str]:
+    works = klasik_works_by_group()
+    return frozenset(s for g in groups for s in works.get(g, ()))
+
+
+def groups_note(groups: tuple[str, ...]) -> str:
+    """Kapalı grupların talimat satırı."""
+    if not groups:
+        return ""
+    names = ", ".join(f"{g} ({', '.join(klasik_works_by_group().get(g, ()))})" for g in groups)
+    return (f"In the Classical Islamic Library the reader closed these groups for this question: {names}. Do not use "
+            "their works; the tools leave them out. If the question needs them, say in one sentence that the reader "
+            "can open them in Ayarlar › Kütüphaneler.")
+
+
+def closed_call(name: str, args: dict, works: frozenset[str]) -> str | None:
+    """Kapalı gruba yönelen klasik çağrısının ret iletisi (grup, eser ya da okunan yer)."""
+    if not works:
+        return None
+    groups = {g for g, ws in klasik_works_by_group().items() if set(ws) <= works}
+    if str(args.get("group") or "") in groups:
+        return f"The reader closed the group {args.get('group')} for this question."
+    for key in ("work", "section", "id", "node"):
+        value = str(args.get(key) or "")
+        if value and value.split("/")[0].split("..")[0] in works:
+            return f"The reader closed the group of {value.split('/')[0]} for this question; use the open works."
+    return None
+
+
+def trim(text: str, risale: bool = True, works: frozenset[str] = frozenset()) -> str:
+    """Araç sonucundan okuyucunun kapattıklarını süzer: Risale kapalıysa Risale alanları (`RISALE_KEYS`), kapalı
+    klasik eserlerin satırları (kimliğin ya da `work`'ün eseri) ve eser başına sayımları. JSON değilse aynen."""
+    if risale and not works:
+        return text
+    try:
+        data = json.loads(text)
+    except ValueError:
+        return text
+
+    def slug(item: dict) -> str:
+        for key in ("work", "id", "section", "node_id"):
+            if isinstance(item.get(key), str) and item[key]:
+                return item[key].removeprefix("klasik:").split("/")[0]
+        return ""
+
+    def walk(o):
+        if isinstance(o, dict):
+            return {k: walk(v) for k, v in o.items()
+                    if not (not risale and k in RISALE_KEYS) and not (works and k in works)}
+        if isinstance(o, list):
+            return [walk(v) for v in o if not (works and isinstance(v, dict) and slug(v) in works)]
+        return o
+    return json.dumps(walk(data), ensure_ascii=False, separators=(",", ":"))
+
+
 def split_id(ident: str) -> tuple[str | None, str]:
     """`tefsir:ibnkesir/2/255/c001` -> ("tefsir", "ibnkesir/2/255/c001"); Risale'nin kimliği öneksizdir
     (modelin yazdığı `risale:` öneki atılır)."""
@@ -296,8 +398,9 @@ class Kutuphaneler:
         return tuple(k for k in ORDER if k in self.clients)
 
     def public(self) -> list[dict]:
-        """Sayfanın seçicisi için."""
-        return [{"id": k, "title": KUTUPHANELER[k].title, "hint": KUTUPHANELER[k].hint} for k in self.available()]
+        """Sayfanın seçicisi için; klasikte ilim grupları da (B15.7)."""
+        return [{"id": k, "title": KUTUPHANELER[k].title, "hint": KUTUPHANELER[k].hint,
+                 **({"groups": klasik_groups()} if k == "klasik" else {})} for k in self.available()]
 
     async def tools(self, kutuphane: str) -> list[dict]:
         """Kütüphanenin araçları, önekli adlarıyla; ulaşılamazsa Unavailable."""
@@ -411,15 +514,18 @@ def _general_rules(rules: str) -> str:
     return rules
 
 
-def instructions(chosen: tuple[str, ...], unavailable: tuple[str, ...] = (), general: bool = False) -> str:
+def instructions(chosen: tuple[str, ...], unavailable: tuple[str, ...] = (), general: bool = False,
+                 risale: bool = True, groups: tuple[str, ...] = ()) -> str:
     """Seçilen kütüphanelerin talimata eklenen bloğu (sohbetin talimatının sonunda; seçime göre önbellekte ayrı).
-    `general` (S14.4): genel sayfanın talimatıyla; Risale önce gelmez, her kütüphane kendi sesiyle."""
+    `general` (S14.4): genel sayfanın talimatıyla; Risale önce gelmez, her kütüphane kendi sesiyle. `risale` (B15.6):
+    okuyucu Risale'yi kapattıysa yanlış; `groups` (B15.7): kapalı klasik gruplar."""
     if not chosen:
         return ("Only the Risale-i Nur and the Qur'an are open for this question: the reader closed the other "
                 "libraries. If the question needs them, answer from what is open and say the reader can open the "
                 "hadith, tafsir and classical libraries on the page.") if general else ""
     head = ("The libraries open for this question beside the Risale-i Nur (its rules come last), each with its own "
-            "rules:" if general
+            "rules:" if general and risale
+            else "The libraries open for this question, each with its own rules:" if general
             else "Other libraries the reader opened for this conversation, beside the Risale-i Nur:")
     lines = [head, ""]
     lines += [(_general_rules(KUTUPHANELER[k].rules) if general else KUTUPHANELER[k].rules) + "\n" for k in chosen]
@@ -443,6 +549,10 @@ def instructions(chosen: tuple[str, ...], unavailable: tuple[str, ...] = (), gen
     if unavailable:
         lines.append("Not reachable now: " + ", ".join(KUTUPHANELER[k].label for k in unavailable)
                      + ". Say so if the question needs it.")
+    if groups and "klasik" in chosen:
+        lines.append(groups_note(groups))
+    if not risale:
+        lines.append(RISALE_CLOSED)
     return "\n".join(lines)
 
 

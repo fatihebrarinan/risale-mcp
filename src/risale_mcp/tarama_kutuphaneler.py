@@ -214,8 +214,10 @@ async def klasik_part(client, arabic: list[str], query: str) -> dict:
 
 
 
-async def concept_part(library, libraries, chosen: tuple[str, ...], terms: list[str], arabic: list[str]) -> dict:
-    """Kavram eki: lügat (Risale veritabanında), et-Ta'rîfât ve el-Müfredât (klasik açıksa)."""
+async def concept_part(library, libraries, chosen: tuple[str, ...], terms: list[str], arabic: list[str],
+                       closed_works: frozenset = frozenset()) -> dict:
+    """Kavram eki: lügat (Risale veritabanında; Risale kapalıysa `library` None, B15.6), et-Ta'rîfât ve el-Müfredât
+    (klasik açıksa ve grupları kapalı değilse, B15.7)."""
     out: dict = {}
     words = [t.rstrip("*").strip() for t in terms if t and t.rstrip("*").strip()][:4]
     if words and hasattr(library, "lookup_words"):
@@ -232,8 +234,10 @@ async def concept_part(library, libraries, chosen: tuple[str, ...], terms: list[
     if "klasik" in chosen and arabic and "klasik" in libraries.available():
         client = libraries.clients["klasik"]
         tarifat, mufredat = await asyncio.gather(
-            _call(client, "search", {"query": _or(arabic), "work": "tarifat", "limit": 4}),
-            _call(client, "search", {"query": _or(arabic), "work": "mufredat", "limit": 3}))
+            _call(client, "search", {"query": _or(arabic), "work": "tarifat", "limit": 4})
+            if "tarifat" not in closed_works else asyncio.sleep(0, None),
+            _call(client, "search", {"query": _or(arabic), "work": "mufredat", "limit": 3})
+            if "mufredat" not in closed_works else asyncio.sleep(0, None))
         if rows := (tarifat or {}).get("results"):
             out["tarifat"] = [{"id": "klasik:" + r["id"], "text": _short(r.get("text"), TEXT)} for r in rows]
         sections = (mufredat or {}).get("matching_sections") or []
@@ -252,9 +256,9 @@ NOTE = ("Other libraries, in Arabic: candidates, not evidence; read what you use
 
 
 async def other_libraries(libraries, chosen: tuple[str, ...], topic: str, arabic: list[str],
-                          arabic_query: str) -> dict:
+                          arabic_query: str, closed_works: frozenset = frozenset()) -> dict:
     """Açık her kütüphane için dosya bölümü; `_page` (modele gitmez) sondaki liste için: kütüphane başına sorgu,
-    kelimeler, toplamlar ve satırlar."""
+    kelimeler, toplamlar ve satırlar. `closed_works` (B15.7): kapalı klasik grupların eserleri süzülür."""
     open_ = [k for k in chosen if k in PARTS and k in libraries.available()]
     if not open_:
         return {}
@@ -268,6 +272,9 @@ async def other_libraries(libraries, chosen: tuple[str, ...], topic: str, arabic
         if isinstance(part, Exception):
             out[k] = {"error": "not reachable now"}
             continue
+        if k == "klasik" and closed_works:
+            from risale_mcp.kutuphaneler import trim
+            part = json.loads(trim(json.dumps(part, ensure_ascii=False), True, closed_works))
         page[k] = part.pop("_all", None) or {}
         out[k] = part
     out["note"] = NOTE

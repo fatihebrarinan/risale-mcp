@@ -1286,3 +1286,18 @@ def test_s15_3_automatic_mode_routes_and_marks_the_turn(library):
         call["messages"][-1]["content"]
     done, call = ask("Sabır", mode="serbest", risale_base=True)
     assert done["mode"] == "risale" and done["libraries"] == []
+
+
+def test_b15_6_closed_risale_hides_its_tools_and_rules(library):
+    """B15.6: genel sayfada Risale kapalıyken araçları gitmez (Kur'ân'ın get_ayah'ı kalır), kuralları düşer, eski
+    adla çağrısı reddedilir."""
+    chat = sohbet.Chat(library, client=None)
+    tools, _ = asyncio.run(chat.tools(None, (), general=True, risale_off=True))
+    names = [t["name"] for t in tools]
+    assert "get_ayah" in names and not [n for n in names if n.startswith("risale_")]
+    assert any(n.startswith("risale_") for n in [t["name"] for t in asyncio.run(chat.tools(None, (), general=True))[0]])
+    system = chat.system_for(("tefsir",), general=True, risale_off=True)
+    assert "closed the Risale-i Nur library" in system and chat.risale_general not in system
+    result = asyncio.run(chat._call_tool(NS(id="t1", name="search", input={"query": "x"}), ("tefsir",),
+                                         sohbet.Closed(risale=True)))
+    assert result["is_error"] and "closed the Risale-i Nur" in result["content"]

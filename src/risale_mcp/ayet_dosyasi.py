@@ -109,16 +109,18 @@ async def _by_word(client, sura: int, ayah: int) -> list[dict] | None:
     return [w for w in words.values() if w["explained_by"]] or None
 
 
-async def verse_file(library, libraries, sura: str, ayah: int, hadis_open: bool) -> dict:
-    """Modele giden dosya; `_page`: sayfanın cevaptan sonra eklediği liste için bütün yerler (modele gitmez)."""
+async def verse_file(library, libraries, sura: str, ayah: int, hadis_open: bool, risale: bool = True) -> dict:
+    """Modele giden dosya; `_page`: sayfanın cevaptan sonra eklediği liste için bütün yerler (modele gitmez).
+    `risale` (B15.6): okuyucu Risale'yi kapattıysa Risale'nin kısmı yok."""
     number = library._sura_number(sura)
     verse = library.ayahs(str(number), ayah)["ayahs"][0]
     translation = next((t for t in verse.get("translations", []) if t.get("text")), None)
-    risale = await asyncio.to_thread(risale_part, library, str(number), ayah)
+    part = (await asyncio.to_thread(risale_part, library, str(number), ayah) if risale
+            else {"closed": "The reader closed the Risale-i Nur library for this question.", "_all_places": []})
     out = {"verse": {"ref": verse["ref"], "text": verse["text"],
                      **({"translation": translation["text"], "translation_by": translation["translator"]}
                         if translation else {})},
-           "risale": {k: v for k, v in risale.items() if not k.startswith("_")}}
+           "risale": {k: v for k, v in part.items() if not k.startswith("_")}}
     if "tefsir" in libraries.available():
         try:
             out["tefsir"] = await tefsir_part(libraries.clients["tefsir"], number, ayah)
@@ -131,7 +133,7 @@ async def verse_file(library, libraries, sura: str, ayah: int, hadis_open: bool)
     out["hadis"] = ("open: use the hadis_ tools if a hadith matters to the verse" if hadis_open else
                     "closed: if a hadith matters to this verse, tell the reader in one sentence that opening the "
                     "Hadis library above the question box gives more on it")
-    out["_page"] = {"risale": risale["_all_places"], "tefsir": (out["tefsir"].get("works") or [])}
+    out["_page"] = {"risale": part["_all_places"], "tefsir": (out["tefsir"].get("works") or [])}
     return out
 
 

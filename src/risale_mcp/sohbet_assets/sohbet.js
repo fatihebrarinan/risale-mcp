@@ -59,10 +59,25 @@ const SHORT = { tefsir: "Tefsir", hadis: "Hadis", klasik: "Klasik" };
 const libShort = (id) => SHORT[id] || libTitle(id);
 const DEFAULT_LIBS = () => (GENEL ? KUTUPHANELER.map((k) => k.id) : []);
 const sameSet = (a, b) => a.length === b.length && a.every((x) => b.includes(x));
-// Varsayılandan farklı seçimin kısa adı ("Risale · Hadis"); varsayılansa boş
-function libraryTag(ids, mode) {
-  if (kipOf(mode).risale_only || sameSet([...ids], DEFAULT_LIBS())) return "";
-  return ["Risale", ...KUTUPHANELER.filter((k) => ids.includes(k.id)).map((k) => libShort(k.id))].join(" · ");
+// Varsayılandan farklı seçimin kısa adı ("Risale · Hadis"); varsayılansa boş. B15.6: Risale kapalıysa adı yok
+function libraryTag(ids, mode, risaleOff = false) {
+  if (kipOf(mode).risale_only || (!risaleOff && sameSet([...ids], DEFAULT_LIBS()))) return "";
+  return [...(risaleOff ? [] : ["Risale"]), ...KUTUPHANELER.filter((k) => ids.includes(k.id)).map((k) => libShort(k.id))].join(" · ");
+}
+// B15.6 (kullanıcının onayı, 2026-12-02): genel sayfada okuyucu Risale-i Nur'u da kapatabilir (Kur'ân her zaman
+// açık); B15.7: klasik eserlerin ilim grupları tek tek kapanır. İkisi de tarayıcıda kalır.
+const RISALE_OFF_KEY = "sohbet:risale-kapali", GROUPS_KEY = "sohbet:klasik-kapali";
+state.risaleOff = GENEL && (() => { try { return localStorage.getItem(RISALE_OFF_KEY) === "1"; } catch { return false; } })();
+state.closedGroups = (() => { try { return JSON.parse(localStorage.getItem(GROUPS_KEY) || "[]") || []; } catch { return []; } })();
+const saveClosed = () => {
+  try {
+    if (state.risaleOff) localStorage.setItem(RISALE_OFF_KEY, "1"); else localStorage.removeItem(RISALE_OFF_KEY);
+    localStorage.setItem(GROUPS_KEY, JSON.stringify(state.closedGroups));
+  } catch { /* yalnız bu sayfada */ }
+};
+// Bu soruda Risale kapalı mı: "Risale-i Nur'dan" kipi ve kalıcı seçimi açar, öbür kütüphane açık değilse açık sayılır
+function risaleClosed(mode = state.mode) {
+  return state.risaleOff && !kipOf(mode).risale_only && state.base !== RISALE_ONLY && activeLibraries(mode).length > 0;
 }
 state.libraries = (() => {
   try { const raw = localStorage.getItem(LIB_KEY);
@@ -76,14 +91,14 @@ const saveLibraries = () => { try { localStorage.setItem(LIB_KEY, JSON.stringify
 
 // S13.23.3: bu soruda açık olacak kütüphaneler: okuyucunun seçimi, kipin açtıkları ve konuşmada kullanılanlar
 // (sunucu da aynısını yapar: `Chat.ask`); işaret yalnız gösterir, seçim Ayarlar › Kütüphaneler'dedir
-function activeLibraries() {
-  if (kipOf(state.mode).risale_only) return [];       // S14.4: yalnız Risale (sunucu da öyle yapar)
-  if (state.base === RISALE_ONLY && state.mode !== RISALE_ONLY) {    // S15.3: kip yalnız kendi kütüphanesiyle
-    if (state.mode === "tarama") return [];
-    return KUTUPHANELER.filter((k) => (kipOf(state.mode).libraries || []).includes(k.id)).map((k) => k.id);
+function activeLibraries(mode = state.mode) {
+  if (kipOf(mode).risale_only) return [];       // S14.4: yalnız Risale (sunucu da öyle yapar)
+  if (state.base === RISALE_ONLY && mode !== RISALE_ONLY) {    // S15.3: kip yalnız kendi kütüphanesiyle
+    if (mode === "tarama") return [];
+    return KUTUPHANELER.filter((k) => (kipOf(mode).libraries || []).includes(k.id)).map((k) => k.id);
   }
   const on = new Set(state.libraries);
-  for (const id of kipOf(state.mode).libraries || []) on.add(id);
+  for (const id of kipOf(mode).libraries || []) on.add(id);
   for (const t of (cur && cur.turns) || []) for (const id of t.libraries || []) on.add(id);
   return KUTUPHANELER.filter((k) => on.has(k.id)).map((k) => k.id);
 }
@@ -93,11 +108,12 @@ function renderLibraries() {
   b.hidden = !KUTUPHANELER.length;
   if (b.hidden) return;
   const ids = activeLibraries();
-  // S16.2: hepsi açıksa tek söz, değilse kısa adlar (telefonda tek satır)
+  const off = risaleClosed();
+  // S16.2: hepsi açıksa tek söz, değilse kısa adlar (telefonda tek satır); B15.6: Risale kapalıysa adı yok
   $("kutuphane-ad").textContent = !ids.length ? "Risale-i Nur"
-    : sameSet(ids, KUTUPHANELER.map((k) => k.id)) ? "Bütün kütüphaneler"
-    : ["Risale", ...ids.map(libShort)].join(" · ");
-  b.setAttribute("aria-label", "Kütüphaneler: " + ["Risale-i Nur", ...ids.map(libTitle)].join(", ")
+    : !off && sameSet(ids, KUTUPHANELER.map((k) => k.id)) && !state.closedGroups.length ? "Bütün kütüphaneler"
+    : [...(off ? [] : ["Risale"]), ...ids.map(libShort)].join(" · ");
+  b.setAttribute("aria-label", "Kütüphaneler: " + [...(off ? [] : ["Risale-i Nur"]), ...ids.map(libTitle)].join(", ")
     + ". Değiştirmek için Ayarlar'ı açar.");
 }
 
@@ -115,14 +131,41 @@ function renderLibraryChoices() {
   };
   if (GENEL) $("kutuphane-giris").textContent = "Cevaplar açık kütüphanelerden gelir: önce Kur'ân ve hadis, sonra "
     + "açıklayanlar. Yalnız Risale-i Nur'dan cevap için soru kutusunun üstündeki menüden “Risale-i Nur'dan” modunu seçin.";
-  row("Risale-i Nur", GENEL ? "Bediüzzaman Said Nursî'nin eserleri, her soruda açık." : "Bediüzzaman Said Nursî'nin eserleri, her soruda açık.", true, true);
+  const lastOne = () => state.risaleOff ? state.libraries.length <= 1 : false;     // en az bir kütüphane açık kalır
+  if (GENEL) {
+    row("Risale-i Nur", "Bediüzzaman Said Nursî'nin eserleri. Kapatırsanız cevaplar öbür kütüphanelerden gelir, Kur'ân her zaman açıktır.",
+      !state.risaleOff, !state.risaleOff && !state.libraries.length, (on) => {
+        state.risaleOff = !on;
+        saveClosed(); renderLibraryChoices(); renderLibraries();
+      });
+  } else row("Risale-i Nur", "Bediüzzaman Said Nursî'nin eserleri, her soruda açık.", true, true);
   for (const k of KUTUPHANELER) {
-    row(k.title, k.hint, state.libraries.includes(k.id), false, (on) => {
+    const on0 = state.libraries.includes(k.id);
+    row(k.title, k.hint, on0, on0 && lastOne(), (on) => {
       state.libraries = on ? [...new Set([...state.libraries, k.id])] : state.libraries.filter((x) => x !== k.id);
-      saveLibraries();
-      renderLibraries();
+      saveLibraries(); renderLibraryChoices(); renderLibraries();
     });
+    if (k.groups && k.groups.length) {                  // B15.7: klasik eserlerin ilim grupları
+      const sub = el("div", "kutuphane-gruplar");
+      for (const g of k.groups) {
+        const label = el("label", "secenek kutuphane-secim grup");
+        const input = document.createElement("input");
+        input.type = "checkbox"; input.checked = on0 && !state.closedGroups.includes(g.id); input.disabled = !on0;
+        input.addEventListener("change", () => {
+          state.closedGroups = input.checked ? state.closedGroups.filter((x) => x !== g.id) : [...new Set([...state.closedGroups, g.id])];
+          if (k.groups.every((x) => state.closedGroups.includes(x.id))) {     // hepsi kapandı: klasik kapanır
+            if (lastOne()) { state.closedGroups = state.closedGroups.filter((x) => x !== g.id); }
+            else { state.libraries = state.libraries.filter((x) => x !== k.id); state.closedGroups = []; saveLibraries(); }
+          }
+          saveClosed(); renderLibraryChoices(); renderLibraries();
+        });
+        label.append(input, el("span", "", `<strong>${esc(g.title)}</strong><span class="small">${esc(g.hint)}</span>`));
+        sub.append(label);
+      }
+      box.append(sub);
+    }
   }
+  if (GENEL && state.risaleOff) box.append(el("p", "small kutuphane-not", "Risale-i Nur kapalı: “Risale-i Nur'dan” modu onu yine açar. En az bir kütüphane açık kalır."));
 }
 
 // S13.23.3: kip açılır menüde (kipler çoğalınca düğmeler sığmaz); her kipin altında kısa açıklaması
@@ -977,7 +1020,7 @@ function autoNote(turn) {
 function renderTurn(turn) {
   const box = el("section", "tur");
   const asked = el("div", "soru-balon", esc(turn.q));
-  const tag = libraryTag(turn.libraries || [], turn.mode);      // S16.2: varsayılanda etiket yok, değilse tek ve kısa
+  const tag = libraryTag(turn.libraries || [], turn.mode, !!turn.risale_off);      // S16.2: varsayılanda etiket yok, değilse tek ve kısa
   if (tag) asked.prepend(el("span", "kip-etiket", esc(tag)));
   if (turn.mode && !["serbest", "otomatik"].includes(turn.mode) && !turn.auto && kipTitle(turn.mode))
     asked.prepend(el("span", "kip-etiket", esc(kipTitle(turn.mode))));
@@ -2027,7 +2070,8 @@ async function ask(question, resume = null) {
   els.empty.hidden = true;
   const owner = cur;                     // cevap bu konuşmaya yazılır
   const turn = resume ? { q: question.trim(), mode: resume.mode || "serbest", libraries: resume.libraries || [] }
-    : { q: question.trim(), mode: state.mode, libraries: kipOf(state.mode).risale_only ? [] : [...state.libraries] };
+    : { q: question.trim(), mode: state.mode, libraries: kipOf(state.mode).risale_only ? [] : [...state.libraries],
+        risale_off: risaleClosed() || undefined };
   const requested = turn.mode;           // S15.3: sorulan kip (Otomatik ise sunucu çözer, `done.mode`)
   const box = renderTurn(turn);
   els.list.append(box);
@@ -2057,6 +2101,8 @@ async function ask(question, resume = null) {
   body.mode = turn.mode;
   body.libraries = turn.libraries;
   if (state.base === RISALE_ONLY && turn.mode !== RISALE_ONLY) body.risale = true;    // S15.3
+  if (!resume && turn.risale_off) body.risale_off = true;                              // B15.6
+  if (!resume && state.closedGroups.length && turn.libraries.includes("klasik")) body.closed_groups = [...state.closedGroups];   // B15.7
   let finished = false;
 
   const handle = (event, data) => {
@@ -2069,6 +2115,7 @@ async function ask(question, resume = null) {
       // S13.23.3: kipin ya da konuşmanın açtığı kütüphane yalnız bu konuşmada açıktır; okuyucunun seçimi (Ayarlar)
       // değişmez. Tur konuşmaya eklenince işaret onu da gösterir.
       turn.libraries = data.libraries;
+      turn.risale_off = !!data.risale_off;
     }
     if (event === "delta") {
       draft += data.text;
