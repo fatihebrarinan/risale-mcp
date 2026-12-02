@@ -78,7 +78,7 @@ süren**. Biten adım buraya yazılmaz ("Son adım", "Önceki adım" yok): "Bite
 Haber ve kararlar ilgili işin maddesine ya da "Bekleyen"e yazılır. `tests/test_planlar.py` denetler. Eski notlar
 `KAYIT.md` › "Sıradaki'nin notları".
 - **Şu an: B16 ve E7'nin yayını:** Tur 3'ün düzeltmeleri master'da; E7 çatalı (kalıp kuralının ölçüsü, E7.5 yerel
-  profilde, C5, C6) bitince ikisi tek gönderimle yayına. Sonra Tur 4'ün soruları.
+  profilde, C5, C6) master'da; yayın sürüyor (klasik gitti). Sonra Tur 4'ün soruları.
 - **Kullanıcıdan beklenen:** E9/E10'un Yenilikler taslağı (`yenilikler/2026-12-02-siyer-ve-fikih`); A6'nın okuması (lab.ayinedar.org › Okumalar › `a6-orneklem`: her tefsirden 6 lemma ve
   Elmalılı'dan 12 paragraf); `b3-sinir-kor` okuması artık gerekmiyor (model bölmesi bırakıldı). İki duyuru taslağı okunup yayımlanır (önizleme lab.ayinedar.org › Okumalar › Yazı
   taslakları; `python3 scripts/site-uret.py yayinla yenilikler/<ad> --gonder`): `arapca-metnin-turkcesi`,
@@ -94,8 +94,7 @@ Haber ve kararlar ilgili işin maddesine ya da "Bekleyen"e yazılır. `tests/tes
   teslim süreleri ve spam yeniden bakılır (`sohbet_hesap eposta-sure`, Postmaster Tools). ≈2026-12-10 DMARC
   `p=quarantine`. **2026-12-13** kullanıcı mesaj gönderecek (Max 2026-12-14'te biter; D5 kuyruğu 2026-11-30'da
   Bakara'nın sonunda kendisi durdu, hizmet kapalı: Pro kotasını yemez).
-- **Kendi kendine süren:** E7 çatalı (2026-12-02): kalıp kuralının ölçüsü, E7.5 yerel profilde araçta, Tur 3'ün C5
-  ve C6'sı. Kalıp kuralının seçimi kullanıcıda.
+- **Kendi kendine süren:** —
 
 Sıra (kullanıcının kararı, 2026-11-30): S21'den sonra S13.19.2 (lügat, bitti) ve S13.19.3 (devamını oku), siyerden (E9)
 önce: erişilebilirlik özellikleri, özellikle İslâmî terimlere yabancı okuyucu için yeni kaynak eklemekten önemli.
@@ -136,9 +135,10 @@ Tefsir verisine D5 kuyruğu durunca tek dokunuş (B3, E6): D5 2026-11-30'da bitt
   sonra gelir. **Durum (2026-12-02):** E7.1–E7.6 yapıldı, master'a alındı (35a2fae), yayında değil;
   ayrıntı `KAYIT.md` › E7. **Eşik 0,6 kaldı** (kullanıcının kararı, 2026-12-02; iki tur kör okuma, 350 üyede 5 gerçek
   hata, `KAYIT.md` › E7). Kalan hata türü (kalıp zikir ve kalıp ifade yüzünden birleşen farklı hadisler) eşikle değil
-  kendi kuralıyla ele alınabilir: ayrı iş, karar yok. Kalan: E7.5'in sonucunun okunması, sonra yayın (E7'nin
-  veritabanları worktree'de kuruldu: yayından önce ana kopyada hadis ve genel veritabanı yeniden kurulur) (hadis ve genel veritabanı, `DEPLOY_EXPECT="find_hadith
-  get_hadith"`, `HADIS_EXPECT="get_hadith get_parallels cite"` ve talimat).
+  kendi kuralıyla ele alınabilir: adaylar ölçüldü (`data/interim/hadis/e7-kalip.md`, ölçü seti
+  `tests/golden/kunye_okuma.json`; çatalın önerisi a+g, main'in yalnız g). **Ertelendi** (kullanıcının kararı,
+  2026-12-02): kalıp kuralı ve dua listesinin okunması bulgularıyla "hadis tarafının sorunlarını gidermek" işine
+  kalır. E7.5 (yerel profilde araçta), C5, C6 master'da (7ba4e95); yayın 2026-12-02 gecesi sürüyor.
   - E7.1 **Senet ayırma** (1a; künyelerden önce, bütün kitaplarda). Metni senetten ayrı yedi kitap (Kütüb-i Sitte,
     Muvatta) dışındakilerde rivayetin metni bulunur, dayanağı her rivayette `split` alanında (kimliğe girmez):
     `kaynak` (baskı ayırmış: yedi kitap), `isaret` (baskının «…»'ı: Müsned, Dârimî, İbn Hibbân, Mu'cem, Müstedrek,
