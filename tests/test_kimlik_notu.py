@@ -115,6 +115,24 @@ def test_part_works_cursor_is_first_part():
 
 
 @pytest.mark.skipif(not DB.exists(), reason="klasik veritabanı yok")
+def test_part_works_old_paragraph_cursor_never_skips_text():
+    """B16 Tur 15: Tur 14'ten önce verilmiş paragraf imleci (`…/p006` paragrafı) parça kimliğiyle aynı yazılır ve
+    artık parça diye okunur. Bir paragrafta en az bir parça olduğu için N. parça N. paragraftan önce ya da onunla
+    başlar: eski imleç hata vermez, metin atlamaz, en çok birkaç parçayı yeniden verir."""
+    lib, section = Library(DB), "serhul-makasid/5/5"
+    rows = lib.conn.execute(
+        "SELECT s.id, s.paragraph_id FROM sentences s JOIN nodes n ON n.id = s.node_id"
+        " WHERE n.work = 'serhul-makasid' AND n.id = ? AND s.hasiye = 0 ORDER BY s.seq", (section,)).fetchall()
+    order = [r["id"] for r in rows]
+    paragraphs = list(dict.fromkeys(r["paragraph_id"] for r in rows))
+    for old in paragraphs[1:]:
+        first_of_old = next(r["id"] for r in rows if r["paragraph_id"] == old)
+        r = lib.read_section(section, cursor=old, max_words=200)
+        start = next(s["id"] for it in r["items"] for s in it.get("sentences", []))
+        assert order.index(start) <= order.index(first_of_old)
+
+
+@pytest.mark.skipif(not DB.exists(), reason="klasik veritabanı yok")
 def test_part_cut_at_page_end_is_marked():
     """B16 Tur 3 (C4): Merâkı'da p004 sayfanın sonunda cümle ortasında biter ve p003'ün sözünü sürdürür."""
     lib = Library(DB)
