@@ -77,8 +77,10 @@ Sıra kullanıcının kararıdır. Sıranın ve "Sıradaki"nin tarihli geçmiş 
 süren**. Biten adım buraya yazılmaz ("Son adım", "Önceki adım" yok): "Biten"e tek satır, ayrıntısı `KAYIT.md`'ye.
 Haber ve kararlar ilgili işin maddesine ya da "Bekleyen"e yazılır. `tests/test_planlar.py` denetler. Eski notlar
 `KAYIT.md` › "Sıradaki'nin notları".
-- **Şu an: B16** okuma turları (Tur 2 yayında, 2026-12-02 19.45; sırada Tur 3'ün soruları).
-- **Kullanıcıdan beklenen:** B16 Tur 3'ün soruları; E9/E10'un Yenilikler taslağı (`yenilikler/2026-12-02-siyer-ve-fikih`); A6'nın okuması (lab.ayinedar.org › Okumalar › `a6-orneklem`: her tefsirden 6 lemma ve
+- **Şu an: B16** okuma turları: Tur 3 soruldu ve incelendi (`data/interim/b16/tur-03/bulgular.md`), düzeltmeler
+  çatalda. Kullanıcının kararları: C1–C4 düzeltilir, C5 ve C6 E7 çatalında (C6'yı model okur, denetçi yok), C7 bekler,
+  ters okuma için öneri gelecek; sohbetin doğrulanamayan alıntılı cevaplarından yalnız kullanıcının kendi 2'si okunur.
+- **Kullanıcıdan beklenen:** E9/E10'un Yenilikler taslağı (`yenilikler/2026-12-02-siyer-ve-fikih`); A6'nın okuması (lab.ayinedar.org › Okumalar › `a6-orneklem`: her tefsirden 6 lemma ve
   Elmalılı'dan 12 paragraf); `b3-sinir-kor` okuması artık gerekmiyor (model bölmesi bırakıldı). İki duyuru taslağı okunup yayımlanır (önizleme lab.ayinedar.org › Okumalar › Yazı
   taslakları; `python3 scripts/site-uret.py yayinla yenilikler/<ad> --gonder`): `arapca-metnin-turkcesi`,
   `eski-kelimelerin-anlami`, `konunun-gectigi-yerler`. "Bekleyen"deki cevaplar gelince haber; dizin metinleri başvurular sonuçlanınca
@@ -93,7 +95,9 @@ Haber ve kararlar ilgili işin maddesine ya da "Bekleyen"e yazılır. `tests/tes
   teslim süreleri ve spam yeniden bakılır (`sohbet_hesap eposta-sure`, Postmaster Tools). ≈2026-12-10 DMARC
   `p=quarantine`. **2026-12-13** kullanıcı mesaj gönderecek (Max 2026-12-14'te biter; D5 kuyruğu 2026-11-30'da
   Bakara'nın sonunda kendisi durdu, hizmet kapalı: Pro kotasını yemez).
-- **Kendi kendine süren:** yok (D5 kuyruğu bitti: 154/154 birim, 2026-11-30 23.37).
+- **Kendi kendine süren:** iki çatal (2026-12-02): B16 Tur 3'ün düzeltmeleri (C1 İhyâ başlıkları, C2 paragraf kimliği,
+  C3 öbür kütüphanelerde alıntı onarımı, C4 parça devamı işareti; sonra yeniden sorma) ve E7'nin son adımları (kalıp
+  kuralının ölçüsü, E7.5 yerel profilde araçta, Tur 3'ün C5 ve C6'sı). Kalıp kuralının seçimi kullanıcıda.
 
 Sıra (kullanıcının kararı, 2026-11-30): S21'den sonra S13.19.2 (lügat, bitti) ve S13.19.3 (devamını oku), siyerden (E9)
 önce: erişilebilirlik özellikleri, özellikle İslâmî terimlere yabancı okuyucu için yeni kaynak eklemekten önemli.
