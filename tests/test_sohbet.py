@@ -1421,6 +1421,17 @@ def test_unmarked_quran_phrase_goes_to_the_verse(checker):
     assert sohbet._in_quran("bir Türkçe söz burada") is None
 
 
+@needs_db
+def test_verse_address_above_the_verse_is_not_a_quote(checker):
+    """B16 Tur 14 (BS74): âyet işaretinin üstüne alıntı bloğu gibi yazılan adres uyarı almaz."""
+    text = "> Kehf Sûresi, 18:65:\n\n[[kuran:18:65]]\n"
+    out, counts = sohbet.unmarked_quotes(checker, text, note=sohbet.UNMARKED_NOTE_LIBRARIES)
+    assert out == text and counts["unmarked_missing"] == 0
+    for address in ("Kehf Sûresi, 18:65:", "Bakara 2:255", "Sûre-i Yâsîn, 36:82", "Âl-i İmrân Sûresi, 3:190-191"):
+        assert sohbet.VERSE_ADDRESS.match(address), address
+    assert not sohbet.VERSE_ADDRESS.match("Bu söz âyetin bir mânâsını gösteriyor, sonra 18:65 gelir ve uzar")
+
+
 def test_same_sentence_number_and_cyrillic():
     """B16 (A4 ve Kiril harfleri)."""
     assert sohbet._same_sentence("“Abdest bozulur, temâs etme!” [7] hükmünü koymuştur. [7]") == \

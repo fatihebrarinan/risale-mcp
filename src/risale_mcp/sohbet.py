@@ -1407,6 +1407,8 @@ def _quran():
 
 
 VERSE_IN_TEXT = re.compile(r"\[\[kuran:(\d+):(\d+)(?:-(\d+))?\]\]")
+# B16 Tur 14 (BS74): model âyet işaretinin üstüne adresini alıntı bloğu gibi yazıyor ("> Kehf Sûresi, 18:65:")
+VERSE_ADDRESS = re.compile(r"^(?:Sûre-i\s+)?[^\d\n]{2,40}?(?:\s+S[ûu]resi)?,?\s+\d{1,3}:\d{1,3}(?:\s*[-–]\s*\d{1,3})?\s*[:.]?$")
 
 
 def _in_quran(quote: str, context: str = "") -> str | None:
@@ -1483,6 +1485,8 @@ def _place_unmarked(checker, quote: str, read, context: str = "",
     if _in_read_title(checker, _key(quote), read):       # B16 Tur 13 (LS70): okunan bölümün uzun başlığından bir parça
         return None
     if _title_like(quote):        # S14.4: kitap ya da bölüm adı ("Kitâbu Esrâri's-Salât ve Mühimmâtihâ") söz değildir
+        return None
+    if VERSE_ADDRESS.match(quote.strip()):   # B16 Tur 14 (BS74): âyetin adresi ("> Kehf Sûresi, 18:65:") söz değildir
         return None
     if verse := _in_quran(quote, context):
         return verse
