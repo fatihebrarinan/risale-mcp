@@ -528,6 +528,43 @@ ve sırası `docs/tefsir-pilot-degerlendirme.md` "Nihai adım listesi"nde.
 
 #### Kimlikli işler (2026-11-09'dan sonra)
 
+**B15.1–B15.7: düzeltmeler** (kullanıcının önerileri ve kararları, 2026-12-02; bitti aynı gün, yayına gitmedi):
+- B15.1 Çatının ana sayfası (`site-ayinedar/index.html`, `en/`): "Sohbete başlayın" sloganın hemen altında, tanıtım
+  ile "Ücretsizdir, reklam yoktur…" tek paragraf, altında "Nasıl çalışır?" (İngilizcede bağdaştırıcı düğmesi). CSS
+  değişti: `ASSET_VERSION` 16.
+- B15.2 Sohbetin Kaynaklar panelinde başlık sabit (`metin-bas`, yapışkan): yol, kaynak adı, "Türkçesi" ve "Lügat"
+  (`metin-araclar`); uzun yol üç satıra kısalır, dokununca açılır; ipuçları metnin başında küçük satır.
+- B15.3 "Türkçesi" seçim yokken yalnız vurgulu (alıntılanan) cümleleri çevirir; "Bütün metnin", "Kalan", "Sıradaki 8"
+  kalktı, vurgulu cümle kalmadıysa düğme "Çevirmek için bir yer seçin" der (`trTargets`). Okuma platformunun
+  Müfessirler bölümünde vurgu yok, orada eski kural (ilk 8 cümle) kaldı.
+- B15.4 Yeni konuşmada örnekler değişince kayma: geniş ekranda örnek kutusu olabilecek en uzun kartlara göre yer ayırır
+  (`reserveExamples`, ölçüm gizli kartla), dar ekranda "Başka örnekler" kartların üstünde. Ölçüldü: 25 değişimde
+  ayna, başlık, düğme aynı yerde.
+- B15.5 Elbânî (bir kullanıcının geri bildirimi; kullanıcının kararları: Elbânî ve Zübeyr Ali Zâî çıkar, Şuayb
+  el-Arnaût kalır, nâşir künyeleri kalır). İbn Hibbân (el-İhsân) baskısının ta'lîkı üç parçaydı: Elbânî'nin hükmü,
+  "S"den sonra Şuayb el-Arnaût'un hükmü, Şâmile'ye aktaranın notları. `hadis_openiti` işaretleri okur (`_ihsan_mark`):
+  "Z (n)" (Bâvezîr numarası) ve Elbânî'nin hükmü alınmaz (11.811 paragraf), Şuayb'ınki ayrı katman (7.227 rivayet).
+  Baskının açıklama satırları rivayet sayılıyordu (`ihsan/1`–`3`; gerçek rivayetler `-2` almıştı): atıldı,
+  `ihsan/1-2` → `ihsan/1` (bağı yoktu). Notlara karışmış 7 bâb başlığı yaprak bâb (`…/x001`, ayrı sayaç: öbür
+  bâbların kimlikleri kaymadı; bir yerde kitâb ve bâb adı başlığa katıldı). Hadis manifestosu kabul edildi (3 silinen,
+  7.198 metni değişen: "Z" düştü). Vektörler: 7.199 yeniden (0,61 M token). Risale sunucusunda Hadith API dereceleri
+  `hadis.EXCLUDED_GRADERS` ile süzülür (Elbânî 168, Zübeyr Ali Zâî 168 rivayetteydi; bir Tirmizî rivayeti dereceli
+  değil artık). Eşleme yeniden koşuldu: eş-Şemâil'in bir bağı geldi (E10'dan beri koşulmamıştı). Not: Hadith API
+  listesindeki Salim el-Hilâlî de Elbânî'nin talebesidir (8 rivayet, genel veritabanı), karar kullanıcıda.
+- B15.6 Genel sayfada Risale-i Nur kapatılabilir (Ayarlar › Kütüphaneler; tarayıcıda `sohbet:risale-kapali`).
+  Sunucu (`Chat.ask` `risale_off`, `Closed`): Risale araçları gitmez (Kur'ân'ın `get_ayah`'ı kalır), talimatın Risale
+  kuralları düşer, `kutuphaneler.RISALE_CLOSED` eklenir; öbür kütüphanelerin ve Kur'ân'ın sonuçlarından Risale alanları
+  süzülür (`kutuphaneler.trim`, `RISALE_KEYS`: tefsirde `risale`, hadiste `in_risale`, klasikte `risale_refs`,
+  `in_risale`, `get_ayah`'ta `quoted_in_works`, `linked_in_works`); `search_all`, âyet ve hadis dosyası, konu taraması
+  ve kavram ekinin lügatı Risale'yi atlar; Risale'yi anan tarama da kapalı Risale'ye gitmez. "Risale-i Nur'dan" modu ve
+  kalıcı seçimi Risale'yi açar; öbür kütüphane açık değilse Risale açık sayılır (sayfada son açık kütüphane kilitli).
+- B15.7 Klasik eserlerin ilim grupları "Klasik eserler"in altında alt seçenek (Fıkıh 11, Siyer 5, Kelâm 3, Tasavvuf
+  2, Belâgat ve dil 5; `kutuphaneler.klasik_groups`); kapalı grubun eserleri sonuçlardan süzülür, o eserlere okuma ve
+  gruba arama çağrısı reddedilir (`closed_call`), talimat söyler (`groups_note`); hepsi kapanırsa Klasik kapanır.
+  Uçtan uca deneme (`sohbet sor "Tevekkül nedir?" --risale-kapali --kapali-gruplar tasavvuf`): cevapta Risale ve İhyâ
+  yok. Arayüz denemesi 100/100. Gizlilik sayfaları tarayıcıda kütüphane ve mod seçiminin durduğunu söyler
+  (`POLICY_DATE` 2 Aralık 2026).
+
 **A6, B3, E6: "Sıradaki"deki son hâlleri** (2026-12-01, değiştirilmeden taşındı):
 - A6 **Tefsirin lemma düzeyi** (kullanıcının kararları, 2026-12-01; B3'ün uzun cümle araştırmasından doğdu, B3 ve
   E6 bunun içinde, tek tefsir kurulumu). Bulgular: tefsire cümleyle atıf usul değil (klasik atıf âyet, lemma ve

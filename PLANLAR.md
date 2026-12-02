@@ -176,45 +176,9 @@ Tefsir verisine D5 kuyruğu durunca tek dokunuş (B3, E6): D5 2026-11-30'da bitt
 
 - B15 **Düzeltmeler ve cevapların sık görülen kusurları** (kullanıcının isteği, 2026-12-02). Alt adımlar sırasıyla;
   B15.1–B15.7 kullanıcının 2026-12-02 önerileri (5 ve 6'da görüş istendi, plan onaylandı), B15.8–B15.10 cevap kusurları.
-  - B15.1 **Çatının ana sayfası** (`site-ayinedar/index.html`): "Sohbete başlayın" düğmesi "Kur'ân ve Sünnet etrafında,
-    İslâm ilimlerinin kaynaklarına sorun, cevabı kaynağıyla okuyun." yazısının hemen altına çıkar. "Âyinedâr, sorularınızı
-    … eserdeki yeri ve kaynağıyla gösterilir." paragrafı "Ücretsizdir, reklam yoktur. Hesap açmadan da sorabilirsiniz." ile
-    tek paragraf olur, altında "Nasıl çalışır" düğmesi.
-  - B15.2 **Kaynaklar panelinin başı sabit:** kaynağın adı, "Türkçesi" ve "Lügat" düğmeleri panelin üstünde durur (yapışkan
-    şerit); okuyucu metnin aşağısındayken de yukarı kaydırmadan çevirir, kaynağa bakar, lügatı açıp kapatır.
-  - B15.3 **"Türkçesi" yalnız vurgulu yeri çevirir:** seçim yokken yalnız koyu (alıntılanan) cümleler; "Bütün metnin
-    Türkçesi", "Kalan cümleler", "Sıradaki 8 cümle" seçenekleri kalkar (uzun sürüyordu). Daha fazlasını isteyen o yeri
-    seçip çevirir (seçimde en çok 8 cümle kalır). Koyu cümle yoksa düğme "Çevirmek için bir yer seçin" der.
-    `sohbet.js` `trTargets`; platformun Müfessirler bölümü de aynı kurala bakılır. Gizlilik ve belgeler değişmez.
-  - B15.4 **Yeni konuşma sayfasında kayma:** örnek sorular değişirken kutunun yüksekliği değişince ayna figürü, başlık ve
-    "Başka örnekler" düğmesi kayıyor. Örnek alanı sabit yükseklikte (en uzun örneğe göre ya da en çok satır sayısıyla)
-    durur, öbür ögeler yerinden oynamaz; dar ekranda da denenir.
-  - B15.5 **Elbânî'nin hükmü çıkar** (bir kullanıcının geri bildirimi: Ehl-i Sünnet çizgisinde değil; kullanıcının kararı,
-    2026-12-02). Hadis metninden bir şey kaybolmaz: katman metinden ayrıdır, kelime ve anlamca arama yalnız metni kullanır.
-    (a) Hadis kütüphanesi, İbn Hibbân (el-İhsân): baskının ta'lîkı (7.517 rivayet) üç parçadır: baştaki Elbânî'nin hükmü,
-    "S"den sonraki Şuayb el-Arnaût'un hükmü (Risâle baskısı, 7.225 rivayet), Şâmile'ye aktaranın "تنبيه!!" notları.
-    Elbânî'nin kısmı atılır, **Şuayb el-Arnaût'un hükmü kendi adıyla ayrı katman olarak kalır** (kullanıcının kararı).
-    `hadis_openiti.SPECS["ihsan"]` ve katman bölme. (b) Risale sunucusunun hadis dereceleri (Hadith API, `hadith_reports.
-    grades`): Elbânî ve Zübeyr Ali Zâî çıkar (ikisi 168'er rivayette; 176 dereceli rivayetten yalnız 1 Tirmizî derecesiz
-    kalır). (c) Talimatlardaki anmalar: `server.py` (Hadis talimatı, iki yer), `kutuphaneler.py:61`, hadis kütüphanesinin
-    açıklamaları. (d) Risale'deki nâşir künyelerinde "el-Elbânî, Sahîhu'l-Câmi'…" (33 yer) **kalır**: e-Risale'nin metni,
-    kaynağın işareti değiştirilmez, hüküm değil "şu kitapta geçer" bilgisidir. Arada üç temizlik: `ihsan/1`–`ihsan/3`
-    rivayet değil baskının açıklama satırları (atılır); `ihsan/5517` ve `ihsan/5518`'de hükümler metne karışmış
-    (ayrıştırma düzeltilir); metnin sonundaki "Z (n)" (Bâvezîr baskısının, Elbânî tahkikinin numarası) atılır. Hadis
-    kimlikleri değişmez (manifesto ve `tool_snapshot` beklenen farkı: `get_hadith`, talimat).
-  - B15.6 **Risale-i Nur kütüphanesi kapatılabilir** (genel sayfa; kullanıcının onayı, 2026-12-02): varsayılan açık kalır
-    (Risale eksendir, ama görünümde), okuyucu kapatabilir. Kur'ân kapanmaz: âyet araçları (`get_ayah`, `find_ayah`) ve
-    âyet işareti Risale sunucusundan gelir, kütüphane değil ortak adrestir; yalnız `risale_*` araçları gizlenir.
-    Kapalıyken Risale öbür kütüphanelerden sızmaz: tefsirde `find_ayah`'ın `risale_refs`'i, hadiste `linked_in_works`,
-    klasikte `risale_refs` ve `in_risale`, âyet çalışmasında "önce Risale'nin bağları", konu taraması ve `search_all`
-    süzülür; talimatın Risale bloğu düşer. "Risale-i Nur'dan" modu o soru için yeniden açar. Yalnız Risale'ye ayrılmış
-    sayfada (genel olmayan) seçenek yoktur.
-  - B15.7 **Klasik eserlerin ilim grupları** (kullanıcının onayı, 2026-12-02): ayrı kütüphane olarak değil, "Klasik
-    eserler" satırının altında açılan alt seçenekler (Fıkıh 11, Belâgat 5, Siyer 5, Kelâm 3, Tasavvuf 2 eser; her birinin
-    yanında içi: "dört mezhebin muteber kitapları ve İbn Rüşd" gibi). Gerekçe: iki kitaplık "Tasavvuf kütüphanesi"
-    kapsamı olduğundan geniş gösterir. Gruplar tek tek kapatılır (en çok Fıkıh: hüküm istemeyen okuyucu için); sohbet
-    kapalı grupların eserlerini arama ve okumadan süzer (araçlarda `group` var), Kaynaklar'ın kaynak adı değişmez. Bir
-    grup büyürse kendi satırına çıkabilir.
+  - B15.1–B15.7 **bitti (2026-12-02)**; ayrıntı `KAYIT.md` › "Kimlikli işler" › B15.1–B15.7. Yayına gitmedi:
+    `DEPLOY_EXPECT="find_hadith" HADIS_EXPECT="instructions list_books semantic_search" scripts/deploy.sh --hadis`
+    (Risale ve hadis sunucusunun verisi, sohbet, çatı ve eklenti sayfaları birlikte).
   - B15.8 **Cevap kusurlarının ölçüsü donar:** aşağıdaki kusurlu cevapların soruları ölçü seti olur; değişiklikten önce
     ve sonra aynı sorular sorulur, kullanıcı yan yana okur. Cevaplar eklenti yolundan (`claude -p`, Haiku, dört
     bağdaştırıcı) ve sohbetten (`sohbet olc`); ikisi ayrı ölçülür.
