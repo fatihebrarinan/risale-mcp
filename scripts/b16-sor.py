@@ -3,6 +3,8 @@
     uv run python scripts/b16-sor.py <tur>          # eklenti yolu: claude -p, Haiku, dört bağdaştırıcı (abonelik)
     uv run python scripts/b16-sor.py <tur> --dok [--sohbet <golden klasörü>]
                                                     # data/interim/b16/tur-NN/{eklenti,sohbet}/<soru>.md
+    uv run python scripts/b16-sor.py <tur> --etiket sonra [--dok …]
+                                                    # düzeltmeden sonra yeniden: tur-NN/{eklenti,sohbet}-sonra/
 
 Sohbet yolu ayrı komutla sorulur (`sohbet olc … --set tests/golden/b16_turlar.json`, bkz. setin `about`'u); `--dok`
 onun golden klasörünü verilince ya da `tur-NN/sohbet-kaynak` adında bir işaret dosyası varsa onu da okunur yapar.
@@ -36,8 +38,8 @@ def questions(tur: int) -> list[dict]:
     return [q for q in json.loads(SET.read_text(encoding="utf-8"))["questions"] if q["tur"] == tur]
 
 
-def ask(tur: int, parallel: int) -> None:
-    out = OUT / f"tur-{tur:02d}" / "eklenti"
+def ask(tur: int, parallel: int, label: str = "") -> None:
+    out = OUT / f"tur-{tur:02d}" / ("eklenti" + label)
     out.mkdir(parents=True, exist_ok=True)
     env = {k: v for k, v in os.environ.items() if k not in golden.PARENT_ENV + golden.SUBSCRIPTION_ONLY}
     config = Path(tempfile.mkdtemp(prefix="b16-mcp-")) / "mcp.json"
@@ -82,15 +84,15 @@ def to_markdown(q: dict, path: Path) -> str:
     return "\n".join(lines)
 
 
-def dump(tur: int, sohbet: Path | None) -> None:
+def dump(tur: int, sohbet: Path | None, label: str = "") -> None:
     base = OUT / f"tur-{tur:02d}"
-    marker = base / "sohbet-kaynak"
+    marker = base / ("sohbet-kaynak" + label)
     if sohbet:
         base.mkdir(parents=True, exist_ok=True)
         marker.write_text(str(sohbet.resolve()), encoding="utf-8")
     elif marker.exists():
         sohbet = Path(marker.read_text(encoding="utf-8").strip())
-    sources = {"eklenti": base / "eklenti", "sohbet": sohbet}
+    sources = {"eklenti" + label: base / ("eklenti" + label), "sohbet" + label: sohbet}
     for kind, src in sources.items():
         if not src or not src.exists():
             continue
@@ -109,11 +111,13 @@ def main() -> None:
     p.add_argument("--dok", action="store_true", help="dökümleri Markdown'a çevir")
     p.add_argument("--sohbet", type=Path, help="sohbet ölçümünün golden klasörü")
     p.add_argument("--paralel", type=int, default=5)
+    p.add_argument("--etiket", default="", help="yeniden sorma: klasör eki (sonra -> eklenti-sonra)")
     args = p.parse_args()
+    label = f"-{args.etiket}" if args.etiket else ""
     if args.dok:
-        dump(args.tur, args.sohbet)
+        dump(args.tur, args.sohbet, label)
     else:
-        ask(args.tur, args.paralel)
+        ask(args.tur, args.paralel, label)
 
 
 if __name__ == "__main__":

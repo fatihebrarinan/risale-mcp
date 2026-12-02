@@ -87,11 +87,12 @@ def write_map(name: str, work: str, mapping: dict[str, str], stat: dict, note: s
     return path
 
 
-def load_all(works: set[str] | None = None) -> list[tuple[str, str, str]]:
-    """Bütün eşlemeler (eski, yeni, eser); aynı eski kimlik sonraki eşlemede yeniden eşlenmişse zincir izlenir."""
+def load_all(works: set[str] | None = None) -> list[tuple[str, str, str, str]]:
+    """Bütün eşlemeler (eski, yeni, eser, eşlemenin adı); aynı eski kimlik sonraki eşlemede yeniden eşlenmişse
+    sonraki geçerlidir."""
     if not MAPS_DIR.exists():
         return []
-    rows: dict[str, tuple[str, str]] = {}
+    rows: dict[str, tuple[str, str, str]] = {}
     for d in sorted(p for p in MAPS_DIR.iterdir() if p.is_dir()):
         for f in sorted(d.glob("*.json.gz")):
             with gzip.open(f, "rt", encoding="utf-8") as fh:
@@ -99,8 +100,8 @@ def load_all(works: set[str] | None = None) -> list[tuple[str, str, str]]:
             if works is not None and data["eser"] not in works:
                 continue
             for old, new in data["esleme"].items():
-                rows[old] = (new, data["eser"])
-    return [(old, new, work) for old, (new, work) in rows.items()]
+                rows[old] = (new, data["eser"], d.name)
+    return [(old, new, work, name) for old, (new, work, name) in rows.items()]
 
 
 def main() -> None:

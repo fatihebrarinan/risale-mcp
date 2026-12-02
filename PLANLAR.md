@@ -79,7 +79,7 @@ Haber ve kararlar ilgili işin maddesine ya da "Bekleyen"e yazılır. `tests/tes
 `KAYIT.md` › "Sıradaki'nin notları".
 - **Şu an: B9** Türk hattının işaretleri: dönüşüm, Risale'nin çeker esresi ve Kur'ân'ın yazı tipi (Scheherazade New)
   yapıldı, yerelde denendi; yayında değil.
-- **Kullanıcıdan beklenen:** B9'un yayını (tam deploy: `turk.json`, sohbet, platform, masa `--hepsi`); B16 Tur 1'in düzeltme kararı (ilk turun bulguları çıktı); E9/E10'un Yenilikler taslağı (`yenilikler/2026-12-02-siyer-ve-fikih`); A6'nın okuması (lab.ayinedar.org › Okumalar › `a6-orneklem`: her tefsirden 6 lemma ve
+- **Kullanıcıdan beklenen:** B9'un yayını (tam deploy: `turk.json`, sohbet, platform, masa `--hepsi`); E9/E10'un Yenilikler taslağı (`yenilikler/2026-12-02-siyer-ve-fikih`); A6'nın okuması (lab.ayinedar.org › Okumalar › `a6-orneklem`: her tefsirden 6 lemma ve
   Elmalılı'dan 12 paragraf); `b3-sinir-kor` okuması artık gerekmiyor (model bölmesi bırakıldı). İki duyuru taslağı okunup yayımlanır (önizleme lab.ayinedar.org › Okumalar › Yazı
   taslakları; `python3 scripts/site-uret.py yayinla yenilikler/<ad> --gonder`): `arapca-metnin-turkcesi`,
   `eski-kelimelerin-anlami`, `konunun-gectigi-yerler`. "Bekleyen"deki cevaplar gelince haber; dizin metinleri başvurular sonuçlanınca
@@ -212,7 +212,9 @@ Tefsir verisine D5 kuyruğu durunca tek dokunuş (B3, E6): D5 2026-11-30'da bitt
   Turlar:
   - **Tur 1** (onaylandı ve soruldu, 2026-12-02): SY02 ilk vahiy, SY11 Peygamberimizin ahlâkı siyer kitaplarında, FK03
     teyemmüm, FK10 kadına dokunmak abdesti bozar mı, G1 Âyetü'l-Kürsî'deki "kürsî" müfessirlerde. Bulgular
-    `data/interim/b16/tur-01/bulgular.md` (sistemden 8, talimat ya da modelden 9 başlık); düzeltme kararı kullanıcıda.
+    `data/interim/b16/tur-01/bulgular.md` (sistemden 8, talimat ya da modelden 9 başlık). Kullanıcının kararı: A1–A4,
+    Kiril harfleri ve iki talimat cümlesi düzeltilir, A5 kalır, A6 için klasik eserler tefsir gibi bölünür (deneme
+    `a6-deneme.md`). Düzeltildi (2026-12-02, commit "B16 Tur 1 düzeltmeleri"); yayın ve turun yeniden sorulması sürüyor.
 
   Cevap kusurları (E9.4/E10.5'in örnek soru değerlendirmesinden, 32 cevap; S22'nin 156 cevabı ve E10'un ölçüsü de aynı
   kusurları gösterdi). Kanıt: `data/interim/ornek-sorular/puan-e9-*.json`, `ozet-e9/`, `puan-*.json` (S22),

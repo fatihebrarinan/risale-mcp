@@ -726,11 +726,11 @@ def _insert_sentence_aliases(conn: sqlite3.Connection, report: BuildReport) -> N
     yalnız hedefi bu veritabanında olanlar."""
     works = {r[0] for r in conn.execute("SELECT slug FROM works WHERE built = 1")}
     rows = []
-    for old, new, work in kimlik_esleme.load_all(works):
+    for old, new, work, name in kimlik_esleme.load_all(works):
         first, _, last = new.partition("..")
         if last and "/" not in last:
             last = first.rsplit("/", 1)[0] + "/" + last
-        rows.append((old, first, last or first, work, None))
+        rows.append((old, first, last or first, work, name))           # note: eşlemenin adı (`library.RENUMBERED`)
     present = {r[0] for r in conn.execute("SELECT id FROM sentences")} if rows else set()
     rows = [r for r in rows if r[1] in present and r[2] in present and r[0] not in present]
     conn.executemany("INSERT INTO sentence_aliases VALUES (?, ?, ?, ?, ?)", rows)

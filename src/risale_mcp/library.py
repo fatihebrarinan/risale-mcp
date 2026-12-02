@@ -211,8 +211,12 @@ def _wanted_words(word: str, words: list[str]) -> set[int]:
     return set()
 
 
-RENUMBERED_NOTE = ("The ids of this work were renumbered on 2026-12-01 (its long unpunctuated sentences were split "
-                   "into parts): {old} is now {new}. Use the new id from here on.")
+RENUMBERED_NOTE = ("The ids of this work were renumbered on {date} ({why}): {old} is now {new}. "
+                   "Use the new id from here on.")
+# Eşlemenin adı (`kimlik_esleme`, `sentence_aliases.note`) -> tarih ve sebep; bilinmeyen ad A6'nınkini alır
+RENUMBERED = {"a6-20261201": ("2026-12-01", "its long unpunctuated sentences were split into parts"),
+              "b16-20261202": ("2026-12-02", "the unit became the part: sentences cut at page breaks were joined, "
+                                             "and in sparsely punctuated works the edition's paragraphs are kept")}
 
 
 def unit_word(sentence_id: str) -> str:
@@ -723,11 +727,11 @@ class Library:
     def _alias(self, sentence_id: str) -> tuple[str, str] | None:
         """Yeniden numaralanmış eski kimliğin yeni karşılığı (ilk, son); tablo yoksa ya da kimlik eski değilse None (A6)."""
         try:
-            row = self.conn.execute("SELECT new_first, new_last FROM sentence_aliases WHERE old_id = ?",
+            row = self.conn.execute("SELECT new_first, new_last, note FROM sentence_aliases WHERE old_id = ?",
                                     (sentence_id,)).fetchone()
         except sqlite3.OperationalError:            # A6'dan önce kurulmuş veritabanı
             return None
-        return (row[0], row[1]) if row else None
+        return (row[0], row[1], row[2]) if row else None
 
     def resolve_old(self, passage_id: str) -> tuple[str, str | None]:
         """Eski kimlik ya da aralık yenisine çevrilir; değişmediyse aynısı ve None. Not modele gider."""
@@ -746,7 +750,8 @@ class Library:
             new = f"{nf}..{nl.rsplit('/', 1)[1]}"
         else:
             new = f"{nf}..{nl}"
-        return new, RENUMBERED_NOTE.format(old=passage_id.strip(), new=new)
+        date, why = RENUMBERED.get((a or b)[2], RENUMBERED["a6-20261201"])
+        return new, RENUMBERED_NOTE.format(date=date, why=why, old=passage_id.strip(), new=new)
 
     def _sentence(self, sentence_id: str) -> sqlite3.Row:
         row = self.conn.execute("SELECT * FROM sentences WHERE id = ?", (sentence_id,)).fetchone()
