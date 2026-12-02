@@ -77,8 +77,8 @@ Sıra kullanıcının kararıdır. Sıranın ve "Sıradaki"nin tarihli geçmiş 
 süren**. Biten adım buraya yazılmaz ("Son adım", "Önceki adım" yok): "Biten"e tek satır, ayrıntısı `KAYIT.md`'ye.
 Haber ve kararlar ilgili işin maddesine ya da "Bekleyen"e yazılır. `tests/test_planlar.py` denetler. Eski notlar
 `KAYIT.md` › "Sıradaki'nin notları".
-- **Şu an: B16** okuma turları (Tur 1'in sonucu, Tur 2'nin soruları).
-- **Kullanıcıdan beklenen:** B16 Tur 1'in sonucunun okunması (`data/interim/b16/tur-01/once-sonra.md`) ve Tur 2'nin sorularının onayı; E9/E10'un Yenilikler taslağı (`yenilikler/2026-12-02-siyer-ve-fikih`); A6'nın okuması (lab.ayinedar.org › Okumalar › `a6-orneklem`: her tefsirden 6 lemma ve
+- **Şu an: B16** okuma turları (Tur 2'nin düzeltmeleri bitti, deploy bekliyor; sırada Tur 3'ün soruları).
+- **Kullanıcıdan beklenen:** B16 Tur 2'nin deploy'u (kullanıcı başka oturumlarla birlikte gönderecek): klasik veri `TEFSIR_EXPECT="cite find_ayah get_outline get_passage list_works read_section search" PROFIL=klasik scripts/tefsir-sunucu.sh gonder`, tefsir `PROFIL=tefsir scripts/tefsir-sunucu.sh gonder --kod`, ana makine `scripts/deploy.sh --code --hadis` (sohbet B1, cite B2); sonra Tur 3'ün soruları; E9/E10'un Yenilikler taslağı (`yenilikler/2026-12-02-siyer-ve-fikih`); A6'nın okuması (lab.ayinedar.org › Okumalar › `a6-orneklem`: her tefsirden 6 lemma ve
   Elmalılı'dan 12 paragraf); `b3-sinir-kor` okuması artık gerekmiyor (model bölmesi bırakıldı). İki duyuru taslağı okunup yayımlanır (önizleme lab.ayinedar.org › Okumalar › Yazı
   taslakları; `python3 scripts/site-uret.py yayinla yenilikler/<ad> --gonder`): `arapca-metnin-turkcesi`,
   `eski-kelimelerin-anlami`, `konunun-gectigi-yerler`. "Bekleyen"deki cevaplar gelince haber; dizin metinleri başvurular sonuçlanınca

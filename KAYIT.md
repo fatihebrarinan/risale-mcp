@@ -528,6 +528,25 @@ ve sırası `docs/tefsir-pilot-degerlendirme.md` "Nihai adım listesi"nde.
 
 #### Kimlikli işler (2026-11-09'dan sonra)
 
+**B16 Tur 2: bulgular ve düzeltmeler** (kullanıcının kararları, 2026-12-02; commit'lendi, deploy kullanıcıda):
+- Sorular HD06, KL10, FK06, SY04, BL15; bulgular `data/interim/b16/tur-02/bulgular.md`. İyi: FK06 sohbet (müftü yerinde),
+  HD06 iki yol, BL15 ve SY04 sohbet. Model: sohbet KL10'da "ilim ma'lûma tâbidir"i ters verdi (üçüncü ters okuma,
+  Haiku); eklenti FK06, BL15, SY04'te okumadan bilgisinden cevapladı.
+- **B1 (sohbet):** "kaynağı gösterilmemiş söz" uyarısı okuyucunun sorusundaki söze, öbür kütüphanenin tercümesinin
+  ardındaki işaretsiz açıklama paragrafına ve düz "Yorum:" satırıyla açılan yoruma düşmez (`unmarked_quotes`
+  `question`, `_foreign_paragraphs`, `OWN_HEADING`).
+- **B2 (cite):** aynı kimlik ikinci kez gelirse ilk numarasını alır (`same_as`), Kaynaklar'da bir kez
+  (`citations.number_sources`, `hadis_library.cite_reports`).
+- **B3.1:** Miftâhu'l-Ulûm parçaya (`Plan.parts`: sayfa sınırında birleşmez; 300'ü aşan birim 83 → 5); kalan klasik
+  eserlerde A6 kuralı birim değiştirmiyordu. Eşleme `b16b-20261202` (2.237).
+- **B3.2:** nokta ve virgülü olmayan dört baskı (Şerhu'l-Makāsıd, Telvîh, Mevâkıf, İhyâ) söz başlarından bölünür
+  (`sentences.StartsRule`, `klasik_serh.PART_RULES`: فإن قيل، قلنا، وأما…, yeni konuşanı açan "وقال", çıplak "قال"
+  yalnız Makāsıd'da; "كما، حيث، قوله…"dan sonra bölünmez; 120 kelimeyi aşan birimde, önce 25, sonra 8 kelime).
+  Deneme ve örnekler `b3-deneme.md`, `b3-2-deneme.md`. 300'ü aşan birim: Makāsıd 248 → 132, Telvîh 141 → 66, Mevâkıf
+  255 → 147, İhyâ 304 → 212. Eşleme `b16c-20261202` (37.074 eski kimlik, yaklaşık yok); vektörler 17.938 (2,57 M
+  token; Miftâh'la 20.413, 2,84 M). Klasik araç çıktısında beklenen farklar: `cite find_ayah get_outline get_passage list_works read_section
+  search`.
+
 **B16 Tur 1: düzeltmeler ve yeniden sorma** (kullanıcının kararları, 2026-12-02; yayında 15.43):
 - Sorular SY02, SY11, FK03, FK10, G1 (`tests/golden/b16_turlar.json`), iki yol: eklenti (`scripts/b16-sor.py`) ve
   sohbet (`sohbet olc … --set tests/golden/b16_turlar.json`). Bulgular `data/interim/b16/tur-01/bulgular.md`, önce ve

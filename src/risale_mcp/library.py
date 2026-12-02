@@ -219,7 +219,10 @@ RENUMBERED = {"a6-20261201": ("2026-12-01", "its long unpunctuated sentences wer
                                              "and in sparsely punctuated works the edition's paragraphs are kept"),
               "b16b-20261202": ("2026-12-02", "the unit became the part: the edition's sparse punctuation cannot show "
                                               "where a sentence ends, so its paragraphs are no longer joined across "
-                                              "pages")}
+                                              "pages"),
+              "b16c-20261202": ("2026-12-02", "the unit became the part: this edition has no punctuation, so its long "
+                                              "stretches were split where an objection, a reply or a new speaker "
+                                              "begins")}
 
 
 # B16 (Y1): klasik Arapçada baskının noktası cümleyi bölebilir; harf-i cerle, "أو", "إلا", "أي", "لأن" gibi bir

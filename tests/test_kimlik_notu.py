@@ -50,3 +50,22 @@ def test_miftah_old_id_resolves_with_its_own_note():
     r = Library(DB).passage("miftahul-ulum/92/c001")
     assert r["sentences"][0]["id"].startswith("miftahul-ulum/92/p0")
     assert "2026-12-02" in r["note"] and "joined across pages" in r["note"]
+
+
+def test_starts_rule_splits_long_unpunctuated_text_only_at_free_starts():
+    """B16 Tur 2 (B3.2): uzun noktasız metin söz başlarından bölünür; "كما قال", "قوله وأما" bölünmez."""
+    from risale_mcp.books.klasik_serh import PART_RULES
+    from risale_mcp.sentences import StartsRule, split
+    filler = " ".join(["كلام"] * 60)
+    text = f"{filler} كما قلنا {filler} قوله وأما {filler} فإن قيل {filler} قلنا لا نسلم {filler}"
+    parts = [text[s:e].split()[:2] for s, e in split(text, rule=StartsRule(PART_RULES["telvih"]))]
+    assert parts == [["كلام", "كلام"], ["فإن", "قيل"], ["قلنا", "لا"]]
+    short = f"{' '.join(['كلام'] * 30)} فإن قيل {' '.join(['كلام'] * 30)}"
+    assert len(split(short, rule=StartsRule(PART_RULES["telvih"]))) == 1          # 120 kelimeden kısa: bölünmez
+
+
+@pytest.mark.skipif(not DB.exists(), reason="klasik veritabanı yok")
+def test_unpunctuated_work_old_id_resolves_to_parts():
+    r = Library(DB).passage("serhul-makasid/5/6/c001")
+    assert all(s["id"].startswith("serhul-makasid/5/6/p0") for s in r["sentences"])
+    assert "no punctuation" in r["note"]

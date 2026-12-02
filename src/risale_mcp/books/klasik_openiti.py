@@ -178,7 +178,10 @@ def parse(work: Work, raw_root=RAW_DIR / "openiti") -> tuple[Book, Report]:
     if work.slug in klasik_fikih.PLANS:
         return klasik_fikih.parse(work, raw_root)
     if work.slug in klasik_serh.PARSERS:
-        return klasik_serh.PARSERS[work.slug](work, raw_root)
+        book, report = klasik_serh.PARSERS[work.slug](work, raw_root)
+        if rule := klasik_serh.PART_RULES.get(work.slug):       # B16 Tur 2 (B3.2): noktasız baskı, söz başları
+            book.meta.update(unit="parca", starts_rule=rule)
+        return book, report
     plan = PLANS[work.slug]
     MARKS["removed"] = 0
     doc = openiti.load(work.source.book, raw_root)
