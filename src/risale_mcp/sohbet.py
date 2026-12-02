@@ -400,17 +400,24 @@ def marks(text: str) -> list[tuple[str, str | None, tuple[int, int]]]:
         else:
             in_block, pending = False, []
         last = 0
-        for m in MARK.finditer(line):
+        cluster: list[str | None] = []      # B16 Tur 6: kümenin sıradaki işaretlerinin sözleri
+        found = list(MARK.finditer(line))
+        for k, m in enumerate(found):
             before = line[last:m.start()]
             if in_block:
                 quote = _quote_text("\n".join(pending + [before]))
                 pending = []
+            elif cluster and not before.strip():
+                quote = cluster.pop(0)
             else:
+                cluster = []
                 inline = INLINE_QUOTE.search(before)
                 # B16 Tur 3 (C8): damgalı tercümenin sözü ("Yapay zekâ tercümesi: "…" [[…]]") alıntı değildir:
                 # işaret kaynağı gösterir, söz denetlenmez
                 own = inline is not None and TRANSLATION_BEFORE.search(before[:inline.start()])
                 quote = _quote_text(inline.group(1)) if inline and not own else None
+                if quote and (paired := _cluster_quotes(line, before, found[k:])):
+                    quote, cluster = paired[0], paired[1:]
             out.append((m.group(1), quote, (pos + m.start(), pos + m.end())))
             last = m.end()
         if in_block:
@@ -418,6 +425,33 @@ def marks(text: str) -> list[tuple[str, str | None, tuple[int, int]]]:
             if mark_only and not quoted:
                 in_block, pending = False, []
         pos += len(line) + 1
+    return out
+
+
+_QUOTES = re.compile(r"[\"“]([^\"“”]{8,})[\"”]")
+
+
+def _cluster_quotes(line: str, before: str, rest: list) -> list[str] | None:
+    """B16 Tur 6 (AH17): model art arda sözlerin işaretlerini sonda küme yazdı ("…" "…" Aynı yerde: "…" [[c006]]
+    [[c007]] [[c008]]): kümenin ilk işareti son sözü alıyor, taşınıyordu (c006 → c008, "[3] [2] [3]"). Kümede k işaret,
+    önünde tam k tırnaklı söz varsa sözler sırayla işaretlere düşer; sayılar tutmazsa bugünkü gibi (None)."""
+    size = 1
+    while size < len(rest) and not line[rest[size - 1].end():rest[size].start()].strip():
+        size += 1
+    quotes = [q.group(1) for q in _QUOTES.finditer(before)]
+    if size < 2 or len(quotes) != size or TRANSLATION_BEFORE.search(before.split(quotes[0])[0]):
+        return None
+    return [_quote_text(q) for q in quotes]
+
+
+def _clustered(line: str) -> set[str]:
+    """Satırın sonraki bir işaret kümesiyle sırayla eşlenecek sözleri (`_cluster_quotes`): işaretli sayılır."""
+    out, last, found = set(), 0, list(MARK.finditer(line))
+    for k, m in enumerate(found):
+        before = line[last:m.start()]
+        if before.strip() and INLINE_QUOTE.search(before) and _cluster_quotes(line, before, found[k:]):
+            out.update(q.group(1).strip() for q in _QUOTES.finditer(before))
+        last = m.end()
     return out
 
 
@@ -1436,8 +1470,9 @@ def unmarked_quotes(checker, text: str, read=frozenset(), note: str = UNMARKED_N
         if TRANSLATION_LINE.match(line):                # S13.17: modelin kendi tercümesi alıntı değildir
             i += 1
             continue
+        clustered = _clustered(line)
         for m in _unmarked_quotes_in(line):
-            if MARKED_AFTER.match(line, m.end()):      # işaretli söz: denetimi `check`'tedir
+            if MARKED_AFTER.match(line, m.end()) or m.group(2).strip() in clustered:   # işaretli söz: `check`'te
                 out.append(line[last:m.end()])
                 last = m.end()
                 continue

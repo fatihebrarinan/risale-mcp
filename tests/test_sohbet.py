@@ -1462,3 +1462,20 @@ def test_b16_nested_quote_inside_a_marked_quote_gets_no_mark_in_the_middle(check
     # düz tırnaklı işaretsiz söz yine aranır
     text, counts = sohbet.unmarked_quotes(checker, 'Metin "Bu söz hiçbir eserde bulunmayan uydurma bir sözdür" der.')
     assert counts["unmarked_missing"] == 1
+
+
+def test_mark_cluster_pairs_with_the_quotes_before_it():
+    """B16 Tur 6 (AH17): art arda üç sözün işaretleri sonda küme; ilk işaret son sözü alıp taşınıyordu ("[3] [2] [3]")."""
+    text = ('söylenir: "Demek, niyet bir rûhtur." "O rûhun rûhu da ihlâstır." Aynı yerde: '
+            '"Öyle ise necât, halâs ancak ihlâs iledir." [[m/c006]] [[m/c007]] [[m/c008]]')
+    assert [(i, q) for i, q, _ in sohbet.marks(text)] == [
+        ("m/c006", "Demek, niyet bir rûhtur."), ("m/c007", "O rûhun rûhu da ihlâstır."),
+        ("m/c008", "Öyle ise necât, halâs ancak ihlâs iledir.")]
+    assert sohbet._clustered(text) == {"Demek, niyet bir rûhtur.", "O rûhun rûhu da ihlâstır.",
+                                       "Öyle ise necât, halâs ancak ihlâs iledir."}
+    # sayı tutmazsa bugünkü gibi: son söz ilk işarete
+    two = 'Bir: "Demek, niyet bir rûhtur." "O rûhun rûhu da ihlâstır." [[m/c006]] [[m/c007]] [[m/c008]]'
+    assert [q for _, q, _ in sohbet.marks(two)] == ["O rûhun rûhu da ihlâstır.", None, None]
+    assert sohbet._clustered(two) == set()
+    one = '"Demek, niyet bir rûhtur." [[m/c006]] [[m/c007]]'
+    assert [q for _, q, _ in sohbet.marks(one)] == ["Demek, niyet bir rûhtur.", None]
