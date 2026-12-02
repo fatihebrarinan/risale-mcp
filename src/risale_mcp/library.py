@@ -547,6 +547,24 @@ class Library:
             out["notes"] = notes              # S13.14: bildirilen ama yazılmamış kısımlar gibi
         return out
 
+    def _signed(self, node: sqlite3.Row) -> list[dict]:
+        """B16 Tur 13: cümlenin içinde durduğu mektubun imzası: bölümün kendi imza paragrafları, yoksa üst
+        bölümlerinkiler (eserin kökü hariç), en çok `MAX_SIGNATURES`. `profile` yalnız `read_section`'ın ilk
+        sayfasında ve `get_outline`'da geliyordu; sohbet talebelerin mektubunu `get_passage`'la okuyup müellife
+        verdi (LS70: `emirdag-lahikasi/emirdag-lahikasi-2/251`, "Kardeşleriniz Sâdık, İbrahim, Zübeyr")."""
+        while node is not None and node["parent_id"]:
+            signed = []
+            for row in self.conn.execute("SELECT id, text FROM paragraphs WHERE node_id = ? AND kind = 'signature' "
+                                         "ORDER BY ord", (node["id"],)).fetchall():
+                text = row["text"] or " ".join(r[0] for r in self.conn.execute(
+                    "SELECT text FROM sentences WHERE paragraph_id = ? ORDER BY seq", (row["id"],)))
+                if text := " ".join(text.split()):
+                    signed.append({"signed": text, "section": node["id"]})
+            if signed:
+                return signed[:MAX_SIGNATURES]
+            node = self._node(node["parent_id"])
+        return []
+
     def named(self, query: str) -> list[dict]:
         """S13.12: sorguda adıyla anılan risaleler ve metinlerinin yeri (`books/risale_adlari.json`)."""
         words = search_words(query)
@@ -958,6 +976,8 @@ class Library:
                                       (node["id"],)).fetchone()[0]
             if len(rows) < total:                    # S13.14: bölümün ne kadarı okundu
                 result["of_section"] = {"sentences": len(rows), "of": total, "note": PARTIAL_PASSAGE_NOTE}
+        if signed := self._signed(node):          # B16 Tur 13: talebe mektubu get_passage'la okununca da belli olsun
+            result["signatures"] = signed
         if points := self._points_to(node, [{"id": r["id"], "text": r["text"]} for r in shown]):
             result["points_to"] = points
             result["points_to_note"] = POINTS_TO_NOTE

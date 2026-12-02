@@ -41,3 +41,12 @@ def test_profile_counts_hasiye_and_signatures(library):
     assert any("Ahmed Nazîf" in s["signed"] for s in letter["signatures"])
     assert "profile" not in library.read_section("kastamonu-lahikasi/1-105-mektuplar/31", max_words=50,
                                                  cursor="kastamonu-lahikasi/1-105-mektuplar/31/p002")
+
+
+def test_passage_gives_letter_signature(library):
+    """B16 Tur 13 (LS70): talebelerin mektubu get_passage'la okununca da imzası gelir; imzasız bölümde gelmez."""
+    students = library.passage("emirdag-lahikasi/emirdag-lahikasi-2/251/c006")["signatures"]
+    assert any("Sâdık, İbrahim, Zübeyr" in s["signed"] for s in students)
+    assert "signatures" not in library.passage("sozler/10/on-iki-hakikat/hakikat-09/c032")
+    assert "profile" not in library.read_section("kastamonu-lahikasi/1-105-mektuplar/31", max_words=50,
+                                                 cursor="kastamonu-lahikasi/1-105-mektuplar/31/p002")
