@@ -647,7 +647,8 @@ def _version() -> str:
 # `tools/list`, araç çıktısı kaydı, sohbetin model listesi): dizin listelemeleri ve ChatGPT'nin önbelleğe aldığı
 # tanımlar değişmez. Dışarıdan gelen çağrı bilinmeyen araç gibi reddedilir. Herkese açmak A5.6.
 INTERNAL_TOOLS = frozenset({"count_places", "get_lemma", "read_on"})   # get_lemma: A6.4, tefsir sunucusunda
-# read_on: S13.19.3, sohbetin Kaynaklar panelinde metnin ilk görünümü ve "devamını oku" (Risale, tefsir, klasik)
+# read_on: S13.19.3, sohbetin Kaynaklar panelinde metnin ilk görünümü ve "devamını oku" (Risale, tefsir, klasik;
+# hadiste E7.6: aynı bâbın önceki ve sonraki rivayeti)
 
 
 def _hide_internal_tools(server: MCPServer) -> None:
@@ -1157,6 +1158,17 @@ def _hadis_tools(server: MCPServer, library) -> None:
         _internal_only("count_places")
         with _tool_errors():
             return _json(library.count_places(query, limit))
+
+    @server.tool(title="Read on", annotations=read_only("Read on"), structured_output=False)
+    def read_on(
+        id: Annotated[str, Field(description="A report id; with direction, the report shown last (after) or first "
+                                             "(before).")],
+        direction: Annotated[str, Field(description="after or before; empty for the first view.")] = "",
+    ) -> str:
+        """Internal (the chat page's source panel): a report, and the report before or after it in its chapter."""
+        _internal_only("read_on")
+        with _tool_errors():
+            return _json(library.read_on(id, direction))
 
     @server.tool(title="Search by meaning", annotations=read_only("Search by meaning"), structured_output=False)
     def semantic_search(

@@ -144,3 +144,45 @@ def test_cite_names_the_source(lib):
     # B11: hadis kitapları OpenITI'den (CC BY-NC-SA 4.0: kaynak gösterilir)
     out = lib.cite_reports([{"id": "musned/14870"}, {"id": "bukhari/1"}])
     assert all(line.endswith(" (OpenITI)") for line in out["bibliography"].splitlines())
+
+
+# ------------------------------------------------------------------ E7: künyeler ve panelin devamı
+
+def _needs_kunye(lib):
+    if not lib._has_kunye():
+        pytest.skip("hadis.db künyesiz (önce rivayet_kunye build, sonra hadis_db)")
+
+
+def test_a_report_lists_the_groups_sharing_its_wording(lib):
+    _needs_kunye(lib)
+    r = lib.report("muslim/1907")
+    assert r["parallels"] and all(g["id"].startswith("kunye/") for g in r["parallels"])
+    assert "not a ruling" in r["parallels_note"]
+    group = lib.parallels(r["parallels"][0]["id"])["groups"][0]
+    assert "muslim/1907" in [m["id"] for m in group["members"]] and sum("core" in m for m in group["members"]) == 1
+
+
+def test_cite_takes_a_group_id(lib):
+    _needs_kunye(lib)
+    kid = lib.report("muslim/1907")["parallels"][0]["id"]
+    out = lib.cite_reports([{"id": kid}, {"id": "kunye/99999999"}])
+    assert out["sources"][0]["status"] == "ok" and out["sources"][0]["cite_as"].startswith(f"Rivayet künyesi {kid}")
+    assert out["sources"][1]["status"] == "problem"
+
+
+def test_unknown_group_and_report_are_errors(lib):
+    _needs_kunye(lib)
+    with pytest.raises(LibraryError):
+        lib.parallels("kunye/99999999")
+    with pytest.raises(LibraryError):
+        lib.parallels("bukhari/99999999")
+
+
+def test_panel_reads_on_within_the_chapter(lib):
+    first = lib.read_on("bukhari/2")
+    assert first["more_before"] and first["more_after"] and first["sentences"][-1]["target"]
+    after = lib.read_on("bukhari/2", "after")
+    assert after["sentences"][-1]["id"] == "bukhari/3" and after["sentences"][0]["heading"]
+    assert not lib.read_on("bukhari/1")["more_before"]
+    with pytest.raises(LibraryError):
+        lib.read_on("bukhari/1", "before")

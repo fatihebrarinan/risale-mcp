@@ -174,6 +174,51 @@ class HadisLibrary(Library):
         out["note"] = UNIT_NOTE
         return out
 
+    # ------------------------------------------------------------ sohbetin Kaynaklar paneli (E7.6)
+
+    def read_on(self, ident: str, direction: str = "") -> dict:
+        """Panelin hadis metni (S13.19.3 biçimi): ilk görünümde rivayet (senet ve metin ayrı paragraf), `direction`
+        (after, before) ile aynı bâbın sonraki ya da önceki rivayeti, kendi künyesiyle başlıkta. Bâb sınırında durur."""
+        if direction not in ("", "after", "before"):
+            raise LibraryError("direction is after, before or empty.")
+        uid = ident.split("#", 1)[0].strip()
+        row = self._panel_row("u.id = ?", (uid,))
+        if row is None:
+            raise LibraryError(f"No report with id {uid!r}.")
+        if not direction:
+            return {"section_ref": _cite(row), "sentences": self._panel_parts(row, target=True),
+                    "more_before": self._neighbour(row, "before") is not None,
+                    "more_after": self._neighbour(row, "after") is not None}
+        nxt = self._neighbour(row, direction)
+        if nxt is None:
+            raise LibraryError("No other report in this chapter in that direction.")
+        out = {"sentences": self._panel_parts(nxt, target=False, heading=True),
+               f"more_{direction}": self._neighbour(nxt, direction) is not None}
+        if direction == "before":
+            out["anchor_heading"] = [_cite(row)]
+        return out
+
+    def _panel_row(self, where: str, args: tuple):
+        return self.conn.execute(
+            "SELECT u.*, b.title AS book_title, b.author FROM lib_units u JOIN lib_books b ON b.key = u.book"
+            f" WHERE {where}", args).fetchone()
+
+    def _neighbour(self, row, direction: str):
+        op, order = (">", "ASC") if direction == "after" else ("<", "DESC")
+        return self._panel_row(f"u.book = ? AND u.node_id = ? AND u.seq {op} ? ORDER BY u.seq {order} LIMIT 1",
+                               (row["book"], row["node_id"], row["seq"]))
+
+    @staticmethod
+    def _panel_parts(row, target: bool, heading: bool = False) -> list[dict]:
+        if row["isnad"] and row["matn"]:
+            parts = [{"id": row["id"] + "#isnad", "p": row["id"] + "#isnad", "text": row["isnad"], "target": False},
+                     {"id": row["id"], "p": row["id"], "text": row["matn"], "target": target}]
+        else:
+            parts = [{"id": row["id"], "p": row["id"], "text": row["text"], "target": target}]
+        if heading:
+            parts[0]["heading"] = [_cite(row)]
+        return parts
+
     # ------------------------------------------------------------ künyeler (E7)
 
     def _has_kunye(self) -> bool:

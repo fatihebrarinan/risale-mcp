@@ -497,7 +497,12 @@ class Kutuphaneler:
         p, node, heading, more_before, more_after). Tefsir ve klasikte iç araç `read_on`; sunucu onu henüz
         tanımıyorsa (kod gönderilmeden önce) ilk görünüm eski yoldan, devamsız gelir."""
         if kutuphane == "hadis":
-            if direction:                                       # hadisin devamı E7'de
+            # E7.6: iç araç `read_on` (aynı bâbın önceki ve sonraki rivayeti); sunucu onu henüz tanımıyorsa (kod
+            # gönderilmeden önce) ilk görünüm eski yoldan, devamsız gelir
+            body, error = await self.call("hadis", "read_on", {"id": ident, "direction": direction})
+            if not error:
+                return json.loads(body)
+            if direction:
                 raise LookupError(ident)
             body, error = await self.call("hadis", "get_hadith", {"id": ident})
             if error:

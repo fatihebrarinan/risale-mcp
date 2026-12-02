@@ -1822,7 +1822,7 @@ function joinParagraphs(a, b) {          // aynı paragrafın iki yükü tek par
 }
 
 function readOnButtons(lib, data, token) {
-  if (lib === "hadis" || data.more_before === undefined) return;
+  if (data.more_before === undefined) return;      // E7.6: hadiste de (aynı bâbın rivayetleri)
   const flow = $("metin-akis");
   const make = (dir) => {
     const b = tx("button", "devam-dugme", dir === "once" ? "↑ Öncesi" : "Devamı ↓");
@@ -1869,7 +1869,8 @@ async function readOn(lib, dir, token) {
       // de olabilir, fark ölçülerek düzeltilir)
       const keep = top.firstElementChild || top;
       const before = keep.getBoundingClientRect().top;
-      if (data.anchor_heading && data.anchor_heading.length) top.before(tx("h5", "ara-baslik", data.anchor_heading.join(" › ")));
+      if (data.anchor_heading && data.anchor_heading.length && !top.matches("h5"))
+        top.before(tx("h5", "ara-baslik", data.anchor_heading.join(" › ")));
       flow.prepend(nodes);
       joinParagraphs(lastNew, top);
       scroller.scrollTop += keep.getBoundingClientRect().top - before;
