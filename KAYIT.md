@@ -549,8 +549,8 @@ ve sırası `docs/tefsir-pilot-degerlendirme.md` "Nihai adım listesi"nde.
   bâbların kimlikleri kaymadı; bir yerde kitâb ve bâb adı başlığa katıldı). Hadis manifestosu kabul edildi (3 silinen,
   7.198 metni değişen: "Z" düştü). Vektörler: 7.199 yeniden (0,61 M token). Risale sunucusunda Hadith API dereceleri
   `hadis.EXCLUDED_GRADERS` ile süzülür (Elbânî 168, Zübeyr Ali Zâî 168 rivayetteydi; bir Tirmizî rivayeti dereceli
-  değil artık). Eşleme yeniden koşuldu: eş-Şemâil'in bir bağı geldi (E10'dan beri koşulmamıştı). Not: Hadith API
-  listesindeki Salim el-Hilâlî de Elbânî'nin talebesidir (8 rivayet, genel veritabanı), karar kullanıcıda.
+  değil artık). Eşleme yeniden koşuldu: eş-Şemâil'in bir bağı geldi (E10'dan beri koşulmamıştı). Salim el-Hilâlî
+  de çıktı (Elbânî'nin talebesi, 8 rivayet; kullanıcının kararı, aynı gün).
 - B15.6 Genel sayfada Risale-i Nur kapatılabilir (Ayarlar › Kütüphaneler; tarayıcıda `sohbet:risale-kapali`).
   Sunucu (`Chat.ask` `risale_off`, `Closed`): Risale araçları gitmez (Kur'ân'ın `get_ayah`'ı kalır), talimatın Risale
   kuralları düşer, `kutuphaneler.RISALE_CLOSED` eklenir; öbür kütüphanelerin ve Kur'ân'ın sonuçlarından Risale alanları

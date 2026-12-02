@@ -82,8 +82,8 @@ ATTRIBUTION = {"hadith_api": "Hadith API (github.com/fawazahmed0/hadith-api), Un
 # `data/library/hadis/kutub/`'tan (`hadis_openiti.py`). Sanadset rivayet kaynağı değildir (`--sanadset` eskisini kurar).
 LIBRARY_COLLECTIONS = ("bukhari", "muslim", "abudawud", "tirmidhi", "nasai", "ibnmajah", "malik")
 # B15.5 (kullanıcının kararı, 2026-12-02; bir kullanıcının geri bildirimi): Hadith API'nin derece listesinden Ehl-i
-# Hadis çizgisindeki iki âlimin dereceleri alınmaz. Öbür âlimlerin dereceleri kalır.
-EXCLUDED_GRADERS = frozenset({"Al-Albani", "Zubair Ali Zai"})
+# Hadis çizgisindeki âlimlerin dereceleri alınmaz (Salim el-Hilâlî Elbânî'nin talebesi, aynı gün eklendi). Öbürleri kalır.
+EXCLUDED_GRADERS = frozenset({"Al-Albani", "Zubair Ali Zai", "Salim al-Hilali"})
 
 
 def kept_grades(grades) -> tuple[tuple[str, str], ...]:
