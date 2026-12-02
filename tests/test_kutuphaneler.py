@@ -258,6 +258,51 @@ def test_foreign_quote_mended_in_place_and_unfound_stays_unverified():
     assert by_id["tefsir:taberi/2/286/p011"]["unverified"] and checked.counts["unverified"] == 1
 
 
+class Neighbours(Readable):
+    """get_passage komşularıyla (context) ve cite aralıkla ("a..p035")."""
+
+    def _range(self, ident):
+        first, _, last = ident.partition("..")
+        if not last:
+            return [first]
+        last = f"{first.rpartition('/')[0]}/{last}"
+        ids = sorted(self.texts)
+        return ids[ids.index(first):ids.index(last) + 1] if first in ids and last in ids else []
+
+    async def call(self, name, args):
+        if name == "get_passage" and args.get("context"):
+            self.calls.append((name, args))
+            ids = sorted(self.texts)
+            i = ids.index(args["id"])
+            return json.dumps({"sentences": [{"id": x, "text": self.texts[x], "target": x == args["id"]}
+                                             for x in ids[max(0, i - 1):i + 2]]}), False
+        if name == "cite":
+            self.calls.append((name, args))
+            out = []
+            for n, item in enumerate(args["sources"], 1):
+                body = " ".join(self.texts[x] for x in self._range(item["id"]))
+                ok = body and (not item.get("quote") or all(
+                    p.strip() in body for p in item["quote"].replace("...", "…").split("…")))
+                out.append({"n": n, "id": item["id"], "status": "ok" if ok else "problem",
+                            "cite_as": f"Eser › {item['id']}", "source_name": "OpenITI",
+                            **({} if ok else {"problem": "The quoted words are not in these sentences."})})
+            return json.dumps({"sources": out}), False
+        return await super().call(name, args)
+
+
+def test_foreign_quote_across_two_parts_becomes_a_range():
+    """B16 Tur 14 (BS74): alıntı basılı sayfa sınırında bölünen iki parçaya yayılıyor, model yalnız ikincisini
+    gösterdi: iki parçalık aralığa taşınır, "doğrulanamadı" olmaz."""
+    texts = {"bursevi/18/64-65/p034": "لا يزيد فى كماله بل كل منهما من حيث هو بالنظر",
+             "bursevi/18/64-65/p035": "الى ذاته مع قطع النظر كمال محض لا يتصور فى واحد منهما نقصان أصلا",
+             "bursevi/18/64-65/p036": "كلام آخر"}
+    text = ('Ona göre: "كل منهما من حيث هو بالنظر الى ذاته ... كمال محض لا يتصور فى واحد منهما نقصان أصلا" '
+            '[[tefsir:bursevi/18/64-65/p035]] Son.')
+    checked = _check_with_tools(text, {"tefsir": Neighbours(texts)})
+    assert [s["id"] for s in checked.sources] == ["tefsir:bursevi/18/64-65/p034..p035"]
+    assert not checked.sources[0].get("unverified")
+
+
 # ---------------------------------------------------------------- uzak istemci: gerçek bir HTTP sunucusuna
 
 def _free_port() -> int:

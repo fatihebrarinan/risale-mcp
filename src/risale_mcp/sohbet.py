@@ -1115,6 +1115,17 @@ def _foreign_fix(tool, kutuphane: str, local: str, quote: str, segment: str,
     if (body := source_text(local)) and (got := fit(body)):
         return local, *got
     tried.add(local)
+    # B16 Tur 14 (BS74): alıntı iki komşu parçaya yayılıyor (Bursevî'de p034 basılı sayfanın sonunda cümle ortasında
+    # biter, p035 sürdürür; model "…بالنظر الى ذاته … كمال محض…" yazıp yalnız p035'i gösterdi): aynı bölümde önceki ya da
+    # sonraki parçayla birlikte iki parçalık aralık denenir
+    if not hadis and ".." not in local:
+        near = call("get_passage", {"id": local, "context": 1})
+        row = [(x["id"], x["text"]) for x in (near or {}).get("sentences", [])
+               if x.get("id", "").rpartition("/")[0] == local.rpartition("/")[0]]
+        at = next((i for i, (ident, _) in enumerate(row) if ident == local), None)
+        for a, b in ((at - 1, at), (at, at + 1)) if at is not None else ():
+            if 0 <= a and b < len(row) and (got := fit(f"{row[a][1]} {row[b][1]}")):
+                return f"{row[a][0]}..{row[b][0].rpartition('/')[2]}", *got
     # aday yerler: alıntının en uzun kelimeleri, aynı eserde; bir kelime yanlışsa daha azıyla
     longest = max(pieces, key=len)
     words = sorted(dict.fromkeys(w for w in re.findall(r"\w+", longest) if len(w) >= 3), key=len, reverse=True)
