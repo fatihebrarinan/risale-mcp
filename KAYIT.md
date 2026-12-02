@@ -1665,7 +1665,7 @@ onaylıyorum, c onaylıyorum, d uygun, B11 biçim ve kapsam önerilerin uygun, B
   `masa-b9`: kod ve `turk.json` önce oraya gönderildi, `d1-masa.py --hepsi` ve `oku-veri.py --gonder`). Taslak
   sunucusunun veritabanları yereldekinden eskiydi (platform orada 13 müfessirle kuruluyordu): `taslak-sunucu.sh veri`
   ile eşitlendi (tefsir dışında `ozet` aynı; tefsirde ikisi de 15 eser, aynı cümle sayısı), platform sunucuda yeniden
-  kuruldu ve gönderildi (`oku-b9`, 15 müfessir). Masa eşitlemeden önceki veriyle kuruldu. İkinci Türk hattı kaynağı: bağımsız olanı yok (Hayrat'a
+  kuruldu ve gönderildi (`oku-b9`, 15 müfessir). Masa eşitlenmiş veriyle yeniden kuruldu (`masa-b9b`, 183 birim, 15 dk; klasik taraması tek geçişte, 512825f), platform 15 müfessirle yeniden gönderildi. İkinci Türk hattı kaynağı: bağımsız olanı yok (Hayrat'a
   yazılabilir).
 - B11 **Kaynakçada kaynak adı.** `cite`'ın kaynakça satırı kaynağın adıyla biter: "[1] Sözler › … › “…” (e-Risale)";
   ad eserin izin kaydından (`works.permission` → `permissions.SOURCE_LABELS`; yerel profilde risale.online ve
