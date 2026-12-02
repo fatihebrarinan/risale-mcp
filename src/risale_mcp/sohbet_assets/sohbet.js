@@ -847,7 +847,44 @@ function renderExamples() {
     b.append(el("span", "ornek-tur", esc(label)), el("span", "", esc(q)));
     return b;
   }));
+  reserveExamples(all);
 }
+
+// B15.4 (kullanıcının isteği, 2026-12-02): örnekler değişince kutunun yüksekliği değişip ayna, başlık ve "Başka örnekler"
+// kaymasın. Kutu, bu sette olabilecek en uzun kartlara göre yer ayırır: her sorunun kartı sütun genişliğinde ölçülür,
+// en yükseği görünen satır sayısıyla çarpılır. Genişlik değişince yeniden. Dar ekranda sayfa ortalanmaz ve "Başka
+// örnekler" kartların üstündedir (CSS): kartların altında kayacak bir şey yok, yer ayrılmaz.
+function reserveExamples(all) {
+  const box = $("ornekler");
+  box.style.minHeight = "";
+  if (matchMedia("(max-width: 599.98px)").matches) return;
+  const cards = [...box.children].filter((c) => getComputedStyle(c).display !== "none");
+  if (!cards.length) return;
+  const width = cards[0].getBoundingClientRect().width;
+  if (!width) return;                     // görünmüyor (konuşma açık): açılınca yeniden
+  const cols = new Set(cards.map((c) => Math.round(c.getBoundingClientRect().left))).size;
+  const rows = Math.ceil(cards.length / cols);
+  const probe = el("button", "ornek");
+  Object.assign(probe.style, { position: "absolute", visibility: "hidden", display: "flex", width: `${width}px`, left: "-9999px" });
+  document.body.append(probe);
+  let tallest = 0;
+  for (const [label, questions] of all) {
+    for (const q of questions) {
+      probe.replaceChildren(el("span", "ornek-tur", esc(label)), el("span", "", esc(q)));
+      tallest = Math.max(tallest, probe.getBoundingClientRect().height);
+    }
+  }
+  probe.remove();
+  const gap = parseFloat(getComputedStyle(box).rowGap) || 0;
+  box.style.minHeight = `${Math.ceil(rows * tallest + (rows - 1) * gap)}px`;
+}
+const shownExamples = () => (!GENEL || state.base === RISALE_ONLY ? EXAMPLES : EXAMPLES_GENERAL);
+let examplesWidth = 0;
+addEventListener("resize", () => {
+  const w = $("ornekler").getBoundingClientRect().width;
+  if (w && Math.abs(w - examplesWidth) > 1) { examplesWidth = w; reserveExamples(shownExamples()); }
+});
+document.fonts?.ready.then(() => reserveExamples(shownExamples()));   // yazı tipi gelince kartlar büyüyebilir
 
 // ------------------------------------------------------------ cevaplar
 

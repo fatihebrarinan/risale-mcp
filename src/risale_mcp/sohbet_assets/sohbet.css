@@ -155,7 +155,7 @@ main > * { max-width: 760px; margin-left: auto; margin-right: auto; }
   mask: var(--ayna) center / contain no-repeat; filter: none; opacity: .9; }
 .bos h2 { font-family: var(--serif); font-weight: 600; font-size: clamp(1.5rem, 3vw, 1.9rem); margin: 0 0 22px; }
 .ornekler { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; width: 100%; max-width: 680px;
-  text-align: left; }
+  text-align: left; align-content: start; }   /* B15.4: yüksekliği sohbet.js `reserveExamples` ayırır */
 .ornek { display: flex; flex-direction: column; gap: 3px; background: var(--card); border: 1px solid var(--line);
   border-radius: 12px; padding: 11px 14px; color: var(--fg); font-size: .9rem; line-height: 1.45; text-align: left;
   transition: border-color .15s, transform .15s, box-shadow .15s; }
@@ -169,7 +169,8 @@ main > * { max-width: 760px; margin-left: auto; margin-right: auto; }
 .baska-ornek:hover { color: var(--fg); background: var(--soft); }
 .baska-ornek svg { width: 15px; height: 15px; }
 @media (max-width: 599.98px) {
-  .ornekler { grid-template-columns: 1fr; }
+  .ornekler { grid-template-columns: 1fr; order: 2; }
+  .baska-ornek { order: 1; margin: -14px 0 8px; }   /* B15.4: kartların üstünde, örnekler değişince yeri oynamaz */
   .ornek:nth-child(n+5) { display: none; }
   .bos { justify-content: flex-start; padding-top: 4vh; }
   .ayna { width: clamp(76px, 12vh, 110px); margin-bottom: 8px; }
