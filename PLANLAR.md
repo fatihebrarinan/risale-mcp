@@ -105,7 +105,7 @@ Tefsir verisine D5 kuyruğu durunca tek dokunuş (B3, E6): D5 2026-11-30'da bitt
 | Sıra | Kimlik | İş | Eski adı |
 |---:|---|---|---|
 | 1 | B16 | Okuma turları: her turda 5 yeni soru, iki yoldan; inceleme, tespit, düzeltme (B15.8–B15.10 katıldı) | |
-| 2 | E7 | Hadis: (a) rivayet grupları, (c) yalnız Türkçe aktarılan hadisler | HA7 |
+| 2 | E7 | Hadis: (a) rivayet künyeleri (senet ayırma dahil), (c) yalnız Türkçe aktarılan hadisler, (d) rivayetin devamı | HA7 |
 | 3 | S13.19.4 | Defter: alıntıyı kişisel deftere kaydetmek | S13 (9) |
 | 4 | S13.19.5 | Okuma platformuyla bağ ("bu bölüm hakkında sor") | S13 (6) |
 | 5 | S13.19.6 | Cevap uzunluğu: kısa ya da ayrıntılı | S13 (9) |
@@ -127,11 +127,49 @@ Tefsir verisine D5 kuyruğu durunca tek dokunuş (B3, E6): D5 2026-11-30'da bitt
   - S13.19.5 Okuma platformuyla bağ ("bu bölüm hakkında sor").
   - S13.19.6 Cevap uzunluğu: kısa ya da ayrıntılı.
 - E7 **Hadis tarafını derinleştirmek** (kullanıcının kararı, 2026-11-22; kullanımda hadis eklentisi Risale'yi geçti,
-  2026-11-20–22): (a) hadis – hadis rivayet grupları (Y2.1'in kalanı): aynı hadisin rivayetleri, lafızla (mekanik);
-  (c) yalnız Türkçe aktarılan hadisler (HA7, 101 aday cümle, Adım 4): künye varsa künyenin bölgesinde aranır. (b) yeni
-  kitaplar "Sonra"da. (d) Kaynaklar panelinde rivayetin "devamı": aynı bâbın önceki ve sonraki rivayeti (S13.19.3'ten,
-  kullanıcının kararı 2026-12-02). Ön çalışma ve karar listesi: `docs/e7-on-calisma.md` (2026-11-25). **E7'nin ilk adımı:**
-  raporun sonundaki beş kararı kullanıcıya sormak; kullanıcı onları E7'nin başında verecek (2026-11-25).
+  2026-11-20–22): (a) rivayet künyeleri, (c) yalnız Türkçe aktarılan hadisler (HA7), (d) Kaynaklar panelinde
+  rivayetin "devamı": aynı bâbın önceki ve sonraki rivayeti (S13.19.3'ten, kullanıcının kararı 2026-12-02). (b) yeni
+  kitaplar "Sonra"da. Ön çalışma: `docs/e7-on-calisma.md` (2026-11-25), betikler `scripts/e7/`. **Kararlar verildi
+  (kullanıcı, 2026-12-02); başlamak kullanıcının sözüyle** ("plana yaz, henüz başlama"). **Ölçüt: hatayı en aza
+  çekmek** (kullanıcının sözü): şüphede bağ kurulmaz, kapsam ondan sonra gelir.
+  - E7.1 **Senet ayırma** (1a; künyelerden önce, bütün kitaplarda). Metni senetten ayrı yedi kitap (Kütüb-i Sitte,
+    Muvatta) dışındakilerde rivayetin metni bulunur, dayanağı her rivayette `split` alanında (kimliğe girmez):
+    `kaynak` (baskı ayırmış: yedi kitap), `isaret` (baskının «…»'ı: Müsned, Dârimî, İbn Hibbân, Mu'cem, Müstedrek,
+    Şemâil'de %82–99; Mecma'nın "رواه …" ve Kenz'in tahric kuyruğu kesilir; Feyz ve Keşfü'l-Hafâ'da (…) içindeki
+    hadis; Şifâ'nın «3» dipnot numaraları önce atılır), `kural` (yalnız Peygambere geçişte durursa: "…عن النبي ﷺ
+    قال", "قال رسول الله ﷺ"; yedi kitapta altın ayrımla ölçüldü, senetten 4+ kelime sızıntı %2,4; "son râviden
+    sonra قال/أن" ve işaretsiz durumlar %35–51 sızdırdığı için kullanılmaz), `yok`. **`yok` olan rivayet tahminle
+    ayrılmaz** (kullanıcının kararı, (ii) yolu): bütün metniyle durur, "senedi ayrılmadı" diye işaretlenir, künyeye
+    yalnız katılır (aşağıda). Zincir kelimelerini (حدثنا, أخبرنا, "عن فلان") taşıyan 5'li diziler eşleşmede
+    kullanılmaz. Çıktı: kitap başına rapor (dayanak payları, `yok` sayısı, örnekler; kural yedi kitapta yeniden
+    ölçülür). Ölçüm betiği `scripts/e7/senet_deneme.py` (2026-12-02: yedi kitapta kural rivayetlerin %63'ünde Peygambere
+    geçişte durur; öbür kitaplarda `yok` tahmini 170 binin ≈%2–3'ü, kesin sayı raporda).
+  - E7.2 **Künyeler** (kullanıcının kararı: grup değil künye, ama zincirlemesiz). Künye yeni veri türüdür: lafzı
+    ortak rivayetler, mekanik; araçlar "aynı hadis" demez ("shares wording"), hüküm yok. Eşleşme rivayetin bütününe
+    değil **lafız aralığına** göredir: iki rivayet üçüncü bir rivayetin ancak aynı aralığını paylaşıyorsa
+    birleşir (Buhârî 110 gibi birkaç hadis taşıyan rivayet birden çok künyede durur); üye künyenin ortak lafzıyla
+    doğrudan eşleşmeli, dolaylı benzerlik yetmez; çok büyüyen künye (60+ rivayet) raporda elle bakılır. Eşik:
+    kapsama (kısa olanın dizilerinin ötekinde geçen payı) 0,6 ve en az 3 ortak dizi, ilk deneme; kesin eşik
+    kullanıcı örneklemi okuyunca. Künyeyi `split` `kaynak`, `isaret`, `kural` olan rivayetler kurar; `yok` olan
+    yalnız var olan künyeye katılır (bütün metni künyenin ortak lafzını kapsıyorsa), künye açmaz, iki künyeyi
+    bağlamaz. Kenz ve Mecma derleme oldukları için birçok künyeye girer (doğru, künyeler kalabalık görünür).
+    Çıktı: rapor (künye boyutları, en büyük 20, 40'lık örneklem); kullanıcı okur, eşik ondan sonra.
+  - E7.3 **Kitabın kendi bağları:** Müslim'in metinsiz "بمثله / نحوه" rivayetleri (≈1.000) önceki rivayete,
+    Tirmizî'nin "وفي الباب عن …" listeleri (1.226) künyede Tirmizî'nin sözü olarak (rivayetlerle eşlemek sonra).
+  - E7.4 **Kimlik ve araçlar** (kullanıcının kararı): kimlik özgün ve sıralı `kunye/N` (alanlar arası
+    `hadis:kunye/N`); kimlik kaydı yeniden üretilemez, depoda `.json.gz` (`books/kimlik_eslemesi` gibi). Yeniden
+    kurulumda yeni kümeler eskilerle ortak üyeleriyle eşlenir: bölünende büyük parça eski kimliği, küçük parça yeni
+    kimlik ve "kunye/N'den ayrıldı" notu alır; birleşende biri yaşar, öbürü takma ad olur (araçlar sessizce çözer);
+    kimlik silinmez, yeniden verilmez. Üye kaydı: rivayet kimliği, ortak lafzın kelime aralığı, puan, `split`.
+    Görünen ad ortak lafzın ilk kelimeleri ("Künye 1: «إنما الأعمال بالنيات…» (14 rivayet, 6 kitap)"); `cite` ile
+    atıf. Sahâbî (senedin son halkası) künyede bilgi olarak durur, sahâbîye göre ayrı künye kurulmaz, mütâbi ve
+    şâhid terimleri konmaz. Görünür: hadis sunucusunda `get_hadith` (rivayetin künyeleri) ve yeni `get_kunye`;
+    Risale'nin `find_hadith`'i künyeye bağ verir; sohbetin Hadis çalışması ve (d). Araç çıktısı kaydı (H0).
+  - E7.5 **(c) Yalnız Türkçe aktarılan hadisler** (kullanıcının kararı): benzerliği 0,5'in üstündeki 38 söz, ilk üç
+    adayıyla iki kör okuyucuya (model) verilir; ikisi aynı rivayet derse "okumayla bulundu" (Adım 9'un kuralı).
+    Okumalar yalnız yerelde (hadisçi görmeden çıkmaz); iş `scripts/d1-arka.sh` ile. Örneklemde hadis olmadığı
+    görülen 4 cümle okumaya girmez, kural Adım 4'te düzeltilir. Künyeler kurulunca eşleşen söz künyeye bağlanır.
+  - E7.6 **(d) Rivayetin devamı** Kaynaklar panelinde (yukarıda).
 - B9 **Türk hattının iki kaynağı** (S7'nin açığı, 2026-11-21): Diyanet baskısının Türk hattıyla risaleoku'nun Türk hattı
   arasındaki küçük işaret farkları (ör. durak işaretleri) bakılmadı; kaynak risaleoku. Kısa karşılaştırma, rapor.
   Diyanet'in metni toplu indirilmez (Başkanlığın reddi, 2026-11-12): Tanzil'e karşı işaret işaret karşılaştırma ve

@@ -78,3 +78,21 @@ dersi). Aday, okunmadan bağ olamaz.
    ama yalnız benzerliği 0,5'in üstündeki 38 sözle başlamak; okuma `scripts/d1-arka.sh` ile (model çağrısı).
 5. **(c) Liste temizliği:** örneklemde hadis olmadığı görülen 4 cümle (Ermeni fedâileri, İmam Şâfiî'den nakil, "hiç
    hadis yoktur" iddiası, genel cümle) okumaya girmesin mi? Öneri: girmesin, kural Adım 4'te düzeltilsin.
+
+## Kararlar (kullanıcı, 2026-12-02)
+
+Beşi de verildi; ayrıntı ve adımlar `PLANLAR.md` › E7 (E7.1–E7.6). Başlamak kullanıcının sözüyle. Ölçüt: **hatayı en
+aza çekmek**, şüphede bağ kurulmaz.
+
+1. **Künye** (çift bağ değil), ama zincirlemesiz: eşleşme rivayetin bütününe değil lafız aralığına göre, üye
+   künyenin ortak lafzıyla doğrudan eşleşir.
+2. **Eşik** kapsama 0,6 ve en az 3 ortak dizi, ilk deneme; kesin eşik örneklem okununca.
+3. **Kapsam: bütün kitaplar, önce senet ayırma** (E7.1). Ölçüm `scripts/e7/senet_deneme.py`: öbür kitapların çoğunda
+   baskının «…» işareti var (%61–99; Kenz, Feyz, Keşfü'l-Hafâ'nın kendi düzeni var). İşaretsizlerde kural yalnız
+   Peygambere geçişte güvenilir (yedi kitapta altın ayrımla: senetten 4+ kelime sızıntı %2,4; öbür durumlar
+   %35–51). Ayrılamayan rivayet tahminle ayrılmaz: bütün metniyle, "senedi ayrılmadı" işaretiyle, yalnız var olan
+   künyeye katılır, künye açmaz, iki künyeyi bağlamaz.
+4. **Kimlik:** künye ayrı veri türü, özgün sıralı kimlik `kunye/N`, kayıt depoda; bölünme ve birleşmede takma ad,
+   kimlik silinmez ve yeniden verilmez.
+5. **(c):** benzerliği 0,5'in üstündeki 38 söz iki kör okuyucuyla, okumalar yalnız yerelde; hadis olmadığı görülen 4
+   cümle okumaya girmez.
