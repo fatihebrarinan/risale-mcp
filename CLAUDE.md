@@ -525,6 +525,20 @@ Adımların geçmişi `KAYIT.md`'dedir (2026-11-19'a kadar `PLANLAR.md` "Kayıt"
   `data/dist/hadis/hadis.db` (`build_db --profile hadis` reddeder), `hadis_library.HadisLibrary`, vektörler
   `hadis_vectors.py` (yalnız metin). Kimlik baskının numarası (`musned/14870`, tekrar `-2`, numarasız kitapta sıra
   `sifa/s00007`). `search_hadith(query?, narrator?)`: `narrator` senette; `ابن`/`بن` dizinde ve sorguda bir.
+- **Rivayet künyeleri (E7, 2026-12-02):** lafzı ortak rivayetler, mekanik ("aynı hadis" hükmü değil). Senet ayırma
+  `hadis_senet.py` (`rapor` → `data/interim/hadis/e7-senet.md`): yedi kitapta baskının ayrımı (`kaynak`), öbürlerinde
+  baskının «…» işareti (`isaret`), işaretsizde yalnız Peygambere geçiş kuralı (`kural`), olmazsa `yok` (tahmin
+  yok). Künye `rivayet_kunye.py` (`build [--kayit]`, `rapor` → `e7-kunye.md`, `e7-kunye-orneklem.md`;
+  `data/library/hadis/kunye.json`): 5'li diziler, yıldız düzeni (en kısa ayrılmış rivayet çekirdek, üye çekirdeğin
+  dizilerinin ≥0,6'sını taşır; kısa kalıplarda üyenin kendi dizilerinin ≥0,3'ü de), `yok` rivayet yalnız katılır;
+  "بمثله / نحوه" rivayeti bâbda önündekine (`method: kitap`); Tirmizî'nin "وفي الباب" sözü ayrı. **Kimlikler
+  `kunye/N` kalıcıdır**: kayıt `books/kunye_kayit.json.gz` (depoda, yeniden üretilemez), yalnız kabul edilen kurulum
+  `--kayit` ile yazar; birleşen takma ad, bölünen yeni kimlik ve `split_from`, dağılan `retired`; kimlik silinmez,
+  yeniden verilmez. `hadis_db` `lib_kunye*`, `lib_fil_bab`; araçlar `get_hadith` `parallels`, `get_parallels`,
+  `cite` `kunye/N`'yi alır; genel veritabanında isteğe bağlı `hadith_kunye` (şema sürümü artmadı), `find_hadith`
+  ve `get_hadith` `parallels`. Eşik 0,6 ilk denemedir, kesin eşik kullanıcının örneklemi okumasından sonra.
+  Sohbetin Kaynaklar panelinde hadis rivayetinin öncesi ve devamı (E7.6): hadis sunucusunun iç aracı `read_on`, aynı
+  bâbda. Yalnız Türkçe aktarılan hadislerin kör okuması `hadis_turkce_okuma.py` (E7.5, yalnız yerelde).
 - **Üç bağdaştırıcı:** `risale` (genel profil) ve `hadis` aynı makinede (`mcp.risalemcp.com/mcp`, `hadis.risalemcp.com/mcp`; servis
   `risale-mcp-hadis`, 127.0.0.1:8001; `scripts/deploy.sh [--code] [--hadis]`); `tefsir` ayrı makinede (`tefsir-mcp`,
   Hetzner CAX21, Falkenstein, Tailscale `100.98.98.62`, servis `risale-mcp-tefsir` :8002; `scripts/tefsir-sunucu.sh

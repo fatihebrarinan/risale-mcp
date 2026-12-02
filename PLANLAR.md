@@ -85,6 +85,8 @@ Haber ve kararlar ilgili işin maddesine ya da "Bekleyen"e yazılır. `tests/tes
   (`docs/e5-dizin-metni-taslagi.md`); okuma platformunun karşılaması (`read.ayinedar.org/#/~hosgeldin`) ve ilk davetler
   (`scripts/sunucu.sh taslak davet <e-posta>`); E8.6 için
   Arapça okuyan bir denetçi.
+  E7 (dal `worktree-e7`, yayında değil): künye örnekleminin okunması ve kesin eşik (`data/interim/hadis/e7-kunye-orneklem.md`),
+  Türkçe hadislerin kör okumasının sonucu (`data/interim/hadis/turkce-okuma/sonuc.md`), dalın ana dala alınması ve yayın.
 - **Tarihli hatırlatmalar:** ≈2026-12-02 sohbet denemesinin sonu: `sohbet usage` ve `geri-bildirim --days 7`
   (sunucuda `.venv/bin/python -m risale_mcp.sohbet …`; başlangıç kaydı
   `data/interim/sohbet/deneme-baslangic-20261125.md`), kullanımdan öğrenmenin ilk turu ("Yön"). ≈2026-12-04 e-posta
@@ -128,8 +130,12 @@ Tefsir verisine D5 kuyruğu durunca tek dokunuş (B3, E6): D5 2026-11-30'da bitt
   2026-11-20–22): (a) rivayet künyeleri, (c) yalnız Türkçe aktarılan hadisler (HA7), (d) Kaynaklar panelinde
   rivayetin "devamı": aynı bâbın önceki ve sonraki rivayeti (S13.19.3'ten, kullanıcının kararı 2026-12-02). (b) yeni
   kitaplar "Sonra"da. Ön çalışma: `docs/e7-on-calisma.md` (2026-11-25), betikler `scripts/e7/`. **Kararlar verildi
-  (kullanıcı, 2026-12-02); başlamak kullanıcının sözüyle** ("plana yaz, henüz başlama"). **Ölçüt: hatayı en aza
-  çekmek** (kullanıcının sözü): şüphede bağ kurulmaz, kapsam ondan sonra gelir.
+  (kullanıcı, 2026-12-02).** **Ölçüt: hatayı en aza çekmek** (kullanıcının sözü): şüphede bağ kurulmaz, kapsam ondan
+  sonra gelir. **Durum (2026-12-02):** E7.1–E7.6 yapıldı, dal `worktree-e7`, yayında değil (kullanıcı "deploylama"
+  dedi); ayrıntı `KAYIT.md` › E7. Kalan: kullanıcının örneklemi okuması ve kesin eşik (`data/interim/hadis/
+  e7-kunye-orneklem.md`: 40 künye, "Karar:" satırları; kalan hata türü sonu ortak farklı hadisler, ≈0,67 puanlı
+  üyeler), E7.5'in sonucunun okunması, sonra yayın (hadis ve genel veritabanı, `DEPLOY_EXPECT="find_hadith
+  get_hadith"`, `HADIS_EXPECT="get_hadith get_parallels cite"` ve talimat).
   - E7.1 **Senet ayırma** (1a; künyelerden önce, bütün kitaplarda). Metni senetten ayrı yedi kitap (Kütüb-i Sitte,
     Muvatta) dışındakilerde rivayetin metni bulunur, dayanağı her rivayette `split` alanında (kimliğe girmez):
     `kaynak` (baskı ayırmış: yedi kitap), `isaret` (baskının «…»'ı: Müsned, Dârimî, İbn Hibbân, Mu'cem, Müstedrek,
@@ -161,7 +167,8 @@ Tefsir verisine D5 kuyruğu durunca tek dokunuş (B3, E6): D5 2026-11-30'da bitt
     kimlik silinmez, yeniden verilmez. Üye kaydı: rivayet kimliği, ortak lafzın kelime aralığı, puan, `split`.
     Görünen ad ortak lafzın ilk kelimeleri ("Künye 1: «إنما الأعمال بالنيات…» (14 rivayet, 6 kitap)"); `cite` ile
     atıf. Sahâbî (senedin son halkası) künyede bilgi olarak durur, sahâbîye göre ayrı künye kurulmaz, mütâbi ve
-    şâhid terimleri konmaz. Görünür: hadis sunucusunda `get_hadith` (rivayetin künyeleri) ve yeni `get_kunye`;
+    şâhid terimleri konmaz. Görünür: hadis sunucusunda `get_hadith` (rivayetin künyeleri) ve yeni `get_kunye`
+    (uygulamada adı `get_parallels`; sahâbî bilgisi kalıpla çıkarılamadı, hata yüzünden konmadı: `KAYIT.md` › E7);
     Risale'nin `find_hadith`'i künyeye bağ verir; sohbetin Hadis çalışması ve (d). Araç çıktısı kaydı (H0).
   - E7.5 **(c) Yalnız Türkçe aktarılan hadisler** (kullanıcının kararı): benzerliği 0,5'in üstündeki 38 söz, ilk üç
     adayıyla iki kör okuyucuya (model) verilir; ikisi aynı rivayet derse "okumayla bulundu" (Adım 9'un kuralı).

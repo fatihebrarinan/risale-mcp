@@ -162,13 +162,30 @@ def test_without_libraries_foreign_marks_are_dropped():
 
 
 def test_hadith_text_for_the_panel():
+    """Sunucu `read_on`'u henüz tanımıyorsa (kod gönderilmeden önce) ilk görünüm `get_hadith`'ten, devamsız."""
     class Hadis(FakeClient):
         async def call(self, name, args):
+            if name == "read_on":
+                return "Unknown tool: read_on", True
             assert name == "get_hadith"
             return json.dumps({"id": args["id"], "isnad": "حدثنا", "matn": "إنما الأعمال", "cite_as": "Buhârî, no. 1"}), False
-    text = asyncio.run(k.Kutuphaneler({"hadis": Hadis({})}).text("hadis", "bukhari/1"))
+    lib = k.Kutuphaneler({"hadis": Hadis({})})
+    text = asyncio.run(lib.text("hadis", "bukhari/1"))
     assert text["section_ref"] == "Buhârî, no. 1"
     assert [(s["text"], s["target"]) for s in text["sentences"]] == [("حدثنا", False), ("إنما الأعمال", True)]
+    with pytest.raises(LookupError):
+        asyncio.run(lib.text("hadis", "bukhari/1", "after"))
+
+
+def test_hadith_panel_reads_on_in_the_chapter():
+    """E7.6: hadis sunucusunun iç aracı `read_on` aynı bâbın önceki ve sonraki rivayetini verir."""
+    class Hadis(FakeClient):
+        async def call(self, name, args):
+            assert name == "read_on"
+            return json.dumps({"sentences": [{"id": "bukhari/3", "p": "bukhari/3", "text": "أول ما بدئ", "target": False,
+                                              "heading": ["Buhârî, no. 3"]}], "more_after": True}), False
+    text = asyncio.run(k.Kutuphaneler({"hadis": Hadis({})}).text("hadis", "bukhari/2", "after"))
+    assert text["sentences"][0]["id"] == "bukhari/3" and text["more_after"]
 
 
 # ---------------------------------------------------------------- uzak istemci: gerçek bir HTTP sunucusuna

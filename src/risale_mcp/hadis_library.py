@@ -96,6 +96,17 @@ UNIT_NOTE = ("A report is evidence, not a verdict: never rule on its soundness y
              "\"Yapay zekâ tercümesi:\" (in Turkish; the same label in the user's language). If you give the chain, "
              "give it as isnad holds it, with every route (ح) and its names in order; never shorten it into a chain "
              "it does not hold.")
+PARALLELS_SHORT_NOTE = ("parallels: groups of reports that share this report's wording (found mechanically by words, not "
+                        "a ruling that they are one hadith). get_parallels gives every report of a group.")
+PARALLELS_NOTE = (
+    "A group (kunye/N) gathers reports that share wording: each contains at least 60% of the core report's word sequences "
+    "(shared: that share; core: the report the group is built on). It is found mechanically, by words, not read by a "
+    "scholar: never say the reports are one hadith, the same narration or of equal standing because they are in a group, "
+    "and never rule on any of them. A report whose wording differs much may be missing, so a group is not a complete list "
+    "of a hadith's narrations; a report in no group may still have other narrations. book_link: the book itself sends "
+    "this report to the one before it (\"بمثله\", \"نحوه\"). chain_not_separated: this edition does not separate the "
+    "chain, the whole text was compared. shared_wording: where the shared words stand in this report. Read a report with "
+    "get_hadith before quoting it.")
 PAGE_NOTE = ("The citation's volume:page belongs to the edition the citing author used; this library's edition may "
              "differ, so these are the reports printed on that page of this edition, not necessarily the cited one.")
 
@@ -152,8 +163,150 @@ class HadisLibrary(Library):
             out["in_risale_note"] = ("Places in the Risale-i Nur linked to this report (id and citation only; the text "
                                      "is on the Risale-i Nur server). method: corpus = the words occur in the report, "
                                      "cited_chapter = a short part in the cited chapter, reading = two blind readers.")
+        if self._has_kunye():
+            if fams := self._families(unit_id):
+                out["parallels"] = fams
+                out["parallels_note"] = PARALLELS_SHORT_NOTE
+            if fb := self.conn.execute("SELECT text FROM lib_fil_bab WHERE unit_id = ?", (unit_id,)).fetchone():
+                out["in_the_chapter"] = {"by": "al-Tirmidhi", "text": fb["text"],
+                                         "note": "al-Tirmidhi's own words: other Companions who narrate on this "
+                                                 "chapter's subject. Not matched to reports here."}
         out["note"] = UNIT_NOTE
         return out
+
+    # ------------------------------------------------------------ sohbetin Kaynaklar paneli (E7.6)
+
+    def read_on(self, ident: str, direction: str = "") -> dict:
+        """Panelin hadis metni (S13.19.3 biçimi): ilk görünümde rivayet (senet ve metin ayrı paragraf), `direction`
+        (after, before) ile aynı bâbın sonraki ya da önceki rivayeti, kendi künyesiyle başlıkta. Bâb sınırında durur."""
+        if direction not in ("", "after", "before"):
+            raise LibraryError("direction is after, before or empty.")
+        uid = ident.split("#", 1)[0].strip()
+        row = self._panel_row("u.id = ?", (uid,))
+        if row is None:
+            raise LibraryError(f"No report with id {uid!r}.")
+        if not direction:
+            return {"section_ref": _cite(row), "sentences": self._panel_parts(row, target=True),
+                    "more_before": self._neighbour(row, "before") is not None,
+                    "more_after": self._neighbour(row, "after") is not None}
+        nxt = self._neighbour(row, direction)
+        if nxt is None:
+            raise LibraryError("No other report in this chapter in that direction.")
+        out = {"sentences": self._panel_parts(nxt, target=False, heading=True),
+               f"more_{direction}": self._neighbour(nxt, direction) is not None}
+        if direction == "before":
+            out["anchor_heading"] = [_cite(row)]
+        return out
+
+    def _panel_row(self, where: str, args: tuple):
+        return self.conn.execute(
+            "SELECT u.*, b.title AS book_title, b.author FROM lib_units u JOIN lib_books b ON b.key = u.book"
+            f" WHERE {where}", args).fetchone()
+
+    def _neighbour(self, row, direction: str):
+        op, order = (">", "ASC") if direction == "after" else ("<", "DESC")
+        return self._panel_row(f"u.book = ? AND u.node_id = ? AND u.seq {op} ? ORDER BY u.seq {order} LIMIT 1",
+                               (row["book"], row["node_id"], row["seq"]))
+
+    @staticmethod
+    def _panel_parts(row, target: bool, heading: bool = False) -> list[dict]:
+        if row["isnad"] and row["matn"]:
+            parts = [{"id": row["id"] + "#isnad", "p": row["id"] + "#isnad", "text": row["isnad"], "target": False},
+                     {"id": row["id"], "p": row["id"], "text": row["matn"], "target": target}]
+        else:
+            parts = [{"id": row["id"], "p": row["id"], "text": row["text"], "target": target}]
+        if heading:
+            parts[0]["heading"] = [_cite(row)]
+        return parts
+
+    # ------------------------------------------------------------ künyeler (E7)
+
+    def _has_kunye(self) -> bool:
+        if not hasattr(self, "_kunye_tables"):
+            self._kunye_tables = self.conn.execute(
+                "SELECT 1 FROM sqlite_master WHERE name = 'lib_kunye'").fetchone() is not None
+        return self._kunye_tables
+
+    def _families(self, unit_id: str, others: int = 10) -> list[dict]:
+        """Rivayetin girdiği künyeler, her birinde en çok `others` öbür rivayet (kitap sırasıyla)."""
+        out = []
+        for k in self.conn.execute("SELECT k.* FROM lib_kunye_members m JOIN lib_kunye k ON k.id = m.kunye_id"
+                                   " WHERE m.unit_id = ? ORDER BY k.size DESC", (unit_id,)):
+            rows = self.conn.execute(
+                "SELECT m.unit_id, m.score, m.how, m.method FROM lib_kunye_members m WHERE m.kunye_id = ?"
+                " AND m.unit_id != ? ORDER BY m.ord LIMIT ?", (k["id"], unit_id, others)).fetchall()
+            out.append({"id": k["id"], "wording": k["title"] + "…", "reports": k["size"], "books": k["books"],
+                        "others": [self._member_brief(r) for r in rows],
+                        **({"more": k["size"] - 1 - len(rows)} if k["size"] - 1 > len(rows) else {})})
+        return out
+
+    def _member_brief(self, r) -> dict:
+        out = {"id": r["unit_id"]}
+        if r["method"] == "kitap":
+            out["book_link"] = True
+        elif r["score"] is not None:
+            out["shared"] = r["score"]
+        if r["how"] == "yok":
+            out["chain_not_separated"] = True
+        return out
+
+    def resolve_kunye(self, kunye_id: str) -> tuple[str | None, str | None]:
+        """Kimlik -> (yaşayan künye, not). Birleşen künye takma addır; dağılan künyenin son üyeleri nottadır."""
+        if self.conn.execute("SELECT 1 FROM lib_kunye WHERE id = ?", (kunye_id,)).fetchone():
+            return kunye_id, None
+        row = self.conn.execute("SELECT * FROM lib_kunye_alias WHERE id = ?", (kunye_id,)).fetchone()
+        if row is None:
+            return None, None
+        if row["kind"] == "alias":
+            return row["target"], f"{kunye_id} was merged into {row['target']} when the parallels were rebuilt."
+        if row["kind"] == "retired":
+            return None, (f"{kunye_id} no longer exists (its reports no longer share enough wording); its last reports: "
+                          + ", ".join(json.loads(row["members"])[:20]))
+        return None, None
+
+    def parallels(self, ident: str) -> dict:
+        """Bir künye (kunye/12) ya da bir rivayetin künyeleri, bütün üyeleriyle."""
+        if not self._has_kunye():
+            raise LibraryError("Parallels are not built in this database.")
+        ident = ident.strip()
+        if ident.startswith("kunye/"):
+            kid, note = self.resolve_kunye(ident)
+            if kid is None:
+                raise LibraryError(note or f"No parallels group {ident!r}; get_hadith gives a report's groups.")
+            out = {"groups": [self._family_full(kid)]}
+            if note:
+                out["id_note"] = note
+        else:
+            if self.conn.execute("SELECT 1 FROM lib_units WHERE id = ?", (ident,)).fetchone() is None:
+                raise LibraryError(f"No report with id {ident!r}; use the ids the tools return.")
+            ids = [r[0] for r in self.conn.execute("SELECT kunye_id FROM lib_kunye_members WHERE unit_id = ?", (ident,))]
+            out = {"report": ident, "groups": [self._family_full(k) for k in ids]}
+            if not ids:
+                out["groups_note"] = ("This report is in no group: no other report in these books shares enough of its "
+                                      "wording. That is not evidence that it has no other narrations.")
+        out["note"] = PARALLELS_NOTE
+        return out
+
+    def _family_full(self, kid: str) -> dict:
+        k = self.conn.execute("SELECT * FROM lib_kunye WHERE id = ?", (kid,)).fetchone()
+        members = []
+        for r in self.conn.execute(
+                "SELECT m.*, u.id AS id, u.number, u.printed, b.title AS book_title, b.author, b.source, u.book"
+                " FROM lib_kunye_members m"
+                " JOIN lib_units u ON u.id = m.unit_id JOIN lib_books b ON b.key = u.book"
+                " WHERE m.kunye_id = ? ORDER BY m.ord", (kid,)):
+            rec = {"id": r["unit_id"], "cite_as": _cite(r)}
+            if r["unit_id"] == k["core"]:
+                rec["core"] = True
+            rec.update({key: v for key, v in self._member_brief(r).items() if key != "id"})
+            if r["method"] == "kitap":
+                rec["refers_to"] = r["refers_to"]
+            if r["excerpt"]:
+                rec["shared_wording"] = r["excerpt"]
+            if r["book"] in CAUTION:
+                rec["book_note"] = CAUTION[r["book"]]
+            members.append(rec)
+        return {"id": kid, "wording": k["title"] + "…", "reports": k["size"], "books": k["books"], "members": members}
 
     def search_reports(self, query: str | None = None, book: str | None = None, limit: int = 20, offset: int = 0,
                        narrator: str | None = None) -> dict:
@@ -305,6 +458,17 @@ class HadisLibrary(Library):
             again = seen.get(unit_id)              # B16 Tur 2: aynı rivayet ilk numarasını alır, satırı bir kez
             if again is None:
                 n += 1
+            if unit_id.startswith("kunye/") and self._has_kunye():      # E7: künye kimliği, aynı numaralamayla
+                record = self._cite_kunye(again or n, unit_id, quote)
+                if record.get("status") == "problem":
+                    issues.append(record)
+                elif again is None:
+                    seen[unit_id] = n
+                    lines.append(f"[{n}] {record['cite_as']}")
+                else:
+                    record.update(same_as=again, note=SAME_SOURCE_NOTE.format(n=again))
+                out.append(record)
+                continue
             row = self.conn.execute("SELECT u.*, b.title AS book_title, b.author, b.source FROM lib_units u"
                                     " JOIN lib_books b ON b.key = u.book WHERE u.id = ?", (unit_id,)).fetchone()
             record = {"n": again or n, "id": unit_id}
@@ -346,6 +510,29 @@ class HadisLibrary(Library):
             result["note"] += (" Sent without a quotation: " + ", ".join(unquoted) + ". If the answer shows any words "
                                "of these reports, call cite again with them (sources: [{id, quote}]).")
         return result
+
+    def _cite_kunye(self, n: int, ident: str, quote: str) -> dict:
+        """Künyenin kaynakça satırı; alıntı künyenin rivayetlerinden birinde aranır."""
+        kid, id_note = self.resolve_kunye(ident)
+        record = {"n": n, "id": ident}
+        if kid is None:
+            record.update(status="problem", problem=id_note or "Unknown group id; use the ids get_hadith or "
+                                                                "get_parallels return.")
+            return record
+        k = self.conn.execute("SELECT * FROM lib_kunye WHERE id = ?", (kid,)).fetchone()
+        record["cite_as"] = (f"Rivayet künyesi {kid}: «{k['title']}…» ({k['size']} rivayet, {k['books']} kitap; "
+                             "lafız ortaklığıyla mekanik olarak bulundu)")
+        if id_note:
+            record["id_note"] = id_note
+        if quote and (parts := _quote_parts(quote)):
+            texts = [r[0] for r in self.conn.execute("SELECT u.text FROM lib_kunye_members m JOIN lib_units u"
+                                                     " ON u.id = m.unit_id WHERE m.kunye_id = ?", (kid,))]
+            if not any(all(p in _quote_key(t) for p in parts) for t in texts):
+                record.update(status="problem", problem="The quoted words are in no report of this group; quote a "
+                                                        "report itself with its own id.")
+                return record
+        record["status"] = "ok"
+        return record
 
     def _quote_elsewhere(self, parts: list[str], skip: str, limit: int = 3) -> list[str]:
         """Alıntının en uzun parçasının geçtiği başka rivayetler (metin dizininde tam ifade)."""
