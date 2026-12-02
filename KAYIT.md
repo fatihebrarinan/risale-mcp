@@ -1610,6 +1610,22 @@ onaylıyorum, c onaylıyorum, d uygun, B11 biçim ve kapsam önerilerin uygun, B
   `20261126-163959`): 8 soru, ortalama 28 sn, soru başı ≈0,007 $; (c) hiç gerekmedi, (d) 4 sözü kaynağına bağladı,
   2'sine uyarı koydu: biri modelin kendi yorumunu tırnağa koyması (doğru uyarı), öbürü "Ben filân reisin adıyla
   gezerim" (metin "ismiyle"): bunun üzerine yakın karşılık kuralı eklendi.
+- B9 **Türk hattının iki kaynağı** (S7'nin açığı, 2026-11-21): Diyanet baskısının Türk hattıyla risaleoku'nun Türk hattı
+  arasındaki küçük işaret farkları (ör. durak işaretleri) bakılmadı; kaynak risaleoku. Kısa karşılaştırma, rapor.
+  Diyanet'in metni toplu indirilmez (Başkanlığın reddi, 2026-11-12): Tanzil'e karşı işaret işaret karşılaştırma ve
+  Diyanet'in sitesinden küçük elle örneklem (kullanıcının kararı, 2026-12-02). Sohbette Medine hattı seçimi S13.20'ye
+  taşındı. **Rapor (2026-12-02):** `docs/b9-turk-hatti.md`, betik `scripts/b9-turk-hat.py`. Harekeler Medine'yle aynı
+  (farklar gelenekten); risaleoku'nun metni Diyanet'in Hamdullah yazı tipinin kodlamasında, bizde işaretler yanlış
+  görünüyordu. Yapıldı (kullanıcının kararı): `kuran_turk.display` işaretleri Diyanet'in sitesinin standart Unicode'una
+  çevirir (beş sayfada okundu), cüz numaraları atılır; Risale metinlerinin çeker esresi için Noto Naskh'ın cmap'i
+  (`scripts/naskh-turk.py`). Kur'ân metni Scheherazade New'la (SIL, OFL, değiştirilmeden;
+  kullanıcının izni): sohbetin âyet bloğu ve paneli, platform, masa, D5 sayfaları. Risale'nin âyet alıntıları da aynı
+  kodlamada (ط 1.044, kasr 264…): sohbette görüntüde çevrilir (`sohbet.js` › `quranText`), eski cevapların âyet
+  blokları da. **Yayın (2026-12-02, kullanıcının onayı):** B16 ile birlikte tam deploy
+  (`yayin-20261202-153716`, yalnız talimat farkı), platform yerelden, masa taslak sunucusunda (`d1-arka.sh` işi
+  `masa-b9`: kod ve `turk.json` önce oraya gönderildi, `d1-masa.py --hepsi` ve `oku-veri.py --gonder`). Not: taslak
+  sunucusunun veritabanları yereldekinden eski (`taslak-sunucu.sh ozet`), platform orada 13 müfessirle kuruluyor (yerelde 15). İkinci Türk hattı kaynağı: bağımsız olanı yok (Hayrat'a
+  yazılabilir).
 - B11 **Kaynakçada kaynak adı.** `cite`'ın kaynakça satırı kaynağın adıyla biter: "[1] Sözler › … › “…” (e-Risale)";
   ad eserin izin kaydından (`works.permission` → `permissions.SOURCE_LABELS`; yerel profilde risale.online ve
   rasaelalnour.com da), sonuçta `source_name`. Dört eklenti: Risale, tefsir ve klasik aynı `CitationChecker`'la (tefsir
