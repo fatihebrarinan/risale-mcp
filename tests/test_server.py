@@ -78,6 +78,23 @@ def test_read_section_pages_continue_from_cursor(library):
         library.read_section("sozler/11", cursor=first["next_cursor"])
 
 
+def test_read_section_page_stays_under_char_budget(library):
+    """B16 Tur 7 (MN38): kelimeyle ölçülen sayfa Claude Code'un sınırını aşıyordu; karakter bütçesini aşan sayfa daha
+    az kelimeyle yeniden kesilir, okuma `next_cursor` ile eksiksiz sürer. Kaynak metni (`max_chars=None`) kesilmez."""
+    whole = library.read_section("sozler/10", max_words=5000, max_chars=None)
+    size = len(json.dumps(whole, ensure_ascii=False, separators=(",", ":")))
+    assert whole["next_cursor"] is None
+    ids, cursor, pages = [], None, 0
+    while True:
+        page = library.read_section("sozler/10", cursor=cursor, max_words=5000, max_chars=size - 1)
+        ids += [s["id"] for i in page["items"] for s in i.get("sentences", ())]
+        pages += 1
+        if not (cursor := page["next_cursor"]):
+            break
+    assert pages > 1
+    assert ids == [s["id"] for i in whole["items"] for s in i.get("sentences", ())]
+
+
 def test_read_section_of_mecmua_brings_canonical_sentences(library):
     items = library.read_section("asa-yi-musa/haşir")["items"]
     mapped, own = items[1], items[2]

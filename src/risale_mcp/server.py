@@ -1017,7 +1017,7 @@ def create_server(library: Library, public_url: str | None = None, store: AuthSt
         @server.resource("risale://text/{+section}", name="text", mime_type="text/markdown",
                          description="The text of a section with numbered sentences, e.g. risale://text/sozler/10.")
         def text_resource(section: str) -> str:
-            return _section_markdown(library.read_section(section, max_words=RESOURCE_TEXT_WORDS))
+            return _section_markdown(library.read_section(section, max_words=RESOURCE_TEXT_WORDS, max_chars=None))
 
         # ------------------------------------------------------------ hazır komutlar
 

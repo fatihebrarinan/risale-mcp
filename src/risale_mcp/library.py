@@ -56,6 +56,9 @@ RISALE_NAMES = json.loads((Path(__file__).parent / "books" / "risale_adlari.json
 SECTION_NOTES = json.loads((Path(__file__).parent / "books" / "bolum_notlari.json").read_text(encoding="utf-8"))["notes"]
 POINTS_TO_NOTE = ("The text sends the reader to these places for its point (points_to, from the sentence that does): read "
                   "them before saying what the text holds there or that it does not treat it.")
+# B16 Tur 7: bir `read_section` sayfasının en çok karakteri (sıkıştırılmış JSON); Claude Code 54 bin karakteri
+# reddetti (MCP sonucu ≈25 bin token sınırı)
+PAGE_CHARS = 40_000
 PARTIAL_PAGE_NOTE = ("This page is only part of the section: read on with next_cursor before saying what the whole section "
                      "says or does not say.")
 PARTIAL_PASSAGE_NOTE = ("These are only some of the section's sentences: read the section before saying what it says as a "
@@ -576,9 +579,28 @@ class Library:
 
     # ------------------------------------------------------------ okuma
 
-    def read_section(self, node_id: str, cursor: str | None = None, max_words: int = 1500) -> dict:
+    def read_section(self, node_id: str, cursor: str | None = None, max_words: int = 1500,
+                     max_chars: int | None = PAGE_CHARS) -> dict:
         """Bölümü alt bölümleriyle birlikte kitap sırasıyla okur: başlıklar, paragraflar (cümleleriyle),
-        hâşiyeler ve kaynaktaki eksikler. `max_words`'ü aşmadan paragraf sınırında keser."""
+        hâşiyeler ve kaynaktaki eksikler. `max_words`'ü aşmadan paragraf sınırında keser.
+
+        B16 Tur 7 (MN38): sayfa kelimeyle ölçülüyordu, ama cümle kimlikleri, mealler ve âyet kaynakları sonucu
+        kelime başına 10–20 karaktere çıkarıyor (Münâcât 5.023 kelime: 54 bin karakter; Onuncu Söz 8.000 kelime: 107
+        bin). Claude Code böyle sonucu hiç vermiyor ("exceeds maximum allowed tokens"), model bölümü okuyamadı. Sayfa
+        `max_chars`'ı aşarsa daha az kelimeyle yeniden kesilir (paragraf sınırında, `next_cursor` ile sürer);
+        `max_chars=None` (sohbete eklenen kaynak metni, Markdown) kesmez."""
+        result = self._read_section(node_id, cursor, max_words)
+        for _ in range(4 if max_chars else 0):
+            size = len(json.dumps(result, ensure_ascii=False, separators=(",", ":")))
+            paragraphs = [i for i in result["items"] if "sentences" in i]
+            words = sum(len((s.get("text") or "").split()) for i in paragraphs for s in i["sentences"])
+            if size <= max_chars or len(paragraphs) <= 1:          # tek paragraf yine verilir
+                break
+            max_words = max(1, min(max_words, words) * max_chars * 9 // (size * 10))
+            result = self._read_section(node_id, cursor, max_words)
+        return result
+
+    def _read_section(self, node_id: str, cursor: str | None, max_words: int) -> dict:
         root = self._node(node_id)
         nodes = self._subtree(root)
         node_ord = {n["id"]: n["ord"] for n in nodes}
