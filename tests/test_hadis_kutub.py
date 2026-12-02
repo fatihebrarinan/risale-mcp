@@ -47,6 +47,23 @@ def test_abu_dawud_first_kitab_and_muwatta_references():
     assert split("حدثنا مالك عن نافع * أن عمر كتب") == ("حدثنا مالك عن نافع", "أن عمر كتب")
 
 
+def test_muwatta_references_in_mid_text():
+    """C5: tahric kodu satır kayınca metnin ortasına düşer (Muvatta 342); metinden atılır, `refs`'e girer. Kod kelimeyi
+    bölmüşse kalan tek "ا" önceki kelimeye bitişir. Öbür kitaplarda dokunulmaz; kimlik ve sayfa değişmez."""
+    text = "كان يقصر الصلاة في مثل ما بين مكة وجدة س 2 - 234 قال مالك وذلك أربعة برد"
+    assert split_refs(text, "malik") == ("كان يقصر الصلاة في مثل ما بين مكة وجدة قال مالك وذلك أربعة برد", "س 2 - 234")
+    assert split_refs("أربعة أشهر وعشر س 6 - 330 ا ت 17 - 310", "malik") == ("أربعة أشهر وعشرا", "س 6 - 330 ت 17 - 310")
+    assert split_refs("صلى الله عليه س 3 - 299 ت 9 - 64 وسلم", "malik") == ("صلى الله عليه وسلم", "س 3 - 299 ت 9 - 64")
+    assert split_refs(text, "bukhari") == (text, "")
+    raw = HEADER + ("# | 1 ( 9 كتاب قصر الصلاة في السفر )\n# | 1 ( 3 باب ما يجب فيه قصر الصلاة )\n"
+                    "# 342 وحدثني عن مالك أنه بلغه أن عبد الله بن عباس * كان يقصر الصلاة في\n"
+                    "~~مثل ما بين مكة وجدة PageV01P148\n~~س 2 - 234 قال مالك وذلك أربعة برد\n")
+    record = to_json("malik", *parse("malik", raw)[:2])["hadiths"][0]
+    assert record["id"] == "malik/342" and record["refs"] == "س 2 - 234" and "س 2" not in record["text"]
+    assert record["matn"] == "كان يقصر الصلاة في مثل ما بين مكة وجدة قال مالك وذلك أربعة برد"
+    assert record["printed"]["page"] == 148
+
+
 def test_citation_numbers_and_region():
     assert numbers_of("15,35") == {15, 35} and numbers_of("3-5") == {3, 4, 5}
     raw = HEADER + ("### | ( 10 كتاب الأذان )\n### || ( 147 باب )\n# 830 حدثنا * أ\n### || ( 148 باب التشهد )\n"

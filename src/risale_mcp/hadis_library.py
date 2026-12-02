@@ -88,6 +88,19 @@ NO_BOOK_NOTE = ("This book is not recognised or not in the library (list_books g
                 "as e.g. 'Bukhari, Adhan: 148', 'Muslim, Iman: 20', 'Musnad 14870' or 'Mustadrak, 4:123'.")
 CAUTION = {"kesfulhafa": "This book collects sayings current among people, many weak or baseless: a match here means "
                           "the saying is discussed there, not that it is sound."}
+# Dizgi şüphesi (C6, 2026-12-02; `docs/hadis-dizgi-suphesi.md`): metin değişmez, araç rivayetin yanında uyarır (âyetlerin
+# `arabic_kinds.AYAH_SUSPECTS` düzeni). Karar okumayladır, başka baskıyla doğrulanmadı.
+TEXT_SUSPECTS = {
+    "kenz/25613": {
+        "words": "والثلاثة ضعفاء غير أنهم متهمين بالوضع",
+        "likely": "والثلاثة ضعفاء غير أنهم غير متهمين بالوضع",
+        "note": ("Probable typesetting slip in this edition's note: a second غير seems dropped. As printed, the clause "
+                 "is ungrammatical after أنّ (متهمين needs a governing غير) and the 'but' (غير أنّ) after 'weak' calls "
+                 "for a softening ('but not accused of forgery'), not an aggravation. Not checked against another "
+                 "edition or against al-Bayhaqi's Shu'ab: quote the text as printed and mention the doubt; do not say "
+                 "the narrators are accused of forgery on the strength of this note alone."),
+    },
+}
 MAX_UNITS = 20
 PREVIEW = 300
 UNIT_NOTE = ("A report is evidence, not a verdict: never rule on its soundness yourself. layers are other scholars' "
@@ -567,6 +580,8 @@ class HadisLibrary(Library):
             out["layers"] = json.loads(row["layers"])
         if row["book"] in CAUTION:
             out["book_note"] = CAUTION[row["book"]]
+        if suspect := TEXT_SUSPECTS.get(row["id"]):
+            out["typo_suspect"] = suspect
         out["cite_as"] = _cite(self.conn.execute("SELECT u.*, b.title AS book_title, b.author, b.source FROM lib_units u"
                                                  " JOIN lib_books b ON b.key = u.book WHERE u.id = ?", (row["id"],)).fetchone())
         return out

@@ -12,6 +12,7 @@ KULLIYAT_DIR = LIBRARY_DIR / "risale" / "kulliyat"  # eşleme ve kaynak karşıl
 QURAN_PATH = LIBRARY_DIR / "kuran" / "quran.json"   # Kur'ân katmanı
 KUNYE_PATH = LIBRARY_DIR / "hadis" / "kunye.json"  # rivayet künyeleri (E7, `rivayet_kunye.py`)
 HADIS_PATH = LIBRARY_DIR / "hadis" / "matches.json" # Risale'deki hadislerin rivayetlerle eşlemesi (`hadis.py`)
+TURKCE_OKUMA_PATH = LIBRARY_DIR / "hadis" / "turkce-okuma.json"  # yalnız Türkçe aktarılan hadislerin okuması (E7.5, yerel)
 LINKS_DIR = DATA_DIR / "links"                      # bağlar: alan/yöntem.jsonl (`links.py`); profiller ortak okur
 
 DIST_DIR = DATA_DIR / "dist"        # profil başına kurulan veritabanı ve vektörler (`profiles.py`)

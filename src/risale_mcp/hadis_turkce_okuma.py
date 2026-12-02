@@ -16,7 +16,10 @@ bilmez, "aynı söz" deme eğilimini ölçer.
 Kural (Adım 9'un, 2026-11-03 kararı): ikisi de aynı rivayete `same` ya da `part` derse söz o rivayette "okumayla
 bulundu". Bu hüküm değildir; Türkçe söz müellifin aktarmasıdır, rivayetin lafzı değildir. Okumalar **yalnız yereldedir**
 (hadisçi görmeden genel sunucuya çıkmaz): sonuç `data/library/hadis/turkce-okuma.json`, bulunan rivayetin künyeleriyle
-(`kunye.json`; E7.2). Veritabanına ve araçlara henüz girmez.
+(`kunye.json`; E7.2) ve rivayetin kaydıyla (kitap, numara, başkalarının katmanları, kitabın kendi hüküm ifadeleri:
+`report_records`). Yalnız `kisisel` profilin veritabanına girer (`build_db`, tablo `hadith_turkish_readings`), Risale'nin
+`find_hadith`'i Türkçe sözle çağrılınca "model okuması" damgasıyla verir (kullanıcının kararı, 2026-12-02); genel
+veritabanında ve hadis sunucusunda yoktur.
 """
 
 from __future__ import annotations
@@ -34,11 +37,11 @@ from datetime import datetime
 from pathlib import Path
 
 from risale_mcp.hadis_db import HADIS_DB
-from risale_mcp.paths import INTERIM_DIR, KUNYE_PATH, LIBRARY_DIR, ROOT
+from risale_mcp.paths import INTERIM_DIR, KUNYE_PATH, ROOT, TURKCE_OKUMA_PATH
 
 CANDIDATES = INTERIM_DIR / "hadis" / "e7-turkce-adaylar.json"
 OUT = INTERIM_DIR / "hadis" / "turkce-okuma"
-RESULT = LIBRARY_DIR / "hadis" / "turkce-okuma.json"
+RESULT = TURKCE_OKUMA_PATH
 MIN_SIM = 0.5
 TOP = 3
 DECOYS = 8
@@ -186,6 +189,77 @@ def _kunye_index() -> dict[str, list[dict]]:
     return out
 
 
+# Kitabın kendi sözündeki hüküm ifadeleri (Heysemî'nin "وفيه … وهو متروك"i, Münâvî'nin şerhi, Tirmizî'nin "حسن صحيح"i):
+# okumanın yanında olduğu gibi gösterilir, hüküm değildir. Yalnız metnin (matn) dışında aranır: metindeki "صحيح"
+# ("وهو مقيم صحيح") hüküm değildir. Tek başına "حسن" alınmaz (ad olabilir: الحسن).
+_LETTER = "ء-ي"
+# Harf-i tarif yalnız açık hükümlerde: "الصحيح" kitap adı ("رواه في الصحيح"), "الحسن" kişi adıdır.
+_GRADE = re.compile(
+    rf"(?<![{_LETTER}])[وفبل]?(?:ضعيف|ضعف|منكر|متروك|معلول|موضوع|مصنوع|مجهول|مدلس|منقطع|انقطاع|لا يحتج|لم يدرك|"
+    rf"لم يسمع|واه|باطل|لا يصح|لا أصل|كذاب|وضاع|اختلط|لم أعرف|لا أعرف|فيه كلام|وثق|صحيح|(?:حديث|إسناده|اسناده|سنده|بسند) حسن|حسن لغيره|ثقات|موثقون|"
+    rf"لا بأس به|ال(?:معلول|موضوع|منكر|متروك|ضعيف|باطل))(?:ا|ة|ه|ان)?(?![{_LETTER}])")
+_OWN_MARKS = ("قال أبو عيسى", "هذا حديث")
+NOTE_WINDOW = 10       # hüküm ifadesinin iki yanında gösterilen kelime
+MAX_NOTES = 4
+EXCERPT_WORDS = 60
+
+
+def _outside_matn(text: str, matn: str | None) -> str:
+    """Rivayetin metninden sonraki kısım: baskı ayırdıysa metnin ardı, değilse son «…» ya da "…" kapanışından sonrası;
+    ikisi de yoksa bütün metin (Feyzü'l-Kadîr gibi şerhte metin parantez içindedir, şerh her yerdedir). Tirmizî'nin
+    hükmü baskıda metnin içinde kalır ("قال أبو عيسى … هذا حديث حسن صحيح"): oradan sonrası da kitabın sözüdür."""
+    if matn and (at := text.find(matn)) >= 0:
+        own = next((matn[i:] for mark in _OWN_MARKS if (i := matn.find(mark)) >= 0), "")
+        return own + " " + text[at + len(matn):]
+    for mark in ("»", "”"):
+        if (at := text.rfind(mark)) >= 0:
+            return text[at + 1:]
+    return text
+
+
+def book_notes(text: str, matn: str | None = None) -> list[str]:
+    """Kitabın kendi sözünden hüküm ifadesinin geçtiği yerler, kelime penceresiyle (en çok `MAX_NOTES`)."""
+    region = _outside_matn(text, matn)
+    words = region.split()
+    starts, pos = [], 0
+    for w in words:                                    # her kelimenin metindeki başlangıcı
+        pos = region.index(w, pos)
+        starts.append(pos)
+        pos += len(w)
+    spans: list[list[int]] = []
+    for m in _GRADE.finditer(region):
+        i = max(k for k, s in enumerate(starts) if s <= m.start()) if starts else 0
+        lo, hi = max(0, i - NOTE_WINDOW), min(len(words), i + NOTE_WINDOW + 1)
+        if spans and lo <= spans[-1][1]:
+            spans[-1][1] = max(spans[-1][1], hi)
+        else:
+            spans.append([lo, hi])
+    out = []
+    for lo, hi in spans[:MAX_NOTES]:
+        out.append(("… " if lo else "") + " ".join(words[lo:hi]) + (" …" if hi < len(words) else ""))
+    return out
+
+
+def report_records(ids: set[str]) -> dict[str, dict]:
+    """Bulunan rivayetlerin kaydı (hadis veritabanından): kitap, numara, metnin başı, başkalarının katmanları (adıyla)
+    ve kitabın kendi hüküm ifadeleri. Okumalar yalnız yerelde kullanıldığı için hadis veritabanı yerelde vardır."""
+    conn = sqlite3.connect(HADIS_DB)
+    conn.row_factory = sqlite3.Row
+    titles = {r["key"]: r["title"] for r in conn.execute("SELECT key, title FROM lib_books")}
+    out = {}
+    for uid in sorted(ids):
+        row = conn.execute("SELECT * FROM lib_units WHERE id = ?", (uid,)).fetchone()
+        if row is None:
+            raise SystemExit(f"rivayet hadis veritabanında yok: {uid}")
+        shown = (row["matn"] or row["text"]).split()
+        out[uid] = {"book": titles[row["book"]],
+                    "number": str(row["number"]) if row["number"] is not None else uid.split("/", 1)[1],
+                    "excerpt": " ".join(shown[:EXCERPT_WORDS]) + (" …" if len(shown) > EXCERPT_WORDS else ""),
+                    "layers": json.loads(row["layers"]) if row["layers"] else [],
+                    "book_notes": book_notes(row["text"], row["matn"])}
+    return out
+
+
 def score() -> dict:
     key = json.loads((OUT / "anahtar.json").read_text(encoding="utf-8"))
     pairs = {p["id"]: p for p in json.loads((OUT / "ciftler.json").read_text(encoding="utf-8"))["pairs"]}
@@ -212,6 +286,7 @@ def score() -> dict:
                                 "notes": [r["a"].get("note"), r["b"].get("note")],
                                 "kunye": kunye.get(r["report"], [])} for r in rs]}
                   for s, rs in by_sentence.items()],
+        "reports": report_records({r["report"] for r in found}),
         "stats": {"sozler": len({r["sentence"] for r in cand}), "ciftler": len(cand), "bulunan_soz": len(by_sentence),
                   "bulunan_cift": len(found), "uyusma": sum(r["agree"] for r in cand),
                   "kontrol": len(decoy), "kontrolde_ikisi_ayni": sum(r["found"] for r in decoy),

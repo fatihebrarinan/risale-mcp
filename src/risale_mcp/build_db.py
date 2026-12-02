@@ -39,7 +39,7 @@ from risale_mcp.hadis import kept_grades, row_cited, support
 from risale_mcp.hadis_kitaplar import BOOKS
 from risale_mcp.hadis_kunye import parse as parse_citation
 from risale_mcp.normalize import search_words
-from risale_mcp.paths import HADIS_PATH, INTERIM_DIR, KUNYE_PATH, QURAN_PATH, RAW_DIR, ROOT
+from risale_mcp.paths import HADIS_PATH, INTERIM_DIR, KUNYE_PATH, QURAN_PATH, RAW_DIR, ROOT, TURKCE_OKUMA_PATH
 from risale_mcp.profiles import KISISEL, PROFILES, Profile
 from risale_mcp.hadis_okumalar import READINGS_PATH
 from risale_mcp import kimlik_esleme, tefsir_lemma
@@ -695,6 +695,54 @@ def _insert_readings(conn: sqlite3.Connection, path: Path, report: BuildReport) 
     report.counts["hadith_readings"] = len(rows)
 
 
+TURKISH_READINGS_SCHEMA = """
+-- Yalnız Türkçe aktarılan hadislerin model okuması (E7.5, `hadis_turkce_okuma.py`): yalnız `kisisel` profilde kurulur,
+-- genel veritabanında tablo yoktur (şema sürümü artmadı). Hüküm değildir; Türkçe söz müellifin aktarmasıdır.
+CREATE TABLE hadith_turkish_readings (
+    sentence_id TEXT NOT NULL,           -- Risale cümlesi
+    quote       TEXT NOT NULL,           -- okuyucuya gösterilen Türkçe söz
+    words       TEXT NOT NULL,           -- sözün arama biçimi (`search_words`), boşlukla
+    report_id   TEXT NOT NULL,           -- hadis kütüphanesindeki kimlik (abudawud/3661)
+    book        TEXT NOT NULL,
+    number      TEXT NOT NULL,
+    excerpt     TEXT NOT NULL,           -- rivayetin metninin başı
+    relation    TEXT NOT NULL,           -- JSON: iki okuyucunun cevabı (same, part)
+    speaker     TEXT NOT NULL,           -- prophet, other, unclear
+    notes       TEXT NOT NULL,           -- JSON: okuyucuların gerekçeleri
+    layers      TEXT,                    -- JSON: başkalarının katmanları, adıyla (Şuayb, Zehebî, Esed)
+    book_notes  TEXT,                    -- JSON: kitabın kendi hüküm ifadeleri (Heysemî, Münâvî, Tirmizî)
+    kunye       TEXT,                    -- JSON: rivayetin künyeleri
+    similarity  REAL
+);
+CREATE INDEX hadith_turkish_readings_sentence ON hadith_turkish_readings(sentence_id);
+"""
+
+
+def _insert_turkish_readings(conn: sqlite3.Connection, path: Path, report: BuildReport) -> None:
+    """E7.5'in okumaları: profilde bulunan cümlelerin, bulunan rivayetleriyle (rivayetin kaydı dosyadadır)."""
+    data = json.loads(path.read_text(encoding="utf-8"))
+    store = data.get("reports")
+    if store is None:
+        raise ValueError(f"{path}: rivayet kayıtları yok; `uv run python -m risale_mcp.hadis_turkce_okuma sonuc` ile yenileyin")
+
+    def dumps(x):
+        return json.dumps(x, ensure_ascii=False) if x else None
+
+    rows = []
+    for f in data["found"]:
+        if not conn.execute("SELECT 1 FROM sentences WHERE id = ?", (f["sentence"],)).fetchone():
+            continue
+        for r in f["reports"]:
+            rec = store[r["id"]]
+            rows.append((f["sentence"], f["quote"], " ".join(search_words(f["quote"])), r["id"], rec["book"],
+                         rec["number"], rec["excerpt"], json.dumps(r["relation"]), r["speaker"],
+                         json.dumps([n for n in r["notes"] if n], ensure_ascii=False), dumps(rec["layers"]),
+                         dumps(rec["book_notes"]), dumps([k["id"] for k in r["kunye"]]), r["sim"]))
+    conn.executescript(TURKISH_READINGS_SCHEMA)
+    conn.executemany(f"INSERT INTO hadith_turkish_readings VALUES ({', '.join('?' * 14)})", rows)
+    report.counts["hadith_turkish_readings"] = len(rows)
+
+
 def _insert_links(conn: sqlite3.Connection, report: BuildReport) -> None:
     """Âyet ilişkileri: bütün eserler ve âyet eşlemesi yazıldıktan sonra veritabanından çıkarılır."""
     conn.row_factory = sqlite3.Row
@@ -945,6 +993,8 @@ def build(books_dir: Path | Iterable[Path], out: Path, quran_path: Path | None =
                 _insert_region(conn, report)                          # okumayla bulunan: iki profilde de
                 if profile.private and READINGS_PATH.exists():      # hadisçi görmeden genel sunucuya çıkmaz
                     _insert_readings(conn, READINGS_PATH, report)
+                if profile.private and TURKCE_OKUMA_PATH.exists():  # E7.5: aynı kural
+                    _insert_turkish_readings(conn, TURKCE_OKUMA_PATH, report)
                 if KUNYE_PATH.exists():
                     _insert_kunye(conn, KUNYE_PATH, report)
             if lugat_path and lugat_path.exists():

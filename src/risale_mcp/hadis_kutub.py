@@ -185,9 +185,22 @@ def parse(book: str, raw: str) -> tuple[list[Node], list[Hadith], Counter]:
 _REFS = re.compile(r"(?:\s+[\u0621-\u064A]{1,2}(?:\s+\d+(?:\s*-\s*\d+)*)+)+\s*$")
 
 
-def split_refs(text: str) -> tuple[str, str]:
+# Aynı kodlar kaynağın satır düzeninde metnin ortasına da düşer ("… مكة وجدة س 2 - 234 قال مالك …"; C5, 2026-12-02:
+# Muvatta'da 641 yer, öbür kitaplarda yok). Bu baskının sayfası değildir (sayfa `PageV..P..` işaretinden, `printed`):
+# metinden atılır, sırasıyla `refs`'e girer. Kimlik değişmez. Kod bir kelimeyi bölmüşse ardında tek "ا" kalır
+# ("وعشر س 6 - 330 ا", 3 yer): tek başına "ا" kelime olamaz, önceki kelimeye bitişir ("وعشرا").
+_MID_REFS = re.compile(r"\s*(?<![ء-ي])([ء-ي]{1,2}(?:\s+\d+(?:\s*-\s*\d+)+)+)(?!\d)(\s+ا(?![ء-ي]))?")
+MID_REFS_BOOKS = {"malik"}
+
+
+def split_refs(text: str, book: str = "") -> tuple[str, str]:
+    mid: list[str] = []
+    if book in MID_REFS_BOOKS:
+        mid = [m[1] for m in _MID_REFS.finditer(text)]
+        text = _MID_REFS.sub(lambda m: "ا" if m[2] else "", text).strip()
     m = _REFS.search(text)
-    return (text[:m.start()].rstrip(), m.group().strip()) if m else (text, "")
+    text, end = (text[:m.start()].rstrip(), m.group().strip()) if m else (text, "")
+    return text, " ".join(mid + ([end] if end else []))
 
 
 def split(text: str) -> tuple[str, str]:
@@ -203,7 +216,7 @@ def to_json(book: str, nodes: list[Node], hadiths: list[Hadith], edition: dict |
     repo, path = OPENITI_BOOKS[book]
     records = []
     for h in hadiths:
-        parts = [split_refs(p) for p in h.paragraphs]
+        parts = [split_refs(p, book) for p in h.paragraphs]
         text = " ".join(t for t, _ in parts)
         isnad, matn = split(parts[0][0] if parts else "")
         record = {"id": h.id, "number": h.number, "node_id": h.node_id, "isnad": isnad, "matn": matn, "text": text}
