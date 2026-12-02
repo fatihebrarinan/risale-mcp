@@ -216,7 +216,10 @@ RENUMBERED_NOTE = ("The ids of this work were renumbered on {date} ({why}): {old
 # Eşlemenin adı (`kimlik_esleme`, `sentence_aliases.note`) -> tarih ve sebep; bilinmeyen ad A6'nınkini alır
 RENUMBERED = {"a6-20261201": ("2026-12-01", "its long unpunctuated sentences were split into parts"),
               "b16-20261202": ("2026-12-02", "the unit became the part: sentences cut at page breaks were joined, "
-                                             "and in sparsely punctuated works the edition's paragraphs are kept")}
+                                             "and in sparsely punctuated works the edition's paragraphs are kept"),
+              "b16b-20261202": ("2026-12-02", "the unit became the part: the edition's sparse punctuation cannot show "
+                                              "where a sentence ends, so its paragraphs are no longer joined across "
+                                              "pages")}
 
 
 # B16 (Y1): klasik Arapçada baskının noktası cümleyi bölebilir; harf-i cerle, "أو", "إلا", "أي", "لأن" gibi bir

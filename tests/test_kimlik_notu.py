@@ -42,3 +42,11 @@ def test_same_source_twice_gets_one_number():
                                       {"id": "bidayetul-muctehid/4/4/p032"}, {"id": "bidayetul-muctehid/4/4/p031"}], 3)
     assert [s["n"] for s in r["sources"]] == [3, 4, 3, 5] and r["sources"][2]["same_as"] == 3
     assert [line[:3] for line in r["bibliography"].split("\n")] == ["[3]", "[4]", "[5]"]
+
+
+@pytest.mark.skipif(not DB.exists(), reason="klasik veritabanı yok")
+def test_miftah_old_id_resolves_with_its_own_note():
+    """B16 Tur 2 (B3): Miftâh'ın eski cümle kimliği parçaya çözülür, not kendi eşlemesini söyler."""
+    r = Library(DB).passage("miftahul-ulum/92/c001")
+    assert r["sentences"][0]["id"].startswith("miftahul-ulum/92/p0")
+    assert "2026-12-02" in r["note"] and "joined across pages" in r["note"]

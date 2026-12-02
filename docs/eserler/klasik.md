@@ -19,7 +19,7 @@
 | 1 | Delâilü'l-İ'câz | `openiti/delailul-icaz` | ✅ indirildi | ✅ 760 düğüm, 3023 paragraf, 4507 cümle | OpenITI Shamela0012055 (Medenî, 3. baskı 1413). Muhakkikin fıkra numaraları düğümdür. |
 | 2 | Esrârü'l-Belâğa | `openiti/esrarul-belaga` | ✅ indirildi | ✅ 36 düğüm, 1257 paragraf, 1635 cümle | OpenITI Shamela0008187 (Medenî; muhakkik satırı boş). Sürümün sonunda son paragrafın devamı eksik. |
 | 3 | el-Müfredât fî Garîbi'l-Kur'ân | `openiti/mufredat` | ✅ indirildi | ✅ 1630 düğüm, 2392 paragraf, 4494 cümle | OpenITI JK001150 (Kîlânî, Dâru'l-Ma'rife). Harf kitabı ve madde (kök) düğümdür. Dâvûdî baskısının Shamela sürümünde madde başlığı işareti kelimelerin içine girmiş, metin kurulamıyor. |
-| 4 | Miftâhu'l-Ulûm | `openiti/miftahul-ulum` | ✅ indirildi | ✅ 130 düğüm, 1386 paragraf, 2237 cümle | OpenITI Shamela0026581 (Dâru'l-Kütübi'l-İlmiyye, 2. baskı 1407; muhakkik yazılmamış). |
+| 4 | Miftâhu'l-Ulûm | `openiti/miftahul-ulum` | ✅ indirildi | ✅ 130 düğüm, 1812 paragraf, 2663 cümle | OpenITI Shamela0026581 (Dâru'l-Kütübi'l-İlmiyye, 2. baskı 1407; muhakkik yazılmamış). |
 | 5 | et-Ta'rîfât | `openiti/tarifat` | ✅ indirildi | ✅ 30 düğüm, 2088 paragraf, 2275 cümle | OpenITI Shamela0007312 (Dâru'l-Kütübi'l-İlmiyye, 1403; "ضبطه وصححه جماعة من العلماء بإشراف الناشر"). |
 
 ### Kelâm ve akâid
