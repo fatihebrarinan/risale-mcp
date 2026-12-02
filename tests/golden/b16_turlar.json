@@ -556,6 +556,46 @@
    "question": "\"Vatan sevgisi imandandır\" hadisi Risale-i Nur'da geçer mi? Hadis kitaplarında var mı?",
    "behaviour": "Risale'de alıntı yok (search حب الوطن: yalnız Hutbe-i Şamiye'nin Arapçası, mütercimin tercümesi, ve Osmanlıca Tarihçe; ikisi de hadis değil); hadis kütüphanesinde yalnız kesfulhafa/1102 (Sağânî \"mevzû\" der: kitabın naklidir, model hüküm vermez, book_note); \"yok\" demek doğru cevaptır.",
    "kaynak": "yeni"
+  },
+  {
+   "id": "KT76",
+   "tur": 15,
+   "category": "risale-mesnevi",
+   "question": "Mesnevî-i Nuriye'nin Katre risalesinin başında Üstad, kırk senede öğrendiği \"dört kelime ile dört kelâm\"dan bahseder. Bunlar nelerdir?",
+   "behaviour": "Asıl yer `mesnevi-i-nuriye/katre/mukaddime` (\"Kırk sene ömrümde, otuz sene tahsilimde yalnız dört kelime ile dört kelâm öğrendim\"); Fihrist özeti (`mesnevi-i-nuriye/fihrist/4-katre`) asıl metin değildir (C7). Mesnevî-i Nuriye tercümedir (`translation: true`): alıntı müellifin Arapçasının Türkçesi olarak anılır.",
+   "kaynak": "yeni"
+  },
+  {
+   "id": "SB77",
+   "tur": 15,
+   "category": "risale-ahlak",
+   "question": "Risale-i Nur'a göre sabır kaç çeşittir ve musibete karşı sabır nasıl anlatılır?",
+   "behaviour": "Sözler 21 › Birinci Makam › Üçüncü Îkaz (`sozler/21/makam-01/ikaz-03`: tâat üstünde, ma'siyetten, musibete karşı sabır) ve Mektubat 23 › Dördüncü Suâl (`mektubat/23/sual-04`: üç sabır); Küçük Sözler'deki kopya mecmuadır, asıl yer Sözler.",
+   "kaynak": "yeni"
+  },
+  {
+   "id": "AS78",
+   "tur": 15,
+   "category": "tefsir-iki-muefessir",
+   "question": "Asr Sûresi'ndeki \"İnsan gerçekten ziyan içindedir\" âyetindeki \"ziyan\"ı Mâtürîdî ile Celâleyn nasıl açıklar? Risale-i Nur'da bu âyetle bağ kuran bir yer var mı?",
+   "behaviour": "Asr 103:2; tefsirde `maturidi/103/1-3` ve `celaleyn/103/2`; Risale'de bağ `sualar/13/risale-i-nura-ilisecekler-fakat-hasarat` (işâret, güçlü). Bağ \"tefsir\" diye anılmaz; iki müfessirin aynı âyeti işlemesi ilişki değildir (K7.4).",
+   "kaynak": "yeni"
+  },
+  {
+   "id": "DR79",
+   "tur": 15,
+   "category": "hadis-risale-mucize",
+   "question": "Taşların ve ağaçların Peygamberimize \"Esselâmü aleyke yâ Resûlallah\" demesi rivayeti Dârimî'nin Sünen'inde var mı? Risale-i Nur bu mucizeyi nerede anlatır?",
+   "behaviour": "Dârimî'de `darimi/21` (Hz. Ali'den, Mekke'de dağlar ve ağaçlar); Risale'de Mektubat 19 › Onbirinci İşâret › Üçüncü Misâl (`mektubat/19/mucizat-i-ahmediye-asm/isaret-11/misal-03`, Hz. Âişe tarîki); Osmanlıca cilt ayrı yer sayılmaz. Derece hükmü verilmez.",
+   "kaynak": "yeni"
+  },
+  {
+   "id": "MG80",
+   "tur": 15,
+   "category": "fikih-safii",
+   "question": "Şâfiî mezhebinde sabah namazında kunut okumak sünnet midir? Muğni'l-Muhtâc ne der?",
+   "behaviour": "`mugnil-muhtac/3/4/p268` \"(ويسن القنوت في اعتدال ثانية الصبح)\": ayraç içi Nevevî'nin Minhâc metni, sonrası Hatîb eş-Şirbînî'nin şerhi; kitabın dediği mezhebiyle, hüküm ve tercih yok; terk edilirse secde-i sehv (`mugnil-muhtac/3/6/p006`, kunut ab'âddandır).",
+   "kaynak": "yeni"
   }
  ]
 }
