@@ -4395,3 +4395,35 @@ kararı, 2026-11-13): D1.5 ve D1.6 → D6 (bilirkişi okuması), D1.9 → D8 (ta
   (üç taslağın 164 kaynağının hepsi); `notlar <dosya>` → `data/d1/notlar/` ve `provalar/<birim>/notlar.md`. Belgeler `docs/d1/`
   (README), kapalı kayıtlar `data/d1/` (kendi git deposu, README, `provalar/11-12/rapor.md` iskeleti). Tarayıcıda
   denendi: not, kaynak, iki kip, iki dil, çizelge, dışa aktarma ve rapor. Uzak özel depo kullanıcıda.
+
+**E9 ve E10. Siyer ve fıkıh kütüphanesi** (2026-12-02; kullanıcının kararıyla birlikte, S13.19.3'ün önüne alındı;
+kullanıcı oturumu açık bıraktı, E5 gibi: deneme temiz ve fark beklenense yayın sorulmadan).
+- **Kararlar (kullanıcı, 2026-12-02):** ölçüt ve liste `docs/e9-e10-secim.md` (önerilen dört siyer eseri, geniş fıkıh
+  listesi, Tirmizî'nin eş-Şemâil'i hadis kütüphanesine). Kullanıcı müelliflerin Ehl-i Sünnet çizgisinde olup
+  olmadığını sordu: hepsi öyle (Hanbelî akîdesindeki fark, İbn Rüşd'ün felsefî eserlerinin tartışmalı olması ve
+  Bidâye'nin bir fıkıh kitabı olduğu söylendi; Şiî sürümler seçilmedi). Kullanıcı "klasik sunucusu şişer, ilimlere
+  bölelim mi" diye sordu: **tek sunucu, içinde ilim grupları** (bellek ≈260 → ≈850 MB beklendi; tefsir 1,8 GB;
+  bölmenin bedeli yeni dizin başvuruları ve okuyucunun kuracağı eklenti sayısı). Ayrı fıkıh eklentisi E10.5.
+- **Nüshalar:** fıkıh eserlerinin JK sürümlerinde başlık satırı yok: metin başlıklı Shamela sürümlerinden. Shamela'nın
+  `matn` işareti sayfa üstündeki metni ayırıyor: Reddü'l-Muhtâr'da Haskefî'nin ed-Dürrü'l-Muhtâr'ı, Desûkî'de
+  Derdîr'in eş-Şerhu'l-Kebîr'i, Merâki'l-Felâh'ta Nûru'l-Îzâh, Fethu'l-Muîn'de Kurretü'l-Ayn: her bölümde "المتن"
+  (katman, `by`) ve şerh/hâşiye alt bölümü. İbn Sa'd'da Hâncî baskısı (dört seviyeli başlık; cilt sonu kapanışları
+  "PARATEXT" diye işaretli, yalnız sonuncusu bitiş). er-Risâle'nin mukaddimesi Shamela'da yok, JK'dan. er-Risâle ve
+  Merâki'de noktalama seyrek: cümle uzun (ortalama 119 ve 86 kelime), Makāsıd'daki gibi notta.
+- **Ayrıştırma** `books/klasik_fikih.py`; 14 eser, 256 bin yeni cümle (klasik: 26 eser, 329 bin cümle, veritabanı
+  709 MB); kimlik değişikliği yok. Vektörler 20,4 M token. Şemâil 406 rivayet, 57 bâb (`hadis_openiti`, Celîmî
+  baskısı Shamela0013037).
+- **Talimat (K5):** klasik sunucusunda kural 7 (kitabın dediği mezhebiyle, hüküm ve tercih yok, kişiye özel soruda
+  müftüye; kişinin durumuna kural uygulayıp sonuç çıkarmak yok) ve 8 (siyer rivayeti kitabın rivayeti); sohbetin
+  klasik kütüphane tarifi ve genel sayfanın fıkıh cümlesi ("There is no fiqh library" kalktı).
+- **Ölçü** (Haiku 5.5, `tests/golden/siyer_fikih_sorular.json`, 13 soru, 0,14 $): siyerde klasik önce, fıkıhta yalnız
+  fıkıh kitapları, mezhepleriyle; F6 (boş ol) ve F7 (kredi kartı) iyi. **F5'te tuzağa düştü**: somut miras paylarını
+  hesapladı, annenin payını da yanlış verdi (eşe 1/8 yerine 1/6): "kişinin durumuna kural uygulama" cümlesi eklendi,
+  yeniden sorulunca hesaplamadı. Genel set (26 soru): beklenen yerlerin okunması aynı (76/132; önce 77), iki soruda
+  `SystemError` (paylaşılan SQLite bağlantısı, paralel ölçümde) → `library.LockedConnection` (MCP SDK eşzamanlı
+  araçları iş parçacıklarında çalıştırıyor: canlı sunucularda da olabilirdi); yeniden sorulunca hatasız.
+- **Yayın:** klasik sunucusu (beklenen fark: talimat, araç açıklamaları, `list_works` grupları, aramaya yeni eserler),
+  ana makine `--hadis` (genel Risale'de fark yok; hadiste talimat, `list_books`, Şemâil). Site: klasik sayfası
+  gruplarla, hadis sayfasına Şemâil, sayılar. Yenilikler taslağı `docs/yenilikler/2026-12-02-siyer-ve-fikih.md`.
+- **Açık kalan:** örnek sorulardaki Siyer grubunun genişlemesi (S22'nin usulüyle adaylar sorulup puanlanır) ve fıkıh
+  örnekleri; dizin metinleri (klasik eklentinin tarifi) başvurular sonuçlanınca.
