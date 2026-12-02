@@ -286,6 +286,28 @@ def hit_cite(sentence_ref: str, incipit: str, text: str) -> str:
     return cite(sentence_ref.rsplit(REF_SEP, 1)[0], opening(incipit, text))
 
 
+QUOTATIONS_CUT_NOTE = ("Too many quotations to list them all: each work shows only its first {n} (strong first) of "
+                       "quotations_total. Read each work's unit (units) for its treatment of the verse; to find more "
+                       "places that quote it, search the work (work) for the verse's words.")
+
+
+def _fit_quotations(result: dict) -> None:
+    """B16 Tur 12: çok alıntılanan âyette (Mâide 5:6) `find_ayah` 15 eserin 30'ar alıntısıyla 55 bin karakter
+    tutuyordu, Claude Code reddetti. Sonuç `PAGE_CHARS`'ı aşarsa eser başına alıntılar azaltılır (güçlüler önce
+    kalır, `quotations_total` değişmez, birimler (`units`) hep kalır) ve not düşülür."""
+    def size() -> int:
+        return len(json.dumps(result, ensure_ascii=False, separators=(",", ":")))
+    if size() <= PAGE_CHARS:
+        return
+    works = result["classical_works"]
+    for n in (10, 5, 3, 1, 0):
+        for w in works:
+            del w["quotations"][n:]
+        result["classical_note"] = QUOTATIONS_CUT_NOTE.format(n=n)
+        if size() <= PAGE_CHARS:
+            return
+
+
 AYAH_LINE_NOTE = ("The edition's printed verse at the head of the unit: Qur'an text, not the author's sentence; "
                   "cite the verse with get_ayah.")
 
@@ -1516,6 +1538,7 @@ class Library:
                 result["risale_note"] = RISALE_REFS_NOTE
             if self.has_classical() and (classical := self._classical(number, ayah)):
                 result["classical_works"] = classical          # Risale'nin yerlerinden sonra (eksen görünümde, T6)
+                _fit_quotations(result)
         return result
 
     def _risale_refs(self, sura: int, ayah: int) -> list[dict]:

@@ -60,6 +60,18 @@ def test_find_ayah_lists_the_risale_first_then_the_classical_work(local):
     assert [u["section"] for u in work["units"]] == ["beyzavi/2/6"] and work["units"][0]["method"] == "structure"
     ids = [q["id"] for q in work["quotations"]]
     assert len(ids) == len(set(ids)) == work["quotations_total"]               # cümle başına tek kayıt
+    assert "classical_note" not in result                                     # sığan sonuç kısaltılmaz
+
+
+def test_find_ayah_of_a_much_quoted_verse_stays_under_the_char_budget(local):
+    """B16 Tur 12: Mâide 5:6 (abdest âyeti) 15 eserin 30'ar alıntısıyla 55 bin karakter tutuyordu, Claude Code
+    reddetti. Alıntılar azaltılır, birimler ve `quotations_total` kalır, not düşülür."""
+    from risale_mcp.library import PAGE_CHARS
+    result = local.find_ayah("5", 6)
+    assert len(json.dumps(result, ensure_ascii=False, separators=(",", ":"))) <= PAGE_CHARS
+    assert "classical_note" in result
+    works = {w["work"]: w for w in result["classical_works"]}
+    assert works["kurtubi"]["units"] and works["kurtubi"]["quotations_total"] > len(works["kurtubi"]["quotations"])
 
 
 def test_read_section_shows_the_printed_verse_and_the_unit(local):
