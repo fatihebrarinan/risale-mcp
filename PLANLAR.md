@@ -77,8 +77,9 @@ Sıra kullanıcının kararıdır. Sıranın ve "Sıradaki"nin tarihli geçmiş 
 süren**. Biten adım buraya yazılmaz ("Son adım", "Önceki adım" yok): "Biten"e tek satır, ayrıntısı `KAYIT.md`'ye.
 Haber ve kararlar ilgili işin maddesine ya da "Bekleyen"e yazılır. `tests/test_planlar.py` denetler. Eski notlar
 `KAYIT.md` › "Sıradaki'nin notları".
-- **Şu an: B16 Tur 1** (okuma turları, her turda 5 soru; ilk turun bulguları çıktı, düzeltme kararı kullanıcıda).
-- **Kullanıcıdan beklenen:** E9/E10'un Yenilikler taslağı (`yenilikler/2026-12-02-siyer-ve-fikih`); A6'nın okuması (lab.ayinedar.org › Okumalar › `a6-orneklem`: her tefsirden 6 lemma ve
+- **Şu an: B9** Türk hattının işaretleri: rapor `docs/b9-turk-hatti.md` hazır (metin sağlam, gösterim bozuk); düzeltme ve
+  belirsiz beş işaretin yolu kullanıcıda.
+- **Kullanıcıdan beklenen:** B9'un kararı (dönüşüm ve beş işaret için örneklem yolu); B16 Tur 1'in düzeltme kararı (ilk turun bulguları çıktı); E9/E10'un Yenilikler taslağı (`yenilikler/2026-12-02-siyer-ve-fikih`); A6'nın okuması (lab.ayinedar.org › Okumalar › `a6-orneklem`: her tefsirden 6 lemma ve
   Elmalılı'dan 12 paragraf); `b3-sinir-kor` okuması artık gerekmiyor (model bölmesi bırakıldı). İki duyuru taslağı okunup yayımlanır (önizleme lab.ayinedar.org › Okumalar › Yazı
   taslakları; `python3 scripts/site-uret.py yayinla yenilikler/<ad> --gonder`): `arapca-metnin-turkcesi`,
   `eski-kelimelerin-anlami`, `konunun-gectigi-yerler`. "Bekleyen"deki cevaplar gelince haber; dizin metinleri başvurular sonuçlanınca
@@ -135,7 +136,11 @@ Tefsir verisine D5 kuyruğu durunca tek dokunuş (B3, E6): D5 2026-11-30'da bitt
   arasındaki küçük işaret farkları (ör. durak işaretleri) bakılmadı; kaynak risaleoku. Kısa karşılaştırma, rapor.
   Diyanet'in metni toplu indirilmez (Başkanlığın reddi, 2026-11-12): Tanzil'e karşı işaret işaret karşılaştırma ve
   Diyanet'in sitesinden küçük elle örneklem (kullanıcının kararı, 2026-12-02). Sohbette Medine hattı seçimi S13.20'ye
-  taşındı.
+  taşındı. **Rapor (2026-12-02):** `docs/b9-turk-hatti.md`, betik `scripts/b9-turk-hat.py`. Harekeler Medine'yle aynı
+  (farklar gelenekten), ama risaleoku işaretleri kendi yazı tipinin anlamlarıyla kodlamış: bizde çeker esre halka, ط
+  küçük س, ز büyük ihtimalle م görünüyor; cüz numaraları, secde ve sekte işaretleri metne karışmış. Öneri: `kuran_turk.py`'de
+  standart Unicode'a dönüşüm (yalnız görüntü). Diyanet örneklemi izin katmanında reddedildi: belirsiz beş işaret için
+  yol kullanıcıda (izin, basılı mushafta beş yer ya da risaleoku'ya sormak).
 - E8 **Külliyatın Arapça tercümesi** (kullanıcının kararları, 2026-11-23; izin `docs/izinler.md`, geçmişi `KAYIT.md`; Sözler'e e-posta şimdilik
   gitmez, taslak `docs/e8-arapca-kulliyat-izin-epostasi.md` durur).
   Kaynak risaleoku'nun "كتب عربية" rafı (`data/raw/risaleoku_app/ar_*`, diskte; Türkçe risaleoku ciltleriyle aynı
