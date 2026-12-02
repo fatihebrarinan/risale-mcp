@@ -16,13 +16,13 @@ iç bağlantı (`/klasik.html`, `/claude.html`…) `connect.` tam adresine çevr
                                                     # uvx cairosvg); çatınınki scripts/paylasim-ayinedar.py cati
     python3 scripts/site-uret.py onizle             # üretir ve yerelde açar: http://127.0.0.1:8090/onizleme/
     python3 scripts/site-uret.py yayinla <ad>       # taslağı yayımlar (durum, tarih, dosya adı; bağlantı denetimi)
-    python3 scripts/site-uret.py yayinla <ad> --gonder   # … ve scripts/deploy.sh --site (yalnız site)
+    python3 scripts/site-uret.py yayinla <ad> --gonder   # … commit ve scripts/yayin.sh site (yalnız site)
     python3 scripts/site-uret.py zamanla <ad> 2026-11-24 # o gün kendiliğinden yayımlansın (`iptal` kaldırır)
     python3 scripts/site-uret.py cek                     # web düzenleyicideki düzeltmeleri depoya al (S11), commit
-    python3 scripts/site-uret.py zamanli --gonder        # günü gelenleri yayımla, commit, deploy.sh --site
+    python3 scripts/site-uret.py zamanli --gonder        # günü gelenleri yayımla, commit, yayin.sh site
                                                          # (günlük zamanlayıcı: docs/site-zamanli.timer)
 
-Sonra: scripts/deploy.sh --code (önizleme de onunla gider: lab.ayinedar.org/onizleme/, girişli, masa hesabı)
+Sonra: scripts/yayin.sh risale-kod --not "<iş>" (önizleme de onunla gider: lab.ayinedar.org/onizleme/, girişli, masa hesabı)
 
 - İki tür yazı (`KINDS`): **Yenilikler** `docs/yenilikler/<tarih>-<ad>.md` (eklentide ne değişti; kısa) ve
   **Çalışmalar** `docs/calismalar/<tarih>-<ad>.md` (ne denendi, ne öğrenildi; uzun, kaynaklı; S9). Siteler olduğu gibi
@@ -1057,16 +1057,40 @@ def pull_web(only: set[str] | None = None, commit: bool = False) -> list[Path]:
     return changed
 
 
+def _commit_site(changed: list[Path], message: str) -> None:
+    """Yayımlanan yazıyı ve üretilen siteleri commit eder: yayına yalnız master'ın commit'i gider (B17,
+    `scripts/yayin.sh`); commit edilmeyen yazı gönderilmez, sonraki kod gönderimi de onu geri alırdı."""
+    def git_ok(*args: str) -> bool:
+        return subprocess.run(["git", *args], cwd=ROOT, capture_output=True).returncode == 0
+    # `git add` yalnız diskte ya da dizinde olan yolu alır; `git mv` ile taşınan eski dosya ikisinde de yoktur ama
+    # HEAD'dedir: silinişi commit'e o yolla girer (önceden dışarıda kalıyordu, 2026-11-24)
+    rel = {str(p.relative_to(ROOT)) for p in changed}
+    add = sorted({r for r in rel if (ROOT / r).exists() or git_ok("ls-files", "--error-unmatch", r)}
+                 | {"site", "site-ayinedar"})
+    paths = sorted(set(add) | {r for r in rel if git_ok("cat-file", "-e", f"HEAD:{r}")})
+    subprocess.run(["git", "add", "-A", "--", *add], cwd=ROOT, check=True)
+    subprocess.run(["git", "commit", "-q", "-m", message, "--", *paths], cwd=ROOT, check=False)
+
+
+def _send_site(note: str) -> bool:
+    """Siteyi ortak yayın akışıyla gönderir (kilit doluysa sırasını bekler)."""
+    return subprocess.run([str(ROOT / "scripts" / "yayin.sh"), "site", "--bekle", "--not", note],
+                          cwd=ROOT).returncode == 0
+
+
 def publish(name: str, send: bool) -> None:
     post = find_post(name)
-    if pull_web({f"{post.kind.key}/{post.slug}"}):
+    pulled = pull_web({f"{post.kind.key}/{post.slug}"})
+    if pulled:
         post = find_post(name)
-    publish_post(post)
+    changed = list(pulled) + publish_post(post)
     build()
+    _commit_site(changed, f"site: publish {post.slug}")
     if send:
-        subprocess.run([str(ROOT / "scripts" / "deploy.sh"), "--site"], cwd=ROOT, check=True)
+        if not _send_site(f"site-uret yayinla {post.slug}"):
+            sys.exit("gönderilemedi: scripts/yayin.sh site --not \"…\"")
     else:
-        print("göndermek için: scripts/deploy.sh --site")
+        print('göndermek için: scripts/yayin.sh site --not "<iş>"')
 
 
 def schedule(name: str, day: str) -> None:
@@ -1088,7 +1112,7 @@ def _notify(text: str) -> None:
 
 def publish_due(send: bool) -> None:
     """Yayın günü gelmiş taslakları yayımlar; değişenleri commit eder, `--gonder` ile siteyi gönderir
-    (`scripts/deploy.sh --site`: yalnız site ve önizleme; kod gitmez). Günlük zamanlayıcı çağırır
+    (`scripts/yayin.sh site`: yalnız site ve önizleme; kod gitmez). Günlük zamanlayıcı çağırır
     (`docs/site-zamanli.timer`, `systemd --user`; makine kapalıysa açılınca)."""
     today = date.today()
     due = [p for kind in KINDS.values() for p in read_posts(kind) if p.draft and p.scheduled and p.scheduled <= today]
@@ -1106,20 +1130,11 @@ def publish_due(send: bool) -> None:
     for post in due:
         changed += publish_post(post)
     build()
-    def git_ok(*args: str) -> bool:
-        return subprocess.run(["git", *args], cwd=ROOT, capture_output=True).returncode == 0
-    # `git add` yalnız diskte ya da dizinde olan yolu alır; `git mv` ile taşınan eski dosya ikisinde de yoktur ama
-    # HEAD'dedir: silinişi commit'e o yolla girer (önceden dışarıda kalıyordu, 2026-11-24)
-    rel = {str(p.relative_to(ROOT)) for p in changed}
-    add = sorted({r for r in rel if (ROOT / r).exists() or git_ok("ls-files", "--error-unmatch", r)} | {"site"})
-    paths = sorted(set(add) | {r for r in rel if git_ok("cat-file", "-e", f"HEAD:{r}")})
-    subprocess.run(["git", "add", "-A", "--", *add], cwd=ROOT, check=True)
     titles = ", ".join(f"«{p.title}»" for p in due)
-    subprocess.run(["git", "commit", "-q", "-m", f"site: scheduled publish of {', '.join(p.slug for p in due)}",
-                    "--", *paths], cwd=ROOT, check=False)
+    _commit_site(changed, f"site: scheduled publish of {', '.join(p.slug for p in due)}")
     if send:
-        done = subprocess.run([str(ROOT / "scripts" / "deploy.sh"), "--site"], cwd=ROOT).returncode == 0
-        _notify(f"Yayımlandı: {titles}" if done else f"Yayımlandı ama gönderilemedi: {titles} (scripts/deploy.sh --site)")
+        done = _send_site("site-uret zamanli")
+        _notify(f"Yayımlandı: {titles}" if done else f"Yayımlandı ama gönderilemedi: {titles} (scripts/yayin.sh site)")
     else:
         _notify(f"Yayımlandı (gönderilmedi): {titles}")
 

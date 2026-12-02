@@ -49,6 +49,10 @@ kur)
         echo 'data/d1 için deploy anahtarı (açık):'; cat ~/.ssh/d1_deploy.pub"
     ;;
 gonder)
+    if [[ -z "${YAYIN_AGACI:-}${YAYIN_ELLE:-}" ]]; then   # B17: gönderim yalnız ortak akıştan (kilit, master'ın commit'i)
+        echo "doğrudan çalıştırılmaz: scripts/yayin.sh taslak --not \"<iş>\" (acil durumda, kullanıcı isterse: YAYIN_ELLE=1)" >&2
+        exit 2
+    fi
     # Evden yalnız kod gider (≈6 MB): ev bağlantısı sunucuya yavaş (2026-11-20: ≈15 KB/s, %30 yeniden gönderim).
     "${SSH[@]}" "$HOST" "mkdir -p $DEST && chown $U:$U $DEST"
     if as_u "XDG_RUNTIME_DIR=/run/user/\$(id -u) systemctl --user is-active --quiet d1-kuyruk"; then

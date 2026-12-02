@@ -547,6 +547,26 @@ ve sırası `docs/tefsir-pilot-degerlendirme.md` "Nihai adım listesi"nde.
   token; Miftâh'la 20.413, 2,84 M). Klasik araç çıktısında beklenen farklar: `cite find_ayah get_outline get_passage list_works read_section
   search`.
 
+**B17: ortak yayın akışı** (kullanıcının isteği, 2026-12-02: "birden çok session'la çalışıyorum, her şey birbirine
+karışıyor, özellikle deploylar"). Sorun: deploy betikleri çalışma ağacını gönderiyordu (başka oturumun commit
+edilmemiş yarım işi de giderdi; B16'da klasik ve tefsir bu yüzden elle temiz worktree'den gönderildi), kilit yoktu,
+yayında hangi commit'in olduğu kayıtlı değildi (eski dalda çalışan oturum, özellikle `--sohbet`'le, başkasının
+gönderdiğini sessizce geri alabilirdi). Yapılan:
+- `scripts/yayin.sh <hedef…> --not "<iş>"`: hedefler `risale`, `risale-kod`, `sohbet`, `site`, `hadis(-kod)`,
+  `tefsir(-kod)`, `klasik(-kod)`, `taslak`; `durum`, `--bekle`, `--deneme`. Ortak kilit ana kopyada
+  (`data/logs/yayin/kilit`, flock; tutanın bilgisi `kilit.bilgi`), günlük `data/logs/yayin/gunluk.tsv`.
+- Gönderim yalnız master'ın commit'inden: ayrı yayın ağacı `.claude/yayin-agaci` (ayrık HEAD, kendi `.venv`'i;
+  `data/*`, `.env`, `.env.sunucu` ana kopyaya bağlantı). Çağıranın HEAD'i master'da değilse durur; commit edilmemiş
+  değişiklikleri "gitmeyecek" diye listeler.
+- Sunucuda yayındaki commit `.yayin-kod` (risale makinesi, tefsir makinesi, taslak kullanıcısı) ve `.yayin-site`
+  dosyalarında; master'ın atası değilse gönderim durur. Gönderilmeden önce yayına girecek commit'ler listelenir.
+- `deploy.sh`, `tefsir-sunucu.sh gonder`, `taslak-sunucu.sh gonder` doğrudan çalışmaz (`YAYIN_AGACI` yoksa durur;
+  acil durumda `YAYIN_ELLE=1`). `site-uret.py yayinla --gonder` artık commit eder (önce etmiyordu), zamanlı yayın
+  `site-ayinedar/`'ı da commit'e katar; ikisi `yayin.sh site --bekle` ile gönderir.
+- Proje skill'i `.claude/skills/yayin/SKILL.md`: her oturum deploy denince onu okur.
+- Denendi: kapılar, `durum` (dört işaret de ulaşıldı, boş), `--deneme` ile ağaç kurulumu, sahte kilitle çakışma
+  (kod 75, tutanın bilgisi) ve `--bekle`. Gerçek gönderim yapılmadı: ilk gerçek gönderim işaretleri yazacak.
+
 **B16 Tur 1: düzeltmeler ve yeniden sorma** (kullanıcının kararları, 2026-12-02; yayında 15.43):
 - Sorular SY02, SY11, FK03, FK10, G1 (`tests/golden/b16_turlar.json`), iki yol: eklenti (`scripts/b16-sor.py`) ve
   sohbet (`sohbet olc … --set tests/golden/b16_turlar.json`). Bulgular `data/interim/b16/tur-01/bulgular.md`, önce ve
