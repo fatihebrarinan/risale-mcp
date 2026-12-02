@@ -54,6 +54,19 @@ def test_wrong_library_hint():
     assert sohbet.wrong_library_hint("get_passage", {"id": "sozler/10/c001"}) == ""
 
 
+def test_wrong_library_hint_in_other_libraries():
+    """B16 Tur 6 (KL11): klasik_get_passage'a search_all'ın önekli hadis kimliği geldi, ipucu yoktu."""
+    hint = sohbet.wrong_library_hint("get_passage", {"id": "hadis:sifa/s04518"}, tool_library="klasik")
+    assert "not a Classical Islamic Library id" in hint and "hadis_get_hadith with id='sifa/s04518'" in hint
+    assert "hadis_get_hadith with id='sifa/s04518'" in sohbet.wrong_library_hint("get_passage", {"id": "hadis:sifa/s04518"})
+    hint = sohbet.wrong_library_hint("get_hadith", {"id": "serhul-mevakif/6/1/5/p001"}, tool_library="hadis")
+    assert "klasik_get_passage with id='serhul-mevakif/6/1/5/p001'" in hint
+    assert "tefsir_read_section" in sohbet.wrong_library_hint("read_chapter", {"section": "razi/2/3"}, tool_library="hadis")
+    # kendi kütüphanesinin kimliği (hata başka sebepten) ve kapalı kütüphane: ek yok
+    assert sohbet.wrong_library_hint("get_passage", {"id": "klasik:ihya/k29/8/p001"}, tool_library="klasik") == ""
+    assert sohbet.wrong_library_hint("get_passage", {"id": "hadis:sifa/s04518"}, ("klasik",), "klasik") == ""
+
+
 def test_search_all_only_in_general():
     import asyncio
     chat = sohbet.Chat(sohbet._library(), None)

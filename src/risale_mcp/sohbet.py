@@ -1684,21 +1684,37 @@ HADITH_BOOKS = ("bukhari", "muslim", "abudawud", "tirmidhi", "nasai", "ibnmajah"
                 "mucem-sagir", "mustedrek", "delail", "sifa", "ihsan", "mecma", "kenz", "feyz", "kesfulhafa")
 
 
-def wrong_library_hint(tool: str, args: dict, open_libraries=("tefsir", "hadis", "klasik")) -> str:
-    """Risale aracına gelen kimlik başka bir kütüphanenin ise, doğru aracı söyleyen ek ("" değilse). Yalnız o kütüphane
-    bu soruda açıksa ("Risale-i Nur'dan" kipinde ve okuyucunun kapattığı kütüphanede olmayan aracı önermesin)."""
+LIBRARY_TITLES = {"tefsir": "Tafsir", "hadis": "Hadith", "klasik": "Classical Islamic"}
+# B16 Tur 6: hedef kütüphanede olmayan araç adı onun karşılığına (klasik_read_section'a gelen hadis kimliği get_hadith,
+# hadis_get_hadith'e gelen klasik kimliği get_passage)
+_PASSAGE_TOOLS = ("get_passage", "read_section", "get_outline", "find_sentence", "semantic_search", "search")
+
+
+def wrong_library_hint(tool: str, args: dict, open_libraries=("tefsir", "hadis", "klasik"),
+                       tool_library: str | None = None) -> str:
+    """Bir araca gelen kimlik başka bir kütüphanenin ise, doğru aracı söyleyen ek ("" değilse). `tool_library`: aracın
+    kütüphanesi (None: Risale). Yalnız o kütüphane bu soruda açıksa ("Risale-i Nur'dan" kipinde ve okuyucunun
+    kapattığı kütüphanede olmayan aracı önermesin). B16 Tur 6: öbür kütüphanelerin araçlarında da (klasik_get_passage'a
+    "hadis:sifa/s04518" gelince ipucu yoktu) ve `search_all`'ın önekli kimliklerinde ("hadis:…") de."""
     for key in ("id", "section", "work"):
         value = str((args or {}).get(key) or "")
-        slug = re.split(r"[/:]", value, maxsplit=1)[0]
-        lib = _foreign_slugs().get(slug)
-        if lib and lib in open_libraries:
-            name = "get_hadith" if lib == "hadis" and tool in ("get_passage", "get_hadith") else WRONG_TOOL.get(tool, tool)
-            if lib == "hadis" and name not in ("get_hadith", "semantic_search", "get_outline"):
-                name = "get_hadith"
-            fixed = value.replace(":", "/", 1) if lib == "hadis" and re.fullmatch(r"[a-z-]+:\d+", value) else value
-            return (f" '{value}' is not a Risale-i Nur id: it belongs to the "
-                    f"{ {'tefsir': 'Tafsir', 'hadis': 'Hadith', 'klasik': 'Classical Islamic'}[lib]} Library. "
-                    f"Call {lib}_{name} with {key}='{fixed}'.")
+        head, colon, rest = value.partition(":")
+        if colon and head in LIBRARY_TITLES:                 # search_all'ın öneki kütüphaneyi söyler
+            lib, value_bare = head, rest
+        else:
+            lib, value_bare = _foreign_slugs().get(re.split(r"[/:]", value, maxsplit=1)[0]), value
+        if not lib or lib not in open_libraries or lib == tool_library:
+            continue
+        name = "get_hadith" if lib == "hadis" and tool in ("get_passage", "get_hadith") else WRONG_TOOL.get(tool, tool)
+        if lib == "hadis" and name not in ("get_hadith", "semantic_search", "get_outline"):
+            name = "get_hadith"
+        if lib != "hadis" and name not in _PASSAGE_TOOLS:
+            name = "read_section" if name == "read_chapter" else "get_passage"
+        fixed = value_bare.replace(":", "/", 1) if lib == "hadis" and re.fullmatch(r"[a-z-]+:\d+", value_bare) \
+            else value_bare
+        own = LIBRARY_TITLES[tool_library] + " Library" if tool_library else "Risale-i Nur"
+        return (f" '{value}' is not a {own} id: it belongs to the {LIBRARY_TITLES[lib]} Library. "
+                f"Call {lib}_{name} with {key}='{fixed}'.")
     return ""
 
 THINKING_FIRST = "Soru inceleniyor…"
@@ -1876,6 +1892,8 @@ class Chat:
                 text, error = f"The tool {block.name} failed; try another way.", True
             if not error:                            # B15.6, B15.7: okuyucunun kapattıkları sonuçtan süzülür
                 text = trim(text, not closed.risale, works)
+            else:                                    # B16 Tur 6: başka kütüphanenin kimliği
+                text += wrong_library_hint(owner[1], args, chosen, owner[0])
             return {"type": "tool_result", "tool_use_id": block.id, "content": text,
                     **({"is_error": True} if error else {})}
         if closed.risale and block.name in RISALE_PREFIXED:          # B15.6: Risale kapalı (eski adla çağrı da)
