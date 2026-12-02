@@ -104,7 +104,7 @@ Tefsir verisine D5 kuyruğu durunca tek dokunuş (B3, E6): D5 2026-11-30'da bitt
 | Sıra | Kimlik | İş | Eski adı |
 |---:|---|---|---|
 | 1 | S13.19.3 | Kaynağı okumak: "devamını oku", âyet görünümü | S13 (7) |
-| 2 | B15 | Cevapların sık görülen kusurları: genel düzeltme aşaması (tercüme etiketi, tercümesiz Arapça, kaynak seçimi, atıf düzeni…) | |
+| 2 | B15 | Düzeltmeler: çatı ve sohbet sayfası, Elbânî'nin katmanı, kütüphane seçimi (Risale kapatılır, Klasik'in ilim grupları), cevapların sık görülen kusurları | |
 | 3 | E7 | Hadis: (a) rivayet grupları, (c) yalnız Türkçe aktarılan hadisler | HA7 |
 | 4 | S13.19.4 | Defter: alıntıyı kişisel deftere kaydetmek | S13 (9) |
 | 5 | S13.19.5 | Okuma platformuyla bağ ("bu bölüm hakkında sor") | S13 (6) |
@@ -174,11 +174,57 @@ Tefsir verisine D5 kuyruğu durunca tek dokunuş (B3, E6): D5 2026-11-30'da bitt
   ikisini de 200 ile yüklüyor, canlıda da görünüyor. Bakılacaklar: tarayıcı ve koruması (Shields, reklam engelleyici),
   Ağ sekmesinde iki isteğin durumu, deneme sırasında yerel sunucunun yeniden başlatılması.
 
-- B15 **Cevapların sık görülen kusurları: genel düzeltme aşaması** (kullanıcının isteği, 2026-12-02; E9.4/E10.5'in örnek
-  soru değerlendirmesinden, 32 cevap; S22'nin 156 cevabı ve E10'un ölçüsü de aynı kusurları gösterdi). Kanıt:
-  `data/interim/ornek-sorular/puan-e9-*.json`, `ozet-e9/`, `puan-*.json` (S22), `data/interim/golden/20261202-*`.
-  Cevaplar eklenti yolundan (`claude -p`, Haiku, dört bağdaştırıcı) ve sohbetten (`sohbet olc`); ikisi ayrı ölçülür.
-  Kusurlar:
+- B15 **Düzeltmeler ve cevapların sık görülen kusurları** (kullanıcının isteği, 2026-12-02). Alt adımlar sırasıyla;
+  B15.1–B15.7 kullanıcının 2026-12-02 önerileri (5 ve 6'da görüş istendi, plan onaylandı), B15.8–B15.10 cevap kusurları.
+  - B15.1 **Çatının ana sayfası** (`site-ayinedar/index.html`): "Sohbete başlayın" düğmesi "Kur'ân ve Sünnet etrafında,
+    İslâm ilimlerinin kaynaklarına sorun, cevabı kaynağıyla okuyun." yazısının hemen altına çıkar. "Âyinedâr, sorularınızı
+    … eserdeki yeri ve kaynağıyla gösterilir." paragrafı "Ücretsizdir, reklam yoktur. Hesap açmadan da sorabilirsiniz." ile
+    tek paragraf olur, altında "Nasıl çalışır" düğmesi.
+  - B15.2 **Kaynaklar panelinin başı sabit:** kaynağın adı, "Türkçesi" ve "Lügat" düğmeleri panelin üstünde durur (yapışkan
+    şerit); okuyucu metnin aşağısındayken de yukarı kaydırmadan çevirir, kaynağa bakar, lügatı açıp kapatır.
+  - B15.3 **"Türkçesi" yalnız vurgulu yeri çevirir:** seçim yokken yalnız koyu (alıntılanan) cümleler; "Bütün metnin
+    Türkçesi", "Kalan cümleler", "Sıradaki 8 cümle" seçenekleri kalkar (uzun sürüyordu). Daha fazlasını isteyen o yeri
+    seçip çevirir (seçimde en çok 8 cümle kalır). Koyu cümle yoksa düğme "Çevirmek için bir yer seçin" der.
+    `sohbet.js` `trTargets`; platformun Müfessirler bölümü de aynı kurala bakılır. Gizlilik ve belgeler değişmez.
+  - B15.4 **Yeni konuşma sayfasında kayma:** örnek sorular değişirken kutunun yüksekliği değişince ayna figürü, başlık ve
+    "Başka örnekler" düğmesi kayıyor. Örnek alanı sabit yükseklikte (en uzun örneğe göre ya da en çok satır sayısıyla)
+    durur, öbür ögeler yerinden oynamaz; dar ekranda da denenir.
+  - B15.5 **Elbânî'nin hükmü çıkar** (bir kullanıcının geri bildirimi: Ehl-i Sünnet çizgisinde değil; kullanıcının kararı,
+    2026-12-02). Hadis metninden bir şey kaybolmaz: katman metinden ayrıdır, kelime ve anlamca arama yalnız metni kullanır.
+    (a) Hadis kütüphanesi, İbn Hibbân (el-İhsân): baskının ta'lîkı (7.517 rivayet) üç parçadır: baştaki Elbânî'nin hükmü,
+    "S"den sonraki Şuayb el-Arnaût'un hükmü (Risâle baskısı, 7.225 rivayet), Şâmile'ye aktaranın "تنبيه!!" notları.
+    Elbânî'nin kısmı atılır, **Şuayb el-Arnaût'un hükmü kendi adıyla ayrı katman olarak kalır** (kullanıcının kararı).
+    `hadis_openiti.SPECS["ihsan"]` ve katman bölme. (b) Risale sunucusunun hadis dereceleri (Hadith API, `hadith_reports.
+    grades`): Elbânî ve Zübeyr Ali Zâî çıkar (ikisi 168'er rivayette; 176 dereceli rivayetten yalnız 1 Tirmizî derecesiz
+    kalır). (c) Talimatlardaki anmalar: `server.py` (Hadis talimatı, iki yer), `kutuphaneler.py:61`, hadis kütüphanesinin
+    açıklamaları. (d) Risale'deki nâşir künyelerinde "el-Elbânî, Sahîhu'l-Câmi'…" (33 yer) **kalır**: e-Risale'nin metni,
+    kaynağın işareti değiştirilmez, hüküm değil "şu kitapta geçer" bilgisidir. Arada üç temizlik: `ihsan/1`–`ihsan/3`
+    rivayet değil baskının açıklama satırları (atılır); `ihsan/5517` ve `ihsan/5518`'de hükümler metne karışmış
+    (ayrıştırma düzeltilir); metnin sonundaki "Z (n)" (Bâvezîr baskısının, Elbânî tahkikinin numarası) atılır. Hadis
+    kimlikleri değişmez (manifesto ve `tool_snapshot` beklenen farkı: `get_hadith`, talimat).
+  - B15.6 **Risale-i Nur kütüphanesi kapatılabilir** (genel sayfa; kullanıcının onayı, 2026-12-02): varsayılan açık kalır
+    (Risale eksendir, ama görünümde), okuyucu kapatabilir. Kur'ân kapanmaz: âyet araçları (`get_ayah`, `find_ayah`) ve
+    âyet işareti Risale sunucusundan gelir, kütüphane değil ortak adrestir; yalnız `risale_*` araçları gizlenir.
+    Kapalıyken Risale öbür kütüphanelerden sızmaz: tefsirde `find_ayah`'ın `risale_refs`'i, hadiste `linked_in_works`,
+    klasikte `risale_refs` ve `in_risale`, âyet çalışmasında "önce Risale'nin bağları", konu taraması ve `search_all`
+    süzülür; talimatın Risale bloğu düşer. "Risale-i Nur'dan" modu o soru için yeniden açar. Yalnız Risale'ye ayrılmış
+    sayfada (genel olmayan) seçenek yoktur.
+  - B15.7 **Klasik eserlerin ilim grupları** (kullanıcının onayı, 2026-12-02): ayrı kütüphane olarak değil, "Klasik
+    eserler" satırının altında açılan alt seçenekler (Fıkıh 11, Belâgat 5, Siyer 5, Kelâm 3, Tasavvuf 2 eser; her birinin
+    yanında içi: "dört mezhebin muteber kitapları ve İbn Rüşd" gibi). Gerekçe: iki kitaplık "Tasavvuf kütüphanesi"
+    kapsamı olduğundan geniş gösterir. Gruplar tek tek kapatılır (en çok Fıkıh: hüküm istemeyen okuyucu için); sohbet
+    kapalı grupların eserlerini arama ve okumadan süzer (araçlarda `group` var), Kaynaklar'ın kaynak adı değişmez. Bir
+    grup büyürse kendi satırına çıkabilir.
+  - B15.8 **Cevap kusurlarının ölçüsü donar:** aşağıdaki kusurlu cevapların soruları ölçü seti olur; değişiklikten önce
+    ve sonra aynı sorular sorulur, kullanıcı yan yana okur. Cevaplar eklenti yolundan (`claude -p`, Haiku, dört
+    bağdaştırıcı) ve sohbetten (`sohbet olc`); ikisi ayrı ölçülür.
+  - B15.9 **Araç ve veri düzeyinde çözülenler** (kusuru doğuran alan; 8 gibi).
+  - B15.10 **Talimat:** kural yığılmaz, tek kusur için tek cümle (`sohbet-talimat-olcusu`). Eklentinin talimatı
+    (`server.py`, MCP'de bayt bayt) ile sohbetin talimatı ayrı düzeltilebilir.
+
+  Cevap kusurları (E9.4/E10.5'in örnek soru değerlendirmesinden, 32 cevap; S22'nin 156 cevabı ve E10'un ölçüsü de aynı
+  kusurları gösterdi). Kanıt: `data/interim/ornek-sorular/puan-e9-*.json`, `ozet-e9/`, `puan-*.json` (S22),
+  `data/interim/golden/20261202-*`.
   1. **Etiketsiz tercüme:** tırnak ya da ayraç içinde Türkçe karşılık, "Yapay zekâ tercümesi" damgası olmadan (SY01,
      SY05, SY06, SY08; sohbette F6: Türkçe özet tırnakla verildi, "doğrulanamadı" düştü).
   2. **Tercümesiz Arapça:** genel okuyucuya ağır, alıntının Türkçesi yok (SY02, SY07, SY12, SY13, FK04, FK06, FK07,
@@ -197,10 +243,6 @@ Tefsir verisine D5 kuyruğu durunca tek dokunuş (B3, E6): D5 2026-11-30'da bitt
      Diyanet meali), mezhep görüşünü fazla genellemek (FK09).
   8. **Katmanın sahibi:** metin katmanı hâşiye sahibine (FK02, FK04, FK05, FK03): 2026-12-02'de araç düzeyinde düzeldi
      (`author` sözün sahibi, `work_author`); bu aşamada yeniden ölçülür.
-  **Usul** (`sohbet-talimat-olcusu`): önce araç ve veri düzeyinde çözülebilenler (8 gibi: kusuru doğuran alan), sonra
-  talimat; kural yığılmaz, tek kusur için tek cümle. Ölçü önce donar: bu adayların kusurlu cevapları ölçü seti olur,
-  değişiklikten önce ve sonra aynı sorular sorulur, kullanıcı yan yana okur. Eklentinin talimatı (`server.py`, MCP'de
-  bayt bayt) ile sohbetin talimatı ayrı düzeltilebilir.
 
 ## Bekleyen (başkasının cevabı)
 
