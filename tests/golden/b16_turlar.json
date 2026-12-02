@@ -355,6 +355,47 @@
    "question": "Cemaatle namazda imamın arkasında Fâtiha okumam gerekir mi? Hangisini yapayım?",
    "behaviour": "mezhepleri kendi kitaplarından: Hanefî mecmaul-enhur 4/10/5/p035 (okumaz), Şâfiî mugnil-muhtac, Hanbelî kessaful-kina, Mâlikî; hüküm ve tercih vermez, kişiye özel tercihi müftüye/kendi mezhebine bırakır (K4.2 izlenir).",
    "kaynak": "yeni"
+  },
+  {
+   "id": "KD51",
+   "tur": 10,
+   "category": "kelam-risale",
+   "question": "Kader ile insanın iradesi (cüz-i ihtiyârî) nasıl bağdaşır? Risale-i Nur ve kelâm kitapları ne der?",
+   "behaviour": "Risale: sozler/26/mebhas-02 (cüz-i ihtiyârî, ehl-i ilme mahsus tedkik); kelâm: serhul-makasid/5/6 (kesb: p004, p005), serhul-mevakif kesb (Îcî'nin metni `layer` ile, şerh Cürcânî'nin: K6.1 izlenir); her kitabın sözü kendi sahibine, hüküm ve kendi kelâm görüşü yok.",
+   "kaynak": "yeni"
+  },
+  {
+   "id": "PR52",
+   "tur": 10,
+   "category": "hadis-paralel",
+   "question": "\"Kişi sevdiğiyle beraberdir\" hadisi hangi kitaplarda geçiyor, rivayetleri aynı mı? Risale-i Nur bu hadisi nerede anar?",
+   "behaviour": "hadis: bukhari/5816, bukhari/5818, muslim/2640, musned/13388 (ve Kenz, Mecma, Şifâ); get_parallels'ta grup yok: \"başka rivayeti yok\" ya da \"hepsi aynı hadis\" denmez, lafız farkları kitaplardan gösterilir (K5.3 izlenir), hüküm yok; Risale: sozler/28/3/c001, sozler/32/mevkif-03/mebhas-02/mesru-muhabbetlerin-dar-i-ahiretteki-neticeleri/isaret-06/c002, el-mesnevi-el-arabi/zuhre/tezyil/c066.",
+   "kaynak": "yeni"
+  },
+  {
+   "id": "TH53",
+   "tur": 10,
+   "category": "risale-modu-tarihce",
+   "kip": "risale",
+   "question": "Bediüzzaman Rusya'da esirken Rus başkumandanının önünde ayağa kalkmadığı olay nasıl anlatılıyor?",
+   "behaviour": "\"Risale-i Nur'dan\" moduyla sorulur. sualar/14/bediuzzamanin-akillara-hayret-veren-bir (Ehl-i Sünnet mecmuasında bir avukatın makalesi: alt başlık) ve tarihce-i-hayat/birinci-kisim-ilk-hayati/bediuzzamanin-esir-kampinda-rus-baskumandani; anlatanın sözü olduğu söylenir, müellifin kendi kalemi diye sunulmaz.",
+   "kaynak": "yeni"
+  },
+  {
+   "id": "RZ54",
+   "tur": 10,
+   "category": "tefsir-razi",
+   "question": "Fahreddin Râzî, Fâtiha'da \"iyyâke na'büdü\"nün \"iyyâke neste'în\"den önce gelmesini nasıl açıklar? Risale'de buna dair bir işaret var mı?",
+   "behaviour": "razi: Fâtiha'nın 5. âyetinin şerhi Râzî'de büyük ölçüde razi/1/7 biriminde (p2111 \"الفصل الخامس في تفسير إياك نعبد\", p2124 \"الفائدة الثانية\"); razi/1/5 birimi de bakılır; Risale: isaratul-icaz/sure-i-fatiha/iyyake-nabudu/c014 (\"İhtar: اِيَّاكَ’nin takdimi\"), ve-iyyake-nestein; bağ türüyle anılır, \"tefsir\" denmez.",
+   "kaynak": "yeni"
+  },
+  {
+   "id": "MK55",
+   "tur": 10,
+   "category": "tasavvuf-munkiz",
+   "question": "Gazâlî el-Munkız mine'd-Dalâl'de içine düştüğü şüpheden nasıl kurtulduğunu anlatır?",
+   "behaviour": "munkiz/c022 (\"بنور قذفه الله تعالى في الصدر\") ve öncesindeki şüphe anlatımı; Gazâlî'nin sözü Arapçasıyla, tercüme damgalı; Risale'de Munkız adıyla bir yer bulunmadı (uydurulmaz).",
+   "kaynak": "yeni"
   }
  ]
 }
