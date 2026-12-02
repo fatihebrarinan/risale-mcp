@@ -230,3 +230,45 @@ def test_excluded_graders_not_served(library):
     assert not names & EXCLUDED_GRADERS
     assert kept_grades([{"name": "Al-Albani", "grade": "Sahih"}, ["Zubair Ali Zai", "Hasan"],
                         ["Ahmad Muhammad Shakir", "Sahih"]]) == (("Ahmad Muhammad Shakir", "Sahih"),)
+
+
+# ------------------------------------------------------------ B16 Tur 5 (HD05): rivayetin kütüphanedeki kimliği
+
+def test_b16_library_id_comes_from_the_books_api_field_not_the_number(monkeypatch, tmp_path):
+    """`bukhari:1` Hadith API numarasıdır; kütüphanenin kimliği baskının numarasıdır (`muslim:4927` -> `muslim/1907`).
+    Model kimliği kendisi kurunca başka hadisi açıyordu. Aynı API numarası iki hadise verilmişse metin seçer."""
+    import sqlite3
+    from risale_mcp import build_db, hadis_db, hadis_kutub
+    books = {"bukhari": {"hadiths": [
+                 {"id": "bukhari/1", "api": 1, "text": "إنما الأعمال بالنيات وإنما لكل امرئ ما نوى"},
+                 {"id": "bukhari/4442", "api": 4719, "text": "من قال حين يسمع النداء اللهم رب هذه الدعوة التامة"},
+                 {"id": "bukhari/6035", "api": 4719, "text": "رب اغفر لي خطيئتي وجهلي وإسرافي في أمري"}]},
+             "muslim": {"hadiths": [{"id": "muslim/1907", "api": 4927, "text": "إنما الأعمال بالنية"}]}}
+    monkeypatch.setattr(hadis_kutub, "load_index_books", lambda: books)
+    monkeypatch.setattr(hadis_db, "KUTUB_DIR", tmp_path)
+    (tmp_path / "feyz.json").write_text("{}", "utf-8")
+    conn = sqlite3.connect(":memory:")
+    conn.execute("CREATE TABLE hadith_reports (id TEXT, text TEXT)")
+    conn.executemany("INSERT INTO hadith_reports VALUES (?, ?)", [
+        ("bukhari:1", "إنما الأعمال بالنيات"), ("muslim:4927", "إنما الأعمال بالنية"),
+        ("bukhari:4719", "عن جابر أن رسول الله قال من قال حين يسمع النداء اللهم رب هذه الدعوة"),
+        ("bukhari:99", "لا"), ("feyz:1", "إنما"), ("jk:bukhari/6138", "لا")])
+    assert build_db._library_ids(conn) == {"bukhari:1": "bukhari/1", "muslim:4927": "muslim/1907",
+                                           "bukhari:4719": "bukhari/4442", "feyz:1": "feyz/1"}
+    monkeypatch.setattr(hadis_kutub, "load_index_books", lambda: {})
+    assert build_db._library_ids(conn) == {}            # kitaplar yoksa (sunucu) tablo kurulmaz
+
+
+def test_b16_find_hadith_gives_every_report_its_hadith_library_id():
+    from risale_mcp.profiles import GENEL
+    if not GENEL.db.exists():
+        pytest.skip("genel veritabanı yok")
+    lib = Library(GENEL.db)
+    if not lib.conn.execute("SELECT 1 FROM sqlite_master WHERE name = 'hadith_library_ids'").fetchone():
+        pytest.skip("veritabanı bu kurulumdan önce")
+    found = lib.find_hadith("إنما الأعمال بالنيات")
+    reports = {r["id"]: r for p in found["parts"] for r in p["reports"]}
+    assert reports["bukhari:1"]["hadith_library_id"] == "bukhari/1"
+    assert reports["muslim:4927"]["hadith_library_id"] == "muslim/1907"
+    assert lib.hadith("muslim:4927")["hadith_library_id"] == "muslim/1907"
+    assert "never build one" in found["note"]

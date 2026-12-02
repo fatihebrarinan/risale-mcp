@@ -824,6 +824,56 @@ def _insert_kunye(conn: sqlite3.Connection, path: Path, report: BuildReport) -> 
     report.counts["hadith_kunye"] = len({r[0] for r in rows})
 
 
+LIBRARY_IDS_SCHEMA = """
+-- B16 Tur 5 (HD05): Risale'nin rivayetinin hadis kütüphanesindeki kimliği. Kütüb-i Sitte'de rivayetin kimliği Hadith
+-- API numarasıdır (`bukhari:1`), kütüphanenin kimliği baskının numarası (`bukhari/1` başka hadistir): model kimliği
+-- kendisi kurmasın. Şema sürümü artmadı: tablo yoksa alan yoktur.
+CREATE TABLE hadith_library_ids (
+    report_id  TEXT PRIMARY KEY,         -- hadith_reports.id
+    library_id TEXT NOT NULL             -- bukhari/1 (el-Buğa), muslim/1907, musned/14870
+);
+"""
+
+
+def _library_ids(conn: sqlite3.Connection) -> dict[str, str]:
+    """Rivayetin hadis kütüphanesindeki kimliği, `hadis_db.resolve_target` ile aynı kural: Kütüb-i Sitte'de kitabın
+    `api` alanı, öbür kitaplarda baskının numarası (kitabın JSON'u varsa). Bir API numarası baskıda birden çok hadise
+    verilmişse (Buhârî'de 4719 hem 4442 hem 6035) metni en çok kelime paylaşan seçilir; metin yoksa kimlik verilmez.
+    Kitaplar yoksa (sunucu) boş."""
+    from risale_mcp.hadis_db import AUTHORS, KUTUB_DIR
+    from risale_mcp.hadis_kutub import load_index_books
+    books = load_index_books()
+    if not books:
+        return {}
+    by_api: dict[tuple[str, int], list[dict]] = defaultdict(list)
+    for b, d in books.items():
+        for h in d["hadiths"]:
+            if h.get("api") is not None:
+                by_api[(b, int(h["api"]))].append(h)
+    out = {}
+    for rid, text in conn.execute("SELECT id, text FROM hadith_reports").fetchall():
+        book, _, number = rid.partition(":")
+        if book in AUTHORS:
+            found = by_api.get((book, int(number)), []) if number.isdigit() else []
+            if len(found) > 1:
+                words = set(search_words(text or ""))
+                scored = sorted(((len(words & set(search_words(h.get("text") or ""))), h["id"]) for h in found),
+                                reverse=True)
+                found = [h for h in found if h["id"] == scored[0][1]] if scored[0][0] > scored[1][0] else []
+            if found:
+                out[rid] = found[0]["id"]
+        elif (KUTUB_DIR / f"{book}.json").exists():
+            out[rid] = f"{book}/{number}"
+    return out
+
+
+def _insert_library_ids(conn: sqlite3.Connection, report: BuildReport, ids: dict[str, str]) -> None:
+    if not ids:
+        return
+    conn.executescript(LIBRARY_IDS_SCHEMA)
+    conn.executemany("INSERT INTO hadith_library_ids VALUES (?, ?)", sorted(ids.items()))
+    report.counts["hadith_library_ids"] = len(ids)
+
 def _insert_lugat(conn: sqlite3.Connection, path: Path, report: BuildReport) -> None:
     data = json.loads(path.read_text(encoding="utf-8"))
     conn.executemany("INSERT INTO lugat VALUES (?, ?, ?, ?, ?)", [
@@ -997,6 +1047,7 @@ def build(books_dir: Path | Iterable[Path], out: Path, quran_path: Path | None =
                     _insert_turkish_readings(conn, TURKCE_OKUMA_PATH, report)
                 if KUNYE_PATH.exists():
                     _insert_kunye(conn, KUNYE_PATH, report)
+                _insert_library_ids(conn, report, _library_ids(conn))
             if lugat_path and lugat_path.exists():
                 _insert_lugat(conn, lugat_path, report)
             _insert_sentence_aliases(conn, report)

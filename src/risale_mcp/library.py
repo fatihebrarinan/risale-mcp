@@ -75,7 +75,9 @@ HADITH_NOTE = ("hadith_support is evidence, not a verdict: found = the Arabic oc
                "cited_in lists the printed references as they stand (qualifier: see, iktibas, by_meaning); they are the "
                "publishers', not the author's, and were not checked against the books. "
                "A report may come from a tafsir or history "
-               "book, or from a book that lists forged reports (book_note): name the book. Give grades only as listed, with each scholar's name.")
+               "book, or from a book that lists forged reports (book_note): name the book. Give grades only as listed, with each scholar's name. "
+               "hadith_library_id is the report's id in the Hadith Library (its get_hadith): the id here may use another "
+               "numbering (bukhari:1 is not bukhari/1), never build one from it.")
 
 
 # Model okuması ve rivayet denetimi (`hadis_okumalar.py`): yalnız yerel profilde dolu. Hüküm değildir.
@@ -1777,10 +1779,10 @@ class Library:
             parts.append({
                 "hadith_support": support, "occurrences": len(places), "reports_total": part[0] if part else 0,
                 "cited_in": self._hadith_citations(k),
-                "read_reports": [{**_report_summary(r), "relation": r["relation"]} for r in self.conn.execute(
+                "read_reports": [self._with_library_id({**_report_summary(r), "relation": r["relation"]}) for r in self.conn.execute(
                     "SELECT DISTINCT r.*, g.relation FROM arabic a JOIN hadith_region g ON g.paragraph_id = a.paragraph_id"
                     " AND g.ord = a.ord JOIN hadith_reports r ON r.id = g.report_id WHERE a.hadith_key = ? LIMIT ?", (k, MAX_CITATIONS))],
-                "located_reports": [_report_summary(r) for r in self.conn.execute(
+                "located_reports": [self._with_library_id(_report_summary(r)) for r in self.conn.execute(
                     "SELECT DISTINCT r.* FROM arabic a JOIN hadith_located l ON l.paragraph_id = a.paragraph_id AND l.ord = a.ord"
                     " JOIN hadith_reports r ON r.id = l.report_id WHERE a.hadith_key = ? LIMIT ?", (k, MAX_CITATIONS))],
                 **self._readings(k),
@@ -1823,8 +1825,17 @@ class Library:
             return None
         return {"turkish_readings": list(found.values())[:limit], "note": TURKISH_READING_NOTE}
 
+    def _with_library_id(self, record: dict) -> dict:
+        """B16 Tur 5: rivayetin hadis kütüphanesindeki kimliği (`bukhari:1` -> `bukhari/1` değildir); tablo yoksa yok."""
+        if self.conn.execute("SELECT 1 FROM sqlite_master WHERE name = 'hadith_library_ids'").fetchone() and (
+                row := self.conn.execute("SELECT library_id FROM hadith_library_ids WHERE report_id = ?",
+                                         (record["id"],)).fetchone()):
+            record["hadith_library_id"] = row[0]
+        return record
+
     def _with_parallels(self, record: dict) -> dict:
         """Rivayetin hadis kütüphanesindeki künyeleri (E7); tablo yoksa kayıt değişmez."""
+        self._with_library_id(record)
         if not self.conn.execute("SELECT 1 FROM sqlite_master WHERE name = 'hadith_kunye'").fetchone():
             return record
         rows = self.conn.execute("SELECT * FROM hadith_kunye WHERE report_id = ? ORDER BY size DESC", (record["id"],)).fetchall()
