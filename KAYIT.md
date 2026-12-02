@@ -548,8 +548,10 @@ ve sırası `docs/tefsir-pilot-degerlendirme.md` "Nihai adım listesi"nde.
   sohbet). Haiku'da ikincisi tutmadı (sohbet FK03, FK10).
 - Yayın: klasik ve tefsir makinesi bu oturumdan (temiz worktree'den, B9'un onaysız dosyaları gitmesin diye); ana
   makine B9 oturumunun tam deploy'uyla (`yayin-20261202-153716`, B16 içinde).
-- Yeni bulgu Y1: baskının noktası özneyi önceki parçada bırakıyor (Bidâye `p032`/`p033`, Mecmau'l-Enhur `p085`);
-  iki yol da yanlış okudu. Karar kullanıcıda.
+- Y1: baskının noktası özneyi önceki parçada bırakıyor (Bidâye `p032`/`p033`); iki yol da yanlış okudu. Kullanıcının
+  kararıyla `get_passage` ortadan başlayan parçayı (harf-i cerle, أو، إلا، أي، لأن ile; `library.MID_THOUGHT`) önceki
+  parçasıyla ve notla verir (klasik ve tefsir yayında). FK10 yeniden: eklenti doğru okudu, sohbet iki parçayı birlikte
+  okuduğu halde yine ters verdi (Haiku).
 
 **B15.1–B15.7: düzeltmeler** (kullanıcının önerileri ve kararları, 2026-12-02; bitti aynı gün, yayında 12.23):
 - B15.1 Çatının ana sayfası (`site-ayinedar/index.html`, `en/`): "Sohbete başlayın" sloganın hemen altında, tanıtım
