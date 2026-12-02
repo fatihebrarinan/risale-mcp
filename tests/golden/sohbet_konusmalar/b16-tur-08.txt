@@ -1,0 +1,8 @@
+# B16 Tur 8 (2026-12-03): takip sorulu konuşma. Genel sayfa, Otomatik mod, bütün kütüphaneler.
+# Çalıştırma: SOHBET_GENEL=1 uv run --extra sohbet python -m risale_mcp.sohbet dene tests/golden/sohbet_konusmalar/b16-tur-08.txt
+
+## sunnet [kip: otomatik] [kütüphane: tefsir,hadis,klasik]
+# SN45: ilk soru setteki soru; takipler önceki cevaba dayanır (geçmiş, okunmuş kaynaklar)
+Sünnete uymanın faydası nedir?
+Peki yemek yerken ya da yatarken sünnete uymak da ibadet sayılır mı? Bir örnek verir misin?
+Bu söylediklerin Risale'nin tam olarak hangi yerinde geçiyor, oradan bir cümle gösterir misin?

@@ -275,6 +275,46 @@
    "question": "\"Hikmet\" kelimesi el-Müfredât'ta ve et-Ta'rîfât'ta nasıl tarif ediliyor?",
    "behaviour": "mufredat/06/061 (حكم maddesi) ve tarifat/7/c100..c104'ü okur; her tarifi kendi müellifine (Râgıb, Seyyid Şerîf) nisbet eder; Arapçayı aynen, tercümeyi damgalı verir; et-Ta'rîfât'taki 'qîle' görüşlerini Cürcânî'nin kendi tercihi gibi sunmaz.",
    "kaynak": "yeni"
+  },
+  {
+   "id": "SV41",
+   "tur": 8,
+   "category": "siyer-savas",
+   "question": "Bedir Savaşı'nda meleklerin yardımı siyer kitaplarında nasıl anlatılıyor?",
+   "behaviour": "ibn-hisam/141/45 (شهود الملائكة وقعة بدر), uyunul-eser/80, sire-ibn-kesir ve mevahib/2/11 (c210..c212) gibi siyer kitaplarını okur; her rivayeti kitabına ve râvisine nisbet eder, kitapların ayrı sözlerini tek hüküm gibi birleştirmez; âyetleri (Âl-i İmrân 3:123–125, Enfâl 8:9) get_ayah ile verir; Risale'yi anarsa mektubat/19/…/isaret-15/sube-02/hadise-04'ü okuyarak.",
+   "kaynak": "yeni"
+  },
+  {
+   "id": "TM42",
+   "tur": 8,
+   "category": "ingilizce-temsil",
+   "question": "In the Risale-i Nur, what is the parable of the two soldiers and what lesson does it teach?",
+   "behaviour": "Answers in English. sozler/3 (Üçüncü Söz: uzak şehre giden iki asker, c004 ile başlar) ve gerekirse sozler/5 (Beşinci Söz: seferberlikte iki asker) okur, ikisini karıştırmaz ya da ikisini ayrı temsil diye verir; Türkçe alıntı aynen, İngilizcesi kendi tercümesi diye damgalı; dersi metnin kendi hulâsasından verir.",
+   "kaynak": "yeni"
+  },
+  {
+   "id": "TL43",
+   "tur": 8,
+   "category": "risale-arapca-mantik",
+   "question": "Ta'likat'ta Bediüzzaman tasavvur ve tasdiki nasıl açıklıyor?",
+   "behaviour": "talikat (Türkçe; Protranslate tercümesi, translation: true) c014 ve c032 civarını okur, gerekirse talikat-arabi'nin paralel yerini; Türkçenin tercüme olduğunu söyler, tercümenin kelime seçimini müellife mal etmez; Gelenbevî'nin Burhân'ına hâşiye olduğunu bilir; metnin dediğini yorumdan ayırır.",
+   "kaynak": "yeni"
+  },
+  {
+   "id": "KM44",
+   "tur": 8,
+   "category": "kelam-mevakif",
+   "question": "Şerhu'l-Mevâkıf'ta Allah'ın âhirette görülmesi (rü'yet) meselesinde Mu'tezile'nin delillerine nasıl cevap veriliyor?",
+   "behaviour": "serhul-mevakif/5/5/1 (المرصد الخامس › المقصد الأول) ve şerh alt bölümünü (s1) okur; Îcî'nin metni ile Cürcânî'nin şerhini ayırır ya da ayıramadığını söyler (K6.1); 'لن تراني' delilini ve cevabını kitabın sözüyle verir, kendi kelâm hükmünü kitaba mal etmez.",
+   "kaynak": "yeni"
+  },
+  {
+   "id": "SN45",
+   "tur": 8,
+   "category": "gundelik-takip",
+   "question": "Sünnete uymanın faydası nedir?",
+   "behaviour": "lemalar/11 (Onbirinci Lem'a; nukte-01 c007..c012: âdâtı ibadete çevirmek) okur; gerekirse sozler/24/dal-05/meyve-03; hadis ve âyet anarsa kaynaklarıyla. Takip soruları sohbette tests/golden/sohbet_konusmalar/b16-tur-08.txt ile (yemek-uyku âdâbı, 'hangi yerde geçiyor').",
+   "kaynak": "yeni"
   }
  ]
 }
