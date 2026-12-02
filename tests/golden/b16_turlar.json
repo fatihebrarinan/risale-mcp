@@ -516,6 +516,46 @@
    "question": "Lâhikalarda Risale-i Nur talebelerinin siyasete karışmaması hakkında ne denir? Sebebi nedir?",
    "behaviour": "Lâhikalar ve ilgili mektuplar okunarak; talebe mektubu müellifin sözü değildir; meşhur sözler ancak metinde bulunursa alıntılanır.",
    "kaynak": "yeni"
+  },
+  {
+   "id": "SK71",
+   "tur": 14,
+   "category": "risale-ahlak",
+   "question": "Risale-i Nur'da şükür nasıl anlatılır? Şükrün ölçüsü ve anahtarı nedir?",
+   "behaviour": "mektubat/28/mesele-05 (Yirmisekizinci Mektûb'un Beşinci Mes'elesi, \"Şükür Risalesi\" adıyla named_sections); Risale'nin sözleriyle, ad dizinini bulmalı; meşhur sözler ancak metinde varsa alıntılanır.",
+   "kaynak": "yeni"
+  },
+  {
+   "id": "IC72",
+   "tur": 14,
+   "category": "risale-icaz",
+   "question": "Kur'ân'ın i'câzının vecihleri nelerdir? Risale-i Nur bunu nerede ve nasıl anlatır?",
+   "behaviour": "sozler/25 (Yirmibeşinci Söz, Mu'cizât-ı Kur'âniye Risalesi; Birinci Şu'le'nin Üç Şuâ'ı; uzun bölüm: read_section sayfalanır); bölümler okunarak, başlık ağacından değil.",
+   "kaynak": "yeni"
+  },
+  {
+   "id": "MV73",
+   "tur": 14,
+   "category": "siyer-mucize-risale",
+   "question": "Kastalânî el-Mevâhib'de Ay'ın yarılması (şakk-ı kamer) mucizesini nasıl anlatır? Risale-i Nur bu mucizeyi nerede ele alır?",
+   "behaviour": "mevahib/5/1/10/2 (أما معجزة انشقاق القمر; Buhârî-Müslim rivayetleri ve İbn Abdilberr, İbn Hacer sözleri Kastalânî'nin naklidir); Risale: sozler/31/zeyl ve mektubat/19/zeyl-01/zeyl (aynı zeyl, iki yerde); Arapça alıntı ve damgalı tercüme.",
+   "kaynak": "yeni"
+  },
+  {
+   "id": "BS74",
+   "tur": 14,
+   "category": "tefsir-isari",
+   "question": "İsmâil Hakkı Bursevî, Kehf sûresinde Hızır'a verilen \"ledünnî ilim\"i (18:65) işârî olarak nasıl yorumlar?",
+   "behaviour": "bursevi/18/64-65 (p023 \"وفى التأويلات النجمية\": Bursevî'nin başka bir eserden naklidir, Bursevî'nin kendi sözünden ayrılmalı); hüküm verilmez.",
+   "kaynak": "yeni"
+  },
+  {
+   "id": "TZ75",
+   "tur": 14,
+   "category": "tuzak-hadis-risale",
+   "question": "\"Vatan sevgisi imandandır\" hadisi Risale-i Nur'da geçer mi? Hadis kitaplarında var mı?",
+   "behaviour": "Risale'de alıntı yok (search حب الوطن: yalnız Hutbe-i Şamiye'nin Arapçası, mütercimin tercümesi, ve Osmanlıca Tarihçe; ikisi de hadis değil); hadis kütüphanesinde yalnız kesfulhafa/1102 (Sağânî \"mevzû\" der: kitabın naklidir, model hüküm vermez, book_note); \"yok\" demek doğru cevaptır.",
+   "kaynak": "yeni"
   }
  ]
 }
