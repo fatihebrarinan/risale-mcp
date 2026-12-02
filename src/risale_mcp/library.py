@@ -810,7 +810,7 @@ class Library:
         node = self._node(first["node_id"])
         result = {"section": node["id"], "section_ref": node["ref"], "sentences": out} | self._work_status(node["work"], node["id"])
         if node["work"] in self._layered_works() and (layer := self._layer(node["id"])):   # muhakkikin girişi (T6)
-            result["layer"] = layer
+            result |= self._layer_fields(node["work"], layer)
         if len(rows) > 1 and not hasiye_only:
             if len({r["node_id"] for r in rows}) > 1:
                 notes.append("The range spans several sections; cite each section's sentences separately.")
@@ -1274,7 +1274,16 @@ class Library:
         if work not in self._layered_works():
             return {}
         layer = self._layer(sentence_id.rsplit("/", 1)[0])
-        return {"layer": layer} if layer else {}
+        return self._layer_fields(work, layer) if layer else {}
+
+    def _layer_fields(self, work: str, layer: dict) -> dict:
+        """Katmanın alanları. Şerh edilen metin katmanında (`metin`) `author` sözün sahibidir, eserin yazarı `work_author`
+        (2026-12-02: E10'un ölçüsünde model, katmanı söyleyen alanın yanındaki eser yazarını alıp Haskefî'nin metnini
+        İbn Âbidîn'e, Derdîr'inkini Desûkî'ye mal ediyordu)."""
+        if not layer.get("by") or layer["authority"] != "metin":       # muhakkikin girişinde `author` eserin yazarı (T6)
+            return {"layer": layer}
+        row = self.conn.execute("SELECT author FROM works WHERE slug = ?", (work,)).fetchone()
+        return {"layer": layer, "author": layer["by"], **({"work_author": row[0]} if row and row[0] else {})}
 
     def _layered_works(self) -> frozenset[str]:
         """Eser içi katmanı (muhakkikin girişi) olabilen eserler: müfessirlerin ve klasik eserler (E2.4). Her çağrıda

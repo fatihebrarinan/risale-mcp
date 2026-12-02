@@ -193,3 +193,17 @@ def test_works_carry_group_and_madhhab():
     assert all(w.madhhab for w in works.values() if w.group is Group.FIKIH)
     assert {w.madhhab for w in works.values()} >= {"Hanefî", "Şâfiî", "Mâlikî", "Hanbelî"}
     assert get_work("mevahib").group is Group.SIYER and get_work("delailul-icaz").group is Group.BELAGAT
+
+
+def test_matn_sentence_names_its_own_author():
+    """Metin katmanındaki cümlenin `author`'u sözün sahibidir (Haskefî), eserin yazarı `work_author` (İbn Âbidîn):
+    E10'un ölçüsünde model yanındaki eser yazarını alıp metni hâşiye sahibine mal ediyordu."""
+    from pathlib import Path
+    from risale_mcp.library import Library
+    db = Path(__file__).resolve().parents[1] / "data" / "dist" / "klasik" / "risale.db"
+    if not db.exists():
+        pytest.skip("klasik veritabanı yok")
+    lib = Library(db)
+    passage = lib.passage("reddul-muhtar/3/1/metin/c001")
+    assert passage["author"] == "Alâüddîn el-Haskefî" and passage["work_author"] == "İbn Âbidîn"
+    assert lib.passage("reddul-muhtar/3/1/serh/c001")["author"] == "İbn Âbidîn"

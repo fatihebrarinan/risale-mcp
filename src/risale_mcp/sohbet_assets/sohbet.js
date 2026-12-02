@@ -758,7 +758,8 @@ const EXAMPLES = [
   ["Esmâ-i Hüsnâ", ["Otuzuncu Lem'a hangi isimleri İsm-i Âzam diye anlatır?", "Rahîm ismi kâinatta nasıl görünür?"]],
 ];
 // S14.5'ten (2026-11-28) beri genel sayfanın listesi; S22'de Risale'ye özgü gruplar (Bir bölümü anlamak, Temsiller)
-// ve sorular Risale listesine geçti. Siyer E9.4'te genişler (siyer kütüphanesi).
+// ve sorular Risale listesine geçti. E9.4 ve E10.5 (2026-12-02): Siyer genişledi, Fıkıh grubu açıldı (aynı usulle
+// sorulup puanlandı; data/interim/ornek-sorular/puan-e9-*.json).
 const EXAMPLES_GENERAL = [
   ["Konu taraması", ["Şefkat konusu kaynaklarda nasıl işlenir?", "Tevekkül hangi eserlerde anlatılır?",
     "Sabır hakkında neler söylenmiş?", "Şükür konusu nerelerde ele alınır?", "Kanaat hakkında neler söylenmiş?",
@@ -811,7 +812,12 @@ const EXAMPLES_GENERAL = [
   ["Aile ve toplum", ["Anne babaya iyilik hakkında neler söylenmiş?", "Komşu hakkı nedir?",
     "Yetime iyilik hakkında neler söylenmiş?", "Akrabayı ziyaret (sıla-i rahim) hakkında neler söylenmiş?",
     "Misafire ikram hakkında neler söylenmiş?"]],
-  ["Siyer", ["Hendek Savaşı'nda neler olmuştu?", "Hicret nasıl gerçekleşti?", "Mi'rac nasıl anlatılır?"]],
+  ["Siyer", ["Hendek Savaşı'nda neler olmuştu?", "Hicret nasıl gerçekleşti?", "Mi'rac nasıl anlatılır?",
+    "Mekke'nin fethi nasıl gerçekleşti?", "Müslümanlar Habeşistan'a neden hicret etti?",
+    "Hz. Hatice'nin Peygamberimizin hayatındaki yeri nedir?", "Akabe biatleri nedir?"]],
+  ["Fıkıh", ["Abdesti bozan şeyler mezheplere göre nelerdir?", "Nikâhın şartları mezheplere göre nelerdir?",
+    "Haccın farzları mezheplerin kitaplarında nasıl sayılır?", "Kurban kimlere vâciptir, mezhepler ne der?",
+    "Mezhepler neden farklı görüşlere varmıştır?"]],
 ];
 // Her açılışta bu gruplardan biri hep vardır (tamamen rastgele seçimde altı kart bazen aynı türden çıkıyordu)
 const EXAMPLES_ALWAYS = ["Bir bölümü anlamak", "Temsiller"];
