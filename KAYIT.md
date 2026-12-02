@@ -933,6 +933,9 @@ Medine hattının seçimi B9'a, hadisin devamı E7'ye (d) taşındı. Yapılanla
   üst üste biniyordu, ölçülerek düzeltildi).
 - Deneme `scripts/sohbet-devam-dene.py` (genel sayfanın örnek konuşması: âyet, Risale, tefsir, klasik, hadis; kayma 0
   px, hata yok), testler `tests/test_sohbet.py` › S13.19.3.
+- Yayın (2026-12-02, kullanıcının onayıyla): tefsir ve klasik sunucusuna `gonder --kod` (araç çıktısında fark yok),
+  `scripts/deploy.sh --code` (97 çağrı, fark yok); canlı deneme `--url https://chat.ayinedar.org/` temiz. Bilinen
+  yan etki: `--code` depodaki bütün kodu gönderdiği için B15.1–B15.7'nin kodu da gitti, verisi gitmedi (PLANLAR › B15).
 
 **S13.19.2. Lügat sohbette — kapanış kaydı** (2026-11-30). Kullanıcının kararları: lügat yalnız Kaynaklar panelinde
 (cevaptaki alıntıya dokunmak kaynağı açmaya devam eder; alıntıda lügat "belki ileride"), denetimi yapay zekâ yapar,

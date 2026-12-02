@@ -77,8 +77,8 @@ Sıra kullanıcının kararıdır. Sıranın ve "Sıradaki"nin tarihli geçmiş 
 süren**. Biten adım buraya yazılmaz ("Son adım", "Önceki adım" yok): "Biten"e tek satır, ayrıntısı `KAYIT.md`'ye.
 Haber ve kararlar ilgili işin maddesine ya da "Bekleyen"e yazılır. `tests/test_planlar.py` denetler. Eski notlar
 `KAYIT.md` › "Sıradaki'nin notları".
-- **Şu an: S13.19.3** (devamını oku): kod, testler ve tarayıcı denemesi bitti, yerelde commit'li; yayın kullanıcının
-  onayını bekliyor (`scripts/deploy.sh --code`, tefsir ve klasik sunucusuna `gonder --kod`). Ayrıntı `KAYIT.md` › S13.19.3.
+- **Şu an: B15**: B15.1–B15.7'nin verisi (hadis ve genel veritabanı) yayın için kullanıcının onayını bekliyor; kodu
+  2026-12-02'de S13.19.3'ün `deploy.sh --code`'uyla gitti (aşağıda B15 maddesi). Sonra B15.8.
 - **Kullanıcıdan beklenen:** E9/E10'un Yenilikler taslağı (`yenilikler/2026-12-02-siyer-ve-fikih`); A6'nın okuması (lab.ayinedar.org › Okumalar › `a6-orneklem`: her tefsirden 6 lemma ve
   Elmalılı'dan 12 paragraf); `b3-sinir-kor` okuması artık gerekmiyor (model bölmesi bırakıldı). İki duyuru taslağı okunup yayımlanır (önizleme lab.ayinedar.org › Okumalar › Yazı
   taslakları; `python3 scripts/site-uret.py yayinla yenilikler/<ad> --gonder`): `arapca-metnin-turkcesi`,
@@ -104,17 +104,16 @@ Tefsir verisine D5 kuyruğu durunca tek dokunuş (B3, E6): D5 2026-11-30'da bitt
 
 | Sıra | Kimlik | İş | Eski adı |
 |---:|---|---|---|
-| 1 | S13.19.3 | Kaynağı okumak: "devamını oku", âyet görünümü | S13 (7) |
-| 2 | B15 | Düzeltmeler: çatı ve sohbet sayfası, Elbânî'nin katmanı, kütüphane seçimi (Risale kapatılır, Klasik'in ilim grupları), cevapların sık görülen kusurları | |
-| 3 | E7 | Hadis: (a) rivayet grupları, (c) yalnız Türkçe aktarılan hadisler | HA7 |
-| 4 | S13.19.4 | Defter: alıntıyı kişisel deftere kaydetmek | S13 (9) |
-| 5 | S13.19.5 | Okuma platformuyla bağ ("bu bölüm hakkında sor") | S13 (6) |
-| 6 | S13.19.6 | Cevap uzunluğu: kısa ya da ayrıntılı | S13 (9) |
-| 7 | E8 | Külliyatın Arapça tercümesi (İhsan Kasım; risaleoku'nun izni, 2026-11-23): ayrıştırma, bölüm eşlemesi, Sîret-i Zâtiyye mecmua, Arapça arama | |
-| 8 | S13.20 | Arapça ve İngilizce arayüz (E8'in ehil okuyucusu ikisini birlikte sınar) | S13 (10) |
-| 9 | B9 | Türk hattının iki kaynağı arasındaki işaret farkları (küçük, araya girebilir) | |
-| 10 | B12 | Anlamsal dizinin bellekteki Python yapılarını sıkıştırmak (sunucunun belleği daralırsa öne alınır) | |
-| 11 | B14 | Sohbetin SVG'leri (ayna, sol üst simge) kullanıcının tarayıcısında görünmedi | |
+| 1 | B15 | Düzeltmeler: çatı ve sohbet sayfası, Elbânî'nin katmanı, kütüphane seçimi (Risale kapatılır, Klasik'in ilim grupları), cevapların sık görülen kusurları | |
+| 2 | E7 | Hadis: (a) rivayet grupları, (c) yalnız Türkçe aktarılan hadisler | HA7 |
+| 3 | S13.19.4 | Defter: alıntıyı kişisel deftere kaydetmek | S13 (9) |
+| 4 | S13.19.5 | Okuma platformuyla bağ ("bu bölüm hakkında sor") | S13 (6) |
+| 5 | S13.19.6 | Cevap uzunluğu: kısa ya da ayrıntılı | S13 (9) |
+| 6 | E8 | Külliyatın Arapça tercümesi (İhsan Kasım; risaleoku'nun izni, 2026-11-23): ayrıştırma, bölüm eşlemesi, Sîret-i Zâtiyye mecmua, Arapça arama | |
+| 7 | S13.20 | Arapça ve İngilizce arayüz (E8'in ehil okuyucusu ikisini birlikte sınar) | S13 (10) |
+| 8 | B9 | Türk hattının iki kaynağı arasındaki işaret farkları (küçük, araya girebilir) | |
+| 9 | B12 | Anlamsal dizinin bellekteki Python yapılarını sıkıştırmak (sunucunun belleği daralırsa öne alınır) | |
+| 10 | B14 | Sohbetin SVG'leri (ayna, sol üst simge) kullanıcının tarayıcısında görünmedi | |
 
 - S13.19 **Okuma ve paylaşma** (eski S13 (5), (6), (7), (9); kullanıcının kararı, 2026-11-28 akşam: parçalar sırada
   ayrı durur):
@@ -185,9 +184,12 @@ Tefsir verisine D5 kuyruğu durunca tek dokunuş (B3, E6): D5 2026-11-30'da bitt
 
 - B15 **Düzeltmeler ve cevapların sık görülen kusurları** (kullanıcının isteği, 2026-12-02). Alt adımlar sırasıyla;
   B15.1–B15.7 kullanıcının 2026-12-02 önerileri (5 ve 6'da görüş istendi, plan onaylandı), B15.8–B15.10 cevap kusurları.
-  - B15.1–B15.7 **bitti (2026-12-02)**; ayrıntı `KAYIT.md` › "Kimlikli işler" › B15.1–B15.7. Yayına gitmedi:
+  - B15.1–B15.7 **bitti (2026-12-02)**; ayrıntı `KAYIT.md` › "Kimlikli işler" › B15.1–B15.7. **Kodu yayında, verisi
+    değil:** S13.19.3'ün `scripts/deploy.sh --code`'u (2026-12-02 12.16) depodaki bütün kodu gönderdi: sohbetin
+    B15.6–B15.7'si, eklenti sayfaları ve hadis sunucusunun yeni talimatı (İbn Hibbân'da Şuayb el-Arnaût) canlıda, ama
+    hadis.db ve genel veritabanı eski (İbn Hibbân'da Elbânî katmanı duruyor). Kalan:
     `DEPLOY_EXPECT="find_hadith" HADIS_EXPECT="instructions list_books semantic_search" scripts/deploy.sh --hadis`
-    (Risale ve hadis sunucusunun verisi, sohbet, çatı ve eklenti sayfaları birlikte).
+    (yerel veritabanları B15.5'ten sonra kurulmuş, 11.39).
   - B15.8 **Cevap kusurlarının ölçüsü donar:** aşağıdaki kusurlu cevapların soruları ölçü seti olur; değişiklikten önce
     ve sonra aynı sorular sorulur, kullanıcı yan yana okur. Cevaplar eklenti yolundan (`claude -p`, Haiku, dört
     bağdaştırıcı) ve sohbetten (`sohbet olc`); ikisi ayrı ölçülür.
@@ -466,6 +468,9 @@ Kod, veri ve belgeler yerinde durur; ileride bir heyet çıkarsa altyapı hazır
 - S21 Kaynağın Arapçasının Türkçesi (2026-11-30, yayında; sohbet ve okuma platformu): seçilen cümlelerin yapay zekâ
   tercümesi (Haiku, düşük çaba), damgalı, cümle başına önbellek; Türkçe bir kez açılınca açık kalır, düğme ne
   çevireceğini söyler; hesap 60, hesapsız 12, platform 150 cümle. Ayrıntı `KAYIT.md` › S21.
+- S13.19.3 Kaynağı okumak (2026-12-02, yayında): Kaynaklar panelinde "↑ Öncesi" ve "Devamı ↓" (okuma payı Türkçede
+  ≈300, Arapçada ≈150 kelime, paragraf sonunda durur; âyette 5 âyet, 80 kelime), bölüm ve sûre sınırında ara başlıkla
+  akış, ilk görünüm işaretli cümlenin paragrafı, cümleler paragrafında akar. Ayrıntı `KAYIT.md` › S13.19.3.
 - S13.19.2 Lügat sohbette (2026-11-30, yayında): Kaynaklar panelinde Risale metninde kelimeye dokununca anlamı
   (cevaptaki alıntı kaynağı açar, kullanıcının kararı); eşleme düzeltmesi (şapka sırası, iyelik–nisbet ayrımı) ve
   yapay zekâ denetimi (en sık 800 kayıt, 120 karar `lugat_duzeltme.json`'da). Ayrıntı `KAYIT.md` › S13.19.2.
