@@ -4619,3 +4619,24 @@ deploylama" dedi; dal `worktree-e7`, yayında değil).
   söylüyor ("âhirzaman kaydı rivayette yok", "متعمدا lafzı yok", "hûri yerine iki zevce"): kullanıcı okur. Sonuç
   yalnız yerelde, bulunan rivayetin künyeleriyle (`data/library/hadis/turkce-okuma.json`, rapor
   `data/interim/hadis/turkce-okuma/sonuc.md`); veritabanına ve araçlara girmedi (hadisçi görmeden çıkmaz).
+- **E7.2'nin eşiği: iki tur kör okuma** (2026-12-02; `rivayet_kunye_okuma.py`, raporlar
+  `data/interim/hadis/kunye-okuma/sonuc.md`, `kunye-okuma-2/sonuc.md`). Künyenin çekirdeği ile bir üyesi yan yana, iki
+  okuyucu (Fable 5.2, Opus 5.5) birbirini görmeden "aynı hadis mi?"; ikisi de "başka" dediyse oturum Arapçasından okudu.
+  Tur 1: 150 üye (puan dilimi başına 25) ve 12 kontrol; Tur 2: 0,60–0,70 ve 0,70–0,80'den 100'er üye ve 8 kontrol
+  (≈2,5 $). Birlikte 350 üye: 0,60–0,70'te 150'de 3 hata (%2,0; bu dilimde 9.211 bağ), 0,70–0,80'de 150'de 2 (%1,3;
+  6.599), 0,80–1,00'da 50'de 0. Tur 1'in 0,60–0,70 yığılması (50'de 3) tesadüftü: Tur 2'de oradan 100'ün hepsi doğru.
+  Okuyucuların "başka" dediği 2 üye okununca aynı hadis çıktı (Kehf hadisinin "ما بين الجمعتين / ما بين السماء والأرض"
+  lafız farkı, bir "part" ilişkisi). Kontrol (çekirdeğin bâbından künye dışı 20 rivayet): 18'ine "başka", 2'sine "aynı"
+  ve gerçekten aynı (Ebû Rimse'nin "لا يجني عليك ولا تجني عليه"si, muslim/2514 ile 2514-2 Gıfâr ve Eslem duası):
+  künyenin kaçırdığı kapsam. Eşik 0,7 olsaydı 40.595 bağın 9.211'i (%23) düşer, 6.206 künye etkilenir (4.057'si
+  dağılır), ≈180 yanlış bağ gider, üstünde ≈90 kalırdı. **Kullanıcının kararı: eşik 0,6 kalır.** Gerçek hatalar (5),
+  kullanıcının isteğiyle not edildi:
+  1. Bayram ile öğle namazında okunan sûreler: ihsan/2821 ↔ ihsan/1824 (0,62), olay başka.
+  2–3. İki ayrı teşehhüd: Hz. Ömer'in "الزاكيات"lı rivayeti ile İbn Mes'ûd'unki aynı künyede (kunye/469, 54 rivayet;
+     iki üye, 0,67): künye kalıp zikir yüzünden karışık.
+  4. "فيمن شهد بدرا مع رسول الله" kalıbı: mustedrek/5489 ↔ 5076 (0,75), biri neseb, öbürü Bedirlilerin sayısı.
+  5. Hz. Âişe'nin önünde yatarken kılınan namaz: ihsan/2343 ↔ musned/24169 (0,78), birinde vitir için uyandırma,
+     öbüründe secde için ayağa dokunma.
+  Hata türü kalıp zikir ve kalıp ifade (aynı bağlamda farklı söz): eşikle değil kendi kuralıyla ele alınabilir, ayrı
+  iş, karar yok. Dal master'a alındı (35a2fae; worktree'de master alınıp `hadis_library.cite_reports` çakışması
+  çözüldü: künye kimliği de B2'nin numaralamasından geçer); bütün testler geçti (960, 5 atlandı). Yayında değil.

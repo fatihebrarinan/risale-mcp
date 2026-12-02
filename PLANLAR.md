@@ -77,16 +77,16 @@ Sıra kullanıcının kararıdır. Sıranın ve "Sıradaki"nin tarihli geçmiş 
 süren**. Biten adım buraya yazılmaz ("Son adım", "Önceki adım" yok): "Biten"e tek satır, ayrıntısı `KAYIT.md`'ye.
 Haber ve kararlar ilgili işin maddesine ya da "Bekleyen"e yazılır. `tests/test_planlar.py` denetler. Eski notlar
 `KAYIT.md` › "Sıradaki'nin notları".
-- **Şu an: B16** okuma turları (Tur 2 yayında, 2026-12-02 19.45; sırada Tur 3'ün soruları). E7 ayrı oturumda: künye eşiğinin Tur 2 kör okuması, sonucu kullanıcıya gelecek.
-- **Kullanıcıdan beklenen:** B16 Tur 3'ün soruları; E7 künye eşiği kararı (Tur 2 sonucu gelince, 0,6 mı 0,7 mi); E9/E10'un Yenilikler taslağı (`yenilikler/2026-12-02-siyer-ve-fikih`); A6'nın okuması (lab.ayinedar.org › Okumalar › `a6-orneklem`: her tefsirden 6 lemma ve
+- **Şu an: B16** okuma turları (Tur 2 yayında, 2026-12-02 19.45; sırada Tur 3'ün soruları).
+- **Kullanıcıdan beklenen:** B16 Tur 3'ün soruları; E9/E10'un Yenilikler taslağı (`yenilikler/2026-12-02-siyer-ve-fikih`); A6'nın okuması (lab.ayinedar.org › Okumalar › `a6-orneklem`: her tefsirden 6 lemma ve
   Elmalılı'dan 12 paragraf); `b3-sinir-kor` okuması artık gerekmiyor (model bölmesi bırakıldı). İki duyuru taslağı okunup yayımlanır (önizleme lab.ayinedar.org › Okumalar › Yazı
   taslakları; `python3 scripts/site-uret.py yayinla yenilikler/<ad> --gonder`): `arapca-metnin-turkcesi`,
   `eski-kelimelerin-anlami`, `konunun-gectigi-yerler`. "Bekleyen"deki cevaplar gelince haber; dizin metinleri başvurular sonuçlanınca
   (`docs/e5-dizin-metni-taslagi.md`); okuma platformunun karşılaması (`read.ayinedar.org/#/~hosgeldin`) ve ilk davetler
   (`scripts/sunucu.sh taslak davet <e-posta>`); E8.6 için
   Arapça okuyan bir denetçi.
-  E7 (dal `worktree-e7`, yayında değil): künye örnekleminin okunması ve kesin eşik (`data/interim/hadis/e7-kunye-orneklem.md`),
-  Türkçe hadislerin kör okumasının sonucu (`data/interim/hadis/turkce-okuma/sonuc.md`), dalın ana dala alınması ve yayın.
+  E7 (master'da, yayında değil): Türkçe hadislerin kör okumasının sonucu (`data/interim/hadis/turkce-okuma/sonuc.md`) ve
+  yayın.
 - **Tarihli hatırlatmalar:** ≈2026-12-02 sohbet denemesinin sonu: `sohbet usage` ve `geri-bildirim --days 7`
   (sunucuda `.venv/bin/python -m risale_mcp.sohbet …`; başlangıç kaydı
   `data/interim/sohbet/deneme-baslangic-20261125.md`), kullanımdan öğrenmenin ilk turu ("Yön"). ≈2026-12-04 e-posta
@@ -131,10 +131,11 @@ Tefsir verisine D5 kuyruğu durunca tek dokunuş (B3, E6): D5 2026-11-30'da bitt
   rivayetin "devamı": aynı bâbın önceki ve sonraki rivayeti (S13.19.3'ten, kullanıcının kararı 2026-12-02). (b) yeni
   kitaplar "Sonra"da. Ön çalışma: `docs/e7-on-calisma.md` (2026-11-25), betikler `scripts/e7/`. **Kararlar verildi
   (kullanıcı, 2026-12-02).** **Ölçüt: hatayı en aza çekmek** (kullanıcının sözü): şüphede bağ kurulmaz, kapsam ondan
-  sonra gelir. **Durum (2026-12-02):** E7.1–E7.6 yapıldı, dal `worktree-e7`, yayında değil (kullanıcı "deploylama"
-  dedi); ayrıntı `KAYIT.md` › E7. Kalan: kullanıcının örneklemi okuması ve kesin eşik (`data/interim/hadis/
-  e7-kunye-orneklem.md`: 40 künye, "Karar:" satırları; kalan hata türü sonu ortak farklı hadisler, ≈0,67 puanlı
-  üyeler), E7.5'in sonucunun okunması, sonra yayın (hadis ve genel veritabanı, `DEPLOY_EXPECT="find_hadith
+  sonra gelir. **Durum (2026-12-02):** E7.1–E7.6 yapıldı, master'a alındı (35a2fae), yayında değil;
+  ayrıntı `KAYIT.md` › E7. **Eşik 0,6 kaldı** (kullanıcının kararı, 2026-12-02; iki tur kör okuma, 350 üyede 5 gerçek
+  hata, `KAYIT.md` › E7). Kalan hata türü (kalıp zikir ve kalıp ifade yüzünden birleşen farklı hadisler) eşikle değil
+  kendi kuralıyla ele alınabilir: ayrı iş, karar yok. Kalan: E7.5'in sonucunun okunması, sonra yayın (E7'nin
+  veritabanları worktree'de kuruldu: yayından önce ana kopyada hadis ve genel veritabanı yeniden kurulur) (hadis ve genel veritabanı, `DEPLOY_EXPECT="find_hadith
   get_hadith"`, `HADIS_EXPECT="get_hadith get_parallels cite"` ve talimat).
   - E7.1 **Senet ayırma** (1a; künyelerden önce, bütün kitaplarda). Metni senetten ayrı yedi kitap (Kütüb-i Sitte,
     Muvatta) dışındakilerde rivayetin metni bulunur, dayanağı her rivayette `split` alanında (kimliğe girmez):
@@ -153,8 +154,8 @@ Tefsir verisine D5 kuyruğu durunca tek dokunuş (B3, E6): D5 2026-11-30'da bitt
     değil **lafız aralığına** göredir: iki rivayet üçüncü bir rivayetin ancak aynı aralığını paylaşıyorsa
     birleşir (Buhârî 110 gibi birkaç hadis taşıyan rivayet birden çok künyede durur); üye künyenin ortak lafzıyla
     doğrudan eşleşmeli, dolaylı benzerlik yetmez; çok büyüyen künye (60+ rivayet) raporda elle bakılır. Eşik:
-    kapsama (kısa olanın dizilerinin ötekinde geçen payı) 0,6 ve en az 3 ortak dizi, ilk deneme; kesin eşik
-    kullanıcı örneklemi okuyunca. Künyeyi `split` `kaynak`, `isaret`, `kural` olan rivayetler kurar; `yok` olan
+    kapsama (kısa olanın dizilerinin ötekinde geçen payı) 0,6 ve en az 3 ortak dizi; kesin eşik 0,6 (kullanıcının
+    kararı, 2026-12-02, kör okumayla). Künyeyi `split` `kaynak`, `isaret`, `kural` olan rivayetler kurar; `yok` olan
     yalnız var olan künyeye katılır (bütün metni künyenin ortak lafzını kapsıyorsa), künye açmaz, iki künyeyi
     bağlamaz. Kenz ve Mecma derleme oldukları için birçok künyeye girer (doğru, künyeler kalabalık görünür).
     Çıktı: rapor (künye boyutları, en büyük 20, 40'lık örneklem); kullanıcı okur, eşik ondan sonra.
