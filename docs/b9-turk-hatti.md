@@ -23,8 +23,11 @@ yanıtlarını şifreliyor, o yol kullanılmadı). İkinci bir Türk hattı kayn
    beri sohbetin âyet bloğunu ve Kaynaklar panelini etkiliyor.
 3. **Düzeltme yalnız görüntüyü ilgilendiriyor.** `kuran_turk.py` işaretleri Diyanet'in kendi sitesinde kullandığı
    standart Unicode'a çevirir, artıkları atar (aşağıda 3, 4). Adres, eşleme ve araçlar Tanzil'e dayandığı için hiçbirine
-   dokunulmuyor. Diyanet'in işaretlerinin bir kısmı (ص, ق, قف, ع, sekte, kasr, medd) Noto Naskh'ta yok: bunları çizen
-   bir yazı tipi gerekiyor. Önce ve sonra: `data/interim/b9/bugun.png`, `deneme-donusum.png`.
+   dokunulmuyor. Diyanet'in işaretlerinin bir kısmı (ص, ق, قف, ع, sekte, kasr, medd) Noto Naskh'ta yok: Kur'ân metni
+   SIL'in Scheherazade New'uyla gösterilir (aşağıda 4). Önce ve sonra: `data/interim/b9/bugun.png`,
+   `deneme-donusum.png`, `sonra-scheherazade.png`.
+4. **Risale metinleri de aynı kodlamada.** Çeker esre yazı tipinde düzeldi; Risale'nin âyet alıntılarındaki öbür
+   işaretler (ط, kasr, rükû…) sohbette görüntüde çevrilir (aşağıda 4).
 
 ## 1. Harekeler: fark yok, gelenek farkı var
 
@@ -81,12 +84,19 @@ Kur'ân işaretleri"dir. Diyanet ye harfini Farsça ی (U+06CC) yazar, risaleoku
   değişmediği için düzeltme yazı tipindedir: sitenin, sohbetin, okuma platformunun ve masanın Noto Naskh'ında U+06EA
   çeker esrenin glifine bağlandı (`scripts/naskh-turk.py`; Tanzil'in tek U+06EA'sı 11:41'deki imâlede de dikey esre
   görünür). Sohbette Arapça yazı tipi sırası bizim Naskh'la başlar (yerelde Amiri olan okuyucuda da aynı görünsün).
-- **Açık kalan:** U+08D5, U+08D6, U+08D7, U+08DE, U+08D9 ve U+10EFD–10EFF Noto Naskh'ta yok. Kur'ân metni bunları
-  çizen bir yazı tipiyle gösterilmeli. SIL'in Scheherazade New'u (OFL, 4.500) üç Türk işaretini de açıkça destekliyor.
-  İndirmek kullanıcının iznine bağlı. Yazı tipi gelene kadar yeni `turk.json` yayına gönderilmemeli: bu işaretler kutu
-  olarak görünür.
-- Risale metinlerindeki öbür Hamdullah işaretleri (âyet alıntılarında ط için U+06DC, Sözler'de 20 kez) ayrı bir bakış
-  ister: bu kod noktası Risale'de sekte de olabilir.
+- **Kur'ân'ın yazı tipi (kullanıcının izniyle, 2026-12-02):** U+08D5, U+08D6, U+08D7, U+08DE, U+08D9 ve
+  U+10EFD–10EFF Noto Naskh'ta yok. SIL'in Scheherazade New 4.500'ü (OFL 1.1; özeti SIL'in listesiyle denetlendi,
+  değiştirilmeden, 125 KB) Kur'ân metninde kullanılır: sohbetin âyet bloğu ve Kaynaklar panelindeki âyetler
+  (`kuran.woff2`, sınıf `.kuran`), okuma platformunun âyetleri (`fonts/kuran.woff2`), masanın âyet çipleri ve D5
+  sayfalarının âyetleri. Lisans `scripts/oku-fonts/OFL-ScheherazadeNew.txt` ve `site/fonts/`'ta. Öbür Arapça
+  (tefsirler, hadis, klasikler) Noto Naskh'ta kalır.
+- **Risale metinlerinin öbür işaretleri:** Risale'nin Arapçası da aynı kodlamada (veritabanında ط 1.044, kasr 264,
+  medd 102, rükû 89, قف 47, ز 57, م 34; çoğu Hizbü'l-Kur'ân, Tesbihat ve İşârât). Metin değişmediği için sohbette
+  yalnız görüntüde düzelir: bu karakterleri taşıyan Risale cümlesi (panel) ve Risale alıntı bloğu (cevap) aynı çeviriyle
+  Kur'ân yazı tipinde gösterilir (`sohbet.js` › `quranText`, `RISALE_HAMDULLAH`). Eski cevaplardaki âyet blokları da
+  eski kodlamayla saklandığı için aynı çeviriden geçer; yalnız ز taşıyan 14 âyette eski ile yeni ayırt edilemez,
+  orada dokunulmaz. JavaScript çevirisinin Python'la aynı sonucu verdiği test edilir (`test_js_matches_python`).
+  Okuma platformu ve masadaki Risale ve İşârât alıntılarında bu düzeltme yok (orada Risale'nin Arapçası seyrek).
 
 ## 5. İkinci bir Türk hattı kaynağı
 

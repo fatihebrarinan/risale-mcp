@@ -2808,7 +2808,7 @@ def routes(chat: Chat, store: Store, config: Config, limits: Limits = Limits()):
 
     async def asset(request: Request):
         name = request.path_params["name"]
-        media = {"sohbet.js": "text/javascript", "sohbet.css": "text/css", "naskh.woff2": "font/woff2",
+        media = {"sohbet.js": "text/javascript", "sohbet.css": "text/css", "naskh.woff2": "font/woff2", "kuran.woff2": "font/woff2",
                  "literata-ad.woff2": "font/woff2", "favicon.ico": "image/x-icon", "icon-kucuk.svg": "image/svg+xml",
                  "apple-touch-icon.png": "image/png", "icon-192.png": "image/png", "icon-512.png": "image/png",
                  "icon-maskable-512.png": "image/png", "paylasim.jpg": "image/jpeg",

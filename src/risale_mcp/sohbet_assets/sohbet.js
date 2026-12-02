@@ -261,6 +261,25 @@ function esc(s) {
   return s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 }
 
+// B9: eski cevapların âyet blokları risaleoku'nun (Diyanet'in Hamdullah yazı tipinin) kodlamasıyla saklandı; bugün
+// `kuran_turk.display` Diyanet'in standart Unicode'una çevirir. Blok yalnız eski kodlamaya özgü bir karakter taşıyorsa
+// aynı çeviri burada yapılır (yeni metinde bunların hiçbiri yok, tests/test_kuran_turk.py denetler).
+const HAMDULLAH = {"\u06EA": "\u0656", "\u06DC": "\u0615", "\u06D8": "\u0617", "\u06D6": "\u08D5", "\u06D7": "\u08D7",
+  "\u06E0": "\u08DE", "\u06E2": "\u06D8", "\u06DF": "\u08D6", "\u06EC": "\u{10EFE}", "\u06EB": "\u{10EFF}", "\u06E8": "\u08D9",
+  "\u06D4": "\u{10EFD}", "\u069A": "\u06E9", "\u202A": "", "\u202C": ""};
+const HAMDULLAH_ONLY = /[\u06EA\u06DC\u06D6\u06D7\u06E0\u06E2\u06DF\u06EC\u06EB\u06E8\u06D4\u069A]/;
+// Yalnız ز (U+06D8) taşıyan eski metin, yalnız lâzım taşıyan yeni metinle (14 âyet) aynı biçimdedir: belirsizde yeni
+// metne dokunulmaz (eski cevapta o ز bugünkü gibi م görünür).
+// Risale metinlerinin Arapçası da (erisale, risaleoku; en çok Hizbü'l-Kur'ân) aynı kodlamadadır: `risale` ile
+// belirsizlik yoktur, ز de çevrilir. Metin veride değişmez, yalnız görüntü.
+const RISALE_HAMDULLAH = /[\u06D6-\u06D8\u06DC\u06DF\u06E0\u06E2\u06E8\u06EB\u06EC\u069A]/;
+function quranText(text, risale = false) {
+  if (!HAMDULLAH_ONLY.test(text) && !(risale && /\u06D8/.test(text)) && !/(^|\s)[٠-٩]+\s/.test(text)) return text;
+  return text.replace(/(^|\s)[٠-٩]+\s+(?=[\u0621-\u064A])/g, "$1")        // âyet başındaki cüz numarası
+    .replace(/\u06D4([\u0621-\u064A])/g, "$1\u06D4")                       // 36:52: sekte elifin ardına
+    .replace(/[\u06EA\u06DC\u06D8\u06D6\u06D7\u06E0\u06E2\u06DF\u06EC\u06EB\u06E8\u06D4\u069A\u202A\u202C]/g, (c) => HAMDULLAH[c]);
+}
+
 function inline(s, refs) {
   let t = esc(s);
   t = t.replace(/`([^`]+)`/g, "<code>$1</code>");
@@ -458,7 +477,13 @@ function markdown(text, refs) {
       if (i < lines.length && /^\s*(\[\[[^\]]+\]\]|\[\d+\])(\s*(\[\[[^\]]+\]\]|\[\d+\]))*\s*$/.test(lines[i])) {
         block[block.length - 1] += " " + lines[i].trim(); i++;
       }
-      out.push(`<blockquote>${markdown(block.join("\n"), refs)}</blockquote>`);
+      // B9: âyet bloğu (yalnız Kur'ân kaynağına giden numara) Türk hattının işaretlerini çizen yazı tipiyle
+      const nums = refs ? block.join(" ").match(/\[\d+\]/g) || [] : [];
+      const libs = nums.map((x) => refs.get(Number(x.slice(1, -1)))?.library || "risale");
+      const risale = libs.length && libs.every((l) => l === "risale") && RISALE_HAMDULLAH.test(block.join(" "));
+      const quran = (nums.length && libs.every((l) => l === "kuran")) || risale;
+      const body = quran ? block.map((x) => quranText(x, risale)) : block;
+      out.push(`<blockquote${quran ? ' class="kuran"' : ""}>${markdown(body.join("\n"), refs)}</blockquote>`);
       continue;
     }
     if (/^\s*([-*+]|\d+[.)])\s+/.test(line)) {
@@ -1772,9 +1797,10 @@ function readingNodes(sentences, lib, strong) {   // cümleler paragraflarında;
       if (s.p) group.dataset.p = s.p;
       frag.append(group);
     }
-    const body = esc(s.text);
+    const ham = lib === "risale" && RISALE_HAMDULLAH.test(s.text || "");     // B9: Risale'nin Kur'ân işaretleri
+    const body = esc(ham ? quranText(s.text, true) : s.text);
     const mark = !s.target ? body : strong(s.id) ? `<mark>${body}</mark>` : `<mark class="acik">${body}</mark>`;
-    let html = sentenceP(s, mark, lib);
+    let html = sentenceP(s, mark, lib, ham ? " kuran" : "");
     for (const r of s.refs || []) {    // "Âyet: …" / "Hadis: … (doğrulanmadı)" ve nâşirin meali (S13.7)
       const line = [r.line, r.meal ? `nâşirin meali: ${r.meal}` : ""].filter(Boolean).join(" · ");
       if (line) html += `<p class="meal">${esc(line)}</p>`;
@@ -1891,7 +1917,8 @@ function isArabic(text) {
 function sentenceP(s, inner, lib, extra = "") {   // panelin cümlesi: kimliği ve kütüphanesiyle (tercüme bunları gönderir)
   const tr = s.id && lib && lib !== "kuran" && isArabic(s.text || "") ? ` data-id="${esc(s.id)}" data-lib="${esc(lib)}"` : "";
   const sid = s.id && !String(s.id).includes("#") ? ` data-sid="${esc(s.id)}"` : "";    // "devamını oku"nun çapası
-  return `<p class="cumle${extra}" dir="auto"${tr}${sid}>${inner}</p>`;
+  const quran = lib === "kuran" ? " kuran" : "";                                      // B9: Kur'ân'ın yazı tipi
+  return `<p class="cumle${extra}${quran}" dir="auto"${tr}${sid}>${inner}</p>`;
 }
 
 function tx(tag, cls, text) {            // el() HTML basar; burada yalnız düz metin

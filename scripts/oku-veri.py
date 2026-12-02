@@ -518,7 +518,11 @@ def build(only: str | None = None) -> list[str]:
     dest = OUT / "fonts" / "naskh.ttf"
     if not dest.exists() or dest.read_bytes() != font.read_bytes():     # B9: çeker esreli yazı tipi gelince yenilenir
         dest.write_bytes(font.read_bytes())
-        (OUT / "fonts" / "OKUBENI.md").write_bytes((font.parent / "OKUBENI.md").read_bytes())
+    (OUT / "fonts" / "OKUBENI.md").write_bytes((font.parent / "OKUBENI.md").read_bytes())
+    for name in ("kuran.woff2", "OFL-ScheherazadeNew.txt"):                # B9: Kur'ân metninin yazı tipi
+        src, dest = font.parent / name, OUT / "fonts" / name
+        if not dest.exists() or dest.read_bytes() != src.read_bytes():
+            dest.write_bytes(src.read_bytes())
     return done
 
 

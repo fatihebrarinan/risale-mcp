@@ -2,8 +2,12 @@
    boş kalıyor ya da kutu oluyor. Sitenin Noto Naskh'ı yalnız Arapça harflerde kullanılır (unicode-range). */
 /* S13.15.4: ad yazısı (Literata 500, yalnız Türkçe Latin harfleri; scripts/literata-alt.py) */
 @font-face { font-family: "Ayinedar Ad"; src: url("literata-ad.woff2") format("woff2"); font-display: swap; }
-@font-face { font-family: "Sohbet Naskh"; src: url("naskh.woff2") format("woff2"); font-display: swap; size-adjust: 125%;
+@font-face { font-family: "Sohbet Naskh"; src: url("naskh.woff2?v=2") format("woff2"); font-display: swap; size-adjust: 125%;
   unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF; }
+/* B9: Kur'ân metni (Türk hattı, Diyanet'in kodlaması: ط ز ص ق قف ع, sekte, kasr, medd) Noto Naskh'ta olmayan işaretler
+   taşır; SIL'in Scheherazade New'u (OFL, değiştirilmeden) çizer. Yalnız .kuran'da (âyet bloğu, paneldeki âyetler). */
+@font-face { font-family: "Sohbet Kuran"; src: url("kuran.woff2?v=1") format("woff2"); font-display: swap; size-adjust: 125%;
+  unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF, U+10EC0-10EFF; }
 :root {
   --bg: #fbfaf7; --fg: #1d1d1b; --muted: #6b6a66; --line: #dcd8cf; --card: #fff; --soft: #f1efe9; --panel: #f4f2ec;
   --accent: #1f5c3f; --accent-soft: #e3efe7; --bad: #a3271f; --mark: #fff1c2;
@@ -521,3 +525,4 @@ body.paylasilan .misafir-serit { display: none !important; }
 #lugat .lugat-kaynak { font-size: .8rem; color: var(--muted); border-top: 1px solid var(--line); padding-top: .35rem; }
 #lugat .lugat-kapat { float: right; border: 0; background: none; font-size: 1.1rem; line-height: 1; padding: 0 .2rem;
   color: var(--muted); cursor: pointer; }
+.kuran, .kuran [dir="rtl"], .kuran .ar { font-family: "Sohbet Kuran", "Sohbet Naskh", var(--serif); line-height: 2.1; }   /* B9 */

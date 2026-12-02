@@ -990,7 +990,7 @@ def head_links(config: "Config") -> str:
             f'<link rel="icon" href="{p}static/icon-kucuk.svg" type="image/svg+xml">'
             f'<link rel="apple-touch-icon" href="{p}static/apple-touch-icon.png">'
             f'<style>@font-face {{ font-family: "Ayinedar Ad"; src: url("{p}static/literata-ad.woff2") format("woff2"); '
-            f'font-display: swap; }} @font-face {{ font-family: "Sohbet Naskh"; src: url("{p}static/naskh.woff2") '
+            f'font-display: swap; }} @font-face {{ font-family: "Sohbet Naskh"; src: url("{p}static/naskh.woff2?v=2") '
             f'format("woff2"); font-display: swap; unicode-range: U+0600-06FF, U+0750-077F, U+FB50-FDFF, U+FE70-FEFF; }}'
             f'</style>')
 

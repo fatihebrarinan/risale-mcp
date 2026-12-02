@@ -5,7 +5,9 @@
 <!-- S7.3 okuma platformu ve ar-ge masasının birim görünümü: tek uygulama (scripts/oku-veri.py kurar). MASA kipinde
      bütün taslaklar, yan yana, kapı, eleştirmen, nisbet ve notların hayatı da görünür. -->
 <style>
-@font-face { font-family: "Naskh"; src: url("__FONT__") format("truetype"); font-display: swap; }
+@font-face { font-family: "Naskh"; src: url("__FONT__?v=2") format("truetype"); font-display: swap; }
+/* B9: Kur'ân metni (Türk hattı, Diyanet'in kodlaması) Noto Naskh'ta olmayan işaretler taşır: SIL'in Scheherazade New'u */
+@font-face { font-family: "Kuran"; src: url("fonts/kuran.woff2?v=1") format("woff2"); font-display: swap; }
 :root { --bg: #fbfaf7; --fg: #1d1d1b; --muted: #6b6a66; --line: #dcd8cf; --card: #fff; --soft: #f3f1ec;
   --accent: #1f5c3f; --ai: #5a4a8a; --ai-soft: #eeebf7; --bad: #a3271f; --src: #1f4f7a; --src-soft: #e3eef8;
   --warn-soft: #fdf0dc; --q: #f6f2e8; --tag: #b45309; --nm: #fcf3c8; --nm2: #f5e18e; --nm3: #efcf52; }
@@ -58,6 +60,7 @@ h3 { font-size: .95rem; margin: 18px 0 6px; }
 .muted { color: var(--muted); } .small { font-size: .82rem; }
 .ar { font-family: "Naskh", "Noto Naskh Arabic", "Amiri", serif; direction: rtl; text-align: right; font-size: 1.3rem;
   line-height: 2.1; margin: 8px 0 2px; }
+.ar.kuran { font-family: "Kuran", "Naskh", serif; font-size: 1.45rem; line-height: 2.3; }
 .tr { font-family: "Noto Serif", "Naskh", "DejaVu Serif", Georgia, serif; margin: 2px 0; }   /* Türkçe içindeki Arapça Naskh ile (Kur'ân işaretleri) */
 .stamp { background: var(--warn-soft); border-radius: 8px; padding: 6px 12px; font-size: .85rem; margin: 8px 0 14px; }
 .tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin: 14px 0 10px; overflow-x: auto; }
@@ -853,7 +856,7 @@ function render(focus) {
   const L = [`<h1>${esc(U.sure_adi)} ${esc(rng(U.ayet))}</h1>`,
     '<div class="stamp"><b>Yapay zekâ taslağıdır; tefsir değildir</b>, müellife ya da İşârât\'a mal edilmez. Türkçe paragraflar yapay zekâ tercümesidir; izah da yapay zekânındır. Alıntılar kaynaklarının sözüdür, yanlarında kaynağı yazılıdır.</div>'];
   const turk = VIEW.hat !== 'medine' && U.ayetler.every(a => a.turk);
-  for (const a of U.ayetler) L.push(`<p class="ar">${esc(turk ? a.turk : a.metin)} ﴿${a.n}﴾</p><p class="tr small">Meal: ${esc(a.meal)}</p>`);
+  for (const a of U.ayetler) L.push(`<p class="ar kuran">${esc(turk ? a.turk : a.metin)} ﴿${a.n}﴾</p><p class="tr small">Meal: ${esc(a.meal)}</p>`);
   L.push(`<p class="small muted">Âyet: ${esc(turk ? U.ayet_kaynak.turk : U.ayet_kaynak.metin)} · meal: ${esc(U.ayet_kaynak.meal)}
     · hat: <a data-hat="turk"${turk ? ' style="font-weight:600"' : ''}>Türk</a> / <a data-hat="medine"${turk ? '' : ' style="font-weight:600"'}>Medine</a></p>`);
   if (!tabs.length) L.push('<p class="muted">Bu birimin taslağı henüz yazılmadı.</p>');

@@ -32,7 +32,8 @@ MASA = P.KEEP / "masa"
 STAMP_RE = re.compile(r"Yapay zekâ tercümesi(?: \(alıntının\))?: ?$")
 
 CSS = """
-@font-face { font-family: "Naskh"; src: url("oku/fonts/naskh.ttf") format("truetype"); font-display: swap; }
+@font-face { font-family: "Naskh"; src: url("oku/fonts/naskh.ttf?v=2") format("truetype"); font-display: swap; }
+@font-face { font-family: "Kuran"; src: url("oku/fonts/kuran.woff2?v=1") format("woff2"); font-display: swap; }   /* B9: Kur'ân metni (Türk hattı) */
 :root { --bg: #fbfaf7; --fg: #1d1d1b; --muted: #6b6a66; --line: #dcd8cf; --card: #ffffff; --soft: #f3f1ec;
         --accent: #1f5c3f; --ai: #5a4a8a; --ai-soft: #eeebf7; --bad: #a3271f; --src: #1f4f7a; --src-soft: #e3eef8;
         --warn-soft: #fdf0dc; --q: #f6f2e8; }
@@ -52,6 +53,7 @@ h3 { font-size: .95rem; margin: 18px 0 6px; }
 .ar { font-family: "Naskh", "Noto Naskh Arabic", "Amiri", "Scheherazade New", serif; direction: rtl; text-align: right;
       font-size: 1.22rem; line-height: 2.05; margin: 10px 0 2px; }
 .tr { font-family: "Noto Serif", "Naskh", "DejaVu Serif", Georgia, serif; margin: 2px 0 6px; }
+.ar.kuran { font-family: "Kuran", "Naskh", serif; font-size: 1.35rem; line-height: 2.3; }
 .lab { font-size: .72rem; color: var(--ai); letter-spacing: .02em; }
 .quote { background: var(--q); border-left: 3px solid var(--line); padding: 4px 10px; border-radius: 4px; margin: 6px 0; }
 .izah { background: var(--ai-soft); border-radius: 8px; padding: 6px 10px; margin: 4px 0 12px; font-size: .93rem; }
@@ -155,7 +157,7 @@ def sayfa(unit: str, n: int | None = None) -> Path:
     turk = (json.loads(tf.read_text(encoding="utf-8"))["suras"].get(str(cfg["sura"])) or []) if tf.exists() else []
     for k in range(a, b + 1):
         t = turk[k - 1] if k <= len(turk) and turk[k - 1] else ay[k]["text"]
-        L += [f'<p class="ar">{esc(t)} ﴿{k}﴾</p>',
+        L += [f'<p class="ar kuran">{esc(t)} ﴿{k}﴾</p>',
               f'<p class="tr small">Meâl (Diyanet Vakfı): {esc(ay[k]["translations"]["diyanet-vakfi"])}</p>']
     L += ['<p class="small muted">Âyet Türk hattıyla (risaleoku.com); meal Tanzil üzerinden.</p>']
     sec, prev = None, None

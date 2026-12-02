@@ -77,9 +77,9 @@ Sıra kullanıcının kararıdır. Sıranın ve "Sıradaki"nin tarihli geçmiş 
 süren**. Biten adım buraya yazılmaz ("Son adım", "Önceki adım" yok): "Biten"e tek satır, ayrıntısı `KAYIT.md`'ye.
 Haber ve kararlar ilgili işin maddesine ya da "Bekleyen"e yazılır. `tests/test_planlar.py` denetler. Eski notlar
 `KAYIT.md` › "Sıradaki'nin notları".
-- **Şu an: B9** Türk hattının işaretleri: dönüşüm ve Risale'nin çeker esresi yapıldı (yayında değil); Kur'ân metni
-  için yazı tipi (Scheherazade New) bekliyor.
-- **Kullanıcıdan beklenen:** B9: Scheherazade New'u indirme izni; B16 Tur 1'in düzeltme kararı (ilk turun bulguları çıktı); E9/E10'un Yenilikler taslağı (`yenilikler/2026-12-02-siyer-ve-fikih`); A6'nın okuması (lab.ayinedar.org › Okumalar › `a6-orneklem`: her tefsirden 6 lemma ve
+- **Şu an: B9** Türk hattının işaretleri: dönüşüm, Risale'nin çeker esresi ve Kur'ân'ın yazı tipi (Scheherazade New)
+  yapıldı, yerelde denendi; yayında değil.
+- **Kullanıcıdan beklenen:** B9'un yayını (tam deploy: `turk.json`, sohbet, platform, masa `--hepsi`); B16 Tur 1'in düzeltme kararı (ilk turun bulguları çıktı); E9/E10'un Yenilikler taslağı (`yenilikler/2026-12-02-siyer-ve-fikih`); A6'nın okuması (lab.ayinedar.org › Okumalar › `a6-orneklem`: her tefsirden 6 lemma ve
   Elmalılı'dan 12 paragraf); `b3-sinir-kor` okuması artık gerekmiyor (model bölmesi bırakıldı). İki duyuru taslağı okunup yayımlanır (önizleme lab.ayinedar.org › Okumalar › Yazı
   taslakları; `python3 scripts/site-uret.py yayinla yenilikler/<ad> --gonder`): `arapca-metnin-turkcesi`,
   `eski-kelimelerin-anlami`, `konunun-gectigi-yerler`. "Bekleyen"deki cevaplar gelince haber; dizin metinleri başvurular sonuçlanınca
@@ -140,9 +140,11 @@ Tefsir verisine D5 kuyruğu durunca tek dokunuş (B3, E6): D5 2026-11-30'da bitt
   (farklar gelenekten); risaleoku'nun metni Diyanet'in Hamdullah yazı tipinin kodlamasında, bizde işaretler yanlış
   görünüyordu. Yapıldı (kullanıcının kararı): `kuran_turk.display` işaretleri Diyanet'in sitesinin standart Unicode'una
   çevirir (beş sayfada okundu), cüz numaraları atılır; Risale metinlerinin çeker esresi için Noto Naskh'ın cmap'i
-  (`scripts/naskh-turk.py`). **Kalan:** U+08D5… ve U+10EFD… Noto Naskh'ta yok; Kur'ân metni için Scheherazade New
-  (SIL, OFL) indirme izni kullanıcıda. Yazı tipi gelmeden yeni `turk.json` yayına gitmez. Sonra platform, masa
-  (`d1-masa.py --hepsi`) ve sohbet yeniden kurulur, deploy. İkinci Türk hattı kaynağı: bağımsız olanı yok (Hayrat'a
+  (`scripts/naskh-turk.py`). Kur'ân metni Scheherazade New'la (SIL, OFL, değiştirilmeden;
+  kullanıcının izni): sohbetin âyet bloğu ve paneli, platform, masa, D5 sayfaları. Risale'nin âyet alıntıları da aynı
+  kodlamada (ط 1.044, kasr 264…): sohbette görüntüde çevrilir (`sohbet.js` › `quranText`), eski cevapların âyet
+  blokları da. **Kalan:** yayın (kullanıcının onayıyla): tam deploy (`turk.json`), platform `oku-veri.py --gonder`,
+  masa `d1-masa.py --hepsi`. İkinci Türk hattı kaynağı: bağımsız olanı yok (Hayrat'a
   yazılabilir).
 - E8 **Külliyatın Arapça tercümesi** (kullanıcının kararları, 2026-11-23; izin `docs/izinler.md`, geçmişi `KAYIT.md`; Sözler'e e-posta şimdilik
   gitmez, taslak `docs/e8-arapca-kulliyat-izin-epostasi.md` durur).
