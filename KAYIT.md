@@ -915,6 +915,25 @@ kelime kelime gösterim yok (cümle düzeyi yeter), model Haiku (Sonnet'le fark 
   kopmasını "kod geçti" sandı ve kurulumu eski kodla başlattı (durduruldu); ikincisi kodun depoda olduğunu denetledi.
 - Denemeler `scripts/sohbet-tercume-dene.py`, `scripts/oku-tercume-dene.py`; testler `tests/test_tercume.py`.
 
+**S13.19.3. Kaynağı okumak: "devamını oku"** (2026-12-02). Kullanıcının kararları: Kaynaklar panelinde "↑ Öncesi" ve
+"Devamı ↓"; bir basışta okuma payı (Türkçe eserde ≈300, Arapçada ≈150 kelime), pay dolunca kaynağın paragrafının
+sonunda durulur, paragraf payın iki katını aşarsa (Kurtubî'de paragraf 6 bin kelimeye varıyor) cümle ya da parça
+sonunda; atıf birimi bölünmez (Şerhu'l-Makāsıd'ın 4 bin kelimelik "cümle"si de bütün gelir). Âyette en çok 5 âyet ve 80
+kelime, en az bir (Bakara 282 tek başına). Bölüm ve sûre sınırında akış sürer, yeni bölümün başlığı ara başlık. İlk
+görünüm: Türkçede işaretli cümlenin paragrafının tamamı (önceden ±3 cümle, paragrafı ortadan kesiyordu), Arapçada
+önünden ve ardından bir parça (payı aşan komşu gelmez); bölüm atfında bölümün başından bir pay. Panelde üst sınır yok.
+Medine hattının seçimi B9'a, hadisin devamı E7'ye (d) taşındı. Yapılanlar:
+- `Library.read_on(id, direction)` (ilk görünüm, `after`, `before`; `heading`, `anchor_heading`, `more_before`,
+  `more_after`); modelin İngilizce notları panele gitmez (yeniden numaralanmış tefsir kimliğinin notu okuyucuya
+  görünüyordu). İç araç `read_on` (`server.INTERNAL_TOOLS`; Risale, tefsir, klasik): öbür kütüphaneler bununla, sunucu
+  onu henüz tanımıyorsa ilk görünüm eski yoldan, devamsız. `ayet_isareti.read_on`; `sohbet.section_opening` kalktı.
+- `api/metin?id=<panelin ilk ya da son cümlesi>&yon=once|sonra` (tercüme önbelleği, lügat ve paylaşılan sayfa da).
+- Panel: cümleler kaynağın paragrafında akar (her cümle yine kendi `p.cumle`'si; tercüme, lügat ve vurgu değişmedi),
+  aynı paragrafın iki yükü birleşir, "Öncesi"nde okuyucunun yeri korunur (tarayıcının kendi kaydırma düzeltmesiyle
+  üst üste biniyordu, ölçülerek düzeltildi).
+- Deneme `scripts/sohbet-devam-dene.py` (genel sayfanın örnek konuşması: âyet, Risale, tefsir, klasik, hadis; kayma 0
+  px, hata yok), testler `tests/test_sohbet.py` › S13.19.3.
+
 **S13.19.2. Lügat sohbette — kapanış kaydı** (2026-11-30). Kullanıcının kararları: lügat yalnız Kaynaklar panelinde
 (cevaptaki alıntıya dokunmak kaynağı açmaya devam eder; alıntıda lügat "belki ileride"), denetimi yapay zekâ yapar,
 bütün aşamalarda deploy izni. Yapılanlar:

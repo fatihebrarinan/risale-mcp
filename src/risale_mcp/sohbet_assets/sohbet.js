@@ -1726,34 +1726,144 @@ async function openText(piece, focus) {  // parça; `focus` metindeki atfın kay
   };
   const textId = piece ? pieceId(piece) : src.id;
   const textLib = (String(textId).match(/^(tefsir|hadis|klasik|kuran):/) || [, "risale"])[1];
+  const token = ++panelToken;
   try {
     panelReload = () => openText(piece, focus);
-    const data = await api(`metin?id=${encodeURIComponent(textId)}${trParam()}${textLib === "risale" ? lgParam() : ""}`
-      + (SHARED ? `&paylasim=${encodeURIComponent(SHARED.id)}` : ""));
+    const data = await api(`metin?id=${encodeURIComponent(textId)}${trParam()}${textLib === "risale" ? lgParam() : ""}${sharedParam()}`);
+    if (token !== panelToken) return;
     els.dpath.textContent = data.section_ref && piece && piece.node
       ? `${data.section_ref} › ${pieceLabel(piece)}` : data.section_ref || cite || "Adresi bulunamadı";
-    const parts = [];
-    if (src.unverified) parts.push('<p class="uyari">⚠ Alıntının sözleri bu cümlelerde ve eserlerin başka bir yerinde bulunamadı, cevabın gösterdiği yer bu.</p>');
-    for (const s of data.sentences || []) {
-      const body = esc(s.text);
-      const mark = !s.target ? body : strong(s.id) ? `<mark>${body}</mark>` : `<mark class="acik">${body}</mark>`;
-      parts.push(sentenceP(s, mark, textLib));
-      for (const r of s.refs || []) {    // "Âyet: …" / "Hadis: … (doğrulanmadı)" ve nâşirin meali (S13.7)
-        const line = [r.line, r.meal ? `nâşirin meali: ${r.meal}` : ""].filter(Boolean).join(" · ");
-        if (line) parts.push(`<p class="meal">${esc(line)}</p>`);
-      }
-      if (s.hasiye && s.hasiye.length) {
-        parts.push(`<div class="hasiye" dir="auto">Hâşiye: ${esc(s.hasiye.map((x) => x.text).join(" "))}</div>`);
-      }
-    }
-    if (data.note) parts.push(`<p class="small">${esc(data.note)}</p>`);
-    els.dbody.innerHTML = parts.join("") || '<p class="small">Metin yok.</p>';
+    els.dbody.replaceChildren();
+    if (src.unverified) els.dbody.append(el("p", "uyari", "⚠ Alıntının sözleri bu cümlelerde ve eserlerin başka bir yerinde bulunamadı, cevabın gösterdiği yer bu."));
+    const flow = tx("div", "");
+    flow.id = "metin-akis";
+    flow.append(readingNodes(data.sentences || [], textLib, strong));
+    els.dbody.append(flow);
+    if (!flow.childNodes.length) els.dbody.append(tx("p", "small", "Metin yok."));
+    if (data.note) els.dbody.append(tx("p", "small", data.note));
+    readOnButtons(textLib, data, token);
     translationBar(data.published, data.translations);
     lugatBar(textLib === "risale" && !String(textId).startsWith("kuran:"), data.lugat);
     const first = els.dbody.querySelector("mark:not(.acik)") || els.dbody.querySelector("mark");
     if (first) first.scrollIntoView({ block: "center" });
   } catch (e) {
-    els.dbody.innerHTML = `<p class="hata">${esc(e.message)}</p>`;
+    if (token === panelToken) els.dbody.innerHTML = `<p class="hata">${esc(e.message)}</p>`;
+  }
+}
+
+function sharedParam() { return SHARED ? `&paylasim=${encodeURIComponent(SHARED.id)}` : ""; }
+
+// ------------------------------------------------------------ devamını oku (S13.19.3)
+
+// Kullanıcının kararları (2026-12-02): panel kaynağın önünü ve ardını okutur. Sunucu bir basışta bir okuma payı verir
+// (Türkçe eserde yaklaşık 300, Arapçada 150 kelime; pay dolunca paragraf sonunda durur, cümle bölünmez; âyette en çok 5
+// âyet, 80 kelime) ve bölüm sınırında yeni bölümün başlığıyla sürer (`metin?id=<ilk ya da son cümle>&yon=once|sonra`).
+// Cümleler kaynağın paragraflarında akar; atıf birimi yine cümledir (her cümle kendi `p.cumle`'si). Hadiste devam yok (E7).
+let panelToken = 0;
+
+function readingNodes(sentences, lib, strong) {   // cümleler paragraflarında; bölüm değişince başlık
+  const frag = document.createDocumentFragment();
+  let group = null;
+  for (const s of sentences) {
+    if (s.heading && s.heading.length) { frag.append(tx("h5", "ara-baslik", s.heading.join(" › "))); group = null; }
+    if (!group || !s.p || group.dataset.p !== s.p) {
+      group = tx("div", "paragraf");
+      group.dir = "auto";
+      if (s.p) group.dataset.p = s.p;
+      frag.append(group);
+    }
+    const body = esc(s.text);
+    const mark = !s.target ? body : strong(s.id) ? `<mark>${body}</mark>` : `<mark class="acik">${body}</mark>`;
+    let html = sentenceP(s, mark, lib);
+    for (const r of s.refs || []) {    // "Âyet: …" / "Hadis: … (doğrulanmadı)" ve nâşirin meali (S13.7)
+      const line = [r.line, r.meal ? `nâşirin meali: ${r.meal}` : ""].filter(Boolean).join(" · ");
+      if (line) html += `<p class="meal">${esc(line)}</p>`;
+    }
+    if (s.hasiye && s.hasiye.length) {
+      html += `<div class="hasiye" dir="auto">Hâşiye: ${esc(s.hasiye.map((x) => x.text).join(" "))}</div>`;
+    }
+    if (group.childNodes.length) group.append(" ");
+    group.insertAdjacentHTML("beforeend", html);
+  }
+  return frag;
+}
+
+function joinParagraphs(a, b) {          // aynı paragrafın iki yükü tek paragrafta akar
+  if (!a || !b || !a.classList?.contains("paragraf") || !b.classList?.contains("paragraf") || !a.dataset.p
+      || a.dataset.p !== b.dataset.p) return;
+  a.append(" ", ...b.childNodes);
+  b.remove();
+}
+
+function readOnButtons(lib, data, token) {
+  if (lib === "hadis" || data.more_before === undefined) return;
+  const flow = $("metin-akis");
+  const make = (dir) => {
+    const b = tx("button", "devam-dugme", dir === "once" ? "↑ Öncesi" : "Devamı ↓");
+    b.type = "button";
+    b.id = `metin-${dir}`;
+    b.addEventListener("click", () => readOn(lib, dir, token));
+    return b;
+  };
+  const before = make("once"), after = make("sonra");
+  before.hidden = !data.more_before;
+  after.hidden = !data.more_after;
+  flow.before(before);
+  flow.after(after);
+}
+
+async function readOn(lib, dir, token) {
+  const flow = $("metin-akis");
+  const button = $(`metin-${dir}`);
+  if (!flow || !button || button.disabled) return;
+  const ids = [...flow.querySelectorAll("p.cumle[data-sid]")];
+  const edge = dir === "once" ? ids[0] : ids[ids.length - 1];
+  if (!edge) return;
+  const label = button.textContent;
+  button.disabled = true;
+  button.textContent = "Yükleniyor…";
+  button.parentElement.querySelector(`.devam-hata[data-dir="${dir}"]`)?.remove();
+  try {
+    const anchor = (lib === "risale" || lib === "kuran") ? edge.dataset.sid : `${lib}:${edge.dataset.sid}`;
+    const data = await api(`metin?id=${encodeURIComponent(anchor)}&yon=${dir}${trParam()}`
+      + `${lib === "risale" ? lgParam() : ""}${sharedParam()}`);
+    if (token !== panelToken) return;
+    const nodes = readingNodes(data.sentences || [], lib, () => false);
+    const scroller = els.sideText;
+    if (dir === "sonra") {
+      const last = flow.lastElementChild;
+      const firstNew = nodes.firstElementChild;
+      flow.append(nodes);
+      joinParagraphs(last, firstNew);
+      button.hidden = !data.more_after;
+    } else {
+      const top = flow.firstElementChild;
+      const lastNew = nodes.lastElementChild;
+      // okuyucunun yeri kaymaz: eski ilk paragrafın ekrandaki yeri korunur (tarayıcının kendi kaydırma düzeltmesi
+      // de olabilir, fark ölçülerek düzeltilir)
+      const keep = top.firstElementChild || top;
+      const before = keep.getBoundingClientRect().top;
+      if (data.anchor_heading && data.anchor_heading.length) top.before(tx("h5", "ara-baslik", data.anchor_heading.join(" › ")));
+      flow.prepend(nodes);
+      joinParagraphs(lastNew, top);
+      scroller.scrollTop += keep.getBoundingClientRect().top - before;
+      button.hidden = !data.more_before;
+    }
+    if (data.lugat) panelGlossary = panelGlossary
+      ? { ...panelGlossary, anahtar: { ...panelGlossary.anahtar, ...data.lugat.anahtar }, madde: { ...panelGlossary.madde, ...data.lugat.madde } }
+      : data.lugat;
+    if (!$("tercume-dugme") && trAll().length) translationBar(null, data.translations);
+    else {
+      for (const p of trAll()) if (data.translations && p.dataset.id in data.translations) trPut(p, data.translations[p.dataset.id]);
+      trLabel();
+    }
+  } catch (e) {
+    const err = tx("p", "hata small devam-hata", e.message);
+    err.dataset.dir = dir;
+    button.after(err);
+  } finally {
+    button.disabled = false;
+    button.textContent = label;
   }
 }
 
@@ -1780,7 +1890,8 @@ function isArabic(text) {
 
 function sentenceP(s, inner, lib, extra = "") {   // panelin cümlesi: kimliği ve kütüphanesiyle (tercüme bunları gönderir)
   const tr = s.id && lib && lib !== "kuran" && isArabic(s.text || "") ? ` data-id="${esc(s.id)}" data-lib="${esc(lib)}"` : "";
-  return `<p class="cumle${extra}" dir="auto"${tr}>${inner}</p>`;
+  const sid = s.id && !String(s.id).includes("#") ? ` data-sid="${esc(s.id)}"` : "";    // "devamını oku"nun çapası
+  return `<p class="cumle${extra}" dir="auto"${tr}${sid}>${inner}</p>`;
 }
 
 function tx(tag, cls, text) {            // el() HTML basar; burada yalnız düz metin

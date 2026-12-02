@@ -36,6 +36,8 @@ from risale_mcp.semantic import SemanticIndex, SemanticUnavailable
 
 MAX_RANGE = 100          # get_passage'ın bir seferde döndürdüğü en çok cümle
 MAX_CITED = 8            # tek atıfla verilebilecek en çok ardışık cümle (aynı bölümde)
+READ_BUDGET = {"tr": 300, "ar": 150}    # S13.19.3: "devamını oku"nun bir basışta getirdiği kelime (eserin dili)
+READ_SCAN = 1000                        # bir basışta bakılan en çok cümle
 MAX_RESULTS = 50
 PLACES_CAP = 300                # A5.1: `count_places` listesinde en çok yer
 CONCORDANCE = 20                # konkordansta bölüm başına en çok cümle
@@ -253,6 +255,10 @@ def _verse_target(target: str | None) -> tuple[int, int, int] | None:
 
 def _ayah_span(start: int, end: int) -> str:
     return f"{start}" if start == end else f"{start}-{end}"
+
+
+def _words(text: str) -> int:
+    return len(text.split())
 
 
 def _placeholders(items) -> str:
@@ -844,6 +850,136 @@ class Library:
             if number is None or last is None or int(number[1]) <= last["n"]:
                 raise
         return last, f"Section {node_id!r} has {last['n']} sentences; the range ends at {last['id']}."
+
+    # ------------------------------------------------------------ okuma (S13.19.3)
+
+    def read_on(self, ident: str, direction: str = "") -> dict:
+        """Sohbetin Kaynaklar paneli: kaynağın metni ve "devamını oku" (kullanıcının kararları, 2026-12-02).
+
+        `direction` boşsa ilk görünüm: cümle ya da aralıkta işaretli cümleler (`target`) ve Türkçe eserde içinde
+        durdukları paragrafın tamamı, Arapça eserde önünden ve ardından birer cümle (parça); bölüm atfında bölümün
+        başından bir okuma payı. `after` ya da `before`de `ident` panelde görünen son ya da ilk cümledir, ondan sonraki
+        ya da önceki pay gelir. Pay (`READ_BUDGET`, kelime) dolunca paragraf sonunda durulur, paragraf çok uzunsa
+        (payın iki katı) cümle sonunda; cümle hiç bölünmez. Yalnız ana metin, hâşiyeler cümlelerinin altında. Bölüm
+        sınırında akış sürer, yeni bölümün başlığı `heading` ile gelir; eserin başında ve sonunda durur."""
+        if direction not in ("", "after", "before"):
+            raise LibraryError("direction is after or before.")
+        if direction:
+            anchor = self._sentence(ident)
+            if anchor["hasiye"]:
+                raise LibraryError("Reading on starts from a sentence of the main text.")
+            budget = self._budget(anchor["work"])
+            rows = self._read_from(anchor, direction, budget)
+            if direction == "after":
+                return self._reading(rows, set(), anchor["node_id"], anchor)
+            out = self._reading(rows, set(), None, None)
+            if rows and rows[-1]["node_id"] != anchor["node_id"]:    # öncesi başka bölümdeyse çapanın başlığı
+                out["anchor_heading"] = self._heading(rows[-1]["node_id"], anchor["node_id"])
+            return out
+        node = self.conn.execute("SELECT id FROM nodes WHERE id = ?", (ident,)).fetchone()
+        if node is None and "/" in ident and not re.search(r"/[cp]\d{3,}(\.\.|$)", ident):
+            node = self.conn.execute("SELECT new_id FROM node_aliases WHERE old_id = ?", (ident,)).fetchone()
+        if node is not None:                                       # bölüm atfı: bölümün başı
+            first = self.conn.execute("SELECT * FROM sentences WHERE (node_id = ? OR node_id LIKE ?) AND hasiye = 0 "
+                                      "ORDER BY seq LIMIT 1", (node[0], node[0] + "/%")).fetchone()
+            if first is None:
+                raise LibraryError(f"Section {ident!r} has no text.")
+            rows = [first] + self._read_from(first, "after", self._budget(first["work"]), _words(first["text"]))
+            out = self._reading(rows, set(), node[0], None)
+            out["section_ref"] = self._node(node[0])["ref"]
+            return out
+        passage = self.passage(ident)
+        ids = [s["id"] for s in passage["sentences"]]
+        rows = self.conn.execute(f"SELECT * FROM sentences WHERE id IN ({_placeholders(ids)}) ORDER BY seq",
+                                 ids).fetchall()
+        if not rows or rows[0]["hasiye"]:                          # hâşiyedeki atıf: bugünkü görünüm, devamsız
+            passage = self.passage(ident, 3)
+            return {"section_ref": passage["section_ref"], "sentences": passage["sentences"],
+                    "more_before": False, "more_after": False}
+        first, last = rows[0], rows[-1]
+        budget = self._budget(first["work"])
+        if budget == READ_BUDGET["tr"]:                            # Türkçe: paragrafın tamamı
+            before = self.conn.execute("SELECT * FROM sentences WHERE paragraph_id = ? AND seq < ? AND hasiye = 0 "
+                                       "ORDER BY seq", (first["paragraph_id"], first["seq"])).fetchall()
+            after = self.conn.execute("SELECT * FROM sentences WHERE paragraph_id = ? AND seq > ? AND hasiye = 0 "
+                                      "ORDER BY seq", (last["paragraph_id"], last["seq"])).fetchall()
+            if sum(_words(r["text"]) for r in [*before, *after]) > 2 * budget:    # çok uzun paragraf
+                before, after = before[-3:], after[:3]
+        else:                     # Arapça: önünden ve ardından bir parça; payı aşan komşu "Öncesi"/"Devamı" ile gelir
+            before = [r for r in self._neighbors(first, "before", 1) if _words(r["text"]) <= budget]
+            after = [r for r in self._neighbors(last, "after", 1) if _words(r["text"]) <= budget]
+        out = self._reading([*before, *rows, *after], {r["id"] for r in rows}, None, None)
+        out["section_ref"] = passage["section_ref"]      # modelin İngilizce notları okuyucuya gitmez
+        return out
+
+    def _budget(self, work: str) -> int:
+        row = self.conn.execute("SELECT language FROM works WHERE slug = ?", (work,)).fetchone()
+        return READ_BUDGET["tr"] if row and row[0] == "tr" else READ_BUDGET["ar"]
+
+    def _neighbors(self, row: sqlite3.Row, direction: str, n: int) -> list[sqlite3.Row]:
+        op, order = (">", "") if direction == "after" else ("<", " DESC")
+        found = self.conn.execute(f"SELECT * FROM sentences WHERE work = ? AND seq {op} ? AND hasiye = 0 "
+                                  f"ORDER BY seq{order} LIMIT ?", (row["work"], row["seq"], n)).fetchall()
+        return found if direction == "after" else found[::-1]
+
+    def _read_from(self, anchor: sqlite3.Row, direction: str, budget: int, words: int = 0) -> list[sqlite3.Row]:
+        """Çapadan sonraki ya da önceki ana metin cümleleri, okuma sırasıyla: pay dolunca paragraf sınırında durur,
+        paragraf payın iki katını aşarsa cümle sınırında. En az bir cümle (varsa). `words`: payın kullanılmışı."""
+        out: list[sqlite3.Row] = []
+        start = words
+        found = self._neighbors(anchor, direction, READ_SCAN)
+        for r in (found if direction == "after" else found[::-1]):       # çapadan uzaklaşarak
+            if (out or start) and words >= budget and (
+                    r["paragraph_id"] != (out[-1] if out else anchor)["paragraph_id"] or words >= 2 * budget):
+                break
+            out.append(r)
+            words += _words(r["text"])
+        return out if direction == "after" else out[::-1]
+
+    def _heading(self, previous: str | None, node_id: str) -> list[str]:
+        """Okuma `previous` bölümden `node_id`'ye geçerken görünen başlıklar: yeni bölümün, ortak üst bölümün
+        altındaki başlıkları (eserin kendisi girmez)."""
+        def chain(nid):
+            out = []
+            while nid:
+                row = self.conn.execute("SELECT id, parent_id, title FROM nodes WHERE id = ?", (nid,)).fetchone()
+                if row is None:
+                    break
+                out.append((row["id"], row["title"]))
+                nid = row["parent_id"]
+            return out[::-1]
+        new = chain(node_id)
+        old = {nid for nid, _ in chain(previous)} if previous else {new[0][0]} if new else set()
+        return [title for nid, title in new[1:] if nid not in old and title]
+
+    def _reading(self, rows: list[sqlite3.Row], targets: set[str], previous: str | None,
+                 anchor: sqlite3.Row | None) -> dict:
+        """Panelin cümleleri: kimlik, metin, işaret, paragraf ve bölüm; bölüm değişince başlık; âyet ve hadis
+        parçaları (`arabic`, sohbet kaynakçanın satırına çevirir) ve hâşiyeler."""
+        ids = [r["id"] for r in rows]
+        hasiye = self._hasiye_of(ids)
+        arabic = self._arabic_of(ids)
+        out = []
+        for r in rows:
+            record = {"id": r["id"], "text": r["text"], "target": r["id"] in targets, "p": r["paragraph_id"],
+                      "node": r["node_id"]}
+            if previous is not None and r["node_id"] != previous and (heading := self._heading(previous, r["node_id"])):
+                record["heading"] = heading
+            previous = r["node_id"]
+            if arabic.get(r["id"]):
+                record["arabic"] = arabic[r["id"]]
+            if hasiye.get(r["id"]):
+                record["hasiye"] = hasiye[r["id"]]
+            out.append(record)
+        result = {"sentences": out}
+        if rows:
+            first, last = rows[0], rows[-1]
+            result["more_before"] = bool(self._neighbors(first, "before", 1))
+            result["more_after"] = bool(self._neighbors(last, "after", 1))
+            result["section_ref"] = self._node(first["node_id"])["ref"]
+        else:
+            result["more_before"] = result["more_after"] = False
+        return result
 
     def _hasiye_of(self, sentence_ids: list[str]) -> dict[str, list[dict]]:
         """Cümle -> ona bağlı hâşiyelerin cümleleri."""

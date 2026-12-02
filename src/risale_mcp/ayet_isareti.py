@@ -118,6 +118,67 @@ def source(v: Verses, number: int) -> dict:
             "source_name": v.source_name}
 
 
+READ_AYAHS = 5            # S13.19.3: "devamını oku"nun bir basışta getirdiği en çok âyet
+READ_WORDS = 80           # … ve kelime payı (uzun âyet tek başına gelir)
+
+
+def read_on(conn, ident: str, direction: str) -> dict:
+    """Panelde âyetlerin öncesi ya da devamı (kullanıcının kararı, 2026-12-02): `ident` panelde görünen ilk ya da son
+    âyet (`kuran:2:257`); en çok 5 âyet, 80 kelimeyi aşmadan, en az bir âyet. Sûre sınırında akış sürer, yeni sûrenin
+    adı `heading` ile gelir; Kur'ân'ın başında ve sonunda durur. Meal her âyetin altında etiketiyle."""
+    m = IDENT.match(ident.strip())
+    if not m or m[3] or direction not in ("after", "before"):
+        raise LookupError(ident)
+    sizes = dict(conn.execute("SELECT number, ayahs FROM quran_suras").fetchall())
+    sura, n = int(m[1]), int(m[2])
+    if sura not in sizes or not 1 <= n <= sizes[sura]:
+        raise LookupError(ident)
+    step = 1 if direction == "after" else -1
+
+    def move(s, a, step=step):
+        a += step
+        if a > sizes[s]:
+            s, a = s + 1, 1
+        elif a < 1:
+            s = s - 1
+            a = sizes.get(s, 0)
+        return (s, a) if s in sizes else None
+
+    picked, words, at = [], 0, move(sura, n)
+    while at and len(picked) < READ_AYAHS:
+        v = resolve(conn, f"{PREFIX}{at[0]}:{at[1]}")
+        w = len(v.ayahs[0][1].split())
+        if picked and words + w > READ_WORDS:
+            break
+        picked.append(v)
+        words += w
+        at = move(*at)
+    if direction == "before":
+        picked.reverse()
+    sentences, previous = [], sura if direction == "after" else None
+    from risale_mcp.quran import sura_ref
+    for v in picked:
+        record = _ayah_record(v)
+        if previous is not None and v.sura != previous:
+            record["heading"] = [sura_ref(v.sura, 1).split(",")[0]]
+        previous = v.sura
+        sentences.append(record)
+    out = {"sentences": sentences, "more_before": False, "more_after": False}
+    if picked:
+        out["more_before"] = move(picked[0].sura, picked[0].start, -1) is not None
+        out["more_after"] = move(picked[-1].sura, picked[-1].start, 1) is not None
+        if direction == "before" and picked[-1].sura != sura:
+            out["anchor_heading"] = [sura_ref(sura, 1).split(",")[0]]
+    return out
+
+
+def _ayah_record(v: Verses) -> dict:
+    n, text = v.ayahs[0]
+    meal = next((t for a, b, t in v.meals if a <= n <= b), None)
+    return {"id": f"{PREFIX}{v.sura}:{n}", "text": f"{text} ﴿{str(n).translate(DIGITS)}﴾", "target": False,
+            "refs": [{"line": f"{MEAL}: {meal}"}] if meal else []}
+
+
 def passage(conn, ident: str) -> dict:
     """Kaynaklar panelinde âyetin metni (`api/metin`): Arapça ve altında meal satırı."""
     v = resolve(conn, ident)
@@ -133,4 +194,6 @@ def passage(conn, ident: str) -> dict:
             line = f"{MEAL}: {meal[n]}"
         sentences.append({"id": f"{PREFIX}{v.sura}:{n}", "text": f"{text} ﴿{str(n).translate(DIGITS)}﴾",
                           "target": True, "refs": [{"line": line}] if line else []})
-    return {"section_ref": f"{TITLE} › {v.ref}", "sentences": sentences}
+    sizes = dict(conn.execute("SELECT number, ayahs FROM quran_suras").fetchall())
+    return {"section_ref": f"{TITLE} › {v.ref}", "sentences": sentences,
+            "more_before": v.start > 1 or v.sura > 1, "more_after": v.end < sizes[v.sura] or v.sura < 114}

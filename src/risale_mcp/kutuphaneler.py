@@ -470,9 +470,13 @@ class Kutuphaneler:
         ref = node.get("ref") or node.get("title")
         return {"id": ident, "cite_as": ref, "section": True, "source_name": "OpenITI"} if ref else None
 
-    async def text(self, kutuphane: str, ident: str) -> dict:
-        """Sayfanın metin paneli için: Risale'ninkiyle aynı biçim (section_ref, sentences: id, text, target)."""
+    async def text(self, kutuphane: str, ident: str, direction: str = "") -> dict:
+        """Sayfanın metin paneli için: Risale'ninkiyle aynı biçim (section_ref, sentences: id, text, target; S13.19.3:
+        p, node, heading, more_before, more_after). Tefsir ve klasikte iç araç `read_on`; sunucu onu henüz
+        tanımıyorsa (kod gönderilmeden önce) ilk görünüm eski yoldan, devamsız gelir."""
         if kutuphane == "hadis":
+            if direction:                                       # hadisin devamı E7'de
+                raise LookupError(ident)
             body, error = await self.call("hadis", "get_hadith", {"id": ident})
             if error:
                 raise LookupError(ident)
@@ -481,6 +485,14 @@ class Kutuphaneler:
             if report.get("isnad") and report.get("matn"):
                 parts.insert(0, {"id": ident + "#isnad", "text": report["isnad"], "target": False})
             return {"section_ref": report.get("cite_as"), "sentences": parts}
+        body, error = await self.call(kutuphane, "read_on", {"id": ident, "direction": direction})
+        if not error:
+            data = json.loads(body)
+            keep = ("id", "text", "target", "p", "node", "heading", "hasiye")
+            data["sentences"] = [{k: s[k] for k in keep if k in s} for s in data.get("sentences", [])]
+            return data
+        if direction:
+            raise LookupError(ident)
         body, error = await self.call(kutuphane, "get_passage", {"id": ident, "context": 2})
         if error:
             body, error = await self.call(kutuphane, "read_section", {"section": ident, "max_words": 300})

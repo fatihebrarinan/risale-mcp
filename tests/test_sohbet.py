@@ -409,7 +409,7 @@ def test_section_marks_are_section_references(checker):
     # bölüm kimliğinin ardındaki gerçek alıntı bölümün içindeki cümlesine taşınır
     moved = sohbet.check(checker, f'> "{TEXT_32}" [[sozler/10]]')
     assert moved.sources[0]["id"] == C32 and moved.counts["fixed"] == 1
-    opening = sohbet.section_opening(checker, "sozler/31")
+    opening = checker.library.read_on("sozler/31")
     assert opening["section_ref"] == "Sözler › Otuzbirinci Söz" and not any(s["target"] for s in opening["sentences"])
 
 
@@ -1301,3 +1301,81 @@ def test_b15_6_closed_risale_hides_its_tools_and_rules(library):
     result = asyncio.run(chat._call_tool(NS(id="t1", name="search", input={"query": "x"}), ("tefsir",),
                                          sohbet.Closed(risale=True)))
     assert result["is_error"] and "closed the Risale-i Nur" in result["content"]
+
+
+# ------------------------------------------------------------ S13.19.3: devamını oku
+
+H9 = "sozler/10/on-iki-hakikat/hakikat-09"
+READ_BUDGET = {"tr": 300, "ar": 150}       # library.READ_BUDGET (kullanıcının kararı, 2026-12-02)
+
+
+def _words(rows):
+    return sum(len(r["text"].split()) for r in rows)
+
+
+@needs_db
+def test_read_on_first_view_is_the_whole_paragraph(library):
+    """İlk görünüm: Türkçede işaretli cümlenin paragrafı bütün, vurgu yalnız işaretli cümlede; modelin notu gitmez."""
+    data = library.read_on(f"{H9}/c005")
+    paragraphs = {s["p"] for s in data["sentences"]}
+    assert len(paragraphs) == 1 and data["sentences"][0]["id"] == f"{H9}/c001"
+    assert [s["id"] for s in data["sentences"] if s["target"]] == [f"{H9}/c005"]
+    assert data["more_before"] and data["more_after"] and "note" not in data
+    assert data["section_ref"] == "Sözler › Onuncu Söz › On iki Hakikat › Dokuzuncu Hakikat"
+
+
+@needs_db
+def test_read_on_stops_at_a_paragraph_end_and_crosses_sections(library):
+    """Devamı: pay (300 kelime) dolunca paragraf sonunda durur; bölüm sınırında yeni bölümün başlığıyla sürer;
+    öncesinde başka bölüme geçilirse çapanın başlığı da gelir."""
+    first = library.read_on(f"{H9}/c005")
+    more = library.read_on(first["sentences"][-1]["id"], "after")
+    rows = more["sentences"]
+    assert _words(rows) >= READ_BUDGET["tr"]
+    following = library.read_on(rows[-1]["id"], "after")["sentences"][0]
+    assert following["p"] != rows[-1]["p"]                     # paragrafın ortasında durmadı
+    h8_last = library.conn.execute(
+        "SELECT id FROM sentences WHERE node_id = ? AND hasiye = 0 ORDER BY seq DESC LIMIT 1",
+        (H9.replace("09", "08"),)).fetchone()[0]
+    crossing = library.read_on(h8_last, "after")["sentences"]
+    assert crossing[0]["heading"] == ["Dokuzuncu Hakikat"] and not any(s.get("heading") for s in crossing[1:])
+    back = library.read_on(f"{H9}/c001", "before")
+    assert back["anchor_heading"] == ["Dokuzuncu Hakikat"]
+    assert [s["id"] for s in back["sentences"]][-1] == h8_last  # okuma sırasıyla, çapaya bitişik
+
+
+@needs_db
+def test_read_on_section_and_work_edges(library):
+    opening = library.read_on("sozler/31")
+    assert opening["section_ref"] == "Sözler › Otuzbirinci Söz" and not any(s["target"] for s in opening["sentences"])
+    first = library.conn.execute("SELECT id FROM sentences WHERE work = 'sozler' AND hasiye = 0 "
+                                 "ORDER BY seq LIMIT 1").fetchone()[0]
+    edge = library.read_on(first, "before")
+    assert edge["sentences"] == [] and edge["more_before"] is False
+    with pytest.raises(Exception):
+        library.read_on(first, "sideways")
+
+
+@needs_db
+def test_ayah_read_on(checker):
+    """Âyette en çok 5 âyet ya da 80 kelime, en az bir âyet; sûre sınırında sûrenin adı; Kur'ân'ın ucunda durur."""
+    from risale_mcp import ayet_isareti as A
+    conn = checker.refresh()
+    nxt = A.read_on(conn, "kuran:2:286", "after")
+    assert nxt["sentences"][0]["id"] == "kuran:3:1" and nxt["sentences"][0]["heading"] == ["Âl-i İmrân Sûresi"]
+    assert 1 <= len(nxt["sentences"]) <= A.READ_AYAHS
+    assert all(r["line"].startswith(A.MEAL) for s in nxt["sentences"] for r in s["refs"])
+    long = A.read_on(conn, "kuran:2:281", "after")
+    assert [s["id"] for s in long["sentences"]] == ["kuran:2:282"]     # uzun âyet tek başına
+    back = A.read_on(conn, "kuran:3:1", "before")
+    assert back["sentences"][-1]["id"] == "kuran:2:286" and back["anchor_heading"] == ["Âl-i İmrân Sûresi"]
+    assert A.read_on(conn, "kuran:114:6", "after") == {"sentences": [], "more_before": False, "more_after": False}
+    assert A.passage(conn, "kuran:1:1")["more_before"] is False
+
+
+@needs_db
+def test_source_text_reads_on(library):
+    """Sayfanın metin ucu (`api/metin?yon=sonra`) Risale'de `read_on`'a gider."""
+    chat = sohbet.Chat(library, FakeClient([]))
+    out = sohbet.source_text(chat, f"{H9}/c032", "after")
+    assert out["sentences"] and not any(s["target"] for s in out["sentences"])

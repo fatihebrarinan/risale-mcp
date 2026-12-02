@@ -639,7 +639,8 @@ def _version() -> str:
 # A5.1: yalnız sohbetin iç erişimiyle (ya da süreç içinde) çağrılan araçlar. Hiçbir araç listesinde görünmez (MCP
 # `tools/list`, araç çıktısı kaydı, sohbetin model listesi): dizin listelemeleri ve ChatGPT'nin önbelleğe aldığı
 # tanımlar değişmez. Dışarıdan gelen çağrı bilinmeyen araç gibi reddedilir. Herkese açmak A5.6.
-INTERNAL_TOOLS = frozenset({"count_places", "get_lemma"})        # get_lemma: A6.4, tefsir sunucusunda
+INTERNAL_TOOLS = frozenset({"count_places", "get_lemma", "read_on"})   # get_lemma: A6.4, tefsir sunucusunda
+# read_on: S13.19.3, sohbetin Kaynaklar panelinde metnin ilk görünümü ve "devamını oku" (Risale, tefsir, klasik)
 
 
 def _hide_internal_tools(server: MCPServer) -> None:
@@ -791,6 +792,17 @@ def create_server(library: Library, public_url: str | None = None, store: AuthSt
         result in context before relying on it."""
         with _tool_errors():
             return _json(library.search(query, work, group, limit, offset, include_related))
+
+    @server.tool(title="Read on", annotations=read_only("Read on"), structured_output=False)
+    def read_on(
+        id: Annotated[str, Field(description="A sentence, range or section id; with direction, the sentence shown "
+                                             "last (after) or first (before).")],
+        direction: Annotated[str, Field(description="after or before; empty for the first view.")] = "",
+    ) -> str:
+        """Internal (the chat page's source panel): the text around a source, and reading on before or after it."""
+        _internal_only("read_on")
+        with _tool_errors():
+            return _json(library.read_on(id, direction))
 
     if texts_only:
         @server.tool(title="Count places", annotations=read_only("Count places"), structured_output=False)

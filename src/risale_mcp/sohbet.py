@@ -2559,13 +2559,13 @@ def feedback_row(body: dict, email: str, model: str) -> dict:
             "answer": answer or None, "model": model}
 
 
-def source_text(chat: "Chat", ident: str) -> dict:
-    """Kaynağın metni: bölüm atfında bölümün başı, cümle ya da aralıkta işaretli cümleler ve çevresi. Atıf dizini ilk
-    denetimde kurulur: servis yeniden başlayıp henüz soru sorulmadıysa yoktu, her kaynak "bulunamadı" diyordu
+def source_text(chat: "Chat", ident: str, direction: str = "") -> dict:
+    """Kaynağın metni (S13.19.3, `Library.read_on`): cümle ya da aralıkta işaretli cümleler ve Türkçede paragrafları,
+    bölüm atfında bölümün başı; `direction` (after, before) ile panelde görünenin devamı ya da öncesi. Atıf dizini
+    ilk denetimde kurulur: servis yeniden başlayıp henüz soru sorulmadıysa yoktu, her kaynak "bulunamadı" diyordu
     (2026-11-25); önce kurulur."""
     chat.checker.refresh()
-    passage = section_opening(chat.checker, ident) if ident in chat.checker.nodes else chat.library.passage(ident, 3)
-    return arabic_refs(chat.library, passage)
+    return arabic_refs(chat.library, chat.library.read_on(ident, direction))
 
 
 def arabic_refs(library, passage: dict) -> dict:
@@ -2589,21 +2589,6 @@ def arabic_refs(library, passage: dict) -> dict:
                 refs.append({"line": part.get("source") or "", "meal": meals.pop(part["text"])})
         if refs:
             sentence["refs"] = refs
-    return passage
-
-
-def section_opening(checker, ident: str) -> dict:
-    """Bölüm atfının metni: bölümün ilk cümleleri (işaretli cümle yok)."""
-    conn = checker.refresh()                 # dizin önce kurulur (eşzamanlı ilk tur)
-    node = checker.nodes[ident]
-    row = conn.execute("SELECT id FROM sentences WHERE (node_id = ? OR node_id LIKE ?) AND hasiye = 0 "
-                                    "ORDER BY seq LIMIT 1", (ident, ident + "/%")).fetchone()
-    if row is None:
-        raise LookupError(ident)
-    passage = checker.library.passage(row[0], 6)
-    for sentence in passage.get("sentences", []):
-        sentence["target"] = False
-    passage["section_ref"] = node.ref
     return passage
 
 
@@ -2745,18 +2730,25 @@ def routes(chat: Chat, store: Store, config: Config, limits: Limits = Limits()):
         if not actor(request) and not shares.exists(request.query_params.get("paylasim", "")[:32]):
             return JSONResponse({"error": "oturum yok"}, status_code=401, headers=headers)
         ident = request.query_params.get("id", "")[:300]
+        # S13.19.3: "devamını oku": `id` panelde görünen ilk (once) ya da son (sonra) cümle
+        direction = {"sonra": "after", "once": "before"}.get(request.query_params.get("yon", ""), "")
+        if request.query_params.get("yon") and not direction:
+            return JSONResponse({"error": "geçersiz istek"}, status_code=400, headers=headers)
         try:
             from risale_mcp.kutuphaneler import split_id
             where, local = split_id(ident)
             if ayet_isareti.is_mark(ident):                    # S16.4: âyet ve meali
-                passage = await asyncio.to_thread(lambda: ayet_isareti.passage(chat.checker.refresh(), ident))
+                conn = chat.checker.refresh()
+                passage = await asyncio.to_thread(
+                    lambda: ayet_isareti.read_on(conn, ident, direction) if direction
+                    else ayet_isareti.passage(conn, ident))
             elif where:                                        # S13.17: öbür kütüphanenin metni
                 if where not in chat.libraries.available():
                     raise LookupError(ident)
-                passage = await chat.libraries.text(where, local)
+                passage = await chat.libraries.text(where, local, direction)
             else:
-                passage = await asyncio.to_thread(source_text, chat, local)
-                if pub := tercume.published(chat.checker, local):         # S21: Arapça eserin yayımlanmış Türkçesi
+                passage = await asyncio.to_thread(source_text, chat, local, direction)
+                if not direction and (pub := tercume.published(chat.checker, local)):   # S21: yayımlanmış Türkçesi
                     passage["published"] = pub
         except Exception:
             return JSONResponse({"error": "Bu adreste metin bulunamadı."}, status_code=404, headers=headers)
