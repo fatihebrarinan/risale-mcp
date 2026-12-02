@@ -1430,6 +1430,27 @@ def _translator_arabic(ident: str) -> bool:
     return bool(work.translation and work.language == "ar")
 
 
+def _in_read_title(checker, key: str, read) -> bool:
+    """Söz okunan bir cümlenin bölümünün ya da üst bölümlerinin başlığının içinde mi (B16 Tur 13, LS70: Lâhika
+    mektubunun iki cümlelik başlığından "Kur'ân hizmeti bize siyaseti yasak etmiş" alıntılanınca sunucu "kaynağı
+    gösterilmemiş söz" uyarısı ekledi; tam başlık `by_key`'de, parçası değil)."""
+    nodes = getattr(checker, "nodes", None)
+    if not key or not nodes:
+        return False
+    seen: set[str] = set()
+    for ident in read:
+        node_id = ident.split(":", 1)[-1]
+        while node_id and node_id not in nodes:
+            node_id = node_id.rpartition("/")[0]
+        while node_id and node_id not in seen:
+            seen.add(node_id)
+            node = nodes[node_id]
+            if any(f" {key} " in f" {k} " for k in node.keys):
+                return True
+            node_id = node.parent if node.parent in nodes else None
+    return False
+
+
 def _place_unmarked(checker, quote: str, read, context: str = "",
                     foreign: bool = False) -> str | tuple[str, str] | None:
     """İşaretsiz sözün yeri: kimlik, (kimlik, metnin sözleri: yakın karşılık), uyarı ("") ya da dokunulmaz (None).
@@ -1447,6 +1468,8 @@ def _place_unmarked(checker, quote: str, read, context: str = "",
     if all(any(p in m for m in meals) for p in parts):
         return None
     if _key(quote) in getattr(checker, "by_key", {}):     # bölüm başlığı
+        return None
+    if _in_read_title(checker, _key(quote), read):       # B16 Tur 13 (LS70): okunan bölümün uzun başlığından bir parça
         return None
     if _title_like(quote):        # S14.4: kitap ya da bölüm adı ("Kitâbu Esrâri's-Salât ve Mühimmâtihâ") söz değildir
         return None

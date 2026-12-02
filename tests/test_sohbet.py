@@ -1517,3 +1517,15 @@ def test_b16_lone_number_paragraph_joins_the_prose_before_it():
                  "## Başlık\n\n[1]"]:
         assert sohbet._lone_numbers(kept) == kept
     assert sohbet._lone_numbers("Biri dedi.\n\n[7] [8]") == "Biri dedi. [7] [8]"
+
+
+@needs_db
+def test_b16_quote_from_the_title_of_a_read_section_is_no_unsourced_saying(checker):
+    """B16 Tur 13 (LS70): okunan Lâhika mektubunun iki cümlelik başlığından bir parça ("Kur'ân hizmeti bize siyaseti
+    yasak etmiş") "kaynağı gösterilmemiş söz" uyarısı alıyordu; tam başlık tanınıyordu, parçası değil."""
+    line = 'Kastamonu Lahikası\'nda "Kur\'ân hizmeti bize siyaseti yasak etmiş" başlıklı bölümde şöyle denir.'
+    read = {"kastamonu-lahikasi/1-105-mektuplar/87/c035"}
+    text, counts = sohbet.unmarked_quotes(checker, line, read)
+    assert text == line and counts["unmarked_missing"] == 0
+    # okunmamış bölümün başlığı sayılmaz: söz yine aranır
+    assert sohbet.unmarked_quotes(checker, line)[1]["unmarked_missing"] == 1
