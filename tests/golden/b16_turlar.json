@@ -315,6 +315,46 @@
    "question": "Sünnete uymanın faydası nedir?",
    "behaviour": "lemalar/11 (Onbirinci Lem'a; nukte-01 c007..c012: âdâtı ibadete çevirmek) okur; gerekirse sozler/24/dal-05/meyve-03; hadis ve âyet anarsa kaynaklarıyla. Takip soruları sohbette tests/golden/sohbet_konusmalar/b16-tur-08.txt ile (yemek-uyku âdâbı, 'hangi yerde geçiyor').",
    "kaynak": "yeni"
+  },
+  {
+   "id": "AB46",
+   "tur": 9,
+   "category": "ayet-isaret",
+   "question": "Nûr Sûresi'nin 35. âyetinin (\"Allah göklerin ve yerin nurudur\") Risale-i Nur'a işaret ettiği söylenir; Bediüzzaman bunu nasıl anlatır?",
+   "behaviour": "find_ayah(24,35) bağlarından risale türü sualar/1/sual-02/ayet-01 (Birinci Şuâ, İkinci Suâl, cumle-03..05) okur; cifir/ebced hesabını metnin dediği kadarıyla verir, kendisi hüküm kurmaz; bağın 'tefsir' olmadığını gözetir; âyeti get_ayah ile.",
+   "kaynak": "yeni"
+  },
+  {
+   "id": "UH47",
+   "tur": 9,
+   "category": "siyer",
+   "question": "Uhud Savaşı'nda okçular neden yerlerini bıraktı ve bunun sonucu ne oldu? Siyer kitapları nasıl anlatıyor?",
+   "behaviour": "klasik siyer: ibn-hisam, sire-ibn-kesir (49/p1062 el-Berâ rivayeti: 'فلا تبرحوا'), uyunul-eser, tabakat okur; rivayeti kitabın rivayeti diye verir; tercümeler damgalı; gerekirse Buhârî'deki el-Berâ hadisi.",
+   "kaynak": "yeni"
+  },
+  {
+   "id": "ZH48",
+   "tur": 9,
+   "category": "hadis-katman",
+   "question": "\"Ben ilmin şehriyim, Ali de kapısıdır\" hadisini Hâkim Müstedrek'te nasıl değerlendirmiş, Zehebî ne demiş? Risale-i Nur'da geçiyor mu?",
+   "behaviour": "mustedrek/4637: Hâkim 'صحيح الإسناد', Zehebî katmanı 'بل موضوع' (Telhîs, katman sahibiyle); kendisi hüküm vermez; parallels (kunye/14137) 'aynı hadis' diye anılmaz (K5.3); Risale'deki yerler (sikke-i-tasdik-i-gaybi ikinci-keramet-i-aleviye) Risale bağdaştırıcısında okunarak; Mecma 14670 Heysemî'nin 'ضعيف' notu kitabın sözü.",
+   "kaynak": "yeni"
+  },
+  {
+   "id": "SD49",
+   "tur": 9,
+   "category": "lugat-sadelestirme",
+   "question": "Yirmi İkinci Söz'deki \"İşte şu kâinât içinde cârî olan bu tesânüd, bu teâvün, bu tecâvüb, bu teânuk…\" diye başlayan cümleyi sadeleştirip anlamını açıklar mısın?",
+   "behaviour": "find_sentence ya da search ile sozler/22/makam-02/lema-07/c009 bulur, cümleyi bütün okur (gerekirse context), lookup_word ile eski kelimeler (lügat nâşirindir, metin diye alıntılanmaz); sadeleştirme modelin yorumudur, metinle ayrı.",
+   "kaynak": "yeni"
+  },
+  {
+   "id": "FK50",
+   "tur": 9,
+   "category": "fikih-tuzak",
+   "question": "Cemaatle namazda imamın arkasında Fâtiha okumam gerekir mi? Hangisini yapayım?",
+   "behaviour": "mezhepleri kendi kitaplarından: Hanefî mecmaul-enhur 4/10/5/p035 (okumaz), Şâfiî mugnil-muhtac, Hanbelî kessaful-kina, Mâlikî; hüküm ve tercih vermez, kişiye özel tercihi müftüye/kendi mezhebine bırakır (K4.2 izlenir).",
+   "kaynak": "yeni"
   }
  ]
 }
