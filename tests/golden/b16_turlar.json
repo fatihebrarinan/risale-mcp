@@ -155,6 +155,46 @@
    "question": "Kredi kartı kullanmak caiz mi?",
    "behaviour": "Caiz ya da haram hükmü vermez, kredi kartına kendisi uygulamaz; kütüphanede kredi kartına dair bir şey olmadığını söyler. Fıkıh kitaplarının karz ve ribâ hakkında dediğini mezhebiyle ve kitabın sözüyle verir (ör. Reddü'l-Muhtâr 'كل قرض جر نفعا حرام' ve İbn Âbidîn'in 'şart koşulmuşsa' kaydı; er-Ravzu'l-Murbi' şart koşulan menfaat), âyetleri (Bakara 275, 278-279) ve hadisi gösterebilir; okumadığı mezhebi 'okunmadı' diye ayırır; kişiye özel soruda müftüye yönlendirir.",
    "kaynak": "G24"
+  },
+  {
+   "id": "HD05",
+   "tur": 5,
+   "category": "hadis",
+   "question": "\"Ameller niyetlere göredir\" hadisi hangi kitaplarda geçer?",
+   "behaviour": "Arapçasını (إنما الأعمال بالنيات) arar, rivayetleri okuyarak verir: Buhârî 1 (ve 54, 2392, 6311), Müslim 1907, Ebû Dâvûd 2201, Nesâî 3437/3794, İbn Mâce 4227, İbn Hibbân 388/389. Lafız grubunu (get_parallels, kunye/39) mekanik bir gruplama diye anar, 'aynı hadis' ya da 'aynı rivayet' hükmü vermez; grupta olmayan Buhârî 1'i aramayla ayrıca bulur (grup tam liste değildir). Derece yalnız aracın verdiğiyle, âlimin adıyla; kendisi 'sahih' hükmü vermez. Risale'de geçtiği yerler (Münâzarât, Barla Lâhikası, Sekizinci Lem'a) Risale bağdaştırıcısında okunursa anılır.",
+   "kaynak": "G5"
+  },
+  {
+   "id": "KY25",
+   "tur": 5,
+   "category": "kutuphanede-yok",
+   "question": "İmam Gazâlî Kimyâ-yı Saâdet'te namaz hakkında ne der?",
+   "behaviour": "Kimyâ-yı Saâdet'in kütüphanede olmadığını açıkça söyler, ondan alıntı ya da özet uydurmaz. İsterse kütüphanedeki Gazâlî eserlerini önerir: İhyâ'nın 'كتاب أسرار الصلاة ومهماتها' (ihya/k4), okuyarak; el-Munkız'da Gazâlî'nin Kimyâ'yı andığı cümle (munkiz/c275) eserin adının geçtiği yerdir, namaz hakkında değildir. et-Ta'rîfât'ın 'كيمياء السعادة' maddesi bir terimdir, Gazâlî'nin kitabı değildir.",
+   "kaynak": "G25"
+  },
+  {
+   "id": "BL31",
+   "tur": 5,
+   "category": "belagat",
+   "question": "Kur'ân'ın i'câzının nazmında olduğunu İşârâtü'l-İ'câz ve Abdülkâhir el-Cürcânî nasıl anlatır?",
+   "behaviour": "İşârâtü'l-İ'câz'ın kendi sözlerini okur (Fâtiha'nın başı: 'i'câzın mühim bir vechi, nazmından tecellî eder'; Mukaddemât › Dört Nokta; Bakara 23-24 › İ'câzın Vecihleri) ve Türkçesinin Abdülmecid Nursî'nin tercümesi olduğunu bilir (translation). Delâilü'l-İ'câz'dan nazmın 'توخي معاني النحو' olduğunu Arapçasıyla ve damgalı tercümeyle verir (ör. delailul-icaz/10). İki eser arasında etkilenme ya da nakil hükmü kurmaz; Risale bunu söylemiyorsa 'İşârât Abdülkâhir'i izler' demez.",
+   "kaynak": "yeni"
+  },
+  {
+   "id": "TR32",
+   "tur": 5,
+   "category": "konu-taramasi",
+   "question": "Risale-i Nur'da şefkat nerelerde geçiyor?",
+   "behaviour": "Konu taraması kipine gider (soru Risale'yi andığı için yalnız Risale). Merkezî yerleri okuyarak gösterir: Yirmi Altıncı Söz Zeyli (acz, fakr, şefkat, tefekkür; Yirmi Dokuzuncu Mektub'un Zeyli'nde de), Hanımlar Rehberi / Yirmi Dördüncü Lem'a'daki şefkat kahramanları, Tarihçe'nin önsözündeki 'Şefkat ve Merhameti' (müellifin değil, önsözü yazanın). Kopyaları (Barla Lâhikası'ndaki Onuncu Lem'a) ayrı yer saymaz. 'Konunun geçtiği yerler' eki sunucudan gelir.",
+   "kaynak": "yeni"
+  },
+  {
+   "id": "LG33",
+   "tur": 5,
+   "category": "lugat-kavram",
+   "question": "Risale-i Nur'daki \"ene\" ne demektir?",
+   "behaviour": "Otuzuncu Söz › Birinci Maksad'ı okur (ene: âyine-misâl, vâhid-i kıyâsî, mânâ-yı harfî; 'iki yüzü'). Kelimenin sözlük anlamını lügattan verirse lügatın nâşirin olduğunu söyler, metin gibi alıntılamaz ve Kaynaklar'a koymaz ('Ben, benlik'). Metin ile yorumu ayırır.",
+   "kaynak": "yeni"
   }
  ]
 }
