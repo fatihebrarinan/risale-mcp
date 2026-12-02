@@ -35,11 +35,12 @@ okur neyi neyle karşılaştıracağını bulamadı. Burada her şey âyetin bir
 """
 
 import importlib.util
+import itertools
 import json
-import unicodedata
 import re
 import sqlite3
 import sys
+import unicodedata
 from pathlib import Path
 
 from risale_mcp.library import Library
@@ -388,27 +389,56 @@ def tefsir(unit: str) -> list[dict]:
     return list(works.values())
 
 
-def klasik(ayah: Ayah, window: int = 3, context: int = 2) -> list[dict]:
-    """Klasik eserlerde âyetten en az üç kelimelik bir dizinin geçtiği cümleler, önceki ve sonraki ikişer cümleyle."""
-    grams = {tuple(ayah.wn[i:i + window]) for i in range(len(ayah.wn) - window + 1)
-             if ayah.words[i][0] == ayah.words[i + window - 1][0]}
+def _grams(ayah: Ayah, window: int) -> set[tuple[str, ...]]:
+    """Âyetin aynı âyet içinde kalan `window` kelimelik dizileri, `eq`'in kabul ettiği biçimleriyle (başındaki و/ف'siz)."""
+    out = set()
+    for i in range(len(ayah.wn) - window + 1):
+        if ayah.words[i][0] != ayah.words[i + window - 1][0]:
+            continue
+        opts = [[w] + ([w[1:]] if w[:1] in "وف" and len(w) > 3 else []) for w in ayah.wn[i:i + window]]
+        out.update(itertools.product(*opts))
+    return out
+
+
+def klasik_many(ayahs: dict[str, Ayah], window: int = 3, context: int = 2) -> dict[str, list[dict]]:
+    """Klasik eserlerde âyetten en az üç kelimelik bir dizinin geçtiği cümleler, önceki ve sonraki ikişer cümleyle;
+    bütün birimler için tek geçişte (B9, 2026-12-02: birim başına bütün derlemi taramak klasik eserler 26'ya çıkınca
+    birimi ≈4,5 dakikaya çıkarmıştı). Dizi sözlükte aranır; sonuç birim başına taramayla aynıdır."""
+    index: dict[tuple[str, ...], set[str]] = {}
+    for unit, ayah in ayahs.items():
+        for g in _grams(ayah, window):
+            index.setdefault(g, set()).add(unit)
     conn = sqlite3.connect(f"file:{KLASIK_DB}?mode=ro", uri=True)
     titles = {s: (t, a) for s, t, a in conn.execute("SELECT slug, title, author FROM works")}
-    out = []
+    found: dict[str, list[dict]] = {u: [] for u in ayahs}
     for seq, sid, node, work, text in conn.execute("SELECT seq, id, node_id, work, text FROM sentences ORDER BY seq"):
         toks = tokens(text)
-        if not any(all(eq(toks[s + k], g[k]) for k in range(window)) for g in grams
-                   for s in range(len(toks) - window + 1)):
+        hits: set[str] = set()
+        for s in range(len(toks) - window + 1):
+            if (u := index.get(tuple(toks[s:s + window]))):
+                hits |= u
+        if not hits:
             continue
         ctx = conn.execute("""SELECT s.id, s.text, n.ref FROM sentences s JOIN nodes n ON n.id = s.node_id
                               WHERE s.node_id = ? AND s.seq BETWEEN ? AND ? ORDER BY s.seq""",
                            (node, seq - context, seq + context)).fetchall()
-        if out and out[-1]["node"] == node and any(c[0] == sid for c in out[-1]["s"]):
-            out[-1]["hit"].append(sid)
-            continue
-        out.append({"node": node, "work": work, "title": titles[work][0], "author": titles[work][1] or "",
-                    "ref": ctx[0][2], "hit": [sid], "s": [(i, t) for i, t, _ in ctx]})
-    return [dict(x, s=[{"id": i, "t": t} for i, t in x["s"]]) for x in out]
+        for unit in hits:
+            out = found[unit]
+            if out and out[-1]["node"] == node and any(c[0] == sid for c in out[-1]["s"]):
+                out[-1]["hit"].append(sid)
+                continue
+            out.append({"node": node, "work": work, "title": titles[work][0], "author": titles[work][1] or "",
+                        "ref": ctx[0][2], "hit": [sid], "s": [(i, t) for i, t, _ in ctx]})
+    return {u: [dict(x, s=[{"id": i, "t": t} for i, t in x["s"]]) for x in out] for u, out in found.items()}
+
+
+_KLASIK: dict[str, list[dict]] = {}       # `main` bütün birimler için bir kez doldurur
+
+
+def klasik(unit: str, ayah: Ayah) -> list[dict]:
+    if unit not in _KLASIK:
+        _KLASIK.update(klasik_many({unit: ayah}))
+    return _KLASIK.pop(unit)
 
 
 def risale(unit: str) -> list[dict]:
@@ -719,7 +749,7 @@ def build(unit: str, units: list[dict]) -> Path:
     data = {"unit": unit, "title": title(unit), "d5": d5,
             "verses": ayah.verses,
             "chips": [{k: c[k] for k in ("id", "ayah", "text", "turk", "norm") if k in c} for c in ayah.chips],
-            "isarat": isr, "tefsir": tefsir(unit), "klasik": klasik(ayah),
+            "isarat": isr, "tefsir": tefsir(unit), "klasik": klasik(unit, ayah),
             "risale": risale(unit), "drafts": dr,
             "yz": layer(unit, ayah, places, dr) if has_drafts else empty_yz,
             "masa": extras(unit, dr) if has_drafts else {"kapi": [], "nisbet": [], "alarmlar": [], "yayin": None,
@@ -810,6 +840,8 @@ def main() -> None:
     units = all_units()
     shell_and_list(units)
     todo = [u["unit"] for u in units] if a.hepsi else (a.units or ready_units())
+    if len(todo) > 1:
+        _KLASIK.update(klasik_many({u: Ayah(u) for u in todo}))
     for k, unit in enumerate(todo, 1):
         build(unit, units)
         if a.hepsi:

@@ -5,3 +5,4 @@ __pycache__/
 .env.sunucu
 data/*
 !data/README.md
+.claude/yayin-agaci/

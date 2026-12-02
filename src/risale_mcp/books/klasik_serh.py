@@ -584,5 +584,23 @@ def parse_mevahib(work: Work, raw_root=RAW_DIR / "openiti") -> tuple[Book, Repor
     return book, report
 
 
+# B16 Tur 2 (B3.2, kullanıcının onayı 2026-12-02): bu baskılarda nokta ve virgül yok; uzun parça söz başlarından
+# bölünür (`sentences.StartsRule`), birim parçadır, eski `c` kimlikleri `b16c-20261202` eşlemesiyle çözülür. Çıplak
+# "قال" yalnız Makāsıd'da (metnin aktarılışı "قال … أقول"); İhyâ'nın rivayetlerinde "وقال" çoğu zaman aynı kişinin
+# sözünün devamıdır, yalnız yeni konuşanı açan "وقال" böler. Deneme ve örnekler: data/interim/b16/tur-02/b3-2-deneme.md.
+_COMMON_STARTS = ["فإن قيل", "فإن قلت", "لا يقال", "لأنا نقول", "والجواب", "أقول", "قلنا", "قلت", "فنقول", "وأما"]
+_SPEAKER_STARTS = ["وقال تعالى", "وقال صلى الله عليه وسلم", "وقال رسول الله", "وقال النبي", "وقال عليه السلام",
+                   "وقال بعض", "وقال أبو", "وقال ابن", r"وقال \S+ بن"]
+_NOT_AFTER = ["كما", "حيث", "إذ", "إذا", "لو", "أن", "أنه", "أنها", "وأنه", "إن", "إنه", "من", "ومن", "فمن", "لمن",
+              "بمن", "ما", "الذي", "التي", "الذين", "لما", "فلما", "حين", "كذا", "لذا", "ولذا", "فلذا", "لذلك", "ولذلك",
+              "فلذلك", "حتى", "لأنه", "بأن", "فكأنه", "كأنه", "ثم", "مما", "عما", "بما", "فيما", "على", "عن", "في",
+              "كذلك", "وكذا", "هكذا", "قوله", "قد", "وقد", "لقد", "فقد", "بل", "لم", "ولم", "فلم", "لا", "وما", "فما",
+              "أيضا", "ولهذا", "فلهذا", "لهذا", "يوم", "عند", "وعند", "بعدما", "وإن", "فإن", "هذا", "أي"]
+PART_RULES = {slug: {"starts": starts, "not_after": _NOT_AFTER, "long": 120, "before": 25, "after": 8}
+              for slug, starts in {"serhul-makasid": _COMMON_STARTS + ["قال"] + _SPEAKER_STARTS,
+                                   "telvih": _COMMON_STARTS + _SPEAKER_STARTS,
+                                   "serhul-mevakif": _COMMON_STARTS + _SPEAKER_STARTS,
+                                   "ihya": _COMMON_STARTS + _SPEAKER_STARTS}.items()}
+
 PARSERS = {"serhul-mevakif": parse_mevakif, "serhul-makasid": parse_makasid, "telvih": parse_telvih,
            "mevahib": parse_mevahib, "ihya": parse_ihya}

@@ -17,6 +17,11 @@ Bölme kuralları (CLAUDE.md "Cümle kuralları"):
   noktalaması, lemması ve söz başlarıyla ayrılan okuma birimidir. Eski `c` kimlikleri `kimlik_esleme` ile çözülür.
 - Eser `starts` (söz başları listesi) taşıyorsa (Bursevî; A6) bu sözler de, önceki parça en az 8 kelimeyse, yeni
   cümle açar (`_marker_split`).
+- Eser `starts_rule` taşıyorsa (noktasız kelâm, usûl ve tasavvuf baskıları: Şerhu'l-Makāsıd, Mevâkıf, Telvîh, İhyâ;
+  B16 Tur 2) uzun parça (`long` kelimeyi aşan) söz başlarından (`starts`: "فإن قيل", "قلنا", "وأما", yeni konuşanı açan
+  "وقال تعالى"…; düzenli ifade parçası olabilir) bölünür; söz `not_after` listesindeki bir kelimeden sonra geliyorsa
+  ("كما قال", "حيث قلنا", "قوله وأما…") cümlenin ortasıdır, bölünmez; önceki parça en az `before`, sonraki en az
+  `after` kelime olmalı; sözün önündeki "(" yeni parçaya geçer (`_rule_split`).
 - Eser `stops: "*"` taşıyorsa (Badıllı'nın el-Mesnevî el-Arabî baskısı cümleleri klasik baskılardaki gibi
   " * " ile ayırır) iki yanı boşluklu "*" de, ardından Arapça harf gelirse cümleyi bitirir.
 
@@ -118,12 +123,37 @@ def _marker_split(text: str, start: int, end: int, markers: re.Pattern) -> list[
     return out
 
 
+class StartsRule:
+    """`starts_rule` (B16 Tur 2): söz başları, ardından bölünmeyen kelimeler, uzunluk eşikleri."""
+
+    def __init__(self, rule: dict) -> None:
+        frags = [s if "\\" in s else re.escape(s) for s in sorted(rule["starts"], key=len, reverse=True)]
+        self.pattern = re.compile(r"(?<=\s)(?=(?:\(\s*)?(?:%s)(?!\w))" % "|".join(frags))
+        self.not_after = set(rule.get("not_after", ()))
+        self.long, self.before, self.after = rule.get("long", 120), rule.get("before", 25), rule.get("after", 8)
+
+
+def _rule_split(text: str, start: int, end: int, rule: StartsRule) -> list[tuple[int, int]]:
+    if len(text[start:end].split()) <= rule.long:
+        return [(start, end)]
+    out, cur = [], start
+    for m in rule.pattern.finditer(text, start, end):
+        before = text[cur:m.start()].split()
+        if len(before) < rule.before or before[-1] in rule.not_after or len(text[m.start():end].split()) < rule.after:
+            continue
+        out.append((cur, len(text[:m.start()].rstrip())))
+        cur = m.start()
+    out.append((cur, end))
+    return out
+
+
 def starts_pattern(starts: list[str] | None) -> re.Pattern | None:
     return re.compile(r"(?<=\s)(?=(?:%s)(?!\w))" % "|".join(map(re.escape, starts))) if starts else None
 
 
 def split(text: str, arabic: list[dict] | None = None, star: bool = False,
-          lemma: bool = False, markers: re.Pattern | None = None) -> list[tuple[int, int]]:
+          lemma: bool = False, markers: re.Pattern | None = None,
+          rule: StartsRule | None = None) -> list[tuple[int, int]]:
     """Düz metni cümlelere böler: (başlangıç, bitiş) karakter konumları, boşluksuz."""
     mask = _arabic_mask(text, arabic or [])
     bounds, start = [], 0
@@ -146,11 +176,13 @@ def split(text: str, arabic: list[dict] | None = None, star: bool = False,
         bounds = [part for s, e in bounds for part in _lemma_split(text, s, e)]
     if markers is not None:
         bounds = [part for s, e in bounds for part in _marker_split(text, s, e, markers)]
+    if rule is not None:
+        bounds = [part for s, e in bounds for part in _rule_split(text, s, e, rule)]
     return [(s, e) for s, e in bounds if e > s]
 
 
 def split_paragraph(paragraph: dict, star: bool = False, lemma: bool = False,
-                    markers: re.Pattern | None = None) -> list[tuple[int, int]]:
+                    markers: re.Pattern | None = None, rule: StartsRule | None = None) -> list[tuple[int, int]]:
     text = paragraph["text"]
     if paragraph["kind"] == "ayah":                 # müfessirin baskısındaki âyet satırı: adresi âyetin kendisi
         return []
@@ -164,7 +196,7 @@ def split_paragraph(paragraph: dict, star: bool = False, lemma: bool = False,
                 out.append((pos, pos + len(line)))
             pos += len(line) + 1
         return out
-    return split(text, paragraph.get("arabic"), star, lemma, markers)
+    return split(text, paragraph.get("arabic"), star, lemma, markers, rule)
 
 
 # ---------------------------------------------------------------- eserin cümleleri
@@ -197,6 +229,7 @@ def segment(book: dict) -> list[dict]:
     cümle ya da başlıktaysa düğüm) yazar."""
     node_refs = {n["id"]: n["ref"] for n in book["outline"]}
     markers = starts_pattern(book.get("starts"))
+    rule = StartsRule(book["starts_rule"]) if book.get("starts_rule") else None
     unit_letter, unit = ("p", "parça") if book.get("unit") == "parca" else ("c", "cümle")
     sentences: list[dict] = []
     spans_of: dict[str, list[tuple[int, int, str]]] = {}   # paragraf -> cümleleri
@@ -217,7 +250,7 @@ def segment(book: dict) -> list[dict]:
             k = hasiye_count[anchor, letter]
             hasiye_prefix[p["id"]] = (f"{anchor}/{letter}{k}", (anchor, letter), k)
         spans = []
-        for m, (start, end) in enumerate(split_paragraph(p, book.get("stops") == "*", book.get("stops") == "{", markers), 1):
+        for m, (start, end) in enumerate(split_paragraph(p, book.get("stops") == "*", book.get("stops") == "{", markers, rule), 1):
             if p["kind"] == "hasiye":
                 prefix, anchor, k = hasiye_prefix[p["id"]]
                 sid, n = f"{prefix}/c{m:03d}", m

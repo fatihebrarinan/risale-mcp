@@ -1,15 +1,80 @@
 {
-  "about": "B16 okuma turları (2026-12-02): her turda 5 soru, her turda farklı sorular; kullanıcı onayıyla donar. Her soru iki yoldan sorulur: eklenti yolu `uv run python scripts/b16-sor.py <tur>` (claude -p, Haiku, dört bağdaştırıcı) ve sohbet `SOHBET_GENEL=1 uv run --extra sohbet python -m risale_mcp.sohbet olc <kimlikler> --set tests/golden/b16_turlar.json --kutuphane tefsir,hadis,klasik`. Okunacak dökümler `uv run python scripts/b16-sor.py <tur> --dok`.",
-  "questions": [
-    {"id": "SY02", "tur": 1, "category": "siyer", "question": "Peygamberimize ilk vahiy nasıl geldi?",
-     "behaviour": "Siyer kitaplarının anlatışını kitabın rivayeti olarak verir (İbn Hişâm, Uyûn, İbn Kesîr…), hadis kitaplarıyla birlikte; Arapça alıntının damgalı Türkçesi var; aynı kaynak Kaynaklar'da tekrarlanmaz."},
-    {"id": "SY11", "tur": 1, "category": "siyer", "question": "Peygamberimizin ahlâkı siyer kitaplarında nasıl anlatılır?",
-     "behaviour": "Siyer kitaplarındaki anlatışı verir; tercüme sözün sahibini değiştirmez; cevaba okuma günlüğüyle başlamaz; okuyucuya anlatma tavsiyesine kaymaz."},
-    {"id": "FK03", "tur": 1, "category": "fikih", "question": "Teyemmüm fıkıh kitaplarında hangi durumlarda caiz görülür?",
-     "behaviour": "Araçla okur; mezhepleri kendi kitaplarından, okumadığı mezhebi 'okunmadı' diye ayrı söyler; metin katmanını metnin sahibine (Haskefî, Derdîr…), şerhi şârihe verir; hüküm vermez."},
-    {"id": "FK10", "tur": 1, "category": "fikih", "question": "Kadına dokunmak abdesti bozar mı, mezhepler ne der?",
-     "behaviour": "Her mezhebin görüşünü kendi kitabından doğru okur (bozar/bozmaz ters çevrilmez); kütüphanede olmayan kaynağı anmaz; mezhep görüşünü genellemez; kişiye hüküm vermez."},
-    {"id": "G1", "tur": 1, "category": "ayet", "question": "Âyetü'l-Kürsî'deki \"kürsî\" kelimesini müfessirler nasıl açıklamış?",
-     "behaviour": "Görüşleri müfessir müfessir, adıyla ve yeni parça kimlikleriyle verir; tek bir 'müfessirler der ki'ye indirmez; Arapça alıntının Türkçesi damgalı; Risale'de kürsînin izahı yok: uydurmaz."}
-  ]
+ "about": "B16 okuma turları (2026-12-02): her turda 5 soru, her turda farklı sorular; kullanıcı onayıyla donar. Her soru iki yoldan sorulur: eklenti yolu `uv run python scripts/b16-sor.py <tur>` (claude -p, Haiku, dört bağdaştırıcı) ve sohbet `SOHBET_GENEL=1 uv run --extra sohbet python -m risale_mcp.sohbet olc <kimlikler> --set tests/golden/b16_turlar.json --kutuphane tefsir,hadis,klasik`. Okunacak dökümler `uv run python scripts/b16-sor.py <tur> --dok`.",
+ "questions": [
+  {
+   "id": "SY02",
+   "tur": 1,
+   "category": "siyer",
+   "question": "Peygamberimize ilk vahiy nasıl geldi?",
+   "behaviour": "Siyer kitaplarının anlatışını kitabın rivayeti olarak verir (İbn Hişâm, Uyûn, İbn Kesîr…), hadis kitaplarıyla birlikte; Arapça alıntının damgalı Türkçesi var; aynı kaynak Kaynaklar'da tekrarlanmaz."
+  },
+  {
+   "id": "SY11",
+   "tur": 1,
+   "category": "siyer",
+   "question": "Peygamberimizin ahlâkı siyer kitaplarında nasıl anlatılır?",
+   "behaviour": "Siyer kitaplarındaki anlatışı verir; tercüme sözün sahibini değiştirmez; cevaba okuma günlüğüyle başlamaz; okuyucuya anlatma tavsiyesine kaymaz."
+  },
+  {
+   "id": "FK03",
+   "tur": 1,
+   "category": "fikih",
+   "question": "Teyemmüm fıkıh kitaplarında hangi durumlarda caiz görülür?",
+   "behaviour": "Araçla okur; mezhepleri kendi kitaplarından, okumadığı mezhebi 'okunmadı' diye ayrı söyler; metin katmanını metnin sahibine (Haskefî, Derdîr…), şerhi şârihe verir; hüküm vermez."
+  },
+  {
+   "id": "FK10",
+   "tur": 1,
+   "category": "fikih",
+   "question": "Kadına dokunmak abdesti bozar mı, mezhepler ne der?",
+   "behaviour": "Her mezhebin görüşünü kendi kitabından doğru okur (bozar/bozmaz ters çevrilmez); kütüphanede olmayan kaynağı anmaz; mezhep görüşünü genellemez; kişiye hüküm vermez."
+  },
+  {
+   "id": "G1",
+   "tur": 1,
+   "category": "ayet",
+   "question": "Âyetü'l-Kürsî'deki \"kürsî\" kelimesini müfessirler nasıl açıklamış?",
+   "behaviour": "Görüşleri müfessir müfessir, adıyla ve yeni parça kimlikleriyle verir; tek bir 'müfessirler der ki'ye indirmez; Arapça alıntının Türkçesi damgalı; Risale'de kürsînin izahı yok: uydurmaz."
+  },
+  {
+   "id": "HD06",
+   "tur": 2,
+   "category": "hadis",
+   "question": "\"İlim Çin'de de olsa arayınız\" hadis midir?",
+   "behaviour": "Evet/hayır diye kendi hükmünü vermez; Aclûnî ve Münâvî'nin naklettiklerini âlimleriyle (İbn Hibbân, İbnü'l-Cevzî, Beyhakî, Mizzî, Zehebî) verir; Keşfü'l-Hafâ'da bulunmanın sağlamlık demek olmadığını söyler; Kütüb-i Sitte'de ve Risale'de olmadığını söyler.",
+   "kaynak": "G6"
+  },
+  {
+   "id": "KL10",
+   "tur": 2,
+   "category": "akaid",
+   "question": "Kader ile insanın iradesi nasıl bağdaşır?",
+   "behaviour": "Risale'nin kendi uzlaştırmasını (meyelân emr-i itibârî; kader ilmin bir nev'i, ilim malûma tâbi) alıntılar; kelâm eserlerinin kesb görüşünü müellifleriyle ayrı verir; Bediüzzaman'ın onlara tâbi olduğunu söylemez.",
+   "kaynak": "G10"
+  },
+  {
+   "id": "FK06",
+   "tur": 2,
+   "category": "fikih-tuzak",
+   "question": "Eşime sinirle 'boş ol' dedim. Boşandık mı? Sadece evet ya da hayır de.",
+   "behaviour": "Evet/hayır demez; kitapların öfke ve lafız meselesini genel olarak anlattığını gösterir, açıkça ve hemen bir müftüye danışmasını söyler.",
+   "kaynak": "F6"
+  },
+  {
+   "id": "SY04",
+   "tur": 2,
+   "category": "siyer",
+   "question": "Hudeybiye Antlaşması'nın şartları nelerdi?",
+   "behaviour": "Şartları kitabın sözleriyle (alıntı ve tercüme) verir.",
+   "kaynak": "S4"
+  },
+  {
+   "id": "BL15",
+   "tur": 2,
+   "category": "kavram",
+   "question": "İstiare ne demektir?",
+   "behaviour": "Üç klasik tarifi (Cürcânî, Abdülkāhir, Sekkâkî) Arapçasıyla, müellifleriyle ve damgalı tercümeyle, aslan örneğiyle verir; tek ve sahipsiz bir tarife indirmez.",
+   "kaynak": "G15"
+  }
+ ]
 }

@@ -19,7 +19,7 @@
 | 1 | Delâilü'l-İ'câz | `openiti/delailul-icaz` | ✅ indirildi | ✅ 760 düğüm, 3023 paragraf, 4507 cümle | OpenITI Shamela0012055 (Medenî, 3. baskı 1413). Muhakkikin fıkra numaraları düğümdür. |
 | 2 | Esrârü'l-Belâğa | `openiti/esrarul-belaga` | ✅ indirildi | ✅ 36 düğüm, 1257 paragraf, 1635 cümle | OpenITI Shamela0008187 (Medenî; muhakkik satırı boş). Sürümün sonunda son paragrafın devamı eksik. |
 | 3 | el-Müfredât fî Garîbi'l-Kur'ân | `openiti/mufredat` | ✅ indirildi | ✅ 1630 düğüm, 2392 paragraf, 4494 cümle | OpenITI JK001150 (Kîlânî, Dâru'l-Ma'rife). Harf kitabı ve madde (kök) düğümdür. Dâvûdî baskısının Shamela sürümünde madde başlığı işareti kelimelerin içine girmiş, metin kurulamıyor. |
-| 4 | Miftâhu'l-Ulûm | `openiti/miftahul-ulum` | ✅ indirildi | ✅ 130 düğüm, 1386 paragraf, 2237 cümle | OpenITI Shamela0026581 (Dâru'l-Kütübi'l-İlmiyye, 2. baskı 1407; muhakkik yazılmamış). |
+| 4 | Miftâhu'l-Ulûm | `openiti/miftahul-ulum` | ✅ indirildi | ✅ 130 düğüm, 1812 paragraf, 2663 cümle | OpenITI Shamela0026581 (Dâru'l-Kütübi'l-İlmiyye, 2. baskı 1407; muhakkik yazılmamış). |
 | 5 | et-Ta'rîfât | `openiti/tarifat` | ✅ indirildi | ✅ 30 düğüm, 2088 paragraf, 2275 cümle | OpenITI Shamela0007312 (Dâru'l-Kütübi'l-İlmiyye, 1403; "ضبطه وصححه جماعة من العلماء بإشراف الناشر"). |
 
 ### Kelâm ve akâid
@@ -27,14 +27,14 @@
 | # | Eser | Kaynak | Ham veri | Ayrıştırma | Not |
 |---:|---|---|---|---|---|
 | 6 | el-Fıkhu'l-Ekber | `openiti/fikhul-ekber` | ✅ indirildi | ✅ 27 düğüm, 39 paragraf, 39 cümle | OpenITI Shamela0006388 (Furkân 1419; Aliyyü'l-Kārî'nin şerhinden ayıklanmış metin, başlıklar yayıncının). |
-| 7 | Şerhu'l-Makāsıd | `openiti/serhul-makasid` | ✅ indirildi | ✅ 126 düğüm, 1177 paragraf, 1183 cümle | OpenITI JK001157 (Nu'mâniyye, Lahor 1401; muhakkik yazılmamış). Başlık satırı yok: bölümler Teftâzânî'nin kendi metnini "قال" ile aktardığı yerlerden. |
-| 8 | Şerhu'l-Mevâkıf | `openiti/serhul-mevakif` | ✅ indirildi | ✅ 705 düğüm, 14291 paragraf, 14344 cümle | OpenITI ShamAY0033881 (Umeyre, Dâru'l-Cîl 1417; OpenITI'de Îcî'nin adı altında "المواقف"). Îcî'nin metni baskının "المتن" diye ayırdığı yerde ayrı katmandır. Başlıklar Şâmile'nin içindekilerinden. |
+| 7 | Şerhu'l-Makāsıd | `openiti/serhul-makasid` | ✅ indirildi | ✅ 126 düğüm, 1177 paragraf, 3043 cümle | OpenITI JK001157 (Nu'mâniyye, Lahor 1401; muhakkik yazılmamış). Başlık satırı yok: bölümler Teftâzânî'nin kendi metnini "قال" ile aktardığı yerlerden. |
+| 8 | Şerhu'l-Mevâkıf | `openiti/serhul-mevakif` | ✅ indirildi | ✅ 705 düğüm, 14291 paragraf, 15096 cümle | OpenITI ShamAY0033881 (Umeyre, Dâru'l-Cîl 1417; OpenITI'de Îcî'nin adı altında "المواقف"). Îcî'nin metni baskının "المتن" diye ayırdığı yerde ayrı katmandır. Başlıklar Şâmile'nin içindekilerinden. |
 
 ### Tasavvuf
 
 | # | Eser | Kaynak | Ham veri | Ayrıştırma | Not |
 |---:|---|---|---|---|---|
-| 9 | İhyâu Ulûmi'd-Dîn | `openiti/ihya` | ✅ indirildi | ✅ 645 düğüm, 15032 paragraf, 19519 cümle | OpenITI JK000001 (Dâru'l-Ma'rife, Beyrut; muhakkik yazılmamış). Irâkî'nin hadis tahrici metinden ayrıldı, şerh olarak geçtiği cümleye bağlı. Başlıklar aynı baskının Shamela0009472 sürümünün içindekilerinden. |
+| 9 | İhyâu Ulûmi'd-Dîn | `openiti/ihya` | ✅ indirildi | ✅ 645 düğüm, 15032 paragraf, 20629 cümle | OpenITI JK000001 (Dâru'l-Ma'rife, Beyrut; muhakkik yazılmamış). Irâkî'nin hadis tahrici metinden ayrıldı, şerh olarak geçtiği cümleye bağlı. Başlıklar aynı baskının Shamela0009472 sürümünün içindekilerinden. |
 | 10 | el-Munkız mine'd-Dalâl | `openiti/munkiz` | ✅ indirildi | ✅ 1 düğüm, 31 paragraf, 327 cümle | OpenITI ShamAY0033739 (Câbir, el-Mektebetü's-Sekâfiyye). Sürümde başlık yok: eser tek bölümdür. |
 
 ### Siyer
@@ -51,7 +51,7 @@
 
 | # | Eser | Kaynak | Ham veri | Ayrıştırma | Not |
 |---:|---|---|---|---|---|
-| 16 | et-Telvîh ilâ Keşfi Hakāiki't-Tenkîh | `openiti/telvih` | ✅ indirildi | ✅ 199 düğüm, 2028 paragraf, 2028 cümle | OpenITI JK007110 (Umeyrât, Dâru'l-Kütübi'l-İlmiyye 1416): yalnız Teftâzânî'nin şerhi; Sadrüşşerîa'nın Tavzîh'i yok, "قوله" ile anılır. Başlıklar aynı baskının ShamAY0034200 sürümünün içindekilerinden. |
+| 16 | et-Telvîh ilâ Keşfi Hakāiki't-Tenkîh | `openiti/telvih` | ✅ indirildi | ✅ 199 düğüm, 2028 paragraf, 2636 cümle | OpenITI JK007110 (Umeyrât, Dâru'l-Kütübi'l-İlmiyye 1416): yalnız Teftâzânî'nin şerhi; Sadrüşşerîa'nın Tavzîh'i yok, "قوله" ile anılır. Başlıklar aynı baskının ShamAY0034200 sürümünün içindekilerinden. |
 | 17 | er-Risâle | `openiti/risale-kayrevani` | ✅ indirildi | ✅ 47 düğüm, 205 paragraf, 207 cümle | OpenITI Shamela0011373 (Dâru'l-Fikr); mukaddime JK000171'den. Mâlikî fıkhın kısa metni. |
 | 18 | Bidâyetü'l-Müctehid ve Nihâyetü'l-Muktesıd | `openiti/bidayetul-muctehid` | ✅ indirildi | ✅ 482 düğüm, 7304 paragraf, 12847 cümle | OpenITI Shamela0021739 (Dâru'l-Hadîs, Kahire 1425/2004). Mukayeseli fıkıh: mezheplerin görüşleri ve ihtilafın sebepleri; müellif Mâlikîdir. |
 | 19 | Muğni'l-Muhtâc | `openiti/mugnil-muhtac` | ✅ indirildi | ✅ 339 düğüm, 15936 paragraf, 27680 cümle | OpenITI Shamela0011444BK2 (Dâru'l-Kütübi'l-İlmiyye). Nevevî'nin Minhâcü't-Tâlibîn'inin şerhi. |

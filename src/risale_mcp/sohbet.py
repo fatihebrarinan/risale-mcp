@@ -426,7 +426,7 @@ def _quote_text(text: str) -> str | None:
 
 
 def check(checker, text: str, read: frozenset[str] | set[str] = frozenset(), foreign=None,
-          foreign_read: frozenset[str] | set[str] = frozenset()) -> Checked:
+          foreign_read: frozenset[str] | set[str] = frozenset(), question: str = "") -> Checked:
     """İşaretleri denetler, düzeltir ve numaralar (S12.9: düzeltmeyi sunucu yapar). Her işaret ayrı denetlenir:
 
     - tutan işaret kalır;
@@ -453,7 +453,7 @@ def check(checker, text: str, read: frozenset[str] | set[str] = frozenset(), for
     if foreign is not None:
         text = _foreign_quote_fixes(text)                      # S14.4
     text, unmarked = unmarked_quotes(checker, text, read,
-                                     UNMARKED_NOTE_LIBRARIES if foreign is not None else UNMARKED_NOTE)
+                                     UNMARKED_NOTE_LIBRARIES if foreign is not None else UNMARKED_NOTE, question)
     leaks = list(dict.fromkeys(m.group().strip() for m in BARE_ID.finditer(MARK.sub(" ", text))))
     problems = [{"id": leak, "problem": "An id or sentence number written in the prose: the reader must not see ids. "
                  "Put an id only inside [[ ]] right after the words it supports, or drop it."} for leak in leaks]
@@ -1001,7 +1001,9 @@ def _unmarked_quotes_in(line: str):
 MARKED_AFTER = re.compile(r"[ \t]*\[\[")
 # S14.8 (kullanıcının kararı, 2026-11-28): Yorum başlığının altındaki tırnaklı söz çoğu zaman modelin kendi sözüdür
 # (örnek soru, kendi ifadesi); eserlerde bulunursa işaret alır, bulunmazsa uyarı almaz.
-OWN_HEADING = re.compile(r"^\s*(?:(#{1,6})\s+|\*\*)\s*(?:Yorum|Benim yorumum|Interpretation|My interpretation)\b", re.I)
+# B16 Tur 2: düz "Yorum:" satırı da (SY04: "Yorum: Bu maddeler…")
+OWN_HEADING = re.compile(r"^\s*(?:(?:(#{1,6})\s+|\*\*)\s*(?:Yorum|Benim yorumum|Interpretation|My interpretation)\b"
+                         r"|(?:Yorum|Benim yorumum|Interpretation|My interpretation)\s*:)", re.I)
 HEADING_LINE = re.compile(r"^\s*(?:(#{1,6})\s+\S|\*\*[^*\n]+\*\*:?\s*$)")
 UNMARKED_NOTE = " (⚠ eserlerde bu sözlerle bulunamadı)"
 # S13.17 (kullanıcının kararı, 2026-11-26): öbür kütüphaneler açıkken tırnaklı söz çoğu zaman Arapça kaynağın modelce
@@ -1067,13 +1069,19 @@ def _foreign_paragraphs(lines: list[str]) -> set[int]:
             current = []
     if current:
         groups.append(current)
-    zone = set()
+    zone, previous = set(), (False, False)      # (önceki paragraf bölgede mi, tercüme paragrafı mı)
     for n, group in enumerate(groups):
         found = [m for i in group for m in MARK.findall(lines[i])]
         if n + 1 < len(groups) and lines[groups[n + 1][0]].lstrip().startswith(">"):
             found += [m for i in groups[n + 1] for m in MARK.findall(lines[i])]
-        if found and all(_foreign(m) for m in found):
+        translation = bool(TRANSLATION_LINE.match(lines[group[0]]))
+        # B16 Tur 2 (SY04): işaretsiz tercüme paragrafı ve onun ardındaki işaretsiz açıklama paragrafı ("Buradaki
+        # 'gizli kin' ifadesi…") öbür kütüphanenin alıntısına aittir
+        inherits = not found and previous[0] and (translation or previous[1])
+        inside = (bool(found) and all(_foreign(m) for m in found)) or inherits
+        if inside:
             zone.update(group)
+        previous = (inside, translation)
     return zone
 
 
@@ -1258,9 +1266,12 @@ def _place_unmarked(checker, quote: str, read, context: str = "") -> str | tuple
     return None if ARABIC.search(quote) else ""
 
 
-def unmarked_quotes(checker, text: str, read=frozenset(), note: str = UNMARKED_NOTE) -> tuple[str, dict]:
-    """İşaretsiz tırnaklı sözlere işaret ya da uyarı ekler; (yeni metin, sayılar)."""
+def unmarked_quotes(checker, text: str, read=frozenset(), note: str = UNMARKED_NOTE,
+                    question: str = "") -> tuple[str, dict]:
+    """İşaretsiz tırnaklı sözlere işaret ya da uyarı ekler; (yeni metin, sayılar). Okuyucunun sorusunda geçen söz
+    (HD06: "İlim Çin'de de olsa arayınız") alıntı değildir, aranmaz (B16 Tur 2)."""
     counts = {"unmarked_found": 0, "unmarked_near": 0, "unmarked_missing": 0, "unmarked_foreign": 0, "unmarked_own": 0}
+    asked = " ".join(search_words(question))
     lines = text.split("\n")
     foreign_zone = _foreign_paragraphs(lines)
     own_zone = _own_lines(lines)
@@ -1268,6 +1279,9 @@ def unmarked_quotes(checker, text: str, read=frozenset(), note: str = UNMARKED_N
     def place(quote: str, foreign: bool = False, own: bool = False) -> tuple[str, str | None] | None:
         """(eklenecek işaret ya da uyarı, sözün yerine geçecek metin sözleri ya da None). `foreign`: öbür kütüphanenin
         paragrafında Risale'de bulunmayan söz uyarı almaz (S13.17: Arapça kaynağın sözlerinin modelce tercümesidir)."""
+        if asked and (words := " ".join(search_words(quote))) and f" {words} " in f" {asked} ":
+            counts["unmarked_question"] = counts.get("unmarked_question", 0) + 1   # yalnız varsa sayılır
+            return None
         where = _place_unmarked(checker, quote, read, text)
         if where == "" and foreign:
             counts["unmarked_foreign"] += 1
@@ -1944,7 +1958,7 @@ class Chat:
             tally.model_text = text
             yield "status", {"text": CHECKING}
             checked = await asyncio.to_thread(check, self.checker, text, read_ids(tally.calls),
-                                              foreign if chosen else None, foreign_seen_ids(tally.calls))
+                                              foreign if chosen else None, foreign_seen_ids(tally.calls), question)
             if (self.settings.model_fix and checked.problems and not corrected and tally.rounds < MAX_ROUNDS):
                 corrected = True
                 messages.append({"role": "user", "content": correction(checked.problems)})

@@ -170,6 +170,15 @@ def test_cite_takes_a_group_id(lib):
     assert out["sources"][1]["status"] == "problem"
 
 
+def test_a_group_cited_twice_keeps_its_first_number(lib):
+    # B16 Tur 2'nin kuralı künyede de: satır bir kez, ikinci alıntı ilk numarayı alır
+    _needs_kunye(lib)
+    kid = lib.report("muslim/1907")["parallels"][0]["id"]
+    out = lib.cite_reports([{"id": kid}, {"id": "muslim/1907"}, {"id": kid}], first=2)
+    assert [s["n"] for s in out["sources"]] == [2, 3, 2] and out["sources"][2]["same_as"] == 2
+    assert out["bibliography"].count(f"Rivayet künyesi {kid}") == 1
+
+
 def test_unknown_group_and_report_are_errors(lib):
     _needs_kunye(lib)
     with pytest.raises(LibraryError):

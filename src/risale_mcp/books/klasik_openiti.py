@@ -90,6 +90,9 @@ class Plan:
     preface: str | None = None           # ilk başlıktan önceki müellif metninin düğüm başlığı
     end_gap: str | None = None           # kaynağın son paragrafı eksikse açıklaması (`gaps`)
     notes: tuple[str, ...] = ()
+    parts: bool = False                  # B16: birim parça, sayfa sınırında birleşmez (tefsirin A6 kuralı; yalnız
+                                         # birimleri gerçekten değişen eserde: noktalaması seyrek, sayfa birleşmesi
+                                         # 300 kelimeyi aşan birim kuruyordu)
 
 
 PLANS: dict[str, Plan] = {
@@ -104,7 +107,7 @@ PLANS: dict[str, Plan] = {
                  "o baskı farklı olduğu için alınmadı."),
         notes=("Başlıklar baskının (Medenî); muhakkik satırı sürümde boş.",)),
     "miftahul-ulum": Plan(
-        start=Mark("=" + BESMELE, 1), end=Mark("بحمد الله وتوفيقه تم طبع كتاب"), preface="مقدمة المؤلف",
+        start=Mark("=" + BESMELE, 1), end=Mark("بحمد الله وتوفيقه تم طبع كتاب"), preface="مقدمة المؤلف", parts=True,
         notes=("Baştaki başlık satırı (\"كذلك نصرف الآيات لقوم يشكرون\", kapak) ve sondaki baskı kapanışı "
                "(\"بحمد الله وتوفيقه تم طبع كتاب…\") alınmadı.",)),
     "fikhul-ekber": Plan(
@@ -175,13 +178,18 @@ def parse(work: Work, raw_root=RAW_DIR / "openiti") -> tuple[Book, Report]:
     if work.slug in klasik_fikih.PLANS:
         return klasik_fikih.parse(work, raw_root)
     if work.slug in klasik_serh.PARSERS:
-        return klasik_serh.PARSERS[work.slug](work, raw_root)
+        book, report = klasik_serh.PARSERS[work.slug](work, raw_root)
+        if rule := klasik_serh.PART_RULES.get(work.slug):       # B16 Tur 2 (B3.2): noktasız baskı, söz başları
+            book.meta.update(unit="parca", starts_rule=rule)
+        return book, report
     plan = PLANS[work.slug]
     MARKS["removed"] = 0
     doc = openiti.load(work.source.book, raw_root)
     P = doc.paragraphs
     report = Report()
     book = _book(work)
+    if plan.parts:
+        book.meta["unit"] = "parca"                       # B16: kimlik `…/p012` (eski `c` kimlikleri eşlemede)
     w = Writer(book, report)
     start = plan.start.find(P)
     end = plan.end.find(P, start) if plan.end else len(P)
@@ -274,7 +282,7 @@ def _glue_before(prev: Para | None) -> str:
 
 
 def _body(book: Book, w: Writer, report: Report, P: list[openiti.Paragraph], plan: Plan, work: Work) -> None:
-    asm = Assembler(w, report)
+    asm = Assembler(w, report, join_pages=not plan.parts)
     title: list[tuple[openiti.Paragraph, str]] = []     # bekleyen başlık satırları
     carry: list[openiti.Paragraph] = []                 # yeni bölüme taşınacak satır (başlıktan önceki besmele)
     section: Node | None = None

@@ -24,6 +24,9 @@
 # hesapları (SOHBET_SINIRSIZ) ve öbür kütüphanelerin iç erişim adresleri (SOHBET_HADIS_URL, SOHBET_TEFSIR_URL,
 # SOHBET_KLASIK_URL; S13.17; `.env.sunucu`'dan) gider.
 # Sunucu: Hetzner CAX11 (Helsinki, Ubuntu 24.04), kullanıcı `risale`, servis `risale-mcp` (bkz. CLAUDE.md).
+#
+# B17 (2026-12-02): bu betik doğrudan çalıştırılmaz, `scripts/yayin.sh <hedef>` çağırır (ortak kilit, yalnız master'ın
+# commit'i, sunucuda yayındaki commit'in kaydı). Yukarıdaki seçenekler oradaki hedeflerin karşılığıdır.
 set -euo pipefail
 
 HOST="${RISALE_HOST:-root@100.108.174.19}"   # Tailscale adresi; SSH internete kapalı
@@ -51,6 +54,10 @@ for arg in "$@"; do
     case "$arg" in --code) CODE_ONLY=1 ;; --hadis) HADIS=1 ;; --site) SITE_ONLY=1 ;; --sohbet) SOHBET_ONLY=1 ;;
         *) echo "bilinmeyen seçenek: $arg"; exit 2 ;; esac
 done
+if [[ -z "${YAYIN_AGACI:-}${YAYIN_ELLE:-}" ]]; then   # B17: gönderim yalnız ortak akıştan (kilit, master'ın commit'i)
+    echo "doğrudan çalıştırılmaz: scripts/yayin.sh <risale|risale-kod|sohbet|site|hadis|hadis-kod> --not \"<iş>\" (acil durumda, kullanıcı isterse: YAYIN_ELLE=1)" >&2
+    exit 2
+fi
 
 if [[ $SITE_ONLY == 1 ]]; then
     "${SSH[@]}" "$HOST" "mkdir -p /var/www/risalemcp"
