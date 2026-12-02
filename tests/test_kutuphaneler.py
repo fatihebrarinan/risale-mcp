@@ -171,6 +171,58 @@ def test_hadith_text_for_the_panel():
     assert [(s["text"], s["target"]) for s in text["sentences"]] == [("حدثنا", False), ("إنما الأعمال", True)]
 
 
+class Readable(FakeClient):
+    """get_passage ve search de veren öbür kütüphane (B16 Tur 3, C3)."""
+
+    async def call(self, name, args):
+        if name == "get_passage":
+            self.calls.append((name, args))
+            if args["id"] not in self.texts:
+                return "No sentence", True
+            return json.dumps({"sentences": [{"id": args["id"], "text": self.texts[args["id"]]}]}), False
+        if name == "search":
+            self.calls.append((name, args))
+            words = args["query"].split()
+            hits = [i for i, t in self.texts.items() if i.startswith(args["work"] + "/") and all(w in t for w in words)]
+            return json.dumps({"results": [{"id": i} for i in hits]}), False
+        return await super().call(name, args)
+
+
+TABERI = {"taberi/2/286/p003": "حدثنا القاسم قال ثنا الحسين لما نزلت ضج المؤمنون منها",
+          "taberi/2/286/p010": "ولا يضيق عليها في أمر دينها فيؤاخذها بهمة إن همت",
+          "taberi/2/286/p011": "قال أبو جعفر وهذا قول آخر"}
+
+
+def _check_with_tools(text, clients):
+    libs = k.Kutuphaneler(clients)
+    loop = asyncio.new_event_loop()
+    foreign = lambda lib, items: loop.run_until_complete(libs.verify(lib, items))       # noqa: E731
+    tool = lambda lib, name, args: loop.run_until_complete(libs.call(lib, name, args))  # noqa: E731
+    try:
+        return sohbet.check(FakeChecker(), text, foreign=foreign, foreign_tool=tool)
+    finally:
+        loop.close()
+
+
+def test_foreign_quote_is_moved_and_mended_with_that_librarys_tools():
+    # B16 Tur 3 (C3): yanlış kimlik ve bir harf farkı birlikte (AY02'de yalnız harf farkıydı: p010, "فلا"/"ولا")
+    text = '> "فلا يضيق عليها في أمر دينها فيؤاخذها بهمة" [[tefsir:taberi/2/286/p003]]\n\nSon.'
+    checked = _check_with_tools(text, {"tefsir": Readable(TABERI)})
+    assert [s["id"] for s in checked.sources] == ["tefsir:taberi/2/286/p010"]
+    assert not checked.sources[0].get("unverified") and checked.counts["fixed"] == 1
+    assert "ولا يضيق عليها في أمر دينها فيؤاخذها بهمة" in checked.markdown and "فلا يضيق" not in checked.markdown
+
+
+def test_foreign_quote_mended_in_place_and_unfound_stays_unverified():
+    text = ('> "ولا يضيق عليهم في أمر دينها" [[tefsir:taberi/2/286/p010]]\n\n'
+            '> "كلام لا يوجد في الكتاب أصلا" [[tefsir:taberi/2/286/p011]]')
+    checked = _check_with_tools(text, {"tefsir": Readable(TABERI)})
+    by_id = {s["id"]: s for s in checked.sources}
+    assert not by_id["tefsir:taberi/2/286/p010"].get("unverified") and checked.counts["repaired"] == 1
+    assert "ولا يضيق عليها في أمر دينها" in checked.markdown
+    assert by_id["tefsir:taberi/2/286/p011"]["unverified"] and checked.counts["unverified"] == 1
+
+
 # ---------------------------------------------------------------- uzak istemci: gerçek bir HTTP sunucusuna
 
 def _free_port() -> int:

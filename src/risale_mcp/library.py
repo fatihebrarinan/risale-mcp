@@ -222,7 +222,10 @@ RENUMBERED = {"a6-20261201": ("2026-12-01", "its long unpunctuated sentences wer
                                               "pages"),
               "b16c-20261202": ("2026-12-02", "the unit became the part: this edition has no punctuation, so its long "
                                               "stretches were split where an objection, a reply or a new speaker "
-                                              "begins")}
+                                              "begins"),
+              "b16d-20261202": ("2026-12-02", "its sections were rebuilt so that each opens at its own heading (many "
+                                              "headings had been left inside the section before), and the work's "
+                                              "sections took new ids (ihya/k29)")}
 
 
 # B16 (Y1): klasik Arapçada baskının noktası cümleyi bölebilir; harf-i cerle, "أو", "إلا", "أي", "لأن" gibi bir
@@ -230,6 +233,11 @@ RENUMBERED = {"a6-20261201": ("2026-12-01", "its long unpunctuated sentences wer
 # فإنهم لم يشترطوا لذة … وهو مذهب مالك": özne öncekinde). `get_passage` böyle bir parçayı önceki parçayla verir.
 # ثم, لكن, بل ile yeni cümle de başlar: sayılmaz. Lemma ("{…}") sayılmaz.
 MID_THOUGHT = re.compile(r"[\s(«\"\[]*(?:في|من|على|عن|إلى|الى|حتى|أو|او|إلا|الا|أي|اي|بأن|لأن)(?=[\s)»\"\]،:]|$)")
+# B16 Tur 3 (C4): seyrek noktalı eserde sayfa sınırında parçalar birleşmez (A6); sayfa sonunda noktasız biten parça
+# sonraki sayfadaki parçayla sürer. Kural ve kimlikler değişmez, `get_passage` işaret koyar.
+PART_END = tuple(".؟?!:»)\"”]…")
+PAGE_CUT_NOTE = ("A part marked continues ends mid-sentence at the end of a printed page and goes on in the part it "
+                 "names; continues_from marks a part whose sentence began in the part it names. Read them together.")
 LEAD_IN_NOTE = ("{first} starts in the middle of a thought (its subject or verb is in the part before): {lead} is shown "
                 "before it (target: false). Read them together before saying what the passage says.")
 
@@ -623,9 +631,12 @@ class Library:
                 items.extend(gaps.get(n["id"], []))
                 heading_at += 1
 
+        # B16 Tur 3 (C2): parça birimli eserde paragraf kimliği (`…/p002`) parça kimliğiyle aynı biçimdedir ve başka
+        # metni gösterir: gösterilmez (kimlikler değişmez; `next_cursor` yine paragraftır).
+        parts = any(_PART_ID.search(s["id"]) for t in texts.values() for s in t.get("sentences", []))
         for i, p in enumerate(page):
             headings_until(node_ord[p["node_id"]], continued=cursor is not None and i == 0)
-            items.append(texts[p["id"]])
+            items.append({k: v for k, v in texts[p["id"]].items() if k != "id"} if parts else texts[p["id"]])
             items.extend(gaps.get(p["id"], []))
         if next_cursor is None:
             headings_until(root["last_ord"])           # metinsiz son alt bölümler
@@ -822,11 +833,17 @@ class Library:
         hasiye = self._hasiye_of([r["id"] for r in shown]) if not hasiye_only else {}
         arabic = self._arabic_of([r["id"] for r in shown])
         quotes = self._risale_quotes([r["id"] for r in shown])
-        out = []
-        for r in shown:
+        out, cut = [], False
+        for i, r in enumerate(shown):
             record = {"id": r["id"], "ref": r["ref"], "incipit": r["incipit"], "text": r["text"]}
             if r["printed"]:
                 record["printed"] = json.loads(r["printed"])
+            if not hasiye_only and (nxt := self._page_cut(r)):                         # B16 Tur 3 (C4)
+                record["continues"], cut = nxt["id"], True
+            if i == 0 and not hasiye_only and _PART_ID.search(r["id"]) and (prev := self.conn.execute(
+                    "SELECT * FROM sentences WHERE node_id = ? AND seq < ? AND hasiye = 0 ORDER BY seq DESC LIMIT 1",
+                    (r["node_id"], r["seq"])).fetchone()) and self._page_cut(prev):
+                record["continues_from"], cut = prev["id"], True
             if before or after:
                 record["target"] = r["id"] in targets
             if arabic.get(r["id"]):
@@ -856,9 +873,23 @@ class Library:
         if points := self._points_to(node, [{"id": r["id"], "text": r["text"]} for r in shown]):
             result["points_to"] = points
             result["points_to_note"] = POINTS_TO_NOTE
+        if cut:
+            notes.append(PAGE_CUT_NOTE)
         if notes:
             result["note"] = " ".join(notes)
         return result
+
+    def _page_cut(self, row: sqlite3.Row) -> sqlite3.Row | None:
+        """B16 Tur 3 (C4): parça sayfanın sonunda noktasız bitiyor ve aynı bölümün sonraki parçası yeni sayfada
+        başlıyorsa o parça, değilse None."""
+        if not _PART_ID.search(row["id"]) or row["hasiye"] or not row["printed"] or row["text"].rstrip().endswith(PART_END):
+            return None
+        nxt = self.conn.execute("SELECT * FROM sentences WHERE node_id = ? AND seq > ? AND hasiye = 0 ORDER BY seq "
+                                "LIMIT 1", (row["node_id"], row["seq"])).fetchone()
+        if nxt is None or not nxt["printed"]:
+            return None
+        here, there = json.loads(row["printed"]), json.loads(nxt["printed"])
+        return nxt if (there.get("volume"), there.get("page")) != (here.get("volume"), here.get("page")) else None
 
     def _lead_in(self, first: sqlite3.Row) -> sqlite3.Row | None:
         """B16 (Y1): ortadan başlayan parçanın (`MID_THOUGHT`) aynı bölümdeki önceki parçası, yoksa None."""

@@ -112,6 +112,8 @@ class Report(K.Report):
     unmatched: int = 0                                       # Telvîh: başlığı bulunamayan paragraflar
     shamela_headings: int = 0
     lost: int = 0                                            # İhyâ: bağlanacak paragrafı olmayan şerh parçası
+    jumps: int = 0                                           # İhyâ: reddedilen uzak ileri eşleşme (`confirm`)
+    anchored: int = 0                                        # İhyâ: başlık satırında açılan bölüm (`anchors`)
 
 
 @dataclass
@@ -357,15 +359,45 @@ BACK = 5_000             # ... ve bu kadar geride (önceki bir yanlış eşleşm
 KEY = 8                  # paragrafın ilk kaç kelimesi: 6 kelimelik kalıplar ("وقال صلى الله عليه وسلم") çok yerde geçiyor
 
 
+CONFIRM = 2000           # İhyâ: bundan uzun ileri sıçrama, sonraki paragraflar oraya düşmüyorsa yanlış eşleşmedir
+CONFIRM_LOOK = 5         # ... sonraki kaç paragrafa bakılır
+
+
+def _cut_words(text: str, n: int) -> str:
+    """Metnin ilk `n` Arapça kelimesinden (`_words`'ün saydığı gibi: hareke kelimeyi bölmez) sonrası."""
+    if n <= 0:
+        return text
+    for k, m in enumerate(re.finditer(r"[ء-ي][ء-يً-ْٰ]*", text), 1):
+        if k == n:
+            return text[m.end():].lstrip(" \t:.،-–")
+    return ""
+
+
 def _aligned(work: Work, raw_root, head_key: str, notes: tuple[str, ...], preface: str,
              tahric: str | None = None, intro: tuple[str, str] | None = None, key_len: int = KEY,
-             window: int | None = WINDOW, back: int = BACK) -> tuple[Book, Report]:
+             window: int | None = WINDOW, back: int = BACK, confirm: int | None = None, anchors: bool = False,
+             top_prefix: str = "") -> tuple[Book, Report]:
     """Metin `work.source.book`'tan, başlıklar `head_key` sürümünden: her paragrafın ilk sekiz kelimesi başlıklı
     sürümde (sıra korunarak) aranır, paragraf orada önündeki son başlığın bölümüne girer (Telvîh, İhyâ).
     `tahric` verilirse paragrafın içindeki "+ حديث … +" parçaları metinden ayrılır, o kişinin şerhi olarak
     yerlerine bağlanır (hâşiye gibi, `commentator`); paragraf kaynağın satırıdır, sayfa sınırında birleşmez.
     `intro` (ilk ve son sözleri): kaynağın metne kattığı şârih mukaddimesi; tek şerh parçası olarak önceki
-    paragrafa bağlanır (İhyâ'da Irâkî'nin mukaddimesi, Gazâlî'nin hutbesinin ortasında)."""
+    paragrafa bağlanır (İhyâ'da Irâkî'nin mukaddimesi, Gazâlî'nin hutbesinin ortasında).
+
+    İhyâ'nın iki kuralı (B16 Tur 3, C1; Telvîh'in yayımlanan kimlikleri değişmesin diye yalnız orada açık):
+    - `confirm`: son yerden `confirm` kelimeden uzun ileri eşleşme, sonraki `CONFIRM_LOOK` paragraftan biri onun
+      ardına (`confirm` kelime içinde) düşmüyorsa reddedilir. Hadis girişleri ("وقال صلى الله عليه وسلم ثلاث
+      مهلكات…") kitapta birkaç yerde geçer: bu tek eşleşme imleci 16 bin kelime ileri atıyordu, geri pencere de
+      kitabın kalanını önceki bölümde bırakıyordu (Kibir kitabının bütün başlıkları "بيان ذم العجب"in altında).
+    - `anchors`: JK sürümü başlığı satır olarak verir ("| بيان الطريق في معالجة الكبر…"); başlıklı sürümde başlık
+      akışta olmadığından bu satır eşleşmez ve önceki bölümün son parçası olurdu. Satırın sözleri yakındaki (son
+      yerden ileri, pencere içinde) bir başlıkla başlıyorsa bölüm orada açılır, başlık sözü metinden düşer (bölümün
+      adıdır), kalanı metindir. Başlığın en az üç kelimelik başı olan satır da sayılır (başlık sonraki satıra
+      sürüyor: "| الباب الأول في فضيلة الحلال ومذمة الحرام"). Yalnız "|" satırları: kitabın girişindeki bâb listesi
+      başlıklarla aynı sözlerdir ama "|"sızdır, bölüm açmaz.
+    - `top_prefix`: kitap düzeyindeki bölümlerin kimlik öneki (İhyâ'da "k": `ihya/k29`). Bu kurallarla bölümlerin
+      içeriği değişti; eski kimlikler başka metne gitmesin diye yeni ağaç hiç kullanılmamış kimliklerle kurulur,
+      eskileri eşlemeyle (`kimlik_esleme`, bölümlerde `aliases`) çözülür."""
     import bisect
     P = openiti.load(work.source.book, raw_root).paragraphs
     Q = openiti.load(head_key, raw_root).paragraphs
@@ -406,7 +438,8 @@ def _aligned(work: Work, raw_root, head_key: str, notes: tuple[str, ...], prefac
             return made[k]
         parent = node_of(parents[k]) if parents[k] is not None else book.root
         counts[parent.id] = c = counts.get(parent.id, 0) + 1
-        made[k] = book.add_node(parent, str(c), heads[k][2], subtitle=SHAMELA_HEADING)
+        local = f"{top_prefix}{c}" if parent is book.root else str(c)
+        made[k] = book.add_node(parent, local, heads[k][2], subtitle=SHAMELA_HEADING)
         report.sections += 1
         return made[k]
 
@@ -441,6 +474,37 @@ def _aligned(work: Work, raw_root, head_key: str, notes: tuple[str, ...], prefac
         metinde tutar (4 satır), dokunulmaz."""
         return text.lstrip("| ").strip() if tahric else text
 
+    head_words = [_words(t) for _, _, t in heads]
+
+    def anchor(text: str) -> tuple[int, int] | None:
+        """"|" satırı yakındaki bir başlıkla başlıyorsa ya da (en az üç kelimeyle) bir başlığın başıysa (başlık
+        sonraki satıra sürüyor): (başlık, satırdan düşecek kelime sayısı); `anchors` kuralı."""
+        words = _words(text)
+        lo = bisect.bisect_left(starts, pos - 50)
+        for k in range(lo, len(heads)):
+            if window is not None and starts[k] > pos + window:
+                break
+            hw = head_words[k]
+            if hw and words[:len(hw)] == hw:
+                return k, len(hw)
+            if len(words) >= 3 and hw[:len(words)] == words:
+                return k, len(words)
+        return None
+
+    def confirmed(idx: int, hit: int) -> bool:
+        """Uzak ileri eşleşmeyi sonraki paragraflardan biri doğruluyor mu (`confirm` kuralı)."""
+        seen = 0
+        for j in range(idx + 1, len(P)):
+            if seen >= CONFIRM_LOOK:
+                break
+            words = _words(bar(K._clean(P[j].text)))
+            if len(words) < key_len:
+                continue
+            seen += 1
+            if any(hit < c <= hit + confirm for c in index.get(tuple(words[:key_len]), [])):
+                return True
+        return False
+
     first = next((n for n, x in enumerate(P) if bar(K._clean(x.text)) == K.BESMELE), 0)
     collecting: list[str] | None = None
     last_para: tuple[dict, Node] | None = None
@@ -465,9 +529,23 @@ def _aligned(work: Work, raw_root, head_key: str, notes: tuple[str, ...], prefac
             if p.breaks:
                 asm.page(p)
             continue
+        if anchors and K._clean(p.text).lstrip().startswith("|") and (found := anchor(text)):
+            k, n = found
+            report.anchored += 1
+            if k != current:
+                current = k
+                w.start(node_of(k))
+                asm.page_gap = False
+            pos = starts[k]
+            text = _cut_words(text, n)
+            if not text:
+                continue
         key = tuple(_words(text)[:key_len])
         hit = next((i for i in index.get(key, []) if pos - back <= i and (window is None or i <= pos + window)),
                    None) if len(key) == key_len else None
+        if hit is not None and confirm and hit - pos > confirm and not confirmed(idx, hit):
+            report.jumps += 1
+            hit = None
         if hit is None:
             report.unmatched += 1
         else:
@@ -525,8 +603,13 @@ IHYA_NOTES = (
 
 
 def parse_ihya(work: Work, raw_root=RAW_DIR / "openiti") -> tuple[Book, Report]:
-    return _aligned(work, raw_root, f"{work.source.book}-shamela", IHYA_NOTES, "مقدمة المؤلف", tahric=IHYA_COMMENTATOR,
-                    intro=("الحمد لله الذي أحيا علوم الدين", "جعله الله خالصا لوجهه الكريم"))
+    from risale_mcp.kimlik_esleme import node_aliases_for
+    book, report = _aligned(work, raw_root, f"{work.source.book}-shamela", IHYA_NOTES, "مقدمة المؤلف",
+                            tahric=IHYA_COMMENTATOR, intro=("الحمد لله الذي أحيا علوم الدين", "جعله الله خالصا لوجهه الكريم"),
+                            confirm=CONFIRM, anchors=True, top_prefix="k")
+    if aliases := node_aliases_for(work.slug):     # B16 Tur 3: eski bölüm kimlikleri (`ihya/29/1`) yenisine
+        book.meta["aliases"] = aliases
+    return book, report
 
 
 # ---------------------------------------------------------------- el-Mevâhibü'l-Ledünniyye

@@ -34,7 +34,7 @@
 
 | # | Eser | Kaynak | Ham veri | Ayrıştırma | Not |
 |---:|---|---|---|---|---|
-| 9 | İhyâu Ulûmi'd-Dîn | `openiti/ihya` | ✅ indirildi | ✅ 645 düğüm, 15032 paragraf, 20629 cümle | OpenITI JK000001 (Dâru'l-Ma'rife, Beyrut; muhakkik yazılmamış). Irâkî'nin hadis tahrici metinden ayrıldı, şerh olarak geçtiği cümleye bağlı. Başlıklar aynı baskının Shamela0009472 sürümünün içindekilerinden. |
+| 9 | İhyâu Ulûmi'd-Dîn | `openiti/ihya` | ✅ indirildi | ✅ 663 düğüm, 14658 paragraf, 20255 cümle | OpenITI JK000001 (Dâru'l-Ma'rife, Beyrut; muhakkik yazılmamış). Irâkî'nin hadis tahrici metinden ayrıldı, şerh olarak geçtiği cümleye bağlı. Başlıklar aynı baskının Shamela0009472 sürümünün içindekilerinden. |
 | 10 | el-Munkız mine'd-Dalâl | `openiti/munkiz` | ✅ indirildi | ✅ 1 düğüm, 31 paragraf, 327 cümle | OpenITI ShamAY0033739 (Câbir, el-Mektebetü's-Sekâfiyye). Sürümde başlık yok: eser tek bölümdür. |
 
 ### Siyer
