@@ -528,7 +528,7 @@ ve sırası `docs/tefsir-pilot-degerlendirme.md` "Nihai adım listesi"nde.
 
 #### Kimlikli işler (2026-11-09'dan sonra)
 
-**B16 Tur 2: bulgular ve düzeltmeler** (kullanıcının kararları, 2026-12-02; commit'lendi, deploy kullanıcıda):
+**B16 Tur 2: bulgular ve düzeltmeler** (kullanıcının kararları, 2026-12-02; yayında 19.45, `yayin.sh` ile ilk gönderim: klasik, tefsir-kod, risale-kod, hadis-kod, commit 8ccf8aa; araç farkı yalnız klasikte, beklenen 15):
 - Sorular HD06, KL10, FK06, SY04, BL15; bulgular `data/interim/b16/tur-02/bulgular.md`. İyi: FK06 sohbet (müftü yerinde),
   HD06 iki yol, BL15 ve SY04 sohbet. Model: sohbet KL10'da "ilim ma'lûma tâbidir"i ters verdi (üçüncü ters okuma,
   Haiku); eklenti FK06, BL15, SY04'te okumadan bilgisinden cevapladı.
