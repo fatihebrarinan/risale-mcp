@@ -116,6 +116,12 @@ def test_passage_with_context_range_and_hasiye(library):
         library.passage("sozler/10/c099")
 
 
+def test_passage_given_a_section_id_says_read_section(library):
+    # B16 Tur 8 (SN45): model bölüm kimliğini get_passage'a verdi, ileti yalnız "No sentence" diyordu
+    with pytest.raises(LibraryError, match=r"'sozler/10/hakikat-01' is a section id.*read_section"):
+        library.passage("sozler/10/hakikat-01")
+
+
 def test_passage_range_gives_one_reference_for_its_sentences(library):
     passage = library.passage("sozler/10/c001..c002")
     assert passage["cite_as"] == f"Sözler › Onuncu Söz › “{FIRST[:20]}…” ile başlayan 2 cümle"   # örnek incipit: ilk 20 harf

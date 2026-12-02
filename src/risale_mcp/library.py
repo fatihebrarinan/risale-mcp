@@ -822,6 +822,10 @@ class Library:
         if row is None and (alias := self._alias(sentence_id)):      # A6: yeniden numaralanmış eski kimlik
             row = self.conn.execute("SELECT * FROM sentences WHERE id = ?", (alias[0],)).fetchone()
         if row is None:
+            # B16 Tur 8: model bölüm kimliğini get_passage'a veriyordu (SN45: sozler/24/dal-05/meyve-03); ileti yolu söyler
+            if self.conn.execute("SELECT 1 FROM nodes WHERE id = ?", (sentence_id,)).fetchone():
+                raise LibraryError(f"{sentence_id!r} is a section id, not a sentence id: read it with "
+                                   f"read_section({sentence_id!r}), or give get_passage a sentence id from it.")
             raise LibraryError(f"No sentence with id {sentence_id!r}; ids come from search, read_section or find_sentence.")
         return row
 
