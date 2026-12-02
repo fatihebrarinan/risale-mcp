@@ -37,11 +37,11 @@ gelmeden siteden hiçbir veri alınmaz.
 
 ## Gönderilen metin
 
-Kullanıcı "otomatik veri çekilmez" maddesini çıkarıp gönderdi (2026-12-02): izin gelirse veri çekmek de seçenek kalsın.
+Kullanıcı "otomatik veri çekilmez" maddesini çıkarıp gönderdi (2026-12-02): izin gelirse veri çekmek de seçenek kalsın. Konuya ve izin cümlesine "hadis" de eklendi: ileride sitenin hadis metinleri de alınabilsin.
 
 **Kime:** hadisveritabani@meridyendernegi.org
 
-**Konu:** Hadis Veritabanı'nın tercümeleri için izin talebi
+**Konu:** Hadis Veritabanı'nın hadis ve tercümeleri için izin talebi
 
 Selamün aleyküm,
 
@@ -49,7 +49,7 @@ Ben [Ad Soyad]. Gönüllü olarak Âyinedâr'ı (https://ayinedar.org) yürütü
 kitapları, tefsirler ve Risale-i Nur'dan, alıntıları metinle denetleyerek ve kaynağını göstererek cevap veren ücretsiz,
 reklamsız bir yapay zekâdır. Hadislere hüküm vermez.
 
-Hadislerin güvenilir bir Türkçesi elimizde yok. Onaylı tercümelerinizi ve rical bilgilerinizi kullanmak için izninizi
+Hadislerin güvenilir bir Türkçesi elimizde yok. Onaylı hadislerinizi, tercümelerinizi ve rical bilgilerinizi kullanmak için izninizi
 rica ediyorum. Şartlarımız şunlar:
 - Her tercümenin yanında adınız ve rivayetin sitenizdeki sayfasına bağlantı bulunur.
 - Metin değiştirilmez, ayrıca yayımlanmaz, onaylanmamış tercüme kullanılmaz.
