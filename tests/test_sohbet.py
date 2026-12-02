@@ -1446,3 +1446,19 @@ def test_b16_unmarked_warning_spares_question_translation_gloss_and_plain_yorum(
         'Sonra gelen "Bu söz hiçbir eserde bulunmayan uydurma bir sözdür" der.',
         'Yorum: Buhârî\'deki "bir sonraki yıl girip üç gün kalma" maddesi âyetle örtüşür.']))[0].split("\n\n")
     assert "⚠" not in lines[3] and "⚠" in lines[4] and "⚠" not in lines[5]
+
+
+@needs_db
+def test_b16_nested_quote_inside_a_marked_quote_gets_no_mark_in_the_middle(checker):
+    """B16 Tur 5 (BL31): işaretli sözün içindeki iç tırnak ("Dört Nokta"yı) dış sözün açılışıyla eşleşip söz ortasına
+    işaret alıyordu (`münâsebetiyle " [7]Dört Nokta"yı`). Önünde boşluk olan düz tırnak kapanış değildir."""
+    lines = [
+        'Bu Türkçe metinde şöyle geçer: "Bu tefsir, Kur\'ânın vücûh-u i\'câzından yalnız nazmındaki i\'câzı hàrika bir '
+        'tarzda göstermesi münâsebetiyle "Dört Nokta"yı beyân ediyoruz." [[isaratul-icaz/mukaddemat/dort-nokta/c004]]',
+        '"O nazımdaki cezâlet ve metâneti, "İşârâtü\'l‑İ\'câz" baştan aşağıya kadar bu cezâlet‑i nazmiyeyi beyân eder." '
+        '[[sozler/25/sule-01/sua-01/suret-02/nokta-01/c002]]']
+    for line in lines:
+        assert sohbet.unmarked_quotes(checker, line)[0] == line
+    # düz tırnaklı işaretsiz söz yine aranır
+    text, counts = sohbet.unmarked_quotes(checker, 'Metin "Bu söz hiçbir eserde bulunmayan uydurma bir sözdür" der.')
+    assert counts["unmarked_missing"] == 1

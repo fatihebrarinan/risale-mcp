@@ -1441,6 +1441,12 @@ def unmarked_quotes(checker, text: str, read=frozenset(), note: str = UNMARKED_N
                 out.append(line[last:m.end()])
                 last = m.end()
                 continue
+            # B16 Tur 5 (BL31): önünde boşluk, ardında harf olan düz tırnak kapanış değil iç sözün açılışıdır
+            # ("… münâsebetiyle "Dört Nokta"yı …"): dış sözün başıyla eşleşmesi söz değildir, söz ortasına işaret girmez
+            if m.group(1) == '"' and m.group(2)[-1:].isspace() and line[m.end():m.end() + 1].strip():
+                out.append(line[last:m.end()])
+                last = m.end()
+                continue
             # işaret aynı cümlede biraz sonra geliyorsa ("… sözü geçer [[…]].") söz işaretlidir
             tail = re.split(r"[\"“«]|[.!?](?:\s|$)", line[m.end():], maxsplit=1)[0]
             if TRANSLATION_BEFORE.search(line[:m.start()]):          # S13.17: satır içi tercüme
