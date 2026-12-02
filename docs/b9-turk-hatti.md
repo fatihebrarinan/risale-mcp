@@ -6,23 +6,25 @@ işaretlere bakılmamıştı.
 
 **Yol** (kullanıcının kararı, 2026-12-02): Diyanet'in metni toplu indirilmez (Başkanlığın reddi, 2026-11-12). Türk
 hattı Tanzil'in Medine metniyle karakter karakter karşılaştırıldı (`scripts/b9-turk-hat.py` →
-`data/interim/b9/karsilastirma.md`). Diyanet'in sitesinden küçük bir örneklem alınacaktı, ama birkaç âyeti sitenin
-API'sinden çekme isteği bu oturumun izin katmanında reddedildi. Örneklem yapılmadı (aşağıda "Açık kalan").
+`data/interim/b9/karsilastirma.md`). Belirsiz işaretler için kullanıcının izniyle Diyanet'in sitesinde beş sayfada
+(2:7–16, 2:101–102, 3:23, 7:8, 7:206, 18:1) kelimelerin metni okundu (tarayıcıda, okuyucu gibi; sitenin API'si
+yanıtlarını şifreliyor, o yol kullanılmadı). İkinci bir Türk hattı kaynağı da arandı (aşağıda 5).
 
 ## Kısa sonuç
 
 1. **Metin sağlam.** Harekeler 218.421 harfte Medine'yle aynı. Bütün farklar iki yazım geleneğinin bilinen
    ayrılıklarından geliyor (aşağıda 1). risaleoku'nun Türk hattında bir hareke hatası bulunmadı.
 2. **Gösterim bozuk.** risaleoku Türk hattının işaretlerini (çeker esre, Secâvendî durakları, sekte, secde, rükû)
-   Unicode'un Medine işaretlerinin kod noktalarıyla ama **kendi yazı tipinin çizdiği anlamlarla** kodlamış. Biz bu metni
+   Unicode'un Medine işaretlerinin kod noktalarıyla ama **Diyanet'in Hamdullah yazı tipinin çizdiği anlamlarla**
+   kodlamış. Biz bu metni
    standart yazı tipiyle (Noto Naskh) gösteriyoruz. Yazı tipi her kod noktasının Unicode şeklini çizdiği için okuyucu
    birçok işareti yanlış şekilde, bazılarını da başka bir anlamla görüyor. Ayrıca risaleoku'nun yazı tipine ait birkaç
    karakter (cüz numaraları, secde işareti) metne karışmış. Bu durum okuma platformunu, masayı, D5 sayfalarını ve S16.4'ten
    beri sohbetin âyet bloğunu ve Kaynaklar panelini etkiliyor.
-3. **Düzeltmesi kolay ve yalnız görüntüyü ilgilendiriyor.** `kuran_turk.py`'de bir dönüşüm tablosu yeterli: işaretler
-   standart Unicode karşılıklarına çevrilir, artıklar atılır. Adres, eşleme ve araçlar Tanzil'e dayandığı için hiçbirine
-   dokunulmuyor. Deneme dönüşümü Noto Naskh'ta bir Türk mushafı gibi görünüyor (`data/interim/b9/bugun.png` ile
-   `deneme-donusum.png`).
+3. **Düzeltme yalnız görüntüyü ilgilendiriyor.** `kuran_turk.py` işaretleri Diyanet'in kendi sitesinde kullandığı
+   standart Unicode'a çevirir, artıkları atar (aşağıda 3, 4). Adres, eşleme ve araçlar Tanzil'e dayandığı için hiçbirine
+   dokunulmuyor. Diyanet'in işaretlerinin bir kısmı (ص, ق, قف, ع, sekte, kasr, medd) Noto Naskh'ta yok: bunları çizen
+   bir yazı tipi gerekiyor. Önce ve sonra: `data/interim/b9/bugun.png`, `deneme-donusum.png`.
 
 ## 1. Harekeler: fark yok, gelenek farkı var
 
@@ -33,8 +35,7 @@ API'sinden çekme isteği bu oturumun izin katmanında reddedildi. Örneklem yap
 | Durak işaretinden önce mîm-i cem' | 6 | Türk hattı durma hâlini yazar (`اَبْنَٓاءَهُمْۢ`), Medine geçişi (`أَبْنَآءَهُمُ ۘ`) |
 | İmâle, işmam, sekte, sıla | 4 | 11:41, 12:11, 18:1, 25:69: iki hat bu özel okuyuşları farklı işaretliyor |
 
-25:69 `ف۪يه۪۫`'de ه iki işaret taşıyor (çeker esre ve `U+06EB`). Bu, bütün metinde benzeri olmayan tek yer. risaleoku'nun
-kendi yazı tipinde bile tuhaf görünebilir, örneklemde bakılacaklar listesinde.
+25:69 `ف۪يه۪۫`'de ه çeker esre ve medd taşıyor (sılada uzun okunan zamir): Diyanet'in kodlamasında anlamlı, hata değil.
 
 ## 2. Metne karışan artıklar (kesin hata)
 
@@ -45,53 +46,53 @@ kendi yazı tipinde bile tuhaf görünebilir, örneklemde bakılacaklar listesin
 | Sekte `۔` (U+06D4) | Hafs'ın dört sektesi: 18:1, 36:52, 75:27, 83:14 | Tire benzeri bir nokta. 36:52'de kelimenin içine düşmüş (`مَرْقَدِنَ۔اۢ`), harf bağı kopuyor |
 | Görünmez bağ kesici (U+200C) | 15 yer | Çoğu zararsız (elif ya da dal'dan sonra). 27:36'da `اٰتٰينِ‌ىَ` rasmda olmayan bir ى'yi kopuk gösteriyor |
 
-## 3. İşaretlerin anlamı: risaleoku'nun kodlaması
+## 3. İşaretlerin anlamı ve Diyanet'in kodlaması
 
-Aynı iskelet konumunda iki hattın durak işaretleri yan yana kondu (tam tablo `karsilastirma.md` 2. bölümde). Sıklık,
-yer (âyet sonu ya da âyet içi), Medine'yle örtüşme ve Fâtiha'nın bilinen Türk mushafı işaretleri (2, 3, 6. âyetlerin
-sonunda لا, 4 ve 5'in sonunda ط) birlikte okununca şu çıkıyor:
+risaleoku'nun metni Diyanet'in "Shaikh Hamdullah Mushaf" yazı tipinin kodlamasındadır (aynı kodlama bir GitHub deposunda
+ve kuranmeali.com'da da var, aşağıda 5). Diyanet kendi sitesinde ise aynı metni **standart Unicode** ile verir. Beş
+sayfadaki kelimeler iki kodlamayı bire bir eşledi:
 
-| Kod noktası | Sayı | Unicode'daki şekli (bizde görünen) | risaleoku'daki anlamı | Güven |
-|---|---:|---|---|---|
-| U+06EA `۪` | 10.012 | harfin altında küçük boş halka | **çeker esre** | kesin (`الرَّح۪يمِ`) |
-| U+06EB `۫` | 249 | harfin üstünde boş halka | **çeker ötre** (`مُسْتَهْزِؤُ۫نَ`, `دَاوُ۫دَ`), ama `اُو۫تُوا`'da vavın üstünde | ötreden sonra kesin, vavın üstünde belirsiz |
-| U+06DC `ۜ` | 3.514 | küçük س | **ط** (vakf-ı mutlak) | çok kuvvetli: en sık işaret, Fâtiha tutuyor |
-| U+06D9 `ۙ` | 1.393 | لا | **لا** | kesin |
-| U+06DA `ۚ` | 1.659 | ج | **ج** | kesin |
-| U+06DB `ۛ` | 46 | üç nokta | **muânaka** | kesin (2:2 iki hatta aynı) |
-| U+06E2 `ۢ` | 82 | küçük م | **م** (vakf-ı lâzım) | kuvvetli (Medine'nin lâzımıyla 19 yerde örtüşüyor) |
-| U+06D8 `ۘ` | 228 | küçük م | **ز** (mücevvez) olmalı | orta. Bizde lâzım (م) diye görünüyor, anlamı ters |
-| U+06D6 `ۖ` | 159 | صلى | ص, ق, قف ya da صل'den biri | belirsiz |
-| U+06D7 `ۗ` | 103 | قلى | ص, ق, قف ya da صل'den biri | belirsiz |
-| U+06E0 `۠` | 85 | dik dikdörtgen sıfır | bir durak işareti (`لَكُمْ۠`, `تَخَفْ۠`) | belirsiz |
-| U+06DF `۟` | 445 | yuvarlak sıfır (Medine'de "okunmaz") | **rükû (ع)**: hep âyet sonunda, 2:7, 2:20, 2:29… | kuvvetli. Bizde son harf "okunmaz" gibi görünüyor |
-| U+06EC `۬` | 486 | dolu halka | **okunmayan harf** (`اُو۬لٰٓئِكَ`, `اَنَا۬`) | kuvvetli |
-| U+06E8 `ۨ` | 34 | küçük ن | **nûn-u kutnî** (`يَوْمَئِذٍۨ الْحَقُّ`) | kesin, şekli de yakın |
+| İşaret | risaleoku (Hamdullah) | Noto Naskh'ta bugün görünen | Diyanet'in sitesi | Örnek |
+|---|---|---|---|---|
+| çeker esre | U+06EA | altta halka | U+0656 | 2:7 `عَظٖیمٌ` |
+| ط (mutlak) | U+06DC | küçük س | U+0615 | 2:7 `سَمْعِهِمْؕ` |
+| ز (mücevvez) | U+06D8 | küçük م (lâzım gibi) | U+0617 | 2:7 `غِشَاوَةٌؗ` |
+| ص (murahhas) | U+06D6 | صلى | U+08D5 | 2:16 `بِالْهُدٰىࣕ` |
+| ق (kîle) | U+06D7 | قلى | U+08D7 | 2:101 `الْكِتَابَࣗ` |
+| قف | U+06E0 | dikdörtgen sıfır | U+08DE | 2:102 `خَلَاقٍࣞ` |
+| م (lâzım) | U+06E2 | küçük م | U+06D8 | 2:8 `بِمُؤْمِنٖینَۘ` |
+| لا, ج, muânaka | U+06D9, U+06DA, U+06DB | doğru | aynı | 2:14 |
+| ع (rükû) | U+06DF | "okunmaz" halkası | U+08D6 | 2:7 |
+| kasr (okunmayan harf) | U+06EC | dolu halka | U+10EFE | 2:16 `اُو𐻾لٰٓئِكَ` |
+| medd | U+06EB | üstte halka | U+10EFF (ötre kalır) | 2:14 `مُسْتَهْزِؤُ𐻿نَ`, 3:23 `اُو𐻿تُوا` |
+| nûn-u kutnî | U+06E8 | küçük ن | U+08D9 | 7:8 `یَوْمَئِذٍࣙ` |
+| sekte | U+06D4 | tire | U+10EFD | 18:1 `عِوَجًا𐻽ؕ` |
+| secde | U+069A `ښ` | Peştuca harf | satır içinde yok | 7:206 |
 
-Okuyucunun bugün gördüğü en ağır yanlışlar şunlar: çeker esre 10 bin yerde dikey çizgi yerine harfin altında halka,
-3.500 ط küçük bir س, 228 ز (büyük ihtimalle) lâzım işareti م, rükû işareti son harfin "okunmaz" olduğunu söyleyen
-Medine işareti gibi.
+U+10EFD–10EFF, Diyanet'in 2018 mushafına dayanan Unicode önerisiyle (L2/21-133) 2022'de eklenen "Türkiye'de kullanılan
+Kur'ân işaretleri"dir. Diyanet ye harfini Farsça ی (U+06CC) yazar, risaleoku Arapça ي, bu fark görüntüde yok, dokunulmadı.
 
-## 4. Düzeltme önerisi (karar sizin)
+## 4. Yapılan
 
-`kuran_turk.py`'de görüntü için dönüşüm. `turk.json` yeniden üretilir, sonra platform, masa ve sohbet yeniden kurulur.
-Adres ve araçlar değişmez.
+- `kuran_turk.display` (`kuran_turk.py`): bütün işaretler Diyanet'in standart kodlamasına çevrilir, cüz numaraları
+  atılır (yerleri `juz`), rükû yerleri `ruku`'da da tutulur, secde Unicode'un `۩`'ı (Diyanet satır içinde göstermez,
+  bizde kalır). `turk.json` yeniden üretildi: 6236 âyet, iskelet yine Tanzil'le aynı. Testler `tests/test_kuran_turk.py`.
+- **Risale metinleri:** onlar da çeker esreyi U+06EA ile taşıyor (Sözler'de 2.652, külliyatta ≈29 bin). `text` asla
+  değişmediği için düzeltme yazı tipindedir: sitenin, sohbetin, okuma platformunun ve masanın Noto Naskh'ında U+06EA
+  çeker esrenin glifine bağlandı (`scripts/naskh-turk.py`; Tanzil'in tek U+06EA'sı 11:41'deki imâlede de dikey esre
+  görünür). Sohbette Arapça yazı tipi sırası bizim Naskh'la başlar (yerelde Amiri olan okuyucuda da aynı görünsün).
+- **Açık kalan:** U+08D5, U+08D6, U+08D7, U+08DE, U+08D9 ve U+10EFD–10EFF Noto Naskh'ta yok. Kur'ân metni bunları
+  çizen bir yazı tipiyle gösterilmeli. SIL'in Scheherazade New'u (OFL, 4.500) üç Türk işaretini de açıkça destekliyor.
+  İndirmek kullanıcının iznine bağlı. Yazı tipi gelene kadar yeni `turk.json` yayına gönderilmemeli: bu işaretler kutu
+  olarak görünür.
+- Risale metinlerindeki öbür Hamdullah işaretleri (âyet alıntılarında ط için U+06DC, Sözler'de 20 kez) ayrı bir bakış
+  ister: bu kod noktası Risale'de sekte de olabilir.
 
-- **Kesin olanlar hemen yapılabilir:** cüz numaraları atılır. Secde `ښ` → `۩` (U+06E9). Sekte `۔` → `ۜ` (U+06DC,
-  Unicode'un sekte işareti; 36:52'de elifin ardına). Çeker esre U+06EA → U+0656. Ötreden sonraki U+06EB → U+0657.
-  ط U+06DC → U+0615 (küçük ط). Okunmaz harf U+06EC → U+06DF. Yön karakterleri ve rasmda olmayan 27:36 ى'si için ayrı
-  karar. Noto Naskh bu kod noktalarının hepsini çiziyor. Deneme görüntüsünde çeker esre, ط, ز ve sekte doğru şekilde.
-- **Belirsizler örneklemden sonra:** `ۘ` (ز?), `ۖ`, `ۗ`, `۠` ve vavın üstündeki `۫`. Bunlar için bir mushafta 5 yere
-  bakmak yeter: 2:7 `غِشَاوَةٌ`'dan sonra (ۘ), 2:16 `بِالْهُدٰى`'dan sonra (ۖ), 2:101 `الْكِتَابَ`'dan sonra (ۗ),
-  2:102 `مِنْ خَلَاقٍ`'tan sonra (۠), 3:19 `اُو۫تُوا الْكِتَابَ`'ın vavı (۫).
-- **Rükû işareti:** Türk mushafında kenarda duran ع. Satır içinde göstermenin yolu yok, önerim atmak.
+## 5. İkinci bir Türk hattı kaynağı
 
-## Açık kalan
-
-- **Diyanet örneklemi yapılamadı.** Diyanet'in sitesindeki API'den (`kuran.diyanet.gov.tr/api/v2/ayet/<sûre>/<âyet>`)
-  birkaç âyet çekme isteği izin katmanında reddedildi. Belirsiz beş işaret için üç yol var: (a) isteğe izin vermeniz
-  (yalnız yukarıdaki 5 âyet ve sitenin işaret açıklamaları, `isaretciler`), (b) bu 5 yere basılı bir mushafta sizin
-  bakmanız (bir dakika), (c) risaleoku'ya yazı tiplerinin işaret tablosunu sormak.
-- **Yan bulgu (B9'un dışında):** Risale metinleri de çeker esreyi U+06EA ile taşıyor (Sözler'de 2.652, İşârât'ın
-  Arapçasında 986 kez; erisale ve risaleoku kendi yazı tipleriyle gösteriyor). Bizim sayfalarımızda o da halka olarak
-  görünüyor. Aynı dönüşüm gösterim katmanında Risale metnine de uygulanabilir, ama `text` alanı değişmemeli.
+Web'de makinece okunur, Diyanet'ten bağımsız bir Türk hattı metni bulunamadı. Bulunanların hepsi Diyanet'ten türeme:
+github.com/alperenugus/Kuran (Diyanet'in mushaf sayfasından alınmış, iki kodlamayla, CC BY 4.0 diyor ama Diyanet
+yeniden yayına izin vermedi) ve kuranmeali.com (Hamdullah kodlaması, lisans notu yok). Hayrat Neşriyat'ın Kur'ân'ı
+yalnız sayfa resmi. Öbür adaylar resim, Medine hattı ya da erişilemez. risaleoku Diyanet'ten bağımsız elimizdeki tek
+metin olarak kalıyor. İkinci kaynak gerekirse Hayrat'a izin ve metin için yazılabilir. Bu kaynaklar yalnız karşılaştırma
+için anılır, hiçbiri kullanılmadı.

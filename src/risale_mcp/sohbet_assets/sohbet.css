@@ -225,7 +225,7 @@ main > * { max-width: 760px; margin-left: auto; margin-right: auto; }
 .ref:hover { text-decoration: underline; }
 .ref.kotu { color: var(--bad); }
 .isaret { color: var(--muted); font-size: .75em; vertical-align: super; }
-[dir="rtl"], .ar { font-family: "Amiri", "Scheherazade New", "Noto Naskh Arabic", var(--serif); font-size: 1.15em; }
+[dir="rtl"], .ar { font-family: "Sohbet Naskh", "Amiri", "Scheherazade New", "Noto Naskh Arabic", var(--serif);   /* B9: önce bizim Naskh (çeker esre) */ font-size: 1.15em; }
 
 .durum { font-size: .86rem; color: var(--muted); margin: 6px 0; display: flex; gap: 8px; align-items: center; }
 .durum::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--accent);

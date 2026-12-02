@@ -515,8 +515,9 @@ def build(only: str | None = None) -> list[str]:
     (OUT / "usul.html").write_text(USUL.read_text(encoding="utf-8"), encoding="utf-8")
     (OUT / "fonts").mkdir(exist_ok=True)
     font = ROOT / "scripts" / "oku-fonts" / "NotoNaskhArabic-Regular.ttf"
-    if not (OUT / "fonts" / "naskh.ttf").exists():
-        (OUT / "fonts" / "naskh.ttf").write_bytes(font.read_bytes())
+    dest = OUT / "fonts" / "naskh.ttf"
+    if not dest.exists() or dest.read_bytes() != font.read_bytes():     # B9: çeker esreli yazı tipi gelince yenilenir
+        dest.write_bytes(font.read_bytes())
         (OUT / "fonts" / "OKUBENI.md").write_bytes((font.parent / "OKUBENI.md").read_bytes())
     return done
 
