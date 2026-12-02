@@ -94,6 +94,27 @@ def test_part_works_hide_paragraph_ids():
 
 
 @pytest.mark.skipif(not DB.exists(), reason="klasik veritabanı yok")
+def test_part_works_cursor_is_first_part():
+    """B16 Tur 14 (BS74): parça birimli eserde `next_cursor` sonraki sayfanın ilk parçasıdır; model parça
+    numarasından kurduğu imleci verince de okuma sürer (önceden paragraf imleciydi, `…/p034` hata veriyordu)."""
+    lib, section = Library(DB), "serhul-makasid/5/5"
+    parts, cursor, pages = [], None, 0
+    while True:
+        r = lib.read_section(section, cursor=cursor, max_words=200)
+        ids = [s["id"] for it in r["items"] for s in it.get("sentences", [])]
+        if cursor is not None:
+            assert ids[0] == cursor
+        parts += ids
+        pages += 1
+        if not (cursor := r["next_cursor"]):
+            break
+    assert pages > 1 and len(parts) == len(set(parts))
+    mid = parts[len(parts) // 2]
+    r = lib.read_section(section, cursor=mid, max_words=200)
+    assert mid in [s["id"] for it in r["items"] for s in it.get("sentences", [])]
+
+
+@pytest.mark.skipif(not DB.exists(), reason="klasik veritabanı yok")
 def test_part_cut_at_page_end_is_marked():
     """B16 Tur 3 (C4): Merâkı'da p004 sayfanın sonunda cümle ortasında biter ve p003'ün sözünü sürdürür."""
     lib = Library(DB)

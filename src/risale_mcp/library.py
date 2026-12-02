@@ -657,9 +657,29 @@ class Library:
             " WHERE n.work = ? AND n.ord BETWEEN ? AND ? ORDER BY p.ord",
             (root["work"], root["ord"], root["last_ord"])).fetchall()
 
+        # B16 Tur 14 (BS74): parça birimli eserde paragraf kimliği gösterilmez (C2), ama `next_cursor` paragraftı:
+        # `…/p014` imleci "34.–43. parça" sayfasını açıyordu, model "sonraki sayfa 34. parçadan" diye `…/p034`
+        # verdi ve hata aldı (aynı biçimde iki ayrı numaralama). Bu eserlerde imleç sayfanın ilk parçasıdır;
+        # parça kimliği de, eski paragraf imleci de kabul edilir (parça önce: gösterilen numaralama odur).
+        first_part = {}
+        one = self.conn.execute("SELECT id FROM sentences WHERE work = ? LIMIT 1", (root["work"],)).fetchone()
+        if paragraphs and one and _PART_ID.search(one["id"]):
+            for row in self.conn.execute(
+                    "SELECT s.id, s.paragraph_id FROM sentences s JOIN nodes n ON n.id = s.node_id"
+                    " WHERE n.work = ? AND n.ord BETWEEN ? AND ? AND s.hasiye = 0 ORDER BY s.seq",
+                    (root["work"], root["ord"], root["last_ord"])):
+                if _PART_ID.search(row["id"]):
+                    first_part.setdefault(row["paragraph_id"], row["id"])
         start = 0
         if cursor is not None:
-            start = next((i for i, p in enumerate(paragraphs) if p["id"] == cursor), None)
+            index = {p["id"]: i for i, p in enumerate(paragraphs)}
+            start = None
+            if first_part:
+                para = self.conn.execute("SELECT paragraph_id FROM sentences WHERE id = ?", (cursor,)).fetchone()
+                if para and para["paragraph_id"] in index and _PART_ID.search(cursor):
+                    start = index[para["paragraph_id"]]
+            if start is None:
+                start = index.get(cursor)
             if start is None:
                 raise LibraryError(f"Cursor {cursor!r} is not in section {node_id!r}; pass the next_cursor value as is.")
         # Önce sayfanın paragraflarını seç; cümleleri yalnızca onlar için oku.
@@ -671,6 +691,8 @@ class Library:
             page.append(p)
             words += cost
         next_cursor = paragraphs[start + len(page)]["id"] if start + len(page) < len(paragraphs) else None
+        if next_cursor is not None and first_part:
+            next_cursor = first_part.get(next_cursor, next_cursor)
 
         texts = self._paragraph_texts(page)
         gaps = defaultdict(list)
@@ -718,7 +740,7 @@ class Library:
                 heading_at += 1
 
         # B16 Tur 3 (C2): parça birimli eserde paragraf kimliği (`…/p002`) parça kimliğiyle aynı biçimdedir ve başka
-        # metni gösterir: gösterilmez (kimlikler değişmez; `next_cursor` yine paragraftır).
+        # metni gösterir: gösterilmez (kimlikler değişmez; `next_cursor` Tur 14'ten beri sayfanın ilk parçasıdır).
         parts = any(_PART_ID.search(s["id"]) for t in texts.values() for s in t.get("sentences", []))
         for i, p in enumerate(page):
             headings_until(node_ord[p["node_id"]], continued=cursor is not None and i == 0)
