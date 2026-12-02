@@ -21,7 +21,7 @@ const $ = (id) => document.getElementById(id);
 const els = { list: $("konusma"), empty: $("bos"), form: $("soru-formu"), input: $("soru"), send: $("gonder"),
   fresh: $("yeni"), side: $("yan"), sideList: $("yan-liste"), sideText: $("yan-metin"), sideTitle: $("yan-baslik"),
   back: $("yan-geri"), close: $("yan-kapat"), open: $("yan-ac"), count: $("yan-sayi"), shade: $("perde"),
-  dpath: $("metin-yol"), dsource: $("metin-kaynak"), dbody: $("metin-govde"),
+  dpath: $("metin-yol"), dsource: $("metin-kaynak"), dbody: $("metin-govde"), dtools: $("metin-araclar"),
   left: $("sol"), leftOpen: $("sol-ac"), leftClose: $("sol-kapat"), history: $("gecmis"), title: $("baslik"),
   quota: $("hak"), settings: $("ayarlar"), settingsOpen: $("ayarlar-ac"), settingsClose: $("ayarlar-kapat"),
   keep: $("sakla"), wipe: $("hepsini-sil"), wipeAsk: $("hepsini-sil-onay"), wipeYes: $("hepsini-sil-evet"),
@@ -291,7 +291,7 @@ async function openPlace(button) {
   const lib = button.dataset.lib, ref = button.dataset.ref || "";
   els.dpath.textContent = ref;
   els.dsource.textContent = "";
-  els.dbody.innerHTML = '<p class="small">Yükleniyor…</p>';
+  els.dbody.innerHTML = '<p class="small">Yükleniyor…</p>'; els.dtools.replaceChildren();
   els.sideList.hidden = true;
   els.sideText.hidden = false;
   els.back.hidden = false;
@@ -1625,7 +1625,7 @@ async function openText(piece, focus) {  // parça; `focus` metindeki atfın kay
   const cite = piece ? pieceCite(piece) : src.cite_as;
   els.dpath.textContent = cite || "Adresi bulunamadı";
   els.dsource.textContent = src.source_name ? `Kaynak: ${src.source_name}` : "";
-  els.dbody.innerHTML = '<p class="small">Yükleniyor…</p>';
+  els.dbody.innerHTML = '<p class="small">Yükleniyor…</p>'; els.dtools.replaceChildren();
   els.sideList.hidden = true;
   els.sideText.hidden = false;
   els.back.hidden = false;
@@ -1680,8 +1680,8 @@ async function openText(piece, focus) {  // parça; `focus` metindeki atfın kay
 // ------------------------------------------------------------ tercüme (S21)
 
 // Kullanıcının kararları (2026-11-30, PLANLAR S21): Kaynaklar panelindeki Arapça cümleler istenince Türkçesiyle. Okuyucu
-// metinden bir yer seçer (seçim cümle sınırına genişler); seçmezse düğme ne çevireceğini söyler: panelin cümleleri 8'e
-// sığıyorsa hepsi, değilse koyu (alıntılanan) cümleler, sonra kalanlar. Bir seferde en çok 8 cümle. Metni sunucu
+// metinden bir yer seçer (seçim cümle sınırına genişler); seçmezse yalnız vurgulu (alıntılanan) cümleler (B15.3). Bir
+// seferde en çok 8 cümle. Düğmeler panelin sabit başlığındadır (B15.2: `metin-araclar`). Metni sunucu
 // kimlikten alır, tercüme her cümlenin altında "Yapay zekâ tercümesi" damgasıyla durur, kopyalanırken de damgası gider.
 // Okuyucu bir kez çevirtince Türkçe açık kalır (tarayıcıda `TR_KEY`): panel açılırken önbellekteki tercümeler metinle
 // gelir (`metin?tr=1`, hak düşmez); "Türkçesini gizle" kapatır. Risale'nin Arapça eserinde önce yayımlanmış Türkçesi.
@@ -1709,6 +1709,9 @@ function tx(tag, cls, text) {            // el() HTML basar; burada yalnız düz
   return e;
 }
 
+// B15.2: sabit başlıkta uzun yol üç satıra kısalır, dokununca açılır
+els.dpath.addEventListener("click", () => els.dpath.classList.toggle("acik"));
+
 function trAll() { return [...els.dbody.querySelectorAll("p.cumle[data-id]")]; }
 function trDone(p) { return !!p.dataset.tr; }
 
@@ -1720,16 +1723,17 @@ function trSelected() {                  // seçimin dokunduğu Arapça cümlele
   return trAll().filter((p) => range.intersectsNode(p));
 }
 
-// Seçimsiz basışın hedefi ve düğmenin adı birlikte (ne yazıyorsa onu yapsın)
+// Seçimsiz basışın hedefi ve düğmenin adı birlikte (ne yazıyorsa onu yapsın). B15.3 (kullanıcının kararı, 2026-12-02):
+// seçim yoksa yalnız vurgulu (alıntılanan) cümleler; bütün metin ya da sıradaki cümleler çevrilmez (uzun sürüyordu),
+// daha fazlasını isteyen o yeri seçer. Vurgulu cümle kalmadıysa düğme seçmeyi söyler (`ask`).
 function trTargets() {
   const chosen = trSelected().filter((p) => !trDone(p));
   if (trSelected().length) return { list: chosen.slice(0, TR_MAX), label: `Seçtiğiniz yerin Türkçesi (${Math.min(chosen.length, TR_MAX)} cümle)`, chosen: true };
-  const all = trAll(), open = all.filter((p) => !trDone(p));
+  const open = trAll().filter((p) => !trDone(p));
   if (!open.length) return { list: [], label: "" };
-  if (all.length <= TR_MAX && open.length === all.length) return { list: open, label: "Bütün metnin Türkçesi" };
   const marked = open.filter((p) => p.querySelector("mark"));
-  if (marked.length) return { list: marked.slice(0, TR_MAX), label: `Koyu cümlelerin Türkçesi (${Math.min(marked.length, TR_MAX)})` };
-  return { list: open.slice(0, TR_MAX), label: open.length <= TR_MAX ? "Kalan cümlelerin Türkçesi" : `Sıradaki ${TR_MAX} cümlenin Türkçesi` };
+  if (marked.length) return { list: marked.slice(0, TR_MAX), label: marked.length === 1 ? "Vurgulu cümlenin Türkçesi" : `Vurgulu yerin Türkçesi (${Math.min(marked.length, TR_MAX)} cümle)` };
+  return { list: [], label: "Çevirmek için bir yer seçin", ask: true };
 }
 
 function trLabel() {
@@ -1737,7 +1741,9 @@ function trLabel() {
   if (!button || button.disabled) return;
   const t = trTargets();
   button.textContent = t.label || "Hepsi çevrildi";
-  button.hidden = !t.list.length;
+  button.hidden = !t.list.length && !t.ask;
+  button.classList.toggle("bekler", !!t.ask);
+  button.setAttribute("aria-disabled", t.ask ? "true" : "false");
   const hide = $("tercume-gizle");
   if (hide) hide.hidden = !els.dbody.querySelector(".tercume");
 }
@@ -1774,10 +1780,10 @@ function translationBar(published, ready) {
     hide.type = "button";
     hide.id = "tercume-gizle";
     hide.addEventListener("click", hideTranslations);
-    const hint = tx("span", "small", "Yalnız bir yeri çevirmek için önce onu seçin. Tercümeyi yapay zekâ yapar.");
-    bar.append(button, hide, hint);
+    bar.append(button, hide);
+    els.dbody.prepend(tx("p", "small metin-ipucu", "Çevirmek istediğiniz yeri seçip “Türkçesi”ne basın. Tercümeyi yapay zekâ yapar."));
   }
-  els.dbody.prepend(bar);
+  els.dtools.prepend(bar);
   for (const p of trAll()) if (ready && p.dataset.id in ready) trPut(p, ready[p.dataset.id]);
   trLabel();
 }
@@ -1826,7 +1832,7 @@ async function translateChosen() {
 async function openPublished(pub) {      // Risale'nin Arapça eserinin yayımlanmış Türkçesi (paralel bölümün başı)
   els.dpath.textContent = pub.ref;
   els.dsource.textContent = "";
-  els.dbody.innerHTML = '<p class="small">Yükleniyor…</p>';
+  els.dbody.innerHTML = '<p class="small">Yükleniyor…</p>'; els.dtools.replaceChildren();
   els.sideText.scrollTop = 0;
   try {
     panelReload = () => openPublished(pub);
@@ -1878,8 +1884,9 @@ function lugatBar(turkish, glossary) {
     lugatClose();
     if (panelReload) panelReload();
   });
-  bar.append(button, tx("span", "small", lgOn() ? "Eski bir kelimeye dokununca lügattaki anlamı çıkar." : ""));
-  els.dbody.prepend(bar);
+  bar.append(button);
+  els.dtools.append(bar);
+  if (lgOn()) els.dbody.prepend(tx("p", "small metin-ipucu", "Eski bir kelimeye dokununca lügattaki anlamı çıkar."));
 }
 
 function caretAt(x, y) {

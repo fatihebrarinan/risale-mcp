@@ -330,6 +330,18 @@ main > * { max-width: 760px; margin-left: auto; margin-right: auto; }
 .yan .kaynak { padding: 4px 6px; font-size: .88rem; }
 .yol { margin: 0; font-size: .95rem; color: var(--muted); }
 #metin-kaynak { margin: 2px 0 6px; font-size: .9rem; }
+/* B15.2: kaynağın adı ve Türkçesi, Lügat düğmeleri panelin üstünde sabit (metnin aşağısında da yukarı kaydırmadan) */
+.metin-bas { position: sticky; top: -10px; z-index: 2; background: var(--card); margin: -10px -14px 6px;
+  padding: 10px 14px 6px; border-bottom: 1px solid var(--line); }
+.metin-bas .yol { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden;
+  cursor: pointer; }
+.metin-bas .yol.acik { display: block; }
+.metin-araclar { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .9rem; }
+.metin-araclar:empty { display: none; }
+.metin-araclar .tercume-cubuk, .metin-araclar .lugat-cubuk { margin: 0; padding: 0; border: 0; background: none; }
+#metin-govde .metin-ipucu { margin: 0 0 .3rem; font-family: "Sohbet Naskh", system-ui, sans-serif; font-size: .85rem;
+  color: var(--muted); line-height: 1.4; }
+.tercume-cubuk .tercume-dugme.bekler { border-style: dashed; color: var(--muted); border-color: var(--line); cursor: default; }
 #metin-govde { padding: 4px 0 16px; font-family: var(--serif); font-size: calc(var(--cevap) * .98); line-height: 1.75; }
 #metin-govde .uyari { margin-left: 0; }
 #metin-govde .cumle { margin: .35em 0; }

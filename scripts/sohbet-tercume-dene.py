@@ -33,6 +33,8 @@ async def run(url: str) -> None:
         await page.goto(url + "#ornek")
         await page.wait_for_selector(".cevap")
         await page.wait_for_timeout(800)
+        if await page.locator("#rehber-bildirim-kapat").is_visible():   # ilk girişin rehber bildirimi tıklamayı örter
+            await page.locator("#rehber-bildirim-kapat").click()
         found = False                     # Arapça cümlesi olan ilk kaynak (örnekte İhyâ, Râzî, Mecma')
         refs = page.locator(".cevap .ref")
         at = 0
