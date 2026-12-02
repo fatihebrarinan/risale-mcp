@@ -407,7 +407,8 @@ Kod, veri ve belgeler yerinde durur; ileride bir heyet çıkarsa altyapı hazır
 
 - E9 ve E10 Siyer ve fıkıh (2026-12-02, yayında): klasik sunucusunda 14 eser (dört siyer, dört mezhepten on fıkıh
   kitabı ve Bidâyetü'l-Müctehid), ilim grupları ve mezhep, Shamela'nın metin katmanı; Şemâil hadis kütüphanesinde;
-  fıkıh sınırı talimatta (K5), fetva tuzaklı ölçü seti. Ayrıntı `KAYIT.md` › E9 ve E10.
+  fıkıh sınırı talimatta (K5), fetva tuzaklı ölçü seti; sohbetin örneklerinde Siyer 7, Fıkıh 5 soru. Ayrıntı
+  `KAYIT.md` › E9 ve E10.
 - S22 Sohbetin örnek soruları (2026-12-01): genel sayfada 15 grupta 100 soru (156 adaydan, abonelikle soruldu ve
   puanlandı), yalnız Risale okuyucusunun bilebileceği sorular "Risale-i Nur'dan" modunda (38 soru); her açılışta
   Âyetler ve Hadisler hep var. Siyer grubu E9.4'te genişler. Ayrıntı `KAYIT.md` › S22.

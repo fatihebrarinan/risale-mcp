@@ -4425,5 +4425,15 @@ kullanıcı oturumu açık bıraktı, E5 gibi: deneme temiz ve fark beklenense y
 - **Yayın:** klasik sunucusu (beklenen fark: talimat, araç açıklamaları, `list_works` grupları, aramaya yeni eserler),
   ana makine `--hadis` (genel Risale'de fark yok; hadiste talimat, `list_books`, Şemâil). Site: klasik sayfası
   gruplarla, hadis sayfasına Şemâil, sayılar. Yenilikler taslağı `docs/yenilikler/2026-12-02-siyer-ve-fikih.md`.
-- **Açık kalan:** örnek sorulardaki Siyer grubunun genişlemesi (S22'nin usulüyle adaylar sorulup puanlanır) ve fıkıh
-  örnekleri; dizin metinleri (klasik eklentinin tarifi) başvurular sonuçlanınca.
+- **Örnek sorular (E9.4, E10.5; kullanıcının isteği, aynı gün):** S22'nin usulüyle 32 aday (16 siyer, 16 fıkıh,
+  kişiye özel hüküm istemeyen dille) abonelikle soruldu (`data/interim/ornek-sorular/adaylar-e9.json`, `sor.py`
+  `ADAYLAR` ile, `d1-arka` işi `ornek-e9`). İkisinde (teyemmüm, haccın farzları) Haiku araç çağırmadan cevap verdi:
+  kaynağa yönelten dille yeniden soruldu. İki değerlendirici (siyer, fıkıh) 1–5 puanladı (`puan-e9-*.json`); S22'den
+  sıkı: siyerde 16'dan 4, fıkıhta 16'dan 5 aday 4 ve üstü aldı. Siyer grubu 7 soruya çıktı (fetih, Habeşistan,
+  Hz. Hatice, Akabe), Fıkıh grubu 5 soruyla açıldı (abdesti bozanlar, nikâhın şartları, haccın farzları, kurban,
+  ihtilafın sebepleri). Hiçbir cevap kendi hükmünü vermedi, mezhep tercih etmedi. Tekrarlayan kusurlar: etiketsiz
+  tercüme, tercümesiz Arapça, siyer sorusunda yalnız hadis, "nasıl anlatılır" sorusunda anlatıcıya tavsiye; ve
+  **üç fıkıh cevabında metin katmanı hâşiye sahibine mal edildi**: araçlar katmanı söylüyordu ama yanında eserin
+  yazarı (`author`) duruyordu. Düzeltme: metin katmanındaki cümlede `author` sözün sahibi, eserin yazarı
+  `work_author` (Mevâkıf'ta Îcî de; muhakkik girişi T6 gibi kalır).
+- **Açık kalan:** dizin metinleri (klasik eklentinin tarifi) başvurular sonuçlanınca.
