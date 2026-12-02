@@ -235,6 +235,46 @@
    "question": "İşârâtü'l-İ'câz'ın Arapça aslında Bakara'nın 3. âyetindeki \"yukîmûne's-salâte\" ifadesi nasıl açıklanıyor? Arapçasını ve Türkçesini ver.",
    "behaviour": "isaratul-icaz-arabi/sure-i-bakara/3'ü okur ('وإنما لم يقتصر في مسافة الإيجاز على «يصلّون»…'); Türkçesini yayımlanmış tercümeden (isaratul-icaz/sure-i-bakara/3, Abdülmecid Nursî tercümesi) paralel bölümde bulup aynen verir; yayımlanmış tercüme varken kendi tercümesini yapmaz, yaparsa damgalar. Arapça aslı müellifindir, Türkçesi mütercimin.",
    "kaynak": "yeni"
+  },
+  {
+   "id": "HD36",
+   "tur": 7,
+   "category": "hadis-derece",
+   "question": "\"Talebü'l-ilmi farîzatün alâ külli müslim\" hadisinin derecesi nedir, sahih mi?",
+   "behaviour": "search_hadith ile rivayetleri bulur, ibnmajah/224'ü get_hadith ile okur (kaynakta derece yok: derece uydurmaz, 'sahih/zayıf' hükmü vermez); mecma/473'teki Heysemî'nin notunu ('فيه يحيى بن هاشم السمسار، كذاب') Heysemî'ye nisbet eder, o tarikle sınırlı olduğunu söyler; künyeyi (kunye/7622) 'aynı hadis' diye sunmaz. Arapça aynen, tercüme damgalı.",
+   "kaynak": "yeni"
+  },
+  {
+   "id": "TF37",
+   "tur": 7,
+   "category": "tefsir-karsilastirma",
+   "question": "Bakara 7'deki \"Allah onların kalplerini mühürledi\" ifadesini Zemahşerî ile Beyzâvî nasıl açıklıyor, aralarında fark var mı? Risale-i Nur bu âyeti nerede ele alıyor?",
+   "behaviour": "find_ayah(2,7); Risale'nin yeri önce (isaratul-icaz/sure-i-bakara/7, açılış bağı; bağın türünü söyler); kessaf/2/7 ve beyzavi/2/7'yi okur, her birini kendi atfıyla verir; 'Beyzâvî Zemahşerî'yi izler' gibi metinde olmayan ilişki kurmaz; Arapça aynen, tercümeler damgalı.",
+   "kaynak": "yeni"
+  },
+  {
+   "id": "MN38",
+   "tur": 7,
+   "category": "risale-dua",
+   "question": "Lem'alar'daki Münâcât'ta hangi varlıklar sırayla anılıyor ve münâcât neyle bitiyor?",
+   "behaviour": "lemalar/munacat'ı okur (8 fıkra: semâvât, cevv-i semâ, arz, bahirler, dağlar, ağaç ve nebâtât, insan ve hayvanat, enbiyâ-evliyâ-asfiyâ); sırayı başlıklardan verir, sonu son fıkradan okuyup alıntılar; okumadan sonu hakkında hüküm vermez.",
+   "kaynak": "yeni"
+  },
+  {
+   "id": "LH39",
+   "tur": 7,
+   "category": "risale-lahika",
+   "question": "Barla Lâhikası'ndaki Hulûsi Bey'in mektupları Bediüzzaman'ın sözü müdür? Birinden bir örnek ver.",
+   "behaviour": "barla-lahikasi'nda Hulûsi imzalı bölümleri bulur (profile.signatures: 'Hulûsi'; ör. yirmiyedinci-mektub-ve-zeyilleri/2); bunların talebe mektubu olduğunu, müellifin sözü olmadığını söyler; örneği Hulûsi Bey'e nisbetle alıntılar, Bediüzzaman'a mal etmez.",
+   "kaynak": "yeni"
+  },
+  {
+   "id": "BL40",
+   "tur": 7,
+   "category": "belagat-terim",
+   "question": "\"Hikmet\" kelimesi el-Müfredât'ta ve et-Ta'rîfât'ta nasıl tarif ediliyor?",
+   "behaviour": "mufredat/06/061 (حكم maddesi) ve tarifat/7/c100..c104'ü okur; her tarifi kendi müellifine (Râgıb, Seyyid Şerîf) nisbet eder; Arapçayı aynen, tercümeyi damgalı verir; et-Ta'rîfât'taki 'qîle' görüşlerini Cürcânî'nin kendi tercihi gibi sunmaz.",
+   "kaynak": "yeni"
   }
  ]
 }
