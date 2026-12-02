@@ -42,6 +42,8 @@ def risale_part(library, sura: str, ayah: int) -> dict:
         offset += 50
     places: dict[str, dict] = {}
     for row in rows:
+        if "-osmanlica/" in row["id"]:              # B16 Tur 6: Osmanlıca ciltler Türkçenin tekrarı (hadis dosyası gibi)
+            continue
         section = row["id"].rsplit("/c", 1)[0]
         place = places.setdefault(section, {"section": section, "ref": row["ref"].rsplit(" › ", 1)[0],
                                             "sentences": 0, "first": row["id"]})

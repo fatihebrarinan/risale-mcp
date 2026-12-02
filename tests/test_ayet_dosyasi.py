@@ -24,6 +24,19 @@ def test_verse_mode_opens_tafsir_and_has_its_tool():
     assert "Hadis" not in kip.libraries
 
 
+def test_risale_part_leaves_out_ottoman_volumes():
+    """B16 Tur 6 (AR35): Bakara 2:3'ün yerlerinin üçü Osmanlıca ciltlerdi (Türkçenin tekrarı); hadis dosyası gibi atılır."""
+    class Lib:
+        def find_ayah(self, sura, ayah, limit=50, offset=0):
+            ids = ["isaratul-icaz/sure-i-bakara/3/iman-i-bilgayb/c001", "isaratul-icaz-osmanlica/003/c187",
+                   "isaratul-icaz-osmanlica/003/c188", "sozler/2/c002"]
+            return {"total": 4, "links": [], "results": [{"id": i, "ref": i.replace("/", " › ") + " › 1. cümle"}
+                                                         for i in ids]}
+    part = ayet_dosyasi.risale_part(Lib(), "2", 3)
+    assert [p["section"] for p in part["_all_places"]] == ["isaratul-icaz/sure-i-bakara/3/iman-i-bilgayb", "sozler/2"]
+    assert part["quoted_places"] == 2
+
+
 def test_verse_places_is_a_clickable_list_with_read_marks():
     import json
     page = {"tefsir": [{"work": "razi", "unit": "razi/2/255", "author": "Râzî", "title": "Mefâtîh", "words": 4920},
