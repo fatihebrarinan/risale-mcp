@@ -490,6 +490,8 @@ def check(checker, text: str, read: frozenset[str] | set[str] = frozenset(), for
     text, cyrillic = latin_words(text)
     text = _marks_before_translation(_translations_out_of_blocks(_split_blocks(strip_own_sources(text))))
     if foreign is not None:
+        if foreign_read:
+            text = _prefix_marks(checker, text, foreign_read)  # B16 Tur 7
         text = _foreign_quote_fixes(text)                      # S14.4
     text, unmarked = unmarked_quotes(checker, text, read,
                                      UNMARKED_NOTE_LIBRARIES if foreign is not None else UNMARKED_NOTE, question)
@@ -709,6 +711,17 @@ def _prefix_foreign(checker, ident: str, foreign_read) -> str:
     libs = {r.split(":", 1)[0] for r in foreign_read
             if (local := r.split(":", 1)[1]) == first or first.startswith(local + "/") or local.startswith(first + "/")}
     return f"{libs.pop()}:{ident}" if len(libs) == 1 else ident
+
+
+def _prefix_marks(checker, text: str, foreign_read) -> str:
+    """B16 Tur 7 (BL40): öneksiz yazılmış öbür kütüphane işareti (`[[mufredat/06/061/c008]]`) metinde de önekli olur.
+    Önek denetimden önce eklendiği için S14.4'ün onarımları (`_foreign_quote_fixes`: Arapça eserin işaretinin önündeki
+    tırnaklı Türkçe söz modelin tercümesidir, alıntı sayılmaz) öneksiz işareti görmüyordu: söz "doğrulanamadı" alıyordu."""
+    def one(m: re.Match) -> str:
+        ident = _risale_id(m.group(1))
+        new = _prefix_foreign(checker, ident, foreign_read)
+        return f"[[{new}]]" if new != ident else m.group()
+    return MARK.sub(one, text)
 
 
 def _read_spelling(kutuphane: str, local: str, foreign_read) -> str | None:

@@ -47,6 +47,24 @@ def test_prefix_foreign():
     assert sohbet._prefix_foreign(checker, "yok/1", read) == "yok/1"                          # hiçbir yerde okunmadı
 
 
+def test_unprefixed_foreign_mark_gets_translation_fix():
+    """B16 Tur 7 (BL40): öneksiz yazılmış klasik işaretinin önündeki tırnaklı Türkçe söz modelin tercümesidir: önek
+    metne de yazılınca S14.4'ün onarımı onu görür, söz alıntı diye denetlenmez ("doğrulanamadı" almaz)."""
+    conn = sqlite3.connect(":memory:")
+    conn.executescript("CREATE TABLE sentences (id TEXT); CREATE TABLE nodes (id TEXT);"
+                       "INSERT INTO sentences VALUES ('sozler/10/c001');")
+    checker = SimpleNamespace(library=SimpleNamespace(conn=conn))
+    read = {"klasik:mufredat/06/061"}
+    text = ('Râgıb ayırır: "Hüküm, bir şeyi başka bir şey hakkında söylemektir" [[mufredat/06/061/c008]]. '
+            'Risale: "Bu dünya bir misafirhanedir" [[sozler/10/c001]]')
+    fixed = sohbet._foreign_quote_fixes(sohbet._prefix_marks(checker, text, read))
+    assert "[[klasik:mufredat/06/061/c008]]" in fixed and '"Hüküm' not in fixed
+    assert '"Bu dünya bir misafirhanedir" [[sozler/10/c001]]' in fixed        # Risale'nin alıntısı dokunulmaz
+    found = {i: q for i, q, _ in sohbet.marks(fixed)}
+    assert found["klasik:mufredat/06/061/c008"] is None
+    assert found["sozler/10/c001"] == "Bu dünya bir misafirhanedir"
+
+
 def test_wrong_library_hint():
     assert "hadis_get_hadith with id='bukhari/1'" in sohbet.wrong_library_hint("get_hadith", {"id": "bukhari/1"})
     assert "klasik_get_passage" in sohbet.wrong_library_hint("get_passage", {"id": "serhul-mevakif/5/2/6/c210"})
