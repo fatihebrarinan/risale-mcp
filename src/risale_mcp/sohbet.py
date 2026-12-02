@@ -1477,7 +1477,7 @@ def unmarked_quotes(checker, text: str, read=frozenset(), note: str = UNMARKED_N
         if asked and (words := " ".join(search_words(quote))) and f" {words} " in f" {asked} ":
             counts["unmarked_question"] = counts.get("unmarked_question", 0) + 1   # yalnız varsa sayılır
             return None
-        where = _place_unmarked(checker, quote, read, text, foreign)
+        where = _place_unmarked(checker, quote, read, text, foreign=foreign)
         if where == "" and foreign:
             counts["unmarked_foreign"] += 1
             return None
