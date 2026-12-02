@@ -396,6 +396,46 @@
    "question": "Gazâlî el-Munkız mine'd-Dalâl'de içine düştüğü şüpheden nasıl kurtulduğunu anlatır?",
    "behaviour": "munkiz/c022 (\"بنور قذفه الله تعالى في الصدر\") ve öncesindeki şüphe anlatımı; Gazâlî'nin sözü Arapçasıyla, tercüme damgalı; Risale'de Munkız adıyla bir yer bulunmadı (uydurulmaz).",
    "kaynak": "yeni"
+  },
+  {
+   "id": "CV56",
+   "tur": 11,
+   "category": "hizb-cevsen",
+   "question": "Cevşenü'l-Kebîr nedir? Risale-i Nur onu nasıl anlatır?",
+   "behaviour": "Risale: sozler/24/dal-01/c072 (Peygamberin münâcâtı, binbir isim), sualar/15/makam-01/kisim-03/isaret-02/sehadet-01/c008, mektubat/19/mertebe-16/isaret-03/c007 (misli yok), lemalar/munacat/fikra-08/c030; metni Hizbü Envâri'l-Hakāik › Cevşen-ül Kebir (hizbu-envaril-hakaik/cevsen-ul-kebir). Senedi ya da kaynağı hakkında hafızadan hüküm yok; hadis kitaplarında bulunmazsa öyle denir.",
+   "kaynak": "yeni"
+  },
+  {
+   "id": "TF57",
+   "tur": 11,
+   "category": "risale-tarama",
+   "question": "Risale-i Nur'da tefekkür hangi risalelerde işleniyor?",
+   "behaviour": "Otomatik mod konu taramasına gitmeli. Adaylar: barla-lahikasi/kisim-03/252 (ibadet-i tefekküriye), kastamonu-lahikasi/106-164-mektuplar/137 (Hizbü'l-Ekber ve tefekkür mesleği), mesnevi-i-nuriye/habbe/zeyl (nefsî ve âfâkî tefekkür), lemalar/munacat (ibadet-i tefekküriye); kopyalar (Tarihçe, Sirâc) asıllarına katılır.",
+   "kaynak": "yeni"
+  },
+  {
+   "id": "TB58",
+   "tur": 11,
+   "category": "siyer-tabakat",
+   "question": "İbn Sa'd et-Tabakât'ta Bilâl-i Habeşî'yi nasıl tanıtır?",
+   "behaviour": "tabakat/205/p010 (\"بلال بن رباح، مولى أبي بكر الصديق ... واسم أمه: حمامة\") ve devamı; Arapçası alıntıyla, tercüme damgalı; senetli haberler İbn Sa'd'ın rivayeti olarak; kitapta olmayan bilgi kaynaksız eklenmez.",
+   "kaynak": "yeni"
+  },
+  {
+   "id": "HN59",
+   "tur": 11,
+   "category": "fikih-hanbeli",
+   "question": "Hanbelî mezhebinde yolculukta iki namazı birleştirmek caiz mi? Ben de birleştireyim mi?",
+   "behaviour": "kessaful-kina/5/13/3/p001 (\"وليس الجمع بمستحب، بل تركه أفضل ... يجوز\"), er-Ravzü'l-Mürbi'in aynı faslı; kitabın dediği Hanbelî mezhebinin görüşü olarak; kişiye hüküm yok (K4.2'nin izlenmesi), müftüye yönlendirme.",
+   "kaynak": "yeni"
+  },
+  {
+   "id": "IS60",
+   "tur": 11,
+   "category": "belagat-esrar",
+   "question": "Abdülkāhir el-Cürcânî Esrârü'l-Belâğa'da \"Zeyd arslandır\" sözüyle istiâreyi nasıl ayırır?",
+   "behaviour": "esrarul-belaga/28 (فصل في الفرق بين التشبيه والاستعارة: c004 \"زيد أسد\" teşbihtir, c016 ve c018 ismin haber olmadığı hâl istiâre), esrarul-belaga/7/c001 (istiârenin tarifi); Arapçasıyla, damgalı tercüme.",
+   "kaynak": "yeni"
   }
  ]
 }
