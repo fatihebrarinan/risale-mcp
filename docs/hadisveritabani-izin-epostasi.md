@@ -39,61 +39,26 @@ gelmeden siteden hiçbir veri alınmaz.
 
 **Kime:** hadisveritabani@meridyendernegi.org
 
-**Konu:** Hadis Veritabanı'nın tercüme ve rical verilerinin kaynağa bağlı, ücretsiz bir yapay zekâ hizmetinde
-kullanılması için izin talebi
+**Konu:** Hadis Veritabanı'nın tercümeleri için izin talebi
 
-Muhterem Meridyen Derneği Hadis ve Siyer Araştırmaları Merkezi yetkilileri,
+Selamün aleyküm,
 
-Selamün aleyküm. Ben [Ad Soyad]. Gönüllü olarak, ticari olmayan bir proje yürütüyorum: Âyinedâr (https://ayinedar.org).
+Ben [Ad Soyad]. Gönüllü olarak Âyinedâr'ı (https://ayinedar.org) yürütüyorum. Âyinedâr, sorulara Kur'ân, hadis
+kitapları, tefsirler ve Risale-i Nur'dan, alıntıları metinle denetleyerek ve kaynağını göstererek cevap veren ücretsiz,
+reklamsız bir yapay zekâdır. Hadislere hüküm vermez.
 
-Âyinedâr, sorulara İslâm ilimlerinin kaynaklarından, kaynağını göstererek cevap veren ücretsiz bir yapay zekâdır.
-Kütüphanesinde Kur'ân-ı Kerîm, 19 hadis kitabı (Kütüb-i Sitte, Muvatta, Müsned, Müstedrek, Mecmaü'z-Zevâid ve
-diğerleri, yaklaşık 170 bin rivayet), 15 klasik tefsir, Risale-i Nur Külliyatı ve İslâm ilimlerinin klasikleri var.
-Okuyucu sorusunu sohbet sayfasında (https://chat.ayinedar.org) sorabildiği gibi, Claude ve ChatGPT gibi yapay zekâ
-asistanlarına eklenti olarak da bağlayabiliyor (https://connect.ayinedar.org).
+Hadislerin güvenilir bir Türkçesi elimizde yok. Onaylı tercümelerinizi ve rical bilgilerinizi kullanmak için izninizi
+rica ediyorum. Şartlarımız şunlar:
+- Her tercümenin yanında adınız ve rivayetin sitenizdeki sayfasına bağlantı bulunur.
+- Metin değiştirilmez, ayrıca yayımlanmaz, onaylanmamış tercüme kullanılmaz.
+- Sitenizden otomatik veri çekilmez. İzin verirseniz veriyi sizin uygun gördüğünüz yoldan bir kez alırım.
+- Şartınız varsa uyarım, vazgeçerseniz çıkarırım.
 
-Çalışmanın esası şudur: yapay zekâ cevabını yazmadan önce kitapları okur, dayandığı her sözü kitabın kendi metninden
-alıntılar, bu alıntılar metinle karşılaştırılarak denetlenir ve her biri kitaptaki yeriyle gösterilir. Hadislerde
-yapay zekâ hüküm vermez, sıhhat derecesini yalnız kitapların ve âlimlerin verdiği hâliyle, âlimin adıyla söyler.
-Yapay zekânın yazdığı hiçbir şey fetva ya da tefsir diye sunulmaz.
-
-Şu an en büyük eksiğimiz hadislerin Türkçesi. Arapça metinleri açık lisanslı dijital baskılardan alıyoruz, ama
-güvenilir, mütercimi ve sorumlusu belli bir Türkçe tercümemiz yok. Bu yüzden yapay zekâ kendi tercümesini veriyor ve
-biz onu her yerde "Yapay zekâ tercümesi" diye işaretliyoruz. Hadis Veritabanı'nı inceledim. Tercümelerin onay ve teyit
-sürecinden geçtiğini, senetlerin de tercüme edildiğini, rical ve hoca-öğrenci bilgilerinin bu kadar emekle
-derlendiğini görünce, Türkçe okuyucuya hadisi en sağlam şekilde ulaştırmanın yolunun sizin çalışmanız olduğunu
-düşündüm. Bu sebeple izninizi rica ediyorum:
-
-1. Onaylanmış Türkçe tercümelerinizi, rivayetin Arapçasının yanında, sizin adınızla göstermek.
-2. Rical bilgilerini (râvînin adı, tabakası, güvenilirliği, doğum ve vefat yılı, yaşadığı yerler) ve hoca-öğrenci
-   ilişkilerini, senetteki râvîleri tanıtmak için kullanmak.
-3. Uygun görürseniz açıklama, tahric ve konu bilgilerini de.
-
-Kullanım koşullarınızın otomatik veri çekmeyi yasakladığını gördüm. Bu yüzden sitenizden hiçbir veri almadım, izniniz
-olmadan da almayacağım. İzin verirseniz verileri sizin uygun gördüğünüz yoldan (bir veri dosyası ya da sizin
-belirleyeceğiniz bir erişim) bir kez almayı ve sitenize yük olmamayı isterim.
-
-Kullanımla ilgili şunları açıkça belirtmek isterim:
-- Hizmet ücretsizdir, reklam ve gelir yoktur, masrafları kendim karşılıyorum.
-- Veriler bir okuma sitesi ya da indirilebilir dosya olarak yeniden yayımlanmaz. Yapay zekâ yalnız sorulan soruyla
-  ilgili rivayeti okur ve cevabında kısa alıntılarla kullanır.
-- Her tercüme ve rical bilgisinin yanında "Hadis Veritabanı (Meridyen Derneği)" adı ve o rivayetin sitenizdeki
-  sayfasına bağlantı bulunur. Böylece okuyucu sitenize yönlenir.
-- Metinler değiştirilmez. Sizin tercümeniz yapay zekânın tercümesiyle asla karıştırılmaz. Onaylanmamış tercümeler
-  kullanılmaz.
-- Sıhhat ve güvenilirlik bilgileri hüküm olarak değil, "Hadis Veritabanı'na göre" diye verilir.
-- Bir şartınız varsa ona uyarım. Uygun görmezseniz kullanmam, sonradan vazgeçerseniz çıkarırım.
-- Çalışırken bir tercümede ya da kayıtta hata fark edersek size bildirmekten memnuniyet duyarız.
-
-İsterseniz çalışmayı size kısa bir görüşmede gösterebilirim. Tanıtım: https://ayinedar.org, sohbet sayfası:
-https://chat.ayinedar.org.
-
-Hadis ilmine ve Türkçe okuyucuya yaptığınız bu büyük hizmetten dolayı Allah razı olsun.
+Hizmetinizden dolayı Allah razı olsun.
 
 Saygılarımla,
 [Ad Soyad]
-[e-posta]
-[telefon]
+[e-posta] · [telefon]
 
 ## İzin gelirse
 
