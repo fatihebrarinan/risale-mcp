@@ -30,11 +30,11 @@ def test_every_listed_work_is_present():
         "mugnil-muhtac", "fethul-muin", "kessaful-kina", "ravzul-murbi", "merakil-felah", "mecmaul-enhur",
         "hasiyetud-desuki", "reddul-muhtar"]
     assert sum(w.group == "osmanlica" for w in WORKS) == 16
-    # Müfessirlerin eserleri ayrı sayılır: MVP'nin 13 tefsiri (`docs/mvp-kitaplar.md`); genel çıkış kararına (M7)
-    # kadar hepsi yalnız yerelde.
+    # Müfessirlerin eserleri ayrı sayılır: MVP'nin 13 tefsiri (`docs/mvp-kitaplar.md`), E6'da Elmalılı ve
+    # el-Bahru'l-Muhît; genel çıkış kararına (M7) kadar hepsi yalnız yerelde.
     assert {w.slug for w in WORKS if w.collection is Collection.TEFSIR} == {
         "beyzavi", "taberi", "maturidi", "kessaf", "razi", "kurtubi", "nesefi", "ibnkesir", "celaleyn", "durr",
-        "ebussuud", "bursevi", "alusi"}
+        "ebussuud", "bursevi", "alusi", "elmalili", "bahr"}
     assert all(w.private for w in WORKS if w.collection is Collection.TEFSIR)
     assert {w.slug for w in risale if w.private} == {"el-mesnevi-el-arabi-harekeli", "esasat-i-nuriye", "siracun-nur-hayrat",
                                                     "hizmet-rehberi-ve-dusturlari"}

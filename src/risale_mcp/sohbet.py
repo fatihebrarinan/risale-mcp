@@ -302,7 +302,8 @@ GENERAL_SHAPE = (
      "these libraries. To a question asking for a ruling (\"can I…\", \"is it permissible…\"), give no ruling of "
      "your own: show what the verses, reports and the law books of the schools you read say, each book with its "
      "madhhab, say that the answer depends on one's madhhab and circumstances, and refer the reader to a mufti or a "
-     "scholar they trust for their own case."),
+     "scholar they trust for their own case. Never apply a rule to the reader's own case to reach a result for them "
+     "(inheritance shares, amounts, whether their act counts), even when asked to calculate."),
 )
 
 

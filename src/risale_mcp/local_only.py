@@ -35,6 +35,7 @@ RAW_ROLES = {
     "sanadset": "Hadis katmanı (Aşama 14): CC BY 4.0, eşleşen rivayetler sunucuya gider",
     "hadith_api": "Hadis katmanı (Aşama 14): Unlicense; âlimlerin dereceleri",
     "openiti": "Hadis kitapları (Kütüb-i Sitte, Muvatta; bâblı): CC BY-NC-SA 4.0, kitaplar yerelde; okumayla bulunan rivayetler sunucuda (`docs/izinler.md`)",
+    "archive_org": "Tefsir sunucusu: Elmalılı'nın Hak Dîni Kur'ân Dili (E6; telifi düşmüş, `docs/izinler.md`)",
     "risaleoku": "Kullanılmıyor: sitenin kapanan eski sayfaları, karşılaştırma için",
     "yeniasya": "Kullanılmıyor: bozuk kodlu PDF metni, karşılaştırma için",
 }

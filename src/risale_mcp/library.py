@@ -15,6 +15,7 @@ Okuma birimleri:
 import json
 import re
 import sqlite3
+import threading
 from collections import defaultdict
 from itertools import accumulate
 from pathlib import Path
@@ -281,6 +282,33 @@ def _in_books(report_ids: list[tuple[str, str]], books: set[str]) -> bool:
     return any(title in titles for _, title in report_ids)
 
 
+class _Rows(list):
+    """Kilit içinde okunmuş sorgu sonucu: imleç gibi kullanılır (`fetchone`, `fetchall`, döngü)."""
+
+    def fetchone(self):
+        return self[0] if self else None
+
+    def fetchall(self) -> list:
+        return list(self)
+
+
+class LockedConnection:
+    """Paylaşılan bağlantı (2026-12-02): MCP SDK eşzamanlı araç çağrılarını ayrı iş parçacıklarında çalıştırır, hepsi
+    aynı `sqlite3.Connection`'ı kullanır (`check_same_thread=False`); aynı anda iki sorgu Python'un sqlite3 modülünde
+    "SystemError: … returned NULL without setting an exception" veriyordu (sohbetin paralel ölçümünde, klasik veritabanı
+    büyüyünce). Her sorgu kilit içinde çalışır ve sonucu tamamen okunur; bağlantı yalnız okumadır."""
+
+    def __init__(self, conn: sqlite3.Connection) -> None:
+        self._conn, self._lock = conn, threading.Lock()
+
+    def execute(self, *args) -> _Rows:
+        with self._lock:
+            return _Rows(self._conn.execute(*args).fetchall())
+
+    def __getattr__(self, name):
+        return getattr(self._conn, name)
+
+
 class Library:
     def __init__(self, path: Path = DB_PATH, vectors_dir: Path | None = None) -> None:
         self.path = path
@@ -300,7 +328,7 @@ class Library:
         version = self.path.stat().st_mtime_ns if self.path.exists() else None
         if self._conn is None or version != self._version:
             self.close()
-            self._conn, self._version = connect(self.path), version
+            self._conn, self._version = LockedConnection(connect(self.path)), version
         return self._conn
 
     def close(self) -> None:
