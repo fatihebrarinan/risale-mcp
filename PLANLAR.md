@@ -77,8 +77,7 @@ Sıra kullanıcının kararıdır. Sıranın ve "Sıradaki"nin tarihli geçmiş 
 süren**. Biten adım buraya yazılmaz ("Son adım", "Önceki adım" yok): "Biten"e tek satır, ayrıntısı `KAYIT.md`'ye.
 Haber ve kararlar ilgili işin maddesine ya da "Bekleyen"e yazılır. `tests/test_planlar.py` denetler. Eski notlar
 `KAYIT.md` › "Sıradaki'nin notları".
-- **Şu an: B15**: B15.1–B15.7'nin verisi (hadis ve genel veritabanı) yayın için kullanıcının onayını bekliyor; kodu
-  2026-12-02'de S13.19.3'ün `deploy.sh --code`'uyla gitti (aşağıda B15 maddesi). Sonra B15.8.
+- **Şu an: B15.8** (cevap kusurlarının ölçüsü donar; B15.1–B15.7 2026-12-02'de yayında).
 - **Kullanıcıdan beklenen:** E9/E10'un Yenilikler taslağı (`yenilikler/2026-12-02-siyer-ve-fikih`); A6'nın okuması (lab.ayinedar.org › Okumalar › `a6-orneklem`: her tefsirden 6 lemma ve
   Elmalılı'dan 12 paragraf); `b3-sinir-kor` okuması artık gerekmiyor (model bölmesi bırakıldı). İki duyuru taslağı okunup yayımlanır (önizleme lab.ayinedar.org › Okumalar › Yazı
   taslakları; `python3 scripts/site-uret.py yayinla yenilikler/<ad> --gonder`): `arapca-metnin-turkcesi`,
@@ -184,12 +183,9 @@ Tefsir verisine D5 kuyruğu durunca tek dokunuş (B3, E6): D5 2026-11-30'da bitt
 
 - B15 **Düzeltmeler ve cevapların sık görülen kusurları** (kullanıcının isteği, 2026-12-02). Alt adımlar sırasıyla;
   B15.1–B15.7 kullanıcının 2026-12-02 önerileri (5 ve 6'da görüş istendi, plan onaylandı), B15.8–B15.10 cevap kusurları.
-  - B15.1–B15.7 **bitti (2026-12-02)**; ayrıntı `KAYIT.md` › "Kimlikli işler" › B15.1–B15.7. **Kodu yayında, verisi
-    değil:** S13.19.3'ün `scripts/deploy.sh --code`'u (2026-12-02 12.16) depodaki bütün kodu gönderdi: sohbetin
-    B15.6–B15.7'si, eklenti sayfaları ve hadis sunucusunun yeni talimatı (İbn Hibbân'da Şuayb el-Arnaût) canlıda, ama
-    hadis.db ve genel veritabanı eski (İbn Hibbân'da Elbânî katmanı duruyor). Kalan:
-    `DEPLOY_EXPECT="find_hadith" HADIS_EXPECT="instructions list_books semantic_search" scripts/deploy.sh --hadis`
-    (yerel veritabanları B15.5'ten sonra kurulmuş, 11.39).
+  - B15.1–B15.7 **bitti ve yayında (2026-12-02)**; ayrıntı `KAYIT.md` › "Kimlikli işler" › B15.1–B15.7. Kodu
+    S13.19.3'ün `deploy.sh --code`'uyla (12.16), verisi kullanıcının onayıyla `deploy.sh --hadis` ile (12.23; iki araç
+    çıktısı kaydında fark yok, sunucudaki hadis.db yerelle aynı).
   - B15.8 **Cevap kusurlarının ölçüsü donar:** aşağıdaki kusurlu cevapların soruları ölçü seti olur; değişiklikten önce
     ve sonra aynı sorular sorulur, kullanıcı yan yana okur. Cevaplar eklenti yolundan (`claude -p`, Haiku, dört
     bağdaştırıcı) ve sohbetten (`sohbet olc`); ikisi ayrı ölçülür.
