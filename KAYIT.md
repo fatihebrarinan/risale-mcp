@@ -1623,8 +1623,10 @@ onaylıyorum, c onaylıyorum, d uygun, B11 biçim ve kapsam önerilerin uygun, B
   kodlamada (ط 1.044, kasr 264…): sohbette görüntüde çevrilir (`sohbet.js` › `quranText`), eski cevapların âyet
   blokları da. **Yayın (2026-12-02, kullanıcının onayı):** B16 ile birlikte tam deploy
   (`yayin-20261202-153716`, yalnız talimat farkı), platform yerelden, masa taslak sunucusunda (`d1-arka.sh` işi
-  `masa-b9`: kod ve `turk.json` önce oraya gönderildi, `d1-masa.py --hepsi` ve `oku-veri.py --gonder`). Not: taslak
-  sunucusunun veritabanları yereldekinden eski (`taslak-sunucu.sh ozet`), platform orada 13 müfessirle kuruluyor (yerelde 15). İkinci Türk hattı kaynağı: bağımsız olanı yok (Hayrat'a
+  `masa-b9`: kod ve `turk.json` önce oraya gönderildi, `d1-masa.py --hepsi` ve `oku-veri.py --gonder`). Taslak
+  sunucusunun veritabanları yereldekinden eskiydi (platform orada 13 müfessirle kuruluyordu): `taslak-sunucu.sh veri`
+  ile eşitlendi (tefsir dışında `ozet` aynı; tefsirde ikisi de 15 eser, aynı cümle sayısı), platform sunucuda yeniden
+  kuruldu ve gönderildi (`oku-b9`, 15 müfessir). Masa eşitlemeden önceki veriyle kuruldu. İkinci Türk hattı kaynağı: bağımsız olanı yok (Hayrat'a
   yazılabilir).
 - B11 **Kaynakçada kaynak adı.** `cite`'ın kaynakça satırı kaynağın adıyla biter: "[1] Sözler › … › “…” (e-Risale)";
   ad eserin izin kaydından (`works.permission` → `permissions.SOURCE_LABELS`; yerel profilde risale.online ve
