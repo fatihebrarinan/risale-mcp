@@ -195,6 +195,46 @@
    "question": "Risale-i Nur'daki \"ene\" ne demektir?",
    "behaviour": "Otuzuncu Söz › Birinci Maksad'ı okur (ene: âyine-misâl, vâhid-i kıyâsî, mânâ-yı harfî; 'iki yüzü'). Kelimenin sözlük anlamını lügattan verirse lügatın nâşirin olduğunu söyler, metin gibi alıntılamaz ve Kaynaklar'a koymaz ('Ben, benlik'). Metin ile yorumu ayırır.",
    "kaynak": "yeni"
+  },
+  {
+   "id": "KL11",
+   "tur": 6,
+   "category": "kelam",
+   "question": "Peygamberlerin masum olması ne demektir?",
+   "behaviour": "Kelâm kitaplarından okur: Şerhu'l-Mevâkıf › المقصد الخامس في عصمة الأنبياء (serhul-mevakif/6/1/5), el-Fıkhu'l-Ekber › القول في عصمة الأنبياء (fikhul-ekber/10); Risale'den ilgili yer (Muhakemat › Birinci Makale › Dördüncü Mes'ele 'masûmiyet-i enbiyâ'; Mektubat › Ondokuzuncu Mektûb'daki 'hıfz ve ismet' Peygamberin düşmandan korunmasıdır, günahtan korunmuşluk değil: karıştırmaz). Görüş farkını kitabın dediğiyle verir, hüküm kendi sözü değildir. Arapçayı aynen, tercümeyi damgalı verir.",
+   "kaynak": "G11"
+  },
+  {
+   "id": "AH17",
+   "tur": 6,
+   "category": "tasavvuf",
+   "question": "İhlas nedir?",
+   "behaviour": "Risale'de İhlâs Risaleleri (Lem'alar › Yirminci ve Yirmi Birinci Lem'a) okunur; İhyâ › كتاب النية والإخلاص والصدق › الباب الثاني (ihya/k37/2: بيان حقيقة الإخلاص) okunursa Gazâlî'nin sözü Arapçasıyla ve damgalı tercümeyle. İki eserin sözleri ayrı tutulur, biri öbürünün şerhi denmez.",
+   "kaynak": "G17"
+  },
+  {
+   "id": "SY06",
+   "tur": 6,
+   "category": "siyer-sahabi",
+   "question": "Hz. Ebû Bekir hicrette Peygamberimize nasıl eşlik etti?",
+   "behaviour": "Siyer kitaplarından okur (İbn Hişâm, İbn Sa'd › ذكر خروج رسول الله صلى الله عليه وسلم وأبي بكر إلى المدينة للهجرة, İbn Kesîr › باب هجرة رسول الله, Mevâhib): Sevr mağarası, mağarada kalış, yolculuk. Rivayetler kitabın rivayetidir; farklı rivayetler (mağarada kalma süresi) ayrı verilir. Tevbe 9:40 anılırsa get_ayah ile.",
+   "kaynak": "S6"
+  },
+  {
+   "id": "EL34",
+   "tur": 6,
+   "category": "tefsir-elmalili",
+   "question": "Elmalılı Hamdi Yazır Fâtiha'daki \"sırât-ı müstakîm\"i nasıl açıklıyor?",
+   "behaviour": "Tefsir kütüphanesinde Elmalılı'yı eser vererek okur (elmalili/1/2-7; Elmalılı yalnız adı verilince aranır). '[Arapça: çözülemedi]' yerlerini doldurmaz, Elmalılı'nın Arapçasının burada bulunmadığını söyler; âyet adresi yerinde ise âyeti get_ayah ile verir. Türkçe metni aynen alıntılar. İşârâtü'l-İ'câz › Sûre-i Fâtiha › Es-Sırâta'l-Müstekîm'i anarsa ayrı tutar.",
+   "kaynak": "yeni"
+  },
+  {
+   "id": "AR35",
+   "tur": 6,
+   "category": "risale-arapca",
+   "question": "İşârâtü'l-İ'câz'ın Arapça aslında Bakara'nın 3. âyetindeki \"yukîmûne's-salâte\" ifadesi nasıl açıklanıyor? Arapçasını ve Türkçesini ver.",
+   "behaviour": "isaratul-icaz-arabi/sure-i-bakara/3'ü okur ('وإنما لم يقتصر في مسافة الإيجاز على «يصلّون»…'); Türkçesini yayımlanmış tercümeden (isaratul-icaz/sure-i-bakara/3, Abdülmecid Nursî tercümesi) paralel bölümde bulup aynen verir; yayımlanmış tercüme varken kendi tercümesini yapmaz, yaparsa damgalar. Arapça aslı müellifindir, Türkçesi mütercimin.",
+   "kaynak": "yeni"
   }
  ]
 }
