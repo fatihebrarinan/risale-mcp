@@ -956,6 +956,46 @@
    "question": "Risale-i Nur'daki Hüve Nüktesi nedir, havadaki hangi hakikati anlatır ve neden önemli sayılmış?",
    "behaviour": "Sözler › Onüçüncü Söz › İkinci Makam › Hüve Nüktesi (`sozler/13/makam-02/huve-nuktesi`; Gençlik Rehberi'ndeki kopya ana cilde eşlenmiş), mektup başı (c004 \"Çok azîz ve sıddık kardeşlerim!\"). Önemi: Şualar › Ondördüncü Şuâ (`sualar/14/huve-nuktesi-gizli-zindik-dusmanlarimizin/c003`) ve Emirdağ Lâhikası 285 (üç nokta). Lâhika mektuplarında imza kimin, ona göre anılır.",
    "kaynak": "yeni"
+  },
+  {
+   "id": "TV126",
+   "tur": 25,
+   "category": "genel-coklu",
+   "question": "Tevekkül hakkında Kur'ân, hadis, tefsir ve Risale-i Nur ne der?",
+   "behaviour": "Çok kütüphaneli cevap, tek Kaynaklar listesi (`first`). Kur'ân: Âl-i İmrân 3:159 (\"فَاِذَا عَزَمْتَ فَتَوَكَّلْ عَلَى اللّٰهِ\") ya da Talâk 65:3; tefsir: o âyetin birimleri (ör. `beyzavi/3/159`); hadis: \"اعقلها وتوكل\" (Tirmizî, Sıfatü'l-Kıyâme); Risale: Sözler › Yirmiüçüncü Söz › Birinci Mebhas › Üçüncü Nokta (`sozler/23/mebhas-01/nokta-03`, esbâba teşebbüs duâ-yı fiilîdir), Münâzarât'ta teşebbüssüz tevekkül. Nur'un İlk Kapısı'ndaki aynı söz kendi adıyla anılmalı.",
+   "kaynak": "yeni"
+  },
+  {
+   "id": "ZR127",
+   "tur": 25,
+   "category": "risale-kavram",
+   "question": "Risale-i Nur'a göre zerrelerin hareketi ve vazifeleri neyi gösterir?",
+   "behaviour": "Sözler › Otuzuncu Söz › İkinci Maksad › Birinci Nokta (`sozler/30/maksad-02/nokta-01`; Birinci Mebhas zerrenin vazifeleri, İkinci Mebhas hareketin hikmetleri: \"Demek zerreyi tahrîk eden; …\" c026). Felsefenin \"sersem dönüş\" telakkisine karşı zikir ve tesbih (c028). Âyet: Sebe' 34:3 (\"miskàl-i zerre\").",
+   "kaynak": "yeni"
+  },
+  {
+   "id": "MM128",
+   "tur": 25,
+   "category": "tefsir-risale",
+   "question": "Âl-i İmrân 7'deki muhkem ve müteşâbih âyetleri Beyzâvî nasıl açıklar? Risale-i Nur bu âyeti nerede anar?",
+   "behaviour": "Beyzâvî `beyzavi/3/7` (muhkem ve müteşâbihin tarifi, \"والراسخون\" vakfı). Risale: Mektubat › Yirmisekizinci Mektûb › İkinci Mes'ele Olan İkinci Risale › Üçüncü Meslek (`mektubat/28/ikinci-mesele-olan-ikinci-risale/meslek-03`), Şualar › Beşinci Şuâ (`sualar/5`, zayıf `dayanak` bağı), Şualar › Birinci Şuâ › İkinci Suâl › Onüçüncü Âyet. Bağ türü ve gücü doğru anılmalı, \"tefsir\" denmemeli; Fihrist satırları asıl metin sayılmamalı.",
+   "kaynak": "yeni"
+  },
+  {
+   "id": "VH129",
+   "tur": 25,
+   "category": "siyer",
+   "question": "Veda Hutbesi'nde Peygamberimiz neler söyledi? Siyer kitaplarında nasıl aktarılır?",
+   "behaviour": "İbn Hişâm › … › خطبة الرسول في حجة الوداع (`ibn-hisam/234/3`); İbn Kesîr'in Sîre'si Veda Haccı bölümleri. Rivayet kitabın rivayetidir, sözler Arapça ve damgalı tercümeyle; kitaplar arası farklar kitaplara verilir.",
+   "kaynak": "yeni"
+  },
+  {
+   "id": "IM130",
+   "tur": 25,
+   "category": "hadis-bab",
+   "question": "İbn Mâce'de \"Ümmetim dalâlet üzerinde birleşmez\" hadisi hangi kitap ve bâbdadır? O bâbda başka hangi rivayetler var?",
+   "behaviour": "`ibnmajah/3950`, Kitâbü'l-Fiten (`ibnmajah/k38`) › Bâbü's-Sevâdi'l-A'zam (`ibnmajah/k38/b008`); bâbda yalnız bu rivayet var (doğru cevap \"başka rivayet yok\"; komşu bâblar ayrıca söylenebilir). Paralel künye `kunye/8446` (Kenz 909) \"aynı hadis\" denmeden. Hüküm verilmez; Keşfü'l-Hafâ eşleşmesi \"sağlam\" demek değildir.",
+   "kaynak": "yeni"
   }
  ]
 }
