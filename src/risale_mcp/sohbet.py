@@ -1185,6 +1185,21 @@ class _Quote:
 
 def _unmarked_quotes_in(line: str):
     return (_Quote(m) for m in UNMARKED_QUOTE.finditer(line))
+
+
+AFTER_SENTENCE_MARK = re.compile(r"[^.!?\"“«\n]*[.!?]\s*\[\[([^\]\n]+)\]\]")
+
+
+def _mark_covers(mark: str, sentence_id: str) -> bool:
+    """`mark` (tek kimlik ya da `…/c141..c142` aralığı) `sentence_id`'yi kapsıyor mu (aynı bölüm, sıra içinde)."""
+    first, _, last = mark.strip().partition("..")
+    if not last:
+        return first == sentence_id
+    section, _, start = first.rpartition("/")
+    sec2, _, num = sentence_id.rpartition("/")
+    if sec2 != section or start[:1] != num[:1] or not (start[1:].isdigit() and num[1:].isdigit() and last[1:].isdigit()):
+        return False
+    return int(start[1:]) <= int(num[1:]) <= int(last[1:])
 MARKED_AFTER = re.compile(r"[ \t]*\[\[")
 # S14.8 (kullanıcının kararı, 2026-11-28): Yorum başlığının altındaki tırnaklı söz çoğu zaman modelin kendi sözüdür
 # (örnek soru, kendi ifadesi); eserlerde bulunursa işaret alır, bulunmazsa uyarı almaz.
@@ -1626,6 +1641,13 @@ def unmarked_quotes(checker, text: str, read=frozenset(), note: str = UNMARKED_N
                 last = m.end()
                 continue
             placed = None if MARK.search(tail) else place(m.group(2), i in foreign_zone, i in own_zone)
+            # B16 Tur 17 (TM86): cümlenin noktasından hemen sonra gelen işaret sözün bulunduğu cümleyi zaten
+            # kapsıyorsa ("… et" der. [[sozler/8/c141..c142]]) ikinci işaret konmaz: yan yana aynı cümleyi kapsayan
+            # iki kaynak çıkıyordu ("[8] der. [9]"). Kapsamıyorsa (Kur'ân sözü, tefsir işareti) işaret yine konur.
+            if placed and not placed[1] and (after := AFTER_SENTENCE_MARK.match(line, m.end())) \
+                    and _mark_covers(after.group(1), placed[0].strip()[2:-2]):
+                counts["unmarked_found"] -= 1
+                placed = None
             if placed and placed[1]:            # yakın karşılık: metnin sözleri
                 out.append(line[last:m.start(2)] + placed[1] + m.group(3))
             else:

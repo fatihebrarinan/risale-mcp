@@ -1428,6 +1428,19 @@ def test_unmarked_quran_phrase_goes_to_the_verse(checker):
 
 
 @needs_db
+def test_mark_right_after_the_sentence_belongs_to_its_quote(checker):
+    """B16 Tur 17 (TM86): cümlenin noktasından hemen sonra gelen işaret o cümledeki sözün işaretidir; söz ayrıca
+    aranırsa aynı cümleyi kapsayan ikinci kaynak çıkıyordu ("[8] der. [9]")."""
+    line = ('Yazar, ayrıntıları okuyana bırakır ve "incelerini sen kendin istihrâc et" der. [[sozler/8/c141..c142]] '
+            "Buna göre fark nereye baktıklarındadır.")
+    text, counts = sohbet.unmarked_quotes(checker, line)
+    assert text == line and counts["unmarked_found"] == 0
+    # işaretsiz cümlede söz yine aranır
+    text, counts = sohbet.unmarked_quotes(checker, 'Yazar "incelerini sen kendin istihrâc et" der. Sonra başka söz.')
+    assert counts["unmarked_found"] == 1 and "[[sozler/8/c142]]" in text
+
+
+@needs_db
 def test_verse_address_above_the_verse_is_not_a_quote(checker):
     """B16 Tur 14 (BS74): âyet işaretinin üstüne alıntı bloğu gibi yazılan adres uyarı almaz."""
     text = "> Kehf Sûresi, 18:65:\n\n[[kuran:18:65]]\n"
