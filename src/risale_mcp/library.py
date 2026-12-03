@@ -1358,10 +1358,13 @@ class Library:
         hidden = () if work or group else tuple(sorted(self.search_excluded))
         try:
             expanded = False
-            by_work = fts.count_by_work(self.conn, query, group=group, collection=collection, exclude=hidden)
+            # B16 Tur 20 (HS101): eser verilince karar o eserin sayısıyla verilir; "altı hastalık" başka eserde geçtiği
+            # için Hutbe-i Şâmiye'de kelime başı denenmiyor ("altı tane hastalıktır" bulunmuyordu), Arapça ipucu çıkıyordu.
+            in_work = (lambda counts: {k: v for k, v in counts.items() if k == work}) if work else (lambda counts: counts)
+            by_work = in_work(fts.count_by_work(self.conn, query, group=group, collection=collection, exclude=hidden))
             if not by_work:            # Türkçe ek: "Beyzavi" dizinde "beyzavinin"; sonuçsuzsa kelime başı olarak bir kez daha
-                retry = fts.count_by_work(self.conn, query, group=group, collection=collection, prefix_all=True,
-                                          exclude=hidden)
+                retry = in_work(fts.count_by_work(self.conn, query, group=group, collection=collection, prefix_all=True,
+                                                  exclude=hidden))
                 if retry:
                     by_work, expanded = retry, True
             hits = fts.search(self.conn, query, work=work, group=group, limit=limit, offset=max(offset, 0),
