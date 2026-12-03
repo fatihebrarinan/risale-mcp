@@ -852,8 +852,11 @@ def source_name(checker, ident: str) -> str | None:
 def _heading_quote(node, quote: str) -> bool:
     """Bölüm kimliğinin ardındaki alıntı bölümün başlığı ya da alt başlığı mı (C13: alt başlık alıntılanmıştı)."""
     from risale_mcp.citations import _key
-    q = _key(quote)
-    return bool(q) and any(q in _key(t) for t in (node.ref.rsplit(" › ", 1)[-1], node.subtitle or "") if t)
+    # B16 Tur 21 (AM110): "…" ile kısaltılmış alt başlık ("Denizli Hapsinin Bir Meyvesi… iki Cuma gününün mahsulüdür")
+    # bütün hâliyle aranınca bulunmuyor, kaynak "Adresi bulunamadı ⚠ doğrulanamadı" oluyordu: parçalar ayrı ayrı aranır.
+    parts = [q for q in (_key(p) for p in re.split(r"…|‥|\.\.\.", quote)) if q]
+    return bool(parts) and any(all(q in _key(t) for q in parts)
+                               for t in (node.ref.rsplit(" › ", 1)[-1], node.subtitle or "") if t)
 
 
 # B16: Haiku Latin harfli bir kelimenin ortasına Kiril harfi yazabiliyor ("Verakа", "bi'ситtu"); okuyucu farkı görmez

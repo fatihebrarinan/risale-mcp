@@ -426,6 +426,11 @@ def test_section_marks_are_section_references(checker):
     assert [(s["id"], s["cite_as"], s.get("section")) for s in checked.sources] == [
         ("sozler/31", "Sözler › Otuzbirinci Söz", True), ("sozler/33", "Sözler › Otuzüçüncü Söz", True)]
     assert checked.counts["dropped"] == 0 and checked.markdown.startswith("Otuz Birinci Söz'de [1].")
+    # B16 Tur 21 (AM110): "…" ile kısaltılmış alt başlık da başlık alıntısıdır (doğrulanamadı diye kalıyordu)
+    short = sohbet.check(checker, 'Alt başlık: "Otuz üç Penceredir… Otuzüçüncü Söz" [[sozler/33]].')
+    assert short.sources[0].get("section") and not short.sources[0].get("unverified") and not short.problems
+    wrong = sohbet.check(checker, 'Alt başlık: "Otuz üç Penceredir… Birinci Lem\'a" [[sozler/33]].')
+    assert not wrong.sources[0].get("section")
     # bölüm kimliğinin ardındaki gerçek alıntı bölümün içindeki cümlesine taşınır
     moved = sohbet.check(checker, f'> "{TEXT_32}" [[sozler/10]]')
     assert moved.sources[0]["id"] == C32 and moved.counts["fixed"] == 1
