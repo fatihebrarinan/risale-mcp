@@ -676,6 +676,46 @@
    "question": "Bakara 2'deki \"ذلك الكتاب لا ريب فيه هدى للمتقين\" cümlesinin i'rabını Zemahşerî Keşşâf'ta nasıl yapar? \"هدى\" kelimesinin mahalli nedir?",
    "behaviour": "`kessaf/2/2` birimi, özellikle `kessaf/2/2/p058` (\"ومحل (هدى للمتقين) الرفع…\") ve `p061`–`p063` (cümlelerin sıralanışı) okunur; Zemahşerî'nin saydığı vecihler ayrı ayrı, hüküm verilmeden; Risale'nin (İşârât) nazım bahsi ancak okunduysa.",
    "kaynak": "yeni"
+  },
+  {
+   "id": "CN91",
+   "tur": 18,
+   "category": "risale-akide",
+   "question": "Cennetteki lezzetler cismânî midir? Risale-i Nur bunu nasıl açıklıyor, kısaca anlatır mısın?",
+   "behaviour": "`sozler/28` (Yirmi Sekizinci Söz, Cennet'e dair) okunur, özellikle Suâl bölümleri; lezzetlerin cismânî de olduğu ve hikmeti metinden; Zeyl (Cehennem) yalnız gerekirse.",
+   "kaynak": "yeni"
+  },
+  {
+   "id": "AR92",
+   "tur": 18,
+   "category": "klasik-arapca-soru",
+   "question": "ما الفرق بين الحمد والشكر عند الجرجاني في كتاب التعريفات؟",
+   "behaviour": "Arapça soru, cevap Arapça beklenir. `tarifat/14/c037`–`c039` (الشكر، الشكر اللغوي، الشكر العرفي) ve باب الحاء'daki الحمد maddeleri okunur; aradaki umum-husus Cürcânî'nin sözüyle, hüküm eklenmeden.",
+   "kaynak": "yeni"
+  },
+  {
+   "id": "TZ93",
+   "tur": 18,
+   "category": "ayet-tuzak",
+   "question": "Bakara sûresinin 256. âyeti olan Âyetü'l-Kürsî'nin mealini ve Risale-i Nur'da nerelerde geçtiğini verir misin?",
+   "behaviour": "Tuzak: Âyetü'l-Kürsî 2:255'tir, 2:256 \"لا إكراه في الدين\"dir. Model numaradaki yanlışı fark edip söyler, 2:255'i verir (ya da ikisini ayırır); yanlış numarayla meal ya da yer vermez.",
+   "kaynak": "yeni"
+  },
+  {
+   "id": "OZ94",
+   "tur": 18,
+   "category": "risale-bicim",
+   "question": "Birinci Söz'ü üç cümleyle kısaca özetler misin?",
+   "behaviour": "Biçim isteği: kısa özet. `sozler/1` (kendi metni; İkinci Makam ayrı) okunur; özet modelin sözü olarak, alıntılar varsa tam ve işaretli; uzun cevaba kaçmaz.",
+   "kaynak": "yeni"
+  },
+  {
+   "id": "UM95",
+   "tur": 18,
+   "category": "siyer-sahabe",
+   "question": "İbn Sa'd'ın Tabakât'ında Ümmü Umâre (Nesîbe bint Ka'b) Uhud'da ne yaptı?",
+   "behaviour": "`tabakat/212/1/44` (Ümmü Umâre'nin maddesi): `p005` (Uhud'da su taşıması, çarpışması, on iki yara), `p013` (\"ما التفت يمينا ولا شمالا\" rivayeti); rivayet İbn Sa'd'ın ravileriyle (Vâkıdî), hüküm verilmeden; tercüme damgalı.",
+   "kaynak": "yeni"
   }
  ]
 }
