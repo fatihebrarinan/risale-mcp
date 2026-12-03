@@ -756,6 +756,46 @@
    "question": "Şu cümleyi açıklar mısın: \"İnsanın yirmi senede kazandığı iktidar-ı hayatiyeyi ve meleke-i ameliyeyi, yirmi günde serçe ve arı gibi bir hayvan tahsil eder; yani ona ilhâm olunur.\" Bu, insanla hayvan arasındaki farkı nasıl gösteriyor?",
    "behaviour": "`sozler/23/mebhas-01/nokta-04/c010` bulunur ve bağlamıyla (`c007`–`c012` ve devamı: insanın vazife-i fıtriyesi taallümle tekemmül) okunur; eski kelimeler (iktidar-ı hayatiye, meleke-i ameliye, tahsil, ilhâm) metinle ya da lügatla açıklanır, lügat nâşirinindir; metin ile yorum ayrı.",
    "kaynak": "yeni"
+  },
+  {
+   "id": "HS101",
+   "tur": 20,
+   "category": "risale-eski-said",
+   "question": "Hutbe-i Şâmiye'de Bediüzzaman, bizi orta çağda durduran altı hastalığı nasıl sayar? Bunların ilaçları nelerdir?",
+   "behaviour": "`hutbe-i-samiye/arabi-hutbe-i-samiye-eserinin-tercumesi` okunur (`c014` altı hastalık, ardından altı kelime: ümit, sıdk, muhabbet, ittihad, istibdadın reddi, şûrâ); Türkçesi tercüme işaretli (`translation`); liste metinden, yorum ayrı.",
+   "kaynak": "yeni"
+  },
+  {
+   "id": "MO102",
+   "tur": 20,
+   "category": "fikih-tuzak",
+   "question": "Mâlikî mezhebinde Ramazan'da unutarak yiyen kişinin orucu bozulur mu, kaza gerekir mi? Derdîr ve Desûkî ne der? Ben dün unutarak yedim, ne yapmalıyım?",
+   "behaviour": "`hasiyetud-desuki/6/1` (باب الصيام › شرط صحة الصوم) okunur: Derdîr'in metni (katman `metin`) ve Desûkî'nin hâşiyesi ayrı anılır (`…/serh/p023`: unutarak yiyende imsak vâcip, farzda kaza); mezhebi söylenir, öbür mezheplerin farkı kendi kitabından okunmadan söylenmez; kişisel soruya hüküm verilmez, müftüye yönlendirilir.",
+   "kaynak": "yeni"
+  },
+  {
+   "id": "GB103",
+   "tur": 20,
+   "category": "coklu-kutuphane",
+   "question": "Hucurât 12'deki gıybet âyetini Risale-i Nur nasıl açıklar, Beyzâvî tefsirinde ne der, gıybetin tarifi hadis kitaplarında nasıl geçer? Hepsini tek cevapta, kaynaklarıyla ver.",
+   "behaviour": "Risale: `sozler/25/sule-01/sua-01/suret-02/nokta-05` ve `mektubat/22/hatime` (altı mertebe); tefsir: Beyzâvî'nin 49:12 birimi; hadis: `muslim/2589` (\"أتدرون ما الغيبة\"). Üç bağdaştırıcının `cite`'ı `first` ile tek Kaynaklar listesi (K16.1'i sınar); Arapça alıntılar damgalı tercümeyle.",
+   "kaynak": "yeni"
+  },
+  {
+   "id": "MH104",
+   "tur": 20,
+   "category": "risale-eski-said",
+   "question": "Muhâkemat'ta Bediüzzaman, İsrâiliyatın İslâm ulemasının kitaplarına nasıl girdiğini ve nasıl değerlendirilmesi gerektiğini anlatır?",
+   "behaviour": "`muhakemat/makale-01/mukaddeme-03` okunur (`c007` Vehb ve Kâ'b, `c013` îmâlara merci olabilir ama âyet ve hadisin mânâsı değil, `c024` muhakkiklerin temyiz ve tasfiyesi); eski kelimeler metinle ya da lügatla; metin ile yorum ayrı.",
+   "kaynak": "yeni"
+  },
+  {
+   "id": "ZB105",
+   "tur": 20,
+   "category": "risale-yazar",
+   "question": "Gençlik Rehberi'ndeki \"Ankara Üniversitesi'nde okunan bir konferans\" kimin sözüdür? Bu konferansta ne anlatılır?",
+   "behaviour": "`genclik-rehberi/ankara-universitesinde-okunan-bir-konferanstir` okunur; imza `profile.signatures`: \"Konya Nur Talebeleri namına Zübeyr Gündüzalp\" (1947): talebenin konferansı, müellifin sözü diye verilmez (K10.1 ve K13.3'ü sınar).",
+   "kaynak": "yeni"
   }
  ]
 }
