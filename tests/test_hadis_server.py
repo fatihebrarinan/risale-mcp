@@ -15,6 +15,14 @@ def lib():
     return HadisLibrary(p.db, p.vectors)
 
 
+def test_an_unknown_book_names_the_close_id(lib):
+    """B16 Tur 25 (IM130): `book: "ibnmace"` sessizce 0 sonuç veriyordu."""
+    assert lib.search_reports("ضلالة", book="ibnmajah")["total"]
+    for call in (lambda: lib.search_reports("ضلالة", book="ibnmace"), lambda: lib.semantic("ümmet", book="ibnmace")):
+        with pytest.raises(LibraryError, match="did you mean 'ibnmajah'.*bukhari"):
+            call()
+
+
 def test_the_unit_is_the_report_with_the_editions_number(lib):
     r = lib.report("musned/7422")
     assert r["number"] == 7422 and r["cite_as"].startswith("Müsned (Ahmed b. Hanbel), no. 7422")

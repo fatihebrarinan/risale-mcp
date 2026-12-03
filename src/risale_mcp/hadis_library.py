@@ -5,6 +5,7 @@ Atıf birimi hadistir (`musned/14870`; numarasız kitapta bizim sıramız `sifa/
 Kütüb-i Sitte için) ve başkasının katmanı (`layers`: Zehebî, Şuayb el-Arnaût, muhakkik) kimin olduğuyla.
 """
 
+import difflib
 import json
 import re
 from pathlib import Path
@@ -405,7 +406,7 @@ class HadisLibrary(Library):
             params.append(chain_expr)
         if book:
             where += " AND u.book = ?"
-            params.append(book)
+            params.append(self._book(book))
         base = f"FROM {table} JOIN lib_units u ON u.seq = {table}.rowid{where}"
         total = self.conn.execute(f"SELECT count(*) {base}", params).fetchone()[0]
         # Yalnız râviyle aramada BM25 kısa kayıtları (Kenz) öne çıkarıyordu (`muslim/2937` 72'de 20.): kitap sırası
@@ -467,6 +468,8 @@ class HadisLibrary(Library):
         from risale_mcp.hadis_vectors import store
         if not query.strip():
             raise LibraryError("Give a question or a concept to search for.")
+        if book:
+            self._book(book)
         if not hasattr(self, "_vectors"):
             self._vectors = store()
         vectors = self._vectors
@@ -637,6 +640,16 @@ class HadisLibrary(Library):
         return [r["id"] for r in rows if r["id"] != skip and all(p in _quote_key(r["text"]) for p in parts)][:limit]
 
     # ------------------------------------------------------------ yardımcılar
+
+    def _book(self, book: str) -> str:
+        """`book` süzgecinin kitabı. B16 Tur 25 (IM130): yanlış kimlik ("ibnmace") sessizce 0 sonuç veriyordu; model
+        kitapta rivayet yok sanabilir. Bilinmeyen kitap yakın kimliği ve listeyi söyleyen hata alır."""
+        keys = [r[0] for r in self.conn.execute("SELECT key FROM lib_books ORDER BY ord")]
+        if book in keys:
+            return book
+        close = difflib.get_close_matches(book, keys, n=1, cutoff=0.6)
+        hint = f"did you mean {close[0]!r}? " if close else ""
+        raise LibraryError(f"No book {book!r}; {hint}the book ids are: {', '.join(keys)}.")
 
     def _lib_node(self, node: str):
         row = self.conn.execute("SELECT * FROM lib_nodes WHERE id = ?", (node,)).fetchone()
