@@ -33,9 +33,9 @@ Hesap gerekmez, kullanım toplam sınırlarla korunur. Belgeler: [connect.ayined
 
 - **Risale-i Nur:** 53 eser ve ≈131 bin cümle: Risale-i Nur Külliyatı (Sözler, Mektubat, Lem'alar, Şualar, Lâhikalar, Tarihçe-i Hayat…), Eski Said dönemi eserleri, aslı Arapça eserlerin Arapçası ve Türkçesi (İşârâtü'l-İ'câz, el-Mesnevî el-Arabî, Ta'likat…), mecmualar ve Hizbler. Ayrıca 16 Osmanlıca cilt.
 - **Kur'ân-ı Kerîm:** harekeli metin ve Türkiye Diyanet Vakfı meali. Eserlerde geçen âyetler Kur'ân metniyle eşlenmiştir.
-- **Hadis:** 18 kitap, ≈169 bin rivayet (Kütüb-i Sitte, Muvatta, Müsned, Müstedrek…). Risale'deki hadisler bu kitaplarla eşlenir, hüküm verilmez, kanıt gösterilir.
-- **Tefsir:** 13 klasik tefsir, ≈552 bin cümle. Bir âyette müfessirler vefat sırasıyla gelir, Risale-i Nur'un o âyetle ilgili yerleri önce.
-- **Klasik eserler:** 12 eser: belâgat ve terim eserleri (Delâilü'l-İ'câz, el-Müfredât…) ve Risale'nin havale ettiği ve dayandığı klasikler (Şerhu'l-Mevâkıf, İhyâ…).
+- **Hadis:** 19 kitap, ≈170 bin rivayet (Kütüb-i Sitte, Muvatta, Müsned, Müstedrek, eş-Şemâil, eş-Şifâ, Delâilü'n-Nübüvve…). Risale'deki hadisler bu kitaplarla eşlenir, hüküm verilmez, kanıt gösterilir. Lafzı ortak rivayetler künyeyle bir arada görünür (mekanik bir eşleme, "aynı hadis" hükmü değildir).
+- **Tefsir:** 15 tefsir, ≈834 bin cümle ve parça: Taberî'den Âlûsî'ye 14 klasik tefsir ve Elmalılı'nın Hak Dîni Kur'ân Dili. Bir âyette müfessirler vefat sırasıyla gelir, Risale-i Nur'un o âyetle ilgili yerleri önce.
+- **Klasik eserler:** 26 eser, ilim ilim: belâgat ve terim eserleri (Delâilü'l-İ'câz, el-Müfredât…), Risale'nin havale ettiği ve dayandığı kelâm ve tasavvuf klasikleri (Şerhu'l-Mevâkıf, İhyâ…), siyer (İbn Hişâm, İbn Sa'd'ın Tabakât'ı…) ve dört mezhebin muteber fıkıh kitapları ile mukayeseli Bidâyetü'l-Müctehid. Fıkıh kitabı mezhebiyle anılır, hüküm verilmez.
 
 Hangi eserin hangi kaynaktan geldiği ve hangi aşamada olduğu [`docs/eserler/`](docs/eserler/) altındadır (dizini [`ESERLER.md`](ESERLER.md)), yalnız yerelde tutulanlar [`HUSUSI-VERILER.md`](HUSUSI-VERILER.md)'de yazar.
 
@@ -86,7 +86,7 @@ npx @modelcontextprotocol/inspector uv run risale-mcp    # araçları elle denem
 uv run --extra sohbet python -m risale_mcp.sohbet serve --dev   # sohbet sayfası, 127.0.0.1:8010
 ```
 
-Uzak sunucuya gönderme `scripts/deploy.sh`, yönetim `scripts/sunucu.sh`.
+Uzak sunuculara gönderme yalnız `scripts/yayin.sh` ile yapılır (ortak kilit, yalnız master'ın commit'i gider, `scripts/yayin.sh durum`), yönetim `scripts/sunucu.sh`.
 
 ## Geliştirme
 

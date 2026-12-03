@@ -115,8 +115,11 @@ whatsapp: |
 
 ## Yazdıktan sonra
 
-1. `python3 scripts/site-uret.py`, sonra `python3 -m http.server -d site 8080` ile
-   `http://localhost:8080/yenilikler.html` adresinde bakın.
+1. Yazı önce taslaktır (üst bilgide `durum: taslak`): `python3 scripts/site-uret.py onizle` yerelde
+   (`http://127.0.0.1:8090/onizleme/`) gösterir, gönderimden sonra girişli `lab.ayinedar.org/onizleme/`'de durur.
+   Yazılar çatıda (`ayinedar.org/yenilikler/`) yayımlanır.
 2. Kontrol: ilk paragraf katkıyı söylüyor mu, kılavuzdaki kelimeler (eklenti), yalnız kullanıcıyı ilgilendirenler,
    her örnek soru denenmiş, devrik cümle yok, noktalama.
-3. Kullanıcı okuyup onaylar; yayın `scripts/deploy.sh --code`.
+3. Kullanıcı okuyup onaylar (web düzenleyicideki düzeltmeleri `site-uret.py cek` depoya alır); yayın
+   `python3 scripts/site-uret.py yayinla yenilikler/<ad> --gonder` (yalnız site, `scripts/yayin.sh site` ile) ya da
+   `site-uret.py zamanla yenilikler/<ad> <YYYY-AA-GG>`.

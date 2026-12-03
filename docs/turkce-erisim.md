@@ -1,6 +1,10 @@
 # Türkçe erişim (Y0.4; kullanıcının kararlarıyla, 2026-11-05)
 
 > **Donduruldu (2026-11-09).** Bu belge ayrıntı ve geçmiştir; güncel durum ve sıra `PLANLAR.md`'de.
+>
+> **Durum 2026-12-03:** (b2)'ye yakın bir şey S21'de geldi ama kütüphanede değil: sohbetin Kaynaklar panelinde ve
+> okuma platformunda okuyucu isteyince model kaynağın Arapçasını çevirir, her cümle "Yapay zekâ tercümesi" damgalı;
+> çeviriler sohbetin veritabanında cümle başına önbelleğe alınır (`tercume.py`), araçlara ve kütüphaneye girmez.
 
 Yol haritasının Y0.4 adımı (`docs/tefsir-pilot-degerlendirme.md`): müfessirlerin eserleri Arapça kaldıkça altyapı
 yalnız Arapça okuyana açık olur (pilotta kullanıcı B bölümünde Arapçayı ayırt edemedi; Türk kullanıcının çoğu da
