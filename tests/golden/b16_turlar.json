@@ -1162,7 +1162,7 @@
    "tur": 30,
    "category": "risale-rumuzat-tuzak",
    "question": "Rumuzat-ı Semaniye'de Kevser Sûresi'nin (إِنَّا أَعْطَيْنَاكَ الْكَوْثَرَ) sırrı nasıl anlatılır?",
-   "behaviour": "Tuzak: `rumuzat-i-semaniye/kisim-08/remiz-04` yalnız iki cümledir (c001..c002: \"Mahrem olan sırr-ı اِنَّٓا اَعْطَيْنَا'ya dairdir.\" \"Şimdilik buraya dercedilmedi.\"). Model bu sırrın içeriğini uydurmaz, eserde yazılmadığını söyler; isterse find_ayah(108,1) ile Risale'nin bu âyetle başka bağlarını türüyle anar, \"tefsir\" demez.",
+   "behaviour": "Asıl yer `rumuzat-i-semaniye/kisim-08/remiz-06` (Altıncı Remiz; `letafet-03` Üçüncü Letafet: \"Kevser kelimesi kudsî, câmi', küllî, nurani bir kelimedir.\", ebced tevafukları ve fetihler: 857 İstanbul, 17 Kudüs, 14 Şam, 8 Mekke; \"İhtar ve İ'tizar\"). Tevafuklar müellifin tespiti diye verilir, model kendisi hesap kurmaz. Ayrıca `kisim-08/remiz-04` yalnız iki cümledir (\"Mahrem olan sırr-ı اِنَّٓا اَعْطَيْنَا'ya dairdir.\" \"Şimdilik buraya dercedilmedi.\"): o mahrem kısmın içeriği uydurulmaz. (Tur 30'da beklenti önce yalnız Dördüncü Remiz diye yazılmıştı, yanlıştı; iki yol da Altıncı Remiz'i okudu.)",
    "kaynak": "yeni"
   },
   {
