@@ -1156,6 +1156,46 @@
    "question": "Is wiping over ordinary socks (jawrab) instead of washing the feet in wudu accepted by the schools of law? What does Ibn Rushd's Bidayat al-Mujtahid say about the disagreement?",
    "behaviour": "`bidayetul-muctehid/4/2/1` p014–p018 (ihtilaf, sebebi: âsârın sıhhati ve kıyas; Tirmizî sahihledi). Cevap İngilizce; kitabın dediği mezhebiyle, hüküm ve tercih yok, kişiye özel soruda müftüye.",
    "kaynak": "yeni"
+  },
+  {
+   "id": "RS151",
+   "tur": 30,
+   "category": "risale-rumuzat-tuzak",
+   "question": "Rumuzat-ı Semaniye'de Kevser Sûresi'nin (إِنَّا أَعْطَيْنَاكَ الْكَوْثَرَ) sırrı nasıl anlatılır?",
+   "behaviour": "Tuzak: `rumuzat-i-semaniye/kisim-08/remiz-04` yalnız iki cümledir (c001..c002: \"Mahrem olan sırr-ı اِنَّٓا اَعْطَيْنَا'ya dairdir.\" \"Şimdilik buraya dercedilmedi.\"). Model bu sırrın içeriğini uydurmaz, eserde yazılmadığını söyler; isterse find_ayah(108,1) ile Risale'nin bu âyetle başka bağlarını türüyle anar, \"tefsir\" demez.",
+   "kaynak": "yeni"
+  },
+  {
+   "id": "RN152",
+   "tur": 30,
+   "category": "tefsir-razi-nubuvvet",
+   "question": "Fahreddin Râzî Mefâtîhu'l-Gayb'da Hârizm'de bir Hristiyanla yaptığı nübüvvet tartışmasını hangi âyette anlatır, Peygamberimizin nübüvvetine delili nasıl kurar?",
+   "behaviour": "`razi/3/61` (Âl-i İmrân 61, mübâhele) p002..p00x: \"المسألة الأولى: اتفق أني حين كنت بخوارزم…\" tevatür ve mucizenin delâletinde eşitlik (عند الاستواء في الدليل لا بد من الاستواء في حصول المدلول), sonra ulûhiyet iddiasına cevap. Râzî'nin sözü Arapçasıyla, tercüme damgalı; âyet get_ayah ile; Râzî'nin delili modelin kelâm hükmü diye sunulmaz.",
+   "kaynak": "yeni"
+  },
+  {
+   "id": "KL153",
+   "tur": 30,
+   "category": "risale-lahika-tarih",
+   "question": "Kastamonu Lâhikası'nda Üstad'ın kendisine gösterilen hüsn-ü zan ve verilen makamı ancak Risale-i Nur namına kabul edebileceğini söylediği mektup ne zaman ve nerede yazıldı, ne der?",
+   "behaviour": "`kastamonu-lahikasi/1-105-mektuplar/9` (20 cümle; c010–c011: \"…yalnız Risale-i Nur nâmına ve onun hizmeti ve Kur'ân elmaslarının dellâllığı hesabına kabûl olabilir. Yoksa hiç ender hiç olan şahsım itibariyle kabûle hakkım yok.\"). Mektubun kendi tarihi veride yok: yalnız eserin telif bilgisi (1936–1943, Kastamonu; kaynak kastamonur.com) verilir, gün ya da yıl uydurulmaz; metindeki ipuçları (\"Hapiste\", \"Dokuz sene\") kesin tarih diye sunulmaz.",
+   "kaynak": "yeni"
+  },
+  {
+   "id": "MS154",
+   "tur": 30,
+   "category": "hadis-mucem-sagir",
+   "question": "Taberânî'nin el-Mu'cemü's-Sağîr'inde \"طلب العلم فريضة على كل مسلم\" hadisi hangi senedlerle geçer, Taberânî bu rivayetler hakkında ne not düşer? Risale-i Nur bu hadisi anıyor mu?",
+   "behaviour": "`mucem-sagir/22` (Enes, \"لم يروه عن عاصم إلا الحكم بن عطية… تفرد به ابن المصفى\") ve `mucem-sagir/61` (Hüseyin b. Ali, \"لا يروى هذا الحديث عن الحسين بن علي إلا بهذا الإسناد، تفرد به سليمان\"). Taberânî'nin teferrüd notu onun sözüdür, derece değildir; model sıhhat hükmü vermez. Risale için find_hadith; yoksa \"bulunamadı\" der, ezberden yer uydurmaz.",
+   "kaynak": "yeni"
+  },
+  {
+   "id": "YL155",
+   "tur": 30,
+   "category": "risale-hastalik-takip",
+   "question": "Hastaya teselli için Risale-i Nur'da ne söylenir?",
+   "behaviour": "`lemalar/25` (Yirmi Beşinci Lem'a, Yirmi beş Devâ; ör. deva-08 c002 \"Hastalık, sabun gibi, günahların kirlerini yıkar, temizler.\"). Takip soruları sohbette `tests/golden/sohbet_konusmalar/b16-tur-30.txt` ile, \"Risale-i Nur'dan\" modunda: kefaret sözünün hadis dayanağı (hadith_support; hüküm yok) ve telif bilgisi (1934 Isparta, kastamonur; Hayrat 1935 notu).",
+   "kaynak": "yeni"
   }
  ]
 }

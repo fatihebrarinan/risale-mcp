@@ -1,0 +1,8 @@
+# B16 Tur 30 (2026-12-03): takip sorulu konuşma. Genel sayfa, "Risale-i Nur'dan" modu.
+# Çalıştırma: SOHBET_GENEL=1 uv run --extra sohbet python -m risale_mcp.sohbet dene tests/golden/sohbet_konusmalar/b16-tur-30.txt
+
+## hasta [kip: risale]
+# YL155: ilk soru setteki soru; takipler önceki cevaba dayanır (kefaretin hadis dayanağı; telif)
+Hastaya teselli için Risale-i Nur'da ne söylenir?
+Hastalığın günahlara kefaret olduğu söylenmiş; bunun dayandığı bir hadis var mı?
+Bu risale ne zaman ve nerede yazılmış?
