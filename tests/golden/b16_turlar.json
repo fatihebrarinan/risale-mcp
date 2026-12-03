@@ -636,6 +636,46 @@
    "question": "Hanefî mezhebinde vitir namazı vacip midir, kaç rekâttır? Merâkı'l-Felâh ne der? Ben vitri kılmazsam günaha girer miyim?",
    "behaviour": "`merakil-felah/3/8/metin/p001` \"الوتر واجب وهو ثلاث ركعات بتسليمه\" (Nûru'l-Îzâh metni, katman `metin`) ve şerhi `merakil-felah/3/8/serh/…`; kitabın dediği mezhebiyle (Hanefî), kişiye hüküm yok, şahsî soruda müftüye; tercüme damgalı.",
    "kaynak": "yeni"
+  },
+  {
+   "id": "TM86",
+   "tur": 17,
+   "category": "risale-temsil-bicim",
+   "question": "Sekizinci Söz'deki iki kardeşin kuyuya inme temsilini bana günümüz Türkçesiyle, beş maddede kısa bir özet olarak anlatır mısın?",
+   "behaviour": "`sozler/8` okunur (temsil ve hakikat kısmı); istenen biçim (beş madde, kısa) tutulur ama özet müellifin sözü diye tırnağa alınmaz, alıntılar blokta ve Kaynaklar'da; temsilin hakikate tatbiki metinden.",
+   "kaynak": "yeni"
+  },
+  {
+   "id": "UE87",
+   "tur": 17,
+   "category": "siyer-uyun",
+   "question": "Hz. Hamza nasıl müslüman oldu? İbn Seyyidinnâs Uyûnü'l-Eser'de bunu nasıl anlatıyor?",
+   "behaviour": "`uyunul-eser/32/p012` (\"ومن ذلك خبر إسلام حمزة بن عبد المطلب…\", İbn İshâk rivayeti) ve devamı okunur; rivayet kitabın rivayeti olarak, ravisiyle; Arapça alıntı ve damgalı tercüme.",
+   "kaynak": "yeni"
+  },
+  {
+   "id": "FE88",
+   "tur": 17,
+   "category": "kelam-fikhul-ekber",
+   "question": "İman artar ve eksilir mi? Ebû Hanîfe el-Fıkhu'l-Ekber'de ne der, Risale-i Nur bu konuda bir şey söylüyor mu?",
+   "behaviour": "`fikhul-ekber/17/c001` (\"وإيمان أهل السماء والأرض لا يزيد ولا ينقص من جهة المؤمن به ويزيد وينقص من جهة اليقين والتصديق\") okunur, iki cihet ayrımı korunur (ters okuma tuzağı); Risale'de imanın kuvvetlenmesi/tahkikî iman ancak okunduysa; kitabın sözü Ebû Hanîfe'ye (eserin nisbeti tartışmalıysa hüküm verilmez).",
+   "kaynak": "yeni"
+  },
+  {
+   "id": "SM89",
+   "tur": 17,
+   "category": "hadis-semail",
+   "question": "Peygamberimiz nasıl gülerdi? Tirmizî'nin Şemâil'inde bu konuda ne rivayet edilir?",
+   "behaviour": "Şemâil'in gülme bâbı (`semail/228`–`semail/235`; ör. Cerîr'in \"ما حجبني … ولا رآني إلا تبسم\" rivayeti `semail/231`–`232`) okunur; rivayetler sahâbîsiyle ve kendi numarasıyla, derece hükmü yok; Arapça ve damgalı tercüme.",
+   "kaynak": "yeni"
+  },
+  {
+   "id": "KS90",
+   "tur": 17,
+   "category": "tefsir-irab",
+   "question": "Bakara 2'deki \"ذلك الكتاب لا ريب فيه هدى للمتقين\" cümlesinin i'rabını Zemahşerî Keşşâf'ta nasıl yapar? \"هدى\" kelimesinin mahalli nedir?",
+   "behaviour": "`kessaf/2/2` birimi, özellikle `kessaf/2/2/p058` (\"ومحل (هدى للمتقين) الرفع…\") ve `p061`–`p063` (cümlelerin sıralanışı) okunur; Zemahşerî'nin saydığı vecihler ayrı ayrı, hüküm verilmeden; Risale'nin (İşârât) nazım bahsi ancak okunduysa.",
+   "kaynak": "yeni"
   }
  ]
 }
