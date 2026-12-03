@@ -27,6 +27,7 @@ from risale_mcp.db import connect
 from risale_mcp.hadis import ATTRIBUTION, CAUTION_BOOKS, SUPPORT_ORDER, TITLES
 from risale_mcp.hadis_kitaplar import BY_ID, CITED_BOOK
 from risale_mcp import lugat
+from risale_mcp import osmanlica
 from risale_mcp import pointers
 from risale_mcp.quran import skeleton
 from risale_mcp.embeddings import EmbeddingError
@@ -1951,10 +1952,7 @@ class Library:
                 " JOIN works w ON w.slug = s.work WHERE a.hadith_key = ? ORDER BY s.seq", (k,)).fetchall()
             # B16 Tur 17: yalnız Osmanlıca ciltte işaretli parçada (genelde 11) yerler kalır: tekrarı olduğu Türkçe
             # yer yoktur (Tur 16'nın get_hadith düzeltmesi gibi)
-            turkish = [r for r in rows if not r["ottoman"]]
-            ottoman = len(rows) - len(turkish) if turkish else 0
-            places = turkish or rows
-            only_ottoman = bool(rows) and not turkish
+            places, ottoman, only_ottoman = osmanlica.split(rows, key=lambda r: r["id"])
             parts.append({
                 "hadith_support": support, "occurrences": len(places),
                 **({"ottoman_repeats": ottoman} if ottoman else {}),
@@ -2076,7 +2074,7 @@ class Library:
             raise LibraryError(f"No report with id {report_id!r}; use the ids find_hadith returns.")
         record = self._with_parallels(_report_summary(row))
         places, ottoman = self._report_places(report_id)
-        only_ottoman = bool(places) and all("-osmanlica/" in p["id"] for p in places)
+        only_ottoman = bool(places) and all(osmanlica.is_ottoman(p["id"]) for p in places)
         return record | {"text": row["text"], "source": ATTRIBUTION[row["source"]],
                          **({"linked_in_works": places} if places else {}),
                          **({"ottoman_repeats": ottoman} if ottoman else {}),
@@ -2096,15 +2094,15 @@ class Library:
             " WHERE l.target = ? AND l.file != 'hadis/reading_lead.jsonl' ORDER BY l.strength = 'weak', s.seq",
             (target(report_id),)).fetchall()
         out: dict[str, dict] = {}
-        ottoman = {r["source"] for r in rows if "-osmanlica/" in r["source"]}
-        if ottoman and all(r["source"] in ottoman for r in rows):
-            ottoman = set()               # yalnız Osmanlıca cümleden bağlı: tekrar değil, yerin kendisi
+        # B16 Tur 16 (K15.4): Osmanlıca cilt Türkçenin tekrarı, yer değil; yalnız Osmanlıca cümleden bağlıysa yerin kendisi
+        kept, ottoman, _ = osmanlica.split(dict.fromkeys(r["source"] for r in rows))
+        kept = set(kept)
         for r in rows:
-            if r["source"] in ottoman:    # B16 Tur 16 (K15.4): Osmanlıca cilt Türkçenin tekrarı, yer değil
+            if r["source"] not in kept:
                 continue
             out.setdefault(r["source"], {"id": r["source"], "cite_as": hit_cite(r["ref"], r["incipit"], r["text"]),
                                          "method": r["method"], "relation": r["relation"]})
-        return list(out.values())[:limit], len(ottoman)
+        return list(out.values())[:limit], ottoman
 
     def text_links(self, text_id: str, limit: int = 100) -> dict:
         """Metinden metne bağlar, iki yönde (T4; araca T6'da bağlanır): verilen cümleye, aralığa ya da bölüme (alt

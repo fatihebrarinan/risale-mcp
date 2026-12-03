@@ -11,6 +11,7 @@ from pathlib import Path
 
 import numpy as np
 
+from risale_mcp import osmanlica
 from risale_mcp import search as fts
 from risale_mcp.catalog.permissions import book_source_label
 from risale_mcp.hadis_kunye import parse as parse_citation
@@ -167,10 +168,7 @@ class HadisLibrary(Library):
         # Tur 10); yer sayılmaz, yalnız kaç kez tekrarlandığı söylenir. Bağ verisi değişmez.
         # Yalnız Osmanlıca cümleden bağlı rivayette (15 rivayet, okumayla: tirmidhi/2670) yerler kalır: tekrar
         # ettiği Türkçe bağ yoktur, "tekrar" demek yanlış olurdu.
-        turkish = [p for p in places if "-osmanlica/" not in p["sentence"]]
-        ottoman = len(places) - len(turkish) if turkish else 0
-        only_ottoman = bool(places) and not turkish
-        places = turkish or places
+        places, ottoman, only_ottoman = osmanlica.split(places, key=lambda p: p["sentence"])
         if places:
             out["in_risale"] = [{"id": p["sentence"], "cite_as": p["display"], "method": p["method"],
                                  "relation": p["relation"]} for p in places]

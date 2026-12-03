@@ -20,6 +20,8 @@ import asyncio
 import json
 import re
 
+from risale_mcp import osmanlica
+
 RISALE_TIES = 8              # dosyadaki en çok bağ
 RISALE_PLACES = 8            # âyetin alıntılandığı en çok bölüm
 READ_FIRST = 4               # önce okunacak tefsir birimi
@@ -41,10 +43,9 @@ def risale_part(library, sura: str, ayah: int) -> dict:
         rows += library.find_ayah(sura, ayah, limit=50, offset=offset).get("results", [])
         offset += 50
     places: dict[str, dict] = {}
-    turkish = [row for row in rows if "-osmanlica/" not in row["id"]]
     # B16 Tur 6: Osmanlıca ciltler Türkçenin tekrarı (hadis dosyası gibi); Tur 17: âyet yalnız Osmanlıca ciltte
     # bulunduysa (genelde 13 âyet) yerler onlardır, atılırsa âyet Risale'de geçmiyor görünür
-    for row in turkish or rows:
+    for row in osmanlica.split(rows, key=lambda r: r["id"])[0]:
         section = row["id"].rsplit("/c", 1)[0]
         place = places.setdefault(section, {"section": section, "ref": row["ref"].rsplit(" › ", 1)[0],
                                             "sentences": 0, "first": row["id"]})

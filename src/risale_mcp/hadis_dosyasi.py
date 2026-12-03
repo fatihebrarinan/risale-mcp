@@ -22,6 +22,8 @@ import asyncio
 import json
 import re
 
+from risale_mcp import osmanlica
+
 WORD_HITS = 10              # kelime aramasından dosyaya giren en çok rivayet
 WORD_SEARCH = 30            # kelime aramasında istenen (kitap sırasıyla dizilip `WORD_HITS`'e kesilir)
 # Kelimeyle bulunanlar kitapların kütüphanedeki sırasıyla (`lib_books.ord`: Kütüb-i Sitte önde, derlemeler ve
@@ -155,8 +157,7 @@ def risale_part(library, arabic: str, reports: list[dict]) -> dict:
         if not any(w in ("words", "citation") for w in r.get("why", [])):     # anlamca yakın: başka bir hadis olabilir
             continue
         places = r.get("in_risale", [])
-        turkish = [p for p in places if "-osmanlica/" not in p["id"]]
-        for p in turkish or places:                 # Osmanlıca ciltler Türkçenin tekrarı; yalnız onlardaysa yerdir (Tur 17)
+        for p in osmanlica.split(places, key=lambda p: p["id"])[0]:   # Osmanlıca: tekrar; yalnız onlardaysa yer (Tur 17)
             linked.setdefault(p["id"], {"id": p["id"], "cite_as": p.get("cite_as"), "reports": []})["reports"].append(r["id"])
     parts = []
     if arabic:
@@ -166,7 +167,7 @@ def risale_part(library, arabic: str, reports: list[dict]) -> dict:
             data = {}
         for part in data.get("parts", []):
             every = [{"id": p["id"], "ref": p["ref"]} for p in part.get("places", [])]
-            places = [p for p in every if "-osmanlica/" not in p["id"]] or every     # B16 Tur 17: yalnız Osmanlıcada
+            places = osmanlica.split(every, key=lambda p: p["id"])[0]     # B16 Tur 17: yalnız Osmanlıcada
             if not places:
                 continue
             parts.append({"hadith_support": part.get("hadith_support"), "occurrences": len(places),
