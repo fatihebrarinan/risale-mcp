@@ -120,3 +120,32 @@ def test_real_links_keep_the_users_review():
     reviews = load_reviews()
     assert len(reviews) == 62
     assert disagreements(connect(), reviews) == []
+
+
+def _genel():
+    from risale_mcp.profiles import GENEL
+    if not GENEL.db.exists():
+        pytest.skip("genel veritabanı yok")
+    return Library(GENEL.db)
+
+
+def test_b16_find_ayah_does_not_count_the_ottoman_volumes_as_places():
+    """B16 Tur 18 (TZ93): Osmanlıca ciltler Türkçenin tekrarıdır (find_hadith gibi); eklenti Âyetü'l-Kürsî için
+    "67 yerde" diyordu, 25'i Osmanlıca cildin tekrarıydı. get_ayah'ın sayısı da aynı."""
+    lib = _genel()
+    result = lib.find_ayah("2", 255, limit=50)
+    assert result["ottoman_repeats"] > 0 and "Ottoman-script" in result["ottoman_note"]
+    assert not any("-osmanlica/" in r["id"] for r in result["results"])
+    assert lib.ayahs("2", 255)["ayahs"][0]["quoted_in_works"] == result["total"]
+    lib.close()
+
+
+def test_b16_find_ayah_keeps_places_only_in_the_ottoman_volumes():
+    """Tur 17 gibi: âyet yalnız Osmanlıca ciltte bulunduysa (Nûh 71:25) yerler onlardır, silinmez."""
+    lib = _genel()
+    result = lib.find_ayah("71", 25)
+    if not result["total"] or not all("-osmanlica/" in r["id"] for r in result["results"]):
+        pytest.skip("71:25 artık Türkçe ciltte de bulunuyor")
+    assert "ottoman_repeats" not in result
+    assert lib.ayahs("71", 25)["ayahs"][0]["quoted_in_works"] == result["total"] > 0
+    lib.close()

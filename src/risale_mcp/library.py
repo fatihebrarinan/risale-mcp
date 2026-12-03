@@ -1585,6 +1585,17 @@ class Library:
             " q.sura, q.ayah_start, q.ayah_end FROM ayah_quotes q")
         total = self.conn.execute(f"SELECT count(*) FROM ({quotes}) q WHERE {where} AND q.sentence_id IS NOT NULL",
                                   params).fetchone()[0]
+        # B16 Tur 18 (TZ93): Osmanlıca ciltler Türkçe metnin tekrarıdır (find_hadith, Tur 10 gibi); yer sayılmaz,
+        # yalnız kaç kez tekrarlandığı söylenir (eklenti "67 yerde" diyordu, 50 sonucun 8'i tekrardı). Âyet yalnız
+        # Osmanlıca ciltte bulunduysa yerler onlardır (Tur 17).
+        ottoman = 0
+        if total and (os_where := self._ottoman_filter()):
+            turkish = self.conn.execute(f"SELECT count(*) FROM ({quotes}) q WHERE {where} AND q.sentence_id IS NOT"
+                                        f" NULL AND {os_where[0]}", [*params, *os_where[1]]).fetchone()[0]
+            if turkish and turkish < total:
+                ottoman, total = total - turkish, turkish
+                where += " AND " + os_where[0]
+                params += os_where[1]
         rows = self.conn.execute(
             "SELECT s.id, s.ref, s.incipit, substr(p.text, q.span_start + 1, q.span_end - q.span_start) AS arabic,"
             " q.meal AS publisher_translation, q.source, q.via, q.ayah_check, q.ayah_start, q.ayah_end"
@@ -1600,6 +1611,10 @@ class Library:
                 item["check"] = AYAH_CHECK_NOTES[r["ayah_check"]]
             results.append(item)
         result = {"sura": number, "name": self._sura_name(number), "ayah": ayah, "total": total, "results": results}
+        if ottoman:
+            result["ottoman_repeats"] = ottoman
+            result["ottoman_note"] = ("ottoman_repeats: the same sentences again in the Ottoman-script volumes; they "
+                                      "are not further places in the works and are not counted in total.")
         if ayah is not None and self._has_quran():
             result["quran"] = self.ayahs(number, ayah)["ayahs"][0]
             result["links"] = self._links(number, ayah)
@@ -1610,6 +1625,13 @@ class Library:
                 result["classical_works"] = classical          # Risale'nin yerlerinden sonra (eksen görünümde, T6)
                 _fit_quotations(result)
         return result
+
+    def _ottoman_filter(self, column: str = "q.sentence_id") -> tuple[str, list[str]] | None:
+        """Osmanlıca ciltlerin cümlelerini dışarıda bırakan koşul (`column` cümle kimliği); profilde yoksa None."""
+        slugs = [r[0] for r in self.conn.execute("SELECT slug FROM works WHERE language = 'os'")]
+        if not slugs:
+            return None
+        return " AND ".join(f"{column} NOT LIKE ?" for _ in slugs), [s + "/%" for s in slugs]
 
     def _risale_refs(self, sura: int, ayah: int) -> list[dict]:
         """Risale'nin bu âyetle kurduğu ilişkiler, kimlik ve atıfla (metin yok): yalnız tefsir profilinde
@@ -1820,11 +1842,17 @@ class Library:
             if r["first_ayah"] != r["last_ayah"]:
                 meal["covers_verses"] = f"{number}:{r['first_ayah']}-{r['last_ayah']}"
             meals[r["ayah"]].append(meal)
-        quoted = dict(self.conn.execute(
-            "SELECT a.ayah, count(*) FROM quran_ayahs a JOIN (SELECT sura, ayah_start, ayah_end FROM arabic"
-            " WHERE sura = :s UNION ALL SELECT sura, ayah_start, ayah_end FROM ayah_quotes WHERE sura = :s) q"
-            " ON a.ayah BETWEEN q.ayah_start AND q.ayah_end WHERE a.sura = :s AND a.ayah BETWEEN :f AND :l"
-            " GROUP BY a.ayah", {"s": number, "f": first, "l": last}).fetchall())
+        # B16 Tur 18: Osmanlıca ciltteki tekrarlar sayılmaz (find_ayah gibi); âyet yalnız orada geçiyorsa onlar sayılır
+        os_where = self._ottoman_filter("q.sentence_id")
+        turkish_case = f"CASE WHEN q.sentence_id IS NULL OR ({os_where[0]}) THEN 1 ELSE 0 END" if os_where else "1"
+        quoted = {}
+        for r in self.conn.execute(
+                f"SELECT a.ayah, count(*) AS n, sum({turkish_case}) AS tr FROM quran_ayahs a JOIN (SELECT sura,"
+                " ayah_start, ayah_end, sentence_id FROM arabic WHERE sura = ? UNION ALL SELECT sura, ayah_start,"
+                " ayah_end, sentence_id FROM ayah_quotes WHERE sura = ?) q ON a.ayah BETWEEN q.ayah_start AND"
+                " q.ayah_end WHERE a.sura = ? AND a.ayah BETWEEN ? AND ? GROUP BY a.ayah",
+                [*(os_where[1] if os_where else []), number, number, number, first, last]):
+            quoted[r["ayah"]] = r["tr"] or r["n"]
         links = defaultdict(lambda: {"strong": 0, "weak": 0})
         for r in self.conn.execute(
                 "SELECT a.ayah, l.strength, count(*) AS n FROM quran_ayahs a JOIN ayah_links l ON l.sura = a.sura"
