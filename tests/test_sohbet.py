@@ -1546,3 +1546,24 @@ def test_b16_quote_from_the_title_of_a_read_section_is_no_unsourced_saying(check
     assert text == line and counts["unmarked_missing"] == 0
     # okunmamış bölümün başlığı sayılmaz: söz yine aranır
     assert sohbet.unmarked_quotes(checker, line)[1]["unmarked_missing"] == 1
+
+
+def test_b16_latin_reading_of_read_arabic_is_no_unsourced_saying(checker):
+    """B16 Tur 16 (K15.2, DR79): okunan cümlenin Arapçasının Latin harfli okunuşu ("es-selâmü aleyke yâ Resûlallah")
+    "kaynağı gösterilmemiş söz" uyarısı alıyordu; okunuş tercüme de özet de değildir."""
+    line = 'Ağaç ve taş ona "es-selâmü aleyke yâ Resûlallah" derdi.'
+    read = {"mektubat/19/mucizat-i-ahmediye-asm/isaret-11/misal-03/c001"}
+    text, counts = sohbet.unmarked_quotes(checker, line, read)
+    assert text == line and counts["unmarked_missing"] == 0
+    # Arapçası okunmamışsa okunuş tanınmaz: söz yine aranır
+    assert sohbet.unmarked_quotes(checker, line)[1]["unmarked_missing"] == 1
+    # Türkçe bir söz, okunan cümlede Arapça olsa da okunuş sayılmaz
+    turkish = 'Risale "dağ ve taş Peygambere selâm verirdi" der.'
+    assert sohbet.unmarked_quotes(checker, turkish, read)[1]["unmarked_missing"] == 1
+
+
+def test_b16_arabic_and_latin_skeletons():
+    assert sohbet._arabic_skeleton("اَلسَّلَامُ عَلَيْكَ يَا رَسُولَ اللّٰهِ") == \
+        sohbet._latin_skeleton("es-selâmü aleyke yâ Resûlallah")
+    assert sohbet._latin_skeleton("Bismillahirrahmanirrahim") == \
+        sohbet._arabic_skeleton("بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّح۪يمِ")

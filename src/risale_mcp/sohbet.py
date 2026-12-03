@@ -46,6 +46,7 @@ import json
 import os
 import re
 import time
+import unicodedata
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import AsyncIterator
@@ -1389,6 +1390,52 @@ def _near_read(checker, quote: str, read) -> tuple[str, str] | None:
     return best
 
 
+# B16 Tur 16 (K15.2, DR79): Arapçanın Latin harfli okunuşu ("es-selâmü aleyke yâ Resûlallah") tercüme de özet de
+# değildir. Okunan bir cümlenin Arapçasıyla ünsüz iskeleti tutarsa uyarı almaz. İskelet: Arapçada harf-i tarif ve
+# uzatma harfleri (ا و ي ى) ile ayn, hemze düşer; Latin yazıda ünlüler, y, v, w, kesme ve "el-/es-…" öneki düşer;
+# benzer sesler birleşir, art arda aynı ünsüz bire iner. En az 6 ünsüz ister (kısa iskelet rastlantıyla tutabilir).
+_AR_SKELETON = {**dict.fromkeys("بپ", "b"), **dict.fromkeys("تط", "t"), **dict.fromkeys("ثسص", "s"),
+                **dict.fromkeys("جچ", "c"), **dict.fromkeys("حهةخ", "h"), **dict.fromkeys("دض", "d"),
+                **dict.fromkeys("ذزظژ", "z"), "ر": "r", "ش": "s", **dict.fromkeys("غگ", "g"), "ف": "f",
+                **dict.fromkeys("قكک", "k"), "ل": "l", "م": "m", "ن": "n"}
+_LAT_SKELETON = {"b": "b", "p": "b", "t": "t", "s": "s", "ş": "s", "c": "c", "ç": "c", "h": "h", "d": "d", "z": "z",
+                 "r": "r", "g": "g", "ğ": "g", "f": "f", "k": "k", "q": "k", "l": "l", "m": "m", "n": "n", "x": "h"}
+TRANSLIT_MIN = 6
+
+
+def _squeeze(chars) -> str:
+    out = []
+    for c in chars:
+        if c and (not out or out[-1] != c):
+            out.append(c)
+    return "".join(out)
+
+
+def _arabic_skeleton(text: str) -> str:
+    words = re.findall(r"[ء-ۿ]+", re.sub(r"[ً-ٰٟۖ-ۭ]", "", text))
+    return _squeeze(_AR_SKELETON.get(c, "") for w in words for c in (w[2:] if w.startswith("ال") and len(w) > 3 else w))
+
+
+def _latin_skeleton(text: str) -> str:
+    text = unicodedata.normalize("NFD", text.lower())
+    text = re.sub(r"\b[ae][a-zçşğ]?[-‑]", "", "".join(c for c in text if not unicodedata.combining(c)))
+    return _squeeze(_LAT_SKELETON.get(c, "") for c in text)
+
+
+def _transliterated(checker, quote: str, read) -> bool:
+    """Söz okunan bir cümlenin Arapçasının Latin harfli okunuşu mu (ünsüz iskeleti o Arapçanın iskeletinde)."""
+    if not read or ARABIC.search(quote) or len(skeleton := _latin_skeleton(quote)) < TRANSLIT_MIN:
+        return False
+    ids = [i.split(":", 1)[-1] for i in read]
+    conn = checker.refresh()
+    for start in range(0, len(ids), 500):
+        chunk = ids[start:start + 500]
+        for (text,) in conn.execute(f"SELECT text FROM sentences WHERE id IN ({','.join('?' * len(chunk))})", chunk):
+            if ARABIC.search(text) and skeleton in _arabic_skeleton(text):
+                return True
+    return False
+
+
 TITLE_SMALL = {"ve", "ile", "ya", "da", "de", "ki", "fî", "fi", "min", "ilâ", "ila", "an", "alâ", "ala", "li", "bi"}
 
 
@@ -1496,6 +1543,8 @@ def _place_unmarked(checker, quote: str, read, context: str = "",
         return None if ARABIC.search(quote) and _translator_arabic(found) else found
     if near := _near_read(checker, quote, read):
         return near
+    if _transliterated(checker, quote, read):     # B16 Tur 16 (K15.2): okunan Arapçanın Latin harfli okunuşu
+        return None
     return None if ARABIC.search(quote) else ""
 
 
