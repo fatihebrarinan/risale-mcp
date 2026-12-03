@@ -528,6 +528,58 @@ ve sırası `docs/tefsir-pilot-degerlendirme.md` "Nihai adım listesi"nde.
 
 #### Kimlikli işler (2026-11-09'dan sonra)
 
+**B16 gece turları: Tur 4–30** (kullanıcının kararı, 2026-12-02 akşam: "gece boyunca … her seferinde bir sonraki tur
+için 5 soru seçsen … bariz araç ve sunucu tarafında düzeltilebilecek sorunları düzelterek ilerlesen, benim kararım
+gereken hataları da bir kenara listelesen"; sınır yok, yalnız 5 saatlik pencere dolarsa beklenir; sabah 2026-12-03
+kullanıcı Tur 30'dan sonra durdurdu). Düzen: tek tur, tek çatal; çatal `gece-20261203` dalını alır, turun 5 sorusunu
+sete (`tests/golden/b16_turlar.json`, `tur: N`) ekler, iki yoldan sorar (eklenti `scripts/b16-sor.py N`, Haiku, dört
+bağdaştırıcı; sohbet `SOHBET_GENEL=1 … sohbet olc … --kutuphane tefsir,hadis,klasik --kip otomatik`), okur, bariz
+araç ve sunucu hatasını testli, ayrı commit'te düzeltir, turu yeniden sorar; kullanıcının kararını gerektireni
+(talimat, model, kimlik değişikliği, yeni kaynak, hadis künyesi, kullanıcının önceki bir kararı) kararlar dosyasına
+yazar. Yayın ve push yok. Main her turdan sonra dalı ileri sarar ve pencereyi yoklar (`d1-prova.limit_probe`). 5
+saatlik pencere gece boyunca %53'ü geçmedi, haftalık %74'ten %80'e.
+- **Sayılar:** 27 tur, 135 soru (sette 21–155), 270 cevap; ≈60 sistem düzeltmesi, 93 commit, 48 dosya; testler 978'den
+  1050'ye (1 atlandı). Dosyalar `data/interim/b16/tur-NN/` (`bulgular.md`, `once-sonra.md`, dökümler), kararlar
+  `data/interim/b16/gece-20261203/kararlar.md` (94 kayıt, 67 ayrı madde), yayın notları `yayin-notlari.md`, gece
+  başındaki yayına göre araç farkı `tur-27/arac-farki.md` (genel 23/97, hadis 13/39, tefsir 6/29, klasik 7/43 çağrı;
+  hepsi bir tura bağlı, talimat ve şema farkı yok).
+- **Düzeltmelerin türleri:**
+  - **40 bin karakter sınırı** (Tur 7, 12, 25, 26): `read_section`, `find_ayah`, `get_outline` (derinlik sığana
+    kadar düşer; Celâleyn ≈1 milyon, Kurtubî 583 bin karakterdi), `get_passage` (önce bağlam, sonra aralığın sonu),
+    `read_chapter`, `get_parallels`. Kalan tek aşım `risale://outline` kaynağı (K26.1).
+  - **Sessiz boş sonuç yerine açıklamalı hata:** öbür kütüphanenin kimliği (Tur 4, 6, 24), bölüm kimliğiyle
+    `get_passage` (Tur 8) ve `search` (Tur 25), cümle numarası aşımı (Tur 9, tefsirde parça kimlikleriyle Tur 27),
+    yanlış kitap ve eser kimliği (Tur 25, 28: en yakın kimlik), paragraf kimliği (Tur 30), kısa Arapça söz (Tur 29),
+    sonuçsuz aramanın ipuçları (tırnaklı başlık Tur 16, kök `*` Tur 22, kelimeler ayrı ayrı geçiyor Tur 25).
+  - **Osmanlıca tekrarlar yer sayılmaz:** `find_hadith` (Tur 10, 17), `get_hadith` (Tur 16), `find_ayah` ve
+    `get_ayah` (Tur 18), âyet bağları (Tur 20), sohbetin âyet ve hadis dosyaları (Tur 6, 17); kural tek yardımcıda
+    `osmanlica.split` (Tur 19): Türkçe yer varsa Osmanlıca sayılmaz (`ottoman_repeats`), yalnız Osmanlıcada geçiyorsa
+    kalır ve not düşer.
+  - **Hadis:** Risale hadis aracı kütüphane kimliğini verir (`hadith_library_id`, 684/700), 10 yanlış künye bağı
+    kalktı (Tur 5); Elbânî'nin Sahîhu'l-Câmi künyesi tek künye (Tur 4); kaynakçanın hadis satırı kütüphane rivayetini
+    sayar, 46 yanlış "doğrulanmadı" kalkar (Tur 9; K9.2, kullanıcı onayladı 2026-12-03); `search_hadith` bitişik
+    eşleşmeyi öne alır (Tur 23) ve eşleşen sözün çevresini verir (`match`, Tur 24); `get_hadith` kitabı ve bâbı verir
+    (`chapter`, Tur 26); hadis sunucusu `hadis:<kitap>/<numara>` bağlarını yükler (Tur 27, hadis.db kuruldu).
+  - **Araç alanları:** `get_passage` `signatures` (Tur 13), şerhte ayraçlı asıl metin `base_text` (Tur 15), mecmua
+    verilen arama ana cilde eşlenmiş metni de arar `in_main_volumes` (Tur 21), eser verilen aramada kelime başı
+    denemesi o eserin sayısıyla (Tur 20), parça birimli eserde imleç parça kimliği (Tur 14), okunan pay bağlamı da
+    sayar (Tur 27).
+  - **Sohbetin sayfası:** öbür kütüphanenin alıntı ve işaret onarımları (Tur 6, 7, 12, 14), çift ve kümelenmiş
+    işaretler (Tur 6, 17, 19, 26), boş ayraç ve boş `>` satırı (Tur 11, 14, 26), yanlış "kaynağı gösterilmemiş söz"
+    uyarıları (başlık Tur 13, 21; âyet adresi Tur 14; Latin harfli okunuş Tur 16, 23), işaretsiz söz önce kendi
+    kaynağında aranır (Tur 22), âyet kartı (Tur 22, 27).
+  - **Veri, kimlik değişmeden:** İbn Hişâm'ın ayraçsız adresli âyetleri Kur'ân metniyle doğrulanıp işaretlenir (6 →
+    665; Kurtubî'de 335, tefsir.db kurulunca; Tur 28, klasik.db kuruldu); OpenITI'nin sayfasız ön metin işareti
+    (`PageV00P000`) sayfa sayılmaz, yedi tefsirde 491 cümle ve 29 birimde "cilt 0, s. 0" kalktı (Tur 30, JSON'lar
+    yeniden ayrıştırıldı).
+- **Hatalar:** Tur 9'un D2'si kullanıcının "(doğrulanmadı)" kuralına dokundu (sonraki turlara "önceki karara dokunan
+  düzeltme kararlara" hatırlatması eklendi; K9.2 sabah onaylandı). Tur 16'nın Osmanlıca süzgeci yalnız Osmanlıcada
+  bağlı rivayetlerin yerlerini siliyordu, aynı turda ve Tur 17'de düzeltildi. Çatalların bekleme döngüleri kendi komut
+  satırını `pgrep -f` ile eşleştirdiği için bitmedi, sabah elle durduruldu.
+- **Sonuç:** turlar ilerledikçe bariz araç hatası azaldı, kullanıcının kararını isteyen veri sorunları arttı. Kararlar
+  B18 (veri paketi, 27 karar) ve B19'a (hadis) ayrıldı (kullanıcının kararları, 2026-12-03); yalnız izlenecekler
+  plana alınmadı. Dal 2026-12-03'te master'a alındı (7de36c3).
+
 **B16 Tur 3: bulgular ve düzeltmeler** (kullanıcının kararları, 2026-12-02; ilk çatal, main ve çatallar düzeniyle;
 yayında 2026-12-02 22.51, E7 ile birlikte):
 - Sorular AY02 (Bakara 286), HD07 (komşu hakkı), KL09 (sıfatlar), AH19 (kibir), FK23 (80 km, kasr); kaynakları G2, G7,
@@ -4673,6 +4725,59 @@ deploylama" dedi; dal `worktree-e7`, yayında değil).
   Hata türü kalıp zikir ve kalıp ifade (aynı bağlamda farklı söz): eşikle değil kendi kuralıyla ele alınabilir, ayrı
   iş, karar yok. Dal master'a alındı (35a2fae; worktree'de master alınıp `hadis_library.cite_reports` çakışması
   çözüldü: künye kimliği de B2'nin numaralamasından geçer); bütün testler geçti (960, 5 atlandı). Yayında değil.
+
+**E7'nin planı** (PLANLAR'daki tarifi, iş biterken 2026-12-03'te buraya taşındı; ertelenenler PLANLAR › B19):
+- E7 **Hadis tarafını derinleştirmek** (kullanıcının kararı, 2026-11-22; kullanımda hadis eklentisi Risale'yi geçti,
+  2026-11-20–22): (a) rivayet künyeleri, (c) yalnız Türkçe aktarılan hadisler (HA7), (d) Kaynaklar panelinde
+  rivayetin "devamı": aynı bâbın önceki ve sonraki rivayeti (S13.19.3'ten, kullanıcının kararı 2026-12-02). (b) yeni
+  kitaplar "Sonra"da. Ön çalışma: `docs/e7-on-calisma.md` (2026-11-25), betikler `scripts/e7/`. **Kararlar verildi
+  (kullanıcı, 2026-12-02).** **Ölçüt: hatayı en aza çekmek** (kullanıcının sözü): şüphede bağ kurulmaz, kapsam ondan
+  sonra gelir. **Durum (2026-12-02):** E7.1–E7.6 yapıldı, master'a alındı (35a2fae), yayında değil;
+  ayrıntı `KAYIT.md` › E7. **Eşik 0,6 kaldı** (kullanıcının kararı, 2026-12-02; iki tur kör okuma, 350 üyede 5 gerçek
+  hata, `KAYIT.md` › E7). Kalan hata türü (kalıp zikir ve kalıp ifade yüzünden birleşen farklı hadisler) eşikle değil
+  kendi kuralıyla ele alınabilir: adaylar ölçüldü (`data/interim/hadis/e7-kalip.md`, ölçü seti
+  `tests/golden/kunye_okuma.json`; çatalın önerisi a+g, main'in yalnız g). **Ertelendi** (kullanıcının kararı,
+  2026-12-02): kalıp kuralı ve dua listesinin okunması bulgularıyla "hadis tarafının sorunlarını gidermek" işine
+  kalır. E7.5 (yerel profilde araçta), C5, C6 master'da (7ba4e95). **Yayında** (2026-12-02 22.51; `KAYIT.md` › E7).
+  - E7.1 **Senet ayırma** (1a; künyelerden önce, bütün kitaplarda). Metni senetten ayrı yedi kitap (Kütüb-i Sitte,
+    Muvatta) dışındakilerde rivayetin metni bulunur, dayanağı her rivayette `split` alanında (kimliğe girmez):
+    `kaynak` (baskı ayırmış: yedi kitap), `isaret` (baskının «…»'ı: Müsned, Dârimî, İbn Hibbân, Mu'cem, Müstedrek,
+    Şemâil'de %82–99; Mecma'nın "رواه …" ve Kenz'in tahric kuyruğu kesilir; Feyz ve Keşfü'l-Hafâ'da (…) içindeki
+    hadis; Şifâ'nın «3» dipnot numaraları önce atılır), `kural` (yalnız Peygambere geçişte durursa: "…عن النبي ﷺ
+    قال", "قال رسول الله ﷺ"; yedi kitapta altın ayrımla ölçüldü, senetten 4+ kelime sızıntı %2,4; "son râviden
+    sonra قال/أن" ve işaretsiz durumlar %35–51 sızdırdığı için kullanılmaz), `yok`. **`yok` olan rivayet tahminle
+    ayrılmaz** (kullanıcının kararı, (ii) yolu): bütün metniyle durur, "senedi ayrılmadı" diye işaretlenir, künyeye
+    yalnız katılır (aşağıda). Zincir kelimelerini (حدثنا, أخبرنا, "عن فلان") taşıyan 5'li diziler eşleşmede
+    kullanılmaz. Çıktı: kitap başına rapor (dayanak payları, `yok` sayısı, örnekler; kural yedi kitapta yeniden
+    ölçülür). Ölçüm betiği `scripts/e7/senet_deneme.py` (2026-12-02: yedi kitapta kural rivayetlerin %63'ünde Peygambere
+    geçişte durur; öbür kitaplarda `yok` tahmini 170 binin ≈%2–3'ü, kesin sayı raporda).
+  - E7.2 **Künyeler** (kullanıcının kararı: grup değil künye, ama zincirlemesiz). Künye yeni veri türüdür: lafzı
+    ortak rivayetler, mekanik; araçlar "aynı hadis" demez ("shares wording"), hüküm yok. Eşleşme rivayetin bütününe
+    değil **lafız aralığına** göredir: iki rivayet üçüncü bir rivayetin ancak aynı aralığını paylaşıyorsa
+    birleşir (Buhârî 110 gibi birkaç hadis taşıyan rivayet birden çok künyede durur); üye künyenin ortak lafzıyla
+    doğrudan eşleşmeli, dolaylı benzerlik yetmez; çok büyüyen künye (60+ rivayet) raporda elle bakılır. Eşik:
+    kapsama (kısa olanın dizilerinin ötekinde geçen payı) 0,6 ve en az 3 ortak dizi; kesin eşik 0,6 (kullanıcının
+    kararı, 2026-12-02, kör okumayla). Künyeyi `split` `kaynak`, `isaret`, `kural` olan rivayetler kurar; `yok` olan
+    yalnız var olan künyeye katılır (bütün metni künyenin ortak lafzını kapsıyorsa), künye açmaz, iki künyeyi
+    bağlamaz. Kenz ve Mecma derleme oldukları için birçok künyeye girer (doğru, künyeler kalabalık görünür).
+    Çıktı: rapor (künye boyutları, en büyük 20, 40'lık örneklem); kullanıcı okur, eşik ondan sonra.
+  - E7.3 **Kitabın kendi bağları:** Müslim'in metinsiz "بمثله / نحوه" rivayetleri (≈1.000) önceki rivayete,
+    Tirmizî'nin "وفي الباب عن …" listeleri (1.226) künyede Tirmizî'nin sözü olarak (rivayetlerle eşlemek sonra).
+  - E7.4 **Kimlik ve araçlar** (kullanıcının kararı): kimlik özgün ve sıralı `kunye/N` (alanlar arası
+    `hadis:kunye/N`); kimlik kaydı yeniden üretilemez, depoda `.json.gz` (`books/kimlik_eslemesi` gibi). Yeniden
+    kurulumda yeni kümeler eskilerle ortak üyeleriyle eşlenir: bölünende büyük parça eski kimliği, küçük parça yeni
+    kimlik ve "kunye/N'den ayrıldı" notu alır; birleşende biri yaşar, öbürü takma ad olur (araçlar sessizce çözer);
+    kimlik silinmez, yeniden verilmez. Üye kaydı: rivayet kimliği, ortak lafzın kelime aralığı, puan, `split`.
+    Görünen ad ortak lafzın ilk kelimeleri ("Künye 1: «إنما الأعمال بالنيات…» (14 rivayet, 6 kitap)"); `cite` ile
+    atıf. Sahâbî (senedin son halkası) künyede bilgi olarak durur, sahâbîye göre ayrı künye kurulmaz, mütâbi ve
+    şâhid terimleri konmaz. Görünür: hadis sunucusunda `get_hadith` (rivayetin künyeleri) ve yeni `get_kunye`
+    (uygulamada adı `get_parallels`; sahâbî bilgisi kalıpla çıkarılamadı, hata yüzünden konmadı: `KAYIT.md` › E7);
+    Risale'nin `find_hadith`'i künyeye bağ verir; sohbetin Hadis çalışması ve (d). Araç çıktısı kaydı (H0).
+  - E7.5 **(c) Yalnız Türkçe aktarılan hadisler** (kullanıcının kararı): benzerliği 0,5'in üstündeki 38 söz, ilk üç
+    adayıyla iki kör okuyucuya (model) verilir; ikisi aynı rivayet derse "okumayla bulundu" (Adım 9'un kuralı).
+    Okumalar yalnız yerelde (hadisçi görmeden çıkmaz); iş `scripts/d1-arka.sh` ile. Örneklemde hadis olmadığı
+    görülen 4 cümle okumaya girmez, kural Adım 4'te düzeltilir. Künyeler kurulunca eşleşen söz künyeye bağlanır.
+  - E7.6 **(d) Rivayetin devamı** Kaynaklar panelinde (yukarıda).
 
 **E7 ve B16 Tur 3 yayında** (2026-12-02, `yayin.sh`): klasik (İhyâ'nın yeni başlıkları ve vektörleri; klasik profilin
 vektörleri `export-public --profile klasik` ile yeniden aktarıldı, ilk denemede 10.522 cümle vektörsüz görünmüştü),
