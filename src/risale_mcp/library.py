@@ -1076,8 +1076,11 @@ class Library:
         if not hasiye_only:
             total = self.conn.execute("SELECT count(*) FROM sentences WHERE node_id = ? AND hasiye = 0",
                                       (node["id"],)).fetchone()[0]
-            if len(rows) < total:                    # S13.14: bölümün ne kadarı okundu
-                result["of_section"] = {"sentences": len(rows), "of": total, "note": PARTIAL_PASSAGE_NOTE}
+            # B16 Tur 27 (NS140): bağlam cümleleri de okunmuştur; yalnız istenenler sayılınca sohbetin eki
+            # c008'i bağlam 3 ile okuyan cevaba "1/13 cümle" diyordu (yedi cümle gösterilmiş, üçü alıntılanmıştı)
+            seen = len({r["id"] for r in shown if r["node_id"] == node["id"] and not r["hasiye"]})
+            if seen < total:                         # S13.14: bölümün ne kadarı okundu
+                result["of_section"] = {"sentences": seen, "of": total, "note": PARTIAL_PASSAGE_NOTE}
         if signed := self._signed(node):          # B16 Tur 13: talebe mektubu get_passage'la okununca da belli olsun
             result["signatures"] = signed
         if points := self._points_to(node, [{"id": r["id"], "text": r["text"]} for r in shown]):

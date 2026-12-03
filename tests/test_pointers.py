@@ -60,4 +60,7 @@ def test_library_gives_coverage_pointers_and_notes():
     assert "coverage" not in whole
     one = library.passage("sozler/29/maksad-02/esas-03/c010")
     assert one["of_section"]["sentences"] == 1 and one["of_section"]["of"] > 1
+    # B16 Tur 27 (NS140): bağlam cümleleri de okunmuştur (sohbetin eki "1/13 cümle" diyordu, yedi gösterilmişti)
+    near = library.passage("lemalar/21/ihlasi-kazanmanin-ve-muhafaza-etmenin/c008", context=3)
+    assert near["of_section"]["sentences"] == len(near["sentences"]) == 7
     assert "mektubat/20" in [t["id"] for p in one["points_to"] for t in p["to"]]
