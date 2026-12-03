@@ -77,9 +77,9 @@ Sıra kullanıcının kararıdır. Sıranın ve "Sıradaki"nin tarihli geçmiş 
 süren**. Biten adım buraya yazılmaz ("Son adım", "Önceki adım" yok): "Biten"e tek satır, ayrıntısı `KAYIT.md`'ye.
 Haber ve kararlar ilgili işin maddesine ya da "Bekleyen"e yazılır. `tests/test_planlar.py` denetler. Eski notlar
 `KAYIT.md` › "Sıradaki'nin notları".
-- **Şu an: B18** (gece turlarının kararları ve düzeltmeleri; kullanıcının kararları, 2026-12-03): B18.1 yayında
-  (2026-12-03 08.05–08.14, `95efc1d`; dört sunucuda beklenmeyen fark yok); sırada veri paketi çatalı (B18.2) ve
-  B18.3'ün kararları. Belgeler güncellendi, CLAUDE.md sadeleşti (iki oturum düzeni yazılı).
+- **Şu an: D17** (sohbette hafif talimat ve düşük çaba; kullanıcının kararı, 2026-12-03): önce hangi talimat
+  kurallarının biçim sayılacağı kullanıcıyla belirlenir, sonra bugünkü, (a) ve (b) hâli `sohbet olc` ile ölçülür.
+  B18 ikinci sırada: B18.1 yayında (2026-12-03, `95efc1d`), sırada veri paketi çatalı (B18.2) ve B18.3'ün kararları.
 - **Kullanıcıdan beklenen:** E9/E10'un Yenilikler taslağı (`yenilikler/2026-12-02-siyer-ve-fikih`); A6'nın okuması (lab.ayinedar.org › Okumalar › `a6-orneklem`: her tefsirden 6 lemma ve
   Elmalılı'dan 12 paragraf); `b3-sinir-kor` okuması artık gerekmiyor (model bölmesi bırakıldı). İki duyuru taslağı okunup yayımlanır (önizleme lab.ayinedar.org › Okumalar › Yazı
   taslakları; `python3 scripts/site-uret.py yayinla yenilikler/<ad> --gonder`): `arapca-metnin-turkcesi`,
