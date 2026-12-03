@@ -250,6 +250,9 @@ class HadisLibrary(Library):
         if row is None:
             raise LibraryError(f"No report with id {unit_id!r}; use list_books, read_chapter or search_hadith.")
         out = self._unit(row, full=True)
+        # B16 Tur 26 (RH132): rivayetin kitabı ve bâbı; yoktu, model bâbı bulmak için beş çağrı yapıyordu
+        if chapter := self._chapter_path(row["node_id"]):
+            out["chapter"] = chapter
         places = self.conn.execute("SELECT sentence, display, method, relation FROM lib_risale WHERE unit_id = ?",
                                    (unit_id,)).fetchall()
         # B16 Tur 16 (K15.4, DR79): Osmanlıca ciltler Türkçe metnin tekrarıdır (Risale'nin find_hadith'i gibi,
@@ -327,6 +330,15 @@ class HadisLibrary(Library):
         return parts
 
     # ------------------------------------------------------------ künyeler (E7)
+
+    def _chapter_path(self, node_id: str) -> list[dict]:
+        """Rivayetin düğümünden kitabın köküne kadar başlıklar, üstten alta (kitap > bâb); kök düğümdeyse boş."""
+        path = []
+        while node_id and (node := self.conn.execute("SELECT id, parent_id, level, title FROM lib_nodes WHERE id = ?",
+                                                     (node_id,)).fetchone()) and node["level"] != "book":
+            path.append({"id": node["id"], "title": node["title"]})
+            node_id = node["parent_id"]
+        return path[::-1]
 
     def _has_kunye(self) -> bool:
         if not hasattr(self, "_kunye_tables"):

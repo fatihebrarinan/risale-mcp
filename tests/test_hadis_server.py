@@ -271,3 +271,12 @@ def test_all_groups_of_a_report_fit_in_one_result(lib):
     assert "kunye/N" in out["groups_note"]
     full = lib.parallels(brief[0]["id"])["groups"][0]
     assert full["members"] and "groups_note" not in lib.parallels(brief[0]["id"])
+
+
+def test_a_report_names_its_book_and_chapter(lib):
+    """B16 Tur 26 (RH132): get_hadith rivayetin bâbını vermiyordu; model bâbı bulmak için beş çağrı yaptı."""
+    assert lib.report("abudawud/4941")["chapter"] == [{"id": "abudawud/k32", "title": "كتاب الأدب"},
+                                                      {"id": "abudawud/k32/b066", "title": "باب في الرحمة"}]
+    assert lib.report("feyz/1")["chapter"][-1]["id"].startswith("feyz/")
+    # kitabın kökündeki rivayet (bâbsız kitap) bâb almaz
+    assert "chapter" not in lib.report("kesfulhafa/314")
