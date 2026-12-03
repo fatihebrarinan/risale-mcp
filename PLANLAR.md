@@ -77,9 +77,9 @@ Sıra kullanıcının kararıdır. Sıranın ve "Sıradaki"nin tarihli geçmiş 
 süren**. Biten adım buraya yazılmaz ("Son adım", "Önceki adım" yok): "Biten"e tek satır, ayrıntısı `KAYIT.md`'ye.
 Haber ve kararlar ilgili işin maddesine ya da "Bekleyen"e yazılır. `tests/test_planlar.py` denetler. Eski notlar
 `KAYIT.md` › "Sıradaki'nin notları".
-- **Şu an: B18** (gece turlarının kararları ve düzeltmeleri; kullanıcının kararları, 2026-12-03): gece dalı master'da
-  (7de36c3), yayın öncesi veritabanları kuruluyor (kişisel, genel, tefsir), sonra `yayin.sh` (B18.1); ardından veri
-  paketi çatalı (B18.2). Belgelerin güncellenmesi bir çatalda (kullanıcının isteği).
+- **Şu an: B18** (gece turlarının kararları ve düzeltmeleri; kullanıcının kararları, 2026-12-03): B18.1 yayında
+  (2026-12-03 08.05–08.14, `95efc1d`; dört sunucuda beklenmeyen fark yok); sırada veri paketi çatalı (B18.2) ve
+  B18.3'ün kararları. Belgeler güncellendi, CLAUDE.md sadeleşti (iki oturum düzeni yazılı).
 - **Kullanıcıdan beklenen:** E9/E10'un Yenilikler taslağı (`yenilikler/2026-12-02-siyer-ve-fikih`); A6'nın okuması (lab.ayinedar.org › Okumalar › `a6-orneklem`: her tefsirden 6 lemma ve
   Elmalılı'dan 12 paragraf); `b3-sinir-kor` okuması artık gerekmiyor (model bölmesi bırakıldı). İki duyuru taslağı okunup yayımlanır (önizleme lab.ayinedar.org › Okumalar › Yazı
   taslakları; `python3 scripts/site-uret.py yayinla yenilikler/<ad> --gonder`): `arapca-metnin-turkcesi`,
@@ -88,14 +88,15 @@ Haber ve kararlar ilgili işin maddesine ya da "Bekleyen"e yazılır. `tests/tes
   (`scripts/sunucu.sh taslak davet <e-posta>`); E8.6 için
   Arapça okuyan bir denetçi.
   B18.3'ün 27 kararı (liste aşağıda) ve Hüve Nüktesi'nin tarihi (K24.2). B18.2'nin iki listesi gelince okuması (K29.1,
-  K27.1).
+  K27.1). Elmalılı ve el-Bahru'l-Muhît'in Yenilikler duyurusu (kullanıcı düzenleyecek; tefsir sayfalarındaki
+  anma önden gidebilir, kullanıcının kararı 2026-12-03).
 - **Tarihli hatırlatmalar:** ≈2026-12-02 sohbet denemesinin sonu: `sohbet usage` ve `geri-bildirim --days 7`
   (sunucuda `.venv/bin/python -m risale_mcp.sohbet …`; başlangıç kaydı
   `data/interim/sohbet/deneme-baslangic-20261125.md`), kullanımdan öğrenmenin ilk turu ("Yön"). ≈2026-12-04 e-posta
   teslim süreleri ve spam yeniden bakılır (`sohbet_hesap eposta-sure`, Postmaster Tools). ≈2026-12-10 DMARC
   `p=quarantine`. **2026-12-13** kullanıcı mesaj gönderecek (Max 2026-12-14'te biter; D5 kuyruğu 2026-11-30'da
   Bakara'nın sonunda kendisi durdu, hizmet kapalı: Pro kotasını yemez).
-- **Kendi kendine süren:** belgelerin güncellenmesi (çatal, 2026-12-03; PLANLAR, KAYIT, CLAUDE.md main'de).
+- **Kendi kendine süren:** yok.
 
 Sıra (kullanıcının kararı, 2026-11-30): S21'den sonra S13.19.2 (lügat, bitti) ve S13.19.3 (devamını oku), siyerden (E9)
 önce: erişilebilirlik özellikleri, özellikle İslâmî terimlere yabancı okuyucu için yeni kaynak eklemekten önemli.

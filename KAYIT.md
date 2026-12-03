@@ -528,6 +528,109 @@ ve sırası `docs/tefsir-pilot-degerlendirme.md` "Nihai adım listesi"nde.
 
 #### Kimlikli işler (2026-11-09'dan sonra)
 
+**B17 kapandı: ortak yayın akışı** (2026-12-02 – 2026-12-03; tarifi ve ilk kurulumu aşağıda "B17: ortak yayın
+akışı" girdisinde). Kullanıcının isteği (2026-12-02): "birden çok session'la çalışıyorum, her şey birbirine karışıyor,
+özellikle deploylar; her session'un ortak kullanabileceği bir workflow". Yapılan işler:
+- `scripts/yayin.sh` ve proje skill'i `.claude/skills/yayin/SKILL.md` (commit `5f65edc`): ortak kilit
+  (`data/logs/yayin/kilit`), yalnız master'ın commit'i ayrı yayın ağacından (`.claude/yayin-agaci`), sunucuda
+  yayındaki commit (`.yayin-kod`, `.yayin-site`), master'ın atası olmayan yayında durma, gönderilecek commit'lerin
+  listesi, günlük `data/logs/yayin/gunluk.tsv`; `deploy.sh`, `tefsir-sunucu.sh gonder`, `taslak-sunucu.sh gonder`
+  doğrudan çalışmaz (acil `YAYIN_ELLE=1`, yalnız kullanıcı isterse); `site-uret.py yayinla --gonder` ve zamanlı yayın
+  commit edip `yayin.sh site --bekle` ile gönderir.
+- Oturum düzeni (main ve çatallar) aynı dalla master'a alındı (`8ccf8aa`, 2026-12-02 19.32); CLAUDE.md'ye ve
+  belleğe yazıldı. 2026-12-03'te iki yollu oldu (aşağıda "Oturum düzeni: iki yol").
+- İlk gerçek gönderim B16 Tur 2'nin yayını (`859d563`, 2026-12-02 19.32). Düzeltme: uzun commit listesi `pipefail`
+  altında SIGPIPE ile betiği düşürüyordu, `git log -n` ile sınırlandı (`de6c8db`).
+- Günlükte 2026-12-03 sabahına kadar 14 gönderim (12 tamam, 2 hata): hedefler hadis (risale ile) 4, klasik 4, site 2,
+  tefsir 3, risale-kod 1. Hatalar: klasik 2026-12-02 22.05 (yukarıdaki SIGPIPE; düzeltildi, aynı akşam yeniden
+  gönderildi) ve hadis 22.46 (sebebi günlükte yok; 22.51'de tamam). Gecenin yayını (B18.1) ve site gönderimleri bu
+  akışla yapıldı, kilit hiç elle açılmadı.
+
+**Oturum düzeni: iki yol** (kullanıcının kararı, 2026-12-03: "İki farklı workflow'la çalışabilmek istiyorum. 1. Önceki
+gibi bir session bir iş, sohbet. 2. Şu anki gibi main ve forklar. İkisinin de olabileceğini CLAUDE.md'ye yaz, sadece bir
+yol varmış gibi gözükmesin."). CLAUDE.md › Çalışma kuralları › Oturum düzeni iki yolu da anlatır: bir oturum, bir iş
+(oturum kendi işinin PLANLAR ve KAYIT satırlarını yazar, onayla master'a alır, `yayin.sh` ile gönderir) ve main ile
+çatallar (2026-12-02'den beri). İkisinde ortak: kimlik almadan önce "Son verilen kimlikler" satırına bakılır ve hemen
+commit edilir, aynı veriyi üreten işler sırayla, yayın yalnız `yayin.sh` ile.
+
+**CLAUDE.md'nin sadeleştirmesi** (2026-12-03; kullanıcı: "CLAUDE.md çok kalabalıklaşmış", "yeni dosya açmak yerine
+kayıtlara taşımak olur mu?"; kimliği main verir). CLAUDE.md ≈135 bin karakterden (767 satır) ≈54 bine (359 satır) indi. Kalanlar: amaç, iki
+gaye, ilkeler, kapsam ve kaynakların özeti, alanlar ve sunucu kuralı, teknik tercihler, klasör yapısı, veri modelinin
+özü, bütün çalışma kuralları, kısa komutlar ve "ne nerede" göstergeleri. Alt sistemlerin işleyişi kendi modülünün
+başındaki açıklamaya taşındı (çatal dalı, commit `85dc88e`: `sohbet.py`, `sohbet_hesap.py`, `kipler.py`,
+`kutuphaneler.py`, `pointers.py`, `tercume.py`, `lugat.py`, `review_ui.py`, `build_db.py`, `hadis.py`,
+`catalog/klasik.py`, `books/klasik_serh.py`, `books/elmalili.py`, `books/risaleoku_app.py`, `books/telif.py`,
+`books/erisale.py`, `ayah_links.py`, `auth.py`, `rivayet_kunye.py`, `kimlik_esleme.py`; `67bd796`: `quran.py`, `golden.py`; yalnız açıklama, kod mantığı
+değişmedi). Ölçümler ve tarihli gerekçeler aşağıda ve ilgili girdilerin altında. Hangi paragrafın nereye gittiği:
+çatalın eşleme listesi (raporla verildi). Yeni kural: bir alt sistemin işleyişi değişirse kendi modülünün açıklaması
+güncellenir, CLAUDE.md'ye yalnız kalıcı bağlam girer.
+
+**CLAUDE.md'den taşınan ölçümler** (değiştirilmeden):
+
+- **Anlamsal arama, son ölçüm** (2026-10-30, 74 eser sonrası): ilk 10'da %70 / MRR 0,46; 2026-10-26'da %74 / 0,49 idi,
+  farkın nedeni araştırılmadı.
+- **Anlamsal arama, model karşılaştırması** (2026-10-26, ilk 10'da beklenen bölüm / MRR): kelime araması %2 / 0,02,
+  kelimelerden biri %18 / 0,09, OpenAI `3-small` %26 / 0,11, `3-large` %48 / 0,27, Voyage `multilingual-2` %42 / 0,20,
+  `4-lite` %42 / 0,24, `4` %46 / 0,27, `4-large` %70 / 0,40, `4-large` + bölüm yolu %52 / 0,26, **`context-4` %74 /
+  0,49**, `context-4` + kelime araması (RRF) %64 / 0,38. Ölçüm temkinlidir: kaçırılan sorularda model çoğu zaman
+  konunun başka bir geçtiği yeri bulur. Vektörler sağlayıcıdan 512 boyutlu int8 alınır (≈56 MB); 1024 boyutlu float16
+  ile aynı isabet.
+- **Altın soruların hız seti** (B7 B8 C11 D16 E19 K3 K5): son çalıştırma `20261030-200047`: 84 atıfın 84'ü doğrulandı,
+  K3'te model beklenen bölümü okumadı.
+- **Âyet ilişkileri:** ≈980 ilişki, ≈310'u güçlü. 2. turda 40'lık örneklemin 40'ı doğruydu; 62 karar kilitli. Âyet
+  işaretleri artınca ilişkiler de arttı, yeni örneklem henüz bakılmadı. Kullanıcının örneği (Lem'alar › Otuzuncu Lem'a ›
+  Altıncı Nükte › İkinci Şuâ › Birinci Mes'ele: Bakara 2:255, Hûd 11:56, Zümer 39:63) bölüm kapsamlı `isaret`'tir.
+- **Rumuzat-ı Semaniye** (nurpedia'ya geçişten sonra, 2026-11-04): 125 düğüm (eskiden 73), 1.557 paragraf, 2.634 cümle;
+  Mektubat'a (ve Barla Lâhikası, İşârât, Tarihçe'ye) eşlenen 75 paragraf; sayfa sonu notlarından 30 hâşiye; PDF'ten 20
+  tablo. Nurpedia'nın baskısı PDF'ten daha geniş, ayrı bir baskı (5'li dizilerin %42'si ortak).
+- **Hadis, Adım 0** (ana metin, 359 tekil parça, derlem sonucu): `found` 83, `partly_found` 18, `phrase_found` 41,
+  bulunamayan 142, 10 harften kısa 75. Geçiş başına dayanak ve kontrol: `data/interim/hadis/adim-0.md`. Eşleşmeler elle
+  doğrulanmadı. `found`'ın 5 kelime şartı: 4 ve daha az kelimede donmuş kontrolde %20'ye karşı %0,6.
+- **Konu taramasının dosyası** (`dosya olc`, 2026-11-26): ilk 5 aday 40/50, ilk 25 49/50, anlamsal aramanın 5 bölümü
+  32/50 (S13.13 girdisinde de var).
+- **Elmalılı:** harf hatası CLAUDE.md'de "≈%7" (E6 girdisi), `books/elmalili.py`'nin açıklamasında "ayrılmış âyetlerde
+  %5 civarı". İkisi farklı ölçü olabilir (bütün çözülen harfler / yalnız ayrılmış âyetler); denetlenmedi.
+
+**Tanıtım sitesinin CLAUDE.md'deki kararları** (değiştirilmeden; CLAUDE.md'de yalnız kuralları kaldı): ana sayfa
+(S2, 2026-11-09) sırasıyla giriş ve ekleme düğmeleri, sayılar, üç eklenti kartı, üç eklentili örnek cevap (claude.ai'den,
+kısaltılmadan; alıntılar veritabanıyla denetlendi), karşılaştırma, kimin için, neye güvenebilirsiniz, ekleme ve
+adresler, son yenilikler, kaynaklar; her eklentinin kendi sayfası (`risale.html`, `hadis.html`, `tefsir.html`, sonra
+`klasik.html`); menü Eklentiler · Kurulum · Yenilikler · Çalışmalar · Belgeler, gizlilik, şartlar ve "Hata bildirin"
+(`katki.html`) alt bilgide. Her platformun kurulumu, proje talimatı, sınama sorusu ve kurulum sorunları kendi sayfasında
+(`claude.html`, `chatgpt.html`, `en/` karşılıkları; alt alta durmaları kafa karıştırıyordu, 2026-11-05), ana sayfanın
+eski çapaları (`/#proje`…) `site.js` ile yeni sayfalara gider. Türkçe sayfalar "eklenti" der (kullanıcının kararı,
+2026-11-09; önceden Claude'un arayüzündeki "bağdaştırıcı"); Claude'un menü adları ("Bağdaştırıcılar", "Özel bağdaştırıcı
+ekle") ve ekran görüntülerinin açıklamaları olduğu gibi kalır, kurulum yerinde "Claude eklentilere 'bağdaştırıcı'
+diyor" denir. 2026-12-03: proje talimatlarının dördü de (`site/talimat.md`, `site/chatgpt-talimat.md`, `en/`
+karşılıkları) dört eklentiyi anar; kullanım şartlarının tarihi 2026-12-03; paylaşım resmi dört eklentiyi anar.
+
+**Claude eklentisinin CLAUDE.md'deki son hâli** (2026-12-03'e kadar): yazar adı "Nur Hadimleri" ("Risale MCP" dizinde
+başka bir ada benziyor); skill açıklamaları çift tırnaklı (betik denetler). Dizine gönderildi (2026-11-23, 1.0.1),
+taramadan geçti, yayın istendi (2026-11-30); yeni sürüm yeniden taranır. claude.ai'de eklentiden yalnız skill'ler ve
+bağdaştırıcılar çalışır. Ana skill önce `site/en/instructions.md`'den üretiliyordu (talimat değişirse betikteki
+değişiklik listesi tutmaz, betik dururdu); master `0aad11e`'den beri kaynağı ayrı dosyadır,
+`packaging/claude-plugin/instructions.md` (o günkü `site/en/instructions.md`'nin bayt bayt kopyası): sitenin
+talimatları eklentiyi etkilemez, eklentiye geçmesi istenen talimat değişikliği bu dosyaya elle taşınır.
+
+**Sunucuların ve simgenin CLAUDE.md'deki tarifi** (2026-12-03'e kadar; CLAUDE.md'de yalnız kurallar ve göstergeler
+kaldı, makine ayrıntısı `scripts/sunucu.sh`, `scripts/tefsir-sunucu.sh` ve `docs/Caddyfile`'da): ana makine Hetzner
+Cloud CAX11 (ARM, 4 GB, Helsinki, Ubuntu 24.04), genel IPv4 `95.217.21.105`, Tailscale adı `risale`
+(`100.108.174.19`; SSH yalnız oradan, anahtar `~/.ssh/risale_hetzner`), güvenlik duvarı 80, 443, SSH yalnız
+`tailscale0`; servisler `risale-mcp` (genel), `risale-mcp-hadis` (127.0.0.1:8001), `risale-sohbet` (:8010),
+`risale-taslak` (127.0.0.1:8009). Tefsir makinesi `tefsir-mcp` (Hetzner CAX21, Falkenstein, Tailscale `100.98.98.62`,
+`risale-mcp-tefsir` :8002, klasik :8003); ana makinenin Caddy'si `tefsir.` ve `klasik.risalemcp.com`'u Tailscale
+üzerinden yönlendirir; eski yollar (`mcp.risalemcp.com/hadis` …) sürer, sunucu `--extra-host mcp.risalemcp.com` ile
+ikisini de kabul eder. Alan adları Cloudflare'de "DNS only" (proxy uzun MCP bağlantılarını 100 sn'de keser). Açık kipin
+sınırları: anlamsal arama günde toplam 2.000, istekler dakikada toplam 120 (`auth.ANON_SEMANTIC_PER_DAY`,
+`ANON_PER_MINUTE`); sınır adres başına değil, çünkü claude.ai'nin istekleri Anthropic'in adreslerinden gelir. OAuth
+2026-10-29'da askıya alındı: OpenAI portalı OAuth bilgisini görünce "No authentication" seçilse de ısrar ediyordu.
+Simge: Claude bağlayıcının simgesini Google'ın simge servisinden kök alan adıyla alır (`s2/favicons?domain=risalemcp.com`,
+2026-11-16'da görüldü): orada dördü de yeşildir; hadis, tefsir ve klasik sunucularının kendi simgesi (aynı çizim, zemin
+rengi farklı: `icon-hadis`, `icon-tefsir`, `icon-klasik`; S4.6) yalnız dizin listelemesinde görünür. Sunucu başlıkları
+ve dizin adları "Risale-i Nur Library", "Hadith Library", "Tafsir Library", "Classical Islamic Library" (kullanıcının
+kararı, 2026-11-22; proje ve yayıncı adı "Risale MCP" kalır). Çatının simgesi kemerli aynada kırmızı kapaklı kitap:
+asılları `site-ayinedar/icon*.svg`, boyutları `scripts/ikon-ayinedar.sh`; eklentilerinkiler ayrı, `scripts/ikon.sh`.
+
 **B14 kapandı** (2026-12-03, kullanıcının bildirimi: "kendiliğinden çözülmüştü"); PLANLAR'daki tarifi:
 - B14 **Sohbetin SVG'leri görünmedi** (S17.2 denemesinde kullanıcı buldu, 2026-11-29; kullanıcı "sonra çözeriz" dedi):
   kullanıcının tarayıcısında (yerel deneme sunucusu, gizli pencere, koyu tema, 1920 genişlik) ayna figürü ve sol üstteki
