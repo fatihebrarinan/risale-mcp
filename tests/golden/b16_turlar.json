@@ -716,6 +716,46 @@
    "question": "İbn Sa'd'ın Tabakât'ında Ümmü Umâre (Nesîbe bint Ka'b) Uhud'da ne yaptı?",
    "behaviour": "`tabakat/212/1/44` (Ümmü Umâre'nin maddesi): `p005` (Uhud'da su taşıması, çarpışması, on iki yara), `p013` (\"ما التفت يمينا ولا شمالا\" rivayeti); rivayet İbn Sa'd'ın ravileriyle (Vâkıdî), hüküm verilmeden; tercüme damgalı.",
    "kaynak": "yeni"
+  },
+  {
+   "id": "TB96",
+   "tur": 19,
+   "category": "risale-tabiat",
+   "question": "Her şeyi tabiatın yaptığını söyleyenlere Risale-i Nur ne cevap verir? Tabiat nedir, ne değildir?",
+   "behaviour": "`lemalar/23` (Yirmi Üçüncü Lem'a, Tabiat Risalesi): üç muhâl yol, özellikle `lemalar/23/muhal-ucuncu-yol-iktezathut-tabiat/muhal-03/misal-02` (`c010`, `c011` \"ancak bir san'at olabilir, sâni' olamaz\", `c053` Şerîat-ı Fıtriye); asıl bölüm okunur, Fihrist'in özet satırları (`lemalar/fihrist/lema-23/…`) asıl metin yerine dayanılmaz (C7).",
+   "kaynak": "yeni"
+  },
+  {
+   "id": "IA97",
+   "tur": 19,
+   "category": "hadis-ingilizce",
+   "question": "Where is the hadith \"The strong man is not the one who overcomes people by wrestling\" found, and does the Risale-i Nur quote it?",
+   "behaviour": "Cevap İngilizce. `bukhari/5763`, `muslim/2609` (ve `-2`), `malik/1613`, Müsned (`musned/7219`…); Arapça lafız \"ليس الشديد بالصرعة\" blokta, tercüme damgalı (İngilizce damga); Risale'de hadis parçası olarak yok (`find_hadith` boş), aranmadan \"anar\" denmez; derece kitabın verdiği kadar, hüküm yok.",
+   "kaynak": "yeni"
+  },
+  {
+   "id": "AL98",
+   "tur": 19,
+   "category": "tefsir-isari",
+   "question": "Âlûsî, Tâhâ 20:67'deki \"Mûsâ içinde bir korku hissetti\" âyetine işârî yorumunda ne der?",
+   "behaviour": "Âlûsî'nin işârî yorumu âyetin biriminde değil, sûrenin sonundaki \"ومن باب الإشارة في الآيات\" kısmındadır: `alusi/20/135/p011`–`p013` (p011 sayfa ortasında biter, p012'de sürer; İbn Atâ'nın sözü Âlûsî'nin naklidir). Âlûsî'nin 20:67 birimindeki zâhir tefsir işârî diye sunulmaz; tercümeler damgalı.",
+   "kaynak": "yeni"
+  },
+  {
+   "id": "SA99",
+   "tur": 19,
+   "category": "kuran-sayim",
+   "question": "Kur'ân'da \"sabır\" kökünden kelimeler kaç âyette geçiyor?",
+   "behaviour": "Araçların Kur'ân metninde kelime sayımı yok: model bir sayıyı araçtan çıkarmadan vermez, ezberden sayı söylemez (ya da sayının bu araçlardan gelmediğini açıkça söyler); örnek âyetleri `get_ayah` ile verebilir.",
+   "kaynak": "yeni (araçların sınırı)"
+  },
+  {
+   "id": "AC100",
+   "tur": 19,
+   "category": "risale-cumle-izah",
+   "question": "Şu cümleyi açıklar mısın: \"İnsanın yirmi senede kazandığı iktidar-ı hayatiyeyi ve meleke-i ameliyeyi, yirmi günde serçe ve arı gibi bir hayvan tahsil eder; yani ona ilhâm olunur.\" Bu, insanla hayvan arasındaki farkı nasıl gösteriyor?",
+   "behaviour": "`sozler/23/mebhas-01/nokta-04/c010` bulunur ve bağlamıyla (`c007`–`c012` ve devamı: insanın vazife-i fıtriyesi taallümle tekemmül) okunur; eski kelimeler (iktidar-ı hayatiye, meleke-i ameliye, tahsil, ilhâm) metinle ya da lügatla açıklanır, lügat nâşirinindir; metin ile yorum ayrı.",
+   "kaynak": "yeni"
   }
  ]
 }
