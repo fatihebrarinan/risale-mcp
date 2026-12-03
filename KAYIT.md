@@ -528,6 +528,69 @@ ve sırası `docs/tefsir-pilot-degerlendirme.md` "Nihai adım listesi"nde.
 
 #### Kimlikli işler (2026-11-09'dan sonra)
 
+**B14 kapandı** (2026-12-03, kullanıcının bildirimi: "kendiliğinden çözülmüştü"); PLANLAR'daki tarifi:
+- B14 **Sohbetin SVG'leri görünmedi** (S17.2 denemesinde kullanıcı buldu, 2026-11-29; kullanıcı "sonra çözeriz" dedi):
+  kullanıcının tarayıcısında (yerel deneme sunucusu, gizli pencere, koyu tema, 1920 genişlik) ayna figürü ve sol üstteki
+  simge görünmedi; ekran görüntüsü `~/Videolar/2026-11-29_15-24.png`. Başsız Brave'de aynı sayfa (koyu tema dahil)
+  ikisini de 200 ile yüklüyor, canlıda da görünüyor. Bakılacaklar: tarayıcı ve koruması (Shields, reklam engelleyici),
+  Ağ sekmesinde iki isteğin durumu, deneme sırasında yerel sunucunun yeniden başlatılması.
+
+**B16 kapandı** (kullanıcının kararı, 2026-12-03; kalan kararlar PLANLAR › B18 ve B19). PLANLAR'daki tarifi ve
+cevap kusurlarının listesi:
+- B16 **Okuma turları** (kullanıcının isteği, 2026-12-02): tefsir kimliklerinin değişmesi (A6), siyer ve fıkıh (E9,
+  E10) gibi değişikliklerden sonra cevaplar tur tur okunur. B15.8–B15.10 (cevap kusurlarının ölçüsü, araç ve veri,
+  talimat) buraya katıldı. **Her turda 5 soru, her turda farklı sorular** (kullanıcının kararı: az soru, derin
+  inceleme). Bir tur:
+  1. **Sorular:** turun 5 sorusu kullanıcıya gösterilir, onayla donar (`tests/golden/b16_turlar.json`, tur başına).
+     Her soru iki yoldan sorulur, ikisi ayrı okunur: eklenti yolu (`claude -p`, Haiku, dört bağdaştırıcı) ve sohbet
+     (`sohbet olc`, genel sayfa, bütün kütüphaneler).
+  2. **İnceleme:** her cevap araç günlüğüyle okunur; alıntı kitapta mı, atıf doğru mu, okunmadan söylenen var mı,
+     tercüme damgalı mı, araçlarla denetlenir.
+  3. **Tespit:** kusurlar aşağıdaki başlıklara (yenisi yeni başlık) ve kusuru doğuran katmana göre (araç ya da veri,
+     talimat, model) kanıtıyla tek tabloda; ne düzeltileceğine kullanıcı karar verir.
+  4. **Düzeltme:** önce araç ve veri, sonra talimat (kural yığılmaz, tek kusur için tek cümle,
+     `sohbet-talimat-olcusu`; eklentinin talimatı `server.py`'de MCP'de bayt bayt, sohbetinki ayrı düzeltilebilir).
+     Turun 5 sorusu yeniden sorulur, kullanıcı önce ve sonrayı yan yana okur.
+
+  Turlar:
+  - **Tur 1** (onaylandı ve soruldu, 2026-12-02): SY02 ilk vahiy, SY11 Peygamberimizin ahlâkı siyer kitaplarında, FK03
+    teyemmüm, FK10 kadına dokunmak abdesti bozar mı, G1 Âyetü'l-Kürsî'deki "kürsî" müfessirlerde. Bulgular
+    `data/interim/b16/tur-01/bulgular.md` (sistemden 8, talimat ya da modelden 9 başlık). Kullanıcının kararı: A1–A4,
+    Kiril harfleri ve iki talimat cümlesi düzeltilir, A5 kalır, A6 için klasik eserler tefsir gibi bölünür (deneme
+    `a6-deneme.md`). Düzeltildi ve yayında (2026-12-02), tur yeniden soruldu: `tur-01/once-sonra.md`. Y1 (baskının noktası
+    özneyi önceki parçada bırakıyor) kullanıcının kararıyla araçta düzeltildi.
+  - **Tur 2** (2026-12-02): HD06, KL10, FK06, SY04, BL15; B1–B3 düzeltildi, yayında (`KAYIT.md` › B16 Tur 2).
+  - **Tur 3** (2026-12-02): AY02, HD07, KL09, AH19, FK23; C1–C4 ve C8 düzeltildi, yayında (2026-12-02 22.51)
+    (`KAYIT.md` › B16 Tur 3). Bekleyen: C7 (Fihrist özet satırları), ters okumanın ikinci ölçüsü (FK10 iki modelde
+    üçer kez önerildi; kullanıcı 2026-12-03'te "şimdilik gerek yok" dedi), eklentinin fıkıhta hüküm vermesi B18.3'te.
+  - **Gece turları, Tur 4–30** (kullanıcının kararı, 2026-12-02; gece 2026-12-02/03, sabah kullanıcı durdurdu): 135 yeni
+    soru (`b16_turlar.json`'da 21–155), her biri iki yoldan; ≈60 sistem düzeltmesi testli ve ayrı commit'te
+    (`gece-20261203` dalı, 2026-12-03'te master'a alındı), kullanıcının kararını isteyenler
+    `data/interim/b16/gece-20261203/kararlar.md`'de (94 kayıt, 67 ayrı madde) → B18 ve B19. Ayrıntı `KAYIT.md` › B16
+    gece turları. Sonraki tur B18'den sonra.
+
+  Cevap kusurları (E9.4/E10.5'in örnek soru değerlendirmesinden, 32 cevap; S22'nin 156 cevabı ve E10'un ölçüsü de aynı
+  kusurları gösterdi). Kanıt: `data/interim/ornek-sorular/puan-e9-*.json`, `ozet-e9/`, `puan-*.json` (S22),
+  `data/interim/golden/20261202-*`.
+  1. **Etiketsiz tercüme:** tırnak ya da ayraç içinde Türkçe karşılık, "Yapay zekâ tercümesi" damgası olmadan (SY01,
+     SY05, SY06, SY08; sohbette F6: Türkçe özet tırnakla verildi, "doğrulanamadı" düştü).
+  2. **Tercümesiz Arapça:** genel okuyucuya ağır, alıntının Türkçesi yok (SY02, SY07, SY12, SY13, FK04, FK06, FK07,
+     FK09, FK13, FK14).
+  3. **Kaynak seçimi:** siyer sorusunda siyer kitabına bakmadan yalnız hadis (SY02, SY07, SY10, SY12, SY16); fıkıhta
+     bir mezhep okunmadan "dört mezhep" ya da "ortak unsurlar" demek (FK03 Şâfiî yok, FK06 Hanefî yok, FK14 Mâlikî yok,
+     FK05 Mâlikî yalnız İbn Rüşd'den).
+  4. **Araçsız cevap:** kısa sorularda araç çağırmadan hafızadan (FK03, FK12 ilk sorulduğunda; S22'nin ilk turunda
+     kelime ve kişisel tavsiye soruları).
+  5. **Sorudan kayma:** "nasıl anlatılır" sorusunda okuyucuya anlatma tavsiyesi, konu dışı "ilkeler" bölümü (SY10,
+     SY13); cevabı okuma günlüğüyle ("şu bölümü okumadım") açmak (FK07, SY11).
+  6. **Atıf düzeni:** Kaynaklar'da kullanılmayan kaynak, aynı kaynağın tekrarı, "[1, 2 … devamı]" gibi atıflar, numara
+     düzeltme notu, satır başına düşmüş numaralar (SY01, SY02, SY03, SY12, SY16, FK01, FK14, FK15).
+  7. **Yanlış okuma:** kitabın sözünü ters anlamak (FK10: Mecmau'l-Enhur'un "bozmayanlar" satırını "bozar" diye okudu),
+     yanlış tercüme (SY11, SY14: Cebrâil'in sözü Peygamber'in cevabı gibi), kütüphanede olmayan kaynağı anmak (FK10:
+     Diyanet meali), mezhep görüşünü fazla genellemek (FK09).
+  8. **Katmanın sahibi:** metin katmanı hâşiye sahibine (FK02, FK04, FK05, FK03): 2026-12-02'de araç düzeyinde düzeldi
+     (`author` sözün sahibi, `work_author`); bu aşamada yeniden ölçülür.
+
 **B16 gece turları: Tur 4–30** (kullanıcının kararı, 2026-12-02 akşam: "gece boyunca … her seferinde bir sonraki tur
 için 5 soru seçsen … bariz araç ve sunucu tarafında düzeltilebilecek sorunları düzelterek ilerlesen, benim kararım
 gereken hataları da bir kenara listelesen"; sınır yok, yalnız 5 saatlik pencere dolarsa beklenir; sabah 2026-12-03

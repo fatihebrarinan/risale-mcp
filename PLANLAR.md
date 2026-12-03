@@ -109,14 +109,12 @@ Tefsir verisine D5 kuyruğu durunca tek dokunuş (B3, E6): D5 2026-11-30'da bitt
 |---:|---|---|---|
 | 1 | B18 | Gece turlarının (B16 Tur 4–30) kararları ve düzeltmeleri: yayın, veri paketi, 27 karar | |
 | 2 | B19 | Hadis tarafında ertelenenler: künye kuralları, Tirmizî'nin hükmü, çözülmeyen bağlar, eşleme | |
-| 3 | B16 | Okuma turları: her turda 5 yeni soru, iki yoldan; inceleme, tespit, düzeltme (B15.8–B15.10 katıldı) | |
-| 4 | S13.19.4 | Defter: alıntıyı kişisel deftere kaydetmek | S13 (9) |
-| 5 | S13.19.5 | Okuma platformuyla bağ ("bu bölüm hakkında sor") | S13 (6) |
-| 6 | S13.19.6 | Cevap uzunluğu: kısa ya da ayrıntılı | S13 (9) |
-| 7 | E8 | Külliyatın Arapça tercümesi (İhsan Kasım; risaleoku'nun izni, 2026-11-23): ayrıştırma, bölüm eşlemesi, Sîret-i Zâtiyye mecmua, Arapça arama | |
-| 8 | S13.20 | Arapça ve İngilizce arayüz (E8'in ehil okuyucusu ikisini birlikte sınar) | S13 (10) |
-| 9 | B12 | Anlamsal dizinin bellekteki Python yapılarını sıkıştırmak (sunucunun belleği daralırsa öne alınır) | |
-| 10 | B14 | Sohbetin SVG'leri (ayna, sol üst simge) kullanıcının tarayıcısında görünmedi | |
+| 3 | S13.19.4 | Defter: alıntıyı kişisel deftere kaydetmek | S13 (9) |
+| 4 | S13.19.5 | Okuma platformuyla bağ ("bu bölüm hakkında sor") | S13 (6) |
+| 5 | S13.19.6 | Cevap uzunluğu: kısa ya da ayrıntılı | S13 (9) |
+| 6 | E8 | Külliyatın Arapça tercümesi (İhsan Kasım; risaleoku'nun izni, 2026-11-23): ayrıştırma, bölüm eşlemesi, Sîret-i Zâtiyye mecmua, Arapça arama | |
+| 7 | S13.20 | Arapça ve İngilizce arayüz (E8'in ehil okuyucusu ikisini birlikte sınar) | S13 (10) |
+| 8 | B12 | Anlamsal dizinin bellekteki Python yapılarını sıkıştırmak (sunucunun belleği daralırsa öne alınır) | |
 
 - B18 **Gece turlarının kararları ve düzeltmeleri** (kullanıcının kararları, 2026-12-03; B16 Tur 4–30'dan). Kararlar
   listesi `data/interim/b16/gece-20261203/kararlar.md` (K-numaraları oradaki maddeler), yayın notları
@@ -236,66 +234,6 @@ Tefsir verisine D5 kuyruğu durunca tek dokunuş (B3, E6): D5 2026-11-30'da bitt
   veritabanının `seq`'i) olur, anahtar sözlüğü eşlemeden sonra atılır, kurulurken metinler bellekte tutulmaz. Sonuç ve
   sıra değişmez (`search_eval` ve `tool_snapshot` aynı kalmalı). Bütün profillerde (genel ≈230 MB kazanır); MCP
   servisleri, sohbet ve D5'in kendi kopyaları da hafifler.
-- B14 **Sohbetin SVG'leri görünmedi** (S17.2 denemesinde kullanıcı buldu, 2026-11-29; kullanıcı "sonra çözeriz" dedi):
-  kullanıcının tarayıcısında (yerel deneme sunucusu, gizli pencere, koyu tema, 1920 genişlik) ayna figürü ve sol üstteki
-  simge görünmedi; ekran görüntüsü `~/Videolar/2026-11-29_15-24.png`. Başsız Brave'de aynı sayfa (koyu tema dahil)
-  ikisini de 200 ile yüklüyor, canlıda da görünüyor. Bakılacaklar: tarayıcı ve koruması (Shields, reklam engelleyici),
-  Ağ sekmesinde iki isteğin durumu, deneme sırasında yerel sunucunun yeniden başlatılması.
-
-- B16 **Okuma turları** (kullanıcının isteği, 2026-12-02): tefsir kimliklerinin değişmesi (A6), siyer ve fıkıh (E9,
-  E10) gibi değişikliklerden sonra cevaplar tur tur okunur. B15.8–B15.10 (cevap kusurlarının ölçüsü, araç ve veri,
-  talimat) buraya katıldı. **Her turda 5 soru, her turda farklı sorular** (kullanıcının kararı: az soru, derin
-  inceleme). Bir tur:
-  1. **Sorular:** turun 5 sorusu kullanıcıya gösterilir, onayla donar (`tests/golden/b16_turlar.json`, tur başına).
-     Her soru iki yoldan sorulur, ikisi ayrı okunur: eklenti yolu (`claude -p`, Haiku, dört bağdaştırıcı) ve sohbet
-     (`sohbet olc`, genel sayfa, bütün kütüphaneler).
-  2. **İnceleme:** her cevap araç günlüğüyle okunur; alıntı kitapta mı, atıf doğru mu, okunmadan söylenen var mı,
-     tercüme damgalı mı, araçlarla denetlenir.
-  3. **Tespit:** kusurlar aşağıdaki başlıklara (yenisi yeni başlık) ve kusuru doğuran katmana göre (araç ya da veri,
-     talimat, model) kanıtıyla tek tabloda; ne düzeltileceğine kullanıcı karar verir.
-  4. **Düzeltme:** önce araç ve veri, sonra talimat (kural yığılmaz, tek kusur için tek cümle,
-     `sohbet-talimat-olcusu`; eklentinin talimatı `server.py`'de MCP'de bayt bayt, sohbetinki ayrı düzeltilebilir).
-     Turun 5 sorusu yeniden sorulur, kullanıcı önce ve sonrayı yan yana okur.
-
-  Turlar:
-  - **Tur 1** (onaylandı ve soruldu, 2026-12-02): SY02 ilk vahiy, SY11 Peygamberimizin ahlâkı siyer kitaplarında, FK03
-    teyemmüm, FK10 kadına dokunmak abdesti bozar mı, G1 Âyetü'l-Kürsî'deki "kürsî" müfessirlerde. Bulgular
-    `data/interim/b16/tur-01/bulgular.md` (sistemden 8, talimat ya da modelden 9 başlık). Kullanıcının kararı: A1–A4,
-    Kiril harfleri ve iki talimat cümlesi düzeltilir, A5 kalır, A6 için klasik eserler tefsir gibi bölünür (deneme
-    `a6-deneme.md`). Düzeltildi ve yayında (2026-12-02), tur yeniden soruldu: `tur-01/once-sonra.md`. Y1 (baskının noktası
-    özneyi önceki parçada bırakıyor) kullanıcının kararıyla araçta düzeltildi.
-  - **Tur 2** (2026-12-02): HD06, KL10, FK06, SY04, BL15; B1–B3 düzeltildi, yayında (`KAYIT.md` › B16 Tur 2).
-  - **Tur 3** (2026-12-02): AY02, HD07, KL09, AH19, FK23; C1–C4 ve C8 düzeltildi, yayında (2026-12-02 22.51)
-    (`KAYIT.md` › B16 Tur 3). Bekleyen: C7 (Fihrist özet satırları), ters okumanın ikinci ölçüsü (FK10 iki modelde
-    üçer kez önerildi; kullanıcı 2026-12-03'te "şimdilik gerek yok" dedi), eklentinin fıkıhta hüküm vermesi B18.3'te.
-  - **Gece turları, Tur 4–30** (kullanıcının kararı, 2026-12-02; gece 2026-12-02/03, sabah kullanıcı durdurdu): 135 yeni
-    soru (`b16_turlar.json`'da 21–155), her biri iki yoldan; ≈60 sistem düzeltmesi testli ve ayrı commit'te
-    (`gece-20261203` dalı, 2026-12-03'te master'a alındı), kullanıcının kararını isteyenler
-    `data/interim/b16/gece-20261203/kararlar.md`'de (94 kayıt, 67 ayrı madde) → B18 ve B19. Ayrıntı `KAYIT.md` › B16
-    gece turları. Sonraki tur B18'den sonra.
-
-  Cevap kusurları (E9.4/E10.5'in örnek soru değerlendirmesinden, 32 cevap; S22'nin 156 cevabı ve E10'un ölçüsü de aynı
-  kusurları gösterdi). Kanıt: `data/interim/ornek-sorular/puan-e9-*.json`, `ozet-e9/`, `puan-*.json` (S22),
-  `data/interim/golden/20261202-*`.
-  1. **Etiketsiz tercüme:** tırnak ya da ayraç içinde Türkçe karşılık, "Yapay zekâ tercümesi" damgası olmadan (SY01,
-     SY05, SY06, SY08; sohbette F6: Türkçe özet tırnakla verildi, "doğrulanamadı" düştü).
-  2. **Tercümesiz Arapça:** genel okuyucuya ağır, alıntının Türkçesi yok (SY02, SY07, SY12, SY13, FK04, FK06, FK07,
-     FK09, FK13, FK14).
-  3. **Kaynak seçimi:** siyer sorusunda siyer kitabına bakmadan yalnız hadis (SY02, SY07, SY10, SY12, SY16); fıkıhta
-     bir mezhep okunmadan "dört mezhep" ya da "ortak unsurlar" demek (FK03 Şâfiî yok, FK06 Hanefî yok, FK14 Mâlikî yok,
-     FK05 Mâlikî yalnız İbn Rüşd'den).
-  4. **Araçsız cevap:** kısa sorularda araç çağırmadan hafızadan (FK03, FK12 ilk sorulduğunda; S22'nin ilk turunda
-     kelime ve kişisel tavsiye soruları).
-  5. **Sorudan kayma:** "nasıl anlatılır" sorusunda okuyucuya anlatma tavsiyesi, konu dışı "ilkeler" bölümü (SY10,
-     SY13); cevabı okuma günlüğüyle ("şu bölümü okumadım") açmak (FK07, SY11).
-  6. **Atıf düzeni:** Kaynaklar'da kullanılmayan kaynak, aynı kaynağın tekrarı, "[1, 2 … devamı]" gibi atıflar, numara
-     düzeltme notu, satır başına düşmüş numaralar (SY01, SY02, SY03, SY12, SY16, FK01, FK14, FK15).
-  7. **Yanlış okuma:** kitabın sözünü ters anlamak (FK10: Mecmau'l-Enhur'un "bozmayanlar" satırını "bozar" diye okudu),
-     yanlış tercüme (SY11, SY14: Cebrâil'in sözü Peygamber'in cevabı gibi), kütüphanede olmayan kaynağı anmak (FK10:
-     Diyanet meali), mezhep görüşünü fazla genellemek (FK09).
-  8. **Katmanın sahibi:** metin katmanı hâşiye sahibine (FK02, FK04, FK05, FK03): 2026-12-02'de araç düzeyinde düzeldi
-     (`author` sözün sahibi, `work_author`); bu aşamada yeniden ölçülür.
-
 ## Bekleyen (başkasının cevabı)
 
 | Kimlik | İş | Kimde | Eski adı |
@@ -529,6 +467,11 @@ Kod, veri ve belgeler yerinde durur; ileride bir heyet çıkarsa altyapı hazır
   Ölçüt: çizelgeyle V3 gizlenen metnin nüktelerinden daha çoğunu yakalıyor mu.
 ## Biten (özet)
 
+- B16 Okuma turları (2026-12-02/03): her turda 5 yeni soru, iki yoldan; Tur 1–3 gündüz (yayında), Tur 4–30 gece
+  (135 soru, ≈60 düzeltme, master'da 2026-12-03). Kalan kararlar B18 ve B19'da. Ayrıntı `KAYIT.md` › B16 (planı da
+  orada).
+- B14 Sohbetin SVG'leri (2026-12-03): kullanıcının tarayıcısında görünmeyen ayna figürü ve sol üst simge kendiliğinden
+  düzeldi (kullanıcının bildirimi). Ayrıntı `KAYIT.md` › B14.
 - E7 Hadis tarafını derinleştirmek (2026-12-02, yayında): senet ayırma, rivayet künyeleri (`kunye/N`, eşik 0,6),
   kitabın kendi bağları, yalnız Türkçe aktarılan hadisler (yerelde), Kaynaklar panelinde rivayetin devamı. Ertelenen
   kalıp kuralı ve dua listesi B19'da. Ayrıntı `KAYIT.md` › E7 (planı da orada).
