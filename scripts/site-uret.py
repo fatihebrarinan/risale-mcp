@@ -315,8 +315,8 @@ def og_block(title: str, description: str, path: str, lang: str = "tr", kind: st
                if lang == "tr" else "Âyinedâr: an AI that answers from the Qur'an, hadith, tafsir, the Risale-i Nur "
                "and classical works, with sources")
     else:
-        alt = ("Risale-i Nur MCP: Risale-i Nur, Hadis ve Tefsir eklentileri" if lang == "tr"
-               else "Risale-i Nur MCP: the Risale-i Nur, hadith and tafsir connectors")
+        alt = ("Risale-i Nur MCP: Risale-i Nur, Hadis, Tefsir ve Klasik Eserler eklentileri" if lang == "tr"
+               else "Risale-i Nur MCP: the Risale-i Nur, hadith, tafsir and classical works connectors")
     tags = [("og:type", kind), ("og:site_name", "Âyinedâr" if cati else "Risale-i Nur MCP"), ("og:title", title),
             ("og:description", description), ("og:url", base + path), ("og:image", base + IMAGE),
             ("og:image:width", "1200"), ("og:image:height", "630"), ("og:image:alt", alt),
@@ -787,7 +787,7 @@ def share_image() -> None:
   {icon}
   <g font-family="DejaVu Sans" fill="#e8ece9">
     <text x="410" y="270" font-size="64" font-weight="bold">Risale-i Nur MCP</text>
-    <text x="412" y="340" font-size="38" fill="#e8c766">Risale-i Nur · Hadis · Tefsir</text>
+    <text x="412" y="340" font-size="31" fill="#e8c766">Risale-i Nur · Hadis · Tefsir · Klasik Eserler</text>
     <text x="412" y="410" font-size="28" fill="#a3ada7">Yapay zekâya metinden ayrılmadan,</text>
     <text x="412" y="450" font-size="28" fill="#a3ada7">her alıntı cümle düzeyinde adresli</text>
   </g>
