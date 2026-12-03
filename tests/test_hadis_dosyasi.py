@@ -38,6 +38,19 @@ def test_meaning_only_reports_do_not_bring_the_risale():
     assert hadis_dosyasi.risale_part(NoLibrary(), "", reports[:1]) == {}
 
 
+def test_places_only_in_the_ottoman_volumes_are_kept():
+    """B16 Tur 17: rivayet ya da parça Risale'de yalnız Osmanlıca ciltteyse yerleri atılmaz (tekrarı olduğu Türkçe yer yok)."""
+    reports = [{"id": "tirmidhi/2670", "why": ["words"], "in_risale": [{"id": "sozler-osmanlica/2/c001", "cite_as": "z"}]}]
+
+    class Lib:
+        def find_hadith(self, *a, **k):
+            return {"parts": [{"hadith_support": "found", "cited_in": [],
+                               "places": [{"id": "mektubat-osmanlica/019/c914", "ref": "r"}]}]}
+    out = hadis_dosyasi.risale_part(Lib(), "الدال على الخير كفاعله", reports)
+    assert [p["id"] for p in out["linked"]] == ["sozler-osmanlica/2/c001"]
+    assert [p["id"] for p in out["quoted"][0]["places"]] == ["mektubat-osmanlica/019/c914"]
+
+
 def test_hadith_places_is_a_clickable_list_with_read_marks():
     import json
     page = {"reports": [{"id": "bukhari/1", "cite_as": "Buhârî, no. 1", "why": ["words"]},

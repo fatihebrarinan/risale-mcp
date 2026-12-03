@@ -41,9 +41,10 @@ def risale_part(library, sura: str, ayah: int) -> dict:
         rows += library.find_ayah(sura, ayah, limit=50, offset=offset).get("results", [])
         offset += 50
     places: dict[str, dict] = {}
-    for row in rows:
-        if "-osmanlica/" in row["id"]:              # B16 Tur 6: Osmanlıca ciltler Türkçenin tekrarı (hadis dosyası gibi)
-            continue
+    turkish = [row for row in rows if "-osmanlica/" not in row["id"]]
+    # B16 Tur 6: Osmanlıca ciltler Türkçenin tekrarı (hadis dosyası gibi); Tur 17: âyet yalnız Osmanlıca ciltte
+    # bulunduysa (genelde 13 âyet) yerler onlardır, atılırsa âyet Risale'de geçmiyor görünür
+    for row in turkish or rows:
         section = row["id"].rsplit("/c", 1)[0]
         place = places.setdefault(section, {"section": section, "ref": row["ref"].rsplit(" › ", 1)[0],
                                             "sentences": 0, "first": row["id"]})

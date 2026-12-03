@@ -1921,11 +1921,18 @@ class Library:
             rows = self.conn.execute(
                 "SELECT s.id, s.ref, w.language = 'os' AS ottoman FROM arabic a JOIN sentences s ON s.id = a.sentence_id"
                 " JOIN works w ON w.slug = s.work WHERE a.hadith_key = ? ORDER BY s.seq", (k,)).fetchall()
-            places = [r for r in rows if not r["ottoman"]]
-            ottoman = len(rows) - len(places)
+            # B16 Tur 17: yalnız Osmanlıca ciltte işaretli parçada (genelde 11) yerler kalır: tekrarı olduğu Türkçe
+            # yer yoktur (Tur 16'nın get_hadith düzeltmesi gibi)
+            turkish = [r for r in rows if not r["ottoman"]]
+            ottoman = len(rows) - len(turkish) if turkish else 0
+            places = turkish or rows
+            only_ottoman = bool(rows) and not turkish
             parts.append({
                 "hadith_support": support, "occurrences": len(places),
-                **({"ottoman_repeats": ottoman} if ottoman else {}), "reports_total": part[0] if part else 0,
+                **({"ottoman_repeats": ottoman} if ottoman else {}),
+                **({"places_note": "These places are only in the Ottoman-script volumes: the same passage in the "
+                                   "Turkish volumes is not marked as this hadith."} if only_ottoman else {}),
+                "reports_total": part[0] if part else 0,
                 "cited_in": self._hadith_citations(k),
                 "read_reports": [self._with_library_id({**_report_summary(r), "relation": r["relation"]}) for r in self.conn.execute(
                     "SELECT DISTINCT r.*, g.relation FROM arabic a JOIN hadith_region g ON g.paragraph_id = a.paragraph_id"

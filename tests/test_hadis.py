@@ -309,6 +309,25 @@ def test_b16_find_hadith_does_not_count_the_ottoman_volumes_as_places():
     assert part["ottoman_repeats"] == 2 and "Ottoman-script" in found["note"]
 
 
+def test_b16_find_hadith_keeps_places_only_in_the_ottoman_volumes():
+    """B16 Tur 17: yalnız Osmanlıca ciltte işaretli parçada yerler silinmez (Tur 16'nın get_hadith gerilemesi gibi)."""
+    from risale_mcp.profiles import GENEL
+    if not GENEL.db.exists():
+        pytest.skip("genel veritabanı yok")
+    lib = Library(GENEL.db)
+    row = lib.conn.execute(
+        "SELECT a.hadith_key FROM arabic a JOIN sentences s ON s.id = a.sentence_id JOIN works w ON w.slug = s.work"
+        " WHERE a.hadith_key != '' GROUP BY a.hadith_key HAVING sum(w.language = 'os') = count(*)"
+        " ORDER BY length(a.hadith_key) DESC LIMIT 1").fetchone()
+    if row is None:
+        pytest.skip("yalnız Osmanlıcada işaretli hadis yok")
+    key = row[0]
+    part = next(p for p in lib.find_hadith(key)["parts"] if p["places"])
+    assert part["places"] and all("-osmanlica/" in p["id"] for p in part["places"])
+    assert part["occurrences"] == len(part["places"]) and "ottoman_repeats" not in part
+    assert "only in the Ottoman-script volumes" in part["places_note"]
+
+
 def test_b16_get_hadith_does_not_count_the_ottoman_volumes_as_places():
     """B16 Tur 16 (K15.4): Risale sunucusunun get_hadith'i de (linked_in_works) find_hadith gibi Osmanlıcayı ayırır."""
     from risale_mcp.profiles import GENEL

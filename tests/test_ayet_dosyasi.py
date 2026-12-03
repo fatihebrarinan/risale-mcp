@@ -37,6 +37,18 @@ def test_risale_part_leaves_out_ottoman_volumes():
     assert part["quoted_places"] == 2
 
 
+def test_risale_part_keeps_a_verse_quoted_only_in_the_ottoman_volumes():
+    """B16 Tur 17: 13 âyet Risale'de yalnız Osmanlıca ciltte bulunuyor (ör. Nûh 71:25); atılırsa âyet geçmiyor görünür."""
+    class Lib:
+        def find_ayah(self, sura, ayah, limit=50, offset=0):
+            ids = ["sualar-osmanlica/004/c120", "sualar-osmanlica/004/c121"]
+            return {"total": 2, "links": [], "results": [{"id": i, "ref": i.replace("/", " › ") + " › 1. cümle"}
+                                                         for i in ids]}
+    part = ayet_dosyasi.risale_part(Lib(), "71", 25)
+    assert [p["section"] for p in part["_all_places"]] == ["sualar-osmanlica/004"]
+    assert part["quoted_places"] == 1
+
+
 def test_verse_places_is_a_clickable_list_with_read_marks():
     import json
     page = {"tefsir": [{"work": "razi", "unit": "razi/2/255", "author": "Râzî", "title": "Mefâtîh", "words": 4920},
