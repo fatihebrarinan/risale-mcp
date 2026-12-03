@@ -1,5 +1,8 @@
 # Dizin politikaları (Y0.6; araştırma notu, 2026-11-07)
 
+> **Durum 2026-12-03:** bu not geçmiştir. Başvuruların durumu `PLANLAR.md` › S4 (OpenAI'da Risale, Hadis, Tefsir
+> kabul edildi; Claude'da Hadis, Tefsir, Klasik yayında, Risale incelemede), katkı sunucusu (Y3) donduruldu.
+
 Soru (yol haritası Y0.6): Claude ve OpenAI dizinleri birden çok bağdaştırıcıya (risale, tefsir, hadis), yazma
 araçlarına (katkı: `propose_link`, `report_error`) ve kimlik doğrulamaya nasıl bakıyor; okuma sunucusunun
 başvurusu etkilenir mi. Kaynaklar sonda; hepsi web'den okundu, hiçbir yere bir şey gönderilmedi.
