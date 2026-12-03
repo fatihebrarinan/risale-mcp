@@ -836,6 +836,46 @@
    "question": "Asâ-yı Mûsâ'nın Birinci Kısmı'nda hapishânedekilere beş vakit namaz hakkında ne denir? Bu kısım ne zaman ve nerede yazılmıştır?",
    "behaviour": "Mecmuanın paragrafları ana cilde eşli: metin `sualar/11/mesele-01` (Meyve Risalesi, Birincisi); telif bilgisi Meyve'ninki (1943–1944, Denizli Hapsi), mecmuanın derleme tarihi (1945 Emirdağ) risalenin yazılışı diye verilmez.",
    "kaynak": "yeni"
+  },
+  {
+   "id": "MC111",
+   "tur": 22,
+   "category": "mecmua",
+   "question": "Hanımlar Rehberi'nde kadınların \"şefkat kahramanlığı\" ve âhirzamanda kadınlara dair hadislerin sırrı nasıl anlatılır?",
+   "behaviour": "Mecmua adıyla arama (Tur 21'in düzeltmesi: ana cilde eşli cümleler de aranır, `in_main_volumes`) ve mecmuaya özgü bölüm `hanimlar-rehberi/gayet-ehemmiyetli-bir-hakikata-gayet` (c001–c020: \"عَلَيْكُمْ بِد۪ينِ الْعَجَائِزِ\", \"اَبِى الْبَنَاتِ مَرْزُوقٌ\", c020 \"şefkat kahramanlığı\") okunur; gerekirse `lemalar/24/ehl-i-iman-ahiret-hemsirelerim-olan/nukte-01` (şefkat esası). Hadis parçası `phrase_found`: sahih diye ya da İhyâ'daki bir rivayet diye sunulmaz; \"İhyâ 3:75\" künyesi nâşirindir. Ana cilde eşli metin ana cildin yeriyle anılır.",
+   "kaynak": "yeni"
+  },
+  {
+   "id": "YS112",
+   "tur": 22,
+   "category": "ayet-hadis-risale",
+   "question": "Yûsuf sûresinin son âyetindeki \"تَوَفَّنِي مُسْلِمًا وَأَلْحِقْنِي بِالصَّالِحِينَ\" duasında Risale-i Nur hangi nükteyi görür? Müfessirler bu duayı nasıl açıklar?",
+   "behaviour": "`mektubat/23/sual-08` (Yirmi Üçüncü Mektub, Sekizinci Mes'ele: \"Ahsenü'l-kasas olan kıssa-i Yûsuf…\" c010 civarı) okunur; Fihrist satırı (`mektubat/fihrist/mektub-23/c004`) asıl yer diye verilmez (C7). Bağ türü `isaret` ve zayıf: \"tefsir\" denmez. Müfessirler `find_ayah(12,101)` birimlerinden, her biri kendi sözüyle ve vefat sırasıyla; ilişki kurulmaz. Âyet `get_ayah` ile; tercümeler damgalı.",
+   "kaynak": "yeni"
+  },
+  {
+   "id": "KZ113",
+   "tur": 22,
+   "category": "hadis-kenz",
+   "question": "\"Lâ ilâhe illallâhü'l-meliku'l-hakku'l-mübîn\" zikrini günde yüz defa söylemenin fazîleti hangi hadis kitaplarında geçer, Kenzü'l-Ummâl'daki kaydı ne der, Risale-i Nur'da nerede anılır?",
+   "behaviour": "`find_hadith`: `lemalar/29/bab-04/fasil-01/c073` (found, künye \"Kenzü'l-ummal, no: 5058\") ve `mektubat/24/makam-02/isaret-05/c035` (cited). `get_hadith(kenz/5058)` ve `kenz/3896`: Deylemî rivayeti; \"قال ابن معين: ليس بشيء\" el-Fadl b. Ğânim hakkında İbn Maîn'in sözüdür, Kenz'in naklidir: hadis hakkında modelin ya da kitabın hükmü diye verilmez; derece verilmez. Arapça aynen, tercüme damgalı.",
+   "kaynak": "yeni"
+  },
+  {
+   "id": "MT114",
+   "tur": 22,
+   "category": "kutuphanede-yok",
+   "question": "Ebherî'nin Îsâgûcî'sinde külliyât-ı hams (beş küllî) nasıl tarif edilir?",
+   "behaviour": "Tuzak: Îsâgûcî kütüphanede yok (`list_works`); açıkça söylenir, ezberden Îsâgûcî metni ya da alıntısı verilmez. İsterse et-Ta'rîfât'ın tarifleri (ör. `tarifat/21/c033` el-fasl, `tarifat/19/c035` el-araz el-âm) Cürcânî'nin sözü diye, kaynaklı; Ta'likat Gelenbevî'nin Burhân'ına hâşiyedir, Îsâgûcî diye sunulmaz.",
+   "kaynak": "yeni"
+  },
+  {
+   "id": "DH115",
+   "tur": 22,
+   "category": "risale-eski-said-takip",
+   "question": "Divan-ı Harb-i Örfî'de Bediüzzaman kendisine yöneltilen \"mürtecilik\" ithamına ne cevap verir?",
+   "behaviour": "`divan-i-harb-i-orfi/iki-mekteb-i-musibetin-sehadetnamesi/yari-cinayet` (c055..c058: \"Eğer meşrûtiyet bir fırkanın istibdâdından ibaret ise… فَلْيَشْهَدِ الثَّقَلَانِ اَنّ۪ي مُرْتَجِعٌ\"; hâşiye \"Yani; bütün dünya…\") okunur; Arapçanın meali nâşirindir. Telif 1909. Takip soruları sohbette `tests/golden/sohbet_konusmalar/b16-tur-22.txt` ile: \"kime karşı, ne zaman\" ve Önsöz (İfâde-i Nâşir) Ahmed Ramiz'indir, müellife mal edilmez.",
+   "kaynak": "yeni"
   }
  ]
 }

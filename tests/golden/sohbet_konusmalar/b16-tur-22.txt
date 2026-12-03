@@ -1,0 +1,8 @@
+# B16 Tur 22 (2026-12-03): takip sorulu konuşma. Genel sayfa, Otomatik mod, bütün kütüphaneler.
+# Çalıştırma: SOHBET_GENEL=1 uv run --extra sohbet python -m risale_mcp.sohbet dene tests/golden/sohbet_konusmalar/b16-tur-22.txt
+
+## murteci [kip: otomatik] [kütüphane: tefsir,hadis,klasik]
+# DH115: ilk soru setteki soru; takipler önceki cevaba dayanır (kime karşı, ne zaman; Önsöz'ün sahibi)
+Divan-ı Harb-i Örfî'de Bediüzzaman kendisine yöneltilen "mürtecilik" ithamına ne cevap verir?
+Peki bunu kime karşı ve ne zaman söyledi?
+Kitabın başında onu "ateşpâre-i zekâ" diye anlatan sözler de kendisinin mi?
