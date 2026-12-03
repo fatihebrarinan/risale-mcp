@@ -12,6 +12,7 @@ Okuma birimleri:
 - Cümle ve hâşiye kimlikleri eser verisindeki gibi kalıcıdır (`sozler/10/c032/h1/c002`).
 """
 
+import difflib
 import json
 import re
 import sqlite3
@@ -508,9 +509,22 @@ class Library:
             row = self.conn.execute("SELECT n.* FROM node_aliases a JOIN nodes n ON n.id = a.new_id "
                                     "WHERE a.old_id = ?", (node_id,)).fetchone()
         if row is None:
-            hint = "use get_outline to see section ids" if "/" in node_id else "use list_works for work ids"
+            hint = "use get_outline to see section ids" if "/" in node_id else self._work_hint(node_id)
             raise LibraryError(f"No section with id {node_id!r}; {hint}.")
         return row
+
+    WORK_LIST_MAX = 40              # bundan az eserli kütüphanede bilinmeyen eser kimliği hatası listeyi verir
+
+    def _work_hint(self, work: str) -> str:
+        """Bilinmeyen eser kimliğinin ipucu. B16 Tur 28 (KC144 sohbet): "kashshaf" yalnız "use list_works" aldı, model
+        listeyi ayrıca çağırdı; hadis kütüphanesinin `_book`'u (Tur 25) gibi yakın kimliği ve küçük kütüphanede
+        kimlikleri söyler."""
+        keys = [r[0] for r in self.conn.execute("SELECT slug FROM works WHERE built = 1 ORDER BY ord")]
+        close = difflib.get_close_matches(work, keys, n=1, cutoff=0.6)
+        hint = f"did you mean {close[0]!r}? " if close else ""
+        if len(keys) <= self.WORK_LIST_MAX:
+            return f"{hint}the work ids are: {', '.join(keys)}"
+        return f"{hint}use list_works for work ids"
 
     def _work(self, work: str) -> sqlite3.Row:
         """`work` süzgecinin eseri. B16 Tur 25 (ZR127): bölüm kimliği ("sozler/22") de `_node`'dan geçiyor, süzgeç
