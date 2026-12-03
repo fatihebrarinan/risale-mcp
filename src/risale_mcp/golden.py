@@ -19,6 +19,12 @@ klasördeki `report.md`'dir. Otomatik kontroller:
 - Beklenen bölüm: model beklenen bölümü (alt bölümleriyle) okudu mu, cevapta adı geçiyor mu.
 - Araç kullanımı: hangi araçlar, kaç kez, hatalı çağrılar.
 Metin–yorum ayrımı ve özetin doğruluğu elle değerlendirilir (rapordaki "Değerlendirme" satırı).
+
+`claude -p` geçici, boş bir klasörde, yerleşik araçlar kapalı (`--tools ""`), yalnız bu sunucularla
+(`--strict-mcp-config`) ve varsayılan modelle çalışır; `--bare` kullanılmaz (OAuth'u kapatır). Birden çok sunucu:
+`run … --servers risale,hadis,tefsir`, elle deneme `sandbox ~/risale-deneme --servers … --risale-profile genel`
+(klasör proje dışındadır: Claude Code üst klasörlerdeki `CLAUDE.md`'yi okur). Hız ve maliyet karşılaştırması için 7
+soru: B7 B8 C11 D16 E19 K3 K5.
 """
 
 import argparse

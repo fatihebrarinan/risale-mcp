@@ -23,7 +23,7 @@
 # `.env`'den yalnızca VOYAGE_API_KEY ve sohbetin anahtarları (ANTHROPIC_API_KEY, SCW_SECRET_KEY, SCW_PROJECT_ID), sınırsız
 # hesapları (SOHBET_SINIRSIZ) ve öbür kütüphanelerin iç erişim adresleri (SOHBET_HADIS_URL, SOHBET_TEFSIR_URL,
 # SOHBET_KLASIK_URL; S13.17; `.env.sunucu`'dan) gider.
-# Sunucu: Hetzner CAX11 (Helsinki, Ubuntu 24.04), kullanıcı `risale`, servis `risale-mcp` (bkz. CLAUDE.md).
+# Sunucu: Hetzner CAX11 (Helsinki, Ubuntu 24.04), kullanıcı `risale`, servis `risale-mcp` (makinelerin tarifi `KAYIT.md` › S13.15).
 #
 # B17 (2026-12-02): bu betik doğrudan çalıştırılmaz, `scripts/yayin.sh <hedef>` çağırır (ortak kilit, yalnız master'ın
 # commit'i, sunucuda yayındaki commit'in kaydı). Yukarıdaki seçenekler oradaki hedeflerin karşılığıdır.
