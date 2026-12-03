@@ -935,6 +935,13 @@ class Library:
             if self.conn.execute("SELECT 1 FROM nodes WHERE id = ?", (sentence_id,)).fetchone():
                 raise LibraryError(f"{sentence_id!r} is a section id, not a sentence id: read it with "
                                    f"read_section({sentence_id!r}), or give get_passage a sentence id from it.")
+            # B16 Tur 30: read_section'ın paragraf kimliği (KL153: cite'a "…/mektuplar/9/p001"); ileti "bölümü oku"
+            # diyordu, paragrafın cümlelerini söyler
+            if para := [r[0] for r in self.conn.execute(
+                    "SELECT id FROM sentences WHERE paragraph_id = ? AND hasiye = 0 ORDER BY seq", (sentence_id,))]:
+                span = para[0] if len(para) == 1 else f"{para[0]}..{para[-1].rsplit('/', 1)[1]}"
+                raise LibraryError(f"{sentence_id!r} is a paragraph id, not a sentence id: its sentences are {span}. "
+                                   f"Give a sentence id or a range first..last (at most 8 sentences).")
             # B16 Tur 9: bölümün kendi metni bitince numara alt bölümlerde baştan başlar (AB46: ayet-01/c009 yok,
             # metin cumle-05/c001'de); model numarayı sürdürüp hata alıyordu, ileti nerede sürdüğünü söyler
             node_id, _, tail = sentence_id.rpartition("/")

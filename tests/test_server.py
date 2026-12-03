@@ -161,6 +161,13 @@ def test_passage_given_a_section_id_says_read_section(library):
         library.passage("sozler/10/hakikat-01")
 
 
+def test_passage_given_a_paragraph_id_names_its_sentences(library):
+    # B16 Tur 30 (KL153): model cite'a read_section'ın paragraf kimliğini verdi, ileti "bölümü oku" diyordu
+    with pytest.raises(LibraryError, match=r"'sozler/10/p001' is a paragraph id, not a sentence id: its sentences "
+                                           r"are sozler/10/c001\b.*range first\.\.last"):
+        library.passage("sozler/10/p001")
+
+
 def test_passage_past_the_sections_own_text_points_to_its_subsections(library):
     # B16 Tur 9 (AB46): model ayet-01/c009'u istedi; bölümün kendi metni c008'de biter, metin alt bölümlerde sürer
     with pytest.raises(LibraryError, match=r"No sentence 'c009' in section 'sozler/10': its own text has 2 "
