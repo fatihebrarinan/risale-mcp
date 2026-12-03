@@ -657,7 +657,9 @@ class CitationChecker:
             last, _ = self.library._range_end(_full_id(first["id"], last_id.strip())) if last_id else (first, None)
         except LibraryError as error:
             record = {"id": source_id, "status": "unknown_id", "problem": str(error)}
-            if quote and (where := self._elsewhere(quote)):
+            # B16 Tur 24: kimlik başka kütüphanenin eseriyse alıntı bu kütüphanede aranmaz (Kurtubî'nin kısa sözü
+            # klasik sunucusunda Muğni'l-Muhtâc'ı "asıl yer" diye gösteriyordu)
+            if quote and not self.library._other_library(first_id.strip()) and (where := self._elsewhere(quote)):
                 record["problem"] += " The quoted words occur at: " + "; ".join(f"{e['cite_as']} ({e['id']})" for e in where)
             return record
         # Aralık aynı bölümün ana metninde (hâşiyede aynı hâşiyede) kalır.

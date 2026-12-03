@@ -921,8 +921,24 @@ class Library:
                             if subs else "")
                     raise LibraryError(f"No sentence {tail!r} in section {node_id!r}: {have}{more}. "
                                        f"Read the whole section with read_section({node_id!r}).")
-            raise LibraryError(f"No sentence with id {sentence_id!r}; ids come from search, read_section or find_sentence.")
+            raise LibraryError(f"No sentence with id {sentence_id!r}; ids come from search, read_section or "
+                               f"find_sentence.{self._other_library(sentence_id)}")
         return row
+
+    def _other_library(self, an_id: str) -> str:
+        """B16 Tur 24 (KR123): kimliğin eseri bu veritabanında yoksa ve başka bir kütüphanenin eseriyse onu söyleyen ek
+        (eklenti Kurtubî'nin kimliklerini klasik sunucusunun cite'ına verip iki kez yalnız "No sentence" almıştı)."""
+        slug = an_id.split("/", 1)[0]
+        if self.conn.execute("SELECT 1 FROM works WHERE slug = ?", (slug,)).fetchone():
+            return ""
+        from risale_mcp.catalog import WORKS
+        from risale_mcp.hadis_db import ORDER as HADITH_BOOKS
+        names = {Collection.KULLIYAT: "Risale-i Nur Library", Collection.ILGILI: "Risale-i Nur Library",
+                 Collection.TEFSIR: "Tafsir Library", Collection.KLASIK: "Classical Islamic Library"}
+        work = next((w for w in WORKS if w.slug == slug), None)
+        name = names.get(work.collection) if work else ("Hadith Library" if slug in HADITH_BOOKS else None)
+        return (f" {slug!r} is a work of the {name}, not of this one: read and cite it with that connector's tools."
+                if name else "")
 
     def passage(self, passage_id: str, context: int = 0) -> dict:
         """Bir cümle ya da aralık ("…/c010..c015" veya iki tam kimlik), istenirse komşu cümlelerle.

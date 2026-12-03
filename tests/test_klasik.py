@@ -223,3 +223,25 @@ def test_inline_base_text_is_named():
     assert "Minhaj" in lib.passage("mugnil-muhtac/3/4/p268")["base_text"]
     assert "Minhaj" in lib.read_section("mugnil-muhtac/3/4", max_words=100)["base_text"]
     assert "base_text" not in lib.passage("reddul-muhtar/3/1/serh/c001")
+
+
+def test_b16_another_librarys_id_names_that_library():
+    """B16 Tur 24 (KR123): eklenti Kurtubî'nin kimliklerini klasik sunucusunun cite'ına verdi, yalnız "No sentence"
+    aldı ve iki çağrı harcadı. Kimliğin eseri başka kütüphanedeyse ileti onu söyler."""
+    from pathlib import Path
+    from risale_mcp.library import Library, LibraryError
+    db = Path(__file__).resolve().parents[1] / "data" / "dist" / "klasik" / "risale.db"
+    if not db.exists():
+        pytest.skip("klasik veritabanı yok")
+    lib = Library(db)
+    for sid, where in (("kurtubi/24/31/p024", "Tafsir Library"), ("sozler/10/c001", "Risale-i Nur Library"),
+                       ("bukhari/197", "Hadith Library")):
+        with pytest.raises(LibraryError, match=where):
+            lib.passage(sid)
+    with pytest.raises(LibraryError) as error:
+        lib.passage("yokboyle/1/c001")
+    assert "Library" not in str(error.value)
+    # cite da söyler, alıntıyı bu kütüphanenin başka bir eserinde "asıl yer" diye aramaz
+    from risale_mcp.citations import CitationChecker
+    got = CitationChecker(lib).sources([{"id": "kurtubi/24/31/p024", "quote": "ثم استثنى"}])["sources"][0]
+    assert "Tafsir Library" in got["problem"] and "occur at" not in got["problem"]
