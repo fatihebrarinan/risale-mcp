@@ -1443,14 +1443,18 @@ def _squeeze(chars) -> str:
     return "".join(out)
 
 
-def _arabic_skeleton(text: str) -> str:
+def _arabic_skeleton(text: str, ta: str = "h") -> str:
+    """`ta`: tâ-i merbûtanın (ة) okunuşu; vakıfta "h", vasılda ve tenvinde "t" ("sûratin", "salât")."""
     words = re.findall(r"[ء-ۿ]+", re.sub(r"[ً-ٰٟۖ-ۭ]", "", text))
-    return _squeeze(_AR_SKELETON.get(c, "") for w in words for c in (w[2:] if w.startswith("ال") and len(w) > 3 else w))
+    table = _AR_SKELETON | {"ة": ta}
+    return _squeeze(table.get(c, "") for w in words for c in (w[2:] if w.startswith("ال") and len(w) > 3 else w))
 
 
 def _latin_skeleton(text: str) -> str:
     text = unicodedata.normalize("NFD", text.lower())
     text = re.sub(r"\b[ae][a-zçşğ]?[-‑]", "", "".join(c for c in text if not unicodedata.combining(c)))
+    # B16 Tur 23 (CB120): tâ-i merbûtadan sonraki tenvin yazıda yok ("sûratin" ↔ سُورَةٍ)
+    text = re.sub(r"t[aeiu]n\b", "t", text)
     return _squeeze(_LAT_SKELETON.get(c, "") for c in text)
 
 
@@ -1463,7 +1467,7 @@ def _transliterated(checker, quote: str, read) -> bool:
     for start in range(0, len(ids), 500):
         chunk = ids[start:start + 500]
         for (text,) in conn.execute(f"SELECT text FROM sentences WHERE id IN ({','.join('?' * len(chunk))})", chunk):
-            if ARABIC.search(text) and skeleton in _arabic_skeleton(text):
+            if ARABIC.search(text) and any(skeleton in _arabic_skeleton(text, ta) for ta in "ht"):
                 return True
     return False
 

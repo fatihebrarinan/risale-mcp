@@ -1619,8 +1619,23 @@ def test_b16_latin_reading_of_read_arabic_is_no_unsourced_saying(checker):
     assert sohbet.unmarked_quotes(checker, turkish, read)[1]["unmarked_missing"] == 1
 
 
+def test_b16_latin_reading_with_ta_marbuta_and_tanwin(checker):
+    """B16 Tur 23 (CB120): "Fe'tû bi sûratin min mislihi" (okunan İşârât cümlesindeki فَأْتُوا بِسُورَةٍ مِنْ مِثْلِه۪)
+    uyarı alıyordu: iskelette ة "h" sayılıyor, "sûratin"in tenvini yazıda yok."""
+    line = '"Fe\'tû bi sûratin min mislihi" ifadesinin açıklaması da eserde yer alır.'
+    read = {"isaratul-icaz/sure-i-bakara/23-24-ayetlerin-tefsiri-nubuvvet-hakkinda/icazin-vecihleri/c068"}
+    text, counts = sohbet.unmarked_quotes(checker, line, read)
+    assert text == line and counts["unmarked_missing"] == 0
+    assert sohbet.unmarked_quotes(checker, line)[1]["unmarked_missing"] == 1
+
+
 def test_b16_arabic_and_latin_skeletons():
     assert sohbet._arabic_skeleton("اَلسَّلَامُ عَلَيْكَ يَا رَسُولَ اللّٰهِ") == \
         sohbet._latin_skeleton("es-selâmü aleyke yâ Resûlallah")
     assert sohbet._latin_skeleton("Bismillahirrahmanirrahim") == \
         sohbet._arabic_skeleton("بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّح۪يمِ")
+    # B16 Tur 23 (CB120): tâ-i merbûta vasılda "t", ardındaki tenvin yazıda yok
+    verse = "فَأْتُوا بِسُورَةٍ مِنْ مِثْلِه۪"
+    assert sohbet._latin_skeleton("Fe'tû bi sûratin min mislihi") == sohbet._arabic_skeleton(verse, "t")
+    assert sohbet._latin_skeleton("Fe'tû bi sûratin min mislihi") != sohbet._arabic_skeleton(verse)
+    assert sohbet._latin_skeleton("min") == "mn"
