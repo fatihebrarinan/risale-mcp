@@ -1113,6 +1113,16 @@ def test_verse_mark_after_colon_is_shown(checker):
 
 
 @needs_db
+def test_verse_mark_quoted_alone_on_its_line_is_shown(checker):
+    """B16 Tur 27 (KS139): `> "Âyet: [[kuran:2:17]]"` yalnız numara oluyordu ("> \"Âyet: [1]\"")."""
+    for line in ('> "Âyet: [[kuran:8:2]]"', '"[[kuran:8:2]]"', '> “Âyet-i kerîme: [[kuran:8:2]]”'):
+        md = sohbet.check(checker, f"Müminler şöyle anlatılır:\n\n{line}\n\nSonra eve döndü.").markdown
+        assert "﴿٢﴾ [1]" in md and "Türkiye Diyanet Vakfı meali" in md and "Âyet" not in md and '"' not in md, md
+    said = sohbet.check(checker, '> "Müminler ancak [[kuran:8:2]]" dedi.').markdown
+    assert "Türkiye Diyanet Vakfı meali" not in said                    # cümlenin parçası: dokunulmaz
+
+
+@needs_db
 def test_verse_mark_inline_range_cut_and_unknown(checker):
     checked = sohbet.check(checker, "İman artar [[kuran:8:2-4]]. Bilinmeyen [[kuran:115:1]] yer.")
     assert checked.markdown == "İman artar [1]. Bilinmeyen yer."                 # cümle içinde yalnız numara

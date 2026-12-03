@@ -490,6 +490,7 @@ def check(checker, text: str, read: frozenset[str] | set[str] = frozenset(), for
     (`foreign_read`: `foreign_read_ids`) o kütüphanenin işareti sayılır (model `[[ihya/4/3/4/c041]]` yazmıştı)."""
     text, cyrillic = latin_words(text)
     text = _marks_before_translation(_translations_out_of_blocks(_split_blocks(strip_own_sources(text))))
+    text = _unquote_verse_marks(text)                          # B16 Tur 27
     if foreign is not None:
         if foreign_read:
             text = _prefix_marks(checker, text, foreign_read)  # B16 Tur 7
@@ -678,6 +679,18 @@ def _after_colon(text: str, span: tuple[int, int]) -> bool:
     if text[span[1]:len(text) if end < 0 else end].strip(" \t.*_"):
         return False
     return text[:span[0]].rstrip(" \t*_").endswith(":")
+
+
+QUOTED_VERSE_MARK = re.compile(
+    r"^(?P<pre>[ \t]*(?:>[ \t]*)?)[\"“][ \t]*(?:[^\n\"“”\[\]]{1,30}:[ \t]*)?(?P<mark>\[\[kuran:[^\]\n]+\]\])[ \t]*[\"”]"
+    r"[ \t]*$", re.M)
+
+
+def _unquote_verse_marks(text: str) -> str:
+    """B16 Tur 27 (KS139): satırda yalnız tırnak içinde duran âyet işareti (`> "Âyet: [[kuran:2:17]]"`) çıplak
+    işarete iner; tırnak yüzünden satırda tek başına sayılmıyor, okuyucu ne âyeti ne meali görüyordu ("> \"Âyet:
+    [1]\"", model ise "meali yukarıda verildi" diyordu). Kısa etiket ("Âyet:") düşer: blok âyetin adresini verir."""
+    return QUOTED_VERSE_MARK.sub(r"\g<pre>\g<mark>", text)
 
 
 def _alone_on_line(text: str, span: tuple[int, int]) -> bool:
