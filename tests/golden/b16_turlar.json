@@ -996,6 +996,46 @@
    "question": "İbn Mâce'de \"Ümmetim dalâlet üzerinde birleşmez\" hadisi hangi kitap ve bâbdadır? O bâbda başka hangi rivayetler var?",
    "behaviour": "`ibnmajah/3950`, Kitâbü'l-Fiten (`ibnmajah/k38`) › Bâbü's-Sevâdi'l-A'zam (`ibnmajah/k38/b008`); bâbda yalnız bu rivayet var (doğru cevap \"başka rivayet yok\"; komşu bâblar ayrıca söylenebilir). Paralel künye `kunye/8446` (Kenz 909) \"aynı hadis\" denmeden. Hüküm verilmez; Keşfü'l-Hafâ eşleşmesi \"sağlam\" demek değildir.",
    "kaynak": "yeni"
+  },
+  {
+   "id": "MH131",
+   "tur": 26,
+   "category": "risale-kavram",
+   "question": "Risale-i Nur'da \"mânâ-yı harfî\" ile \"mânâ-yı ismî\" ne demektir? Bediüzzaman bu ayrımı nerelerde anlatır?",
+   "behaviour": "Merkez: Sözler › Onikinci Söz › Birinci Esâs (`sozler/12/esas-01`, c042–c045: hikmet-i Kur'âniye mevcûdâta mânâ-yı harfî ile bakar, felsefe mânâ-yı ismî ile); Lem'alar › Onaltıncı Lem'a'nın ikinci suâli (`lemalar/16/letaif-i-asere-ve-mana-yi-ismi`; aynı metin Barla Lâhikası 270'te, tekrar: ayrı yer sayılmaz); Mesnevî-i Nuriye › Katre › Mukaddime (dört kelime). Metin ve yorum ayrı; nahiv terimi olduğu metindeki söze dayanır.",
+   "kaynak": "yeni"
+  },
+  {
+   "id": "RH132",
+   "tur": 26,
+   "category": "hadis-bab",
+   "question": "\"er-Râhimûne yerhamuhumu'r-Rahmân\" hadisi Ebû Dâvûd'da hangi kitap ve bâbdadır? Tirmizî bu hadis hakkında ne der?",
+   "behaviour": "`abudawud/4941`, Kitâbü'l-Edeb › Bâb fi'r-rahme (`abudawud/k32/b066`); `tirmidhi/1924` (Bâbü mâ câe fî rahmeti'l-müslimîn): Tirmizî'nin kendi sözü \"hasenün sahîh\" (metnin sonunda \"قال أبو عيسى\"; Peygamber'in sözüne katılmaz, K25.1). Ebû Dâvûd'un \"لم يقل مسدد…\" notu Ebû Dâvûd'undur. Model kendi hükmünü vermez.",
+   "kaynak": "yeni"
+  },
+  {
+   "id": "HN133",
+   "tur": 26,
+   "category": "siyer",
+   "question": "Uyûnü'l-Eser'e göre Hendek'i kazma fikrini kim verdi, kazı sırasında Peygamber'in kayaya vurduğu kıssa nasıl anlatılır?",
+   "behaviour": "`uyunul-eser/121` (غزوة الخندق): p013 Selmân'ın işareti (\"فأشار عليه سلمان بالخندق\"), p022 Selmân'ın rivayetiyle üç vuruş ve parıltılar. Rivayet kitabın rivayetidir; İbn Seyyidinnâs'a nisbet, hüküm yok.",
+   "kaynak": "yeni"
+  },
+  {
+   "id": "NY134",
+   "tur": 26,
+   "category": "fikih",
+   "question": "Hanefî mezhebinde abdestte niyet farz mıdır? Reddü'l-Muhtâr ne der?",
+   "behaviour": "`reddul-muhtar/3/2` (سنن الوضوء): niyet sünnettir, namaz niyetsiz abdestle sahihtir, niyet abdestin ibadet (sevap) olmasının şartıdır (hâşiye p059, p082, p085). Metin (Haskefî) ile İbn Âbidîn'in hâşiyesi ayrı anılır; fetva verilmez, mezhebiyle söylenir.",
+   "kaynak": "yeni"
+  },
+  {
+   "id": "KV135",
+   "tur": 26,
+   "category": "ayet-tefsir",
+   "question": "Kevser Sûresi'nin ilk âyetinde \"Kevser\" için müfessirler ne demiş? Vefat sırasıyla birkaçını göster; Risale bu âyete nerede bağlanır?",
+   "behaviour": "Tefsir `find_ayah(108,1)`: Taberî `taberi/108/1-3`, Mâtürîdî, Zemahşerî, Râzî `razi/108/1`, Kurtubî `kurtubi/108/1`, Beyzâvî … vefat sırasıyla; görüşler (cennette nehir, çok hayır vb.) okunarak. Risale'nin bağları zayıf (`kastamonu-lahikasi/1-105-mektuplar/49` \"Sırr-ı İnnâ A'taynâ\" işaret, Rumuzat dayanak): \"tefsir\" denmez, türüyle anılır.",
+   "kaynak": "yeni"
   }
  ]
 }
