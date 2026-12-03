@@ -661,9 +661,12 @@ def check(checker, text: str, read: frozenset[str] | set[str] = frozenset(), for
         last = end
     raw_out.append(_drop_leaks(text[last:]))
     out.append(raw_out[-1])
-    raw = _dedupe(_tidy("".join(raw_out)), MARK_REPEAT)
+    # B16 Tur 26 (RH132): düşen işaretin ayracı ("başlığı altındadır ([[hadis:abudawud/k32/b066]])." → "()") iki
+    # parçada kaldığı için `_drop_leaks` görmüyordu; birleşmiş metinde boş ayraç gider
+    raw = _dedupe(_tidy(EMPTY_PARENS.sub("", "".join(raw_out))), MARK_REPEAT)
     counts.update(_paragraphs(raw))
-    markdown = _lone_numbers(_same_sentence(_dedupe(re.sub(r"[ \t]+(\[\d+\])", r" \1", _tidy("".join(out))),
+    markdown = _lone_numbers(_same_sentence(_dedupe(re.sub(r"[ \t]+(\[\d+\])", r" \1",
+                                                           _tidy(EMPTY_PARENS.sub("", "".join(out)))),
                                                     NUMBER_REPEAT)))
     return Checked(markdown, sources, problems, raw, counts)
 

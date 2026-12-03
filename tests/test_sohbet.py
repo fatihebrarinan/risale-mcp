@@ -661,6 +661,15 @@ def test_ids_joined_by_a_conjunction_leave_no_empty_parens():
     assert checked.markdown == "Ayrı tutar. Sonra bina eder (asm)." and checked.counts["leaks"] == 3
 
 
+def test_a_dropped_mark_leaves_no_empty_parens():
+    """B16 Tur 26 (RH132): düşen işaretin ayracı kalıyordu ("başlığı altındadır ()."); işaretin iki yanı ayrı
+    parçalar olduğu için kimlik temizliği görmüyordu."""
+    checked = sohbet.check(NS(refresh=lambda: None, nodes={}),
+                           'Bâbın adı "Bâbu fi\'r-rahme" başlığı altındadır ([[hadis:abudawud/k32/b066]]). Sonra (asm).')
+    assert checked.markdown == 'Bâbın adı "Bâbu fi\'r-rahme" başlığı altındadır. Sonra (asm).'
+    assert checked.counts["dropped"] == 1 and "()" not in checked.raw
+
+
 def test_s13_11_colon_without_quote_becomes_full_stop():
     assert sohbet._dangling_colons("Sonra iki yön belirtilir: [[a/c002]]\n\nBu yönler…") == \
         "Sonra iki yön belirtilir. [[a/c002]]\n\nBu yönler…"
