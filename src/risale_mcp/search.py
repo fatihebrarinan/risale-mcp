@@ -206,8 +206,11 @@ def _filters(work: str | None, group: str | None, collection: str | None = None,
              exclude: tuple[str, ...] = ()) -> tuple[str, list]:
     sql, params = "", []
     if work:
-        sql += " AND s.work = ?"
-        params.append(work)
+        # B16 Tur 21 (AM110): mecmuanın ana cilde eşlenmiş paragraflarının cümlesi ana ciltte durur (aynı cümle iki kez
+        # çıkmasın diye); eser verilen arama onları da kapsar. "namaz" Asâ-yı Mûsâ'da 0 çıkıyor, Arapça ipucu veriyordu.
+        sql += (" AND (s.work = ? OR s.paragraph_id IN (SELECT source_paragraph_id FROM paragraph_sources"
+                " WHERE paragraph_id > ? AND paragraph_id < ?))")
+        params += [work, work + "/", work + "0"]       # paragraf kimliği "<eser>/…": birincil anahtarda aralık
     if group:
         sql += " AND s.work IN (SELECT slug FROM works WHERE group_name = ?)"
         params.append(group)
@@ -235,9 +238,14 @@ def search(conn: sqlite3.Connection, query: str, work: str | None = None, group:
 
 def count_by_work(conn: sqlite3.Connection, query: str, group: str | None = None,
                   collection: str | None = None, prefix_all: bool = False,
-                  exclude: tuple[str, ...] = ()) -> dict[str, int]:
-    """Sorguya uyan cümle sayısı, eser başına (katalog sırasıyla)."""
-    where, params = _filters(None, group, collection, exclude)
+                  exclude: tuple[str, ...] = (), work: str | None = None) -> dict[str, int]:
+    """Sorguya uyan cümle sayısı, eser başına (katalog sırasıyla). `work` verilirse yalnız o eserin sayısı, mecmuada
+    ana cilde eşlenmiş paragraflarının cümleleri de (`_filters`)."""
+    where, params = _filters(work, group, collection, exclude)
+    if work:
+        n = conn.execute("SELECT count(*) FROM sentences_fts JOIN sentences s ON s.seq = sentences_fts.rowid"
+                         f" WHERE sentences_fts MATCH ?{where}", [to_fts(query, prefix_all), *params]).fetchone()[0]
+        return {work: n} if n else {}
     rows = conn.execute(
         "SELECT s.work, count(*) FROM sentences_fts JOIN sentences s ON s.seq = sentences_fts.rowid"
         " JOIN works w ON w.slug = s.work"

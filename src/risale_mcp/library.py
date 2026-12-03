@@ -1360,11 +1360,10 @@ class Library:
             expanded = False
             # B16 Tur 20 (HS101): eser verilince karar o eserin sayısıyla verilir; "altı hastalık" başka eserde geçtiği
             # için Hutbe-i Şâmiye'de kelime başı denenmiyor ("altı tane hastalıktır" bulunmuyordu), Arapça ipucu çıkıyordu.
-            in_work = (lambda counts: {k: v for k, v in counts.items() if k == work}) if work else (lambda counts: counts)
-            by_work = in_work(fts.count_by_work(self.conn, query, group=group, collection=collection, exclude=hidden))
+            by_work = fts.count_by_work(self.conn, query, group=group, collection=collection, exclude=hidden, work=work)
             if not by_work:            # Türkçe ek: "Beyzavi" dizinde "beyzavinin"; sonuçsuzsa kelime başı olarak bir kez daha
-                retry = in_work(fts.count_by_work(self.conn, query, group=group, collection=collection, prefix_all=True,
-                                                  exclude=hidden))
+                retry = fts.count_by_work(self.conn, query, group=group, collection=collection, prefix_all=True,
+                                          exclude=hidden, work=work)
                 if retry:
                     by_work, expanded = retry, True
             hits = fts.search(self.conn, query, work=work, group=group, limit=limit, offset=max(offset, 0),
@@ -1386,6 +1385,9 @@ class Library:
         }
         if sections:
             result["matching_sections"] = [{"id": s.node_id, "ref": s.ref} for s in sections]
+        if work and any(h.work != work for h in hits):
+            result["in_main_volumes"] = (f"Most of {work}'s text stands in the main volumes, where it is searched: hits "
+                                         "from other works are passages of this compilation, cited where the text stands.")
         if named := self.named(query):
             result["named_sections"] = named
         if expanded:
@@ -1396,9 +1398,7 @@ class Library:
             # diyordu. Az sonuçta kelime başı aramasının sayısı verilir.
             try:
                 wider = sum(fts.count_by_work(self.conn, query, group=group, collection=collection,
-                                              prefix_all=True, exclude=hidden).values()) if not work else \
-                    fts.count_by_work(self.conn, query, group=group, collection=collection,
-                                      prefix_all=True).get(work, 0)
+                                              prefix_all=True, exclude=hidden, work=work).values())
             except fts.QueryError:
                 wider = 0
             if wider > result["total"]:
@@ -1514,10 +1514,14 @@ class Library:
         """Anlamca en yakın cümleler ve konunun yoğunlaştığı bölümler (`semantic.py`)."""
         if not query.strip():
             raise LibraryError("Give a question or a concept to search for.")
-        works = None
+        works, extra = None, None
         if work:
             self._node(work)
             works = {work}
+            # B16 Tur 21 (AM110): mecmuanın ana cilde eşlenmiş paragraflarının cümleleri ana ciltte (`search` gibi)
+            extra = {r[0] for r in self.conn.execute(
+                "SELECT s.id FROM paragraph_sources ps JOIN sentences s ON s.paragraph_id = ps.source_paragraph_id"
+                " WHERE ps.paragraph_id > ? AND ps.paragraph_id < ?", (work + "/", work + "0"))} or None
         elif group:
             works = {r[0] for r in self.conn.execute("SELECT slug FROM works WHERE group_name = ?", (group,))}
             if not works:
@@ -1529,7 +1533,8 @@ class Library:
                 works = {r[0] for r in self.conn.execute("SELECT slug FROM works")}
             works = works - self.search_excluded
         try:
-            hits, sections = self._semantic_index().search(query, works, min(max(limit, 1), MAX_RESULTS), max(offset, 0))
+            hits, sections = self._semantic_index().search(query, works, min(max(limit, 1), MAX_RESULTS), max(offset, 0),
+                                                           **({"extra": extra} if extra else {}))
         except SemanticUnavailable:
             raise LibraryError("Semantic search is not available on this server (no sentence vectors); "
                                "use search with the text's own words.") from None
@@ -1554,6 +1559,9 @@ class Library:
         }
         if refs:
             result["sections"] = [{"id": s.node_id, "ref": refs[s.node_id], "matches": s.matches} for s in sections]
+        if work and any(h.work != work for h in hits):
+            result["in_main_volumes"] = (f"Most of {work}'s text stands in the main volumes, where it is searched: hits "
+                                         "from other works are passages of this compilation, cited where the text stands.")
         if named := self.named(query):
             result["named_sections"] = named
         if unindexed := self._semantic_index().unindexed:

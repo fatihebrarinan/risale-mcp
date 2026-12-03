@@ -68,7 +68,14 @@ def test_closest_sentences_and_their_sections(library):
 
 
 def test_filters_by_work_and_pages(library):
-    assert {r["id"].split("/")[0] for r in library.semantic_search("haşir", work="asa-yi-musa")["results"]} == {"asa-yi-musa"}
+    # B16 Tur 21 (AM110): mecmua verilince ana cilde eşlenmiş paragraflarının cümleleri de (ana ciltteki yerleriyle)
+    compilation = library.semantic_search("haşir", work="asa-yi-musa")
+    assert {r["id"].split("/")[0] for r in compilation["results"]} == {"asa-yi-musa", "sozler"}
+    assert compilation["in_main_volumes"]
+    mapped = {r[0] for r in library.conn.execute(
+        "SELECT s.id FROM paragraph_sources ps JOIN sentences s ON s.paragraph_id = ps.source_paragraph_id")}
+    assert all(r["id"] in mapped for r in compilation["results"] if r["id"].startswith("sozler/"))
+    assert {r["id"].split("/")[0] for r in library.semantic_search("haşir", work="sozler")["results"]} == {"sozler"}
     assert {r["id"].split("/")[0] for r in library.semantic_search("haşir", group="ana-cilt")["results"]} == {"sozler"}
     first, second = (library.semantic_search("haşir", limit=1, offset=i)["results"] for i in (0, 1))
     assert first != second and "sections" not in library.semantic_search("haşir", offset=1)

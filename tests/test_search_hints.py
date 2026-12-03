@@ -31,6 +31,20 @@ def test_b16_work_filter_retries_word_starts_in_that_work(library):
     assert "expanded" not in library.search("altı hastalık")                 # külliyatta tam kelimeyle var
 
 
+def test_b16_compilation_search_reaches_its_mapped_text(library):
+    # B16 Tur 21 (AM110): Asâ-yı Mûsâ'nın paragrafları çoğunlukla ana cilde eşli, cümleleri orada (Meyve Risalesi);
+    # eser verilen arama yalnız mecmuanın kendi 50 cümlesine bakıyordu: "namaz*" 0 ve Arapça ipucu.
+    result = library.search("namaz*", work="asa-yi-musa", limit=50)
+    assert result["total"] >= 10 and "hint" not in result and result["by_work"] == {"asa-yi-musa": result["total"]}
+    ids = [r["id"] for r in result["results"]]
+    assert any(i.startswith("sualar/11/") for i in ids) and result["in_main_volumes"]
+    assert not any(i.startswith("sozler/") for i in ids)                    # mecmuada olmayan yer gelmez
+    plain = library.search("namaz*", work="sualar")
+    assert "in_main_volumes" not in plain and all(r["id"].startswith("sualar/") for r in plain["results"])
+    own = library.search("Asâ-yı Mûsâ", work="asa-yi-musa", limit=50)     # mecmuanın kendi metni de kalır
+    assert own["total"] >= 1
+
+
 def test_latin_arabic_gets_hint(library):
     result = library.search("lealleküm tetefekkerûn")
     assert result["total"] == 0 and "Arabic letters" in result["hint"]

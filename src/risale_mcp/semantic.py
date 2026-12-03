@@ -76,10 +76,16 @@ class SemanticIndex:
         self.parent = {n: (p, d) for n, p, d in conn.execute("SELECT id, parent_id, depth FROM nodes")}
 
     def search(self, query: str, works: set[str] | None = None, limit: int = 10,
-               offset: int = 0) -> tuple[list[Hit], list[SectionHit]]:
-        """En yakın cümleler (`offset`ten itibaren `limit` tane) ve konunun yoğunlaştığı bölümler."""
+               offset: int = 0, extra: set[str] | None = None) -> tuple[list[Hit], list[SectionHit]]:
+        """En yakın cümleler (`offset`ten itibaren `limit` tane) ve konunun yoğunlaştığı bölümler. `extra`: `works`
+        dışından da aranacak cümle kimlikleri (mecmuanın ana ciltteki cümleleri)."""
         scores = self.store.scores(self.query_vector(query))[self.rows]
         candidates = np.flatnonzero(np.isin(self.works, list(works))) if works else np.arange(len(scores))
+        if works and extra:
+            if not hasattr(self, "_position"):
+                self._position = {sentence: i for i, (sentence, _) in enumerate(self.sentences)}
+            more = [self._position[s] for s in extra if s in self._position]
+            candidates = np.union1d(candidates, np.array(more, dtype=candidates.dtype))
         wanted = min(len(candidates), max(offset + limit, POOL))
         top = candidates[np.argpartition(-scores[candidates], wanted - 1)[:wanted]] if wanted else candidates[:0]
         top = top[np.argsort(-scores[top])]
