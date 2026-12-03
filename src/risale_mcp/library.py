@@ -1416,7 +1416,8 @@ class Library:
         elif not result["total"] and not fts.has_arabic(query):
             result["hint"] = ("No sentence matched. The works write Arabic (Qur'an, hadith, Arabic phrases) in Arabic "
                               "letters: a phrase written in Latin letters (lealleküm tetefekkerûn) matches nothing. "
-                              "Search its Arabic words (لعلكم تتفكرون), or use semantic_search.")
+                              "Search its Arabic words (لعلكم تتفكرون), or use semantic_search. A Turkish word may "
+                              "occur only in another form: search a shorter stem with * (mürtecilik -> mürteci*).")
         return result
 
     def _titled_phrases(self, query: str, work, collection, hidden) -> list[dict]:

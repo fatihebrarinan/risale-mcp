@@ -48,6 +48,9 @@ def test_b16_compilation_search_reaches_its_mapped_text(library):
 def test_latin_arabic_gets_hint(library):
     result = library.search("lealleküm tetefekkerûn")
     assert result["total"] == 0 and "Arabic letters" in result["hint"]
+    # B16 Tur 22 (DH115): türetilmiş Türkçe kelime ("mürtecilik") metinde yok, kökü var: ipucu kısa kökü söyler
+    result = library.search("mürtecilik")
+    assert result["total"] == 0 and "mürteci*" in result["hint"] and library.search("mürteci*")["total"] > 0
     assert "hint" not in library.search("لعلكم تتفكرون")
 
 
