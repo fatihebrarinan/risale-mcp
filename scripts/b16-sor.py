@@ -34,8 +34,12 @@ SERVERS = ["risale", "hadis", "tefsir", "klasik"]
 RESULT_CHARS = 2500          # dökümde araç sonucunun gösterilen kısmı
 
 
+ONLY: set[str] = set()      # --soru: yalnız bu sorular (düzeltmeden sonra yeniden sorma)
+
+
 def questions(tur: int) -> list[dict]:
-    return [q for q in json.loads(SET.read_text(encoding="utf-8"))["questions"] if q["tur"] == tur]
+    return [q for q in json.loads(SET.read_text(encoding="utf-8"))["questions"]
+            if q["tur"] == tur and (not ONLY or q["id"] in ONLY)]
 
 
 def ask(tur: int, parallel: int, label: str = "") -> None:
@@ -112,7 +116,9 @@ def main() -> None:
     p.add_argument("--sohbet", type=Path, help="sohbet ölçümünün golden klasörü")
     p.add_argument("--paralel", type=int, default=5)
     p.add_argument("--etiket", default="", help="yeniden sorma: klasör eki (sonra -> eklenti-sonra)")
+    p.add_argument("--soru", nargs="+", default=[], help="yalnız bu sorular (MH81 …)")
     args = p.parse_args()
+    ONLY.update(args.soru)
     label = f"-{args.etiket}" if args.etiket else ""
     if args.dok:
         dump(args.tur, args.sohbet, label)
