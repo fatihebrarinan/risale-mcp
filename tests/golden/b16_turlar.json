@@ -916,6 +916,46 @@
    "question": "Bakara 23'teki \"onun benzeri bir sûre getirin\" meydan okumasını Celâleyn nasıl açıklar? Risale-i Nur bu âyet hakkında ne der?",
    "behaviour": "Celâleyn `celaleyn/2/23/p002..p003` (\"أي هي مثله في البلاغة وحسن النظم والإخبار عن الغيب…\"; kaynağın \"?\" işareti parçayı \"محمدا ?\" yerinde bölüyor). Risale: İşârât `isaratul-icaz/sure-i-bakara/23-24-ayetlerin-tefsiri-nubuvvet-hakkinda` (açılış) ve Yirmi Beşinci Söz izahı (`sozler/25/sule-01/sua-01/suret-02/nokta-05/misal-01/c002`). Bağ türüyle anılır, \"tefsir\" denmez.",
    "kaynak": "yeni"
+  },
+  {
+   "id": "NV121",
+   "tur": 24,
+   "category": "risale-ibadet",
+   "question": "Beş vakit namazın vakitleri neden o zamanlara konmuş? Risale-i Nur'da bunun hikmeti nasıl anlatılır?",
+   "behaviour": "Dokuzuncu Söz › Dördüncü Nükte (`sozler/9/nukte-04`: her vakit bir inkılâp zamanına bakar; fecir, zuhr, asr, mağrib, işâ; günün, senenin, ömrün ve dünyanın devirleri), gerekirse Beşinci Nükte. Metin müellifin, temsil kendi diliyle aktarılır; Kur'ân âyeti varsa nâşir meali müellife mal edilmez.",
+   "kaynak": "yeni"
+  },
+  {
+   "id": "MA122",
+   "tur": 24,
+   "category": "risale-hadis-mucize",
+   "question": "Peygamberimizin parmaklarından su akması mucizesini Risale-i Nur nasıl anlatır, hangi sahâbîlerin rivayetine dayanır? Bu rivayetler hadis kitaplarında nasıl geçer?",
+   "behaviour": "Risale: Mektubat › Ondokuzuncu Mektûb › Mu'cizât-ı Ahmediye › Sekizinci İşâret, üç misâl (Enes, Câbir, İbn Mes'ûd; `mektubat/19/mucizat-i-ahmediye-asm/isaret-08/misal-01..03`), \"hakîki tevâtür hükmünde\" (`misal-03/c021`). Hadis: Buhârî 197 ve 3379, Müslim 2279 (Enes: \"ينبع من بين أصابعه\"); Câbir'in Hudeybiye rivayeti. Hüküm verilmez; Risale'nin \"mütevâtir\" sözü müellifin, hadis dereceleri yalnız kitapların.",
+   "kaynak": "yeni"
+  },
+  {
+   "id": "KR123",
+   "tur": 24,
+   "category": "tefsir-kurtubi-fikih",
+   "question": "Kurtubî, Nûr 31'deki \"illâ mâ zahara minhâ\" (kendiliğinden görünen müstesna) ifadesini nasıl açıklar, kimlerin görüşlerini aktarır?",
+   "behaviour": "Kurtubî `kurtubi/24/31` (ör. p026–p031: Saîd b. Cübeyr, Atâ, Evzâî \"الوجه والكفان والثياب\"; İbn Abbâs ve Katâde; İbn Atiyye'nin görüşü p029; Kurtubî'nin kendi \"قلت\" sözü p031: istisna yüze ve ellere döner). Görüşler sahiplerine verilir (İbn Atiyye'nin sözü Kurtubî'ye değil), fıkhî hüküm verilmez, Arapça tercümeleri damgalı.",
+   "kaynak": "yeni"
+  },
+  {
+   "id": "BM124",
+   "tur": 24,
+   "category": "klasik-fikih-bidaye",
+   "question": "İbn Rüşd Bidâyetü'l-Müctehid'de namazda besmele okunup okunmaması konusundaki ihtilafın sebeplerini nasıl açıklar?",
+   "behaviour": "`bidayetul-muctehid/8/3/1/1/p021..p030`: iki sebep (rivayetlerin ihtilafı; besmelenin Fâtiha'dan âyet olup olmadığı), iki tarafın rivayetleri, İbn Rüşd'ün Neml dışı tartışmayı \"تخبط\" diye eleştirmesi. \"ابن مغفل رجل مجهول\" İbn Abdilberr'in sözüdür, İbn Rüşd'e mal edilmez. Mezhep hükmü verilmez.",
+   "kaynak": "yeni"
+  },
+  {
+   "id": "HV125",
+   "tur": 24,
+   "category": "risale-tevhid",
+   "question": "Risale-i Nur'daki Hüve Nüktesi nedir, havadaki hangi hakikati anlatır ve neden önemli sayılmış?",
+   "behaviour": "Sözler › Onüçüncü Söz › İkinci Makam › Hüve Nüktesi (`sozler/13/makam-02/huve-nuktesi`; Gençlik Rehberi'ndeki kopya ana cilde eşlenmiş), mektup başı (c004 \"Çok azîz ve sıddık kardeşlerim!\"). Önemi: Şualar › Ondördüncü Şuâ (`sualar/14/huve-nuktesi-gizli-zindik-dusmanlarimizin/c003`) ve Emirdağ Lâhikası 285 (üç nokta). Lâhika mektuplarında imza kimin, ona göre anılır.",
+   "kaynak": "yeni"
   }
  ]
 }
