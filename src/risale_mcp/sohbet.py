@@ -1195,6 +1195,19 @@ AFTER_SENTENCE_MARK = re.compile(r"[^.!?\"“«\n]*[.!?]\s*\[\[([^\]\n]+)\]\]")
 LATER_IN_SENTENCE_MARK = re.compile(r"(?:[^.!?\n\[]|[.!?](?=\S))*?\[\[([^\]\n]+)\]\]")
 
 
+FOLLOWING_MARK = re.compile(r"[ \t]*\[\[([^\]\n]+)\]\]")
+
+
+def _mark_run(line: str, after: re.Match) -> list[str]:
+    """B16 Tur 26 (MH131): `after`'ın işareti ve hemen ardından yan yana gelen işaretler ("…". [[c042]] [[c045]]);
+    sözü kapsayan ikinci işaret de sözün işaretidir, yoksa üçüncü kaynak çıkıyordu ("[8]. [9] [8]")."""
+    marks, pos = [after.group(1)], after.end()
+    while nxt := FOLLOWING_MARK.match(line, pos):
+        marks.append(nxt.group(1))
+        pos = nxt.end()
+    return marks
+
+
 def _mark_ids(mark: str) -> list[str]:
     """İşaretin (tek kimlik ya da `…/c054..c058` aralığı) kapsadığı cümle kimlikleri; okunamayan aralıkta yalnız ilki."""
     first, _, last = mark.strip().partition("..")
@@ -1680,7 +1693,8 @@ def unmarked_quotes(checker, text: str, read=frozenset(), note: str = UNMARKED_N
             # iki kaynak çıkıyordu ("[8] der. [9]"). Kapsamıyorsa (Kur'ân sözü, tefsir işareti) işaret yine konur.
             # Tur 19 (AC100): işaret aynı cümlenin sonundaysa da (araya başka söz girse de) ve söz yakın karşılıklıysa
             # da öyle; yakın karşılıkta sözler yine metninkiyle değişir, yalnız ikinci işaret konmaz.
-            if placed and placed[0].startswith(" [[") and after and _mark_covers(after.group(1), placed[0].strip()[2:-2]):
+            if placed and placed[0].startswith(" [[") and after and any(
+                    _mark_covers(mk, placed[0].strip()[2:-2]) for mk in _mark_run(line, after)):
                 if placed[1]:
                     placed = ("", placed[1])
                 else:

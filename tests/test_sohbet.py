@@ -1455,6 +1455,20 @@ def test_mark_right_after_the_sentence_belongs_to_its_quote(checker):
 
 
 @needs_db
+def test_a_later_mark_of_the_run_covers_the_quote(checker):
+    """B16 Tur 26 (MH131): noktadan sonra yan yana iki işaret ("…bakar". [[c042]] [[c045]]); söz ikincisindeyse
+    söze üçüncü işaret konmaz ("[8]. [9] [8]" çıkıyordu). Hiçbiri kapsamıyorsa söz yine kendi işaretini alır."""
+    esas = "sozler/12/esas-01"
+    line = (f'Buna karşılık mânâ-yı ismî ile bakan kişi "mevcûdâta mevcûdât hesabına bakar". [[{esas}/c042]] '
+            f"[[{esas}/c045]]")
+    text, counts = sohbet.unmarked_quotes(checker, line)
+    assert text == line and counts["unmarked_found"] == 0
+    other = line.replace("c045", "c043")
+    text, counts = sohbet.unmarked_quotes(checker, other)
+    assert counts["unmarked_found"] == 1 and f'bakar" [[{esas}/c045]]' in text
+
+
+@needs_db
 def test_mark_later_in_the_sentence_covers_a_near_quote(checker):
     """B16 Tur 19 (AC100): aynı cümlenin sonundaki işaret (araya başka söz girse de) sözün cümlesini kapsıyorsa
     yakın karşılıklı söz de ikinci kaynak almaz ("[8] … [9]" aynı cümle); sözleri yine metninkiyle değişir."""
