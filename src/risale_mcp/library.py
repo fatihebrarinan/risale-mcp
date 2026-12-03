@@ -268,6 +268,12 @@ PAGE_CUT_NOTE = ("A part marked continues ends mid-sentence at the end of a prin
                  "names; continues_from marks a part whose sentence began in the part it names. Read them together.")
 LEAD_IN_NOTE = ("{first} starts in the middle of a thought (its subject or verb is in the part before): {lead} is shown "
                 "before it (target: false). Read them together before saying what the passage says.")
+# B16 Tur 26: get_passage'ın aralığı 100 cümleye, bağlamı iki yana 50'ye kadar çıkar; uzun parçalı eserlerde sonuç
+# 170 bin karaktere ulaşıyordu (Desûkî). PAGE_CHARS'ı aşarsa önce bağlam, sonra aralığın sonu kısalır.
+NOTE_MARGIN = 400            # kesilen sonuca eklenecek not için pay, karakter
+PASSAGE_CONTEXT_CUT_NOTE = "Context reduced to {n} sentences on each side to keep the result within its size limit."
+PASSAGE_RANGE_CUT_NOTE = ("The range is too long for one result: shown up to {last}. Read on with get_passage from {next} "
+                          "before saying what the whole range says.")
 
 
 def unit_word(sentence_id: str) -> str:
@@ -950,9 +956,42 @@ class Library:
         return (f" {slug!r} is a work of the {name}, not of this one: read and cite it with that connector's tools."
                 if name else "")
 
-    def passage(self, passage_id: str, context: int = 0) -> dict:
+    def passage(self, passage_id: str, context: int = 0, max_chars: int | None = PAGE_CHARS) -> dict:
         """Bir cümle ya da aralık ("…/c010..c015" veya iki tam kimlik), istenirse komşu cümlelerle.
-        Ana metin cümlelerine bağlı hâşiyeler cümlenin altında gelir."""
+        Ana metin cümlelerine bağlı hâşiyeler cümlenin altında gelir. Sonuç `max_chars`'ı aşarsa (B16 Tur 26) önce
+        bağlam yarıya iner, yetmezse aralığın sonu sığan son cümleye çekilir ve devamı not edilir; `max_chars=None`
+        (sohbetin Kaynaklar paneli) kesmez."""
+        def size(result: dict) -> int:
+            return len(json.dumps(result, ensure_ascii=False, separators=(",", ":")))
+
+        result = self._passage(passage_id, context)
+        if max_chars is None or size(result) <= max_chars:
+            return result
+        while context > 0:
+            context //= 2
+            result = self._passage(passage_id, context)
+            if size(result) <= max_chars - NOTE_MARGIN:
+                return self._add_note(result, PASSAGE_CONTEXT_CUT_NOTE.format(n=context))
+        rows = [s["id"] for s in result["sentences"] if s.get("target", True)]
+        if len(rows) < 2:
+            return result
+        lo, hi = 1, len(rows) - 1                          # sığan en uzun baş: rows[:k]
+        while lo < hi:
+            mid = (lo + hi + 1) // 2
+            if size(self._passage(f"{rows[0]}..{rows[mid - 1]}")) <= max_chars - NOTE_MARGIN:
+                lo = mid
+            else:
+                hi = mid - 1
+        last = rows[lo - 1]
+        result = self._passage(f"{rows[0]}..{last}" if lo > 1 else rows[0])
+        return self._add_note(result, PASSAGE_RANGE_CUT_NOTE.format(last=last, next=rows[lo]))
+
+    @staticmethod
+    def _add_note(result: dict, note: str) -> dict:
+        result["note"] = f"{result['note']} {note}" if result.get("note") else note
+        return result
+
+    def _passage(self, passage_id: str, context: int = 0) -> dict:
         passage_id, renumbered = self.resolve_old(passage_id)
         first_id, _, last_id = passage_id.partition("..")
         first = self._sentence(first_id.strip())
@@ -1115,12 +1154,12 @@ class Library:
             out = self._reading(rows, set(), node[0], None)
             out["section_ref"] = self._node(node[0])["ref"]
             return out
-        passage = self.passage(ident)
+        passage = self.passage(ident, max_chars=None)
         ids = [s["id"] for s in passage["sentences"]]
         rows = self.conn.execute(f"SELECT * FROM sentences WHERE id IN ({_placeholders(ids)}) ORDER BY seq",
                                  ids).fetchall()
         if not rows or rows[0]["hasiye"]:                          # hâşiyedeki atıf: bugünkü görünüm, devamsız
-            passage = self.passage(ident, 3)
+            passage = self.passage(ident, 3, max_chars=None)
             return {"section_ref": passage["section_ref"], "sentences": passage["sentences"],
                     "more_before": False, "more_after": False}
         first, last = rows[0], rows[-1]
