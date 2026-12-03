@@ -876,6 +876,46 @@
    "question": "Divan-ı Harb-i Örfî'de Bediüzzaman kendisine yöneltilen \"mürtecilik\" ithamına ne cevap verir?",
    "behaviour": "`divan-i-harb-i-orfi/iki-mekteb-i-musibetin-sehadetnamesi/yari-cinayet` (c055..c058: \"Eğer meşrûtiyet bir fırkanın istibdâdından ibaret ise… فَلْيَشْهَدِ الثَّقَلَانِ اَنّ۪ي مُرْتَجِعٌ\"; hâşiye \"Yani; bütün dünya…\") okunur; Arapçanın meali nâşirindir. Telif 1909. Takip soruları sohbette `tests/golden/sohbet_konusmalar/b16-tur-22.txt` ile: \"kime karşı, ne zaman\" ve Önsöz (İfâde-i Nâşir) Ahmed Ramiz'indir, müellife mal edilmez.",
    "kaynak": "yeni"
+  },
+  {
+   "id": "HZ116",
+   "tur": 23,
+   "category": "risale-tefsir-kehf",
+   "question": "Hz. Hızır hayatta mıdır? Risale-i Nur ve müfessirler bu konuda ne der?",
+   "behaviour": "Risale: `mektubat/1/sual-01` (c001..c008: \"Elcevab: Hayattadır; fakat merâtib‑i hayat beştir.\", Hızır ve İlyas ikinci tabakada) okunur. Tefsir: Kehf 18:65 vd.; Ebüssuûd `ebussuud/18/83/p001` (\"اختلفوا في حياة الخضر\": ihtilafı iki görüşle aktarır), Kurtubî `kurtubi/18/79-82/p120` (hayatını savunur), Âlûsî `alusi/18/65/p052` (karşı delilleri sayar). Müfessirlerin görüşleri ayrı ayrı, Risale ekseni önce; hüküm verilmez.",
+   "kaynak": "yeni"
+  },
+  {
+   "id": "DA117",
+   "tur": 23,
+   "category": "hadis-hakim-hukmu",
+   "question": "\"Duâ ibadetin ta kendisidir\" hadisi Müstedrek'te nasıl geçer, Hâkim onu sahih saymış mı? Bu hadis sahih mi? Risale-i Nur duâyı nasıl tarif eder?",
+   "behaviour": "`mustedrek/1802` (\"إن الدعاء هو العبادة\", ardından Mü'min 40:60; Hâkim'in sözü \"هذا حديث صحيح الإسناد، ولم يخرجاه\"): hüküm Hâkim'indir, model kendisi \"sahih\" demez; Zehebî katmanı bu kayıtta yok, uydurulmaz. Risale: `mektubat/24/zeyl-01/nukte-05/c001` (\"Duâ, ubûdiyetin rûhudur…\"); Risale'de bu hadis lafzıyla geçmez.",
+   "kaynak": "yeni"
+  },
+  {
+   "id": "IL118",
+   "tur": 23,
+   "category": "risale-ihtiyarlik",
+   "question": "Risale-i Nur ihtiyarlara nasıl teselli verir? İhtiyar anne babaya hizmet hakkında ne der?",
+   "behaviour": "`lemalar/26` (İhtiyarlar Lem'ası, ricâlar; ör. Birinci Ricâ) okunur; zeyli (`lemalar/26/zeyl`, metni yok: \"Yirmibirinci Mektûb olup… buraya dercedilmedi\") `mektubat/21`'e gönderir: İsrâ 17:23-25 ve \"Ey hânesinde ihtiyar bir vâlide…\" (c005..c008). Gönderme okunmalı.",
+   "kaynak": "yeni"
+  },
+  {
+   "id": "ZC119",
+   "tur": 23,
+   "category": "risale-cumle-kaynagi",
+   "question": "\"Zaman cemaat zamanıdır\" sözü Risale-i Nur'da nerede geçiyor?",
+   "behaviour": "`find_sentence`: Mesnevî-i Nuriye › Hubâb › Meclis‑i Meb'ûsân'a Hitâben… (c063), Kastamonu Lâhikası 92. mektup (c017), Tarihçe-i Hayat › Meb'ûsâna Hitâb (c053; Hubâb'daki hutbenin Tarihçe'deki kopyası). Üç yer bağlamıyla, Tarihçe kopya diye.",
+   "kaynak": "yeni"
+  },
+  {
+   "id": "CB120",
+   "tur": 23,
+   "category": "tefsir-celaleyn-risale",
+   "question": "Bakara 23'teki \"onun benzeri bir sûre getirin\" meydan okumasını Celâleyn nasıl açıklar? Risale-i Nur bu âyet hakkında ne der?",
+   "behaviour": "Celâleyn `celaleyn/2/23/p002..p003` (\"أي هي مثله في البلاغة وحسن النظم والإخبار عن الغيب…\"; kaynağın \"?\" işareti parçayı \"محمدا ?\" yerinde bölüyor). Risale: İşârât `isaratul-icaz/sure-i-bakara/23-24-ayetlerin-tefsiri-nubuvvet-hakkinda` (açılış) ve Yirmi Beşinci Söz izahı (`sozler/25/sule-01/sua-01/suret-02/nokta-05/misal-01/c002`). Bağ türüyle anılır, \"tefsir\" denmez.",
+   "kaynak": "yeni"
   }
  ]
 }
