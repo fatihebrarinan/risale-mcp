@@ -20,6 +20,19 @@ Kullanıcının kararları (2026-11-26, `PLANLAR.md` S13.17):
 Uzak çağrı MCP'nin streamable-http'sidir, en sade biçimiyle (`Remote`): bir kez `initialize`, oturum kimliği
 saklanır, her araç çağrısı tek POST; oturum düşerse bir kez yeniden açılır. SDK'nın istemci oturumu uzun ömürlü bir
 sunucuda görev sınırlarına bağlı kaldığı için kullanılmaz.
+
+Erişim ayarı yalnız sunucuda: `SOHBET_TEFSIR_URL`, `SOHBET_HADIS_URL`, `SOHBET_KLASIK_URL` yereldeki git dışı
+`.env.sunucu`'dadır, `deploy.sh` gönderir. İç erişim adresi `scripts/sunucu.sh auth --server hadis internal-key --new
+sohbet`, `PROFIL=tefsir|klasik scripts/tefsir-sunucu.sh auth internal-key --new sohbet` ile alınır (kullanıcı
+`(iç:sohbet)`). Seçim tarayıcıda, turda `turns.libraries`; konuşmada işareti geçen kütüphane sonraki sorularda açık kalır.
+
+**Kapatma** (B15.6, B15.7, 2026-12-02): genel sayfada Risale-i Nur da kapatılabilir (Kur'ân kalır; Risale araçları ve
+kuralları gitmez, öbür kütüphanelerin sonuçlarındaki Risale alanları `trim` ile süzülür; "Risale-i Nur'dan" modu
+açar); klasik eserlerin ilim grupları tek tek kapanır (`klasik_groups`, `closed_call`). İstekte `risale_off`,
+`closed_groups`.
+
+Deneme: deneme dosyasında `## ad [kütüphane: tefsir,hadis]`; tek soru `sohbet sor … --kutuphane tefsir [--kip ayet]
+[--risale-kapali] [--kapali-gruplar fikih]`.
 """
 
 import asyncio

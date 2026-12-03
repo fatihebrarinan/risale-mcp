@@ -40,6 +40,20 @@ değişkenleri `SOHBET_*`); sayfalarda sabit adres yok.
 E-posta: `ScalewayMailer` (Scaleway Transactional Email, AB; `SCW_SECRET_KEY`, `SCW_PROJECT_ID`), geliştirmede
 `LogMailer` (kodu dosyaya yazar; yalnız `--dev`). Anahtar yoksa servis `--dev` olmadan açılmaz.
 
+E-postanın adresi: gönderen `noreply@ayinedar.org` (Scaleway'de doğrulandı), Reply-To destek adresi
+(`destek@ayinedar.org`, Cloudflare yönlendirmesi). Kökteki SPF'te `include:_spf.tem.scaleway.com`; MX kayıtları
+`destek@` yönlendirmesinindir, dokunulmaz. Kod e-postasında bağlantı yok (Proton'un süzgeci yeni alan adına bağlantıyı
+reddetti). Kod sayfası iletinin akıbetini sayfaya özgü jetonla sorar (S13.23.1, `kayit/eposta`, `delivery`: teslim
+süresi ya da teslim edilemeyişin sebebi); son iletilerin teslim süreleri `eposta-sure [--n 30]`.
+
+Sayfanın bu modüldeki parçaları: tanıtımlı hesap oluşturma `HERO` (genel sayfada `HERO_GENERAL`, `general_page()`;
+S17.2'den beri `/kayit`'te, kök hesapsız sohbettir), ilk girişteki rehberin görüldüğü `users.tour_seen` (S13.23.6;
+yeniden `#tanitim` ya da Ayarlar › Belgeler), güvenlik başlıkları `SECURITY` (saf ASGI; HSTS Caddy'de), PWA (manifesto,
+yalnız çevrimdışı sayfası olan `sw.js`), kendi gizlilik, şartlar ve Hakkında sayfaları girişsiz (`/gizlilik`,
+`/sartlar`, `/en/privacy`, `/en/terms`, `/hakkinda`; `sohbet_assets/`, `DOCS`, tarih `POLICY_DATE`). Sitenin ana
+politikasına sohbetin verisi girmez (eklentilerinkidir); saklanan değişirse bu sayfalar da değişir. Sayfanın düzeni
+(konuşmalar, Kaynaklar, ayarlar, temalar, ayna figürü) `sohbet_assets/sohbet.js` başında; örnek konuşma
+`sohbet_assets/ornek-konusma.json` (genel sayfada `ornek-konusma-genel.json`; `sohbet ornek` üretir, kullanıcı seçer).
     uv run python -m risale_mcp.sohbet_hesap serve [--port 8010] [--dev]
     uv run python -m risale_mcp.sohbet_hesap users | remove-user <e-posta> | revoke <e-posta>
     scripts/sunucu.sh sohbet eposta-engel [kaldir <e-posta>]     # sunucuda

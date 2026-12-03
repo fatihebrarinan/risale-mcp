@@ -29,6 +29,20 @@ müellif hadisi çoğu yerde kendi ifadesiyle yazar (`docs/hadis-plani.md`). San
 Derece yalnız Hadith API'dendir, âlimin adıyla; Buhârî ve Müslim'de hadis başına derece yoktur, verilmez.
 
 Tam derlem ham veride durur; `matches.json` yalnız eşleşenleri taşır (ileride `hadis` profili bütününü kuracak).
+
+Kullanıcının kararları (hüküm verilmez, kanıt gösterilir): Elbânî, Zübeyr Ali Zâî ve Salim el-Hilâlî'nin dereceleri
+alınmaz (`EXCLUDED_GRADERS`, 2026-12-02); Buhârî ve Müslim'de araç `collection_note` der, model "sahih" diye hüküm
+vermez. Mevzu ve zayıf rivayet derleyen kitaplar (`CAUTION_BOOKS`, adından) sonda sıralanır, `book_note` taşır: orada
+bulunmak "sağlam" demek değildir ("اختلاف امتي رحمة" yalnız böyle kitaplarda). İhyâ hadis kitabı sayılmaz; hurûf-u
+mukattaa hadis adayı olmaz. Türkçe mealler alınmaz (mütercimleri belli değil); risaleoku'nun Kütüb-i Sitte'si
+kullanılmadı (Arapçası %0,9, Türkçe telif eseri gibi); Dorar kullanılmaz (`docs/izinler.md`). Risale'nin hadisleri
+bugün yalnız hadis kütüphanesiyle eşlenir (HA2; Sanadset rivayet kaynağı değil).
+
+Kaynakçanın hadis satırı (`Library.embedded`, `citations.embedded_lines`): metin künyedeki kitapta kelimesi kelimesine
+bulunduysa ya da kısa parça künyenin bölümündeyse notsuz, `partly_found` künyedeki kitapta ise "lafız farkıyla
+bulundu", künyenin bölgesinde iki kör okuyucu aynı söz dediyse "okumayla bulundu" (kullanıcının kararı, 2026-11-03),
+öbürleri "doğrulanmadı". Künyenin ham metni `hadis_kunye.parse`'ta künyenin bittiği yerde kesilir. Model okumaları
+(`hadis_okumalar.py`, `readings.json`) yalnız `kisisel` profilde yüklenir; hadisçi görmeden genel sunucuya çıkmaz.
 """
 
 import csv

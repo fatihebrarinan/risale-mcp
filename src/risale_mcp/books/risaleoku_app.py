@@ -20,6 +20,28 @@ Metin dosyası satır satırdır; işaret satırın başındadır, başlık ve i
 sayfanın başında olabilir), metinden silinir, hâşiye oraya bağlanır.
 Fihrist sekmeyle girintili `başlık[@ikinci ad]|sayfa`; sayfası olmayan girdi grup başlığıdır. Kökü kitabın adıdır.
 Arapça türü (âyet/hadis) kaynakta işaretli değildir: `arabi`; âyetler `build_db`'de Kur'ân metninde bulunur.
+
+**Aslı Arapça eserler** (`parse_with_outline`; Aşama 11, ayrıntı ve geçiş kaydı `docs/risaleoku-gecis-plani.md`):
+başlık ağacı, kimlikler ve kelime çapaları `outlines/<eser>.json` şablonundan (Türkçe eserle paralel kimlikler:
+`isaratul-icaz-arabi/sure-i-bakara/6` ↔ `isaratul-icaz/sure-i-bakara/6`). İlk çapadan önceki kısım (muhakkikin ön
+sözü) ve sondaki ekler (`ENDS_AT`: İşârât'ta "باسمه سبحانه", Mesnevî'de resimler ve Ziriklî'den biyografiler, B10;
+not olarak işaretli) alınmaz. İşârât'ın Arapçasındaki tek resim satırı (`…/mesele-07/c018`, "img alt=…") yerinde
+durur: atılırsa bölümün sonraki cümleleri kayar, taslaklar onlara atıf veriyor. Sıra ve yerleşim bu baskıya göredir.
+- **el-Mesnevî el-Arabî** (İhsan Kasım baskısı, harekesiz): sınırlar yerel harekeli Badıllı baskısıyla karşılaştırıldı
+  (yalnız sınır bilgisi). Remz 20 ve 21 ile `katre/nukte` bu baskıda yok; Mebhas Reşha'da değil Nûr'un içinde;
+  takrizler bu baskıdaki yerinde (`katre/takriz`, `zerre/takriz`); Habbe, Şemme ve Zeyl-ül Hubab'da kısa İfade-i Meram
+  gövdeden önce gelir, ayıran başlık yok (ayrı bölüm açılmaz); Nokta Nûr'dan önce. Türkçedeki "Nokta" risalesi aslı
+  Türkçedir, buradaki İhsan Kasım'ın tercümesi diye işaretlidir; Mukaddime de.
+- **Kızıl İcaz** (Ahdarî'nin Süllem'ine hâşiye): `<…>` beyitleri Süllem'indir, `quote` (`verses`), müellifin sözü
+  değildir. Sayfa dipnotları Molla Abdülmecid'in şerhidir: hâşiye gibi cümlesine bağlı, `commentator` (`SHARH_BY`),
+  atfı "› Şerh ›". Kaynakta olmayan başlıklar ("ديباجة") alt başlıkta işaretlidir. Türkçesi yok (model tercümesi
+  damgalı yeter, 2026-11-12).
+- **Ta'likat** (Gelenbevî'nin Burhân'ına hâşiye): iki dilde aynı 11 kimlik (`saykal.TALIKAT_SECTIONS`). Dipnotlar
+  müellifin hâşiyeleridir, "ع. ب" gibi notlar not. Eski baskıdaki 44 kısa not bu baskıda yok; izin vermeyen kaynaktan
+  kopyalanmaz.
+- **Hutbe-i Şamiye**'nin Arapçası İhsan Kasım'ın Türkçeden tercümesidir (1911 aslı değil).
+- **Dipnotlar** çok satırlı olabilir; "(المؤلف)" müellifin hâşiyesi, öbürleri muhakkikin notu (`notes`,
+  `_classify_author`).
 """
 
 import gzip

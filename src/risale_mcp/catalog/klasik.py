@@ -4,6 +4,20 @@ Birinci dilim (kullanıcının seçimi, 2026-11-13): belâgat ve terim eserleri;
 Eserler kendi metinlerinin sahibidir (`author`); muhakkik `editor`'dadır (yalnız sürümün üst bilgisi söylüyorsa;
 tahmin edilmez), girişi ayrı katmandır (`authority: muhakkik`). Genel sunucuya girmez (`private`): klasik eserler
 kendi bağdaştırıcısındadır (`profiles.KLASIK`, E2.4). Ayrıştırma `books/klasik_openiti.py`.
+
+Dilimler: 1. dilim beş belâgat ve terim eseri (`books/klasik_openiti.py`); E5 (2026-11-25) yedi kelâm, usûl ve
+tasavvuf eseri, seçim Risale'deki anmalardan (`docs/e5-risalede-anilan-eserler.md`; `books/klasik_serh.py`); E9 ve
+E10 (2026-12-02) siyer ve fıkıh, 14 eser (`docs/e9-e10-secim.md`; `books/klasik_fikih.py`). Klasik sunucusu tektir,
+içi ilim gruplarıdır (`Group`: belagat, kelam, tasavvuf, siyer, fikih; araçların `group` süzgeci); fıkıh eseri
+mezhebini taşır (`Work.madhhab`, `list_works` `madhhab`; veritabanında değil, katalogdan). Talimat
+(`server.KLASIK_INSTRUCTIONS`, K5): kitabın dediği mezhebiyle, hüküm ve tercih yok, kişiye özel soruda müftüye;
+siyerde rivayet kitabın rivayetidir. Ölçü seti `tests/golden/siyer_fikih_sorular.json`. Kalan dilimler
+`docs/eserler/klasik.md` (b), (c).
+
+Risale'nin eseri andığı yerler `RISALE_REFS` (elle, onaylı; yalnız müellifin sözü, türüyle: havale, nakil,
+değerlendirme; adıyla anılmayan `RISALE_UNNAMED`): `build_db` klasik profilde `work_refs`'e yazar (atıf genel
+veritabanından), `list_works` `risale_refs` verir. İhyâ künyeli Risale hadislerine lafız bağı `risale_quotes` her
+kurulumda hesaplanır, İhyâ cümlesinde `in_risale`.
 """
 
 from risale_mcp.catalog.model import Collection, Group, Site, SourceRef, Work

@@ -13,6 +13,15 @@ Kurulumda:
 - Arapça parçalar geçtikleri cümleye bağlanır. Âyet kaynakları ("Bakara Sûresi, 2:255",
   Hayrat baskısında "Sûre-i Bakara, 255") sûre ve âyet numarasına çözülür; sûre adlarının
   numaraları da numaralı kaynaklardan öğrenilir. Çözülemeyenler raporda listelenir, numarası boş kalır.
+- Kur'ân katmanı varsa (`quran.py`) kaynağın âyetleri Kur'ân metniyle denetlenir (`arabic.ayah_check`): `exact`,
+  `near`, `iktibas` (müellifin uyarlaması, kısaltması ya da tekrarı), `dizgi_suphesi` (potansiyel dizgi hatası),
+  `empty`; rapor `data/interim/quran/ayah_check.md`. Kur'ân esastır, müellifin sözü değiştirilmez (kullanıcının
+  kararı): yanlış numara ve eksik aralık `arabic_kinds.AYAH_FIXES`'te düzeltilir (metin değil adres), dizgi şüphesi
+  metne uygulanmaz, araç `check` ile uyarır (`docs/ayet-duzeltmeleri.md`). Kısa ve birden çok sûrede geçen numaralı
+  âyet ("الٓمٓ﴿١﴾") bölümde bulunan öbür âyetlerin en az `LOCATE_SURA_SHARE`'i aynı sûredense o sûrede aranır; âyet
+  birden çok yerde geçiyorsa numara verilmez. Hizbü'l-Kur'ân'ın sûre sınırları metindeki Arapça başlıklardan gelir.
+- Âyet alıntısı, âyet ilişkileri ve eski adlar (`links_kuran.py`) her kurulumda hesaplanır, `links` tablosuna yazılır;
+  yerel profil dosyaya döker (`computed`, geri okunmaz). Dosyadaki bağlar (`data/links/`, hadis) yüklenir.
 - Sonunda sayılar JSON'larla karşılaştırılır, mecmuaların işaret ettiği ana cilt kimlikleri
   aranır; tutmazsa veritabanı yazılmaz.
 """

@@ -9,6 +9,24 @@ Tek sayfadır: sol paneldeki ağaçta bütün eserler gruplarıyla durur. Sayfa 
 internetsiz açılır. Bütün eserlerin başlık ağaçları `index.html`'in içindedir (küçüktür); bir
 eserin paragraf ve cümleleri `data/<eser>.js` dosyasındadır ve o eserden bir başlık açılınca
 yüklenir. Arayüz yalnızca hiyerarşiyi gösterir; sayfa bilgisi veride zaten yoktur.
+
+Kaynak dosyalar `review_assets/` altındadır; bu modül yalnız onları birleştirir.
+
+- **Sol panel:** başlık ağacı (Eski Said dönemi, ana ciltler, mecmualar, Hizbler) ve başlıklarda arama.
+- **Sağ panel:** seçilen düğümün yolu, başlığı, alt başlığı, kimliği ve kendi metni; hâşiyeler (metindeki işarete
+  tıklanınca vurgulanır); alt bölümler; önceki ve sonraki bölüm (← / →, bütün eserler boyunca kitap sırasında).
+  Arapça eserler ve paragraflar sağdan soladır (Kur'ân işaretleri için Amiri ya da Scheherazade New gerekir).
+  Mecmuada ana cilde eşlenen paragrafın yerinde ana cildin o bölümünü açan bağlantı durur; düğüm başlığında ana
+  ciltteki karşılıkları listelenir.
+- **Cümleler:** başında küçük numarası; numaraya tıklanınca atfı, incipit'i, kimliği ve işaret düğmeleri açılır.
+- **URL** seçili düğümü tutar (`index.html#sozler/10/on-iki-hakikat/hakikat-09`).
+- **İşaretler:** her düğüme, paragrafa ve cümleye "✓ doğru / ✗ hatalı / ✎ not"; eser başına `localStorage`'da
+  (`risale-review:<eser>`). Dışa aktarma hepsini tek dosyaya yazar (`risale-kontrol-notlari.json`; kayıtta `book`,
+  `id`, `target` (`node` | `passage` | `sentence` | `missing`), `ref`, `incipit`, `status`, `note`): ayrıştırma
+  düzeltmelerinin girdisidir. "İçe aktar" başka tarayıcıya taşır, eski eser başına dosyaları da okur. Cümle işareti
+  incipit ve düğümle saklanır: kimlik kayarsa açılışta aynı düğümde (yoksa bütün eserde tek eşleşen) incipit'ten
+  yeniden bağlanır; bağlanamayan `target: "missing"` olur. `data/interim/review/` taşınmaz (işaretler adrese bağlı
+  olabilir).
 """
 
 import argparse

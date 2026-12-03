@@ -24,6 +24,11 @@ bloğu birimin başında `ayah` paragrafıdır (cümle sayılmaz), metni adresid
 **Paragraf.** PDF'in satırları baskının satırlarıdır; paragrafın ilk satırı girintilidir (sayfanın sol kenarından en az
 `INDENT` nokta içeride). Sayfa başlığı ("sh:»2662") basılı sayfadır (`printed`), "Sayfa»1" PDF'in sayaçıdır, atılır.
 PDF bazı parçaları iki kez çizer (sahte kalınlık): aynı metin aynı yerde ikinci kez alınmaz.
+
+**Farklı kodlu sûreler.** Ahkâf, Hâkka ve Fecr'de yazı tipinin kodları farklıdır: birim kurulmaz (sûrenin kendi
+metni); bazı sûrelerde Türkçe harfler de kontrol karakteri olarak gelir, sûreye özgü tabloyla düzeltilir
+(`_control_map`, `Report.fixed`). Tefsir sunucusunda eser verilmeden aranmaz (`catalog/tefsir.SEARCH_EXCLUDED`),
+`find_ayah`'ta vefat sırasıyla sonda gelir.
 """
 
 from __future__ import annotations

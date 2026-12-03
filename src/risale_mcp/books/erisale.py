@@ -29,6 +29,13 @@ Kurallar:
     (Sikke-i Tasdik-i Gaybî'de ikinci "Risale-i Nur'dan Parlak Fıkralar…").
   - `SUPPLEMENTS`'teki eksik bölüm başka baskıdan tamamlanır; düğümün alt başlığı bunu söyler
     (Sikke'de ikinci "Husrev'in Bir Fıkrasıdır", risaleoku.com'daki Sözler Neşriyat baskısından).
+
+Kaynağın biçimi (indirme `sources/erisale.py`): metin sayfaya gömülü RSC verisinde yapısal ağaçtır: blok türleri
+(`H2`, `H3`, `Paragraph`, `CenteredParagraph`, `HeadingDescription`…), satır içi başlıklar (`Heading`), Arapça (`RTL`,
+türü âyet/hadis/Arapça, meali `rtl.txn`; meali ve türü olmayan `RTL` de Arapça parçadır, türü `arabi`; art arda iki
+Arapça parça boşluksuz gelir, araya boşluk konur; Arapça harf taşımayan "Arapça" parça işaretsiz kalır), hâşiye tam
+geçtiği yerde (`FootnoteRef` → `Footnote`). Arapça metindeki köşeli numaralar ("[4]فَهَذَا…") Arapça asıl ile
+hâşiyedeki tercümesini eşleştirir; metinde kalır.
 """
 
 import re
