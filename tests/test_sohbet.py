@@ -1441,6 +1441,22 @@ def test_mark_right_after_the_sentence_belongs_to_its_quote(checker):
 
 
 @needs_db
+def test_mark_later_in_the_sentence_covers_a_near_quote(checker):
+    """B16 Tur 19 (AC100): aynı cümlenin sonundaki işaret (araya başka söz girse de) sözün cümlesini kapsıyorsa
+    yakın karşılıklı söz de ikinci kaynak almaz ("[8] … [9]" aynı cümle); sözleri yine metninkiyle değişir."""
+    nokta = "sozler/23/mebhas-01/nokta-04"
+    line = (f'Yazar bu farkı "hayvan ve insanın dünyaya gelişlerindeki farklar" üzerinden bir delil sayar ve '
+            f'"bir bürhân‑ı kâtı\'dır" diye kesin bir hüküm verir [[{nokta}/c005..c006]]. Sonra başka söz.')
+    read = {f"{nokta}/c{n:03d}" for n in range(1, 21)}
+    text, counts = sohbet.unmarked_quotes(checker, line, read)
+    assert text.count("[[") == 1 and "gelmelerindeki farkları" in text and counts["unmarked_near"] == 1
+    # kapsamayan işaret: söz kendi işaretini alır
+    other = line.replace("c005..c006", "c019")
+    text, _ = sohbet.unmarked_quotes(checker, other, read)
+    assert f"[[{nokta}/c005]]" in text and "gelmelerindeki farkları" in text
+
+
+@needs_db
 def test_verse_address_above_the_verse_is_not_a_quote(checker):
     """B16 Tur 14 (BS74): âyet işaretinin üstüne alıntı bloğu gibi yazılan adres uyarı almaz."""
     text = "> Kehf Sûresi, 18:65:\n\n[[kuran:18:65]]\n"

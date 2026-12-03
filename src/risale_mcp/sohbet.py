@@ -1188,6 +1188,8 @@ def _unmarked_quotes_in(line: str):
 
 
 AFTER_SENTENCE_MARK = re.compile(r"[^.!?\"“«\n]*[.!?]\s*\[\[([^\]\n]+)\]\]")
+# B16 Tur 19 (AC100): aynı cümlede sonra gelen işaret; araya başka tırnaklı söz girebilir ("… farklar" … ve "…" … [[x]].)
+LATER_IN_SENTENCE_MARK = re.compile(r"(?:[^.!?\n\[]|[.!?](?=\S))*?\[\[([^\]\n]+)\]\]")
 
 
 def _mark_covers(mark: str, sentence_id: str) -> bool:
@@ -1644,10 +1646,15 @@ def unmarked_quotes(checker, text: str, read=frozenset(), note: str = UNMARKED_N
             # B16 Tur 17 (TM86): cümlenin noktasından hemen sonra gelen işaret sözün bulunduğu cümleyi zaten
             # kapsıyorsa ("… et" der. [[sozler/8/c141..c142]]) ikinci işaret konmaz: yan yana aynı cümleyi kapsayan
             # iki kaynak çıkıyordu ("[8] der. [9]"). Kapsamıyorsa (Kur'ân sözü, tefsir işareti) işaret yine konur.
-            if placed and not placed[1] and (after := AFTER_SENTENCE_MARK.match(line, m.end())) \
-                    and _mark_covers(after.group(1), placed[0].strip()[2:-2]):
-                counts["unmarked_found"] -= 1
-                placed = None
+            # Tur 19 (AC100): işaret aynı cümlenin sonundaysa da (araya başka söz girse de) ve söz yakın karşılıklıysa
+            # da öyle; yakın karşılıkta sözler yine metninkiyle değişir, yalnız ikinci işaret konmaz.
+            after = AFTER_SENTENCE_MARK.match(line, m.end()) or LATER_IN_SENTENCE_MARK.match(line, m.end())
+            if placed and placed[0].startswith(" [[") and after and _mark_covers(after.group(1), placed[0].strip()[2:-2]):
+                if placed[1]:
+                    placed = ("", placed[1])
+                else:
+                    counts["unmarked_found"] -= 1
+                    placed = None
             if placed and placed[1]:            # yakın karşılık: metnin sözleri
                 out.append(line[last:m.start(2)] + placed[1] + m.group(3))
             else:
