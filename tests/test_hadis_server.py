@@ -216,3 +216,15 @@ def test_b16_ottoman_volumes_are_not_places_in_the_risale(lib):
     only = lib.report("tirmidhi/2670")
     assert only["in_risale"] and "ottoman_repeats" not in only
     assert "only in the Ottoman-script volumes" in only["in_risale_note"]
+
+
+def test_b16_a_match_past_the_preview_is_shown(lib):
+    # B16 Tur 24 (MA122): Muvatta'nın Tebük rivayetinde "يوشك يا معاذ" 300 harflik önizlemenin dışındaydı; model
+    # sonucun başında yalnız namazların cem'ini gördü, "Muvatta'da bu olayı bulamadım" dedi.
+    found = {r["id"]: r for r in lib.search_reports("يوشك يا معاذ", limit=20)["results"]}
+    malik = found["malik/328"]
+    assert "يوشك" not in malik["text"] and "يوشك يا معاذ" in malik["match"]
+    # önizlemede görünen eşleşme ayrıca verilmez
+    assert "match" not in found["kenz/31814"]
+    # râvi araması metinde eşleşme aramaz
+    assert all("match" not in r for r in lib.search_reports(narrator="معاذ بن جبل", limit=5)["results"])

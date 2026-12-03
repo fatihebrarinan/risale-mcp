@@ -108,6 +108,56 @@ def _plain_phrase(query: str) -> str | None:
         return None
     words = query.split()
     return " ".join(words) if len(words) >= 2 else None
+
+
+MATCH_BEFORE, MATCH_AFTER = 60, 200     # `match`: eşleşmeden önce ve sonra gösterilen harf (yaklaşık)
+MATCH_WINDOW = 12                       # kelimelerin birlikte sayıldığı pencere (kelime)
+
+
+def _match_excerpt(text: str, query: str) -> str | None:
+    """B16 Tur 24 (MA122): aramada eşleşen yer önizlemenin (`PREVIEW`) dışındaysa çevresi; içindeyse None.
+    Muvatta'nın Tebük rivayetinde "يوشك يا معاذ" 300. harften sonraydı, sonuç yalnız namazların cem'ini gösteriyordu.
+    Sorgunun olumlu kelimeleri (NOT/-'li olanlar sayılmaz) dizinin biçiminde, Arapça kelime önekli biçimleriyle
+    (`arabic_forms`) aranır; en çok farklı kelimeyi bir pencerede toplayan ilk yer seçilir."""
+    if len(text) <= PREVIEW:
+        return None
+    raw = re.sub(r"NEAR\(|,\s*\d+\s*\)|[()]", " ", query)
+    terms: list[tuple[set[str], bool]] = []
+    skip = False
+    for tok in re.findall(r'"[^"]*"\*?|\S+', raw):
+        if tok in ("OR", "AND"):
+            continue
+        if tok == "NOT":
+            skip = True
+            continue
+        if skip or tok.startswith("-"):
+            skip = False
+            continue
+        prefix = tok.endswith("*")
+        for w in search_words(tok.rstrip("*").strip('"')):
+            w = fts.hadith_word(w)
+            terms.append((set(fts.arabic_forms(w)) | {w} if fts.has_arabic(w) else {w}, prefix))
+    if not terms:
+        return None
+    spans = []
+    for m in re.finditer(r"\S+", text):
+        words = [fts.hadith_word(w) for w in search_words(m.group())]
+        hit = {k for k, (forms, prefix) in enumerate(terms)
+               if any(w in forms or (prefix and any(w.startswith(f) for f in forms)) for w in words)}
+        spans.append((m.start(), hit))
+    best, best_count = None, 0
+    for i, (start, hit) in enumerate(spans):
+        if not hit:
+            continue
+        count = len(set().union(*(h for _, h in spans[i:i + MATCH_WINDOW])))
+        if count > best_count:
+            best, best_count = start, count
+    if best is None or best + MATCH_AFTER // 4 <= PREVIEW:
+        return None
+    start = text.rfind(" ", 0, max(best - MATCH_BEFORE, 0)) + 1 if best > MATCH_BEFORE else 0
+    end = text.find(" ", best + MATCH_AFTER)
+    end = len(text) if end < 0 else end
+    return ("…" if start else "") + text[start:end].strip() + ("…" if end < len(text) else "")
 UNIT_NOTE = ("A report is evidence, not a verdict: never rule on its soundness yourself. layers are other scholars' "
              "notes (by), not the book author's. Grades are given only as the source holds them. If you translate "
              "this report yourself, short or long, in one piece or part by part, begin your translation with "
@@ -379,7 +429,15 @@ class HadisLibrary(Library):
         if not total and text_expr:
             note += (" No match: a report is often worded differently from how it is remembered (كذلك / على ذلك); "
                      "search fewer, more distinctive words, add narrator, or use semantic_search.")
-        return {"total": total, "results": [self._unit(r, full=False) for r in rows], "note": note}
+        results = []
+        for r in rows:
+            unit = self._unit(r, full=False)
+            if text_expr and (excerpt := _match_excerpt(r["text"], query)):
+                unit["match"] = excerpt
+            results.append(unit)
+        if any("match" in u for u in results):
+            note += (" match: the words around the query in a report whose text above stops before them.")
+        return {"total": total, "results": results, "note": note}
 
     def count_places(self, query: str, limit: int = 300) -> dict:
         """A5.1: kelimelerin geçtiği rivayetler tek sorguda (sohbetin konu taraması; yalnız iç erişim): toplam, kitap
