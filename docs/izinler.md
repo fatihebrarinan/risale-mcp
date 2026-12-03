@@ -3,7 +3,7 @@
 Eserlerini kullanmamıza kimin, hangi şartla izin verdiğinin tek listesi. Yeni kaynak eklenmeden önce buraya bakılır;
 izin alınınca buraya, sonra koddaki karşılığına (`src/risale_mcp/catalog/permissions.py`) yazılır; genel profil
 izni orada kayıtlı olmayan eseri kurmaz. Yazışmalar ve taslaklar: `docs/kaynak-bilgilendirme-epostasi.md`,
-`docs/akgunduz-izin-epostasi.md`. Son güncelleme: 2026-11-23.
+`docs/akgunduz-izin-epostasi.md`. Son güncelleme: 2026-12-03.
 
 ## Açıkça izin verenler
 
@@ -42,7 +42,7 @@ Bize özel bir izin değildir; yayımlanan şartlara uyarak kullanıyoruz.
 | Keşif Yolculukları (Ediz Sözüer) | "Asliyetini korumak ve kaynak belirtmek" | Ta'likat'ın Türkçesi, genel sunucuda |
 | Tanzil Project | Metin değiştirilmez, kaynak ve bağlantı verilir | Kur'ân metni, genel sunucuda |
 | Sanadset 650K (Mghari, Bouras, El Hibaoui; Mendeley Data 5xth87zwb5) | CC BY 4.0: kaynak gösterilir | Hadis eşlemesi (Aşama 14), genel sunucuda yalnız eşleşen rivayetler. Not: makale kaynak siteleri bilerek gizler ("we anonymize the website and Hadith pages"), kitap baskısı vermez; "kamu malı" ifadesi yazarların beyanıdır. Lisans yazarların veri setini kapsar, üst kaynağın hakkı doğrulanamadı. Metnin doğruluğu kullanıcının kararıyla kabul edildi (2026-11-02) |
-| OpenITI (KITAB projesi, Aga Khan University; Zenodo sürüm kaydı) | CC BY-NC-SA 4.0: kaynak gösterilir (OpenITI, dosya ve sürüm), ticari kullanılmaz, türetilen veri aynı lisansla paylaşılır | Kütüb-i Sitte ve Muvatta'nın JK baskıları (`docs/hadis-kitaplari-plani.md`): kitaplar yalnız yerelde; künyenin bölgesinde okumayla bulunan rivayetlerin 6'sı yalnız JK metniyle genel sunucuda (2026-11-03). Beyzâvî'nin Envârü't-Tenzîl'i (tefsir pilotu, T0, 2026-11-04): beş sürüm indirildi, asıl nüsha Shamela0023588 (Maraşlî tahkiki, Dâru İhyâi't-Türâsi'l-Arabî 1418); yalnız yerelde. Lisans OpenITI'nin dijital metnini kapsar; muhakkikin girişi Maraşlî'nin diye işaretli alınır (kullanıcının kararı) |
+| OpenITI (KITAB projesi, Aga Khan University; Zenodo sürüm kaydı) | CC BY-NC-SA 4.0: kaynak gösterilir (OpenITI, dosya ve sürüm), ticari kullanılmaz, türetilen veri aynı lisansla paylaşılır | Hadis sunucusunun 19 kitabı (Kütüb-i Sitte ve Muvatta JK baskıları, Müsned, Müstedrek ve öbürleri; `docs/hadis-kitaplari-plani.md`), tefsir sunucusunun 14 Arapça tefsiri ve klasik sunucusunun 26 eseri, üçü de herkese açık sunucularda (2026-11-07'den beri, eserler eklendikçe). İlk kullanım (2026-11-03, 2026-11-04): künyenin bölgesinde okumayla bulunan rivayetler ve Beyzâvî pilotu (asıl nüsha Shamela0023588, Maraşlî tahkiki, Dâru İhyâi't-Türâsi'l-Arabî 1418). Lisans OpenITI'nin dijital metnini kapsar; muhakkikin girişi Maraşlî'nin diye işaretli alınır (kullanıcının kararı) |
 | Hadith API (fawazahmed0/hadith-api) | Unlicense. Yalnız Arapça ve dereceler; `tur-*` mealler alınmaz, mütercimleri belli değil | Hadis dereceleri (Aşama 14), genel sunucuda eşleşen rivayetlerle |
 | Türkiye Diyanet Vakfı meali (Tanzil üzerinden) | Ticari olmayan kullanım; ortak derlemlere girerse Vakıf'tan izin gerekir | Genel sunucuda. Diyanet İşleri Başkanlığı meali 2026-11-12'de çıkarıldı (bkz. Reddeden) |
 
