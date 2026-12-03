@@ -66,7 +66,7 @@ durur, `KAYIT.md`'deki geçmiş onlarla okunur.
 | **D** | Deneme ve araştırma |
 | **B** | Bakım: kontrol ve küçük açıklar |
 
-Son verilen kimlikler: E10, S22, A6, D16, B19 (yeni iş bir sonrakini alır).
+Son verilen kimlikler: E10, S22, A6, D17, B19 (yeni iş bir sonrakini alır).
 
 ## Sıradaki
 
@@ -98,7 +98,8 @@ Haber ve kararlar ilgili işin maddesine ya da "Bekleyen"e yazılır. `tests/tes
   Bakara'nın sonunda kendisi durdu, hizmet kapalı: Pro kotasını yemez).
 - **Kendi kendine süren:** yok.
 
-Sıra (kullanıcının kararı, 2026-11-30): S21'den sonra S13.19.2 (lügat, bitti) ve S13.19.3 (devamını oku), siyerden (E9)
+Sıra (kullanıcının kararı, 2026-12-03): D17 başa (okuyucular geri dönmüyor, önce ucuz ve ölçülebilir deneme).
+Önceki (2026-11-30): S21'den sonra S13.19.2 (lügat, bitti) ve S13.19.3 (devamını oku), siyerden (E9)
 önce: erişilebilirlik özellikleri, özellikle İslâmî terimlere yabancı okuyucu için yeni kaynak eklemekten önemli.
 Önceki (2026-11-28 akşam): S13.21 sıradan çıktı, süreçtir ("Yön"); S13.18 ve S14.7 tek yeni iş
 S15 (modlar; bölünmez, içerik bekleyen modlar kendi işlerinde: siyer E9'da, fıkıh E10'da); S13.19 altı parçaya bölündü,
@@ -108,15 +109,30 @@ Tefsir verisine D5 kuyruğu durunca tek dokunuş (B3, E6): D5 2026-11-30'da bitt
 
 | Sıra | Kimlik | İş | Eski adı |
 |---:|---|---|---|
-| 1 | B18 | Gece turlarının (B16 Tur 4–30) kararları ve düzeltmeleri: yayın, veri paketi, 27 karar | |
-| 2 | B19 | Hadis tarafında ertelenenler: künye kuralları, Tirmizî'nin hükmü, çözülmeyen bağlar, eşleme | |
-| 3 | S13.19.4 | Defter: alıntıyı kişisel deftere kaydetmek | S13 (9) |
-| 4 | S13.19.5 | Okuma platformuyla bağ ("bu bölüm hakkında sor") | S13 (6) |
-| 5 | S13.19.6 | Cevap uzunluğu: kısa ya da ayrıntılı | S13 (9) |
-| 6 | E8 | Külliyatın Arapça tercümesi (İhsan Kasım; risaleoku'nun izni, 2026-11-23): ayrıştırma, bölüm eşlemesi, Sîret-i Zâtiyye mecmua, Arapça arama | |
-| 7 | S13.20 | Arapça ve İngilizce arayüz (E8'in ehil okuyucusu ikisini birlikte sınar) | S13 (10) |
-| 8 | B12 | Anlamsal dizinin bellekteki Python yapılarını sıkıştırmak (sunucunun belleği daralırsa öne alınır) | |
+| 1 | D17 | Sohbette hafif talimat ve düşük çaba: süre ve cevabın yan yana okuması | |
+| 2 | B18 | Gece turlarının (B16 Tur 4–30) kararları ve düzeltmeleri: yayın, veri paketi, 27 karar | |
+| 3 | B19 | Hadis tarafında ertelenenler: künye kuralları, Tirmizî'nin hükmü, çözülmeyen bağlar, eşleme | |
+| 4 | S13.19.4 | Defter: alıntıyı kişisel deftere kaydetmek | S13 (9) |
+| 5 | S13.19.5 | Okuma platformuyla bağ ("bu bölüm hakkında sor") | S13 (6) |
+| 6 | S13.19.6 | Cevap uzunluğu: kısa ya da ayrıntılı | S13 (9) |
+| 7 | E8 | Külliyatın Arapça tercümesi (İhsan Kasım; risaleoku'nun izni, 2026-11-23): ayrıştırma, bölüm eşlemesi, Sîret-i Zâtiyye mecmua, Arapça arama | |
+| 8 | S13.20 | Arapça ve İngilizce arayüz (E8'in ehil okuyucusu ikisini birlikte sınar) | S13 (10) |
+| 9 | B12 | Anlamsal dizinin bellekteki Python yapılarını sıkıştırmak (sunucunun belleği daralırsa öne alınır) | |
 
+- D17 **Sohbette hafif talimat ve düşük çaba** (kullanıcının kararı, 2026-12-03). Sebep: okuyucular geri dönmüyor
+  (soru sormuş 24 hesabın 22'si yalnız bir gün sordu, 👍/👎 hiç yok) ve cevap yavaş (son iki haftanın 153 sorusunda
+  medyan 27 sn, %90'ı 47 sn; medyan 4 model turu, 7 araç, ≈4.700 çıktı tokenı: süre araçlarda değil modelin yazdığı
+  tokenda; Haiku 5.5, çaba `medium`). Belki de modelden çok şey istiyoruz: aynı soruya iki cevabın farklı olması
+  kusur değil, tenevvüye de uyar.
+  - İki değişken ayrı ayrı ölçülür: (a) bugünkü talimat, çaba `low` (`SOHBET_EFFORT`, kod değişmez); (b) hafif talimat,
+    çaba `low`. Hafif talimatta **kaynağa bağlılık kuralları kalır** (tam alıntı, atıf, metin ve yorum ayrımı, meal
+    nâşirin, hadiste hüküm yok; `server.py`'deki ortak bloklar, MCP talimatı bayt bayt aynı), **biçim kuralları
+    gevşer** (cevabın sırası, bölümleri, uzunluğu, "şunu yapma" listeleri). Hangi kuralın biçim sayılacağı talimata
+    dokunmadan önce kullanıcıyla belirlenir.
+  - Ölçü: aynı sorular `sohbet olc` ile bugünkü, (a) ve (b) hâlinde; süre, token ve maliyet olc'den, cevaplar
+    kullanıcının yan yana okumasıyla (hakem model yok). Atıf denetiminin sonucu (`problems`) düşmemeli.
+  - Hız hâlâ sorunsa ancak sonra başka sağlayıcı (Gemini) denenir: ayrı gider, ayrı anahtar, soru başka sağlayıcıya
+    gittiği için sohbetin ve çatının gizlilik sayfaları değişir.
 - B18 **Gece turlarının kararları ve düzeltmeleri** (kullanıcının kararları, 2026-12-03; B16 Tur 4–30'dan). Kararlar
   listesi `data/interim/b16/gece-20261203/kararlar.md` (K-numaraları oradaki maddeler), yayın notları
   `yayin-notlari.md`, araç farkının özeti `data/interim/b16/tur-27/arac-farki.md`. Yalnız izlenecekler (K4.3, K5.3,
