@@ -134,6 +134,15 @@ def test_narrator_only_search_lists_the_six_books_first(lib):
     assert "muslim/2937" in ids[:10] and not ids[0].startswith(("kenz/", "kesfulhafa/", "mecma/"))
 
 
+def test_b16_unquoted_words_rank_reports_holding_them_together_first(lib):
+    # B16 Tur 23 (DA117): Müstedrek'in "إن الدعاء هو العبادة" kaydı (Hâkim'in "صحيح الإسناد" dediği) 33. sıradaydı,
+    # önünde kelimeleri dağınık geçen şerh kayıtları vardı.
+    ids = [r["id"] for r in lib.search_reports("الدعاء هو العبادة", limit=20)["results"]]
+    assert "mustedrek/1802" in ids and ids.index("mustedrek/1802") < ids.index("feyz/5616")
+    # işleçli sorguda sıra eskisi gibi BM25
+    assert lib.search_reports("الدعاء OR العبادة", limit=5)["total"] > 0
+
+
 def test_notes_remind_the_label_the_chain_and_unquoted_sources(lib):
     assert "Yapay zekâ tercümesi" in lib.report("muslim/2937")["note"]
     note = lib.cite_reports([{"id": "muslim/2937"}, {"id": "tirmidhi/2244", "quote": "بباب لد"}])["note"]

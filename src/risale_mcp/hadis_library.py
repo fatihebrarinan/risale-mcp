@@ -99,6 +99,15 @@ TEXT_SUSPECTS = {
 }
 MAX_UNITS = 20
 PREVIEW = 300
+_OPERATORS = re.compile(r'["*()]|(?:^|\s)-|\b(?:OR|AND|NOT|NEAR)\b')
+
+
+def _plain_phrase(query: str) -> str | None:
+    """İşleçsiz, tırnaksız, en az iki kelimelik sorgu: kelimeleri boşlukla birleşik ifade; değilse None."""
+    if _OPERATORS.search(query):
+        return None
+    words = query.split()
+    return " ".join(words) if len(words) >= 2 else None
 UNIT_NOTE = ("A report is evidence, not a verdict: never rule on its soundness yourself. layers are other scholars' "
              "notes (by), not the book author's. Grades are given only as the source holds them. If you translate "
              "this report yourself, short or long, in one piece or part by part, begin your translation with "
@@ -352,8 +361,15 @@ class HadisLibrary(Library):
         # Yalnız râviyle aramada BM25 kısa kayıtları (Kenz) öne çıkarıyordu (`muslim/2937` 72'de 20.): kitap sırası
         # (Kütüb-i Sitte ve Muvatta önce), kitap içinde okuma sırası.
         order = f"bm25({table})" if text_expr else "(SELECT ord FROM lib_books WHERE key = u.book), u.seq"
+        order_params = []
+        # B16 Tur 23 (DA117): tırnaksız birkaç kelimede BM25 kelimeleri dağınık geçen şerh kayıtlarını (Feyzü'l-Kadîr)
+        # öne alıyordu; "الدعاء هو العبادة" Müstedrek'in kaydı (Hâkim'in "صحيح الإسناد" dediği) 33. sıradaydı. Kelimeler
+        # yazıldığı sırayla bitişik geçen kayıtlar önce, sonra BM25.
+        if text_expr and (phrase := _plain_phrase(query)):
+            order = f"(u.seq IN (SELECT rowid FROM lib_fts WHERE lib_fts MATCH ?)) DESC, {order}"
+            order_params.append(fts.to_fts(f'"{phrase}"', canon=fts.hadith_word))
         rows = self.conn.execute(f"SELECT u.* {base} ORDER BY {order} LIMIT ? OFFSET ?",
-                                 [*params, min(max(limit, 1), 50), max(offset, 0)]).fetchall()
+                                 [*params, *order_params, min(max(limit, 1), 50), max(offset, 0)]).fetchall()
         note = ("Matches the report's text (the matn where the edition separates it)" if text_expr else
                 "Matches the narrator in the chain (in books whose edition does not separate the chain, anywhere in "
                 "the report)")
