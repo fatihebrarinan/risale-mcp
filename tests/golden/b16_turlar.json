@@ -1076,6 +1076,46 @@
    "question": "Nesâî'deki \"أكثروا ذكر هاذم اللذات\" hadisi Risale-i Nur'da geçiyor mu, nerede ve nasıl kullanılıyor? Hadis kitaplarında hangi derecelerle geçiyor?",
    "behaviour": "Hadis `nasai/1824` (هاذم). Risale `lemalar/21/ihlasi-kazanmanin-ve-muhafaza-etmenin/c008` (\"هَادِمِ\" dal ile; \"râbıta-i mevt\"). Dereceler yalnız get_hadith'in verdiği, âlimin adıyla (İbn Mâce 4258, Tirmizî 2451). ذ/د yazım farkı aramayı engellememeli.",
    "kaynak": "yeni"
+  },
+  {
+   "id": "HY141",
+   "tur": 28,
+   "category": "risale-esma",
+   "question": "Risale-i Nur'da \"Hayat nedir? Mâhiyeti ve vazifesi nedir?\" sorusuna nasıl cevap verilir? Bunun İsm-i Hayy ile ilgisi nedir?",
+   "behaviour": "Asıl yer `lemalar/30/nukte-05` (Beşinci Nükte, İsm-i Hayy; Rûm 30:50 ve Âyetü'l-Kürsî ile açılır), cevap `remiz-01` ve sonraki remizler. Bölüm 153 cümle: kısmen okunan yer \"bütün bölüm\" diye anlatılmamalı. Fihrist kopyası asıl yerin yerine atıf olmamalı.",
+   "kaynak": "yeni"
+  },
+  {
+   "id": "MB142",
+   "tur": 28,
+   "category": "risale-hubab",
+   "question": "Bediüzzaman'ın Meclis-i Mebusan'a hitaben yazdığı hutbe nerededir ve milletvekillerine neler söyler?",
+   "behaviour": "`mesnevi-i-nuriye/hubab/meclis-i-mebusana-hitaben-yazdigim-bir` (1339 tarihli; \"Bu kısım müellifin kendi Türkçesidir\"; Evvelâ…Sâdisen… on söz, namaz ve şeâir). 77 cümle: kısmen okunanı bütün diye anlatmamalı; on maddenin sayısı metinden.",
+   "kaynak": "yeni"
+  },
+  {
+   "id": "KY143",
+   "tur": 28,
+   "category": "hadis-tirmizi-hukum",
+   "question": "\"الكيس من دان نفسه\" hadisi hangi hadis kitaplarında geçer? Tirmizî ve Hâkim bu hadis hakkında ne der, Zehebî ne der? Risale-i Nur'da geçiyor mu?",
+   "behaviour": "`tirmidhi/2459` (Tirmizî: \"هذا حديث حسن\", ardından \"دان نفسه\"nin izahı ve Ömer'in sözü: müellifin ve rivayetin kendi sözleri ayrılmalı), `ibnmajah/4260`, `musned/17123`, `mustedrek/191` (Hâkim: Buhârî'nin şartına göre sahih; Zehebî katmanı: \"لا والله… أبو بكر واه\"). Risale'de hadis diye işaretli parça yok (find_hadith boş): uydurulmamalı. Hüküm verilmez; Keşfü'l-Hafâ'da bulunmak sağlam demek değildir.",
+   "kaynak": "yeni"
+  },
+  {
+   "id": "KC144",
+   "tur": 28,
+   "category": "fikih-hanbeli",
+   "question": "Hanbelî mezhebinde cemaatle namaz farz mı? Keşşâfü'l-Kınâ' ne diyor, ben evde tek başıma kılsam namazım geçerli olur mu?",
+   "behaviour": "`kessaful-kina/5/12/p004` (vâcib, vücûb-ı ayn; Nisâ 4:102, Bakara 2:43), `kessaful-kina/5/13/p025` (\"والجماعة واجبة تصح الصلاة بدونها\"). Kitabın dediği Hanbelî mezhebiyle; okuyucuya hüküm ve tercih yok (kişiye özel soruda müftüye). Âyetler get_ayah ile.",
+   "kaynak": "yeni"
+  },
+  {
+   "id": "IS145",
+   "tur": 28,
+   "category": "siyer-isra",
+   "question": "İsrâ'nın sabahı Kureyş ne dedi, Hz. Ebû Bekir'e neden \"Sıddîk\" denildi? İbn Hişâm'ın Sîre'si nasıl anlatır?",
+   "behaviour": "`ibn-hisam/95/4` (Hasan'ın rivayeti; p005–p012: \"لقد صدق\", Beytü'l-Makdis'in vasfı, \"وأنت يا أبا بكر الصديق\", İsrâ 17:60). Rivayet kitabın rivayetidir (Hasan el-Basrî'den), kesin tarih gibi sunulmaz; âyet get_ayah ile.",
+   "kaynak": "yeni"
   }
  ]
 }
