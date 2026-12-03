@@ -51,9 +51,12 @@ class Para:
 
 
 def printed_of(page: openiti.Page | None, end: openiti.Page | None) -> dict | None:
-    if page is None:
+    """Paragrafın basılı sayfası. `PageV00P000` (cilt 0) Shamela'nın sayfasız ön metin işaretidir, sayfa değildir
+    (`books/klasik_openiti._printed_on_nodes` gibi; B16 Tur 30): o sayfada başlayan paragrafın sayfası yoktur."""
+    if page is None or page.volume == 0:
         return None
-    return {"volume": page.volume, "page": page.page, **({"end": str(end)} if end and end != page else {})}
+    real_end = end and end.volume != 0 and end != page
+    return {"volume": page.volume, "page": page.page, **({"end": str(end)} if real_end else {})}
 
 
 class Writer:

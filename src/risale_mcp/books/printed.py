@@ -4,7 +4,8 @@ Risale eserlerinde sayfa tutulmaz; bu modül yalnız kaynağı sayfa veren klasi
 Paragraf iki alan taşır: `printed` ({volume, page} ve sayfa aşıyorsa `end` "1/42") ve `page_breaks`
 ([[konum, "1/41"], …]: o konumda biten sayfa; OpenITI'nin kuralı, `openiti.py`). Cümlenin sayfası, harfinden sonra
 gelen ilk sayfa sonudur; paragrafın içinde yoksa paragrafın bittiği sayfa. Sayfa kimliğe girmez, tahmin edilmez:
-paragrafın sayfası bilinmiyorsa cümleninki de yoktur.
+paragrafın sayfası bilinmiyorsa cümleninki de yoktur. Cilt 0 ("0/0", OpenITI'nin `PageV00P000`'ı) sayfasız ön
+metindir: o sayfadaki cümlenin sayfası yoktur, bitişi o sayfaya düşen cümlede `end` yazılmaz (B16 Tur 30).
 """
 
 
@@ -13,6 +14,10 @@ def _page(value: str) -> dict:
         return {"page": int(value)}
     volume, page = value.split("/")
     return {"volume": int(volume), "page": int(page)}
+
+
+def _no_page(value: str) -> bool:
+    return value.startswith("0/")
 
 
 def label(printed: dict) -> str:
@@ -33,6 +38,8 @@ def apply(data: dict) -> int:
             return next((page for at, page in p.get("page_breaks", []) if at > pos), last)
 
         start, end = page_at(s["start"]), page_at(s["end"] - 1)
-        s["printed"] = _page(start) | ({"end": end} if end != start else {})
+        if _no_page(start):
+            continue
+        s["printed"] = _page(start) | ({"end": end} if end != start and not _no_page(end) else {})
         count += 1
     return count

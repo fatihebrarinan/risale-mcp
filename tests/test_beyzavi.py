@@ -141,6 +141,24 @@ def test_printed_apply_splits_a_paragraph_at_its_page_break():
     assert [s["printed"] for s in data["sentences"]] == [{"volume": 1, "page": 5}, {"volume": 1, "page": 6}]
 
 
+def test_volume_zero_is_no_page():
+    """B16 Tur 30: OpenITI'nin `PageV00P000`'ı (Shamela'nın sayfasız ön metni) sayfa değildir: Celâleyn, Taberî ve
+    beş tefsirde paragraf ve cümle "cilt 0, s. 0" taşıyordu, find_ayah birimde `printed: {volume: 0, page: 0}` verdi."""
+    from risale_mcp import openiti
+    from risale_mcp.books.openiti_writer import printed_of
+    zero, real = openiti.Page(0, 0), openiti.Page(1, 7)
+    assert printed_of(zero, real) is None
+    assert printed_of(real, zero) == {"volume": 1, "page": 7}
+    assert printed_of(real, openiti.Page(1, 8)) == {"volume": 1, "page": 7, "end": "1/8"}
+    data = {"paragraphs": [{"id": "x/p001", "text": "أ. ب. ج.", "printed": {"volume": 1, "page": 5, "end": "1/6"},
+                            "page_breaks": [[3, "0/0"], [6, "1/6"]]}],
+            "sentences": [{"paragraph_id": "x/p001", "start": 0, "end": 2},
+                          {"paragraph_id": "x/p001", "start": 3, "end": 5},
+                          {"paragraph_id": "x/p001", "start": 2, "end": 5}]}
+    assert printed.apply(data) == 1
+    assert [s.get("printed") for s in data["sentences"]] == [None, {"volume": 1, "page": 6}, None]
+
+
 def test_a_verse_line_that_does_not_match_its_heading_stops_the_parse(tmp_path):
     (tmp_path / "beyzavi-shamela.txt").write_text(RAW.replace("مالك يوم الدين (4)", "مالك يوم الدين (5)"), encoding="utf-8")
     with pytest.raises(ValueError, match="1:3-4"):
