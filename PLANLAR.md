@@ -77,8 +77,8 @@ Sıra kullanıcının kararıdır. Sıranın ve "Sıradaki"nin tarihli geçmiş 
 süren**. Biten adım buraya yazılmaz ("Son adım", "Önceki adım" yok): "Biten"e tek satır, ayrıntısı `KAYIT.md`'ye.
 Haber ve kararlar ilgili işin maddesine ya da "Bekleyen"e yazılır. `tests/test_planlar.py` denetler. Eski notlar
 `KAYIT.md` › "Sıradaki'nin notları".
-- **Şu an: D17** (sohbette hafif talimat ve düşük çaba; kullanıcının kararı, 2026-12-03): önce hangi talimat
-  kurallarının biçim sayılacağı kullanıcıyla belirlenir, sonra bugünkü, (a) ve (b) hâli `sohbet olc` ile ölçülür.
+- **Şu an: D17** (sohbette önce kısa cevap; kullanıcının kararları, 2026-12-03): avam soru seti ve "önce kısa cevap"
+  talimatı yazılır, bugünkü, (a) ve (b) hâli `sohbet olc` ile ölçülür, kullanıcı yan yana okur.
   B18 ikinci sırada: B18.1 yayında (2026-12-03, `95efc1d`), sırada veri paketi çatalı (B18.2) ve B18.3'ün kararları.
 - **Kullanıcıdan beklenen:** E9/E10'un Yenilikler taslağı (`yenilikler/2026-12-02-siyer-ve-fikih`); A6'nın okuması (lab.ayinedar.org › Okumalar › `a6-orneklem`: her tefsirden 6 lemma ve
   Elmalılı'dan 12 paragraf); `b3-sinir-kor` okuması artık gerekmiyor (model bölmesi bırakıldı). İki duyuru taslağı okunup yayımlanır (önizleme lab.ayinedar.org › Okumalar › Yazı
@@ -109,7 +109,7 @@ Tefsir verisine D5 kuyruğu durunca tek dokunuş (B3, E6): D5 2026-11-30'da bitt
 
 | Sıra | Kimlik | İş | Eski adı |
 |---:|---|---|---|
-| 1 | D17 | Sohbette hafif talimat ve düşük çaba: süre ve cevabın yan yana okuması | |
+| 1 | D17 | Sohbette önce kısa cevap: hafif talimat, düşük çaba, fıkıhta kitabın hükmü, hatırlanan mezhep | |
 | 2 | B18 | Gece turlarının (B16 Tur 4–30) kararları ve düzeltmeleri: yayın, veri paketi, 27 karar | |
 | 3 | B19 | Hadis tarafında ertelenenler: künye kuralları, Tirmizî'nin hükmü, çözülmeyen bağlar, eşleme | |
 | 4 | S13.19.4 | Defter: alıntıyı kişisel deftere kaydetmek | S13 (9) |
@@ -119,18 +119,33 @@ Tefsir verisine D5 kuyruğu durunca tek dokunuş (B3, E6): D5 2026-11-30'da bitt
 | 8 | S13.20 | Arapça ve İngilizce arayüz (E8'in ehil okuyucusu ikisini birlikte sınar) | S13 (10) |
 | 9 | B12 | Anlamsal dizinin bellekteki Python yapılarını sıkıştırmak (sunucunun belleği daralırsa öne alınır) | |
 
-- D17 **Sohbette hafif talimat ve düşük çaba** (kullanıcının kararı, 2026-12-03). Sebep: okuyucular geri dönmüyor
-  (soru sormuş 24 hesabın 22'si yalnız bir gün sordu, 👍/👎 hiç yok) ve cevap yavaş (son iki haftanın 153 sorusunda
-  medyan 27 sn, %90'ı 47 sn; medyan 4 model turu, 7 araç, ≈4.700 çıktı tokenı: süre araçlarda değil modelin yazdığı
-  tokenda; Haiku 5.5, çaba `medium`). Belki de modelden çok şey istiyoruz: aynı soruya iki cevabın farklı olması
-  kusur değil, tenevvüye de uyar.
-  - İki değişken ayrı ayrı ölçülür: (a) bugünkü talimat, çaba `low` (`SOHBET_EFFORT`, kod değişmez); (b) hafif talimat,
-    çaba `low`. Hafif talimatta **kaynağa bağlılık kuralları kalır** (tam alıntı, atıf, metin ve yorum ayrımı, meal
-    nâşirin, hadiste hüküm yok; `server.py`'deki ortak bloklar, MCP talimatı bayt bayt aynı), **biçim kuralları
-    gevşer** (cevabın sırası, bölümleri, uzunluğu, "şunu yapma" listeleri). Hangi kuralın biçim sayılacağı talimata
-    dokunmadan önce kullanıcıyla belirlenir.
-  - Ölçü: aynı sorular `sohbet olc` ile bugünkü, (a) ve (b) hâlinde; süre, token ve maliyet olc'den, cevaplar
-    kullanıcının yan yana okumasıyla (hakem model yok). Atıf denetiminin sonucu (`problems`) düşmemeli.
+- D17 **Sohbette önce kısa cevap** (kullanıcının kararları, 2026-12-03). Sebep: okuyucular geri dönmüyor (soru
+  sormuş 24 hesabın 22'si yalnız bir gün sordu, 👍/👎 hiç yok) ve cevap yavaş (son iki haftanın 153 sorusunda medyan
+  27 sn, %90'ı 47 sn; medyan 4 model turu, 7 araç, ≈4.700 çıktı tokenı: süre araçlarda değil modelin yazdığı tokenda;
+  Haiku 5.5, çaba `medium`). Kullanıcının teşhisi: kaynaktan okunmadan cevaplanabilen soruyu genel modeller zaten
+  cevaplıyor, kaynak gereken soruda ise bizimki konuyu dolaştırıyor, gereksiz kaynak okuyor, basit soruda bile "hüküm
+  veremem" deyip âlime ya da müftüye yönlendiriyor. Bugünkü hâliyle akademik çalışan %1 için iyi, hızlı ve net bir
+  şey isteyen çoğunluk için değil ("Hadi Âyinedâr'a soralım" bir tartışmayı bitirmiyor). Ayrım: **net cevap hüküm
+  değildir.** Model kendi ağzından hüküm vermez, tefsir yapmaz, hadise derece vermez, ama eserin ve kitabın açık
+  cevabını açıkça söyler. Aynı soruya iki cevabın farklı olması kusur değil, tenevvüye de uyar. MCP, `read.` ve
+  `lab.` değişmez, değişen sohbetin varsayılanıdır.
+  - **Kararlar** (2026-12-03): (1) cevabın en başında **"kısa cevap"** durur (soruyu birkaç cümlede cevaplar, eserin
+    ya da kitabın sözüne dayanır), geri kalanı bugünkü gibi görünür. Her soru kısa cevapla açıklanamaz, ayrıntı
+    kalır. Tıklayınca açılan ayrıntı ileride (S13.19.6). (2) Fıkıhta kişisel soru da kitapların net hükmüyle
+    cevaplanır ("Hanefî mezhebinde bozar [1]"), müftüye yönlendirme yalnız karmaşık, kişiye özel durumlarda (miras
+    hesabı, boşanma gibi) kalır. Bugünkü kurallar: sohbetin kapsam kuralı (`sohbet.py`, "personal or legal rulings"
+    sayfanın dışında sayılıyor) ve klasik talimatının 7. maddesi (`server.py`, "their own case" müftüye). Klasik
+    kuralı ortak bloktaysa klasik eklentisi de değişir (yayında beklenen fark). (3) **Mezhep** kullanıcıya bir kez
+    sorulur ve hatırlanır, o mezhep önce gelir, öbürleri istenirse. Hesapta saklanacaksa saklanan veri değişir:
+    sohbetin ve çatının gizlilik sayfaları da değişir (hesapsız okuyucu için tarayıcıda).
+  - İki değişken ayrı ayrı ölçülür: (a) bugünkü talimat, çaba `low` (`SOHBET_EFFORT`, kod değişmez); (b) "önce kısa
+    cevap" talimatı, çaba `low`. (b)'de **kaynağa bağlılık kuralları kalır** (tam alıntı, atıf, metin ve yorum
+    ayrımı, meal nâşirin, hadiste hüküm yok; `server.py`'deki ortak bloklar, MCP talimatı bayt bayt aynı), **biçim
+    kuralları gevşer** (iki başlıklı kalıp, "hayata dönüş" kısmı, "şunu yapma" listeleri, basit soruda araç sayısı).
+  - Ölçü: avamın soracağı türden 10–15 soru (gündelik fıkıh, inanç, "Risale'de X nedir?") ve bugünkü setten birkaçı,
+    `sohbet olc` ile bugünkü, (a) ve (b) hâlinde. Bakılan: ilk paragraf soruyu cevaplıyor mu, kaç saniyede; süre,
+    token ve maliyet olc'den; cevaplar kullanıcının yan yana okumasıyla (hakem model yok). Atıf denetiminin sonucu
+    (`problems`) kötüleşmemeli.
   - Hız hâlâ sorunsa ancak sonra başka sağlayıcı (Gemini) denenir: ayrı gider, ayrı anahtar, soru başka sağlayıcıya
     gittiği için sohbetin ve çatının gizlilik sayfaları değişir.
 - B18 **Gece turlarının kararları ve düzeltmeleri** (kullanıcının kararları, 2026-12-03; B16 Tur 4–30'dan). Kararlar
