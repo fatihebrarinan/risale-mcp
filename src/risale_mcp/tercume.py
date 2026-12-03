@@ -19,6 +19,12 @@ Kullanıcının kararları (2026-11-30, `PLANLAR.md` S21):
   çevrilen cümle). Hesap, hesapsız (düşük; kullanıcının kararı) ve okuma platformu ayrı (`TranslationLimits`);
   maliyet sohbetin günlük ve aylık bütçesine, hesapsızınki hesapsızların payına girer. Kişi başına aynı anda tek istek.
 
+- **Model** `SOHBET_TERCUME_MODEL` (varsayılan `MODEL`, Haiku, düşük çaba). Düğme ne çevireceğini söyler; "Türkçesini
+  gizle" kapatır.
+- **Okuma platformu:** isteği `read.`/`lab.ayinedar.org/api/tercume[/hazir]` → Caddy → sohbet servisinin
+  `/okuma/api/tercume[/hazir]`'ı, oturum girişin çereziyle (`site_auth.db`); platformun tefsir dosyaları cümle
+  kimliklidir (`scripts/oku-veri.py` `slim_ids`, `veri/t2/`). Tarayıcı denemeleri `scripts/sohbet-tercume-dene.py`,
+  `scripts/oku-tercume-dene.py`; yan yana ölçü sayfası `data/interim/tercume/`.
     uv run --extra sohbet python -m risale_mcp.tercume cevir <kütüphane> <kimlik…> [--model …]   # terminalden (önbelleksiz)
     uv run --extra sohbet python -m risale_mcp.tercume olc [--set tests/golden/tercume_seti.json] [--model a,b]
 """

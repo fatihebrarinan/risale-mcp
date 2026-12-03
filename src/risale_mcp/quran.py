@@ -21,6 +21,10 @@ Eşleme (`skeleton`): Risale'nin Arapça yazımı Tanzil'inkinden farklıdır (T
 "…الخ" ile kısaltma). Bu yüzden iki metin de harf iskeletine indirilir: hareke ve işaretler, hemze, elif,
 vav ve ye atılır; elif çeşitleri, tâ-i merbûta (ة = ت) ve Farsça harfler birleştirilir. Alıntı "…" ve
 "الخ" yerlerinden parçalara bölünür; her parça âyet metninde (Osmanî ya da imlâî iskelette) aranır.
+
+Sûre adları: Türkçe 114 ad `SURA_NAMES`'tedir; veride hiç geçmeyen sûreler de adıyla aranır (`sura_names` tablosu
+veriden öğrenilen yazılışlarla birlikte). Görüntüde Türk hattı (risaleoku'nun Kur'ân'ı) `kuran_turk.py`'dedir; araçlar
+ve eşleme Tanzil'e dayanır.
 """
 
 import argparse

@@ -11,6 +11,12 @@ Asıl liste `telif.json`'dur ve elle düzenlenir: eser JSON'ları her `build`'de
     source, note            kaynağın anahtarı; ayrılan kaynaklar ve karar notu
 Tarih kuralı ve karşılaştırmalar: `docs/telif-tarihleri-plani.md`. Liste yalnız bu bilgiyi taşır, metne dokunmaz:
 cümle kimlikleri ve vektörler değişmez. Dosyada olup eserde bulunmayan kimlik kurulumu durdurur.
+
+Karar kuralı: eserin kendi künyesi, sonra kastamonur'un ayrıntılı listesi, boşsa Hayrat'ın toplu tarihi (kaynak
+gösterilerek); ayrılan kaynak `note`'ta. kastamonur'un listeleri bağımsız değildir (Enstitü ve Sorularla Risale).
+Kullanıcının kararları: Meyve Risalesi `sualar/11`; Sekizinci Şuâ "1938 veya 1942"; "1926 – Barla" kayıtları 1926
+kalır (Barla'ya resmî varış 1 Mart 1927 olsa da). İnceleme tablosu `docs/telif-tablosu.md`
+(`uv run python -m risale_mcp.books.telif`).
 """
 
 import json

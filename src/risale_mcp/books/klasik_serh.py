@@ -42,6 +42,10 @@ seviyeleri ShamAY'nin işaretinden. Paragrafı olmayan başlık (yalnız Tavzîh
 içindeki fasıl, nev', kısım serilerini kurar; sırasız başlıklar (köşeli parantezliler baskının eklediği) en içteki
 bölüme girer. "* …" ve "ومنها" ile başlayan başlıklar sayımın maddeleridir, metin kalır. Muhakkikin dipnot işaretleri
 («1») metinden ayrılır, dipnotların kendisi kaynakta yok.
+
+**Dikkat:** Telvîh'in yayımlanan kimlikleri (2026-11-25) altı kelimelik eşleştirme ve penceresiz kuruldu
+(`parse_telvih`; ortak ayar sekiz kelime): ayarı değişirse cümleler kayar. **İhyâ** da aynı yolla (`_aligned`)
+kurulur; Irâkî'nin tahrici ("+ حديث … +") metinden ayrılır, şerh olarak (`commentator`) yerine bağlanır.
 """
 
 import re

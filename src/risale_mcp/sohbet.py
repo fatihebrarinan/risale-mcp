@@ -33,10 +33,49 @@ Kullanıcının kararları (2026-11-25, `PLANLAR.md` S12): yalnız Risale, model
 - **Sınırlar:** soru başına araç çağrısı (`MAX_TOOL_CALLS`) ve model turu (`MAX_ROUNDS`), konuşma başına soru
   (`MAX_TURNS`), soru ve geçmiş uzunluğu; kişi başına aynı anda tek soru. Günlük kota ve bütçe tavanı S12.4.
 
+- **Kota ve bütçe** (`Limits`, S12.4): kişi günde 10 soru; servis günde 5 $, ayda 100 $, 2 $'da ntfy (konu sunucuda
+  `data/sohbet-ntfy`). API anahtarı `ANTHROPIC_API_KEY` (Console'da ayrı çalışma alanı, aylık tavan 100 $); model
+  `SOHBET_MODEL` (Haiku 5.5), çaba `SOHBET_EFFORT` (medium). `golden` ölçümü aboneliği kullanır, anahtarı alt sürece
+  geçirmez.
+- **Hesapsız soru** (S17.2): girişsiz kök adres sohbeti açar; kimlik rastgele çerez `sohbet_misafir` (30 gün),
+  `usage.email` o gün `misafir:<özet>`, sonra `misafir` (`forget_guests`). Sınırlar `Limits.guest_*`: tarayıcı başına
+  3 soru, bağlantı başına 10 (yalnız bellekte, günlük tuzla: `GuestIps`), hesapsız soruların hepsi günde 2 $ (`.env`
+  `SOHBET_MISAFIR_SORU` (0 kapatır), `SOHBET_MISAFIR_BAGLANTI`, `SOHBET_MISAFIR_BUTCE`). Hak sayısı okuyucuya
+  söylenmez (kullanıcının kararı): sınırda tek ileti (`GUEST_DONE`), API de sayı vermez. Konuşma yalnız tarayıcıda;
+  saklama, konuşma listesi ve ayar uçları hesap ister.
+- **Genel sayfa** (S14, `SOHBET_GENEL=1` servis biriminde; silinirse Risale sayfası döner): talimat Kur'ân ve Sünnet
+  merkezli (`INTRO_GENERAL`, `ORDER_GENERAL`, `FIND_GENERAL`: önce âyet ve hadis, sonra açıklayanlar; Risale'ye dair
+  soruda Risale önce; fıkıhta hüküm yok), bütün kütüphaneler varsayılan açık, ilk arama `search_all` (anlamca arama
+  bütün açık kütüphanelerde, sonuç kütüphane kütüphane), Risale araçları modele `risale_…` adıyla (içeride bugünkü
+  adlar, `internal_name`; Kur'ân'ın `get_ayah`'ı öneksiz), yanlış kütüphanenin kimliğine doğru aracı söyleyen ipucu
+  (`wrong_library_hint`), öbür kütüphanelerin alıntısındaki tercüme ve tırnak kalıpları sayfada onarılır
+  (`_foreign_quote_fixes`, `_prefix_foreign`). "Risale-i Nur'dan" kipi bugünkü Risale talimatıdır (testle kilitli).
+- **Alıntı onarımı** (S13.16): "…" ile birleşen alıntının tutmayan parçası metindeki karşılığıyla değişir ya da atılır;
+  dört kelime ve üstü işaretsiz tırnaklı söz aranır: bulunursa işaret alır, okunan bir cümlede çok yakın karşılığı
+  varsa (≥0,8) metnin sözleriyle değişir, bulunmazsa "⚠ eserlerde bu sözlerle bulunamadı". Dili belli olmayan soru
+  Türkçe cevaplanır. Okuyucuya giden Türkçe metinde noktalı virgül yok (kullanıcının kararı, 2026-11-28).
+- **Talimatın parçaları:** ortak bloğun Kur'ân satırı yalnız sohbette `QURAN_LAYER` ile değişir (âyet işareti
+  `ayet_isareti.py`); ton `SHAPE` › Tone (S16.5), yorumun tarifi `SHAPE` › Interpretation (S20.1: bağ, yol, sınır,
+  okuyucu). MCP talimatı bayt bayt aynı kalmalı.
+- **Ölçü:** `olc` altın soruları API'den sorar, raporu `golden.report` kurar (gerçek maliyet); `olc --hizli` 8 soru
+  (her değişiklikte), 29 soru model ya da talimat değişince ve deploy'dan önce; genel set `SOHBET_GENEL=1 … olc --set
+  tests/golden/genel_sorular.json --kutuphane tefsir,hadis,klasik` (paralel, varsayılan 10; rapor `genel_olc`). Yorum
+  ölçüsü `tests/golden/yorum_sorular.json` (Y1–Y5 Risale sayfası, Y6–Y12 genel sayfa); ölçü kullanıcının yan yana
+  okumasıdır (`scripts/s12-karsilastir.py <önce> <sonra> --set … --cikti …`), hakem modeli ve eleştirmen yok.
+  Arayüz denemeleri (API'siz, başsız Brave): `uv run --no-project --with playwright python scripts/sohbet-arayuz-dene.py`,
+  `sohbet-paylasim-dene.py`, `sohbet-yerler-dene.py`, `sohbet-tercume-dene.py`.
+- **Yayında:** `deploy.sh` servisi `risale-sohbet` (:8010) kurar, `.env`'den sohbet anahtarlarını da yazar; Caddy
+  `chat.ayinedar.org`'u tamponsuz ve sıkıştırmasız geçirir. Yalnız sohbetin dosyaları `deploy.sh --sohbet` ile gider
+  (`dosya.py`, `kipler.py`, `yonlendirici.py`, `hadis_dosyasi.py`, `tarama_kutuphaneler.py`, `yerler.py`, `tercume.py`
+  yalnız sohbetindir).
     uv run --extra sohbet python -m risale_mcp.sohbet serve [--port 8010] [--dev]
     uv run --extra sohbet python -m risale_mcp.sohbet sor "soru"      # terminalden tek soru (geliştirme)
     uv run --extra sohbet python -m risale_mcp.sohbet dene <sorular.txt> [ad …]   # hata ayıklama turu (S13.11)
     uv run --extra sohbet python -m risale_mcp.sohbet usage [--days 7]
+    uv run --extra sohbet python -m risale_mcp.sohbet olc [soru…] [--hizli] [--set …] [--kutuphane …] [--kip …]
+    uv run --extra sohbet python -m risale_mcp.sohbet ornek [--soru …] [--kutuphane …] [--cikti <dosya>]   # S13.23.6
+    uv run --extra sohbet python -m risale_mcp.sohbet paylasim liste | kaldir <kimlik>                    # S13.19.1
+    uv run --extra sohbet python -m risale_mcp.sohbet geri-bildirim                                       # 👍/👎
 """
 
 import argparse

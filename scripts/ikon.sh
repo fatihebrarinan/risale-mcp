@@ -2,7 +2,7 @@
 # İkonları src/risale_mcp/static/icon*.svg'den üretir:
 #   icon.svg        -> icon.png (256×256) ve favicon.ico (16–256 piksel, PNG'li ICO); sunucuya ve siteye
 #   icon-<ad>.svg   -> icon-<ad>.png ve favicon-<ad>.ico (hadis, tefsir, klasik; yalnız sunucuya, S4.6)
-# Claude ve bağlayıcı dizini simgeyi sunucunun alan adından alır (bkz. CLAUDE.md, Logo); her alt alan adlı sunucu
+# Claude ve bağlayıcı dizini simgeyi sunucunun alan adından alır (bkz. `KAYIT.md` › S13.15, simge); her alt alan adlı sunucu
 # kendi simgesini verir. Sonra: scripts/deploy.sh --code (ve tefsir makinesi için scripts/tefsir-sunucu.sh gonder)
 #
 #   scripts/ikon.sh

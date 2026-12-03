@@ -39,6 +39,15 @@ atıf yapar, bölümün konusu olduğu söylenemez.
 
 Hizbler (Kur'ân metninin kendisi) ve mecmualar (metni ana ciltlerde) ilişki üretmez; Fihrist
 bölümleri de (içindekiler özetidir).
+
+Gözden geçirme: güçlüler doğrudan kabul edilir; kullanıcı her turda 40'lık örneklemi (`sample-<tur>.md`) okur,
+bulduğu hatalar kurallara ve karar dosyasına döner; zayıflar tek tek gözden geçirilmez. Kararlar kilitlidir: denetim
+kaydında (`data/links/reviews/kuran/relation.jsonl`, H5; önceden `tests/golden/ayah_links_review.json`), gerçek
+veritabanında hepsinin tuttuğu `link_reviews check` ile denetlenir, yeni örneklem onları dışarıda bırakır. 1. turun
+örneklemi saklanmadığı için 5 karar bağın anahtarıyla değil bölüm öneki ve âyetle kayıtlıdır (`match`); araçlara
+gitmezler. Araçlar: `find_ayah` tek âyette `links` (güçlüler önce, kanıt cümlesiyle), `get_ayah` `linked_in_works`,
+`read_section` başlıkta `linked_verses`; talimat ilişkiyi türüyle ve kanıtıyla anar, "tefsir" demez, ilişkili âyetleri
+her alıntının ardına eklemez (kullanıcı sorarsa ya da âyet soruyla ilgiliyse verir).
 """
 
 import argparse

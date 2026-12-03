@@ -5,6 +5,15 @@ skill'leri de buradan üretilir (`docs/kipler-plani.md`). Kipler şimdilik okuyu
 yönlendirici (otomatik kip) aynı kaydı kullanacak.
 
 Yalınlık ilkesi: serbest soru bugünkü akıştır; kipin parçaları yalnız o kip seçilince devreye girer.
+
+Okuyucuya görünen adı "mod"dur (kullanıcının kararı, 2026-11-27). Menü (S15, 2026-11-30; az mod, kafa karışmasın):
+Otomatik (varsayılan), Risale-i Nur'dan, Konu taraması, Âyet çalışması, Hadis çalışması; serbest soru Otomatik'in
+içindedir (kayıtta `hidden`). Otomatik kurallarla seçer (`yonlendirici.py`), seçtiğinde cevabın başında not ve
+"Serbest soru olarak sor" (`turns.auto`). "Risale-i Nur'dan" okuyucu kapatana kadar sürer (istekte `risale`), öbür
+modlar tek soru, sonra okuyucunun kalıcı seçimine dönülür. Tur `turns.mode`'a yazılır. Kiplerin dosyaları: konu
+taraması `dosya.py` (Risale'yi anan soruda yalnız Risale, `yonlendirici.mentions_risale`; anmıyorsa açık kütüphaneler,
+`tarama_kutuphaneler.py`), âyet çalışması `ayet_dosyasi.py`, hadis çalışması `hadis_dosyasi.py`; taramanın sonundaki
+tek liste "Konunun geçtiği yerler" `yerler.py`.
 """
 
 from dataclasses import dataclass, field

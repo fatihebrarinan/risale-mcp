@@ -47,6 +47,13 @@ sohbette "Bağlan" kartı gösterir, giriş sonrası aynı çağrıyı tekrarlar
 toplam sınırı vardır (`ANON_SEMANTIC_PER_DAY`), bütün hesapsız istekler dakikada `ANON_PER_MINUTE` ile sınırlıdır
 (claude.ai'nin istekleri hep aynı Anthropic adreslerinden geldiği için sınır adres başına değil, topludur).
 
+
+Uzak sunucuda: gizli adres sunucu başınadır (2026-11-07): `scripts/sunucu.sh auth debug-url --new`
+(`https://mcp.risalemcp.com/mcp/<anahtar>`), hadis için `scripts/sunucu.sh auth --server hadis debug-url --new`, tefsir
+ve klasik için `[PROFIL=klasik] scripts/tefsir-sunucu.sh auth debug-url --new` (kayıt o makinede). Okuma
+`scripts/sunucu.sh auth usage --user '(debug)' --params [--only hadis]`, kapatma `--revoke`. İç araçlar
+(`server.INTERNAL_TOOLS`) yalnız iç erişim adresinden ya da süreç içinden çağrılır; dışarıdan gelen çağrı (`is_outside_request`)
+"Unknown tool" alır.
 Veri `data/auth.db`'dedir (git'e eklenmez); `risale.db` her kurulumda sıfırdan yazıldığı için oraya konmaz.
 
 Yönetim: `risale-mcp auth add-user <ad>`, `passwd`, `remove-user`, `users`, `sessions`, `revoke`, `usage`, `debug`.

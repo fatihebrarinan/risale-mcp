@@ -24,6 +24,21 @@ Eşleme (`Lexicon.lookup`), kelime ya da tamlama, metinde yazıldığı gibi:
 3. Metnin harf biçimi (`Form`) adayları süzer: ş ç ğ ö ü, kesmenin yeri ve ünlüden sonraki ı/i ("sâika" sevk eden,
    "sâıka" yıldırım; S13.16) tutmalı.
 Bulunan her şey aday olarak döner (`how`: `exact`, `variant`, `stem`); hüküm vermez.
+Sesteş Türkçe kelimeler (`STOP`) eşlenmez ("bir" bi'r değildir).
+
+Eşleme düzeltmesi (S13.19.2, 2026-11-30): metnin şapkası adayları sıralar (`_by_hats`: Hàlık hâlik, âlem alem değil),
+noktasız ı iyelik ekidir, nisbet maddesi düşer ve kök aranır (`_not_nisbet`: hayatı hayat); kuralların çözemediği
+sesteşler denetim düzeltmeleriyle (`lugat_duzeltme.json`, anahtar `signature`: kökün şapkalı yazılışı; madde
+yazılışıyla saklanır). Denetim listesi `sik` (en sık kayıtlar, `data/interim/lugat/sik*.json`), kararlar
+denetçilerden (`denetim-*.json`), dosyayı `duzeltme` kurar.
+
+Kullanıldığı yerler: MCP aracı `lookup_word` (talimat `server.LUGAT_INSTRUCTIONS`: metin gibi alıntılanmaz,
+Kaynaklar'a konmaz); okuma platformunda kelimeye dokununca (`scripts/oku-veri.py` her birim için
+`veri/<birim>.lugat.json` yazar, uygulama dokunulan kelimeyi kapsayan en uzun anahtarı arar: `lugatWords` =
+`search_words`, `tests/test_lugat.py` node ile denetler); sohbetin Kaynaklar panelinde Risale metninde (`glossary`,
+`api/metin?lg=1`, "Lügat: açık/kapalı").
+
+    uv run python -m risale_mcp.lugat build | bak <kelime…> | olc | sik | duzeltme
 """
 
 from __future__ import annotations

@@ -17,6 +17,12 @@ A6.2'de birimine dönen "(57)" satırı) kendinden sonraki ilk yeni cümleye eş
 eşlemelerdeki eski kimlikler bu eşlemeden geçirilip yeni klasöre de yazılır, zincir kurulmaz. Bölümlerin kimliği
 de değiştiyse (`--dugum`) eski bölümler `<eser>.dugumler.json`'a takma ad olarak yazılır; ayrıştırıcı okur
 (`node_aliases_for`), `build_db` `node_aliases`'a yükler, araçlar eski bölümü yenisine çözer.
+
+Kural (kullanıcının kararı, 2026-12-03): bir düzeltme kimliği kaydırırsa eski kimlik her zaman takma adla çözülür,
+Risale'de de; kurulum `--accept-id-changes` ve eşleme ister (`manifest.py`). Araçlarda çözüm `library.resolve_old`
+(`get_passage`, `cite`): sessizce çözer ve not düşer. OpenITI tefsirlerinde yeni biçim `p`'dir (parça, `razi/2/3/p012`):
+eski `c` kimliğiyle çakışmaz (aynı `c` ile baştan numaralamak eski atıfları başka metne götürürdü); kimlik kalıpları
+`[cp]` ve en az üç rakam (birimde 999'dan çok parça olabilir). Beyzâvî ve Elmalılı `c` kalır.
 """
 
 from __future__ import annotations

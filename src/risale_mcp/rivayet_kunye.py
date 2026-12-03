@@ -25,6 +25,10 @@ Kullanıcının kararları (`PLANLAR.md` › E7; ölçüt hatayı en aza çekmek
   Yeniden kurulumda yeni künyeler eskilerle ortak üyeleriyle eşlenir: eşleşen kimliğini korur, bölünende küçük parça
   yeni kimlik ve `split_from` alır, birleşende yaşamayan kimlik takma ad olur (`aliases`), dağılan künye `retired`'da
   son üyeleriyle durur. Kimlik silinmez, yeniden verilmez. İlk kurulumda numaralar kitap sırasıyladır (Buhârî önce).
+- **Kullanıldığı yer:** `hadis_db` `lib_kunye*`, `lib_fil_bab`; araçlar `get_hadith` `parallels`, `get_parallels`,
+  `cite` `kunye/N`'yi alır; genel veritabanında isteğe bağlı `hadith_kunye` (şema sürümü artmadı), `find_hadith` ve
+  `get_hadith` `parallels`. Eşik 0,6 ilk denemedir; kesin eşik kullanıcının örneklemi okumasından sonra. Yalnız
+  kabul edilen kurulum `--kayit` ile kaydı yazar.
 """
 
 from __future__ import annotations

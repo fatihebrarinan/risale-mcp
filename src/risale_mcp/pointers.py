@@ -13,6 +13,12 @@ Adın son kelimesi ekli olabilir ("Nokta Risalesi'nde", "İşârâtü'l-İ'câz'
 Muhâkemât) yalnız metinde büyük harfle başlıyorsa sayılır ("nokta", "meyve", "muhâkemât-ı akliye" sıradan
 kelimedir); "Sünûhât" sıradan kelime olarak da çok geçtiği için eser adı listesinde yoktur. Okunan bölümün kendisi, üstü ya da altı hedef sayılmaz. Hüküm değildir: gönderme gösterir, okunmasını
 model seçer; amaç "orada yazılmış" denen yerin okunmadan geçilmemesidir.
+
+Aynı adımın (S13.14, okuma hataları) öbür parçaları: okuma araçları kısmi sayfanın payını verir (`library.py`:
+`read_section` `coverage`, `get_passage` `of_section`) ve bölüm künyesinde metinden anlaşılmayan olguları
+(`books/bolum_notlari.json`, kanıtlı; metinde duran bilgi girmez); sohbet her cevabın altına kapalı "Bu cevabın
+dayandığı okumalar" ekini koyar (`sohbet.SCOPE_TITLE`: kısmen okunan, okunmayan gönderme, okunmadan dayanılan).
+Ölçüm `okuma_olc.py` (okumayı etkileyen her değişiklikte; tek koşu gürültülüdür).
 """
 
 import json
