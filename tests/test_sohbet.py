@@ -1397,6 +1397,15 @@ def test_read_on_section_and_work_edges(library):
         library.read_on(first, "sideways")
 
 
+def test_fully_quoted_meal_gets_no_second_quote():
+    """B16 Tur 22 (YS112): Vakıf'ın baştan sona tırnaklı meali (“"Ey Rabbim! …"”) ikinci tırnak almaz."""
+    from risale_mcp import ayet_isareti as A
+    v = A.Verses(12, 101, 101, "Yûsuf Sûresi, 12:101", [(101, "تَوَفَّنِي")], [(101, 101, '"Ey Rabbim! … kat!"')], "x")
+    assert A.block(v, 1).endswith(f'{A.MEAL}: "Ey Rabbim! … kat!"')
+    v.meals = [(101, 101, "Beni müslüman olarak öldür.")]
+    assert A.block(v, 1).endswith(f"{A.MEAL}: “Beni müslüman olarak öldür.”")
+
+
 @needs_db
 def test_ayah_read_on(checker):
     """Âyette en çok 5 âyet ya da 80 kelime, en az bir âyet; sûre sınırında sûrenin adı; Kur'ân'ın ucunda durur."""

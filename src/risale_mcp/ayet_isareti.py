@@ -103,7 +103,9 @@ def block(v: Verses, number: int) -> str:
     """İşaretin yerine giren Markdown: Arapça alıntı bloğunda (sonunda kaynak numarası), altında meal."""
     arabic = " ".join(f"{text} ﴿{str(n).translate(DIGITS)}﴾" for n, text in v.ayahs)
     if len(v.meals) == 1 and len(v.ayahs) == 1:
-        meal = f"“{v.meals[0][2]}”"
+        # B16 Tur 22 (YS112): baştan sona tırnaklı meal (konuşma: "Ey Rabbim! … kat!") ikinci tırnak almaz (“"…"”)
+        text = v.meals[0][2].strip()
+        meal = text if len(text) > 1 and text[0] == text[-1] == '"' else f"“{text}”"
     else:
         meal = " ".join(f"({_span(first, last)}) {text}" for first, last, text in v.meals)
         meal = f"“{meal}”"
