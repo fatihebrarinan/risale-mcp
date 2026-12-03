@@ -13,11 +13,11 @@ geçmediğini söyler; **Yok** olanlar öncelikli adaydır.
 | Risale'deki bir bölümün hangi âyetlerle bağ kurduğu | "Bu bölüm hangi âyetlerle ilişkili?" | `read_section` (`linked_verses`) | Kısmen ("Okurken dikkat") |
 | Bir âyetle bağ kuran yerler, bağın türü ve kanıt cümlesi | "Âyetü'l-Kürsî'ye Risale'nin neresi işaret ediyor?" | `find_ayah` (`links`) | Kısmen (araç tablosu) |
 | Bir âyetin Risale'de kaç kez geçtiği | "Bu âyet eserlerde kaç defa geçiyor?" | `get_ayah`, `find_ayah` | Yok |
-| Bir hadisin dayanağı, rivayetleri ve âlimlerin dereceleri (hüküm verilmez) | "Bu hadis hangi kitaplarda geçiyor?" | `find_hadith`, `get_hadith` | Yok |
+| Bir hadisin dayanağı, rivayetleri ve âlimlerin dereceleri (hüküm verilmez); rivayetin hadis kütüphanesindeki kimliği ve lafzı ortak rivayetleri (künye) | "Bu hadis hangi kitaplarda geçiyor?" | `find_hadith`, `get_hadith` (`hadith_library_id`, `parallels`) | Evet (araç tablosu) |
 | Kaynağın işaretlemediği âyet alıntılarını da bulma | "Bu âyeti geçen bütün yerleri göster" | `find_ayah` (`via: text`) | Yok |
 | Eserlerdeki âyetlerin Kur'ân metniyle denetlenmesi; müellifin uyarlaması (iktibas) ve dizgi şüphesi uyarısı | "Buradaki âyet Mushaf'la aynı mı?" | `find_ayah` (`check`) | Yok |
 | Âyetin Risale-i Nur'a işaret ettiği yerler (ayrı tür) | "Hangi âyetlerin Risale-i Nur'a işaret ettiği söylenir?" | `find_ayah` (`links`, tür `risale`) | Yok |
-| Âyetin harekeli metni ve iki Diyanet meali, birlikte tercüme edilen âyetlerin işareti | "Bakara 255'in meali nedir?" | `get_ayah` | Evet |
+| Âyetin harekeli metni ve Türkiye Diyanet Vakfı meali, birlikte tercüme edilen âyetlerin işareti (Diyanet İşleri Başkanlığı meali 2026-11-12'de çıkarıldı) | "Bakara 255'in meali nedir?" | `get_ayah` | Evet |
 
 ## Atıf ve doğruluk
 
@@ -40,6 +40,13 @@ geçmediğini söyler; **Yok** olanlar öncelikli adaydır.
 | 16 Osmanlıca ciltte kelime araması | "Sözler'in Osmanlıcasında bu kelimeyi ara" | `search` | Evet |
 | Her risalenin yazıldığı tarih, yer ve dil, kaynağıyla; tahminler işaretli | "İkinci Şuâ ne zaman, nerede yazıldı?" | `list_works`, `get_outline`, `read_section` (`written`) | Yok |
 | Konunun yoğunlaştığı bölümler | "Bu konu en çok nerede işlenir?" | `semantic_search` (`sections`) | Yok |
+| Risale adıyla arama: "İhlâs Risalesi" metnin nerede olduğunu verir | "İktisat Risalesi'nde israf" | `search`, `semantic_search` (`named_sections`) | Yok |
+| Bölüm künyesi: hâşiye ve âyet sayısı, mektubu kimin imzaladığı | "Bu mektubu kim yazdı?" | `get_outline`, `read_section` (`profile`), `get_passage` (`signatures`) | Yok |
+| Metnin okuyucuyu gönderdiği yer ("… izah edilmiştir"), okunan sayfanın bölümün ne kadarı olduğu | Kendiliğinden | `read_section`, `get_passage` (`points_to`, `coverage`) | Yok |
+| Eski adlı bölüm (Otuz Birinci Mektub = Lem'alar) metnin asıl yerine gider | "Otuz Birinci Mektub'u oku" | `read_section` (`text_elsewhere`) | Yok |
+| Mecmuada aramada ana cilde eşlenmiş metin de aranır | "Zülfikâr'da 'mucize' geçen yerler" | `search` (`in_main_volumes`) | Yok |
+| Osmanlıca ciltte tekrar eden yer Türkçe yerin yanında sayılmaz, sayısı ayrıca verilir | Kendiliğinden | `find_ayah`, `get_ayah`, `find_hadith`, `get_hadith` (`ottoman_repeats`) | Yok |
+| Eski kelime ve tamlamaların lügattaki anlamı (lügat nâşirindir) | "'Tevfik' ne demek?" | `lookup_word` | Evet |
 
 ## Hazır komutlar
 
@@ -57,15 +64,6 @@ Bağlam olarak eklenebilen kaynaklar: `risale://works`, `risale://outline/{work}
 
 ## Planlananlar
 
-Eklenince yukarıdaki tablolara geçer. Ayrıntı `CLAUDE.md` › Aşamalar.
-
-| Özellik | Aşama |
-|---|---|
-| Risale'nin kendi göndermelerini izleme ("Yirmi Beşinci Söz'de beyan edildiği gibi") | 13 |
-| Eserlerin telif tarihleri | 13.2 |
-| Hadislerin bir derlemle eşlenmesi: tam alıntı, mânen, bulunamadı | 14 |
-| Konu fihristi | 15 |
-| Kızıl İcaz'ın Türkçesi | 17 |
-| Gemini desteği | 18 |
-| Bir alıntının yanında Osmanlıcasını gösterme | 19 |
-| Kaynakçadan metne doğrudan bağlantı | 20 |
+Bu bölümün eski tablosu (Aşama 13–20) eskidi: telif tarihleri (13.2), hadis eşlemesi (14) ve Risale'nin göndermeleri
+(`points_to`, S13.14) geldi, Kızıl İcaz'ın Türkçesi katalogdan çıktı (2026-11-12), kaynakçadan doğrudan bağlantı (A1)
+donduruldu. Sıradaki işler ve durumları `PLANLAR.md`'dedir.
