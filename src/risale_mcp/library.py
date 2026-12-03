@@ -926,12 +926,17 @@ class Library:
             node_id, _, tail = sentence_id.rpartition("/")
             if re.fullmatch(r"[cp]\d{3,}", tail) and self.conn.execute(
                     "SELECT 1 FROM nodes WHERE id = ?", (node_id,)).fetchone():
-                own = self.conn.execute("SELECT max(n) FROM sentences WHERE node_id = ? AND hasiye = 0",
-                                        (node_id,)).fetchone()[0]
+                own_ids = [r[0] for r in self.conn.execute(
+                    "SELECT id FROM sentences WHERE node_id = ? AND hasiye = 0 ORDER BY n", (node_id,))]
+                own = len(own_ids)
                 subs = [r[0] for r in self.conn.execute(
                     "SELECT id FROM nodes WHERE parent_id = ? ORDER BY ord LIMIT 6", (node_id,))]
                 if own or subs:
-                    have = (f"its own text has {own} sentence{'s' if own != 1 else ''} ({tail[0]}001..{tail[0]}{own:03d})"
+                    # B16 Tur 27: harf ve birim bölümün kendi kimliklerinden (parça birimli tefsirde p001..p062;
+                    # istenen "c9999"dan alınınca "c001..c062" diyordu, c kimliği eski numarayla başka parçaya gider)
+                    first, last = (own_ids[0].rsplit("/", 1)[1], own_ids[-1].rsplit("/", 1)[1]) if own else ("", "")
+                    unit = "part" if first.startswith("p") else "sentence"
+                    have = (f"its own text has {own} {unit}{'s' if own != 1 else ''} ({first}..{last})"
                             if own else "it has no text of its own")
                     more = (f"; the text after it is in its subsections, each numbered from 1: {', '.join(subs)}"
                             if subs else "")

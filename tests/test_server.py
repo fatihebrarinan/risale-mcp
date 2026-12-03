@@ -7,6 +7,7 @@ gerçek protokol üzerinden çağrılır. Son testler gerçek veritabanını kul
 import json
 import os
 import shutil
+import sqlite3
 
 import pytest
 from mcp import Client
@@ -167,6 +168,20 @@ def test_passage_past_the_sections_own_text_points_to_its_subsections(library):
         library.passage("sozler/10/c009")
     with pytest.raises(LibraryError, match=r"No sentence with id 'sozler/10/yok/c001'"):
         library.passage("sozler/10/yok/c001")
+
+
+def test_passage_past_a_part_sections_text_names_its_part_ids(small_db, tmp_path):
+    # B16 Tur 27 (araç kaydı): parça birimli bölümde (kessaf/2/7: p001..p062) ileti "62 sentences (c001..c062)"
+    # diyordu; model c kimliği isterse eski numarayla başka parçaya giderdi
+    path = tmp_path / "parca.db"
+    shutil.copy(small_db[0], path)
+    with sqlite3.connect(path) as conn:
+        conn.execute("UPDATE sentences SET id = replace(id, '/c00', '/p00') WHERE node_id = 'sozler/10' AND hasiye = 0")
+    lib = Library(path)
+    with pytest.raises(LibraryError, match=r"No sentence 'c9999' in section 'sozler/10': its own text has 2 "
+                                           r"parts \(p001\.\.p002\)"):
+        lib.passage("sozler/10/c9999")
+    lib.close()
 
 
 def test_passage_range_gives_one_reference_for_its_sentences(library):
