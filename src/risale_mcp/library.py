@@ -1647,6 +1647,7 @@ class Library:
             return []
         rows = self.conn.execute("SELECT id, cite_as, kind, strength, scope FROM risale_refs WHERE sura = ? AND"
                                  " ? BETWEEN ayah_start AND ayah_end ORDER BY strength = 'weak', rowid", (sura, ayah))
+        rows, _, _ = osmanlica.split(rows, key=lambda r: r["id"])    # B16 Tur 20: Osmanlıca bağ Türkçenin tekrarı
         return [{"id": r["id"], "cite_as": r["cite_as"], "kind": r["kind"], "strength": r["strength"], "scope": r["scope"]}
                 for r in rows]
 
@@ -1790,6 +1791,9 @@ class Library:
             " s.id AS sid, s.ref AS sref, s.incipit, s.text FROM ayah_links l JOIN nodes n ON n.id = l.node_id"
             " JOIN sentences s ON s.id = l.evidence_id WHERE l.sura = ? AND ? BETWEEN l.ayah_start AND l.ayah_end"
             " ORDER BY l.strength = 'weak', s.seq LIMIT ?", (sura, ayah, MAX_LINKS)).fetchall()
+        # B16 Tur 20 (GB103): Osmanlıca cildin bağı Türkçe bölümün bağının tekrarıdır (49:12'de Barla Lâhikası'nın
+        # Osmanlıcası ayrı güçlü bağ görünüyordu); yalnız Osmanlıcada bağ varsa kalır (`osmanlica.split`)
+        rows, _, _ = osmanlica.split(rows, key=lambda r: r["node_id"])
         out = []
         for r in rows:
             item = {"kind": r["kind"], "strength": r["strength"], "scope": r["scope"], "section": r["node_id"],
@@ -1857,12 +1861,16 @@ class Library:
                 " q.ayah_end WHERE a.sura = ? AND a.ayah BETWEEN ? AND ? GROUP BY a.ayah",
                 [*(os_where[1] if os_where else []), number, number, number, first, last]):
             quoted[r["ayah"]] = r["tr"] or r["n"]
-        links = defaultdict(lambda: {"strong": 0, "weak": 0})
+        by_ayah = defaultdict(list)
         for r in self.conn.execute(
-                "SELECT a.ayah, l.strength, count(*) AS n FROM quran_ayahs a JOIN ayah_links l ON l.sura = a.sura"
-                " AND a.ayah BETWEEN l.ayah_start AND l.ayah_end WHERE a.sura = ? AND a.ayah BETWEEN ? AND ?"
-                " GROUP BY a.ayah, l.strength", (number, first, last)):
-            links[r["ayah"]][r["strength"]] = r["n"]
+                "SELECT a.ayah, l.strength, l.node_id FROM quran_ayahs a JOIN ayah_links l ON l.sura = a.sura"
+                " AND a.ayah BETWEEN l.ayah_start AND l.ayah_end WHERE a.sura = ? AND a.ayah BETWEEN ? AND ?",
+                (number, first, last)):
+            by_ayah[r["ayah"]].append(r)
+        links = defaultdict(lambda: {"strong": 0, "weak": 0})
+        for verse, rows in by_ayah.items():        # B16 Tur 20: Osmanlıca bağlar sayılmaz (`_links` gibi)
+            for r in osmanlica.split(rows, key=lambda r: r["node_id"])[0]:
+                links[verse][r["strength"]] += 1
         out = []
         for r in self.conn.execute("SELECT ayah, text FROM quran_ayahs WHERE sura = ? AND ayah BETWEEN ? AND ?"
                                    " ORDER BY ayah", (number, first, last)):

@@ -140,6 +140,18 @@ def test_b16_find_ayah_does_not_count_the_ottoman_volumes_as_places():
     lib.close()
 
 
+def test_b16_ayah_links_do_not_repeat_the_ottoman_volume():
+    """B16 Tur 20 (GB103): Hucurât 49:12'de Barla Lâhikası'nın Osmanlıcası ayrı güçlü bağ görünüyordu (Türkçe
+    bölümün tekrarı); get_ayah'ın bağ sayısı da onu sayıyordu."""
+    lib = _genel()
+    links = lib.find_ayah("49", 12)["links"]
+    assert links and not any("-osmanlica/" in link["section"] for link in links)
+    assert any(link["section"].startswith("barla-lahikasi/") for link in links)
+    counts = lib.ayahs("49", 12)["ayahs"][0]["linked_in_works"]
+    assert counts["strong"] + counts["weak"] == len(links)
+    lib.close()
+
+
 def test_b16_find_ayah_keeps_places_only_in_the_ottoman_volumes():
     """Tur 17 gibi: âyet yalnız Osmanlıca ciltte bulunduysa (Nûh 71:25) yerler onlardır, silinmez."""
     lib = _genel()
