@@ -26,3 +26,11 @@ def test_latin_arabic_gets_hint(library):
     result = library.search("lealleküm tetefekkerûn")
     assert result["total"] == 0 and "Arabic letters" in result["hint"]
     assert "hint" not in library.search("لعلكم تتفكرون")
+
+
+def test_b16_quoted_section_title_gets_title_hint(library):
+    # B16 Tur 16 (MH81): '"İkinci Mektub" hediye' hiçbir cümlede yok, tırnaklı söz bir başlık; Arapça ipucu yanıltıyordu
+    result = library.search('"İkinci Mektub" hediye')
+    assert result["total"] == 0 and "section title" in result["hint"]
+    assert {"id": "mektubat/2", "ref": "Mektubat › İkinci Mektûb"} in result["matching_sections"]
+    assert "Arabic letters" in library.search('"lealleküm tetefekkerûn"')["hint"]   # başlık değilse eski ipucu

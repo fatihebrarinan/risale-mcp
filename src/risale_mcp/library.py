@@ -1403,11 +1403,30 @@ class Library:
                     "note": f"Only exact words were matched. Searched as word starts (word*), {wider} sentences "
                             "match, including suffixed forms (tezekkür* finds tezekkürde). Search again with * before "
                             "saying how often a word occurs."}
-        if not result["total"] and not fts.has_arabic(query):
+        if not result["total"] and not sections and (titled := self._titled_phrases(query, work, collection, hidden)):
+            # B16 Tur 16 (MH81): '"İkinci Mektub" hediye' hiçbir cümlede yok (başlık cümle değildir); araç Arapça
+            # okunuş ipucu veriyordu, iki yol da başlığı başka yoldan buldu. Tırnaklı söz bir başlıksa o söylenir.
+            result["matching_sections"] = titled
+            result["hint"] = ("No sentence has all these words, but the quoted words are a section title (titles are "
+                              "not sentences): open the section with read_section, or search its own words.")
+        elif not result["total"] and not fts.has_arabic(query):
             result["hint"] = ("No sentence matched. The works write Arabic (Qur'an, hadith, Arabic phrases) in Arabic "
                               "letters: a phrase written in Latin letters (lealleküm tetefekkerûn) matches nothing. "
                               "Search its Arabic words (لعلكم تتفكرون), or use semantic_search.")
         return result
+
+    def _titled_phrases(self, query: str, work, collection, hidden) -> list[dict]:
+        """Sorgudaki tırnaklı sözlerden bir bölüm başlığına uyanların bölümleri (en çok 5)."""
+        found: dict[str, dict] = {}
+        for phrase in re.findall(r'"([^"]+)"', query):
+            try:
+                nodes = fts.search_nodes(self.conn, f'"{phrase}"', work=work, limit=5, collection=collection,
+                                         exclude=hidden)
+            except fts.QueryError:
+                continue
+            for s in nodes:
+                found.setdefault(s.node_id, {"id": s.node_id, "ref": s.ref})
+        return list(found.values())[:5]
 
     def count_places(self, query: str, by: str = "section", limit: int = PLACES_CAP,
                      within: list[str] | None = None, word_starts: bool = False) -> dict:
