@@ -261,7 +261,13 @@ def load_kunye(conn: sqlite3.Connection, path: Path = KUNYE_PATH) -> Counter:
 
 
 def resolve_target(target: str, api_index: dict[tuple[str, int], str]) -> str | None:
-    """Bağın hedefinden birim kimliği: Hadith API numarası kitabın `api` alanıyla, kütüphane kimliği doğrudan."""
+    """Bağın hedefinden birim kimliği: Hadith API numarası kitabın `api` alanıyla, kütüphane kimliği doğrudan.
+    B16 Tur 27 (NS140): kütüphanenin kendi kimliğiyle okunan bağ `hadis:nasai/1824` diye yazılır
+    (`links_hadis.target`); bu biçim çözülmüyordu, altı bağ hadis sunucusunda yoktu (nasai/1824'te in_risale boştu)."""
+    if target.startswith("hadis:"):
+        unit = target.removeprefix("hadis:")
+        book = unit.partition("/")[0]
+        return unit if "/" in unit and (KUTUB_DIR / f"{book}.json").exists() else None
     if not target.startswith("hadis-derlem:"):
         return None
     book, _, number = target.removeprefix("hadis-derlem:").partition(":")

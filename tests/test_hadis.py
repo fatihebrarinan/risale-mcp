@@ -259,6 +259,20 @@ def test_b16_library_id_comes_from_the_books_api_field_not_the_number(monkeypatc
     assert build_db._library_ids(conn) == {}            # kitaplar yoksa (sunucu) tablo kurulmaz
 
 
+def test_b16_link_target_in_the_librarys_own_id_is_resolved(monkeypatch, tmp_path):
+    """B16 Tur 27 (NS140): kütüphanenin kendi kimliğiyle okunan bağ `hadis:nasai/1824` diye yazılır; hadis sunucusu
+    yalnız `hadis-derlem:` biçimini çözüyordu, nasai/1824'ün in_risale'si boştu (altı bağ)."""
+    from risale_mcp import hadis_db
+    monkeypatch.setattr(hadis_db, "KUTUB_DIR", tmp_path)
+    (tmp_path / "nasai.json").write_text("{}", "utf-8")
+    (tmp_path / "ibnmajah.json").write_text("{}", "utf-8")
+    api = {("ibnmajah", 4258): "ibnmajah/4258"}
+    assert hadis_db.resolve_target("hadis:nasai/1824", api) == "nasai/1824"
+    assert hadis_db.resolve_target("hadis-derlem:ibnmajah:4258", api) == "ibnmajah/4258"
+    assert hadis_db.resolve_target("hadis:yok/1", api) is None          # kitabı olmayan kimlik bağlanmaz
+    assert hadis_db.resolve_target("hadis:nasai", api) is None
+
+
 def test_b16_kunye_of_a_report_is_its_own_hadiths_not_the_same_numbers(tmp_path):
     """`muslim:196` (API) "الدين النصيحة"dır, `muslim/196` başka hadis: künyesi `muslim/55`'inki olmalı."""
     import sqlite3
