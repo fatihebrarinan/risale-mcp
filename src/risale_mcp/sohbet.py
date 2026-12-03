@@ -1195,6 +1195,18 @@ AFTER_SENTENCE_MARK = re.compile(r"[^.!?\"“«\n]*[.!?]\s*\[\[([^\]\n]+)\]\]")
 LATER_IN_SENTENCE_MARK = re.compile(r"(?:[^.!?\n\[]|[.!?](?=\S))*?\[\[([^\]\n]+)\]\]")
 
 
+def _mark_ids(mark: str) -> list[str]:
+    """İşaretin (tek kimlik ya da `…/c054..c058` aralığı) kapsadığı cümle kimlikleri; okunamayan aralıkta yalnız ilki."""
+    first, _, last = mark.strip().partition("..")
+    section, _, start = first.rpartition("/")
+    if not last or start[:1] != last[:1] or not (start[1:].isdigit() and last[1:].isdigit()):
+        return [first]
+    lo, hi, width = int(start[1:]), int(last[1:]), len(start) - 1
+    if not 0 <= hi - lo < 50:
+        return [first]
+    return [f"{section}/{start[0]}{n:0{width}d}" for n in range(lo, hi + 1)]
+
+
 def _mark_covers(mark: str, sentence_id: str) -> bool:
     """`mark` (tek kimlik ya da `…/c141..c142` aralığı) `sentence_id`'yi kapsıyor mu (aynı bölüm, sıra içinde)."""
     first, _, last = mark.strip().partition("..")
@@ -1578,12 +1590,23 @@ def unmarked_quotes(checker, text: str, read=frozenset(), note: str = UNMARKED_N
     foreign_zone = _foreign_paragraphs(lines)
     own_zone = _own_lines(lines)
 
-    def place(quote: str, foreign: bool = False, own: bool = False) -> tuple[str, str | None] | None:
+    def place(quote: str, foreign: bool = False, own: bool = False,
+              marked: str = "") -> tuple[str, str | None] | None:
         """(eklenecek işaret ya da uyarı, sözün yerine geçecek metin sözleri ya da None). `foreign`: öbür kütüphanenin
-        paragrafında Risale'de bulunmayan söz uyarı almaz (S13.17: Arapça kaynağın sözlerinin modelce tercümesidir)."""
+        paragrafında Risale'de bulunmayan söz uyarı almaz (S13.17: Arapça kaynağın sözlerinin modelce tercümesidir).
+        `marked`: aynı cümlenin sonundaki işaret; söz önce onun cümlelerinde yakın karşılıkla aranır."""
         if asked and (words := " ".join(search_words(quote))) and f" {words} " in f" {asked} ":
             counts["unmarked_question"] = counts.get("unmarked_question", 0) + 1   # yalnız varsa sayılır
             return None
+        # B16 Tur 22 (MC111): cümlenin kendi işaretinin cümlelerinde yakın karşılığı olan söz ("küçük bir Medrese-i
+        # Nuriye", metinde "bir küçük Medrese-i Nuriye") başka eserde aynen bulunan cümleye (okunmamış bir Lâhika)
+        # bağlanmaz: önce o cümleler
+        if marked and (near := _near_read(checker, quote, _mark_ids(marked))):
+            if search_words(near[1]) == search_words(quote):      # aynen: söz değişmez
+                counts["unmarked_found"] += 1
+                return f" [[{near[0]}]]", None
+            counts["unmarked_near"] += 1
+            return f" [[{near[0]}]]", near[1]
         where = _place_unmarked(checker, quote, read, text, foreign=foreign)
         if where == "" and foreign:
             counts["unmarked_foreign"] += 1
@@ -1645,13 +1668,14 @@ def unmarked_quotes(checker, text: str, read=frozenset(), note: str = UNMARKED_N
                 out.append(line[last:m.end()])
                 last = m.end()
                 continue
-            placed = None if MARK.search(tail) else place(m.group(2), i in foreign_zone, i in own_zone)
+            after = AFTER_SENTENCE_MARK.match(line, m.end()) or LATER_IN_SENTENCE_MARK.match(line, m.end())
+            placed = None if MARK.search(tail) else place(m.group(2), i in foreign_zone, i in own_zone,
+                                                          after.group(1) if after else "")
             # B16 Tur 17 (TM86): cümlenin noktasından hemen sonra gelen işaret sözün bulunduğu cümleyi zaten
             # kapsıyorsa ("… et" der. [[sozler/8/c141..c142]]) ikinci işaret konmaz: yan yana aynı cümleyi kapsayan
             # iki kaynak çıkıyordu ("[8] der. [9]"). Kapsamıyorsa (Kur'ân sözü, tefsir işareti) işaret yine konur.
             # Tur 19 (AC100): işaret aynı cümlenin sonundaysa da (araya başka söz girse de) ve söz yakın karşılıklıysa
             # da öyle; yakın karşılıkta sözler yine metninkiyle değişir, yalnız ikinci işaret konmaz.
-            after = AFTER_SENTENCE_MARK.match(line, m.end()) or LATER_IN_SENTENCE_MARK.match(line, m.end())
             if placed and placed[0].startswith(" [[") and after and _mark_covers(after.group(1), placed[0].strip()[2:-2]):
                 if placed[1]:
                     placed = ("", placed[1])

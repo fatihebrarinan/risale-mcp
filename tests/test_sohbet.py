@@ -1462,6 +1462,20 @@ def test_mark_later_in_the_sentence_covers_a_near_quote(checker):
 
 
 @needs_db
+def test_quote_prefers_its_own_marks_sentences(checker):
+    """B16 Tur 22 (MC111): cümlenin sonundaki işaretin cümlelerinde yakın karşılığı olan söz, başka eserde aynen geçen
+    (okunmamış) cümleye bağlanmaz; sözleri metninkiyle değişir, ikinci işaret konmaz."""
+    sec = "hanimlar-rehberi/gayet-ehemmiyetli-bir-hakikata-gayet"
+    line = (f'Metne göre Risale talebelerinin evleri de "küçük bir Medrese-i Nuriye" olmalıdır. '
+            f'[[{sec}/c054..c058]]')
+    text, counts = sohbet.unmarked_quotes(checker, line, {f"{sec}/c{n:03d}" for n in range(1, 60)})
+    assert text.count("[[") == 1 and "emirdag" not in text and counts["unmarked_near"] == 1
+    assert '"küçük Medrese-i Nuriye"' in text
+    assert sohbet._mark_ids(f"{sec}/c054..c056") == [f"{sec}/c054", f"{sec}/c055", f"{sec}/c056"]
+    assert sohbet._mark_ids("kuran:2:255") == ["kuran:2:255"]
+
+
+@needs_db
 def test_verse_address_above_the_verse_is_not_a_quote(checker):
     """B16 Tur 14 (BS74): âyet işaretinin üstüne alıntı bloğu gibi yazılan adres uyarı almaz."""
     text = "> Kehf Sûresi, 18:65:\n\n[[kuran:18:65]]\n"
