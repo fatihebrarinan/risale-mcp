@@ -181,3 +181,11 @@ RISALE_UNNAMED = {   # eser Risale'de adıyla anılmaz: araç bunu söyler (tan�
     "mufredat": "The Risale-i Nur does not name this work or its author.",
     "tarifat": "The Risale-i Nur does not name this work; it names its author as the commentator of al-Mawaqif.",
 }
+# B16 Tur 15 (MG80): şerhin içinde ayraçla "( … )" geçen, ayrı katmanı olmayan asıl metin (`books/klasik_fikih.py`
+# notlarında yazılı, araçlarda yoktu: eklenti Nevevî'nin Minhâc'ını "Şirbînî … der" diye verdi). Araç `base_text` der.
+INLINE_BASE_TEXT = {
+    "mugnil-muhtac": "al-Nawawi's Minhaj al-Talibin",
+    "kessaful-kina": "al-Hajjawi's al-Iqna'",
+    "ravzul-murbi": "al-Hajjawi's Zad al-Mustaqni'",
+    "mecmaul-enhur": "Ibrahim al-Halabi's Multaqa al-Abhur",
+}

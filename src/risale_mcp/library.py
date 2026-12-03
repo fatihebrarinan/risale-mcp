@@ -178,6 +178,14 @@ def _madhhab(slug: str) -> str | None:
     return work.madhhab if work else None
 
 
+def _inline_base(slug: str) -> dict:
+    """B16 Tur 15: şerhin içinde ayraçla geçen asıl metin (`catalog.klasik.INLINE_BASE_TEXT`); okuma araçlarında."""
+    from risale_mcp.catalog.klasik import INLINE_BASE_TEXT
+    base = INLINE_BASE_TEXT.get(slug)
+    return {"base_text": f"Words in parentheses ( … ) are {base}, the base text this book explains: not the "
+                         "commentator's words."} if base else {}
+
+
 class LibraryError(ValueError):
     """Modelin düzeltebileceği hata: bilinmeyen kimlik, geçersiz sorgu…"""
 
@@ -759,7 +767,7 @@ class Library:
         if points := self._points_to(root, read):
             result["points_to"] = points
             result["points_to_note"] = POINTS_TO_NOTE
-        return result | _elsewhere(root["id"]) | self._work_status(root["work"], root["id"])
+        return result | _elsewhere(root["id"]) | self._work_status(root["work"], root["id"]) | _inline_base(root["work"])
 
     def _coverage(self, root: sqlite3.Row, page: list[sqlite3.Row]) -> dict | None:
         """S13.14: sayfanın bölümün hangi cümleleri olduğu ("41–120 / 412"). Model uzun bölümün ilk sayfasından
@@ -982,7 +990,8 @@ class Library:
                 record["in_risale"] = quotes[r["id"]]
             out.append(record)
         node = self._node(first["node_id"])
-        result = {"section": node["id"], "section_ref": node["ref"], "sentences": out} | self._work_status(node["work"], node["id"])
+        result = ({"section": node["id"], "section_ref": node["ref"], "sentences": out}
+                  | self._work_status(node["work"], node["id"]) | _inline_base(node["work"]))
         if node["work"] in self._layered_works() and (layer := self._layer(node["id"])):   # muhakkikin girişi (T6)
             result |= self._layer_fields(node["work"], layer)
         if len(rows) > 1 and not hasiye_only:

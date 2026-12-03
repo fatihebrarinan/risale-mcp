@@ -207,3 +207,19 @@ def test_matn_sentence_names_its_own_author():
     passage = lib.passage("reddul-muhtar/3/1/metin/c001")
     assert passage["author"] == "Alâüddîn el-Haskefî" and passage["work_author"] == "İbn Âbidîn"
     assert lib.passage("reddul-muhtar/3/1/serh/c001")["author"] == "İbn Âbidîn"
+
+
+def test_inline_base_text_is_named():
+    """B16 Tur 15 (MG80): Muğni'l-Muhtâc'ta ayraç içi söz Nevevî'nin Minhâc'ıdır, ayrı katmanı yoktur; okuma araçları
+    bunu `base_text` ile söyler (eklenti "(ويسن القنوت …)" sözünü Şirbînî'ye vermişti). Ayraçsız şerhte alan yok."""
+    from pathlib import Path
+    from risale_mcp.catalog.klasik import INLINE_BASE_TEXT
+    from risale_mcp.library import Library
+    assert set(INLINE_BASE_TEXT) <= set(klasik_fikih.PLANS)
+    db = Path(__file__).resolve().parents[1] / "data" / "dist" / "klasik" / "risale.db"
+    if not db.exists():
+        pytest.skip("klasik veritabanı yok")
+    lib = Library(db)
+    assert "Minhaj" in lib.passage("mugnil-muhtac/3/4/p268")["base_text"]
+    assert "Minhaj" in lib.read_section("mugnil-muhtac/3/4", max_words=100)["base_text"]
+    assert "base_text" not in lib.passage("reddul-muhtar/3/1/serh/c001")
