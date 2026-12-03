@@ -506,6 +506,16 @@ class Library:
             raise LibraryError(f"No section with id {node_id!r}; {hint}.")
         return row
 
+    def _work(self, work: str) -> sqlite3.Row:
+        """`work` süzgecinin eseri. B16 Tur 25 (ZR127): bölüm kimliği ("sozler/22") de `_node`'dan geçiyor, süzgeç
+        eser sütununa baktığı için sonuç sessizce boş dönüyordu (anlamsal aramada hiç, kelime aramasında Arapça
+        okunuş ipucuyla); model "bulunamadı" diye sürdü. Bölüm verilirse eseri söylenir."""
+        row = self._node(work)
+        if row["id"] != row["work"]:
+            raise LibraryError(f"{work!r} is a section of the work {row['work']!r}, not a work: give work="
+                               f"{row['work']!r}, or read the section itself with read_section.")
+        return row
+
     def _written(self, node: sqlite3.Row) -> dict | None:
         """Bölümün ya da içinde bulunduğu en yakın üst bölümün telif bilgisi; üst bölümdense `section` onu gösterir."""
         own = node["id"]
@@ -1368,7 +1378,7 @@ class Library:
     def search(self, query: str, work: str | None = None, group: str | None = None,
                limit: int = 20, offset: int = 0, include_related: bool = False) -> dict:
         if work:
-            self._node(work)
+            self._work(work)
         collection = self._scope(work, group, include_related)
         limit = min(max(limit, 1), MAX_RESULTS)
         hidden = () if work or group else tuple(sorted(self.search_excluded))
@@ -1429,12 +1439,36 @@ class Library:
             result["matching_sections"] = titled
             result["hint"] = ("No sentence has all these words, but the quoted words are a section title (titles are "
                               "not sentences): open the section with read_section, or search its own words.")
+        elif not result["total"] and (alone := self._words_alone(query, work, group, collection, hidden)):
+            # B16 Tur 25 (ZR127): "zerrelerin hareketi" 0 çıkıyordu (iki kelime de geçiyor, aynı cümlede değil);
+            # Arapça okunuş ipucu yanlış yöne çekiyordu.
+            result["hint"] = ("No sentence has all these words, though each occurs ("
+                              + ", ".join(f"{w}: {n}" for w, n in alone.items())
+                              + "). The text often words it otherwise: search fewer words, a word start with *, "
+                                "NEAR(a b, 10), or use semantic_search.")
         elif not result["total"] and not fts.has_arabic(query):
             result["hint"] = ("No sentence matched. The works write Arabic (Qur'an, hadith, Arabic phrases) in Arabic "
                               "letters: a phrase written in Latin letters (lealleküm tetefekkerûn) matches nothing. "
                               "Search its Arabic words (لعلكم تتفكرون), or use semantic_search. A Turkish word may "
                               "occur only in another form: search a shorter stem with * (mürtecilik -> mürteci*).")
         return result
+
+    def _words_alone(self, query: str, work, group, collection, hidden) -> dict[str, int]:
+        """Düz kelimelerden oluşan sorguda (tırnak, işleç yok, en az iki kelime) her kelime tek başına geçiyorsa
+        kelime başına cümle sayısı; değilse boş."""
+        words = query.split()
+        if len(words) < 2 or re.search(r'["*()]|^-|\s-|\b(?:OR|NOT|NEAR)\b', query):
+            return {}
+        counts = {}
+        for word in words:
+            try:
+                counts[word] = sum(fts.count_by_work(self.conn, word, group=group, collection=collection,
+                                                     exclude=hidden, work=work).values())
+            except fts.QueryError:
+                return {}
+            if not counts[word]:
+                return {}
+        return counts
 
     def _titled_phrases(self, query: str, work, collection, hidden) -> list[dict]:
         """Sorgudaki tırnaklı sözlerden bir bölüm başlığına uyanların bölümleri (en çok 5)."""
@@ -1533,7 +1567,7 @@ class Library:
             raise LibraryError("Give a question or a concept to search for.")
         works, extra = None, None
         if work:
-            self._node(work)
+            self._work(work)
             works = {work}
             # B16 Tur 21 (AM110): mecmuanın ana cilde eşlenmiş paragraflarının cümleleri ana ciltte (`search` gibi)
             extra = {r[0] for r in self.conn.execute(

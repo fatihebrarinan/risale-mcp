@@ -103,6 +103,19 @@ def test_outline_too_long_for_one_result_is_shown_shallower(library, monkeypatch
     assert "first 1 of" in out["depth_note"]
 
 
+def test_search_given_a_section_as_work_names_the_work(library):
+    """B16 Tur 25 (ZR127): `work: "sozler/22"` sessizce boş dönüyordu (süzgeç eser sütununa bakar)."""
+    assert library.search("kıyamet", work="sozler")["total"]
+    for call in (lambda: library.search("haşir", work="sozler/10"),
+                 lambda: library.semantic_search("haşir", work="sozler/10")):
+        with pytest.raises(LibraryError, match="section of the work 'sozler'.*work='sozler'"):
+            call()
+    # Kelimeler ayrı ayrı geçiyor, aynı cümlede değil: ipucu bunu söyler, Arapça okunuşa yöneltmez.
+    result = library.search("ışık kıyamet")
+    assert result["total"] == 0 and "each occurs" in result["hint"] and "Latin" not in result["hint"]
+    assert "Latin" in library.search("lealleküm tetefekkerûn")["hint"]
+
+
 def test_read_section_page_stays_under_char_budget(library):
     """B16 Tur 7 (MN38): kelimeyle ölçülen sayfa Claude Code'un sınırını aşıyordu; karakter bütçesini aşan sayfa daha
     az kelimeyle yeniden kesilir, okuma `next_cursor` ile eksiksiz sürer. Kaynak metni (`max_chars=None`) kesilmez."""
