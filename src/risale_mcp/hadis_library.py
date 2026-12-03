@@ -16,7 +16,7 @@ from risale_mcp import osmanlica
 from risale_mcp import search as fts
 from risale_mcp.catalog.permissions import book_source_label
 from risale_mcp.hadis_kunye import parse as parse_citation
-from risale_mcp.library import Library, LibraryError
+from risale_mcp.library import PAGE_CHARS, Library, LibraryError
 from risale_mcp.normalize import search_words
 
 from risale_mcp.hadis_kitaplar import CITED_BOOK  # noqa: E402  künye kitap kimliği -> kütüphanedeki kitap
@@ -178,6 +178,24 @@ PARALLELS_NOTE = (
     "get_hadith before quoting it.")
 PAGE_NOTE = ("The citation's volume:page belongs to the edition the citing author used; this library's edition may "
              "differ, so these are the reports printed on that page of this edition, not necessarily the cited one.")
+GROUPS_CUT_NOTE = ("Too many groups to list every member in one result: groups without members are listed by id, "
+                   "wording and size only; get_parallels with a group id (kunye/N) gives its members.")
+
+
+def _json_size_probe(payload: object) -> str:
+    """Araç sonucunun sıkıştırılmış JSON'u (server._json ile aynı biçim), boy ölçmek için."""
+    return json.dumps(payload, ensure_ascii=False, separators=(",", ":"))
+
+
+def _fit_groups(out: dict) -> None:
+    """B16 Tur 26: bir rivayetin bütün künyeleri üyeleriyle 40 bini aşabiliyordu (ibnmajah/1892). Sonuç `PAGE_CHARS`'ı
+    aşarsa sondaki künyelerin üyeleri atılır (künye kimliği, lafzı, rivayet ve kitap sayısı kalır) ve not düşülür."""
+    groups = out.get("groups") or []
+    for g in reversed(groups):
+        if len(_json_size_probe(out)) <= PAGE_CHARS:
+            return
+        g.pop("members", None)
+        out["groups_note"] = GROUPS_CUT_NOTE
 
 
 class HadisLibrary(Library):
@@ -204,13 +222,23 @@ class HadisLibrary(Library):
         return out
 
     def chapter(self, node: str, cursor: int = 0, limit: int = MAX_UNITS) -> dict:
+        """Bâbın rivayetleri, `limit`'er. B16 Tur 26: uzun rivayetli bâbda (Feyzü'l-Kadîr) 20 rivayet 90 bin karakteri
+        buluyordu; sayfa `PAGE_CHARS`'ı aşacaksa daha az rivayetle biter (en az bir), `next_cursor` oradan sürer."""
         row = self._lib_node(node)
         units = self.conn.execute("SELECT * FROM lib_units WHERE node_id = ? ORDER BY seq LIMIT ? OFFSET ?",
                                   (row["id"], limit + 1, max(cursor, 0))).fetchall()
-        out = {"id": row["id"], "title": row["title"], "book": row["book"],
-               "reports": [self._unit(u, full=True) for u in units[:limit]]}
-        if len(units) > limit:
-            out["next_cursor"] = cursor + limit
+        out = {"id": row["id"], "title": row["title"], "book": row["book"], "reports": []}
+        used = len(_json_size_probe(out)) + 40                    # next_cursor ve ayraçlar için pay
+        for u in units[:limit]:
+            rec = self._unit(u, full=True)
+            n = len(_json_size_probe(rec)) + 1
+            if out["reports"] and used + n > PAGE_CHARS:
+                break
+            out["reports"].append(rec)
+            used += n
+        shown = len(out["reports"])
+        if len(units) > shown:
+            out["next_cursor"] = cursor + shown
         if not units:
             out["subsections"] = [{"id": c["id"], "title": c["title"], "reports": c["units"]} for c in
                                   self.conn.execute("SELECT * FROM lib_nodes WHERE parent_id = ? ORDER BY seq",
@@ -364,6 +392,7 @@ class HadisLibrary(Library):
                 out["groups_note"] = ("This report is in no group: no other report in these books shares enough of its "
                                       "wording. That is not evidence that it has no other narrations.")
         out["note"] = PARALLELS_NOTE
+        _fit_groups(out)
         return out
 
     def _family_full(self, kid: str) -> dict:

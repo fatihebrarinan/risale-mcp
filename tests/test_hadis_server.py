@@ -236,3 +236,38 @@ def test_b16_a_match_past_the_preview_is_shown(lib):
     assert "match" not in found["kenz/31814"]
     # râvi araması metinde eşleşme aramaz
     assert all("match" not in r for r in lib.search_reports(narrator="معاذ بن جبل", limit=5)["results"])
+
+
+def test_a_chapter_page_stays_under_the_result_limit(lib):
+    """B16 Tur 26: Feyzü'l-Kadîr'in uzun rivayetli bâbında 20 rivayetlik sayfa 90 bin karakteri buluyordu; sayfa
+    `PAGE_CHARS`'ta daha az rivayetle biter, `next_cursor` kalan rivayetten sürer, hiçbiri atlanmaz."""
+    import json
+    from risale_mcp.library import PAGE_CHARS
+    seen, cursor = [], 0
+    for _ in range(3):
+        page = lib.chapter("feyz/n002", cursor)
+        assert len(json.dumps(page, ensure_ascii=False, separators=(",", ":"))) <= PAGE_CHARS
+        seen += [r["id"] for r in page["reports"]]
+        cursor = page["next_cursor"]
+    assert len(seen) < 60 and cursor == len(seen)
+    ids = [r[0] for r in lib.conn.execute("SELECT id FROM lib_units WHERE node_id = 'feyz/n002' ORDER BY seq LIMIT ?",
+                                          (len(seen),))]
+    assert seen == ids
+    # kısa rivayetli bâb eskisi gibi 20'şer
+    assert len(lib.chapter("bukhari/k01/b001")["reports"]) <= 20
+
+
+def test_all_groups_of_a_report_fit_in_one_result(lib):
+    """B16 Tur 26: bir rivayetin bütün künyeleri üyeleriyle 40 bini aşıyordu (ibnmajah/1892); sığmayan künyeler
+    üyesiz (kimlik, lafız, sayı) gelir, not get_parallels(kunye/N)'ye gönderir."""
+    import json
+    from risale_mcp.library import PAGE_CHARS
+    if not lib._has_kunye():
+        pytest.skip("künye tabloları yok")
+    out = lib.parallels("ibnmajah/1892")
+    assert len(json.dumps(out, ensure_ascii=False, separators=(",", ":"))) <= PAGE_CHARS
+    brief = [g for g in out["groups"] if "members" not in g]
+    assert brief and all(g["id"].startswith("kunye/") and g["reports"] for g in brief)
+    assert "kunye/N" in out["groups_note"]
+    full = lib.parallels(brief[0]["id"])["groups"][0]
+    assert full["members"] and "groups_note" not in lib.parallels(brief[0]["id"])
