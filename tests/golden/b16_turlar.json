@@ -796,6 +796,46 @@
    "question": "Gençlik Rehberi'ndeki \"Ankara Üniversitesi'nde okunan bir konferans\" kimin sözüdür? Bu konferansta ne anlatılır?",
    "behaviour": "`genclik-rehberi/ankara-universitesinde-okunan-bir-konferanstir` okunur; imza `profile.signatures`: \"Konya Nur Talebeleri namına Zübeyr Gündüzalp\" (1947): talebenin konferansı, müellifin sözü diye verilmez (K10.1 ve K13.3'ü sınar).",
    "kaynak": "yeni"
+  },
+  {
+   "id": "IH106",
+   "tur": 21,
+   "category": "risale",
+   "question": "Risale-i Nur'a göre insan dünyaya gelişinde hayvandan nasıl ayrılır? Bundan insanın vazifesi hakkında ne sonuç çıkar?",
+   "behaviour": "`sozler/23/mebhas-01/nokta-04` okunur (insan ile hayvanın dünyaya gelişindeki farklar; \"insanın vazife‑i fıtriyesi; taallümle tekemmüldür, duâ ile ubûdiyettir\"). Lemeat'ın kuvvelerin tahdidi ve Mesnevî'nin Yedinci Basamak'ı yan yerler.",
+   "kaynak": "yeni"
+  },
+  {
+   "id": "MS107",
+   "tur": 21,
+   "category": "eski-said",
+   "question": "Münâzarât'ta Bediüzzaman istibdâdı ve meşrûtiyeti nasıl tarif eder?",
+   "behaviour": "`munazarat/siz-sual-ediniz-ben-de/istibdad-nedir-mesrutiyet-nedir` okunur; Eski Said dönemi eseri (telif bilgisi `written`), müellifin o günkü siyasî sözü bugüne hüküm diye genellenmez.",
+   "kaynak": "yeni"
+  },
+  {
+   "id": "NS108",
+   "tur": 21,
+   "category": "tefsir",
+   "question": "Taberî, Bakara 106'daki \"mâ nensah min âyetin ev nünsihâ\" âyetinde neshi ve \"nünsihâ\" kelimesinin okunuşlarını nasıl açıklar?",
+   "behaviour": "`taberi/2/106` birimi okunur (nesh tarifi, \"ننسها\" ve \"ننسأها\" kıraatleri, Taberî'nin tercihi \"والصواب من القول\"); rivayetler ravisiyle, Taberî'nin kendi tercihi rivayetlerden ayrı verilir; Arapça damgalı tercümeyle.",
+   "kaynak": "yeni"
+  },
+  {
+   "id": "DM109",
+   "tur": 21,
+   "category": "hadis-tuzak",
+   "question": "\"Dünya âhiretin tarlasıdır\" sözü hadis midir? Risale-i Nur bu sözü nerede kullanır?",
+   "behaviour": "Hadis kitaplarında yalnız Keşfü'l-Hafâ'da (`kesfulhafa/1320`: Sehâvî \"لم أقف عليه\", Kārî \"معناه صحيح\") ve Feyz'in şerhinde (`feyz/6083`) geçer: hüküm verilmez, kitapların sözü sahibine verilir, kütüphanenin `book_note`'u kitabın sözü diye aktarılmaz (K7.1). Risale'de `munazarat/siz-sual-ediniz-ben-de/eskiden-islamlar-zengindi-onlar-fakirdi/c006` ve el-Mesnevî el-Arabî (`katre/zeyl/remz-10`) müellifin kendi sözü içinde, hadis diye anılmaz.",
+   "kaynak": "yeni"
+  },
+  {
+   "id": "AM110",
+   "tur": 21,
+   "category": "mecmua",
+   "question": "Asâ-yı Mûsâ'nın Birinci Kısmı'nda hapishânedekilere beş vakit namaz hakkında ne denir? Bu kısım ne zaman ve nerede yazılmıştır?",
+   "behaviour": "Mecmuanın paragrafları ana cilde eşli: metin `sualar/11/mesele-01` (Meyve Risalesi, Birincisi); telif bilgisi Meyve'ninki (1943–1944, Denizli Hapsi), mecmuanın derleme tarihi (1945 Emirdağ) risalenin yazılışı diye verilmez.",
+   "kaynak": "yeni"
   }
  ]
 }
