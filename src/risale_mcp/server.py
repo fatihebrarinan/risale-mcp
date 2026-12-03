@@ -21,7 +21,7 @@ import base64
 import json
 import sys
 import threading
-from collections.abc import Iterator, Sequence
+from collections.abc import Callable, Iterator, Sequence
 from contextlib import contextmanager
 from pathlib import Path
 from typing import Annotated
@@ -59,7 +59,7 @@ from risale_mcp.catalog.tefsir import TEFSIR_WORKS
 from risale_mcp.citations import CitationChecker
 from risale_mcp.db import DatabaseError
 from risale_mcp.env import load_env
-from risale_mcp.library import Library, LibraryError, old_names_note
+from risale_mcp.library import PAGE_CHARS, Library, LibraryError, old_names_note
 from risale_mcp.profiles import KISISEL, PROFILES
 
 NAME = "risale"
@@ -414,6 +414,47 @@ def _json(payload: object) -> str:
     return json.dumps(payload, ensure_ascii=False, separators=(",", ":"))
 
 
+OUTLINE_MARGIN = 400          # kesilen çocuk listesinde notlara kalan yer, karakter
+
+
+def _outline_json(build: Callable[[int], dict], depth: int) -> str:
+    """Başlık ağacı bir sonuca sığana kadar (`PAGE_CHARS`, read_section'ın sayfası) derinlik düşer.
+
+    B16 Tur 25 (IM130): varsayılan derinlik 2'de tefsirlerin hepsi (Celâleyn ≈1 milyon karakter), hadis kitaplarının
+    çoğu, klasiklerin yarısı ve derinlik 3'te büyük Risale ciltleri sonucu taşırıyordu; istemci sonucu kesip dosyaya
+    yazıyordu. Derinlik 1'in altına inilmez (kimliksiz kök yol göstermez): düz yapılı kitapta (Müsned'in 1.344
+    müsnedi, Mecma'nın 3.890 bâbı) ilk çocuklar sığdığı kadar verilir, toplamı söylenir. Kesilen derinlik ve nasıl
+    sürüleceği sonuçta söylenir."""
+    floor = min(depth, 1)
+    for shown in range(depth, floor - 1, -1):
+        payload = build(shown)
+        text = _json(payload)
+        if len(text) <= PAGE_CHARS:
+            break
+    notes = []
+    if shown < depth:
+        notes.append(f"The tree at depth {depth} is too long for one result; it is shown at depth {shown}. For deeper "
+                     f"levels, call get_outline with a section's id.")
+    children = payload.get("children") or []
+    if len(text) > PAGE_CHARS and len(children) > 1:
+        low, high = 1, len(children)                      # sığan en çok çocuk (ikili arama)
+        while low < high:
+            mid = (low + high + 1) // 2
+            if len(_json({**payload, "children": children[:mid]})) <= PAGE_CHARS - OUTLINE_MARGIN:
+                low = mid
+            else:
+                high = mid - 1
+        payload["children"] = children[:low]
+        payload["children_shown"], payload["children_total"] = low, len(children)
+        notes.append(f"Only the first {low} of its {len(children)} subsections fit in one result; find the others by "
+                     f"searching, or by a section's id.")
+    if notes:
+        payload["depth_shown"] = shown
+        payload["depth_note"] = " ".join(notes)
+        text = _json(payload)
+    return text
+
+
 @contextmanager
 def _tool_errors() -> Iterator[None]:
     """Modelin düzeltebileceği hatalar (yanlış kimlik, geçersiz sorgu) ona ileti olarak gider."""
@@ -753,7 +794,7 @@ def create_server(library: Library, public_url: str | None = None, store: AuthSt
         whole section, its hâşiyes and quoted verses and gives the signatures in it (signed: who signs a letter;
         a student's signature means a student's letter, not the author's)."""
         with _tool_errors():
-            return _json(library.outline(section, depth))
+            return _outline_json(lambda d: library.outline(section, d), depth)
 
     @server.tool(title="Read section", description=docs.get("read_section"), annotations=read_only("Read section"),
                  structured_output=False)
@@ -1099,7 +1140,7 @@ def _hadis_tools(server: MCPServer, library) -> None:
     ) -> str:
         """The tree of a book or chapter (books, chapters, companions' musnads) with the number of reports in each."""
         with _tool_errors():
-            return _json(library.tree(id, depth))
+            return _outline_json(lambda d: library.tree(id, d), depth)
 
     @server.tool(title="Read chapter", annotations=read_only("Read chapter"), structured_output=False)
     def read_chapter(

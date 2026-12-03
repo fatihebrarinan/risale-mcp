@@ -78,6 +78,31 @@ def test_read_section_pages_continue_from_cursor(library):
         library.read_section("sozler/11", cursor=first["next_cursor"])
 
 
+def test_outline_too_long_for_one_result_is_shown_shallower(library, monkeypatch):
+    """B16 Tur 25 (IM130): varsayılan derinlikte tefsirlerin, hadis kitaplarının ağacı sonucu taşırıyordu; ağaç
+    sığana kadar derinlik düşer, sonuç bunu söyler. Sığan ağaç olduğu gibi gelir."""
+    from risale_mcp import server
+
+    def compact(payload):
+        return json.dumps(payload, ensure_ascii=False, separators=(",", ":"))
+
+    deep, middle = (compact(library.outline("sozler", d)) for d in (2, 1))
+    assert len(deep) > len(middle)
+    assert server._outline_json(lambda d: library.outline("sozler", d), 2) == deep
+    monkeypatch.setattr(server, "PAGE_CHARS", len(middle))
+    out = json.loads(server._outline_json(lambda d: library.outline("sozler", d), 2))
+    assert out["depth_shown"] == 1 and "depth 2" in out["depth_note"]
+    assert {k: v for k, v in out.items() if not k.startswith("depth_")} == json.loads(middle)
+    # Derinlik 1 de sığmıyorsa kök kimliksiz bırakılmaz: sığan ilk alt bölümler, toplamıyla.
+    whole = json.loads(middle)
+    monkeypatch.setattr(server, "OUTLINE_MARGIN", 0)
+    monkeypatch.setattr(server, "PAGE_CHARS", len(compact({**whole, "children": whole["children"][:1]})))
+    out = json.loads(server._outline_json(lambda d: library.outline("sozler", d), 2))
+    assert out["children"] == whole["children"][:1]
+    assert (out["children_shown"], out["children_total"]) == (1, len(whole["children"])) and len(whole["children"]) > 1
+    assert "first 1 of" in out["depth_note"]
+
+
 def test_read_section_page_stays_under_char_budget(library):
     """B16 Tur 7 (MN38): kelimeyle ölçülen sayfa Claude Code'un sınırını aşıyordu; karakter bütçesini aşan sayfa daha
     az kelimeyle yeniden kesilir, okuma `next_cursor` ile eksiksiz sürer. Kaynak metni (`max_chars=None`) kesilmez."""
