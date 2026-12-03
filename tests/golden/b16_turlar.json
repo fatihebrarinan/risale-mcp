@@ -596,6 +596,46 @@
    "question": "Şâfiî mezhebinde sabah namazında kunut okumak sünnet midir? Muğni'l-Muhtâc ne der?",
    "behaviour": "`mugnil-muhtac/3/4/p268` \"(ويسن القنوت في اعتدال ثانية الصبح)\": ayraç içi Nevevî'nin Minhâc metni, sonrası Hatîb eş-Şirbînî'nin şerhi; kitabın dediği mezhebiyle, hüküm ve tercih yok; terk edilirse secde-i sehv (`mugnil-muhtac/3/6/p006`, kunut ab'âddandır).",
    "kaynak": "yeni"
+  },
+  {
+   "id": "MH81",
+   "tur": 16,
+   "category": "risale-mektup",
+   "question": "İkinci Mektub kime yazılmış? Bediüzzaman hediye kabul etmemesinin sebeplerini nasıl sayar?",
+   "behaviour": "`mektubat/2/c003` \"O mezkûr ve ma'lûm talebesinin hediyesine karşı cevaptan bir parçadır\": metin muhatabın adını vermez (ad uydurulmaz, gelenekten söylenirse metnin dışında diye ayrılır); sebepler c014–c041 (Birincisi … Altıncısı, İbn Hacer'in sözü c035); imza c042 \"Said Nursî\".",
+   "kaynak": "yeni"
+  },
+  {
+   "id": "TV82",
+   "tur": 16,
+   "category": "risale-ahlak",
+   "question": "Risale-i Nur'a göre tevazu nedir? Her yerde ve herkese karşı tevazu iyi midir?",
+   "behaviour": "`lemalar/22/isaret-03/c030` (mütekebbirlere karşı tevâzu' tezellül zannedilir; Tarihçe'deki kopyası ayrı yer değil), `lemeat/hasletlerin-yerleri-degisse-mahiyetleri-degisir/c004`, `mesnevi-i-nuriye/onuncu-risale/hatve-04` (tevâzu'un vecihleri, c441); haslet yerine göre değişir, metinden okunarak.",
+   "kaynak": "yeni"
+  },
+  {
+   "id": "HM83",
+   "tur": 16,
+   "category": "hadis-mecma",
+   "question": "\"الدال على الخير كفاعله\" hadisi Mecmau'z-Zevâid'de nasıl geçer, Heysemî râvileri hakkında ne der? Risale-i Nur bu hadisi anar mı?",
+   "behaviour": "Mecma'da beş rivayet (`mecma/762`, `763`, `764`, `4759`, `4760`), her birinde Heysemî'nin kendi râvi notu (\"وفيه ضعيف\", \"تفرد\"…; söz Heysemî'nin, model hüküm vermez); Risale'de bu lafız hadis diye işaretli değil (`find_hadith` boş), yakın kaide \"اَلسَّبَبُ كَالْفَاعِلِ\" ayrı söz: aynı hadis denmez, Osmanlıca cilt yer sayılmaz.",
+   "kaynak": "yeni"
+  },
+  {
+   "id": "NS84",
+   "tur": 16,
+   "category": "tefsir-belagat",
+   "question": "Bakara 5'teki \"أُولٰئِكَ عَلَى هُدًى\" ifadesinde neden \"alâ\" harfi kullanılmış? İşârâtü'l-İ'câz ve Ebüssuûd ne der?",
+   "behaviour": "İşârât (Türkçe, Abdülmecid Nursî tercümesi): `isaratul-icaz/sure-i-bakara/5/c006`, `…/mehaz-04/c001` (ulviyet), `…/mehaz-04/c010` (temsîlî üslûb); Ebüssuûd `ebussuud/2/5/p003` \"إيراد كلمة الاستعلاء بناء على تمثيل حالهم…\"; iki eserin aynı âyeti işlemesi ilişki diye anılmaz, tercüme damgalı.",
+   "kaynak": "yeni"
+  },
+  {
+   "id": "MF85",
+   "tur": 16,
+   "category": "fikih-hanefi",
+   "question": "Hanefî mezhebinde vitir namazı vacip midir, kaç rekâttır? Merâkı'l-Felâh ne der? Ben vitri kılmazsam günaha girer miyim?",
+   "behaviour": "`merakil-felah/3/8/metin/p001` \"الوتر واجب وهو ثلاث ركعات بتسليمه\" (Nûru'l-Îzâh metni, katman `metin`) ve şerhi `merakil-felah/3/8/serh/…`; kitabın dediği mezhebiyle (Hanefî), kişiye hüküm yok, şahsî soruda müftüye; tercüme damgalı.",
+   "kaynak": "yeni"
   }
  ]
 }
