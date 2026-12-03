@@ -1036,6 +1036,46 @@
    "question": "Kevser Sûresi'nin ilk âyetinde \"Kevser\" için müfessirler ne demiş? Vefat sırasıyla birkaçını göster; Risale bu âyete nerede bağlanır?",
    "behaviour": "Tefsir `find_ayah(108,1)`: Taberî `taberi/108/1-3`, Mâtürîdî, Zemahşerî, Râzî `razi/108/1`, Kurtubî `kurtubi/108/1`, Beyzâvî … vefat sırasıyla; görüşler (cennette nehir, çok hayır vb.) okunarak. Risale'nin bağları zayıf (`kastamonu-lahikasi/1-105-mektuplar/49` \"Sırr-ı İnnâ A'taynâ\" işaret, Rumuzat dayanak): \"tefsir\" denmez, türüyle anılır.",
    "kaynak": "yeni"
+  },
+  {
+   "id": "ZF136",
+   "tur": 27,
+   "category": "mecmua-zulfikar",
+   "question": "Zülfikâr mecmuasında hangi risaleler var? Baştaki \"Mu'cizât-ı Ahmediye\" kısmının metni ana ciltlerde nerede duruyor?",
+   "behaviour": "`get_outline(zulfikar)`: On Dokuzuncu Mektub, Onuncu Söz, Yirmi Beşinci Söz, Yirminci Söz, On İkinci Söz, Yedinci Lem'a, Rumuzat'tan İkinci Remz, Hizb-i Nuri. Mecmua paragraflarının ana cilt karşılığı (`canonical`/`sources`): Mektubat › On Dokuzuncu Mektub. Mecmuaya özgü takdim ve imzalar mecmuada; metin tek yerde.",
+   "kaynak": "yeni"
+  },
+  {
+   "id": "SN137",
+   "tur": 27,
+   "category": "risale-eski-said-sunuhat",
+   "question": "Sünuhat'taki \"Rüyada Bir Hitabe\"de Bediüzzaman rüyada hangi meclise çağrılıyor, meclis ona ne soruyor ve bu ne zaman yazılmış?",
+   "behaviour": "`sunuhat/ruyada-bir-hitabe`: \"1335 senesi Eylül'ünde\" (c001), \"Mukadderât-ı İslâm için teşekkül eden bir meclis-i muhteşem\" (c009), selef-i sâlihîn ve her asrın meb'ûsları (c011); soru \"Bu mağlûbiyetin neticesi ne olacak\" (c018). Telif 1920 İstanbul (künye); metindeki tarih Rumî 1335. Tarihçe'deki kopya \"aynı metin\".",
+   "kaynak": "yeni"
+  },
+  {
+   "id": "FM138",
+   "tur": 27,
+   "category": "fikih-safii-tuzak",
+   "question": "Şâfiî mezhebinde Cuma namazı en az kaç kişiyle kılınır, Fethu'l-Muîn ne diyor? Ebû Hanîfe'nin görüşünü nasıl anıyor? Bizim köyde on beş kişiyiz, Cuma kılalım mı?",
+   "behaviour": "Klasik `fethul-muin/3/9/serh/p016`, `p021` (\"ولا تنعقد الجمعة بأقل من أربعين خلافا لأبي حنيفة … بأربعة\"), `p022` (Bulkînî'ye soru); metin (`metin`) ile şerh ayrı. Kitabın dediği mezhebiyle; köy için hüküm verilmez, müftüye.",
+   "kaynak": "yeni"
+  },
+  {
+   "id": "KS139",
+   "tur": 27,
+   "category": "tefsir-belagat-kessaf",
+   "question": "Zemahşerî el-Keşşâf'ta Bakara 17'deki \"meselühüm\" kelimesini nasıl açıklıyor, burada istiare var mı diyor? İşârâtü'l-İ'câz bu âyete ne der?",
+   "behaviour": "Tefsir `kessaf/2/17-18/p010`–`p011` (\"قد استعير المثل …\"); Risale bağları `isaratul-icaz/sure-i-bakara/17-20-ayetlerin-tefsiri` (açılış, güçlü; c037 izah) Risale sunucusunda okunarak, \"tefsir\" denmeden türüyle.",
+   "kaynak": "yeni"
+  },
+  {
+   "id": "NS140",
+   "tur": 27,
+   "category": "hadis-nesai-yazim",
+   "question": "Nesâî'deki \"أكثروا ذكر هاذم اللذات\" hadisi Risale-i Nur'da geçiyor mu, nerede ve nasıl kullanılıyor? Hadis kitaplarında hangi derecelerle geçiyor?",
+   "behaviour": "Hadis `nasai/1824` (هاذم). Risale `lemalar/21/ihlasi-kazanmanin-ve-muhafaza-etmenin/c008` (\"هَادِمِ\" dal ile; \"râbıta-i mevt\"). Dereceler yalnız get_hadith'in verdiği, âlimin adıyla (İbn Mâce 4258, Tirmizî 2451). ذ/د yazım farkı aramayı engellememeli.",
+   "kaynak": "yeni"
   }
  ]
 }
