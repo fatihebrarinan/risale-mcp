@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Claude eklentisi (plugin, S4.7): kaynaklardan herkese açık deponun içeriğini üretir.
 
-Kaynaklar `packaging/claude-plugin/`'dedir; ana skill (`risale-library`) proje talimatının İngilizcesinden
-(`site/en/instructions.md`) üretilir, böylece talimat değişince eklenti geride kalmaz (tek kaynak). Simge
-`src/risale_mcp/static/icon.png`.
+Kaynaklar `packaging/claude-plugin/`'dedir; ana skill (`risale-library`) `packaging/claude-plugin/instructions.md`'den
+üretilir. Bu dosya 2026-12-03'e kadar sitenin proje talimatıydı (`site/en/instructions.md`); kullanıcının kararıyla
+(2026-12-03) ayrıldı: sitenin talimatı değişince yayımlanmış eklenti değişmez (yeni sürüm yeniden taranır). Eklentiye
+geçmesi istenen talimat değişikliği bu dosyaya elle taşınır. Simge `src/risale_mcp/static/icon.png`.
 
     python3 scripts/claude-plugin.py build [--out DİZİN]   # deponun çalışma kopyasına yazar (.git'e dokunmaz)
     python3 scripts/claude-plugin.py check [--out DİZİN]   # çalışma kopyası kaynaklarla aynı mı (çıkış kodu 1: değil)
@@ -34,7 +35,7 @@ ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "packaging" / "claude-plugin"
 DEFAULT_OUT = ROOT.parent / "risale-library-plugin"
 ZIP_DIR = ROOT / "data" / "interim" / "claude-plugin"
-INSTRUCTIONS = ROOT / "site" / "en" / "instructions.md"
+INSTRUCTIONS = SRC / "instructions.md"
 ICON = ROOT / "src" / "risale_mcp" / "static" / "icon.png"
 
 # Proje talimatı "bu projede" ve "eklediyseniz" diye yazılmış; eklentide dört bağdaştırıcı hep birliktedir.
@@ -56,14 +57,14 @@ def instructions_markdown() -> str:
     text = INSTRUCTIONS.read_text(encoding="utf-8").strip()
     for old, new in REPLACEMENTS:
         if text.count(old) != 1:
-            sys.exit(f"site/en/instructions.md değişmiş, şu ifade bulunamadı ya da birden çok: {old!r}")
+            sys.exit(f"packaging/claude-plugin/instructions.md değişmiş, şu ifade bulunamadı ya da birden çok: {old!r}")
         text = text.replace(old, new)
     lines = []
     for line in text.splitlines():
         lines.append(f"### {line[:-1]}" if line in SECTION_LINES else line)
     missing = [s for s in SECTION_LINES if f"### {s[:-1]}" not in lines]
     if missing:
-        sys.exit(f"site/en/instructions.md'de bölüm başlığı yok: {missing}")
+        sys.exit(f"packaging/claude-plugin/instructions.md'de bölüm başlığı yok: {missing}")
     return "\n".join(lines)
 
 
