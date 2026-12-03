@@ -195,3 +195,11 @@ def test_panel_reads_on_within_the_chapter(lib):
     assert not lib.read_on("bukhari/1")["more_before"]
     with pytest.raises(LibraryError):
         lib.read_on("bukhari/1", "before")
+
+
+def test_b16_ottoman_volumes_are_not_places_in_the_risale(lib):
+    """B16 Tur 16 (K15.4, DR79): Osmanlıca cilt Türkçenin tekrarıdır; get_hadith yer saymaz, kaç tekrar olduğunu söyler."""
+    report = lib.report("darimi/21")
+    ids = [p["id"] for p in report["in_risale"]]
+    assert ids and not any("-osmanlica/" in i for i in ids)
+    assert report["ottoman_repeats"] == 1 and "Ottoman-script" in report["in_risale_note"]

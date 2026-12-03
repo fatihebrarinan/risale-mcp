@@ -2021,23 +2021,31 @@ class Library:
                                    "again with the Arabic words and use the ids it returns.")
             raise LibraryError(f"No report with id {report_id!r}; use the ids find_hadith returns.")
         record = self._with_parallels(_report_summary(row))
+        places, ottoman = self._report_places(report_id)
         return record | {"text": row["text"], "source": ATTRIBUTION[row["source"]],
-                         **({"linked_in_works": places} if (places := self._report_places(report_id)) else {}),
-                         "note": HADITH_NOTE + (" " + PARALLELS_NOTE if "parallels" in record else "")}
+                         **({"linked_in_works": places} if places else {}),
+                         **({"ottoman_repeats": ottoman} if ottoman else {}),
+                         "note": HADITH_NOTE + (" " + PARALLELS_NOTE if "parallels" in record else "")
+                         + (" ottoman_repeats: the same sentences again in the Ottoman-script volumes; they are not "
+                            "further places in the works." if ottoman else "")}
 
-    def _report_places(self, report_id: str, limit: int = MAX_CITATIONS) -> list[dict]:
+    def _report_places(self, report_id: str, limit: int = MAX_CITATIONS) -> tuple[list[dict], int]:
         """Ters yön: rivayete bağlı Risale cümleleri, bağ tablosundan (`links`). Model okumalarının adayları
-        (yerel `reading_lead`) girmez, onlar `find_hadith`'in `model_readings`'indedir."""
+        (yerel `reading_lead`) girmez, onlar `find_hadith`'in `model_readings`'indedir. Osmanlıca ciltler yer
+        sayılmaz, kaç tekrar olduğu ikinci değerdir (B16 Tur 16, K15.4)."""
         from risale_mcp.links_hadis import target
         rows = self.conn.execute(
             "SELECT l.source, l.method, l.relation, s.ref, s.incipit, s.text FROM links l JOIN sentences s ON s.id = l.source"
             " WHERE l.target = ? AND l.file != 'hadis/reading_lead.jsonl' ORDER BY l.strength = 'weak', s.seq",
             (target(report_id),)).fetchall()
         out: dict[str, dict] = {}
+        ottoman = {r["source"] for r in rows if "-osmanlica/" in r["source"]}
         for r in rows:
+            if r["source"] in ottoman:    # B16 Tur 16 (K15.4): Osmanlıca cilt Türkçenin tekrarı, yer değil
+                continue
             out.setdefault(r["source"], {"id": r["source"], "cite_as": hit_cite(r["ref"], r["incipit"], r["text"]),
                                          "method": r["method"], "relation": r["relation"]})
-        return list(out.values())[:limit]
+        return list(out.values())[:limit], len(ottoman)
 
     def text_links(self, text_id: str, limit: int = 100) -> dict:
         """Metinden metne bağlar, iki yönde (T4; araca T6'da bağlanır): verilen cümleye, aralığa ya da bölüme (alt

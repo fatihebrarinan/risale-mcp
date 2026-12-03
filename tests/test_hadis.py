@@ -307,3 +307,19 @@ def test_b16_find_hadith_does_not_count_the_ottoman_volumes_as_places():
     assert part["occurrences"] == len(part["places"]) == 2
     assert not any("-osmanlica/" in p["id"] for p in part["places"])
     assert part["ottoman_repeats"] == 2 and "Ottoman-script" in found["note"]
+
+
+def test_b16_get_hadith_does_not_count_the_ottoman_volumes_as_places():
+    """B16 Tur 16 (K15.4): Risale sunucusunun get_hadith'i de (linked_in_works) find_hadith gibi Osmanlıcayı ayırır."""
+    from risale_mcp.profiles import GENEL
+    if not GENEL.db.exists():
+        pytest.skip("genel veritabanı yok")
+    lib = Library(GENEL.db)
+    row = lib.conn.execute("SELECT l.target FROM links l WHERE l.file LIKE 'hadis/%' AND l.source LIKE '%-osmanlica/%'"
+                           " AND l.target LIKE 'hadis-derlem:%' LIMIT 1").fetchone()
+    if row is None:
+        pytest.skip("Osmanlıca bağ yok")
+    report_id = row[0].removeprefix("hadis-derlem:")
+    out = lib.hadith(report_id)
+    assert not any("-osmanlica/" in p["id"] for p in out.get("linked_in_works", []))
+    assert out["ottoman_repeats"] >= 1 and "Ottoman-script" in out["note"]

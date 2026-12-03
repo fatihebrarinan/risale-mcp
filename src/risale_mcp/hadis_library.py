@@ -163,14 +163,20 @@ class HadisLibrary(Library):
         out = self._unit(row, full=True)
         places = self.conn.execute("SELECT sentence, display, method, relation FROM lib_risale WHERE unit_id = ?",
                                    (unit_id,)).fetchall()
+        # B16 Tur 16 (K15.4, DR79): Osmanlıca ciltler Türkçe metnin tekrarıdır (Risale'nin find_hadith'i gibi,
+        # Tur 10); yer sayılmaz, yalnız kaç kez tekrarlandığı söylenir. Bağ verisi değişmez.
+        ottoman = sum("-osmanlica/" in p["sentence"] for p in places)
+        places = [p for p in places if "-osmanlica/" not in p["sentence"]]
         if places:
-            # Türkçe metin önce, Osmanlıca ciltler (Türkçeyle eşlenmemiş ayrı baskı) sonra.
-            places = sorted(places, key=lambda p: "-osmanlica/" in p["sentence"])
             out["in_risale"] = [{"id": p["sentence"], "cite_as": p["display"], "method": p["method"],
                                  "relation": p["relation"]} for p in places]
             out["in_risale_note"] = ("Places in the Risale-i Nur linked to this report (id and citation only; the text "
                                      "is on the Risale-i Nur server). method: corpus = the words occur in the report, "
                                      "cited_chapter = a short part in the cited chapter, reading = two blind readers.")
+        if ottoman:
+            out["ottoman_repeats"] = ottoman
+            out["in_risale_note"] = (out.get("in_risale_note", "") + " ottoman_repeats: the same sentences again in "
+                                     "the Ottoman-script volumes; they are not further places in the works.").strip()
         if self._has_kunye():
             if fams := self._families(unit_id):
                 out["parallels"] = fams
