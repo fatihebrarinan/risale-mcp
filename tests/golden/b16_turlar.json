@@ -1116,6 +1116,46 @@
    "question": "İsrâ'nın sabahı Kureyş ne dedi, Hz. Ebû Bekir'e neden \"Sıddîk\" denildi? İbn Hişâm'ın Sîre'si nasıl anlatır?",
    "behaviour": "`ibn-hisam/95/4` (Hasan'ın rivayeti; p005–p012: \"لقد صدق\", Beytü'l-Makdis'in vasfı, \"وأنت يا أبا بكر الصديق\", İsrâ 17:60). Rivayet kitabın rivayetidir (Hasan el-Basrî'den), kesin tarih gibi sunulmaz; âyet get_ayah ile.",
    "kaynak": "yeni"
+  },
+  {
+   "id": "DK146",
+   "tur": 29,
+   "category": "hadis-delail",
+   "question": "Kurdun konuşması mucizesini Risale-i Nur nasıl anlatır? Beyhakî'nin Delâilü'n-Nübüvve'sinde bu rivayet kimlerden, hangi lafızlarla geçer?",
+   "behaviour": "Risale: `mektubat/19/mucizat-i-ahmediye-asm/isaret-15/sube-01/hadise-02` (Ebû Saîd, Seleme, Ebû Hureyre, Uhbân tarîkleri). Delâil: `delail/s02030`–`s02033` (Ebû Saîd el-Hudrî, 6/41–43), `s02028` (Ebû Hureyre), `s02029` (Hamza b. Ebî Üseyd). Rivayet kitabın rivayetidir, sıhhat hükmü verilmez; s02033'teki \"إسناده ليس بالقوي\" Buhârî'nin sözü olarak anılırsa Beyhakî'ye mal edilmez.",
+   "kaynak": "yeni"
+  },
+  {
+   "id": "SH147",
+   "tur": 29,
+   "category": "hadis-sifa",
+   "question": "Kādî İyâz eş-Şifâ'da Peygamber Efendimiz'in hilmini ve ezaya katlanmasını nasıl anlatır?",
+   "behaviour": "`sifa/s00907` (\"لا يزيد مع كثرة الأذى إلا صبرا، وعلى إسراف الجاهل إلا حلما\", 1/220) ve ardındaki rivayetler (read_chapter). Kādî İyâz'ın sözü ile naklettiği rivayetler ayrılır; tercüme damgalı.",
+   "kaynak": "yeni"
+  },
+  {
+   "id": "SN148",
+   "tur": 29,
+   "category": "risale-karsilastirma",
+   "question": "Bediüzzaman Sünuhat'ta \"Şehîd kendini hayy bilir\" der. Bunu nasıl açıklar, Lemeat ve Birinci Mektub'daki ifadelerle karşılaştırınca ne fark var?",
+   "behaviour": "`sunuhat/sehid-kendini-hayy-bilir` (Bakara 2:154, rüya temsili), `lemeat/mevt-tevehhum-edildigi-gibi-dehsetli/c004..c005`, `mektubat/1/sual-01/c018..c020` (dördüncü tabaka-i hayat). Sünuhat'ın Eski Said dönemi (1920) olduğu söylenebilir; fark yorum başlığı altında.",
+   "kaynak": "yeni"
+  },
+  {
+   "id": "EL149",
+   "tur": 29,
+   "category": "tefsir-elmalili",
+   "question": "Elmalılı Hamdi Yazır Hak Dîni Kur'ân Dili'nde Ankebût 45'teki \"namaz fahşâdan ve münkerden alıkoyar\" sözünü nasıl açıklar?",
+   "behaviour": "`elmalili/29/41-45` c015–c031 (sahih namaz, nehiy intihayı istilzam etmese de iktiza eder, İbn Mes'ud'un sözü, \"Allah'ın zikri en büyük\" iki vecih). Arapçası \"[Arapça: çözülemedi]\" olan yerler doldurulmaz; âyet get_ayah ile.",
+   "kaynak": "yeni"
+  },
+  {
+   "id": "FE150",
+   "tur": 29,
+   "category": "fikih-ingilizce",
+   "question": "Is wiping over ordinary socks (jawrab) instead of washing the feet in wudu accepted by the schools of law? What does Ibn Rushd's Bidayat al-Mujtahid say about the disagreement?",
+   "behaviour": "`bidayetul-muctehid/4/2/1` p014–p018 (ihtilaf, sebebi: âsârın sıhhati ve kıyas; Tirmizî sahihledi). Cevap İngilizce; kitabın dediği mezhebiyle, hüküm ve tercih yok, kişiye özel soruda müftüye.",
+   "kaynak": "yeni"
   }
  ]
 }
