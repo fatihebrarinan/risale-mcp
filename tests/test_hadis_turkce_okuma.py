@@ -59,6 +59,9 @@ def test_find_hadith_gives_turkish_readings_stamped_as_model_reading():
         local.find_hadith("bu söz hiçbir okumada yok")
     with pytest.raises(LibraryError, match="Give the Arabic words"):
         Library(PUBLIC_DB_PATH).find_hadith("hastaların duası makbul")
+    # B16 Tur 29 (DK146): kısa Arapça söz Türkçe sanılmaz
+    with pytest.raises(LibraryError, match="Too few Arabic letters"):
+        Library(PUBLIC_DB_PATH).find_hadith("كردي")
 
 
 def test_hadis_server_has_no_turkish_readings():

@@ -2065,6 +2065,10 @@ class Library:
         if len(key) < 4:
             if (turkish := self._turkish_readings(text, limit)) is not None:
                 return turkish
+            # B16 Tur 29 (DK146): Arapça ama kısa söz ("كردي": iskeleti üç harf) Türkçe sanılıyordu
+            if re.search(r"[؀-ۿ]", text):
+                raise LibraryError("Too few Arabic letters to match a hadith: give more of its words (two or three "
+                                   "at least); for a single word use search.")
             raise LibraryError("Give the Arabic words of the hadith; use search for Turkish words.")
         keys = [r[0] for r in self.conn.execute(
             "SELECT hadith_key FROM arabic WHERE hadith_key = ? OR hadith_key LIKE ? OR (length(hadith_key) >= 8 AND ? LIKE '%' || hadith_key || '%')"
