@@ -2022,12 +2022,15 @@ class Library:
             raise LibraryError(f"No report with id {report_id!r}; use the ids find_hadith returns.")
         record = self._with_parallels(_report_summary(row))
         places, ottoman = self._report_places(report_id)
+        only_ottoman = bool(places) and all("-osmanlica/" in p["id"] for p in places)
         return record | {"text": row["text"], "source": ATTRIBUTION[row["source"]],
                          **({"linked_in_works": places} if places else {}),
                          **({"ottoman_repeats": ottoman} if ottoman else {}),
                          "note": HADITH_NOTE + (" " + PARALLELS_NOTE if "parallels" in record else "")
                          + (" ottoman_repeats: the same sentences again in the Ottoman-script volumes; they are not "
-                            "further places in the works." if ottoman else "")}
+                            "further places in the works." if ottoman else "")
+                         + (" linked_in_works are only in the Ottoman-script volumes: the same passage in the Turkish "
+                            "volumes is not linked to this report." if only_ottoman else "")}
 
     def _report_places(self, report_id: str, limit: int = MAX_CITATIONS) -> tuple[list[dict], int]:
         """Ters yön: rivayete bağlı Risale cümleleri, bağ tablosundan (`links`). Model okumalarının adayları
@@ -2040,6 +2043,8 @@ class Library:
             (target(report_id),)).fetchall()
         out: dict[str, dict] = {}
         ottoman = {r["source"] for r in rows if "-osmanlica/" in r["source"]}
+        if ottoman and all(r["source"] in ottoman for r in rows):
+            ottoman = set()               # yalnız Osmanlıca cümleden bağlı: tekrar değil, yerin kendisi
         for r in rows:
             if r["source"] in ottoman:    # B16 Tur 16 (K15.4): Osmanlıca cilt Türkçenin tekrarı, yer değil
                 continue

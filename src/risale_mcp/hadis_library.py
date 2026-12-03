@@ -165,14 +165,21 @@ class HadisLibrary(Library):
                                    (unit_id,)).fetchall()
         # B16 Tur 16 (K15.4, DR79): Osmanlıca ciltler Türkçe metnin tekrarıdır (Risale'nin find_hadith'i gibi,
         # Tur 10); yer sayılmaz, yalnız kaç kez tekrarlandığı söylenir. Bağ verisi değişmez.
-        ottoman = sum("-osmanlica/" in p["sentence"] for p in places)
-        places = [p for p in places if "-osmanlica/" not in p["sentence"]]
+        # Yalnız Osmanlıca cümleden bağlı rivayette (15 rivayet, okumayla: tirmidhi/2670) yerler kalır: tekrar
+        # ettiği Türkçe bağ yoktur, "tekrar" demek yanlış olurdu.
+        turkish = [p for p in places if "-osmanlica/" not in p["sentence"]]
+        ottoman = len(places) - len(turkish) if turkish else 0
+        only_ottoman = bool(places) and not turkish
+        places = turkish or places
         if places:
             out["in_risale"] = [{"id": p["sentence"], "cite_as": p["display"], "method": p["method"],
                                  "relation": p["relation"]} for p in places]
             out["in_risale_note"] = ("Places in the Risale-i Nur linked to this report (id and citation only; the text "
                                      "is on the Risale-i Nur server). method: corpus = the words occur in the report, "
                                      "cited_chapter = a short part in the cited chapter, reading = two blind readers.")
+        if only_ottoman:
+            out["in_risale_note"] += (" These places are only in the Ottoman-script volumes: the same passage in the "
+                                      "Turkish volumes is not linked to this report.")
         if ottoman:
             out["ottoman_repeats"] = ottoman
             out["in_risale_note"] = (out.get("in_risale_note", "") + " ottoman_repeats: the same sentences again in "

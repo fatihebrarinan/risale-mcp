@@ -315,11 +315,21 @@ def test_b16_get_hadith_does_not_count_the_ottoman_volumes_as_places():
     if not GENEL.db.exists():
         pytest.skip("genel veritabanı yok")
     lib = Library(GENEL.db)
-    row = lib.conn.execute("SELECT l.target FROM links l WHERE l.file LIKE 'hadis/%' AND l.source LIKE '%-osmanlica/%'"
-                           " AND l.target LIKE 'hadis-derlem:%' LIMIT 1").fetchone()
-    if row is None:
+    mixed = lib.conn.execute(
+        "SELECT target FROM links WHERE file LIKE 'hadis/%' AND file != 'hadis/reading_lead.jsonl'"
+        " AND target LIKE 'hadis-derlem:%' GROUP BY target HAVING sum(source LIKE '%-osmanlica/%') > 0"
+        " AND sum(source NOT LIKE '%-osmanlica/%') > 0 LIMIT 1").fetchone()
+    if mixed is None:
         pytest.skip("Osmanlıca bağ yok")
-    report_id = row[0].removeprefix("hadis-derlem:")
-    out = lib.hadith(report_id)
-    assert not any("-osmanlica/" in p["id"] for p in out.get("linked_in_works", []))
+    out = lib.hadith(mixed[0].removeprefix("hadis-derlem:"))
+    assert out["linked_in_works"] and not any("-osmanlica/" in p["id"] for p in out["linked_in_works"])
     assert out["ottoman_repeats"] >= 1 and "Ottoman-script" in out["note"]
+    # Yalnız Osmanlıca cümleden bağlı rivayette yerler kalır: tekrar ettiği Türkçe bağ yok (Tur 16, tirmidhi/2670).
+    only = lib.conn.execute(
+        "SELECT target FROM links WHERE file LIKE 'hadis/%' AND file != 'hadis/reading_lead.jsonl'"
+        " AND target LIKE 'hadis-derlem:%' GROUP BY target HAVING sum(source NOT LIKE '%-osmanlica/%') = 0"
+        " LIMIT 1").fetchone()
+    if only is not None:
+        out = lib.hadith(only[0].removeprefix("hadis-derlem:"))
+        assert out["linked_in_works"] and "ottoman_repeats" not in out
+        assert "only in the Ottoman-script volumes" in out["note"]

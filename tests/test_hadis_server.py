@@ -203,3 +203,7 @@ def test_b16_ottoman_volumes_are_not_places_in_the_risale(lib):
     ids = [p["id"] for p in report["in_risale"]]
     assert ids and not any("-osmanlica/" in i for i in ids)
     assert report["ottoman_repeats"] == 1 and "Ottoman-script" in report["in_risale_note"]
+    # Yalnız Osmanlıca cümleden bağlı rivayet: yerler kalır, "tekrar" denmez.
+    only = lib.report("tirmidhi/2670")
+    assert only["in_risale"] and "ottoman_repeats" not in only
+    assert "only in the Ottoman-script volumes" in only["in_risale_note"]
