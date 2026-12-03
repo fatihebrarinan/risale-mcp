@@ -73,6 +73,11 @@ _CUTS = re.compile(r"…|\.\.\.|[()\[\]﴿﴾❋*]|\bالخ\b")
 _ETC_END = re.compile(r"[اٱ]?ل[ً-ْٰ]*خ[ً-ْ]*\W*$")   # sondaki "اَلْخ"
 _AYAH_MARK = re.compile(r"﴿\s*([٠-٩0-9]+)\s*﴾")                                      # Hizb: "…﴿٢﴾"
 _BRACKETED = re.compile(r"﴿([^﴾]*[^\s﴾٠-٩0-9–\-][^﴾]*)﴾")                              # Mesnevî: "﴿ metin ﴾"
+# İbn Hişâm'ın baskısı (Shamela) âyeti ayraçsız yazar, ardına adresini koyar: "… سيل العرم 34: 15", "… 2: 1- 5"
+_ADDRESS_MARK = re.compile(r"(?<![\d:])\s(\d{1,3}):\s?(\d{1,3})(?:\s?[-–]\s?(\d{1,3}))?(?![\d:])")
+_ARABIC_WORD = re.compile(r"[ء-ي٠-٩ٰ-ۓً-ٟ]+")
+ADDRESS_MIN_WORDS = 2    # baskının adresinden önce âyette bulunması gereken en az kelime
+ADDRESS_BACK = 5         # adres son âyeti verir; alıntı en çok bu kadar önceki âyetten başlayabilir
 
 
 def sura_ref(sura: int, start: int, end: int | None = None) -> str:
@@ -189,6 +194,35 @@ class Quran:
             if parts and len(longest := max(parts, key=len)) >= MIN_UNIQUE:
                 hits = {h for h in self.find(longest) if self.contains(parts, h.sura, h.start, h.end)}
                 out.append(Quote(m.start(), m.end(), parts, None, hits.pop() if len(hits) == 1 else None))
+        return out
+
+    def locate_addressed(self, text: str) -> list["Quote"]:
+        """B16 Tur 28 (IS145): baskının kendi adresini taşıyan ayraçsız âyet ("… فأرسلنا عليهم سيل العرم 34: 15").
+        Adres tahmin edilmez, baskının sözüdür; yalnız Kur'ân metniyle doğrulanır: adresin önündeki kelimelerin en uzun
+        sonu, o âyette ya da en çok `ADDRESS_BACK` önceki âyetten başlayarak (iki yazımdan birinde) geçmeli, en az
+        `ADDRESS_MIN_WORDS` kelime ve `MIN_UNIQUE` harf. Tutmayan adres (sayfa, tarih) işaretlenmez. Alıntı yalnız
+        âyetin sözleridir; adres metinde kalır."""
+        out, begin = [], 0
+        for m in _ADDRESS_MARK.finditer(text):
+            sura, last = int(m[1]), int(m[3] or m[2])
+            first = int(m[2]) if m[3] else last
+            if not (1 <= first <= last <= self.counts.get(sura, 0)):
+                begin = m.end()
+                continue
+            words = list(_ARABIC_WORD.finditer(text, begin, m.start()))
+            lo = max(1, first - ADDRESS_BACK)
+            best = None
+            for k in range(1, len(words) + 1):
+                start = words[-k].start()
+                part = skeleton(text[start:m.start()])
+                if not part or not self.contains([part], sura, lo, last):
+                    break
+                best = (k, start, part)
+            if best and best[0] >= ADDRESS_MIN_WORDS and len(best[2]) >= MIN_UNIQUE:
+                hits = [h for h in self.find(best[2], sura) if lo <= h.start and h.end <= last]
+                hit = max(hits, key=lambda h: (h.end, h.start)) if hits else Match(sura, first, last)
+                out.append(Quote(best[1], words[-1].end(), [best[2]], None, hit))
+            begin = m.end()
         return out
 
     def locate_quote(self, text: str, context: tuple[int, int, int] | None) -> Match | None:

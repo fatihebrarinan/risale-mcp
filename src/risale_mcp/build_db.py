@@ -314,6 +314,7 @@ def _insert_arabic(conn: sqlite3.Connection, book: dict, suras: SuraNames, quran
         for p in book["paragraphs"]:            # aslı Arapça eserlerde "﴿ … ﴾" metnin içindedir, ayrı parça değildir
             if p.get("text") and "﴿" in p["text"] and not p.get("arabic"):
                 located += [(p["id"], p["node_id"], -1, 0, q) for q in quran.locate(p["text"])]
+        located += _addressed(book, quran, located)
     if quran and book.get("stops") == "*":    # Badıllı'nın Mesnevî baskısı âyeti "{…}" içine yazar
         located += _parenthesized(book, {}, quran, _BRACED)
     if located:
@@ -337,6 +338,23 @@ def _parenthesized(book: dict, context: dict, quran: Quran, pattern: re.Pattern 
                 continue
             if match := quran.locate_quote(m[1], context.get(p["node_id"])):
                 out.append((p["id"], p["node_id"], -1, 0, Quote(m.start(1), m.end(1), pieces(m[1]), None, match)))
+    return out
+
+
+def _addressed(book: dict, quran: Quran, located: list) -> list:
+    """B16 Tur 28 (IS145): baskının ayraçsız yazıp adresini ardına koyduğu âyetler (İbn Hişâm "… 34: 15", Kurtubî);
+    kaynağın işaretlediği ya da başka yoldan bulunan alıntıyla çakışan alınmaz."""
+    taken: dict[str, list[tuple[int, int]]] = {}
+    for paragraph, _, ord_, offset, q in located:
+        if ord_ < 0:
+            taken.setdefault(paragraph, []).append((offset + q.start, offset + q.end))
+    out = []
+    for p in book["paragraphs"]:
+        if not p.get("text") or not any(ch.isdigit() for ch in p["text"]):
+            continue
+        busy = [(a["start"], a["end"]) for a in p.get("arabic", [])] + taken.get(p["id"], [])
+        out += [(p["id"], p["node_id"], -1, 0, q) for q in quran.locate_addressed(p["text"])
+                if not any(s < q.end and q.start < e for s, e in busy)]
     return out
 
 
