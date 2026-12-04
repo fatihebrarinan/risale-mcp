@@ -556,6 +556,9 @@ commit edilir, aynı veriyi üreten işler sırayla, yayın yalnız `yayin.sh` i
 **Oturum düzeni: tek yol** (kullanıcının kararı, 2026-12-05: "Ben bu workflowa uyum sağlayamadım ve eskisi gibi
 ilerlemek istiyorum."). "Main ve çatallar" düzeni bırakıldı, CLAUDE.md › Çalışma kuralları › Oturum düzeni yalnız
 "bir oturum, bir iş"i anlatır; ortak kurallar (kimlik, aynı veriyi üreten işler sırayla, `yayin.sh`) aynen kaldı.
+Hız için "yardımcı çatal" eklendi (kullanıcı onayladı): uzun ama karar istemeyen parçayı oturum kendisi arka plandaki
+çatala verir, çatal karar vermez, kayıt dosyalarını yazmaz, yayın yapmaz. Eski düzenden kalan 32 çatal worktree'si
+(hepsi master'a alınmıştı) ve dalları silindi.
 
 **CLAUDE.md'nin sadeleştirmesi** (2026-12-03; kullanıcı: "CLAUDE.md çok kalabalıklaşmış", "yeni dosya açmak yerine
 kayıtlara taşımak olur mu?"; kimliği main verir). CLAUDE.md ≈135 bin karakterden (767 satır) ≈54 bine (359 satır) indi. Kalanlar: amaç, iki

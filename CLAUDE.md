@@ -328,6 +328,12 @@ Sunucu kapatılacaksa önce kullanıcıya hatırlatılır.
     kod işleridir. Aynı veriyi üreten işler (aynı profilde `build`, `build_db`, vektör çıkarma, `tool_snapshot`
     kaydı) sırayla: `data/` git dışıdır, bütün worktree'lerde ortaktır; başka bir işle paralel giden işin tarifinde
     "dokunma" listesi olur. `git stash` kullanılmaz, ana depoya push kullanıcıdadır.
+  - **Yardımcı çatal** (kullanıcının kararı, 2026-12-05): işin uzun ama karar istemeyen parçasını (testlerin tamamı,
+    altın sorular, geniş tarama, bağımsız küçük bir düzeltme) oturum kendisi arka planda bir çatala verebilir
+    (Agent, `subagent_type: "fork"`; dosya değiştirecekse `isolation: "worktree"`); kullanıcı oturumla konuşmayı
+    sürdürür, sonucu oturum kısaca özetler. Çatal karar vermez, `PLANLAR.md`/`KAYIT.md`/`CLAUDE.md` yazmaz, yayın
+    yapmaz; dalını oturum kendi dalına alır, çatalın worktree'si iş bitince silinir. Kullanıcıya çatal yönetimi
+    düşmez. İkinci bir iş için ikinci oturum açılırsa o oturum kendi worktree'sinde çalışır.
 - **`data/d1` her adımın sonunda commit ve push edilir** (kullanıcının kararı, 2026-11-19): kendi git deposudur, uzak kopyası özel depo `fatihebrarinan/risale-mcp-taslak`; taslaklar, envanterler ve okumalar yeniden üretilemez. `git -C data/d1 add -A && git -C data/d1 commit -m "…" && git -C data/d1 push`. Sormadan yapılır; ana depoya push kullanıcıdadır.
 
 ## Ne nerede
