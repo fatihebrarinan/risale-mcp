@@ -553,6 +553,10 @@ yol varmış gibi gözükmesin."). CLAUDE.md › Çalışma kuralları › Oturu
 çatallar (2026-12-02'den beri). İkisinde ortak: kimlik almadan önce "Son verilen kimlikler" satırına bakılır ve hemen
 commit edilir, aynı veriyi üreten işler sırayla, yayın yalnız `yayin.sh` ile.
 
+**Oturum düzeni: tek yol** (kullanıcının kararı, 2026-12-05: "Ben bu workflowa uyum sağlayamadım ve eskisi gibi
+ilerlemek istiyorum."). "Main ve çatallar" düzeni bırakıldı, CLAUDE.md › Çalışma kuralları › Oturum düzeni yalnız
+"bir oturum, bir iş"i anlatır; ortak kurallar (kimlik, aynı veriyi üreten işler sırayla, `yayin.sh`) aynen kaldı.
+
 **CLAUDE.md'nin sadeleştirmesi** (2026-12-03; kullanıcı: "CLAUDE.md çok kalabalıklaşmış", "yeni dosya açmak yerine
 kayıtlara taşımak olur mu?"; kimliği main verir). CLAUDE.md ≈135 bin karakterden (767 satır) ≈54 bine (359 satır) indi. Kalanlar: amaç, iki
 gaye, ilkeler, kapsam ve kaynakların özeti, alanlar ve sunucu kuralı, teknik tercihler, klasör yapısı, veri modelinin

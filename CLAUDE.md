@@ -318,28 +318,16 @@ Sunucu kapatılacaksa önce kullanıcıya hatırlatılır.
   master'da olmayan yayındaysa durur. Hedefler ve adımlar `.claude/skills/yayin/SKILL.md`; önce `scripts/yayin.sh
   durum`. `deploy.sh`, `tefsir-sunucu.sh gonder`, `taslak-sunucu.sh gonder` doğrudan çalışmaz (acil: `YAYIN_ELLE=1`,
   yalnız kullanıcı isterse). Kilit elle açılmaz.
-- **Oturum düzeni: iki yol** (kullanıcının kararı, 2026-12-03; ikisi de geçerlidir, kullanıcı hangisiyle
-  çalıştığını söyler ya da konuşmadan anlaşılır; biri öbürünün yerine geçmez):
-  1. **Bir oturum, bir iş:** kullanıcı bir işi tek oturumla konuşur; oturum işi kendisi yapar (kendi worktree'sinde ya
-     da kullanıcı isterse ana kopyada), commit eder, kendi işinin `PLANLAR.md` ve `KAYIT.md` satırlarını kendisi
-     yazar, dalını kullanıcının onayıyla master'a alır ve `scripts/yayin.sh` ile gönderir. Aynı anda başka oturumlar
-     da çalışıyorsa bu dosyalarda yalnız kendi satırlarına dokunur, yazmadan önce master'ın son hâlini alır.
-  2. **Main ve çatallar:** main kullanıcının tek muhatabıdır, ana kopyada (master) durur, kod yazmaz. Bir adımın
-     kararları main'de konuşulur; iş kararlaşınca main onu **çatala** (Agent, `subagent_type: "fork"`,
-     `isolation: "worktree"`) verir: çatal konuşmayı devralır, kendi dalında çalışır, commit eder, main'e rapor verir.
-     Çatal karar gerektiren yere gelirse durur ve main'e döner; main soruları biriktirip kullanıcıya tek mesajda sorar.
-     `PLANLAR.md`, `KAYIT.md` ve `CLAUDE.md`'yi yalnız main yazar (çatal bulgusunu raporunda verir). Çatalın dalını
-     master'a main alır, kullanıcının onayıyla; deploy yalnız main'den, birleştirmeden sonra. Main'in konuştuğu iş
-     "Şimdi" › Şu an'dadır, çatalların süren işleri "Kendi kendine süren"de. Çatallar main'in içinde yaşar, main
-     kapanınca durur: saatler süren işler kullanıcının açtığı ayrı oturumda ya da `d1-arka.sh`'te döner; main onlarla
-     `SendMessage` ile konuşur (`ListAgents` açık oturumları verir). Aynı anda en çok iki üç çatal: darboğaz
-     kullanıcının dikkatidir.
-  - **İki yolda ortak:** yeni iş kimliği almadan önce master'daki `PLANLAR.md`'nin "Son verilen kimlikler" satırına
-    bakılır, kimlik alınınca o satır hemen commit edilir (iki oturum aynı kimliği almasın; main ve çatallar düzeninde
-    kimliği main verir). Paralel gidenler farklı dosyalara dokunan kod işleridir. Aynı veriyi üreten işler (aynı
-    profilde `build`, `build_db`, vektör çıkarma, `tool_snapshot` kaydı) sırayla: `data/` git dışıdır, bütün
-    worktree'lerde ortaktır; başka bir işle paralel giden işin tarifinde "dokunma" listesi olur. `git stash`
-    kullanılmaz, ana depoya push kullanıcıdadır.
+- **Oturum düzeni: bir oturum, bir iş** (kullanıcının kararı, 2026-12-05; "main ve çatallar" düzeni bırakıldı):
+  kullanıcı bir işi tek oturumla konuşur; oturum işi kendisi yapar (kendi worktree'sinde ya da kullanıcı isterse ana
+  kopyada), commit eder, kendi işinin `PLANLAR.md` ve `KAYIT.md` satırlarını kendisi yazar, dalını kullanıcının
+  onayıyla master'a alır ve `scripts/yayin.sh` ile gönderir. Aynı anda başka oturumlar da çalışıyorsa bu dosyalarda
+  yalnız kendi satırlarına dokunur, yazmadan önce master'ın son hâlini alır.
+  - Yeni iş kimliği almadan önce master'daki `PLANLAR.md`'nin "Son verilen kimlikler" satırına bakılır, kimlik
+    alınınca o satır hemen commit edilir (iki oturum aynı kimliği almasın). Paralel gidenler farklı dosyalara dokunan
+    kod işleridir. Aynı veriyi üreten işler (aynı profilde `build`, `build_db`, vektör çıkarma, `tool_snapshot`
+    kaydı) sırayla: `data/` git dışıdır, bütün worktree'lerde ortaktır; başka bir işle paralel giden işin tarifinde
+    "dokunma" listesi olur. `git stash` kullanılmaz, ana depoya push kullanıcıdadır.
 - **`data/d1` her adımın sonunda commit ve push edilir** (kullanıcının kararı, 2026-11-19): kendi git deposudur, uzak kopyası özel depo `fatihebrarinan/risale-mcp-taslak`; taslaklar, envanterler ve okumalar yeniden üretilemez. `git -C data/d1 add -A && git -C data/d1 commit -m "…" && git -C data/d1 push`. Sormadan yapılır; ana depoya push kullanıcıdadır.
 
 ## Ne nerede
