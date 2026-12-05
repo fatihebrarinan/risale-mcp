@@ -36,7 +36,8 @@ Kullanıcının kararları (2026-11-25, `PLANLAR.md` S12): yalnız Risale, model
 - **Kota ve bütçe** (`Limits`, S12.4): kişi günde 10 soru; servis günde 5 $, ayda 100 $, 2 $'da ntfy (konu sunucuda
   `data/sohbet-ntfy`). API anahtarı `ANTHROPIC_API_KEY` (Console'da ayrı çalışma alanı, aylık tavan 100 $); model
   `SOHBET_MODEL` (Haiku 5.5), çaba `SOHBET_EFFORT` (low; D17.4), talimat `SOHBET_TALIMAT` (varsayılan hafif, D17.2;
-  `bugunku` eskisi). `golden` ölçümü aboneliği kullanır, anahtarı alt sürece
+  `bugunku` eskisi). Başka sağlayıcının modeli (`deepseek-*`, `gpt-*`) yalnız ölçüm içindir, `serve`
+  reddeder (D17.5, `saglayici.py`). `golden` ölçümü aboneliği kullanır, anahtarı alt sürece
   geçirmez.
 - **Hesapsız soru** (S17.2): girişsiz kök adres sohbeti açar; kimlik rastgele çerez `sohbet_misafir` (30 gün),
   `usage.email` o gün `misafir:<özet>`, sonra `misafir` (`forget_guests`). Sınırlar `Limits.guest_*`: tarayıcı başına
@@ -121,10 +122,18 @@ STREAM_ATTEMPTS = 2           # akış ortasında kopan bağlantıda tur bir kez
 TIMEOUT = {"total": 300.0, "read": 60.0, "connect": 10.0}
 
 # $ / milyon token: (girdi, çıktı); Haiku 5.5'te istem 100 bin tokeni aşınca ikinci fiyat. Önbelleğe yazma girdinin
-# 1,25 katı, okuma 0,1 katı (yaklaşık; asıl fatura Console'dadır).
+# 1,25 katı, okuma 0,1 katı (yaklaşık; asıl fatura sağlayıcının panelindedir). D17.5: öbür sağlayıcılar ölçüm için
+# (`saglayici.py`; fiyatlar sağlayıcıların sayfalarından, 2026-12-05); DeepSeek'te yoğun olmayan saatin fiyatı,
+# yoğun saatte iki katı (`DEEPSEEK_PEAK`).
 PRICES = {"claude-haiku-5-5": ((0.10, 0.50), (0.50, 2.50), 100_000),
-          "claude-sonnet-5-5": ((2.00, 10.00), (2.00, 10.00), 10**9)}
+          "claude-sonnet-5-5": ((2.00, 10.00), (2.00, 10.00), 10**9),
+          "deepseek-flash": ((0.15, 0.60), (0.15, 0.60), 10**9),
+          "deepseek-v4-pro": ((0.66, 1.98), (0.66, 1.98), 10**9),
+          "gpt-6-luna": ((0.10, 0.50), (0.10, 0.50), 10**9)}
 CACHE_WRITE, CACHE_READ = 1.25, 0.10
+# Anthropic dışında önbelleğe yazma ek ücretsiz; okuma oranı modelin kendi fiyatından (0,003/0,15; 0,022/0,66; 0,01/0,10)
+CACHE_RATES = {"deepseek-flash": (1.0, 0.02), "deepseek-v4-pro": (1.0, 1 / 30), "gpt-6-luna": (1.0, 0.10)}
+DEEPSEEK_PEAK = ((1, 4), (6, 10))     # UTC saatleri, pazartesi–cuma (Çin'in resmî tatilleri hariç; hesaba katılmaz)
 
 INLINE_QUOTE = re.compile(r"[\"“]([^\"“”]{8,})[\"”]\s*$")
 # Düz metne yazılmış kimlik ya da cümle numarası: "(sozler/1/c016)", "(c033)", "(c034–c036)", "sozler/1/c016"
@@ -1906,6 +1915,12 @@ def correction(problems: list[dict]) -> str:
 
 # ---------------------------------------------------------------- maliyet
 
+def deepseek_peak(now: "datetime | None" = None) -> bool:
+    from datetime import datetime, timezone
+    now = now or datetime.now(timezone.utc)
+    return now.weekday() < 5 and any(a <= now.hour < b for a, b in DEEPSEEK_PEAK)
+
+
 def cost(model: str, usage) -> float:
     (inp, out), (long_in, long_out), threshold = PRICES.get(model, PRICES[MODEL])
     write = getattr(usage, "cache_creation_input_tokens", 0) or 0
@@ -1913,7 +1928,10 @@ def cost(model: str, usage) -> float:
     prompt = usage.input_tokens + write + read
     if prompt > threshold:
         inp, out = long_in, long_out
-    return (usage.input_tokens * inp + write * inp * CACHE_WRITE + read * inp * CACHE_READ
+    if model.startswith("deepseek-") and deepseek_peak():
+        inp, out = inp * 2, out * 2
+    rate_write, rate_read = CACHE_RATES.get(model, (CACHE_WRITE, CACHE_READ))
+    return (usage.input_tokens * inp + write * inp * rate_write + read * inp * rate_read
             + usage.output_tokens * out) / 1e6
 
 
@@ -3848,12 +3866,10 @@ async def make_example(chat: "Chat", question: str, out: Path | None = None, lib
     print(f"\n{out} · {tally.tools} araç, ≈{tally.cost:.4f} $, {time.time() - start:.0f} sn, denetim {done['checks']}")
 
 
-def _client():
-    import anthropic
-    if not os.environ.get("ANTHROPIC_API_KEY"):
-        raise SystemExit("ANTHROPIC_API_KEY yok (.env)")
-    return anthropic.AsyncAnthropic(timeout=anthropic.Timeout(TIMEOUT["total"], read=TIMEOUT["read"],
-                                                              connect=TIMEOUT["connect"]))
+def _client(model: str | None = None):
+    """Modelin sağlayıcısının istemcisi (D17.5, `saglayici.py`); varsayılan `SOHBET_MODEL`."""
+    from risale_mcp import saglayici
+    return saglayici.client(model or os.environ.get("SOHBET_MODEL", MODEL), TIMEOUT)
 
 
 def _library():
@@ -4000,6 +4016,10 @@ def main(argv: list[str] | None = None) -> None:
     config, settings = Config.from_env(), Settings.from_env()
     if args.command == "serve":
         import uvicorn
+        from risale_mcp.saglayici import provider
+        if provider(settings.model) != "anthropic":      # D17.5: başka sağlayıcı yalnız ölçüm için
+            raise SystemExit(f"{settings.model} yalnız ölçüm içindir: okuyucunun sorusu başka sağlayıcıya giderse "
+                             "sohbetin ve çatının gizlilik sayfaları değişmeli (saglayici.py)")
         store = Store()
         chat = Chat(_library(), _client(), config, settings)
         app = build(chat, store, sohbet_hesap.mailer_from_env(config, args.dev), config, Limits.from_env())
