@@ -79,9 +79,11 @@ Haber ve kararlar ilgili işin maddesine ya da "Bekleyen"e yazılır. `tests/tes
 `KAYIT.md` › "Sıradaki'nin notları".
 - **Şu an: D17** (sohbette hafif talimat ve düşük çaba): D17.1–D17.4 bitti, hafif talimat ve çaba `low` sohbetin
   varsayılanı, yayında (2026-12-05, `2e6711b`). Sırada D17.5 (model karşılaştırması: aynı ölçü seti ve hafif
-  talimatla DeepSeek Flash, DeepSeek V4 Pro, GPT-6 Luna, Sonnet 5.5; kullanıcı API anahtarlarını hazırlıyor).
+  talimatla DeepSeek Flash, DeepSeek V4 Pro, GPT-6 Luna, Sonnet 5.5): ölçüm bitti, kullanıcının yan yana okuması
+  bekleniyor (`lab.ayinedar.org/d17-5-modeller.html`).
   D18 (kısa cevap, fıkıh, mezhep) D17'den sonra. B18 üçüncü sırada: B18.1 yayında (2026-12-03, `95efc1d`), sırada veri paketi çatalı (B18.2) ve B18.3'ün kararları.
-- **Kullanıcıdan beklenen:** E9/E10'un Yenilikler taslağı (`yenilikler/2026-12-02-siyer-ve-fikih`); A6'nın okuması (lab.ayinedar.org › Okumalar › `a6-orneklem`: her tefsirden 6 lemma ve
+- **Kullanıcıdan beklenen:** D17.5'in yan yana okuması (`lab.ayinedar.org/d17-5-modeller.html`, gizli kipte harfli
+  düğmeler); E9/E10'un Yenilikler taslağı (`yenilikler/2026-12-02-siyer-ve-fikih`); A6'nın okuması (lab.ayinedar.org › Okumalar › `a6-orneklem`: her tefsirden 6 lemma ve
   Elmalılı'dan 12 paragraf); `b3-sinir-kor` okuması artık gerekmiyor (model bölmesi bırakıldı). İki duyuru taslağı okunup yayımlanır (önizleme lab.ayinedar.org › Okumalar › Yazı
   taslakları; `python3 scripts/site-uret.py yayinla yenilikler/<ad> --gonder`): `arapca-metnin-turkcesi`,
   `eski-kelimelerin-anlami`, `konunun-gectigi-yerler`. "Bekleyen"deki cevaplar gelince haber; dizin metinleri başvurular sonuçlanınca
@@ -201,14 +203,21 @@ Tefsir verisine D5 kuyruğu durunca tek dokunuş (B3, E6): D5 2026-11-30'da bitt
     - **Bağlantı:** DeepSeek'in Anthropic uyumlu adresi var (`https://api.deepseek.com/anthropic`; `claude-haiku*`
       ve `claude-sonnet*` adları `deepseek-flash`'a, `claude-opus*` `deepseek-v4-pro`'ya gider; `cache_control` ve
       `mcp_servers` yok sayılır, `output_config.effort` geçer). Sohbet araçları kendisi çağırdığı için istemciye
-      adres ve anahtar vermek yeter. GPT-6 Luna için OpenAI istemcisi gerekir (araç çağrısı ve mesaj biçimi farklı;
-      önce OpenAI'nin uyumlu bir adresi var mı bakılır). Anahtarlar `.env`'de (`DEEPSEEK_API_KEY`, `OPENAI_API_KEY`).
-      `sohbet.PRICES` yeni modelleri ve DeepSeek'in yoğun saatini tanır.
+      adres ve anahtar vermek yeter. GPT-6 Luna Responses API uyarlayıcısıyla (Chat Completions araçla düşünme
+      çabasını birlikte kabul etmiyor). Ayrıntı `saglayici.py` başında; `serve` Anthropic dışını reddeder.
+      Anahtarlar `.env`'de (`DEEPSEEK_API_KEY`, `OPENAI_API_KEY`). `sohbet.PRICES` yeni modelleri ve DeepSeek'in
+      yoğun saatini tanır.
     - **Bakılan:** D17.3'ünkiler (ilk paragraf, devam sorusu, yorum, samimiyet, süre, token, maliyet) ve ayrıca
       alıntının bayt bayt doğruluğu (`problems`), Arapçada bozulma ve yabancı harf, araç çağrılarının yerindeliği.
     - **Gizlilik ayrı karardır:** DeepSeek'in gizlilik politikası veriyi Çin'de saklayıp işlediğini ve kişisel veriyi
       eğitimde kullanabileceğini söyler (API şartları ayrı, okunmadı). Deneme yerelde, ölçü setiyle yapılır, okuyucu
       verisi gitmez. Sohbet Anthropic dışı bir sağlayıcıya geçerse sohbetin ve çatının gizlilik sayfaları değişir.
+    - **Ölçüm** (2026-12-05, 27 cevap her model, yoğun olmayan saat; betik `data/interim/d17/modeller.sh`, klasörler
+      `modeller.txt`): medyan süre, medyan çıktı tokenı, soru başına araç, toplam maliyet, doğrulanamayan alıntı,
+      cevabın medyan kelimesi: Haiku 17,5 sn, 2.361, 3,7, 0,094 $, 0, 347; Luna 12,6 sn, 560, 4,1, 0,043 $, 0
+      (bir düşen işaret), 193; DeepSeek Flash 39,1 sn, 5.968, 11,3, 0,193 $, 2, 777; DeepSeek V4 Pro 26,9 sn,
+      2.553, 5,2, 0,428 $, 2, 449; Sonnet 17,0 sn, 1.417, 2,1, 1,281 $, 1, 311. Kesilen tur yok. Haiku bir kez
+      olmayan bir aracı çağırdı (`isaratul-icaz-placeholder`). Karar kullanıcının okumasından sonra.
 - D18 **Sohbette kısa cevap, fıkıhta kitabın hükmü, hatırlanan mezhep** (kullanıcının kararları, 2026-12-03;
   D17'den 2026-12-05'te ayrıldı, D17'nin hafif talimatının üzerine kurulur). Ayrım: **net cevap hüküm değildir.**
   Model kendi ağzından hüküm vermez, tefsir yapmaz, hadise derece vermez, ama eserin ve kitabın açık cevabını açıkça
