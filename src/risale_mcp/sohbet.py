@@ -36,8 +36,9 @@ Kullanıcının kararları (2026-11-25, `PLANLAR.md` S12): yalnız Risale, model
 - **Kota ve bütçe** (`Limits`, S12.4): kişi günde 10 soru; servis günde 5 $, ayda 100 $, 2 $'da ntfy (konu sunucuda
   `data/sohbet-ntfy`). API anahtarı `ANTHROPIC_API_KEY` (Console'da ayrı çalışma alanı, aylık tavan 100 $); model
   `SOHBET_MODEL` (Haiku 5.5), çaba `SOHBET_EFFORT` (low; D17.4), talimat `SOHBET_TALIMAT` (varsayılan hafif, D17.2;
-  `bugunku` eskisi). Başka sağlayıcının modeli (`deepseek-*`, `gpt-*`) yalnız ölçüm içindir, `serve`
-  reddeder (D17.5, `saglayici.py`). `golden` ölçümü aboneliği kullanır, anahtarı alt sürece
+  `bugunku` eskisi). Başka sağlayıcının modeli (`deepseek-*`, `gpt-*`) varsayılan olamaz, `serve`
+  reddeder (D17.5, `saglayici.py`). İzinli hesap (`SOHBET_MODEL_SECEN`) cevabın modelini sayfada seçer
+  (`CHOOSABLE`, D17.6); seçilen model tura (`turns.model`) ve kullanım satırına yazılır. `golden` ölçümü aboneliği kullanır, anahtarı alt sürece
   geçirmez.
 - **Hesapsız soru** (S17.2): girişsiz kök adres sohbeti açar; kimlik rastgele çerez `sohbet_misafir` (30 gün),
   `usage.email` o gün `misafir:<özet>`, sonra `misafir` (`forget_guests`). Sınırlar `Limits.guest_*`: tarayıcı başına
@@ -131,6 +132,9 @@ PRICES = {"claude-haiku-5-5": ((0.10, 0.50), (0.50, 2.50), 100_000),
           "deepseek-v4-pro": ((0.66, 1.98), (0.66, 1.98), 10**9),
           "gpt-6-luna": ((0.10, 0.50), (0.10, 0.50), 10**9)}
 CACHE_WRITE, CACHE_READ = 1.25, 0.10
+# D17.6 (kullanıcının kararı, 2026-12-05): izinli hesap (`SOHBET_MODEL_SECEN`) cevabı hangi modelle alacağını seçer;
+# öbür herkes varsayılanla (`MODEL`) sorar, sorusu Anthropic dışına gitmez. Sıra sayfadaki sıradır.
+CHOOSABLE = {"claude-haiku-5-5": "Haiku", "deepseek-flash": "DeepSeek Flash", "gpt-6-luna": "GPT-6 Luna"}
 # Anthropic dışında önbelleğe yazma ek ücretsiz; okuma oranı modelin kendi fiyatından (0,003/0,15; 0,022/0,66; 0,01/0,10)
 CACHE_RATES = {"deepseek-flash": (1.0, 0.02), "deepseek-v4-pro": (1.0, 1 / 30), "gpt-6-luna": (1.0, 0.10)}
 DEEPSEEK_PEAK = ((1, 4), (6, 10))     # UTC saatleri, pazartesi–cuma (Çin'in resmî tatilleri hariç; hesaba katılmaz)
@@ -1950,6 +1954,7 @@ class Tally:
     survey_places: list | None = None              # S13.13: taramanın bütün yerleri (modele gitmez, sona eklenir)
     survey_libraries: dict | None = None          # S15.2: taramanın öbür kütüphanelerdeki adayları (modele gitmez)
     libraries: tuple = ()                          # S13.17: bu soruda açık olan öbür kütüphaneler
+    model: str = ""                                # D17.6: cevabı yazan model (seçilebilir; boşsa varsayılan)
 
     def add(self, model: str, usage) -> None:
         self.rounds += 1
@@ -2177,6 +2182,7 @@ class Chat:
         # Eser kimliğiyle okunabilir; MCP eklentisi değişmez (kendi Library'si).
         library.search_excluded = library.search_excluded | SEARCH_EXCLUDED
         self.client = client
+        self.clients = {settings.model: client}     # D17.6: seçilen modelin istemcisi ilk kullanımda kurulur
         self.config = config
         self.settings = settings
         self.server = create_server(library, profile="genel")
@@ -2270,8 +2276,15 @@ class Chat:
             question = f"[Page note, not the reader's words. {instructions}]\n\n" + question
         return out + [{"role": "user", "content": question}]
 
-    def _params(self, tools: list[dict], messages: list[dict], system: str | None = None) -> dict:
-        return {"model": self.settings.model, "max_tokens": MAX_TOKENS,
+    def client_for(self, model: str):
+        if model not in self.clients:
+            from risale_mcp import saglayici
+            self.clients[model] = saglayici.client(model, TIMEOUT)
+        return self.clients[model]
+
+    def _params(self, tools: list[dict], messages: list[dict], system: str | None = None,
+                model: str | None = None) -> dict:
+        return {"model": model or self.settings.model, "max_tokens": MAX_TOKENS,
                 "system": [{"type": "text", "text": system or self.system, "cache_control": {"type": "ephemeral"}}],
                 "tools": tools, "messages": messages, "cache_control": {"type": "ephemeral"},
                 "output_config": {"effort": self.settings.effort}}
@@ -2434,14 +2447,15 @@ class Chat:
 
     async def ask(self, history: list[dict], question: str, tally: Tally | None = None,
                   mode: str | None = None, libraries=(), risale_base: bool = False, risale_off: bool = False,
-                  groups=()) -> AsyncIterator[tuple[str, dict]]:
+                  groups=(), model: str | None = None) -> AsyncIterator[tuple[str, dict]]:
         """(olay, veri) üretir; sonuncusu `done` ya da `error`. `tally` kullanım satırı için doldurulur. `mode`: kip
         (S13.12, `kipler.py`); yoksa serbest soru; "otomatik" (S15.3): kuralların seçtiği kip (`yonlendirici.py`),
         kural tutmazsa serbest soru. `libraries`: okuyucunun açtığı öbür kütüphaneler (S13.17). `risale_base` (S15.3):
         okuyucunun kalıcı "Risale-i Nur'dan" seçimi açıkken bu soru için başka bir kip seçildi: tarama yalnız Risale'de,
         âyet ve hadis çalışması yalnız kendi kütüphanesiyle (kullanıcının kararı, 2026-11-30). `risale_off` (B15.6):
         genel sayfada okuyucu Risale'yi kapattı ("Risale-i Nur'dan" kipi ve kalıcı seçimi yine açar; öbür kütüphane
-        açık değilse yok sayılır). `groups` (B15.7): kapalı klasik gruplar; hepsi kapalıysa klasik kapalıdır."""
+        açık değilse yok sayılır). `groups` (B15.7): kapalı klasik gruplar; hepsi kapalıysa klasik kapalıdır.
+        `model` (D17.6): seçilen model; yoksa varsayılan. Seçme izni soru ucunda denetlenir."""
         from risale_mcp.kutuphaneler import closed_groups, closed_works, klasik_works_by_group
         from risale_mcp import kipler
         kip, auto, scope_risale = kipler.get(mode), None, False
@@ -2464,6 +2478,7 @@ class Chat:
         if risale_off:                                    # B15.6: Risale'yi anan soru da kapalı Risale'ye gitmez
             scope_risale = False
         tally = tally if tally is not None else Tally()
+        tally.model = model or self.settings.model
         # kipin açtıkları da (âyet: tefsir); konuşmada işareti geçen kütüphane de açık kalır (âyet çalışmasından sonra
         # takip sorusu tefsiri okuyabilsin)
         chosen = self.chosen(tuple(libraries or ()) + kip.libraries + used_libraries(history))
@@ -2543,7 +2558,8 @@ class Chat:
                            **({"closed_groups": list(groups)} if groups else {}),
                            "problems": checked.counts["unverified"], "corrected": corrected, "checks": checked.counts,
                            "steps": tally.steps, "reads": reads(tally.calls),
-                           "usage": {"cost": round(tally.cost, 5), "tools": tally.tools, "rounds": tally.rounds}}
+                           "usage": {"cost": round(tally.cost, 5), "tools": tally.tools, "rounds": tally.rounds},
+                           "model": tally.model}
             return
 
     async def _loop(self, tools: list[dict], messages: list[dict], tally: Tally, system: str | None = None,
@@ -2556,7 +2572,9 @@ class Chat:
             message = None
             for attempt in range(STREAM_ATTEMPTS):
                 try:
-                    async with self.client.messages.stream(**self._params(tools, messages, system)) as stream:
+                    model = tally.model or self.settings.model
+                    async with self.client_for(model).messages.stream(
+                            **self._params(tools, messages, system, model)) as stream:
                         async for event in stream:
                             if event.type == "text" and event.text:
                                 yield "delta", {"text": event.text}
@@ -2569,7 +2587,7 @@ class Chat:
                     logging.warning("sohbet: akış koptu (%s), tur yeniden", type(error).__name__)
                     yield "clear", {}
                     yield "status", {"text": "Bağlantı yenileniyor…"}
-            tally.add(self.settings.model, message.usage)
+            tally.add(tally.model or self.settings.model, message.usage)
             messages.append({"role": "assistant", "content": message.content})
             uses = [b for b in message.content if b.type == "tool_use"]
             if message.stop_reason == "refusal":
@@ -2898,6 +2916,9 @@ class Limits:
     guest_questions: int = 3
     guest_ip: int = 10
     guest_daily: float = 2.0
+    # D17.6: cevabın modelini seçebilen hesaplar (`SOHBET_MODEL_SECEN`, virgülle; kullanıcının kararı, 2026-12-05:
+    # yalnız kendi hesabı). Sorusu seçtiği sağlayıcıya gider; öbür hesapların isteğindeki model reddedilir.
+    choosers: frozenset = frozenset()
 
     @classmethod
     def from_env(cls) -> "Limits":
@@ -2910,11 +2931,20 @@ class Limits:
                    guest_ip=int(os.environ.get("SOHBET_MISAFIR_BAGLANTI", d.guest_ip)),
                    guest_daily=float(os.environ.get("SOHBET_MISAFIR_BUTCE", d.guest_daily)),
                    unlimited=frozenset(sohbet_hesap.norm_email(e) for e in
-                                       os.environ.get("SOHBET_SINIRSIZ", "").split(",") if e.strip()))
+                                       os.environ.get("SOHBET_SINIRSIZ", "").split(",") if e.strip()),
+                   choosers=frozenset(sohbet_hesap.norm_email(e) for e in
+                                      os.environ.get("SOHBET_MODEL_SECEN", "").split(",") if e.strip()))
 
     def counted(self, email: str) -> bool:
         """Bu hesabın günlük soru sınırı var mı?"""
         return email not in self.unlimited
+
+    def models(self, email: str) -> list[dict]:
+        """D17.6: bu hesabın seçebileceği modeller (anahtarı olanlar); izinsiz hesapta boş."""
+        if email not in self.choosers:
+            return []
+        from risale_mcp.saglayici import KEYS, provider
+        return [{"id": m, "label": label} for m, label in CHOOSABLE.items() if os.environ.get(KEYS[provider(m)])]
 
 
 TZ = "Europe/Istanbul"
@@ -3084,13 +3114,13 @@ class Conversations:
         if not self.owned(email, ident):
             return None
         rows = self.store._run("SELECT n, ts, question, raw, markdown, sources, corrected, feedback, steps, reads, "
-                               "mode, libraries, auto FROM "
+                               "mode, libraries, auto, model FROM "
                                "turns WHERE conversation = ? ORDER BY n", (ident,))
         return [{"n": r["n"], "ts": r["ts"], "q": r["question"], "a": r["raw"], "markdown": r["markdown"],
                  "sources": json.loads(r["sources"]), "corrected": bool(r["corrected"]), "feedback": r["feedback"],
                  "steps": json.loads(r["steps"] or "[]"), "r": None if r["reads"] is None else json.loads(r["reads"]),
                  "mode": r["mode"] or "serbest", "libraries": json.loads(r["libraries"] or "[]"),
-                 **({"auto": True} if r["auto"] else {})}
+                 **({"auto": True} if r["auto"] else {}), **({"model": r["model"]} if r["model"] else {})}
                 for r in rows]
 
     def get(self, email: str, ident: str) -> dict | None:
@@ -3114,12 +3144,12 @@ class Conversations:
                 n = c.execute("SELECT COALESCE(MAX(n) + 1, 0) FROM turns WHERE conversation = ?", (ident,)).fetchone()[0]
                 c.execute("UPDATE conversations SET updated = ? WHERE id = ? AND email = ?", (now, ident, email))
             c.execute("INSERT INTO turns (conversation, n, ts, question, raw, markdown, sources, corrected, steps, "
-                      "reads, mode, libraries, auto) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                      "reads, mode, libraries, auto, model) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
                       (ident, n, now, question.strip(), done["raw"], done["markdown"],
                        json.dumps(done["sources"], ensure_ascii=False), int(bool(done.get("corrected"))),
                        json.dumps(done.get("steps") or [], ensure_ascii=False),
                        json.dumps(done.get("reads") or [], ensure_ascii=False), done.get("mode") or "serbest",
-                       json.dumps(done.get("libraries") or []), int(bool(done.get("auto")))))
+                       json.dumps(done.get("libraries") or []), int(bool(done.get("auto"))), done.get("model")))
         return ident, n
 
     def rename(self, email: str, ident: str, title: str) -> bool:
@@ -3512,6 +3542,9 @@ def routes(chat: Chat, store: Store, config: Config, limits: Limits = Limits()):
             libraries = chat.chosen(body.get("libraries"))         # S13.17: bilinmeyen ya da olmayan atılır
             risale_off = bool(body.get("risale_off"))              # B15.6: genel sayfada Risale kapalı
             groups = body.get("closed_groups") or []                # B15.7: kapalı klasik gruplar
+            model = body.get("model") or None                       # D17.6: yalnız izinli hesap seçer
+            if model is not None and model not in {m["id"] for m in limits.models(email)}:
+                return JSONResponse({"error": "Bu model seçilemez."}, status_code=403, headers=headers)
             conversation = None if visitor else body.get("conversation")
             if conversation is not None:
                 conversation = str(conversation)[:64]
@@ -3536,19 +3569,23 @@ def routes(chat: Chat, store: Store, config: Config, limits: Limits = Limits()):
         job = jobs[email] = Job(question, mode, libraries, conversation)
         job.task = asyncio.create_task(answer(job, email, history, question, mode, libraries, conversation, keep,
                                               client_ip(request) if visitor else None, risale_base, risale_off,
-                                              groups))
+                                              groups, model))
         return deliver(email, job, 0)
 
     async def answer(job: Job, email: str, history: list, question: str, mode: str, libraries: list,
                      conversation: str | None, keep: bool, ip: str | None = None, risale_base: bool = False,
-                     risale_off: bool = False, groups=()) -> None:
+                     risale_off: bool = False, groups=(), model: str | None = None) -> None:
         """Cevabı yazar; sayfa bağlantısı kopsa da sürer (B13). Hak yalnız biten cevaptan düşer (`asked_today`)."""
         tally, start, outcome, done = Tally(), time.time(), "cancelled", None
         try:
             async for event, data in chat.ask(history, question, tally, mode, libraries, risale_base, risale_off,
-                                              groups):
+                                              groups, model):
                 if event == "done":
                     outcome, done = "done", data
+                    if model is not None:              # D17.6: seçen hesabın sayfası cevabın altına yazar
+                        data["seconds"] = round(time.time() - start, 1)
+                    else:
+                        data.pop("model", None)
                     left = None if email.startswith(GUEST) else remaining(email)    # misafire hak söylenmez
                     data["remaining"] = None if left is None else max(0, left - 1)
                     data["questions"] = None if email.startswith(GUEST) else allowed(email)
@@ -3575,7 +3612,7 @@ def routes(chat: Chat, store: Store, config: Config, limits: Limits = Limits()):
             job.finish()
             if outcome != "refused":
                 before = spent(store)
-                log_usage(store, email, chat.settings.model, tally, time.time() - start, outcome, done)
+                log_usage(store, email, tally.model or chat.settings.model, tally, time.time() - start, outcome, done)
                 if ip is not None and outcome == "done":
                     guest_ips.add(ip)
                 forget_guests(store)
@@ -3649,7 +3686,8 @@ def routes(chat: Chat, store: Store, config: Config, limits: Limits = Limits()):
         if email.startswith(GUEST):                     # S17.2: hesapsız: saklama yok, rehber tarayıcıda
             return reply({"guest": True, "keep": False, "questions": None, "remaining": None})
         return reply({"email": email, "keep": convs.keeps(email), "tour": convs.tour_seen(email),
-                      "questions": limits.questions if limits.counted(email) else None, "remaining": remaining(email)})
+                      "questions": limits.questions if limits.counted(email) else None, "remaining": remaining(email),
+                      **({"models": m, "model": chat.settings.model} if (m := limits.models(email)) else {})})
 
     async def settings(request: Request):
         email = user(request)
@@ -4018,8 +4056,8 @@ def main(argv: list[str] | None = None) -> None:
         import uvicorn
         from risale_mcp.saglayici import provider
         if provider(settings.model) != "anthropic":      # D17.5: başka sağlayıcı yalnız ölçüm için
-            raise SystemExit(f"{settings.model} yalnız ölçüm içindir: okuyucunun sorusu başka sağlayıcıya giderse "
-                             "sohbetin ve çatının gizlilik sayfaları değişmeli (saglayici.py)")
+            raise SystemExit(f"{settings.model} varsayılan olamaz: okuyucunun sorusu başka sağlayıcıya giderse "
+                             "sohbetin ve çatının gizlilik sayfaları değişmeli (saglayici.py; seçim SOHBET_MODEL_SECEN)")
         store = Store()
         chat = Chat(_library(), _client(), config, settings)
         app = build(chat, store, sohbet_hesap.mailer_from_env(config, args.dev), config, Limits.from_env())

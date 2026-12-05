@@ -1732,3 +1732,39 @@ def test_d17_2_hadith_file_counts_as_read_in_the_earlier_note():
     """D17.2: devam sorusunun sayfa notunda hadis dosyası okunmuş sayılır (model kendini gereksiz düzeltiyordu)."""
     note = sohbet.reads_note(1, ["hadith_file(saying=Kolaylaştırın)", "hadith_file(saying=x) -> error"])
     assert note.count(sohbet.HADITH_FILE_READ) == 1 and note.startswith("Answer 1: hadith_file(saying=Kolaylaştırın) =")
+
+
+@needs_db
+def test_model_choice(library, tmp_path, monkeypatch):
+    """D17.6: yalnız izinli hesap modeli seçer; seçilen modelin istemcisi ve fiyatı, tura ve kullanım satırına yazılır."""
+    from starlette.testclient import TestClient
+    from risale_mcp.sohbet_hesap import Config, LogMailer, Store
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "x")
+    monkeypatch.setenv("DEEPSEEK_API_KEY", "x")
+    monkeypatch.setenv("OPENAI_API_KEY", "")
+    store = Store(tmp_path / "s.db")
+    for email in ("a@b.co", "c@d.co"):
+        code, _ = store.new_code(email, 10)
+        store.redeem(email, code, "uzun-bir-parola")
+    default, chosen = FakeClient([]), FakeClient([reply(text_block(f'> "{TEXT_32}" [[{C32}]]'))])
+    chat = sohbet.Chat(library, default, Config())
+    chat.clients["deepseek-flash"] = chosen
+    limits = sohbet.Limits(choosers=frozenset({"a@b.co"}))
+    app = sohbet.build(chat, store, LogMailer(tmp_path / "e.log"), Config(), limits)
+    web = TestClient(app, base_url="https://testserver")
+    web.cookies.set("sohbet_oturum", store.open_session("a@b.co"))
+    status = web.get("/sohbet/api/durum").json()
+    assert [m["id"] for m in status["models"]] == ["claude-haiku-5-5", "deepseek-flash"]     # Luna'nın anahtarı yok
+    assert status["model"] == sohbet.MODEL
+    assert web.post("/sohbet/api/sor", json={"question": "q", "model": "gpt-6-luna"}).status_code == 403
+    r = web.post("/sohbet/api/sor", json={"question": "Dokuzuncu Hakikat?", "model": "deepseek-flash"})
+    assert '"model": "deepseek-flash"' in r.text and '"seconds": ' in r.text
+    assert chosen.calls and chosen.calls[0]["model"] == "deepseek-flash" and not default.calls
+    assert store._run("SELECT model FROM usage")[0]["model"] == "deepseek-flash"
+    ident = web.get("/sohbet/api/konusmalar").json()["conversations"][0]["id"]
+    assert web.get("/sohbet/api/konusma", params={"id": ident}).json()["turns"][0]["model"] == "deepseek-flash"
+    other = TestClient(app, base_url="https://testserver")
+    other.cookies.set("sohbet_oturum", store.open_session("c@d.co"))
+    assert "models" not in other.get("/sohbet/api/durum").json()
+    assert other.post("/sohbet/api/sor", json={"question": "q", "model": "deepseek-flash"}).status_code == 403
+    assert other.post("/sohbet/api/sor", json={"question": "q", "model": sohbet.MODEL}).status_code == 403

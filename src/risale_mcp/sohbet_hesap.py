@@ -244,7 +244,8 @@ ADDED_COLUMNS = {"usage": {**{c: "INTEGER" for c in ("fixed", "dropped", "leaks"
                  "turns": {"steps": "TEXT", "reads": "TEXT",
                            "mode": "TEXT",           # S13.12: turun kipi (serbest, tarama…)
                            "libraries": "TEXT",      # S13.17: turda açık öbür kütüphaneler, JSON
-                           "auto": "INTEGER"}}       # S15.3: kipi Otomatik mod seçti (cevabın başındaki not)
+                           "auto": "INTEGER",        # S15.3: kipi Otomatik mod seçti (cevabın başındaki not)
+                           "model": "TEXT"}}         # D17.6: okuyucunun seçtiği model (seçmediyse boş)
 
 
 def norm_email(email: str) -> str:

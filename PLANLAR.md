@@ -79,11 +79,11 @@ Haber ve kararlar ilgili işin maddesine ya da "Bekleyen"e yazılır. `tests/tes
 `KAYIT.md` › "Sıradaki'nin notları".
 - **Şu an: D17** (sohbette hafif talimat ve düşük çaba): D17.1–D17.4 bitti, hafif talimat ve çaba `low` sohbetin
   varsayılanı, yayında (2026-12-05, `2e6711b`). Sırada D17.5 (model karşılaştırması: aynı ölçü seti ve hafif
-  talimatla DeepSeek Flash, DeepSeek V4 Pro, GPT-6 Luna, Sonnet 5.5): ölçüm bitti, kullanıcının yan yana okuması
-  bekleniyor (`lab.ayinedar.org/d17-5-modeller.html`).
+  talimatla DeepSeek Flash, DeepSeek V4 Pro, GPT-6 Luna, Sonnet 5.5): ölçüm bitti. Kullanıcı DeepSeek Flash'ı çok
+  beğendi, Sonnet ve V4 Pro'yu parasına değmez buldu, ama karar kullanımla verilecek: D17.6 (kendi hesabında model
+  seçimi) yazıldı, yayın onayı bekleniyor.
   D18 (kısa cevap, fıkıh, mezhep) D17'den sonra. B18 üçüncü sırada: B18.1 yayında (2026-12-03, `95efc1d`), sırada veri paketi çatalı (B18.2) ve B18.3'ün kararları.
-- **Kullanıcıdan beklenen:** D17.5'in yan yana okuması (`lab.ayinedar.org/d17-5-modeller.html`, gizli kipte harfli
-  düğmeler); E9/E10'un Yenilikler taslağı (`yenilikler/2026-12-02-siyer-ve-fikih`); A6'nın okuması (lab.ayinedar.org › Okumalar › `a6-orneklem`: her tefsirden 6 lemma ve
+- **Kullanıcıdan beklenen:** D17.6'nın yayın onayı, sonra sohbeti kendi hesabında modelleri seçerek kullanmak; E9/E10'un Yenilikler taslağı (`yenilikler/2026-12-02-siyer-ve-fikih`); A6'nın okuması (lab.ayinedar.org › Okumalar › `a6-orneklem`: her tefsirden 6 lemma ve
   Elmalılı'dan 12 paragraf); `b3-sinir-kor` okuması artık gerekmiyor (model bölmesi bırakıldı). İki duyuru taslağı okunup yayımlanır (önizleme lab.ayinedar.org › Okumalar › Yazı
   taslakları; `python3 scripts/site-uret.py yayinla yenilikler/<ad> --gonder`): `arapca-metnin-turkcesi`,
   `eski-kelimelerin-anlami`, `konunun-gectigi-yerler`. "Bekleyen"deki cevaplar gelince haber; dizin metinleri başvurular sonuçlanınca
@@ -218,6 +218,14 @@ Tefsir verisine D5 kuyruğu durunca tek dokunuş (B3, E6): D5 2026-11-30'da bitt
       (bir düşen işaret), 193; DeepSeek Flash 39,1 sn, 5.968, 11,3, 0,193 $, 2, 777; DeepSeek V4 Pro 26,9 sn,
       2.553, 5,2, 0,428 $, 2, 449; Sonnet 17,0 sn, 1.417, 2,1, 1,281 $, 1, 311. Kesilen tur yok. Haiku bir kez
       olmayan bir aracı çağırdı (`isaratul-icaz-placeholder`). Karar kullanıcının okumasından sonra.
+    - **Okuma** (kullanıcı, 2026-12-05): DeepSeek Flash'ın cevapları "kapsamlı, cana yakın ve çok iyi
+      tertiplenmiş"; Sonnet ve V4 Pro parasına değmez. Ama "bu böyle oturup karar verilecek bir iş değil": D17.6.
+  - D17.6 **Kendi hesabında model seçimi** (kullanıcının kararları, 2026-12-05): izinli hesap (`SOHBET_MODEL_SECEN`,
+    `.env.sunucu`; yalnız kullanıcının hesabı) soru kutusunun üstündeki seçiciden Haiku, DeepSeek Flash ya da GPT-6
+    Luna'yı seçer, seçim tarayıcıda hatırlanır, her cevabın altında model, süre ve yaklaşık maliyet yazılır, model
+    tura ve kullanım satırına girer. Öbür hesaplar değişmez (sunucu isteklerindeki modeli reddeder), gizlilik
+    sayfaları değişmez. "Başka modelle yeniden sor" düğmesi yok. Arapçanın Türkçesi Haiku'da kalır. Kullanımdan
+    sonra karar: varsayılan model değişirse gizlilik sayfaları da değişir (DeepSeek veriyi Çin'de saklar).
 - D18 **Sohbette kısa cevap, fıkıhta kitabın hükmü, hatırlanan mezhep** (kullanıcının kararları, 2026-12-03;
   D17'den 2026-12-05'te ayrıldı, D17'nin hafif talimatının üzerine kurulur). Ayrım: **net cevap hüküm değildir.**
   Model kendi ağzından hüküm vermez, tefsir yapmaz, hadise derece vermez, ama eserin ve kitabın açık cevabını açıkça

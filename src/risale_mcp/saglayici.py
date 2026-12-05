@@ -14,9 +14,12 @@ değişmez. Sağlayıcı modelin adından seçilir (`SOHBET_MODEL`):
   mesaja döner. Çaba `reasoning.effort`'a gider. `store: false`: modelin düşünme kaydı şifreli döner
   (`reasoning.encrypted_content`), son mesajda `openai_item` bloğu olarak durur ve sonraki turda geri verilir.
 
-**Yalnız ölçüm içindir:** `sohbet serve` Anthropic dışı modeli reddeder. Okuyucunun sorusu başka sağlayıcıya
-giderse sohbetin ve çatının gizlilik sayfaları değişmelidir (CLAUDE.md); DeepSeek veriyi Çin'de saklar. Ölçüm
-yerelde, ölçü setinin sorularıyla yapılır (`sohbet dene`, `sohbet olc`, `sohbet sor`).
+**Okuyucular için değildir:** `sohbet serve`'ün varsayılan modeli Anthropic'in olmalıdır. Okuyucunun sorusu başka
+sağlayıcıya giderse sohbetin ve çatının gizlilik sayfaları değişmelidir (CLAUDE.md); DeepSeek veriyi Çin'de saklar.
+Başka sağlayıcı iki yerde kullanılır: yerel ölçüm (`sohbet dene`, `olc`, `sor`; `SOHBET_MODEL`) ve D17.6'da izinli
+hesabın kendi seçimi (`SOHBET_MODEL_SECEN`, `sohbet.CHOOSABLE`; kullanıcının kararı, 2026-12-05: yalnız kendi
+hesabı, modelleri kendi kullanımıyla karşılaştırmak için). İzin soru ucunda denetlenir, öbür hesapların isteğindeki
+model reddedilir. Arapçanın Türkçesi (`tercume.py`) her zaman varsayılan istemcidedir.
 
 Fiyatlar `sohbet.PRICES`'tadır (sağlayıcıların sayfalarından, 2026-12-05); DeepSeek'in yoğun saatinde iki katı.
 """

@@ -35,7 +35,8 @@ function focusInput() { if (finePointer.matches) els.input.focus(); }
 
 // S15.3: `base` okuyucunun kalıcı seçimi (Otomatik ya da "Risale-i Nur'dan"), `mode` bu sorunun kipi: öbür kipler
 // tek soru sürer, sonra `base`'e dönülür (kullanıcının kararı, 2026-11-30)
-const state = { keep: true, questions: null, remaining: null, conversations: [], mode: "otomatik", base: "otomatik" };
+const state = { keep: true, questions: null, remaining: null, conversations: [], mode: "otomatik", base: "otomatik",
+  models: [], model: null };
 // S17.2: hesapsız okuyucu: konuşma yalnız tarayıcıda, rehber tarayıcıda, ayarlarda hesap yerine kayıt ve giriş
 const GUEST = document.body.dataset.misafir === "1";
 const GUEST_TOUR = "sohbet:rehber-goruldu";
@@ -1059,6 +1060,7 @@ function renderTurn(turn) {
     answer.innerHTML = markdown(turn.markdown, refs);
     renderSources(box, turn.sources);
     if (turn.corrected) box.append(el("p", "alt-bilgi", "Alıntılar denetimde düzeltildi."));
+    if (turn.model && state.models.length) box.append(el("p", "alt-bilgi model-bilgi", esc(modelLine(turn))));
     if (!turn.example) {
       const fb = feedbackBox(turn);
       fb.querySelector(".geri-satir").insertBefore(shareButton(turn), fb.querySelector(".geri-durum"));
@@ -2239,6 +2241,7 @@ async function ask(question, resume = null) {
     : state.keep ? { question: turn.q } : { question: turn.q, history: owner.turns.map((t) => ({ q: t.q, a: t.a, r: t.r })) };
   body.mode = turn.mode;
   body.libraries = turn.libraries;
+  if (state.models.length) body.model = turn.model || state.model;       // D17.6: yalnız izinli hesapta
   if (state.base === RISALE_ONLY && turn.mode !== RISALE_ONLY) body.risale = true;    // S15.3
   if (!resume && turn.risale_off) body.risale_off = true;                              // B15.6
   if (!resume && state.closedGroups.length && turn.libraries.includes("klasik")) body.closed_groups = [...state.closedGroups];   // B15.7
@@ -2268,6 +2271,7 @@ async function ask(question, resume = null) {
       finished = true;
       Object.assign(turn, { markdown: data.markdown, sources: data.sources, corrected: data.corrected,
         steps: data.steps || [] });
+      if (data.model) Object.assign(turn, { model: data.model, seconds: data.seconds, cost: data.usage && data.usage.cost });
       if (data.mode) turn.mode = data.mode;            // S15.3: Otomatik'in seçtiği kip
       if (data.auto) turn.auto = true;
       if (data.conversation) {
@@ -2548,6 +2552,32 @@ $("rehber-bildirim-basla").addEventListener("click", () => startTour());
 $("rehber-bildirim-kapat").addEventListener("click", dismissTourNotice);
 $("rehber-bildirim-sonra").addEventListener("click", dismissTourNotice);
 
+// ------------------------------------------------------------ model seçimi (D17.6)
+
+// Yalnız izinli hesapta (`SOHBET_MODEL_SECEN`): sunucu `durum`da seçilebilen modelleri verir; seçim tarayıcıda
+// hatırlanır, her soruyla gider, cevabın altına model, süre ve yaklaşık maliyet yazılır.
+const MODEL_KEY = "sohbet_model";
+
+function modelLine(turn) {
+  const m = state.models.find((x) => x.id === turn.model);
+  const parts = [m ? m.label : turn.model];
+  if (typeof turn.seconds === "number") parts.push(`${Math.round(turn.seconds)} sn`);
+  if (typeof turn.cost === "number") parts.push(`${turn.cost.toFixed(4).replace(".", ",")} $`);
+  return parts.join(" · ");
+}
+
+function renderModelChoice() {
+  const sel = $("model-sec");
+  if (!state.models.length) { sel.hidden = true; return; }
+  sel.innerHTML = state.models.map((m) => `<option value="${esc(m.id)}">${esc(m.label)}</option>`).join("");
+  sel.value = state.model;
+  sel.hidden = false;
+  sel.onchange = () => {
+    state.model = sel.value;
+    try { localStorage.setItem(MODEL_KEY, state.model); } catch { /* yalnız bu sayfada */ }
+  };
+}
+
 // ------------------------------------------------------------ açılış
 
 async function start() {
@@ -2559,6 +2589,13 @@ async function start() {
   try {
     const s = await api("durum");
     Object.assign(state, { keep: s.keep, questions: s.questions, remaining: s.remaining, tourSeen: s.tour !== false });
+    if (Array.isArray(s.models) && s.models.length) {
+      let saved = null;
+      try { saved = localStorage.getItem(MODEL_KEY); } catch { /* yok */ }
+      state.models = s.models;
+      state.model = s.models.some((m) => m.id === saved) ? saved : s.model;
+      renderModelChoice();
+    }
     if (s.guest) {
       try { state.tourSeen = localStorage.getItem(GUEST_TOUR) === "1"; } catch { state.tourSeen = true; }
     }

@@ -297,6 +297,9 @@ main > * { max-width: 760px; margin-left: auto; margin-right: auto; }
   padding: 3px 8px; border: 0; border-radius: 8px; background: none; color: var(--muted); cursor: pointer;
   text-align: right; min-width: 0; }
 .kutuphane-isaret:hover { color: var(--fg); background: var(--soft); }
+.model-sec { font: inherit; font-size: .8rem; padding: 3px 6px; border: 1px solid var(--line); border-radius: 8px;
+  background: var(--bg); color: var(--fg); }
+.model-sec[hidden] { display: none; }
 .kutuphane-isaret svg { flex: none; width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.4; }
 .kutuphane-isaret[hidden] { display: none; }
 .kutuphane-isaret #kutuphane-ad { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

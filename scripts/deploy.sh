@@ -21,7 +21,8 @@
 # Ayrıştırma ve veritabanı kurulumu bu bilgisayarda yapılır; ham veri sunucuya gitmez. Sunucudaki `data/auth.db`
 # (hesaplar, oturumlar, kullanım kaydı) asıl kopyadır, bu betik onu ezmez; sohbetin `data/sohbet.db`'si de öyle.
 # `.env`'den yalnızca VOYAGE_API_KEY ve sohbetin anahtarları (ANTHROPIC_API_KEY, SCW_SECRET_KEY, SCW_PROJECT_ID), sınırsız
-# hesapları (SOHBET_SINIRSIZ) ve öbür kütüphanelerin iç erişim adresleri (SOHBET_HADIS_URL, SOHBET_TEFSIR_URL,
+# hesapları (SOHBET_SINIRSIZ), model seçen hesaplar ve onların anahtarları (SOHBET_MODEL_SECEN, DEEPSEEK_API_KEY,
+# OPENAI_API_KEY; D17.6) ve öbür kütüphanelerin iç erişim adresleri (SOHBET_HADIS_URL, SOHBET_TEFSIR_URL,
 # SOHBET_KLASIK_URL; S13.17; `.env.sunucu`'dan) gider.
 # Sunucu: Hetzner CAX11 (Helsinki, Ubuntu 24.04), kullanıcı `risale`, servis `risale-mcp` (makinelerin tarifi `KAYIT.md` › S13.15).
 #
@@ -46,7 +47,7 @@ send_ayinedar() {
 }
 CODE_ONLY=0; HADIS=0; SITE_ONLY=0; SOHBET_ONLY=0
 # Sunucuya giden .env satırları; S13.17: sohbetin öbür kütüphanelerinin iç erişim adresleri
-ENV_KEYS='^(VOYAGE_API_KEY|ANTHROPIC_API_KEY|SCW_SECRET_KEY|SCW_PROJECT_ID|SOHBET_SINIRSIZ|SOHBET_HADIS_URL|SOHBET_TEFSIR_URL|SOHBET_KLASIK_URL|SOHBET_GOOGLE_ID|SOHBET_GOOGLE_SECRET)='
+ENV_KEYS='^(VOYAGE_API_KEY|ANTHROPIC_API_KEY|SCW_SECRET_KEY|SCW_PROJECT_ID|SOHBET_SINIRSIZ|SOHBET_HADIS_URL|SOHBET_TEFSIR_URL|SOHBET_KLASIK_URL|SOHBET_GOOGLE_ID|SOHBET_GOOGLE_SECRET|SOHBET_MODEL_SECEN|DEEPSEEK_API_KEY|OPENAI_API_KEY)='
 # Yalnız sunucuda geçerli satırlar `.env.sunucu`'dadır (git dışı; yerel `.env`'e konmaz, yoksa yerel denemeler de
 # sunucunun adreslerini kullanırdı: hadisin 127.0.0.1:8001'i yalnız orada açık)
 server_env() { grep -hE "$ENV_KEYS" .env $( [[ -f .env.sunucu ]] && echo .env.sunucu ) || true; }
@@ -81,7 +82,7 @@ if [[ $SOHBET_ONLY == 1 ]]; then
     [[ -n "$changed" || $env_same == 0 ]] || { echo "sunucudakiyle aynı: gönderilecek bir şey yok"; exit 0; }
     # Çalışan kodu etkileyen ama sohbetin olmayan dosya: tam yol (--code), araç çıktısı kaydıyla
     other=$(grep -E '^(src/|pyproject\.toml$|uv\.lock$|docs/.*\.service$|docs/Caddyfile$)' <<<"$changed" \
-        | grep -vE '^src/risale_mcp/(sohbet\.py|sohbet_hesap\.py|sohbet_dene\.py|dosya\.py|kipler\.py|kutuphaneler\.py|ayet_dosyasi\.py|ayet_isareti\.py|sayac\.py|paylasim\.py|hadis_dosyasi\.py|tarama_kutuphaneler\.py|yonlendirici\.py|yerler\.py|tercume\.py|sohbet_assets/)' || true)
+        | grep -vE '^src/risale_mcp/(sohbet\.py|sohbet_hesap\.py|sohbet_dene\.py|dosya\.py|kipler\.py|kutuphaneler\.py|ayet_dosyasi\.py|ayet_isareti\.py|sayac\.py|paylasim\.py|hadis_dosyasi\.py|tarama_kutuphaneler\.py|yonlendirici\.py|yerler\.py|tercume\.py|saglayici\.py|sohbet_assets/)' || true)
     if [[ -n "$other" ]]; then
         echo "sohbetin dışında çalışan kod değişmiş; --code ile gönderin (araç çıktısı kaydıyla):"
         sed 's/^/  /' <<<"$other"
