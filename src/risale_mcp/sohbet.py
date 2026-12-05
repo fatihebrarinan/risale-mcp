@@ -35,7 +35,8 @@ Kullanıcının kararları (2026-11-25, `PLANLAR.md` S12): yalnız Risale, model
 
 - **Kota ve bütçe** (`Limits`, S12.4): kişi günde 10 soru; servis günde 5 $, ayda 100 $, 2 $'da ntfy (konu sunucuda
   `data/sohbet-ntfy`). API anahtarı `ANTHROPIC_API_KEY` (Console'da ayrı çalışma alanı, aylık tavan 100 $); model
-  `SOHBET_MODEL` (Haiku 5.5), çaba `SOHBET_EFFORT` (medium), talimat `SOHBET_TALIMAT` (`hafif`: D17.2). `golden` ölçümü aboneliği kullanır, anahtarı alt sürece
+  `SOHBET_MODEL` (Haiku 5.5), çaba `SOHBET_EFFORT` (low; D17.4), talimat `SOHBET_TALIMAT` (varsayılan hafif, D17.2;
+  `bugunku` eskisi). `golden` ölçümü aboneliği kullanır, anahtarı alt sürece
   geçirmez.
 - **Hesapsız soru** (S17.2): girişsiz kök adres sohbeti açar; kimlik rastgele çerez `sohbet_misafir` (30 gün),
   `usage.email` o gün `misafir:<özet>`, sonra `misafir` (`forget_guests`). Sınırlar `Limits.guest_*`: tarayıcı başına
@@ -99,7 +100,7 @@ ASSETS = Path(__file__).parent / "sohbet_assets"
 GUEST_COOKIE = "sohbet_misafir"   # S17.2: hesapsız okuyucunun rastgele kimliği (yalnız günlük hak sayımı için)
 GUEST_DAYS = 30
 MODEL = "claude-haiku-5-5"
-EFFORT = "medium"
+EFFORT = "low"                 # D17.4 (kullanıcının kararı, 2026-12-05; önce medium)
 MAX_TOKENS = 16000
 MAX_TOOL_CALLS = 20           # soru başına
 MAX_ROUNDS = 14               # soru başına model çağrısı (düzeltme dahil)
@@ -207,7 +208,7 @@ AI's answers: never speak as the author or in his name, and never present your w
 
 # D17.2 (kullanıcının kararları, 2026-12-05): hafif ve samimi talimat. Biçim kuralları kalkar (cevabın sırası, "Yorum"
 # başlığı ve çiti, kütüphanelerin sırası, sabit kapanış), kaynağa bağlılık kuralları aynen kalır (ortak bloklar, işaret,
-# alıntı, âyet, katmanlar). `SOHBET_TALIMAT=hafif` ile seçilir; ölçüm D17.3, varsayılan kararı D17.4. `GENERAL_SHAPE`'in
+# alıntı, âyet, katmanlar). D17.4'ten beri varsayılan; eskisi `SOHBET_TALIMAT=bugunku` (karşılaştırma için). `GENERAL_SHAPE`'in
 # değiştirdiği cümleler burada da aynen durur (genel sayfa ikisinde de aynı yoldan kurulur).
 SHAPE_LIGHT = """\
 The answer:
@@ -253,7 +254,7 @@ AI's answers: never speak as the author or in his name, and never present your w
 
 ORDER_GENERAL_LIGHT = """\
 Sources: the Qur'an and the Sunna are the ground; those who explain them come after them.
-- Open with the answer itself, in your own words, not with a library's or an author's name: do not frame the whole \
+- Open with the answer itself, in your own words, never with a library's or an author's name: do not frame the whole \
 answer as one work's view (in Turkish "Risale-i Nur'a göre…", "Gazâlî'ye göre…") unless the question asks what that \
 work or author says. Name each work where its words come ("Gazâlî İhyâ'da şöyle der:").
 - Bring in only what the question needs: a verse or a report of the Prophet when one bears directly on the \
@@ -2127,15 +2128,15 @@ class Settings:
     # S14.4: genel sayfa (Kur'ân ve Sünnet merkezli talimat, "Risale-i Nur'dan" kipi). S14.6'ya kadar kapalı:
     # yayında bugünkü sayfa sürer (`SOHBET_GENEL=1` ile açılır, ölçüm ve yerel deneme)
     general: bool = False
-    # D17.2: hafif ve samimi talimat (`SOHBET_TALIMAT=hafif`); ölçülene kadar bugünkü talimat varsayılan
-    light: bool = False
+    # D17.2: hafif ve samimi talimat; D17.4 (kullanıcının kararı, 2026-12-05): varsayılan, eskisi `SOHBET_TALIMAT=bugunku`
+    light: bool = True
 
     @classmethod
     def from_env(cls) -> "Settings":
         return cls(model=os.environ.get("SOHBET_MODEL", MODEL), effort=os.environ.get("SOHBET_EFFORT", EFFORT),
                    model_fix=os.environ.get("SOHBET_MODEL_FIX", "") not in ("", "0"),
                    general=os.environ.get("SOHBET_GENEL", "") not in ("", "0"),
-                   light=os.environ.get("SOHBET_TALIMAT", "") == "hafif")
+                   light=os.environ.get("SOHBET_TALIMAT", "hafif") != "bugunku")
 
 
 SEARCH_EXCLUDED = frozenset({"hizbul-kuranil-muazzam"})

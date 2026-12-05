@@ -1725,7 +1725,7 @@ def test_light_instructions_keep_grounding():
         verse = kipler.text(kipler.get("ayet"), general, True)
         assert "with short headings" not in verse and "say so plainly" not in verse
     assert kipler.text(kipler.get("tarama"), True, True) == kipler.get("tarama").general_instructions
-    assert sohbet.Settings().light is False                 # ölçülene kadar bugünkü talimat varsayılan
+    assert sohbet.Settings().light is True and sohbet.EFFORT == "low"     # D17.4: varsayılan
 
 
 def test_d17_2_hadith_file_counts_as_read_in_the_earlier_note():

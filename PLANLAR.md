@@ -77,8 +77,8 @@ Sıra kullanıcının kararıdır. Sıranın ve "Sıradaki"nin tarihli geçmiş 
 süren**. Biten adım buraya yazılmaz ("Son adım", "Önceki adım" yok): "Biten"e tek satır, ayrıntısı `KAYIT.md`'ye.
 Haber ve kararlar ilgili işin maddesine ya da "Bekleyen"e yazılır. `tests/test_planlar.py` denetler. Eski notlar
 `KAYIT.md` › "Sıradaki'nin notları".
-- **Şu an: D17** (sohbette hafif talimat ve düşük çaba; kapsam 2026-12-05): D17.1 ölçü seti (kullanıcının
-  "Kolaylaştırın" konuşması ve devam sorulu konuşmalar), D17.2 hafif ve samimi talimat, sonra üç hâl ölçülür.
+- **Şu an: D17** (sohbette hafif talimat ve düşük çaba): D17.1–D17.4 bitti, hafif talimat ve çaba `low` sohbetin
+  varsayılanı (2026-12-05). Sırada D17.5 (aynı hafif talimatla Sonnet, ayrı deneme).
   D18 (kısa cevap, fıkıh, mezhep) D17'den sonra. B18 üçüncü sırada: B18.1 yayında (2026-12-03, `95efc1d`), sırada veri paketi çatalı (B18.2) ve B18.3'ün kararları.
 - **Kullanıcıdan beklenen:** E9/E10'un Yenilikler taslağı (`yenilikler/2026-12-02-siyer-ve-fikih`); A6'nın okuması (lab.ayinedar.org › Okumalar › `a6-orneklem`: her tefsirden 6 lemma ve
   Elmalılı'dan 12 paragraf); `b3-sinir-kor` okuması artık gerekmiyor (model bölmesi bırakıldı). İki duyuru taslağı okunup yayımlanır (önizleme lab.ayinedar.org › Okumalar › Yazı
@@ -171,8 +171,21 @@ Tefsir verisine D5 kuyruğu durunca tek dokunuş (B3, E6): D5 2026-11-30'da bitt
     (`SOHBET_EFFORT`, kod değişmez); (b) hafif talimat, çaba `low` (fark talimattan mı çabadan mı ayrılamazsa hafif
     talimat `medium` eklenir). Bakılan: devam sorusunda tekrar ve zorlama var mı, yorum açılıyor mu, konuşma samimi
     mi, ilk paragraf soruyu cevaplıyor mu, süre, token, maliyet; atıf denetiminin sonucu (`problems`) kötüleşmemeli.
-  - D17.4 **Karar ve yayın:** ölçü kullanıcının yan yana okumasıdır (hakem model yok). Kullanıcı varsayılanı seçer,
-    yayın `yayin.sh` ile.
+    **Sonuç** (2026-12-05; 27 cevap, Haiku; set `tests/golden/sohbet_konusmalar/d17.txt`, döküm
+    `data/interim/d17/haller.txt`, yan yana `lab.ayinedar.org/d17-tur2.html`, sayfa `scripts/d17-karsilastir.py`):
+    medyan süre 26 → 20 (`low`) → 18 sn (hafif), modelin tokenı 4.813 → 3.082 → 2.473, araç 6,2 → 4,7 → 3,8,
+    maliyet 0,19 → 0,11 $; atıf sorunu yok. Kullanıcı gizli kipte altı sorunun beşinde hafifi seçti ("kısa ve öz",
+    "net", "kaynakçalı"). Hafifin ilk turundaki kusurlar ve ikinci turun düzeltmeleri (kullanıcının kararları): (1)
+    "Yorum" başlığı kalkınca modelin örnek cümleleri "⚠ kaynağı gösterilmemiş söz" aldı (5 → 10): talimat değil sayfa
+    çözer, hafifte düz yazının bütünü Yorum bölgesidir (S14.8; işaretsiz blok yine uyarı alır) → 0. (2) Blok alıntı
+    önemli değil, söylenen işaretle desteklenir: "bir ila üç alıntı" yerine işaret. (3) Hadis dosyası Risale'de yer
+    yokken "Risale'yi anma" notunu modele yazıyordu, model onu "Risale'de bulamadım" diye aktarıyordu: hafifte not
+    gitmez; `risale_find_hadith` yalnız soru Risale'yi sorunca. (4) Devam sorusunun notunda hadis dosyası okunmuş
+    sayılır (model "o kaynakları okumadan yazmışım" diye kendini düzeltiyordu). İkinci tur: token 2.131, ⚠ 0,
+    maliyet 0,09 $; kullanıcı hafif 2'yi seçti. Kalanlar: kendi kurallarından söz etme yer yer ("hüküm vermiyorum"),
+    "bir âlime danışın" kapanışı (D18), bir kez önceki sözünü düzelten devam cevabı (izlenir).
+  - D17.4 **Karar ve yayın** (kullanıcının kararı, 2026-12-05): hafif talimat ve çaba `low` sohbetin varsayılanı
+    (`sohbet.EFFORT`, `Settings.light`); eskisi `SOHBET_TALIMAT=bugunku` ile seçilir. Yayın `yayin.sh sohbet`.
   - D17.5 **Sonnet** (kullanıcının kararı, 2026-12-05: Haiku'daki iyileşme görüldükten sonra, ayrı): aynı hafif
     talimatla `SOHBET_MODEL=claude-sonnet-5-5`, yorumların nasıl değiştiği ve maliyeti.
   - Hız hâlâ sorunsa ancak sonra başka sağlayıcı (Gemini) denenir: ayrı gider, ayrı anahtar, soru başka sağlayıcıya
