@@ -77,9 +77,9 @@ Sıra kullanıcının kararıdır. Sıranın ve "Sıradaki"nin tarihli geçmiş 
 süren**. Biten adım buraya yazılmaz ("Son adım", "Önceki adım" yok): "Biten"e tek satır, ayrıntısı `KAYIT.md`'ye.
 Haber ve kararlar ilgili işin maddesine ya da "Bekleyen"e yazılır. `tests/test_planlar.py` denetler. Eski notlar
 `KAYIT.md` › "Sıradaki'nin notları".
-- **Şu an: D17** (sohbette önce kısa cevap; kullanıcının kararları, 2026-12-03): avam soru seti ve "önce kısa cevap"
-  talimatı yazılır, bugünkü, (a) ve (b) hâli `sohbet olc` ile ölçülür, kullanıcı yan yana okur.
-  B18 ikinci sırada: B18.1 yayında (2026-12-03, `95efc1d`), sırada veri paketi çatalı (B18.2) ve B18.3'ün kararları.
+- **Şu an: D17** (sohbette hafif talimat ve düşük çaba; kapsam 2026-12-05): D17.1 ölçü seti (kullanıcının
+  "Kolaylaştırın" konuşması ve devam sorulu konuşmalar), sonra bugünkü hâl, `low` çaba ve hafif talimat ölçülür.
+  D18 (kısa cevap, fıkıh, mezhep) D17'den sonra. B18 üçüncü sırada: B18.1 yayında (2026-12-03, `95efc1d`), sırada veri paketi çatalı (B18.2) ve B18.3'ün kararları.
 - **Kullanıcıdan beklenen:** E9/E10'un Yenilikler taslağı (`yenilikler/2026-12-02-siyer-ve-fikih`); A6'nın okuması (lab.ayinedar.org › Okumalar › `a6-orneklem`: her tefsirden 6 lemma ve
   Elmalılı'dan 12 paragraf); `b3-sinir-kor` okuması artık gerekmiyor (model bölmesi bırakıldı). İki duyuru taslağı okunup yayımlanır (önizleme lab.ayinedar.org › Okumalar › Yazı
   taslakları; `python3 scripts/site-uret.py yayinla yenilikler/<ad> --gonder`): `arapca-metnin-turkcesi`,
@@ -98,7 +98,8 @@ Haber ve kararlar ilgili işin maddesine ya da "Bekleyen"e yazılır. `tests/tes
   Bakara'nın sonunda kendisi durdu, hizmet kapalı: Pro kotasını yemez).
 - **Kendi kendine süren:** yok.
 
-Sıra (kullanıcının kararı, 2026-12-03): D17 başa (okuyucular geri dönmüyor, önce ucuz ve ölçülebilir deneme).
+Sıra (kullanıcının kararı, 2026-12-05): D17'den kısa cevap, fıkıh ve mezhep D18'e ayrıldı, hemen ardından.
+Önceki (2026-12-03): D17 başa (okuyucular geri dönmüyor, önce ucuz ve ölçülebilir deneme).
 Önceki (2026-11-30): S21'den sonra S13.19.2 (lügat, bitti) ve S13.19.3 (devamını oku), siyerden (E9)
 önce: erişilebilirlik özellikleri, özellikle İslâmî terimlere yabancı okuyucu için yeni kaynak eklemekten önemli.
 Önceki (2026-11-28 akşam): S13.21 sıradan çıktı, süreçtir ("Yön"); S13.18 ve S14.7 tek yeni iş
@@ -109,45 +110,80 @@ Tefsir verisine D5 kuyruğu durunca tek dokunuş (B3, E6): D5 2026-11-30'da bitt
 
 | Sıra | Kimlik | İş | Eski adı |
 |---:|---|---|---|
-| 1 | D17 | Sohbette önce kısa cevap: hafif talimat, düşük çaba, fıkıhta kitabın hükmü, hatırlanan mezhep | |
-| 2 | B18 | Gece turlarının (B16 Tur 4–30) kararları ve düzeltmeleri: yayın, veri paketi, 27 karar | |
-| 3 | B19 | Hadis tarafında ertelenenler: künye kuralları, Tirmizî'nin hükmü, çözülmeyen bağlar, eşleme | |
-| 4 | S13.19.4 | Defter: alıntıyı kişisel deftere kaydetmek | S13 (9) |
-| 5 | S13.19.5 | Okuma platformuyla bağ ("bu bölüm hakkında sor") | S13 (6) |
-| 6 | S13.19.6 | Cevap uzunluğu: kısa ya da ayrıntılı | S13 (9) |
-| 7 | E8 | Külliyatın Arapça tercümesi (İhsan Kasım; risaleoku'nun izni, 2026-11-23): ayrıştırma, bölüm eşlemesi, Sîret-i Zâtiyye mecmua, Arapça arama | |
-| 8 | S13.20 | Arapça ve İngilizce arayüz (E8'in ehil okuyucusu ikisini birlikte sınar) | S13 (10) |
-| 9 | B12 | Anlamsal dizinin bellekteki Python yapılarını sıkıştırmak (sunucunun belleği daralırsa öne alınır) | |
+| 1 | D17 | Sohbette hafif talimat ve düşük çaba (biçim kuralları kalkınca, çaba düşünce; Sonnet ayrı adım) | |
+| 2 | D18 | Sohbette kısa cevap, fıkıhta kitabın hükmü, hatırlanan mezhep | |
+| 3 | B18 | Gece turlarının (B16 Tur 4–30) kararları ve düzeltmeleri: yayın, veri paketi, 27 karar | |
+| 4 | B19 | Hadis tarafında ertelenenler: künye kuralları, Tirmizî'nin hükmü, çözülmeyen bağlar, eşleme | |
+| 5 | S13.19.4 | Defter: alıntıyı kişisel deftere kaydetmek | S13 (9) |
+| 6 | S13.19.5 | Okuma platformuyla bağ ("bu bölüm hakkında sor") | S13 (6) |
+| 7 | S13.19.6 | Cevap uzunluğu: kısa ya da ayrıntılı | S13 (9) |
+| 8 | E8 | Külliyatın Arapça tercümesi (İhsan Kasım; risaleoku'nun izni, 2026-11-23): ayrıştırma, bölüm eşlemesi, Sîret-i Zâtiyye mecmua, Arapça arama | |
+| 9 | S13.20 | Arapça ve İngilizce arayüz (E8'in ehil okuyucusu ikisini birlikte sınar) | S13 (10) |
+| 10 | B12 | Anlamsal dizinin bellekteki Python yapılarını sıkıştırmak (sunucunun belleği daralırsa öne alınır) | |
 
-- D17 **Sohbette önce kısa cevap** (kullanıcının kararları, 2026-12-03). Sebep: okuyucular geri dönmüyor (soru
-  sormuş 24 hesabın 22'si yalnız bir gün sordu, 👍/👎 hiç yok) ve cevap yavaş (son iki haftanın 153 sorusunda medyan
-  27 sn, %90'ı 47 sn; medyan 4 model turu, 7 araç, ≈4.700 çıktı tokenı: süre araçlarda değil modelin yazdığı tokenda;
-  Haiku 5.5, çaba `medium`). Kullanıcının teşhisi: kaynaktan okunmadan cevaplanabilen soruyu genel modeller zaten
-  cevaplıyor, kaynak gereken soruda ise bizimki konuyu dolaştırıyor, gereksiz kaynak okuyor, basit soruda bile "hüküm
-  veremem" deyip âlime ya da müftüye yönlendiriyor. Bugünkü hâliyle akademik çalışan %1 için iyi, hızlı ve net bir
-  şey isteyen çoğunluk için değil ("Hadi Âyinedâr'a soralım" bir tartışmayı bitirmiyor). Ayrım: **net cevap hüküm
-  değildir.** Model kendi ağzından hüküm vermez, tefsir yapmaz, hadise derece vermez, ama eserin ve kitabın açık
-  cevabını açıkça söyler. Aynı soruya iki cevabın farklı olması kusur değil, tenevvüye de uyar. MCP, `read.` ve
-  `lab.` değişmez, değişen sohbetin varsayılanıdır.
-  - **Kararlar** (2026-12-03): (1) cevabın en başında **"kısa cevap"** durur (soruyu birkaç cümlede cevaplar, eserin
-    ya da kitabın sözüne dayanır), geri kalanı bugünkü gibi görünür. Her soru kısa cevapla açıklanamaz, ayrıntı
-    kalır. Tıklayınca açılan ayrıntı ileride (S13.19.6). (2) Fıkıhta kişisel soru da kitapların net hükmüyle
-    cevaplanır ("Hanefî mezhebinde bozar [1]"), müftüye yönlendirme yalnız karmaşık, kişiye özel durumlarda (miras
-    hesabı, boşanma gibi) kalır. Bugünkü kurallar: sohbetin kapsam kuralı (`sohbet.py`, "personal or legal rulings"
-    sayfanın dışında sayılıyor) ve klasik talimatının 7. maddesi (`server.py`, "their own case" müftüye). Klasik
-    kuralı ortak bloktaysa klasik eklentisi de değişir (yayında beklenen fark). (3) **Mezhep** kullanıcıya bir kez
-    sorulur ve hatırlanır, o mezhep önce gelir, öbürleri istenirse. Hesapta saklanacaksa saklanan veri değişir:
-    sohbetin ve çatının gizlilik sayfaları da değişir (hesapsız okuyucu için tarayıcıda).
-  - İki değişken ayrı ayrı ölçülür: (a) bugünkü talimat, çaba `low` (`SOHBET_EFFORT`, kod değişmez); (b) "önce kısa
-    cevap" talimatı, çaba `low`. (b)'de **kaynağa bağlılık kuralları kalır** (tam alıntı, atıf, metin ve yorum
-    ayrımı, meal nâşirin, hadiste hüküm yok; `server.py`'deki ortak bloklar, MCP talimatı bayt bayt aynı), **biçim
-    kuralları gevşer** (iki başlıklı kalıp, "hayata dönüş" kısmı, "şunu yapma" listeleri, basit soruda araç sayısı).
-  - Ölçü: avamın soracağı türden 10–15 soru (gündelik fıkıh, inanç, "Risale'de X nedir?") ve bugünkü setten birkaçı,
-    `sohbet olc` ile bugünkü, (a) ve (b) hâlinde. Bakılan: ilk paragraf soruyu cevaplıyor mu, kaç saniyede; süre,
-    token ve maliyet olc'den; cevaplar kullanıcının yan yana okumasıyla (hakem model yok). Atıf denetiminin sonucu
-    (`problems`) kötüleşmemeli.
+- D17 **Sohbette hafif talimat ve düşük çaba** (kullanıcının kararları, 2026-12-03, kapsam 2026-12-05). Sebep:
+  okuyucular geri dönmüyor (soru sormuş 24 hesabın 22'si yalnız bir gün sordu, 👍/👎 hiç yok) ve cevap yavaş (son
+  iki haftanın 153 sorusunda medyan 27 sn, %90'ı 47 sn; medyan 4 model turu, 7 araç, ≈4.700 çıktı tokenı: süre
+  araçlarda değil modelin yazdığı tokenda; Haiku 5.5, çaba `medium`). Kullanıcının teşhisi: kaynak gereken soruda
+  bizimki konuyu dolaştırıyor, gereksiz kaynak okuyor, yorumu kısık ("ChatGPT'nin yanında bot kalıyor": kullanıcının
+  annesi eklentileri ChatGPT'de kullanıyor, geniş yorum yaptığı için). Bugünkü hâliyle akademik çalışan %1 için iyi,
+  hızlı ve net bir şey isteyen çoğunluk için değil. Aynı soruya iki cevabın farklı olması kusur değil, tenevvüye de
+  uyar. MCP, `read.` ve `lab.` değişmez, değişen sohbetin varsayılanıdır.
+  - **Kapsam** (kullanıcının kararı, 2026-12-05): yalnız iki şey ölçülür: (1) talimattaki biçim kuralları kalkınca
+    model ne yapıyor, (2) çaba düşünce ne oluyor. Kısa cevap da biçim değişikliği olduğu için fıkıh ve mezheple
+    birlikte D18'e ayrıldı. Önce Haiku'daki iyileşme görülür, Sonnet ayrı adımdır (D17.5).
+  - **Örnek konuşma** (kullanıcının, 2026-12-05, genel sayfa, hadis kipi): "Kolaylaştırın, zorlaştırmayın hangi
+    kitaplarda geçer?", ardından iki yorum sorusu. İlk cevap yerinde. Kusurlar: (a) ikinci soru düz bir yorum
+    sorusuydu, model önceki cevapta verdiği hadisi yeniden verip yeniden yorumladı, Risale'den ilgisiz bir yer
+    (Yirmi Birinci Söz, "dinde yüsr") ve Gazâlî getirdi: yorum sorusu yalnız yorumla, birkaç kaynağa dayanarak
+    cevaplanabilmeli, her kütüphaneden yer zorlanmamalı. (b) Yorum kısık: üçüncü cevap "ruhundan çıkarılabilir,
+    ama…" diye çekinceyle başladı, sonu da çekince. (c) İlk cevapta "Notlar: hiçbir rivayette uyarı çıkmadı,
+    Risale'de bağlantı bulunmadı": bulunmayanın raporu, talimatın dayatması. İkinci cevaptaki "O kontrolü o zaman
+    yapmamıştım" düzeltmesi bundan doğdu. (d) Devam sorusunda önceki cevaptan habersiz gibi.
+  - **Koddaki karşılıkları** (2026-12-05): önceki sorular ve cevaplar modele eksiksiz gidiyor (`sohbet.messages`),
+    bağlam kaybı yok. Ama (1) yönlendirici yalnız yeni soruya bakıyor (`yonlendirici.choose(question)`), (2) genel
+    sayfanın tarifi (`ORDER_GENERAL`: âyet önce, hadis hemen ardından, sonra tefsir, Risale, klasik; kütüphane-konu
+    listesi) ve `SHAPE`'in "Order" maddesi (önce alıntılar, sonra "Yorum") her soruyu ilk soru sayıyor, "devam
+    sorusu" diye bir ayrım yok. "No library has to be quoted" cümlesi tarifin altında kalıyor. (3) Yorumun çiti
+    `SHAPE`'te (her çıkarım alıntıdan başlar, "bir okuma" diye sunulur, "her zaman / yalnız" yok). (4) Hadis kipinin
+    talimatı (`kipler.HADITH_INSTRUCTIONS`) cevapta geçecekleri sayıyor (katmanlar, `book_note`, Risale yerleri) ve
+    "Risale bağı yoksa Risale'yi anma" diyor: model listeyi kontrol listesi gibi doldurup boş çıkanı da raporluyor.
+  - D17.1 **Ölçü seti:** kullanıcının "Kolaylaştırın" konuşması `tests/golden/sohbet_konusmalar/`'a (`sohbet dene`
+    tur tur yeniden sorar), yanına yorum isteyen devam sorulu 3–4 konuşma daha ve 8–10 tek soru (avamın soracağı
+    türden ve bugünkü setten birkaçı; `sohbet olc`). Kullanıcı seti okur.
+  - D17.2 **Bugünkü hâl ve (a):** set bugünkü talimatla iki kez: çaba `medium` (bugünkü) ve `low` (`SOHBET_EFFORT`,
+    kod değişmez).
+  - D17.3 **Hafif talimat:** biçim kuralları kalkar: `ORDER_GENERAL`'ın sırası ve kütüphane listesi, `SHAPE`'in
+    "Order" kalıbı ve yorumun çiti, hadis kipinin kontrol listesi ve yokluk cümleleri, "şunu yapma" listeleri, basit
+    soruda araç sayısı. Metin ve yorum ayrı söylenir ama **ayrı başlık şartı kalkar** (kullanıcının kararı,
+    2026-12-05; sohbet ortak `TEXT_APART`'ın yerine kendi cümlesini koyar, MCP talimatı bayt bayt aynı kalır).
+    **Kaynağa bağlılık kuralları kalır:** eserin dediğine dair her söz okunmuş metne dayanır, tam alıntı, işaret,
+    meal nâşirin, hadiste hüküm yok, müellifin sözü olmayan katmanlar. Yeni kural eklenmez (devam sorusu için de:
+    tarif kalkınca model önceki cevabın üzerine kurabilmeli, ölçü gösterir). Taslak kullanıcıya gösterilir.
+  - D17.4 **(b) ve karar:** set hafif talimatla, çaba `low` (fark talimattan mı çabadan mı ayrılamazsa hafif
+    talimat `medium` eklenir). Bakılan: devam sorusunda tekrar ve zorlama var mı, yorum açılıyor mu, ilk paragraf
+    soruyu cevaplıyor mu, süre, token, maliyet; atıf denetiminin sonucu (`problems`) kötüleşmemeli. Ölçü kullanıcının
+    yan yana okumasıdır (hakem model yok). Kullanıcı varsayılanı seçer, yayın `yayin.sh` ile.
+  - D17.5 **Sonnet** (kullanıcının kararı, 2026-12-05: Haiku'daki iyileşme görüldükten sonra, ayrı): aynı hafif
+    talimatla `SOHBET_MODEL=claude-sonnet-5-5`, yorumların nasıl değiştiği ve maliyeti.
   - Hız hâlâ sorunsa ancak sonra başka sağlayıcı (Gemini) denenir: ayrı gider, ayrı anahtar, soru başka sağlayıcıya
     gittiği için sohbetin ve çatının gizlilik sayfaları değişir.
+- D18 **Sohbette kısa cevap, fıkıhta kitabın hükmü, hatırlanan mezhep** (kullanıcının kararları, 2026-12-03;
+  D17'den 2026-12-05'te ayrıldı, D17'nin hafif talimatının üzerine kurulur). Ayrım: **net cevap hüküm değildir.**
+  Model kendi ağzından hüküm vermez, tefsir yapmaz, hadise derece vermez, ama eserin ve kitabın açık cevabını açıkça
+  söyler. Kullanıcının teşhisi: basit soruda bile "hüküm veremem" deyip âlime ya da müftüye yönlendiriyor ("Hadi
+  Âyinedâr'a soralım" bir tartışmayı bitirmiyor).
+  - (1) Cevabın en başında **"kısa cevap"** durur (soruyu birkaç cümlede cevaplar, eserin ya da kitabın sözüne
+    dayanır), geri kalanı ayrıntıdır. Her soru kısa cevapla açıklanamaz. Tıklayınca açılan ayrıntı ileride
+    (S13.19.6).
+  - (2) Fıkıhta kişisel soru da kitapların net hükmüyle cevaplanır ("Hanefî mezhebinde bozar [1]"), müftüye
+    yönlendirme yalnız karmaşık, kişiye özel durumlarda (miras hesabı, boşanma gibi) kalır. Sohbetin kuralı kendisinin
+    (`sohbet.GENERAL_SHAPE`'in kapsam maddesi ve `SHAPE`'in "personal or legal rulings"i), ortak blokta değil: klasik
+    eklentisinin 7. maddesi (`server.py`, "their own case" müftüye) ayrıdır, değişmesi ayrı karar.
+  - (3) **Mezhep** kullanıcıya bir kez sorulur ve hatırlanır, o mezhep önce gelir, öbürleri istenirse. Hesapta
+    saklanacaksa saklanan veri değişir: sohbetin ve çatının gizlilik sayfaları da değişir (hesapsız okuyucu için
+    tarayıcıda).
+  - Ölçü D17'nin setiyle, fıkıh soruları eklenerek.
 - B18 **Gece turlarının kararları ve düzeltmeleri** (kullanıcının kararları, 2026-12-03; B16 Tur 4–30'dan). Kararlar
   listesi `data/interim/b16/gece-20261203/kararlar.md` (K-numaraları oradaki maddeler), yayın notları
   `yayin-notlari.md`, araç farkının özeti `data/interim/b16/tur-27/arac-farki.md`. Yalnız izlenecekler (K4.3, K5.3,
