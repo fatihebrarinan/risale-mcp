@@ -1348,6 +1348,26 @@ def test_s15_3_automatic_mode_routes_and_marks_the_turn(library):
     assert done["mode"] == "risale" and done["libraries"] == []
 
 
+@needs_db
+def test_d17_2_light_follow_up_is_free_question(library):
+    """D17.2: hafif talimatta Otomatik'in devam sorusu kip seçmez (serbest); ilk soru ve bugünkü talimat yönlendirilir,
+    devam sorusunda elle seçilen kip çalışır."""
+    history = [{"q": "“Kolaylaştırın, zorlaştırmayın” hadis mi?", "a": "Buhârî'de geçiyor."}]
+
+    def ask(question, light, past, mode="otomatik"):
+        client = FakeClient([reply(text_block("Cevap."))])
+        chat = sohbet.Chat(library, client, settings=sohbet.Settings(light=light))
+
+        async def go():
+            return [e async for e in chat.ask(past, question, None, mode)]
+        return asyncio.run(go())[-1][1]
+    follow = "Bu hadis başka hangi kitaplarda geçiyor?"
+    assert ask(follow, True, history)["mode"] == "serbest"
+    assert ask(follow, False, history)["mode"] == "hadis"                  # bugünkü: yönlendirici seçer
+    assert ask(follow, True, [])["mode"] == "hadis"                        # ilk soru yine yönlendirilir
+    assert ask(follow, True, history, mode="hadis")["mode"] == "hadis"     # okuyucunun seçtiği kip
+
+
 def test_b15_6_closed_risale_hides_its_tools_and_rules(library):
     """B15.6: genel sayfada Risale kapalıyken araçları gitmez (Kur'ân'ın get_ayah'ı kalır), kuralları düşer, eski
     adla çağrısı reddedilir."""

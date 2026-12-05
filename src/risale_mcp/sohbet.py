@@ -2418,7 +2418,12 @@ class Chat:
         from risale_mcp.kutuphaneler import closed_groups, closed_works, klasik_works_by_group
         from risale_mcp import kipler
         kip, auto, scope_risale = kipler.get(mode), None, False
-        if kip.id == kipler.AUTO:
+        if kip.id == kipler.AUTO and history and self.settings.light:
+            # D17.2 (kullanıcının kararı, 2026-12-05; geçici çözüm, ileride daha iyisi aranır): Otomatik'te devam sorusu
+            # kip seçmez, serbest sorudur. Yönlendirici yalnız yeni soruyu görür: "Bu hadis başka hangi kitaplarda
+            # geçiyor?" hadis çalışmasını baştan açıyordu. Okuyucunun menüden seçtiği kip yine çalışır.
+            kip = kipler.get(kipler.DEFAULT)
+        elif kip.id == kipler.AUTO:
             from risale_mcp import yonlendirici
             route = yonlendirici.choose(question)
             kip = kipler.get(route.mode or kipler.DEFAULT)

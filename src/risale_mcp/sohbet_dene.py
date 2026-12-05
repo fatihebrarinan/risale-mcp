@@ -60,7 +60,8 @@ async def converse(chat, conversation: dict) -> dict:
     for i, question in enumerate(conversation["sorular"]):
         tally, start, done, error = Tally(), time.time(), None, None
         # S13.13: takip sorusu serbest; D17.1: konuşma Otomatik'le açıldıysa takip de Otomatik (sayfa S15.3'ten beri
-        # her soruyu okuyucunun kalıcı seçimiyle, çoğunlukla Otomatik'le gönderir: yönlendirici takip sorusunu da görür)
+        # her soruyu okuyucunun kalıcı seçimiyle, çoğunlukla Otomatik'le gönderir; hafif talimatta Otomatik'in devam
+        # sorusu serbesttir, D17.2)
         first = conversation.get("kip")
         mode = first if i == 0 else ("otomatik" if first == "otomatik" else None)
         try:

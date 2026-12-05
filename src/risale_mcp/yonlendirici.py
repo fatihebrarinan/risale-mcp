@@ -11,6 +11,9 @@ Kullanıcının kararları (2026-11-30, `PLANLAR.md` S15):
 - **Kapsamı sorunun sözü belirler:** taramada soru Risale'yi anıyorsa ("Risale'de", "Bediüzzaman", eser adı) tarama
   yalnız Risale'de yapılır (`risale`), anmıyorsa açık kütüphanelerde.
 - Seçilen mod cevabın başında okuyucuya söylenir ve tek tıkla serbest soruya dönülür (sayfa); kural tutmazsa not yok.
+- **Devam sorusu** (D17.2, kullanıcının kararı 2026-12-05; hafif talimatla birlikte, geçici): konuşmanın ilk sorusundan
+  sonra Otomatik kip seçmez, soru serbesttir (`sohbet.Chat.ask`); kurallar yalnız yeni soruyu gördüğü için "Bu hadis…"
+  diyen devam sorusu hadis çalışmasını baştan açıyordu.
 
 Kurallar `normalize.search_words` biçiminde çalışır (şapka, çengel, ı=i yok sayılır; kesme kalkar, ek kelimeye
 bitişir: "Nur'da" → "nurda").

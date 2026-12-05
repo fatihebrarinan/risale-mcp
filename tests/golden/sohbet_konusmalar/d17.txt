@@ -21,6 +21,13 @@ Ama yine de hadisler çok geniş manaları ihtiva ettiğinden, işleri kolaylaş
 Risale bu sözü hangi anlamda kullanıyor?
 Peki bugün cemaatler arasındaki ayrılıkları da bu rahmet sayabilir miyiz?
 
+## hadis-takip [kip: otomatik] [kütüphane: tefsir,hadis,klasik]
+# Devam sorusu "Bu hadis…" der: bugünkü hâlde yönlendirici hadis çalışmasını baştan açar, hafif talimatta serbesttir
+# (D17.2, kullanıcının kararı A).
+"Sabır acıdır, meyvesi tatlıdır" hadis mi?
+Bu hadis başka hangi kitaplarda geçiyor?
+Peki bu sözü Risale-i Nur kullanıyor mu?
+
 ## kuyu [kip: otomatik] [kütüphane: tefsir,hadis,klasik]
 # Temsil, sonra kişiye uygulama ve bugüne taşıma: yorum açılıyor mu, temsil yeniden anlatılıyor mu.
 Sekizinci Söz'deki kuyuya düşen adam temsili ne anlatıyor?

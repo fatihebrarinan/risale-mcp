@@ -158,7 +158,10 @@ Tefsir verisine D5 kuyruğu durunca tek dokunuş (B3, E6): D5 2026-11-30'da bitt
     `TEXT_APART`'ın yerine kendi cümlesini koyar, MCP talimatı bayt bayt aynı kalır). **Kaynağa bağlılık kuralları
     kalır:** eserin dediğine dair her söz okunmuş metne dayanır, tam alıntı, işaret, meal nâşirin, hadiste hüküm yok,
     müellifin sözü olmayan katmanlar. Yeni kural eklenmez (devam sorusu için de: tarif kalkınca model önceki cevabın
-    üzerine kurabilmeli, ölçü gösterir). **Samimiyet** (kullanıcının isteği, 2026-12-05: "bot" izlenimini kırmak):
+    üzerine kurabilmeli, ölçü gösterir). **Devam sorusu** (kullanıcının kararı, 2026-12-05, geçici, ileride daha
+    iyisi aranır): Otomatik'te konuşmanın ilk sorusundan sonra kip seçilmez, soru serbesttir (yönlendirici yalnız yeni
+    soruyu görüyor: "Bu hadis başka hangi kitaplarda geçiyor?" hadis çalışmasını baştan açıyordu); menüden seçilen kip
+    çalışır. Hafif talimatla birlikte açılır. **Samimiyet** (kullanıcının isteği, 2026-12-05: "bot" izlenimini kırmak):
     model daha samimi ve cana yakın konuşur. Bugünkü talimatta "warm, courteous teacher" maddesi zaten var (`SHAPE`,
     S16.5), "bot" izlenimi daha çok rapor gibi kuruluştan geliyor: sabit başlıklar, kendi kurallarından söz etmesi
     ("bu notu kendi değerlendirmem olarak değil… aktarıyorum"), her cevabın aynı kalıpla bitmesi ("İsterseniz …
