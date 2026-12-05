@@ -78,7 +78,7 @@ süren**. Biten adım buraya yazılmaz ("Son adım", "Önceki adım" yok): "Bite
 Haber ve kararlar ilgili işin maddesine ya da "Bekleyen"e yazılır. `tests/test_planlar.py` denetler. Eski notlar
 `KAYIT.md` › "Sıradaki'nin notları".
 - **Şu an: D17** (sohbette hafif talimat ve düşük çaba; kapsam 2026-12-05): D17.1 ölçü seti (kullanıcının
-  "Kolaylaştırın" konuşması ve devam sorulu konuşmalar), sonra bugünkü hâl, `low` çaba ve hafif talimat ölçülür.
+  "Kolaylaştırın" konuşması ve devam sorulu konuşmalar), D17.2 hafif ve samimi talimat, sonra üç hâl ölçülür.
   D18 (kısa cevap, fıkıh, mezhep) D17'den sonra. B18 üçüncü sırada: B18.1 yayında (2026-12-03, `95efc1d`), sırada veri paketi çatalı (B18.2) ve B18.3'ün kararları.
 - **Kullanıcıdan beklenen:** E9/E10'un Yenilikler taslağı (`yenilikler/2026-12-02-siyer-ve-fikih`); A6'nın okuması (lab.ayinedar.org › Okumalar › `a6-orneklem`: her tefsirden 6 lemma ve
   Elmalılı'dan 12 paragraf); `b3-sinir-kor` okuması artık gerekmiyor (model bölmesi bırakıldı). İki duyuru taslağı okunup yayımlanır (önizleme lab.ayinedar.org › Okumalar › Yazı
@@ -151,19 +151,25 @@ Tefsir verisine D5 kuyruğu durunca tek dokunuş (B3, E6): D5 2026-11-30'da bitt
   - D17.1 **Ölçü seti:** kullanıcının "Kolaylaştırın" konuşması `tests/golden/sohbet_konusmalar/`'a (`sohbet dene`
     tur tur yeniden sorar), yanına yorum isteyen devam sorulu 3–4 konuşma daha ve 8–10 tek soru (avamın soracağı
     türden ve bugünkü setten birkaçı; `sohbet olc`). Kullanıcı seti okur.
-  - D17.2 **Bugünkü hâl ve (a):** set bugünkü talimatla iki kez: çaba `medium` (bugünkü) ve `low` (`SOHBET_EFFORT`,
-    kod değişmez).
-  - D17.3 **Hafif talimat:** biçim kuralları kalkar: `ORDER_GENERAL`'ın sırası ve kütüphane listesi, `SHAPE`'in
-    "Order" kalıbı ve yorumun çiti, hadis kipinin kontrol listesi ve yokluk cümleleri, "şunu yapma" listeleri, basit
-    soruda araç sayısı. Metin ve yorum ayrı söylenir ama **ayrı başlık şartı kalkar** (kullanıcının kararı,
-    2026-12-05; sohbet ortak `TEXT_APART`'ın yerine kendi cümlesini koyar, MCP talimatı bayt bayt aynı kalır).
-    **Kaynağa bağlılık kuralları kalır:** eserin dediğine dair her söz okunmuş metne dayanır, tam alıntı, işaret,
-    meal nâşirin, hadiste hüküm yok, müellifin sözü olmayan katmanlar. Yeni kural eklenmez (devam sorusu için de:
-    tarif kalkınca model önceki cevabın üzerine kurabilmeli, ölçü gösterir). Taslak kullanıcıya gösterilir.
-  - D17.4 **(b) ve karar:** set hafif talimatla, çaba `low` (fark talimattan mı çabadan mı ayrılamazsa hafif
-    talimat `medium` eklenir). Bakılan: devam sorusunda tekrar ve zorlama var mı, yorum açılıyor mu, ilk paragraf
-    soruyu cevaplıyor mu, süre, token, maliyet; atıf denetiminin sonucu (`problems`) kötüleşmemeli. Ölçü kullanıcının
-    yan yana okumasıdır (hakem model yok). Kullanıcı varsayılanı seçer, yayın `yayin.sh` ile.
+  - D17.2 **Hafif ve samimi talimat** (kullanıcının kararı, 2026-12-05: en önemli adım, ölçümden önce): biçim
+    kuralları kalkar: `ORDER_GENERAL`'ın sırası ve kütüphane listesi, `SHAPE`'in "Order" kalıbı ve yorumun çiti,
+    hadis kipinin kontrol listesi ve yokluk cümleleri, "şunu yapma" listeleri, basit soruda araç sayısı. Metin ve
+    yorum ayrı söylenir ama **ayrı başlık şartı kalkar** (kullanıcının kararı, 2026-12-05; sohbet ortak
+    `TEXT_APART`'ın yerine kendi cümlesini koyar, MCP talimatı bayt bayt aynı kalır). **Kaynağa bağlılık kuralları
+    kalır:** eserin dediğine dair her söz okunmuş metne dayanır, tam alıntı, işaret, meal nâşirin, hadiste hüküm yok,
+    müellifin sözü olmayan katmanlar. Yeni kural eklenmez (devam sorusu için de: tarif kalkınca model önceki cevabın
+    üzerine kurabilmeli, ölçü gösterir). **Samimiyet** (kullanıcının isteği, 2026-12-05: "bot" izlenimini kırmak):
+    model daha samimi ve cana yakın konuşur. Bugünkü talimatta "warm, courteous teacher" maddesi zaten var (`SHAPE`,
+    S16.5), "bot" izlenimi daha çok rapor gibi kuruluştan geliyor: sabit başlıklar, kendi kurallarından söz etmesi
+    ("bu notu kendi değerlendirmem olarak değil… aktarıyorum"), her cevabın aynı kalıpla bitmesi ("İsterseniz …
+    birlikte okuyabiliriz"). Önce bunlar kalkar, gerekirse ton maddesi sohbet eder gibi yeniden yazılır. Taslak
+    kullanıcıya gösterilir.
+  - D17.3 **Ölçüm:** set üç hâlde: bugünkü talimat, çaba `medium` (bugünkü); (a) bugünkü talimat, çaba `low`
+    (`SOHBET_EFFORT`, kod değişmez); (b) hafif talimat, çaba `low` (fark talimattan mı çabadan mı ayrılamazsa hafif
+    talimat `medium` eklenir). Bakılan: devam sorusunda tekrar ve zorlama var mı, yorum açılıyor mu, konuşma samimi
+    mi, ilk paragraf soruyu cevaplıyor mu, süre, token, maliyet; atıf denetiminin sonucu (`problems`) kötüleşmemeli.
+  - D17.4 **Karar ve yayın:** ölçü kullanıcının yan yana okumasıdır (hakem model yok). Kullanıcı varsayılanı seçer,
+    yayın `yayin.sh` ile.
   - D17.5 **Sonnet** (kullanıcının kararı, 2026-12-05: Haiku'daki iyileşme görüldükten sonra, ayrı): aynı hafif
     talimatla `SOHBET_MODEL=claude-sonnet-5-5`, yorumların nasıl değiştiği ve maliyeti.
   - Hız hâlâ sorunsa ancak sonra başka sağlayıcı (Gemini) denenir: ayrı gider, ayrı anahtar, soru başka sağlayıcıya
