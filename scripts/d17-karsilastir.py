@@ -21,7 +21,7 @@ from pathlib import Path
 
 from risale_mcp.paths import INTERIM_DIR, ROOT
 
-OUT = INTERIM_DIR / "d17" / "yan-yana.html"
+OUT = INTERIM_DIR / "sohbet" / "d17-yan-yana.html"    # taslak-gonder.sh yalnız bazı klasörleri kabul eder
 
 
 def _s12():
@@ -32,6 +32,22 @@ def _s12():
 
 
 S12 = _s12()
+# Gizli kipte düğmeler sütunun harfiyle ("Cevap A"); indirilen dosya her sorunun harf -> hâl eşlemesini taşır
+# (kullanıcının isteği, 2026-12-05: S12'nin sayfasında düğmelerin hepsi "bu" yazıyordu)
+EXTRA_JS = r"""
+function letters(){const m={};document.querySelectorAll('.cols').forEach(cols=>{const q=cols.dataset.q;m[q]={};
+  [...cols.children].forEach((el,k)=>{m[q]['ABCDEF'[k]]=DATA.names['m'+el.dataset.i];});});return m;}
+function labelButtons(){const blind=document.body.classList.contains('blind');
+  document.querySelectorAll('.cols').forEach(cols=>{const box=document.querySelector(`.vote[data-q="${cols.dataset.q}"]`);
+    if(!box) return; [...cols.children].forEach((el,k)=>{const b=box.querySelector(`button[data-v="m${el.dataset.i}"]`);
+      if(b) b.textContent = blind ? 'Cevap '+'ABCDEF'[k] : DATA.names['m'+el.dataset.i];});});}
+document.getElementById('blind').addEventListener('change', labelButtons);
+document.getElementById('export').onclick=()=>{
+  const out={page:DATA.id,names:DATA.names,blind:document.body.classList.contains('blind'),letters:letters(),votes};
+  const blob=new Blob([JSON.stringify(out,null,1)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='d17-tercihler.json';a.click();};
+labelButtons();
+"""
 KIP_TOOLS = {"hadith_file": "hadis çalışması", "verse_file": "âyet çalışması", "survey": "konu taraması"}
 
 
@@ -129,7 +145,7 @@ def page(runs: list[tuple[str, dict]], title: str) -> str:
                 f'<textarea placeholder="Notunuz (isteğe bağlı)"></textarea></div></section>')
             nav.append(f'<a href="#{qid}">{html.escape(qid)}</a>')
     data = {"id": "d17-" + "-".join(label for label, _ in runs), "names": {f"m{k}": l for k, (l, _) in enumerate(runs)}}
-    js = S12.JS.replace("risale-s12-oylar:", "risale-d17-oylar:").replace("s12-tercihler.json", "d17-tercihler.json")
+    js = S12.JS.replace("risale-s12-oylar:", "risale-d17-oylar:") + EXTRA_JS
     return f"""<!doctype html><html lang="tr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
 <title>{html.escape(title)}</title><style>{S12.CSS}</style></head><body>

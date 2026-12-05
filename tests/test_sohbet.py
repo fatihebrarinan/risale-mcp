@@ -1008,6 +1008,21 @@ def test_s14_8_own_words_under_interpretation_get_no_warning(checker):
 
 
 @needs_db
+def test_d17_2_light_prose_is_own_zone_but_unmarked_block_still_warns(checker):
+    """D17.2: hafif talimatta başlıksız düz yazının tırnaklı örnek cümlesi uyarı almaz, bulunan söz işaret alır,
+    işaretsiz alıntı bloğu yine uyarı alır."""
+    made_up = "Bu söz hiçbir eserde bulunmayan uydurma bir sözdür"
+    prose = f'Çocuğunuza "{made_up}" diye sorabilirsiniz.'
+    assert "⚠" in sohbet.check(checker, prose).markdown                     # bugünkü
+    light = sohbet.check(checker, prose, own_prose=True)
+    assert "⚠" not in light.markdown and light.counts["unmarked_own"] == 1
+    found = sohbet.check(checker, f'Metin "{TEXT_32}" der.', own_prose=True)
+    assert found.counts["unmarked_found"] == 1 and "⚠" not in found.markdown
+    block = sohbet.check(checker, f'Şöyle der:\n\n> "{made_up}"', own_prose=True)
+    assert "⚠" in block.markdown
+
+
+@needs_db
 def test_s14_8_closing_quote_of_a_marked_or_short_quote_opens_no_new_quote(checker):
     # T2 (2026-11-28): kısa Arapça sözün kapanış tırnağı ile sonraki tırnak arası "söz" sayılıyordu
     text = ('Âyetteki "هم" sözündeki çoğul zamirin üç topluluğa işaret ettiği ve cümlenin "عليهم" ile bağlandığı. '

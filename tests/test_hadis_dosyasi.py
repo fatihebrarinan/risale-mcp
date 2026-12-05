@@ -90,6 +90,14 @@ def test_hadith_file_words_first_and_risale_only_when_tied():
     assert tied["_page"]["reports"] and tied["_page"]["risale"]
     assert cited["hadith"]["citations"][0]["found"]
     assert any("citation" in r["why"] for r in cited["hadith"]["reports"])
+    # D17.2: Risale'de yer yokken bugünkü dosya bunu söyler, hafif talimatın dosyası Risale'yi hiç anmaz
+    assert cited.get("risale") == hadis_dosyasi.NOTE_RISALE_NONE or isinstance(cited.get("risale"), dict)
+
+    async def silent():
+        return await hadis_dosyasi.hadith_file(library, libs, "Sabır acıdır, meyvesi tatlıdır", "",
+                                               silent_none=True)
+    quiet = asyncio.run(silent())
+    assert "risale" not in quiet
 
 
 def test_s15_2_other_library_lines():

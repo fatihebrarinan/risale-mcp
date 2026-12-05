@@ -9,7 +9,7 @@ Kullanıcının kararları (2026-11-30, `PLANLAR.md` S15):
 - **Risale yalnız o hadisi anıyorsa girer:** kelimeyle ya da künyeyle bulunan rivayete kayıtlı bağı olan yerler
   (`in_risale`; anlamca yakın rivayetin bağı başka bir hadisin olabilir, alınmaz) ve Risale'de bu Arapçanın
   hadis parçası olarak geçtiği yerler (`find_hadith`, dayanağıyla). İkisi de yoksa dosyada Risale bölümü yoktur ve
-  talimat cevapta Risale'yi anmayı yasaklar.
+  talimat cevapta Risale'yi anmayı yasaklar; hafif talimatta (D17.2) dosya Risale'yi hiç anmaz.
 - **Hüküm verilmez:** dosya derece uydurmaz, yalnız kaynağın katmanını taşır. Kelimeyle bulunamamak hadis değildir
   demek değildir.
 
@@ -195,9 +195,11 @@ NOTE = ("Reports are candidates: read the ones you use with hadis_get_hadith. la
 
 
 async def hadith_file(library, libraries, saying: str, arabic: str = "", citation: str = "",
-                      risale: bool = True) -> dict:
+                      risale: bool = True, silent_none: bool = False) -> dict:
     """Modele giden dosya; `_page`: cevaptan sonra eklenen liste için bütün yerler (modele gitmez). `risale` (B15.6):
-    okuyucu Risale'yi kapattıysa Risale'nin kısmı yok, rivayetlerin Risale bağları da süzülür."""
+    okuyucu Risale'yi kapattıysa Risale'nin kısmı yok, rivayetlerin Risale bağları da süzülür. `silent_none` (D17.2,
+    kullanıcının kararı 2026-12-05; hafif talimatla): Risale'de yer yoksa dosya Risale'yi hiç anmaz (`NOTE_RISALE_NONE`
+    gitmez: model onu okuyup "Risale'de bulamadım" diye aktarıyordu)."""
     saying = (saying or "").strip()
     if not saying and not arabic and not citation:
         raise LookupError("Give the saying (as the reader wrote it), its Arabic wording or a citation.")
@@ -214,7 +216,7 @@ async def hadith_file(library, libraries, saying: str, arabic: str = "", citatio
         out["risale"] = "closed by the reader for this question"
     elif part:
         out["risale"] = {k: v for k, v in part.items() if not k.startswith("_")}
-    else:
+    elif not silent_none:
         out["risale"] = NOTE_RISALE_NONE
     out["note"] = NOTE
     out["_page"] = {"reports": [{"id": r["id"], "cite_as": r.get("cite_as"), "why": r.get("why", []),

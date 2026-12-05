@@ -235,8 +235,8 @@ quoted text, and that is enough.
 - Write only what serves the reader: say what you found, not what you did not find or what a check did not turn up, \
 unless the reader asks about it; never talk about your rules or about what you will not do. No praise of the \
 question, no filler, no exclamation marks, no emoji, no fixed closing line.
-- Length: as long as the question needs. A simple question gets a short answer with one to three quotations; a \
-question about what was already quoted may need none.
+- Length: as long as the question needs; a simple question gets a short answer. Support what you say with the \
+marks of the places it rests on; quote the text's own words only where the words themselves matter.
 - The author's firmness: when the author states something firmly ("kanâat-ı kat'iyye", "çekinmeyerek deriz", \
 "elbette"), report it as firm, never as a hedge or a mere possibility. Your reading explains what the text says and \
 how it holds together; it never grades the author's claims (no "a typical example of…", "a pious reading", "not a \
@@ -260,7 +260,7 @@ work or author says. Name each work where its words come ("Gazâlî İhyâ'da ş
 question (a verse before its explanations), and the explainers where they add something. One good source is often \
 enough; no library has to be quoted.
 - Where to look when you need a source: a verse: tefsir_find_ayah and risale_find_ayah; a saying of the Prophet: the \
-hadis_ tools and risale_find_hadith; creed: the classical kalam works and the Risale; the inner life, morals and \
+hadis_ tools (risale_find_hadith only when the question asks about the Risale-i Nur); creed: the classical kalam works and the Risale; the inner life, morals and \
 worship: al-Ghazali's Ihya and the Risale; the Prophet's life: the siyar books, al-Shama'il and the hadith \
 collections; law: the law books of the four schools, school by school; a Qur'anic word or a term: al-Mufradat, \
 al-Ta'rifat and the tafsirs; rhetoric: Dala'il al-I'jaz, Asrar al-Balagha, Miftah al-'Ulum.
@@ -571,7 +571,8 @@ def _quote_text(text: str) -> str | None:
 
 
 def check(checker, text: str, read: frozenset[str] | set[str] = frozenset(), foreign=None,
-          foreign_read: frozenset[str] | set[str] = frozenset(), question: str = "", foreign_tool=None) -> Checked:
+          foreign_read: frozenset[str] | set[str] = frozenset(), question: str = "", foreign_tool=None,
+          own_prose: bool = False) -> Checked:
     """İşaretleri denetler, düzeltir ve numaralar (S12.9: düzeltmeyi sunucu yapar). Her işaret ayrı denetlenir:
 
     - tutan işaret kalır;
@@ -603,7 +604,8 @@ def check(checker, text: str, read: frozenset[str] | set[str] = frozenset(), for
             text = _prefix_marks(checker, text, foreign_read)  # B16 Tur 7
         text = _foreign_quote_fixes(text)                      # S14.4
     text, unmarked = unmarked_quotes(checker, text, read,
-                                     UNMARKED_NOTE_LIBRARIES if foreign is not None else UNMARKED_NOTE, question)
+                                     UNMARKED_NOTE_LIBRARIES if foreign is not None else UNMARKED_NOTE, question,
+                                     own_prose)
     leaks = list(dict.fromkeys(m.group().strip() for m in BARE_ID.finditer(MARK.sub(" ", text))))
     problems = [{"id": leak, "problem": "An id or sentence number written in the prose: the reader must not see ids. "
                  "Put an id only inside [[ ]] right after the words it supports, or drop it."} for leak in leaks]
@@ -1721,14 +1723,19 @@ def _place_unmarked(checker, quote: str, read, context: str = "",
 
 
 def unmarked_quotes(checker, text: str, read=frozenset(), note: str = UNMARKED_NOTE,
-                    question: str = "") -> tuple[str, dict]:
+                    question: str = "", own_prose: bool = False) -> tuple[str, dict]:
     """İşaretsiz tırnaklı sözlere işaret ya da uyarı ekler; (yeni metin, sayılar). Okuyucunun sorusunda geçen söz
-    (HD06: "İlim Çin'de de olsa arayınız") alıntı değildir, aranmaz (B16 Tur 2)."""
+    (HD06: "İlim Çin'de de olsa arayınız") alıntı değildir, aranmaz (B16 Tur 2). `own_prose` (D17.2, kullanıcının
+    kararı 2026-12-05): hafif talimatta "Yorum" başlığı yok, düz yazının bütünü Yorum bölgesi gibidir (S14.8): bulunan
+    ve okunana yakın söz işaret alır, hiçbir şeye benzemeyen söz (modelin örnek cümlesi) uyarı almaz, yalnız sayılır;
+    işaretsiz alıntı bloğu yine uyarı alır."""
     counts = {"unmarked_found": 0, "unmarked_near": 0, "unmarked_missing": 0, "unmarked_foreign": 0, "unmarked_own": 0}
     asked = " ".join(search_words(question))
     lines = text.split("\n")
     foreign_zone = _foreign_paragraphs(lines)
     own_zone = _own_lines(lines)
+    if own_prose:
+        own_zone |= {i for i, line in enumerate(lines) if not line.lstrip().startswith(">")}
 
     def place(quote: str, foreign: bool = False, own: bool = False,
               marked: str = "") -> tuple[str, str | None] | None:
@@ -2390,7 +2397,8 @@ class Chat:
                 try:
                     result = await hadis_dosyasi.hadith_file(self.library, self.libraries, str(args.get("saying") or ""),
                                                              str(args.get("arabic") or ""),
-                                                             str(args.get("citation") or ""), risale=not closed.risale)
+                                                             str(args.get("citation") or ""), risale=not closed.risale,
+                                                             silent_none=self.settings.light)
                 except LookupError as e:
                     raise ValueError(str(e)) from None
                 page = result.pop("_page", None)
@@ -2479,7 +2487,7 @@ class Chat:
             yield "status", {"text": CHECKING}
             checked = await asyncio.to_thread(check, self.checker, text, read_ids(tally.calls),
                                               foreign if chosen else None, foreign_seen_ids(tally.calls), question,
-                                              foreign_tool if chosen else None)
+                                              foreign_tool if chosen else None, self.settings.light)
             if (self.settings.model_fix and checked.problems and not corrected and tally.rounds < MAX_ROUNDS):
                 corrected = True
                 messages.append({"role": "user", "content": correction(checked.problems)})
