@@ -6,7 +6,8 @@ sorulur (takip soruları sayfadaki gibi: geçmişe modelin düzeltilmiş ham cev
 bütün araç çağrıları sonuçlarıyla birlikte yazılır, yani modelin gördüğü her şey.
 
 Soru dosyası düz metindir: `## ad` bir konuşma açar (`## ad [kip: tarama]`: konuşmanın ilk sorusunun kipi, S13.12;
-sayfadaki gibi takip soruları serbesttir, S13.13; yoksa serbest soru; `[kütüphane: tefsir,hadis]`: konuşmanın her
+takip soruları serbesttir, S13.13, ama konuşma `otomatik` ile açıldıysa takip de Otomatik'le sorulur, sayfadaki
+gibi, D17.1; yoksa serbest soru; `[kütüphane: tefsir,hadis]`: konuşmanın her
 sorusunda açık öbür kütüphaneler, S13.17, sayfadaki seçim gibi), altındaki her dolu satır bir sorudur, `#` ile başlayan öbür satırlar açıklamadır (sorulmaz). Konuşmalar aynı
 anda sorulur (`--paralel`).
 
@@ -58,7 +59,10 @@ async def converse(chat, conversation: dict) -> dict:
     history, turns = [], []
     for i, question in enumerate(conversation["sorular"]):
         tally, start, done, error = Tally(), time.time(), None, None
-        mode = conversation.get("kip") if i == 0 else None        # S13.13: sayfa tarama cevabından sonra serbeste döner
+        # S13.13: takip sorusu serbest; D17.1: konuşma Otomatik'le açıldıysa takip de Otomatik (sayfa S15.3'ten beri
+        # her soruyu okuyucunun kalıcı seçimiyle, çoğunlukla Otomatik'le gönderir: yönlendirici takip sorusunu da görür)
+        first = conversation.get("kip")
+        mode = first if i == 0 else ("otomatik" if first == "otomatik" else None)
         try:
             async for event, data in chat.ask(history, question, tally, mode, conversation.get("kutuphaneler") or ()):
                 if event == "done":

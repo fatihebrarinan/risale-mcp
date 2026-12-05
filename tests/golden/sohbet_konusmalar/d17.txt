@@ -1,0 +1,70 @@
+# D17.1 ölçü seti (2026-12-05): talimattaki biçim kuralları kalkınca ve çaba düşünce sohbet ne yapıyor.
+# Genel sayfa, Otomatik, bütün kütüphaneler açık (sayfadaki varsayılan). Fıkıh soruları yok (D18).
+# Bakılan: devam sorusunda tekrar ve zorlama var mı, yorum açılıyor mu, konuşma samimi mi, ilk paragraf soruyu
+# cevaplıyor mu, bulunmayanı raporluyor mu; süre, token, maliyet, atıf denetimi (problems).
+# Çalıştırma (üç hâl, D17.3):
+#   SOHBET_GENEL=1 uv run --extra sohbet python -m risale_mcp.sohbet dene tests/golden/sohbet_konusmalar/d17.txt
+#   SOHBET_GENEL=1 SOHBET_EFFORT=low uv run --extra sohbet python -m risale_mcp.sohbet dene tests/golden/sohbet_konusmalar/d17.txt
+
+# ---------------------------------------------------------------- çok turlu konuşmalar
+
+## kolaylastirin [kip: otomatik] [kütüphane: tefsir,hadis,klasik]
+# Kullanıcının konuşması (2026-12-05), sorular yazıldığı gibi. Kusurlar: ikinci cevap hadisi yeniden verdi, ilgisiz
+# Risale yeri ve Gazâlî getirdi; yorum çekinceli; ilk cevapta "Notlar: … bulunmadı".
+“Kolaylaştırın, zorlaştırmayın” hadisi hangi kitaplarda geçer?
+Anladım. Bu hadisi, insanlara zorluk çıkarmak içn değil, onların işlerini kolaylaştırmak için çalışmamız gerek diye anlayabilir miyiz?
+Ama yine de hadisler çok geniş manaları ihtiva ettiğinden, işleri kolaylaştırmak için çalışmak, yani insanların yolunu kesmemek manası da bu hadisten çıkmaz mı?
+
+## ihtilaf [kip: otomatik] [kütüphane: tefsir,hadis,klasik]
+# tur-01 "hadis"ten: hadis kipinden sonra Risale'ye dair takip sorusu.
+"Ümmetimin ihtilafı rahmettir" hadisi Risale'de geçiyor mu, sahih mi?
+Risale bu sözü hangi anlamda kullanıyor?
+Peki bugün cemaatler arasındaki ayrılıkları da bu rahmet sayabilir miyiz?
+
+## kuyu [kip: otomatik] [kütüphane: tefsir,hadis,klasik]
+# Temsil, sonra kişiye uygulama ve bugüne taşıma: yorum açılıyor mu, temsil yeniden anlatılıyor mu.
+Sekizinci Söz'deki kuyuya düşen adam temsili ne anlatıyor?
+Bu temsildeki ejderha ve ağaç neyi gösteriyor? Ben bunu kendi hayatıma nasıl uygularım?
+Bunu üniversiteye giden bir gence nasıl anlatırdın?
+
+## inşirah [kip: otomatik] [kütüphane: tefsir,hadis,klasik]
+# Âyet çalışması, sonra kişisel bir yorum sorusu: tefsirler yeniden sayılıyor mu.
+İnşirah Sûresi'ndeki "zorlukla beraber bir kolaylık vardır" âyetini müfessirler nasıl açıklamış?
+Uzun zamandır hasta olan biri bu âyeti kendi durumuna nasıl okuyabilir?
+
+## kader [kip: otomatik] [kütüphane: tefsir,hadis,klasik]
+# İtiraz eden takip: aynı alıntıları tekrar mı veriyor, sade bir misalle mi açıyor.
+Her şey kaderde yazılıysa insan neden yaptıklarından sorumlu tutuluyor?
+Açıkçası tam ikna olmadım. Daha basit bir misalle anlatabilir misin?
+
+## sukur [kip: otomatik] [kütüphane: tefsir,hadis,klasik]
+# Konu, sonra gündelik hayata dair iki yorum sorusu.
+Risale-i Nur'da şükür nasıl anlatılır?
+Sadece dille "elhamdülillah" demek şükür için yeterli mi?
+Her şeyi olduğu hâlde yine de mutsuz olan insanlar için bu ne ifade eder?
+
+# ---------------------------------------------------------------- tek sorular
+
+## olum [kip: otomatik] [kütüphane: tefsir,hadis,klasik]
+Ölüm neden bir nimet olarak anlatılıyor?
+
+## umitsizlik [kip: otomatik] [kütüphane: tefsir,hadis,klasik]
+Çok bunaldım, her şeyden ümidimi kestim. Ne yapmalıyım?
+
+## cocuga-allah [kip: otomatik] [kütüphane: tefsir,hadis,klasik]
+Allah'ın varlığını yedi yaşındaki çocuğuma nasıl anlatabilirim?
+
+## gibet [kip: otomatik] [kütüphane: tefsir,hadis,klasik]
+Gıybet neden bu kadar büyük bir günah sayılıyor?
+
+## dua [kip: otomatik] [kütüphane: tefsir,hadis,klasik]
+Yıllardır dua ediyorum ama istediğim olmuyor. Neden?
+
+## ihlas [kip: otomatik] [kütüphane: tefsir,hadis,klasik]
+İhlas nedir, insan ihlaslı olup olmadığını nasıl anlar?
+
+## mana-i-harfi [kip: otomatik] [kütüphane: tefsir,hadis,klasik]
+Risale'deki "mana-yı harfi" ne demek, sade bir dille anlatır mısın?
+
+## peygamber-cocuklar [kip: otomatik] [kütüphane: tefsir,hadis,klasik]
+Peygamber Efendimiz çocuklara nasıl davranırdı?
