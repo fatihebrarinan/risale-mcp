@@ -2794,6 +2794,11 @@ def reads_note(n: int, calls, library=None) -> str:
     return f"Answer {n}: " + ("; ".join(calls) if calls else "no tools called.")
 
 
+# D17.2 (kullanıcının kararı, 2026-12-05): hadis dosyasının getirdiği rivayetler (kitabı, numarası, sözleri, katmanları)
+# okunmuş sayılır: model ilk cevapta dosyadaki kitapları andıktan sonra devam sorusunda "o kaynakları okumadan
+# yazmışım" diye kendini düzeltiyordu
+HADITH_FILE_READ = (" = hadith file: the reports it returned (book, number, words, scholars' notes) count as read; "
+                    "what the earlier answer said of them rests on it")
 _READ_CALL = re.compile(r"^(?:(read_section|get_outline)\(section=|get_passage\(id=)([^,)\s]+)")
 _SENTENCE_PART = re.compile(r"/[cp]\d{3,}(?:/[hs]\d+/c\d{3})?(?:\.\.[cp]\d{3,})?$")
 
@@ -2802,6 +2807,8 @@ def read_place(library, call: str) -> str:
     """S13.7 (3): okuma çağrısının ardına okunan yerin başlığı ("… = read: Lem'alar › İkinci Lem'a › …"). Model
     kimlikten yeri çıkaramayıp okuduğu bölüm için "okumadım" diyordu (tevekkül konuşması, 2026-11-25). Başlık notu
     kurarken bulunur: eski turlarda da çalışır; bulunamazsa çağrı olduğu gibi kalır."""
+    if call.startswith("hadith_file(") and not call.endswith("-> error"):
+        return call + HADITH_FILE_READ
     m = _READ_CALL.match(call)
     if library is None or not m or call.endswith("-> error"):
         return call

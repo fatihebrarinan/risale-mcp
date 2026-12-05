@@ -1726,3 +1726,9 @@ def test_light_instructions_keep_grounding():
         assert "with short headings" not in verse and "say so plainly" not in verse
     assert kipler.text(kipler.get("tarama"), True, True) == kipler.get("tarama").general_instructions
     assert sohbet.Settings().light is False                 # ölçülene kadar bugünkü talimat varsayılan
+
+
+def test_d17_2_hadith_file_counts_as_read_in_the_earlier_note():
+    """D17.2: devam sorusunun sayfa notunda hadis dosyası okunmuş sayılır (model kendini gereksiz düzeltiyordu)."""
+    note = sohbet.reads_note(1, ["hadith_file(saying=Kolaylaştırın)", "hadith_file(saying=x) -> error"])
+    assert note.count(sohbet.HADITH_FILE_READ) == 1 and note.startswith("Answer 1: hadith_file(saying=Kolaylaştırın) =")
