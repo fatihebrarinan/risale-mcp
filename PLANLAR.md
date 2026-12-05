@@ -78,7 +78,8 @@ süren**. Biten adım buraya yazılmaz ("Son adım", "Önceki adım" yok): "Bite
 Haber ve kararlar ilgili işin maddesine ya da "Bekleyen"e yazılır. `tests/test_planlar.py` denetler. Eski notlar
 `KAYIT.md` › "Sıradaki'nin notları".
 - **Şu an: D17** (sohbette hafif talimat ve düşük çaba): D17.1–D17.4 bitti, hafif talimat ve çaba `low` sohbetin
-  varsayılanı (2026-12-05). Sırada D17.5 (aynı hafif talimatla Sonnet, ayrı deneme).
+  varsayılanı, yayında (2026-12-05, `2e6711b`). Sırada D17.5 (model karşılaştırması: aynı ölçü seti ve hafif
+  talimatla DeepSeek Flash, DeepSeek V4 Pro, GPT-6 Luna, Sonnet 5.5; kullanıcı API anahtarlarını hazırlıyor).
   D18 (kısa cevap, fıkıh, mezhep) D17'den sonra. B18 üçüncü sırada: B18.1 yayında (2026-12-03, `95efc1d`), sırada veri paketi çatalı (B18.2) ve B18.3'ün kararları.
 - **Kullanıcıdan beklenen:** E9/E10'un Yenilikler taslağı (`yenilikler/2026-12-02-siyer-ve-fikih`); A6'nın okuması (lab.ayinedar.org › Okumalar › `a6-orneklem`: her tefsirden 6 lemma ve
   Elmalılı'dan 12 paragraf); `b3-sinir-kor` okuması artık gerekmiyor (model bölmesi bırakıldı). İki duyuru taslağı okunup yayımlanır (önizleme lab.ayinedar.org › Okumalar › Yazı
@@ -110,7 +111,7 @@ Tefsir verisine D5 kuyruğu durunca tek dokunuş (B3, E6): D5 2026-11-30'da bitt
 
 | Sıra | Kimlik | İş | Eski adı |
 |---:|---|---|---|
-| 1 | D17 | Sohbette hafif talimat ve düşük çaba (biçim kuralları kalkınca, çaba düşünce; Sonnet ayrı adım) | |
+| 1 | D17 | Sohbette hafif talimat ve düşük çaba (biçim kuralları kalkınca, çaba düşünce; model karşılaştırması ayrı adım) | |
 | 2 | D18 | Sohbette kısa cevap, fıkıhta kitabın hükmü, hatırlanan mezhep | |
 | 3 | B18 | Gece turlarının (B16 Tur 4–30) kararları ve düzeltmeleri: yayın, veri paketi, 27 karar | |
 | 4 | B19 | Hadis tarafında ertelenenler: künye kuralları, Tirmizî'nin hükmü, çözülmeyen bağlar, eşleme | |
@@ -185,11 +186,29 @@ Tefsir verisine D5 kuyruğu durunca tek dokunuş (B3, E6): D5 2026-11-30'da bitt
     maliyet 0,09 $; kullanıcı hafif 2'yi seçti. Kalanlar: kendi kurallarından söz etme yer yer ("hüküm vermiyorum"),
     "bir âlime danışın" kapanışı (D18), bir kez önceki sözünü düzelten devam cevabı (izlenir).
   - D17.4 **Karar ve yayın** (kullanıcının kararı, 2026-12-05): hafif talimat ve çaba `low` sohbetin varsayılanı
-    (`sohbet.EFFORT`, `Settings.light`); eskisi `SOHBET_TALIMAT=bugunku` ile seçilir. Yayın `yayin.sh sohbet`.
-  - D17.5 **Sonnet** (kullanıcının kararı, 2026-12-05: Haiku'daki iyileşme görüldükten sonra, ayrı): aynı hafif
-    talimatla `SOHBET_MODEL=claude-sonnet-5-5`, yorumların nasıl değiştiği ve maliyeti.
-  - Hız hâlâ sorunsa ancak sonra başka sağlayıcı (Gemini) denenir: ayrı gider, ayrı anahtar, soru başka sağlayıcıya
-    gittiği için sohbetin ve çatının gizlilik sayfaları değişir.
+    (`sohbet.EFFORT`, `Settings.light`); eskisi `SOHBET_TALIMAT=bugunku` ile seçilir. Yayın `yayin.sh risale-kod`
+    (2026-12-05, `2e6711b`; `sohbet` hedefi master'daki yalnız açıklama değişen 17 modül yüzünden reddetti, araç
+    çıktısında fark yok).
+  - D17.5 **Model karşılaştırması** (kullanıcının kararı, 2026-12-05; önce yalnız Sonnet'ti): Haiku bariz hatalar
+    yapıyor (Kiril harfi, alıntısız işaret…), yakın fiyata başka modeller var; e-Risale'nin sahibi DeepSeek'i bu
+    işlerde daha iyi bulduğunu söyledi (kullanıcıyla konuşması, 2026-12-05). D17.3'ün seti aynı hafif talimat ve
+    çaba `low` ile beş modelde: Haiku 5.5 (dayanak), `deepseek-flash` (V4.1 Flash), `deepseek-v4-pro`, `gpt-6-luna`,
+    `claude-sonnet-5-5`. Fiyatlar (milyon token, sağlayıcıların sayfaları, 2026-12-05): Haiku $0.10/$0.50 (100 bin
+    tokeni aşan istemde $0.50/$2.50); DeepSeek Flash $0.15/$0.60, yoğun saatte (hafta içi UTC 01–04, 06–10) iki
+    katı, önbellekten okunan girdi $0.003; V4 Pro $0.66/$1.98, yoğun saatte iki katı; GPT-6 Luna $0.10/$0.50;
+    Sonnet 5.5 $2/$10. Türkçe, Arapça ve alıntı sadakati için güvenilir ölçüm bulunamadı: ölçü kullanıcının yan yana
+    okumasıdır (`scripts/d17-karsilastir.py`).
+    - **Bağlantı:** DeepSeek'in Anthropic uyumlu adresi var (`https://api.deepseek.com/anthropic`; `claude-haiku*`
+      ve `claude-sonnet*` adları `deepseek-flash`'a, `claude-opus*` `deepseek-v4-pro`'ya gider; `cache_control` ve
+      `mcp_servers` yok sayılır, `output_config.effort` geçer). Sohbet araçları kendisi çağırdığı için istemciye
+      adres ve anahtar vermek yeter. GPT-6 Luna için OpenAI istemcisi gerekir (araç çağrısı ve mesaj biçimi farklı;
+      önce OpenAI'nin uyumlu bir adresi var mı bakılır). Anahtarlar `.env`'de (`DEEPSEEK_API_KEY`, `OPENAI_API_KEY`).
+      `sohbet.PRICES` yeni modelleri ve DeepSeek'in yoğun saatini tanır.
+    - **Bakılan:** D17.3'ünkiler (ilk paragraf, devam sorusu, yorum, samimiyet, süre, token, maliyet) ve ayrıca
+      alıntının bayt bayt doğruluğu (`problems`), Arapçada bozulma ve yabancı harf, araç çağrılarının yerindeliği.
+    - **Gizlilik ayrı karardır:** DeepSeek'in gizlilik politikası veriyi Çin'de saklayıp işlediğini ve kişisel veriyi
+      eğitimde kullanabileceğini söyler (API şartları ayrı, okunmadı). Deneme yerelde, ölçü setiyle yapılır, okuyucu
+      verisi gitmez. Sohbet Anthropic dışı bir sağlayıcıya geçerse sohbetin ve çatının gizlilik sayfaları değişir.
 - D18 **Sohbette kısa cevap, fıkıhta kitabın hükmü, hatırlanan mezhep** (kullanıcının kararları, 2026-12-03;
   D17'den 2026-12-05'te ayrıldı, D17'nin hafif talimatının üzerine kurulur). Ayrım: **net cevap hüküm değildir.**
   Model kendi ağzından hüküm vermez, tefsir yapmaz, hadise derece vermez, ama eserin ve kitabın açık cevabını açıkça
