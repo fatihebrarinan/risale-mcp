@@ -1261,6 +1261,15 @@ Medine hattının seçimi B9'a, hadisin devamı E7'ye (d) taşındı. Yapılanla
   dakikada hadis sunucusunun talimatı Şuayb el-Arnaût'u anıyor, verisi Elbânî'yi taşıyordu. Kullanıcının onayıyla
   verisi de gönderildi (`DEPLOY_EXPECT="find_hadith" HADIS_EXPECT="instructions list_books semantic_search"
   scripts/deploy.sh --hadis`, 12.23; fark yok, sunucudaki hadis.db yerelle aynı).
+- **Hâşiyeye atıf** (2026-12-06, kullanıcının bildirdiği: Vedûd sorusunda 29. Lem'a'nın kaynağında Öncesi ve Devamı
+  yoktu). Hâşiyedeki atıf "devamsız" yoldan gidiyordu; 29. Lem'a'nın Türkçesi hâşiyede durduğu için oradaki atıfların
+  hemen hepsi böyleydi. Şimdi (kullanıcının onayıyla) panel hâşiyenin bağlı olduğu ana metin cümlesini paragrafıyla
+  açar, hâşiyenin atfedilen cümleleri koyu, Öncesi ve Devamı ana metinden sürer (`Library._hasiye_anchor`,
+  `_first_view`; genel veritabanında 3.193 hâşiyenin hepsinin çapası ana metinde, iç içe hâşiye yok). Panel bir
+  cümlenin hâşiyelerini tek "Hâşiye:" satırında birleştiriyordu: artık her biri ayrı kutuda, birden çoksa "Hâşiye 1",
+  "Hâşiye 2" (araçların adı), şerh "Şerh". Araç çıktısı değişmez (`_hasiye_of` aynı, `target` yalnız panelde). Test
+  `test_read_on_hasiye_citation_opens_its_main_sentence`; tarayıcıda hazır konuşmayla denendi (üç kutu, Vedûd cümlesi
+  koyu, Öncesi ve Devamı çalışıyor, hata yok).
 
 **S13.19.2. Lügat sohbette — kapanış kaydı** (2026-11-30). Kullanıcının kararları: lügat yalnız Kaynaklar panelinde
 (cevaptaki alıntıya dokunmak kaynağı açmaya devam eder; alıntıda lügat "belki ileride"), denetimi yapay zekâ yapar,

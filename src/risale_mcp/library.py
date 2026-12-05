@@ -1187,10 +1187,31 @@ class Library:
         ids = [s["id"] for s in passage["sentences"]]
         rows = self.conn.execute(f"SELECT * FROM sentences WHERE id IN ({_placeholders(ids)}) ORDER BY seq",
                                  ids).fetchall()
-        if not rows or rows[0]["hasiye"]:                          # hâşiyedeki atıf: bugünkü görünüm, devamsız
+        if rows and rows[0]["hasiye"]:     # hâşiyedeki atıf: bağlı olduğu ana metin cümlesinin görünümü, hâşiye koyu
+            if (main := self._hasiye_anchor(rows[0])) is not None:
+                out = self._first_view([main], {r["id"] for r in rows})
+                out["section_ref"] = passage["section_ref"]
+                return out
+        if not rows or rows[0]["hasiye"]:                          # çapası bulunamayan hâşiye: devamsız
             passage = self.passage(ident, 3, max_chars=None)
             return {"section_ref": passage["section_ref"], "sentences": passage["sentences"],
                     "more_before": False, "more_after": False}
+        out = self._first_view(rows, {r["id"] for r in rows})
+        out["section_ref"] = passage["section_ref"]      # modelin İngilizce notları okuyucuya gitmez
+        return out
+
+    def _hasiye_anchor(self, row: sqlite3.Row) -> sqlite3.Row | None:
+        """Hâşiye cümlesinin bağlı olduğu ana metin cümlesi; yoksa ya da hâşiyenin hâşiyesiyse None (panel hâşiyeleri
+        yalnız ana metin cümlesinin altında yazar)."""
+        anchor = self.conn.execute("SELECT anchor FROM paragraphs WHERE id = ?", (row["paragraph_id"],)).fetchone()
+        if anchor is None or not anchor[0]:
+            return None
+        main = self.conn.execute("SELECT * FROM sentences WHERE id = ?", (anchor[0],)).fetchone()
+        return main if main is not None and not main["hasiye"] else None
+
+    def _first_view(self, rows: list[sqlite3.Row], targets: set[str]) -> dict:
+        """İlk görünüm: Türkçede `rows`un paragrafı bütün (çok uzunsa önünden ve ardından üçer cümle), Arapçada
+        önünden ve ardından birer parça. `targets` koyu gösterilecek cümleler (hâşiye cümleleri de olabilir)."""
         first, last = rows[0], rows[-1]
         budget = self._budget(first["work"])
         if budget == READ_BUDGET["tr"]:                            # Türkçe: paragrafın tamamı
@@ -1203,9 +1224,7 @@ class Library:
         else:                     # Arapça: önünden ve ardından bir parça; payı aşan komşu "Öncesi"/"Devamı" ile gelir
             before = [r for r in self._neighbors(first, "before", 1) if _words(r["text"]) <= budget]
             after = [r for r in self._neighbors(last, "after", 1) if _words(r["text"]) <= budget]
-        out = self._reading([*before, *rows, *after], {r["id"] for r in rows}, None, None)
-        out["section_ref"] = passage["section_ref"]      # modelin İngilizce notları okuyucuya gitmez
-        return out
+        return self._reading([*before, *rows, *after], targets, None, None)
 
     def _budget(self, work: str) -> int:
         row = self.conn.execute("SELECT language FROM works WHERE slug = ?", (work,)).fetchone()
@@ -1263,8 +1282,8 @@ class Library:
             previous = r["node_id"]
             if arabic.get(r["id"]):
                 record["arabic"] = arabic[r["id"]]
-            if hasiye.get(r["id"]):
-                record["hasiye"] = hasiye[r["id"]]
+            if hasiye.get(r["id"]):        # her hâşiye cümlesi işaretiyle: panel hâşiyeleri ayrı ayrı, atfı koyu yazar
+                record["hasiye"] = [{**h, "target": h["id"] in targets} for h in hasiye[r["id"]]]
             out.append(record)
         result = {"sentences": out}
         if rows:

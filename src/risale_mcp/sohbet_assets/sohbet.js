@@ -1807,13 +1807,31 @@ function readingNodes(sentences, lib, strong) {   // cümleler paragraflarında;
       const line = [r.line, r.meal ? `nâşirin meali: ${r.meal}` : ""].filter(Boolean).join(" · ");
       if (line) html += `<p class="meal">${esc(line)}</p>`;
     }
-    if (s.hasiye && s.hasiye.length) {
-      html += `<div class="hasiye" dir="auto">Hâşiye: ${esc(s.hasiye.map((x) => x.text).join(" "))}</div>`;
-    }
+    if (s.hasiye && s.hasiye.length) html += hasiyeHtml(s.hasiye);
     if (group.childNodes.length) group.append(" ");
     group.insertAdjacentHTML("beforeend", html);
   }
   return frag;
+}
+
+// Bir cümlenin hâşiyeleri ve şerhi ayrı kutularda (kimliğin `…/h2/c003`, `…/s1/c001` kısmından): birden çok hâşiye
+// "Hâşiye 1", "Hâşiye 2" (araçlardaki adlar); atfın kendi cümleleri koyu (`target`: hâşiyeye yapılan atıf).
+function hasiyeHtml(list) {
+  const groups = new Map();
+  for (const h of list) {
+    const key = String(h.id).replace(/\/c\d{3,}$/, "");
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(h);
+  }
+  const notes = [...groups.keys()].filter((k) => /\/h\d+$/.test(k)).length;
+  let html = "";
+  for (const [key, rows] of groups) {
+    const m = key.match(/\/([hs])(\d+)$/);
+    const label = m && m[1] === "s" ? "Şerh" : notes > 1 && m ? `Hâşiye ${m[2]}` : "Hâşiye";
+    const body = rows.map((h) => (h.target ? `<mark>${esc(h.text)}</mark>` : esc(h.text))).join(" ");
+    html += `<div class="hasiye" dir="auto">${label}: ${body}</div>`;
+  }
+  return html;
 }
 
 function joinParagraphs(a, b) {          // aynı paragrafın iki yükü tek paragrafta akar

@@ -1440,6 +1440,20 @@ def test_read_on_stops_at_a_paragraph_end_and_crosses_sections(library):
 
 
 @needs_db
+def test_read_on_hasiye_citation_opens_its_main_sentence(library):
+    """Hâşiyeye atıf (29. Lem'a'nın Türkçesi hâşiyededir): panel bağlı olduğu ana metin cümlesini gösterir, hâşiyenin
+    atfedilen cümleleri `target`, öbür hâşiye cümleleri değil; Öncesi ve Devamı açıktır (2026-12-06)."""
+    main = "lemalar/29/bab-04/fasil-01/c045"
+    data = library.read_on(f"{main}/h3/c002..c003")
+    assert main in [s["id"] for s in data["sentences"]] and not any(s["target"] for s in data["sentences"])
+    notes = next(s["hasiye"] for s in data["sentences"] if s["id"] == main)
+    assert [h["id"] for h in notes if h["target"]] == [f"{main}/h3/c002", f"{main}/h3/c003"]
+    assert len({h["id"].rsplit("/", 1)[0] for h in notes}) == 3           # h1, h2, h3 ayrı kutular
+    assert data["more_before"] and data["more_after"]
+    assert data["section_ref"].startswith("Lem'alar › Yirmi Dokuzuncu Lem'a")
+
+
+@needs_db
 def test_read_on_section_and_work_edges(library):
     opening = library.read_on("sozler/31")
     assert opening["section_ref"] == "Sözler › Otuzbirinci Söz" and not any(s["target"] for s in opening["sentences"])
