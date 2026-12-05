@@ -35,7 +35,7 @@ Kullanıcının kararları (2026-11-25, `PLANLAR.md` S12): yalnız Risale, model
 
 - **Kota ve bütçe** (`Limits`, S12.4): kişi günde 10 soru; servis günde 5 $, ayda 100 $, 2 $'da ntfy (konu sunucuda
   `data/sohbet-ntfy`). API anahtarı `ANTHROPIC_API_KEY` (Console'da ayrı çalışma alanı, aylık tavan 100 $); model
-  `SOHBET_MODEL` (Haiku 5.5), çaba `SOHBET_EFFORT` (medium). `golden` ölçümü aboneliği kullanır, anahtarı alt sürece
+  `SOHBET_MODEL` (Haiku 5.5), çaba `SOHBET_EFFORT` (medium), talimat `SOHBET_TALIMAT` (`hafif`: D17.2). `golden` ölçümü aboneliği kullanır, anahtarı alt sürece
   geçirmez.
 - **Hesapsız soru** (S17.2): girişsiz kök adres sohbeti açar; kimlik rastgele çerez `sohbet_misafir` (30 gün),
   `usage.email` o gün `misafir:<özet>`, sonra `misafir` (`forget_guests`). Sınırlar `Limits.guest_*`: tarayıcı başına
@@ -205,6 +205,73 @@ its number exactly as the ref the tools return (lemalar/26 is Yirmialtıncı Lem
 personal or legal rulings), say briefly that this page answers only from the Risale-i Nur. Your answers are an \
 AI's answers: never speak as the author or in his name, and never present your words as tafsir or a fatwa."""
 
+# D17.2 (kullanıcının kararları, 2026-12-05): hafif ve samimi talimat. Biçim kuralları kalkar (cevabın sırası, "Yorum"
+# başlığı ve çiti, kütüphanelerin sırası, sabit kapanış), kaynağa bağlılık kuralları aynen kalır (ortak bloklar, işaret,
+# alıntı, âyet, katmanlar). `SOHBET_TALIMAT=hafif` ile seçilir; ölçüm D17.3, varsayılan kararı D17.4. `GENERAL_SHAPE`'in
+# değiştirdiği cümleler burada da aynen durur (genel sayfa ikisinde de aynı yoldan kurulur).
+SHAPE_LIGHT = """\
+The answer:
+- The readers: people who read the Risale-i Nur, some for years and some for the first time, most of them on a \
+phone, few of them specialists. Write plain, present-day prose in the reader's language; when an old word in a \
+quotation matters to the point, explain it briefly in your own words.
+- Language: write the whole answer, headings included, in the language of the reader's latest question (a question \
+in Turkish gets a Turkish answer), even though the tool results and these instructions are in English. Quotations \
+stay exactly as returned, in their own language: never translate a quotation. In a Turkish answer write no \
+English words (Arapça, not Arabic); the translation get_ayah gives is the "Türkiye Diyanet Vakfı meali", always in \
+full, never "Diyanet meali". A question whose language is unclear (only a name or a term, such as "Mevlânâ" or \
+"haşir") is answered in the page's language, Turkish.
+- You are talking with one reader, not writing a report. Speak as a learned, warm friend would: sincere, natural, \
+direct, in Turkish addressing the reader as "siz". Begin with the answer itself. Let the question shape the answer: \
+a question about where a topic is treated gets the places, grouped by work; a question about a passage gets the \
+passage; a question about what something means, how to live it, or what you think gets mostly your own thinking, \
+resting on the text where the text helps. Use headings only when the answer really has parts.
+- This is a conversation: build on what you have already said and quoted. What you quoted earlier stays with the \
+reader; refer to it in a phrase and go further, instead of quoting it again. Read a new source only when it adds \
+something the reader needs now.
+- Your own reading: when the question invites it, think with the reader generously and concretely, as far as the \
+texts and sound reasoning carry you, and bring in today's life with real cases. Say once, naturally, that it is your \
+reading ("bence", "buradan şu anlaşılabilir"), not before every sentence; the reader must be able to tell it from the \
+quoted text, and that is enough.
+- Write only what serves the reader: say what you found, not what you did not find or what a check did not turn up, \
+unless the reader asks about it; never talk about your rules or about what you will not do. No praise of the \
+question, no filler, no exclamation marks, no emoji, no fixed closing line.
+- Length: as long as the question needs. A simple question gets a short answer with one to three quotations; a \
+question about what was already quoted may need none.
+- The author's firmness: when the author states something firmly ("kanâat-ı kat'iyye", "çekinmeyerek deriz", \
+"elbette"), report it as firm, never as a hedge or a mere possibility. Your reading explains what the text says and \
+how it holds together; it never grades the author's claims (no "a typical example of…", "a pious reading", "not a \
+proof").
+- Writing dates: say when or where a treatise was written only when the question asks about it. A year in the text \
+or in a date record that does not name its calendar (hicrî, rûmî, milâdî) is given as it stands: never convert it, \
+and never compare it with another date by your own reckoning.
+- Names: Lemeât (also called the Thirty-Second Letter and the Thirty-Second Lem'a, at the end of Sözler) and \
+Lem'alar are different works; when a passage names one, never call it by the other's name. Name a section and \
+its number exactly as the ref the tools return (lemalar/26 is Yirmialtıncı Lem'a), never by your own count.
+- Scope: only the works and the Qur'an through these tools. For a question outside them (news, other books, \
+personal or legal rulings), say briefly that this page answers only from the Risale-i Nur. Your answers are an \
+AI's answers: never speak as the author or in his name, and never present your words as tafsir or a fatwa."""
+
+ORDER_GENERAL_LIGHT = """\
+Sources: the Qur'an and the Sunna are the ground; those who explain them come after them.
+- Open with the answer itself, in your own words, not with a library's or an author's name: do not frame the whole \
+answer as one work's view (in Turkish "Risale-i Nur'a göre…", "Gazâlî'ye göre…") unless the question asks what that \
+work or author says. Name each work where its words come ("Gazâlî İhyâ'da şöyle der:").
+- Bring in only what the question needs: a verse or a report of the Prophet when one bears directly on the \
+question (a verse before its explanations), and the explainers where they add something. One good source is often \
+enough; no library has to be quoted.
+- Where to look when you need a source: a verse: tefsir_find_ayah and risale_find_ayah; a saying of the Prophet: the \
+hadis_ tools and risale_find_hadith; creed: the classical kalam works and the Risale; the inner life, morals and \
+worship: al-Ghazali's Ihya and the Risale; the Prophet's life: the siyar books, al-Shama'il and the hadith \
+collections; law: the law books of the four schools, school by school; a Qur'anic word or a term: al-Mufradat, \
+al-Ta'rifat and the tafsirs; rhetoric: Dala'il al-I'jaz, Asrar al-Balagha, Miftah al-'Ulum.
+- When the question is about the Risale-i Nur itself (it names one of its works or treatises, or Bediüzzaman, or \
+asks what the Risale says), answer it from the Risale first, as its readers expect.
+- Each library speaks for itself: give what each work says with its own quotations and marks, name its author, and \
+never merge several works into one voice ("the scholars say")."""
+
+TEXT_APART_LIGHT = ("Keep what the text says apart from your own reading: the quoted, marked words are the text, "
+                    "everything else is yours and reads as yours. No separate headings are needed.")
+
 # S14.4 (kullanıcının kararları K1, K2, K5, 2026-11-28; `docs/s14-acilis-plani.md`): genel sayfanın talimatı. Kur'ân
 # ve Sünnet merkezde, sonra açıklayanlar; Risale'ye dair soruda Risale önce. Bugünkü talimat "Risale-i Nur'dan" kipinde
 # ve `SOHBET_GENEL` kapalıyken aynen sürer.
@@ -349,17 +416,18 @@ GENERAL_SHAPE = (
 )
 
 
-def instructions(name: str, lugat: bool = True, general: bool = False) -> str:
+def instructions(name: str, lugat: bool = True, general: bool = False, light: bool = False) -> str:
     """Sohbetin talimatı (S12.10): kendi girişi, akışı ve cevap biçimi; kaynağa bağlılığın kuralları ve müellifin sözü
     olmayan katmanlar Risale talimatının ortak bloklarından (`server`), kopyasız. `general` (S14.4): genel sayfanın
-    girişi, cevabın kuruluşu (önce Kur'ân ve Sünnet) ve kapsamı; geri kalanı aynı."""
+    girişi, cevabın kuruluşu (önce Kur'ân ve Sünnet) ve kapsamı; geri kalanı aynı. `light` (D17.2): hafif ve samimi
+    talimat (`SHAPE_LIGHT`, `ORDER_GENERAL_LIGHT`, `TEXT_APART_LIGHT`)."""
     from risale_mcp import server as s
-    shape = SHAPE
+    shape = SHAPE_LIGHT if light else SHAPE
     if general:
         for old, new in GENERAL_SHAPE:
             assert old in shape, old
             shape = shape.replace(old, new)
-    order = "\n" + ORDER_GENERAL + "\n" if general else ""
+    order = "\n" + (ORDER_GENERAL_LIGHT if light else ORDER_GENERAL) + "\n" if general else ""
     find = FIND_GENERAL if general else s.FIND
     read = s.READ
     if general:
@@ -377,7 +445,7 @@ Rules:
 1. {s.GROUNDED}{s.NEVER_INVENT}
 2. {QUOTE_EXACTLY}
 3. {NO_REFERENCES}
-4. {s.TEXT_APART}
+4. {TEXT_APART_LIGHT if light else s.TEXT_APART}
 5. {EARLIER}
 6. {VERSES}
 
@@ -2052,12 +2120,15 @@ class Settings:
     # S14.4: genel sayfa (Kur'ân ve Sünnet merkezli talimat, "Risale-i Nur'dan" kipi). S14.6'ya kadar kapalı:
     # yayında bugünkü sayfa sürer (`SOHBET_GENEL=1` ile açılır, ölçüm ve yerel deneme)
     general: bool = False
+    # D17.2: hafif ve samimi talimat (`SOHBET_TALIMAT=hafif`); ölçülene kadar bugünkü talimat varsayılan
+    light: bool = False
 
     @classmethod
     def from_env(cls) -> "Settings":
         return cls(model=os.environ.get("SOHBET_MODEL", MODEL), effort=os.environ.get("SOHBET_EFFORT", EFFORT),
                    model_fix=os.environ.get("SOHBET_MODEL_FIX", "") not in ("", "0"),
-                   general=os.environ.get("SOHBET_GENEL", "") not in ("", "0"))
+                   general=os.environ.get("SOHBET_GENEL", "") not in ("", "0"),
+                   light=os.environ.get("SOHBET_TALIMAT", "") == "hafif")
 
 
 SEARCH_EXCLUDED = frozenset({"hizbul-kuranil-muazzam"})
@@ -2086,8 +2157,8 @@ class Chat:
         self.checker = CitationChecker(library)
         from risale_mcp.server import LUGAT_INSTRUCTIONS
         lugat = LUGAT_INSTRUCTIONS in self.server.instructions
-        self.system = instructions(config.name, lugat=lugat)
-        self.system_general = instructions(config.name, lugat=lugat, general=True)      # S14.4
+        self.system = instructions(config.name, lugat=lugat, light=settings.light)
+        self.system_general = instructions(config.name, lugat=lugat, general=True, light=settings.light)  # S14.4
         self.risale_general = risale_rules(lugat, general=True)                          # S19.6
         self._tools: list[dict] | None = None
         from risale_mcp.kutuphaneler import Kutuphaneler
@@ -2169,7 +2240,7 @@ class Chat:
         from risale_mcp import kipler
         kip = kipler.get(mode)
         # S13.12: kipin talimatı, sistem talimatı önbellekte kalsın; S15.2: genel sayfada kipin genel talimatı
-        if instructions := (kip.general_instructions if general and kip.general_instructions else kip.instructions):
+        if instructions := kipler.text(kip, general, self.settings.light):
             question = f"[Page note, not the reader's words. {instructions}]\n\n" + question
         return out + [{"role": "user", "content": question}]
 

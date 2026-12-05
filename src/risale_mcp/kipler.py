@@ -142,6 +142,37 @@ on a report yourself, and never weigh the reports against each other ("the \
 real source", "the safest"): give what each book says. Keep any interpretation short, under its own heading. Do not \
 list the reports or places you did not read: the page adds them."""
 
+# D17.2 (kullanıcının kararları, 2026-12-05): hafif talimatta kiplerin biçim kuralları gevşer: hadis çalışması
+# kontrol listesi gibi doldurulmaz (bulunmayan katman, uyarı ya da Risale bağı raporlanmaz), âyet çalışmasında başlık ve
+# ayrı "yorum" başlığı şartı yok. Kaynağa bağlılık (okumadan dayanmamak, hüküm ve tartı yok, tercüme etiketi) aynı.
+HADITH_LIGHT = """\
+Mode chosen by the reader: hadith study (a saying presented as a hadith, in the hadith collections first).
+1. Call hadith_file once with the saying as the reader wrote it; add arabic with its Arabic wording if the reader \
+gave it or it has a well-known Arabic wording (only a search key: it counts as found only if the file finds it), and \
+citation if the reader gave a reference (Buharî, Ezân: 148). The file returns the reports, each with why it came \
+(words: the Arabic occurs in it; citation: in the cited chapter's region; meaning: close in meaning, possibly another \
+saying), the scholars' layers as the edition gives them, the book's warning (book_note), and the Risale-i Nur's \
+places only if the Risale quotes this saying or is tied to these reports.
+2. Read with hadis_get_hadith the reports that carry the saying (words first, then citation; at most five). A \
+report that came only by meaning is this saying only if its words show it: say so when you use one.
+3. Open with what the books hold: in which books the saying's words were found (a report whose why is words), or, if \
+none came by words, that it was not found with these words in these books, which never means it is not a hadith. \
+Then each report you read: book and number, its words quoted exactly in a block, your translation beginning with \
+"Yapay zekâ tercümesi:", and, where the file gives them, the layers with the scholar's name and the book's warning in \
+your own words. Give the Risale-i Nur's places when the file gives them (read them with get_passage before quoting; \
+the hadith_support evidence in plain words; publisher_footnotes are the publishers' references, never the Risale's \
+own); if the reader asks where the Risale-i Nur quotes it, give that first. Say what you found, not what is absent. \
+Never rule on a report yourself, and never weigh the reports against each other ("the real source", "the safest"): \
+give what each book says. Do not list the reports or places you did not read: the page adds them."""
+
+
+VERSE_LIGHT = (     # (eski, yeni): âyet çalışmasının iki talimatında da birer kez geçer (`text` denetler)
+    ("3. Answer in this order, with short headings:", "3. Answer in this order:"),
+    ("if there is no tie, say so plainly and give where it is quoted", "with no tie, give where it is quoted, if anywhere"),
+    ("then your interpretation under its own heading, where any relation between the works is yours",
+     "then, when the question invites it, your own reading, where any relation between the works is yours"))
+
+
 KIPLER: dict[str, Kip] = {k.id: k for k in (
     # S15.3 (kullanıcının kararı, 2026-11-30): varsayılan Otomatik; kurallar yalnız açık durumlarda bir kip seçer
     # (`yonlendirici.py`), tutmazsa soru serbest soru olarak cevaplanır. Serbest soru menüden çıktı, kayıtta kalır
@@ -272,3 +303,17 @@ SEARCH_ALL_TOOL = {
 }
 LOCAL_TOOLS = {"survey": SURVEY_TOOL, "verse_file": VERSE_TOOL, "hadith_file": HADITH_TOOL,
                "search_all": SEARCH_ALL_TOOL}
+
+
+def text(kip: Kip, general: bool = False, light: bool = False) -> str:
+    """Kipin sorunun önüne giden talimatı: genel sayfada varsa genel hâli (S15.2); `light` (D17.2) hafif hâli."""
+    out = kip.general_instructions if general and kip.general_instructions else kip.instructions
+    if not light or not out:
+        return out
+    if kip.id == "hadis":
+        return HADITH_LIGHT
+    if kip.id == "ayet":
+        for old, new in VERSE_LIGHT:
+            assert out.count(old) == 1, (kip.id, old)
+            out = out.replace(old, new)
+    return out

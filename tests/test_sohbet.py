@@ -1672,3 +1672,22 @@ def test_b16_arabic_and_latin_skeletons():
     assert sohbet._latin_skeleton("Fe'tû bi sûratin min mislihi") == sohbet._arabic_skeleton(verse, "t")
     assert sohbet._latin_skeleton("Fe'tû bi sûratin min mislihi") != sohbet._arabic_skeleton(verse)
     assert sohbet._latin_skeleton("min") == "mn"
+
+
+def test_light_instructions_keep_grounding():
+    """D17.2: hafif talimatta biçim kuralları kalkar, kaynağa bağlılık kuralları aynen kalır; kipler de."""
+    from risale_mcp import kipler, server as s
+    from risale_mcp import sohbet
+    for general in (False, True):
+        text = sohbet.instructions("Risale MCP", general=general, light=True)
+        for block in (s.GROUNDED, s.NEVER_INVENT, sohbet.QUOTE_EXACTLY, sohbet.NO_REFERENCES, sohbet.EARLIER,
+                      sohbet.VERSES, sohbet.MARK_STEP, sohbet.TEXT_APART_LIGHT):
+            assert block in text
+        assert s.TEXT_APART not in text and '"Yorum"' not in text and "under its own heading" not in text
+        assert ("Sources: the Qur'an and the Sunna" in text) == general
+    assert kipler.text(kipler.get("hadis"), True, True) == kipler.HADITH_LIGHT
+    for general in (False, True):
+        verse = kipler.text(kipler.get("ayet"), general, True)
+        assert "with short headings" not in verse and "say so plainly" not in verse
+    assert kipler.text(kipler.get("tarama"), True, True) == kipler.get("tarama").general_instructions
+    assert sohbet.Settings().light is False                 # ölçülene kadar bugünkü talimat varsayılan
