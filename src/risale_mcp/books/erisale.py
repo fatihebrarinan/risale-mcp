@@ -12,7 +12,9 @@ Kurallar:
   sonraki `HeadingDescription` blokları alt başlıktır.
 - Paragraf başındaki biçimli numaralı etiket ("Birinci Esas:", "Birinci Kâr:") düğüm
   açar; düğüm aynı türden bir sonraki etikete ya da bir sonraki blok başlığına kadar
-  sürer. Diğer etiketler ("Birincisi:", "Onuncu Söz'den") metinde kalır. Etiket metinde
+  sürer. Diğer etiketler ("Birincisi:", "Onuncu Söz'den") metinde kalır, başka esere gönderme olan etiket de
+  ("Yirmisekizinci Söz’ün İkinci Suâli…", "“Onbirinci Söz”de", "Beşinci Şuâ, –"; K25.2: ardından ek, ya da risale adında
+  virgül). Etiket metinde
   de kalır, çünkü basılı metnin parçasıdır. Bölümün kendi başlığını tekrarlayan etiket
   ("Birinci Kelime: “El‑Emel”" başlığının altında "Birinci Kelime:") yeni düğüm açmaz.
 - Seçilen bölümlerde tek bir en üst başlık varsa (ör. İlk Dönem Eserleri içindeki
@@ -45,7 +47,7 @@ from dataclasses import dataclass, field
 from risale_mcp.books.model import ArabicSpan, Book, Node, Text, TextBuilder
 from risale_mcp.books.risale_online import Converted, add_converted
 from risale_mcp.catalog import Group, Work
-from risale_mcp.headings import HeadingInfo, clean_label, local_id, parse_heading, parse_inline_label
+from risale_mcp.headings import HeadingInfo, clean_label, local_id, MAIN_UNITS, parse_heading, parse_inline_label
 from risale_mcp.normalize import fold, match_words, slugify
 from risale_mcp.sources.erisale import BookBlocks
 
@@ -155,11 +157,24 @@ def _table(content: dict) -> Text:
 
 
 def _inline_label(content: dict) -> str | None:
-    """Paragrafın biçimli ilk parçası (satır içi başlık ya da vurgulu etiket)."""
+    """Paragrafın biçimli ilk parçası (satır içi başlık ya da vurgulu etiket). Başka esere gönderme olan etiket
+    (K25.2, B18.2): ardından metin ekle sürüyorsa ("Yirmisekizinci Söz’" + "ün İkinci Suâli…", "“Onbirinci Söz”" +
+    "de beyân edildiği gibi") ya da etiket virgülle bitiyorsa ("Beşinci Şuâ, – yirmi beş sene evvel…") etiket
+    değildir, cümlenin başıdır."""
     children = content.get("children", [])
-    if children and children[0].get("type") in LABEL_TYPES:
-        return inline_text({"children": children[:1]}).text
-    return None
+    if not children or children[0].get("type") not in LABEL_TYPES:
+        return None
+    label = inline_text({"children": children[:1]}).text
+    rest = inline_text({"children": children[1:2]}).text if len(children) > 1 else ""
+    suffix = label.rstrip().endswith(("’", "'", "”", '"')) and rest[:1].isalpha() and rest[:1].islower()
+    # Virgül yalnız bir risalenin adında gönderme sayılır ("Beşinci Şuâ, –"); "Üçüncü Nokta, şimdilik te'hir edildi",
+    # fihristin "Üçüncü Dal, …"ı ve "Üçüncü suâliniz ki," etikettir.
+    comma = label.rstrip().endswith(",") or rest[:1] == ","            # `inline_text` baştaki boşluğu atar
+    named = (info := parse_inline_label(label.rstrip().rstrip(","))) is not None and info.type is not None \
+        and fold(info.type) in MAIN_UNITS
+    if suffix or (comma and named):
+        return None
+    return label
 
 
 # ---------------------------------------------------------------- ayrıştırıcı

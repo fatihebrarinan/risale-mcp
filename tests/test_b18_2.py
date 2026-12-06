@@ -84,8 +84,94 @@ def test_razi_fatiha_fasillari():
 
     five = razi(5)
     assert [u["section"] for u in five["units"]] == ["razi/1/5"]
-    assert [c["id"] for c in five["also_treated"]] == ["razi/1/7/p2111..p2179", "razi/1/7/p2180..p2197"]
+    assert [c["id"] for c in five["also_treated"]] == ["razi/1/7/p2103..p2171", "razi/1/7/p2172..p2189"]
     assert "also_treated_note" in five
-    assert [c["id"] for c in razi(6)["also_treated"]] == ["razi/1/7/p2198..p2227"]
+    assert [c["id"] for c in razi(6)["also_treated"]] == ["razi/1/7/p2190..p2219"]
     assert "also_treated" not in razi(7)                    # 1:7'nin fasılları kendi biriminde
     assert not any("also_treated" in e for e in lib.find_ayah("20", 25)["classical_works"])
+
+
+# ---------------------------------------------------------------- B18.2 (A): parça bölücüsü
+
+
+def _parts(text, parts=True):
+    from risale_mcp.sentences import split
+    return [text[s:e] for s, e in split(text, parts=parts)]
+
+
+def test_parca_ayrac_icinde_bitmez():
+    """K15.1: Mâtürîdî âyeti ayraçla alıntılar; eşli ayracın içindeki nokta parçayı bölmez."""
+    text = "ثم في ظاهر قوله: (والعصر. إن الإنسان لفي خسر. إلا الذين آمنوا. . .) الآية ما يوجب كذا. ثم قال كذا."
+    assert len(_parts(text)) == 2
+    assert len(_parts(text, parts=False)) > 2                 # Risale'nin cümle kuralı değişmedi
+
+
+def test_parca_ayet_numarasi_ve_esi_olmayan_ayrac():
+    """Âyet numarası "(42)" çift sayılmaz; eşi olmayan açılış (alıntı numarayla biter) bölmeyi durdurmaz."""
+    text = "قوله: (إن عبادي ليس لك عليهم سلطان (42) يحتمل قوله كذا. ثم قال كذا."
+    assert len(_parts(text)) == 2
+
+
+def test_parca_tirnak_ve_kayip_isaret():
+    """K24.1: «…» içindeki rivayet bölünmez. K23.1: Celâleyn'in kayıp işareti " ? " parça bitirmez."""
+    assert len(_parts("«كان يقرأ ببسم الله الرحمن الرحيم. الحمد لله رب العالمين» فاختلاف هذه الآثار كذا.")) == 1
+    assert len(_parts("فشكوا في أن محمدا ? قاله من عند نفسه.")) == 1
+    assert len(_parts("فشكوا في أن محمدا ? قاله من عند نفسه.", parts=False)) == 2
+
+
+def test_parca_uzun_ayrac_sayilmaz():
+    """Kurtubî'nin ters ayracı: 500 karakterden uzun çift bölmeyi durdurmaz."""
+    text = "قال: (من وعده الله ثوابا (. " + "والعرب تذم بالمخالفة. " * 30 + "فله أجران) وذكر الحديث."
+    assert len(_parts(text)) > 20
+
+
+# ---------------------------------------------------------------- B18.2 (B): başlık ağacı
+
+
+def test_fihrist_satiri_baslik_ve_alt_baslik():
+    """K23.2: Sirâcü'n-Nûr'un fihristinde bitişik yazılmış başlık ile alt başlık ayrılır."""
+    from risale_mcp.books.risaleoku_app import read_toc
+    entries = read_toc("Siracü'n-Nur|1\n\tOn İkinci ŞuâDenizli müdafaanamesi|162\n\tBeşinci Şuâ|170\n")
+    assert (entries[0].title, entries[0].subtitle, entries[0].page) == ("On İkinci Şuâ", "Denizli müdafaanamesi", 162)
+    assert (entries[1].title, entries[1].subtitle) == ("Beşinci Şuâ", "")
+
+
+def _stored(path):
+    import json
+    from risale_mcp.paths import ROOT
+    f = ROOT / "data" / "library" / path
+    if not f.exists():
+        pytest.skip(f"{path} yok")
+    return json.loads(f.read_text(encoding="utf-8"))
+
+
+def test_gonderme_dugum_acmaz():
+    """K25.2: "Yirmisekizinci Söz’ün …", "“Onbirinci Söz”de …", "Beşinci Şuâ, – …" düğüm değil; eski kimlik takma ad."""
+    sozler, kastamonu = _stored("risale/kulliyat/sozler.json"), _stored("risale/kulliyat/kastamonu-lahikasi.json")
+    ids = {n["id"] for n in sozler["outline"]} | {n["id"] for n in kastamonu["outline"]}
+    gone = ["sozler/30/maksad-02/nokta-03/soz-28", "sozler/33/pencere-31/soz-11",
+            "kastamonu-lahikasi/1-105-mektuplar/85/sua-05"]
+    assert not ids & set(gone)
+    aliases = {a["old"]: a["new"] for a in sozler.get("aliases", []) + kastamonu.get("aliases", [])}
+    assert aliases.get(gone[0]) == "sozler/30/maksad-02/nokta-03"
+    assert aliases.get(gone[2]) == "kastamonu-lahikasi/1-105-mektuplar/85"
+    assert "sozler/fihrist/soz-24/dal-03" in ids                  # "Üçüncü Dal, …" etikettir
+
+
+def test_siracun_nur_on_ikinci_sua():
+    """K23.2: başlık "On İkinci Şuâ", alt başlık ayrı; eski bölümlerin hepsi (cümlesi olmayanlar da) takma ad."""
+    book = _stored("risale/kulliyat/siracun-nur.json")
+    node = next(n for n in book["outline"] if n["id"] == "siracun-nur/sua-12")
+    assert (node["title"], node["subtitle"]) == ("On İkinci Şuâ", "Denizli müdafaanamesi")
+    aliases = {a["old"]: a["new"] for a in book.get("aliases", [])}
+    old = "siracun-nur/on-ikinci-suadenizli-mudafaanamesi"
+    assert aliases[old] == "siracun-nur/sua-12"
+    assert aliases[f"{old}/sual-02"] == "siracun-nur/sua-12/sual-02"        # yalnız ana cilde eşlenmiş paragraflar
+
+
+def test_mevahib_kisimlari_kardes():
+    """K14.3: Mevâhib'in üç "kısmı" kardeş; eski kimlikler takma ad."""
+    book = _stored("klasik/mevahib.json")
+    parent = {n["id"]: n.get("parent_id") for n in book["outline"]}
+    assert parent["mevahib/5/1/11"] == parent["mevahib/5/1/12"] == "mevahib/5/1"
+    assert {a["old"]: a["new"] for a in book.get("aliases", [])}.get("mevahib/5/1/10/2") == "mevahib/5/1/12"

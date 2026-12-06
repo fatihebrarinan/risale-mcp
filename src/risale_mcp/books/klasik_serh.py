@@ -704,7 +704,12 @@ def parse_mevahib(work: Work, raw_root=RAW_DIR / "openiti") -> tuple[Book, Repor
                 report.rejected.append(title)
                 asm.add(K._line(p, title), new=True)
                 continue
-            node = tree.place(title, K.EDITION_HEADING, unranked_ok=True)
+            # K14.3 (B18.2): "وأما القسم الثانى …" serinin halkasıdır ("القسم الأول"in kardeşi, çocuğu değil); ön ek
+            # yalnız sınıflamada atlanır, basılı başlık aynen kalır.
+            lead = re.match(r"^و?أما\s+(?=القسم\s)", title)
+            node = tree.place(title[lead.end():] if lead else title, K.EDITION_HEADING, unranked_ok=True)
+            if node is not None and lead:
+                node.title = title
             if node is None:                         # seriyi tutmayan sıralı başlık: sırasız bölüm
                 tree._pop_unranked()
                 node = tree._child(title, None, None, K.EDITION_HEADING)

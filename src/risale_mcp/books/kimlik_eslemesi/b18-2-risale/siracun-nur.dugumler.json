@@ -1,0 +1,78 @@
+{
+ "sema": 1,
+ "eser": "siracun-nur",
+ "ad": "b18-2-risale",
+ "not": "B18.2 (B), 2026-12-06: K25.2 başka esere gönderme düğüm değil (sozler/30/…/soz-28, sozler/33/pencere-31/soz-11, kastamonu-lahikasi/…/85/sua-05); K23.2 Sirâcü'n-Nûr'un On İkinci Şuâ başlığı.",
+ "takma": [
+  {
+   "old": "siracun-nur/on-ikinci-suadenizli-mudafaanamesi",
+   "new": "siracun-nur/sua-12",
+   "title": "On İkinci ŞuâDenizli müdafaanamesi"
+  },
+  {
+   "old": "siracun-nur/on-ikinci-suadenizli-mudafaanamesi/sual-03",
+   "new": "siracun-nur/sua-12/sual-03",
+   "title": "Üçüncü sual"
+  },
+  {
+   "old": "siracun-nur/on-ikinci-suadenizli-mudafaanamesi/emare-01",
+   "new": "siracun-nur/sua-12/emare-01",
+   "title": "Birinci emare"
+  },
+  {
+   "old": "siracun-nur/on-ikinci-suadenizli-mudafaanamesi/esas-02",
+   "new": "siracun-nur/sua-12/esas-02",
+   "title": "İkinci Esas"
+  },
+  {
+   "old": "siracun-nur/on-ikinci-suadenizli-mudafaanamesi/esas-06",
+   "new": "siracun-nur/sua-12/esas-06",
+   "title": "Altıncı Esas"
+  },
+  {
+   "old": "siracun-nur/on-ikinci-suadenizli-mudafaanamesi/esas-01",
+   "new": "siracun-nur/sua-12/esas-01",
+   "title": "Birinci Esas"
+  },
+  {
+   "old": "siracun-nur/on-ikinci-suadenizli-mudafaanamesi/esas-03",
+   "new": "siracun-nur/sua-12/esas-03",
+   "title": "Üçüncü Esas"
+  },
+  {
+   "old": "siracun-nur/on-ikinci-suadenizli-mudafaanamesi/madde-03",
+   "new": "siracun-nur/sua-12/madde-03",
+   "title": "Üçüncü Madde"
+  },
+  {
+   "old": "siracun-nur/on-ikinci-suadenizli-mudafaanamesi/cihet-02",
+   "new": "siracun-nur/sua-12/cihet-02",
+   "title": "İkinci cihet"
+  },
+  {
+   "old": "siracun-nur/on-ikinci-suadenizli-mudafaanamesi/sual-02",
+   "new": "siracun-nur/sua-12/sual-02",
+   "title": "İkinci Sual"
+  },
+  {
+   "old": "siracun-nur/on-ikinci-suadenizli-mudafaanamesi/esas-04",
+   "new": "siracun-nur/sua-12/esas-04",
+   "title": "Dördüncü Esas"
+  },
+  {
+   "old": "siracun-nur/on-ikinci-suadenizli-mudafaanamesi/esas-05",
+   "new": "siracun-nur/sua-12/esas-05",
+   "title": "Beşinci Esas"
+  },
+  {
+   "old": "siracun-nur/on-ikinci-suadenizli-mudafaanamesi/esas-02-2",
+   "new": "siracun-nur/sua-12/esas-02-2",
+   "title": "İkinci Esas"
+  },
+  {
+   "old": "siracun-nur/on-ikinci-suadenizli-mudafaanamesi/madde-02",
+   "new": "siracun-nur/sua-12/madde-02",
+   "title": "İkinci Madde"
+  }
+ ]
+}

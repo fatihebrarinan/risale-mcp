@@ -125,6 +125,7 @@ class TocEntry:
     title: str
     page: int
     arabic_title: str = ""
+    subtitle: str = ""                # kaynağın fihrist satırında başlığa bitişik alt başlık (`TOC_FIXES`)
 
 
 class _TocHTML(HTMLParser):
@@ -238,7 +239,8 @@ def _toc_starts(entries: list[TocEntry], blocks: list[Block | str], drift: bool 
         if not titled and SURA_ENTRY.search(entry.title):
             titled = [i for i in candidates if i not in starts and match_words(blocks[i].text.text)[:1] == [SURA_HEADING]]
         start = titled[0] if titled else candidates[0]
-        starts.setdefault(start, []).append(_Heading(entry.depth, entry.title, arabic_title=entry.arabic_title))
+        starts.setdefault(start, []).append(_Heading(entry.depth, entry.title, subtitle=entry.subtitle,
+                                                     arabic_title=entry.arabic_title))
         floor = start
     return starts
 

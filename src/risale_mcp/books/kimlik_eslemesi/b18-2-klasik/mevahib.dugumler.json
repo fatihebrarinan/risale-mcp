@@ -1,0 +1,23 @@
+{
+ "sema": 1,
+ "eser": "mevahib",
+ "ad": "b18-2-klasik",
+ "not": "B18.2 (A), 2026-12-06: parça eşli ( … ) ve « … » içinde bitmez (K24.1); (B) K14.3 Mevâhib'in üç kısmı kardeş.",
+ "takma": [
+  {
+   "old": "mevahib/5/1/10/1",
+   "new": "mevahib/5/1/11",
+   "title": "وأما القسم الثانى ما وقع بعد وفاته- ص:"
+  },
+  {
+   "old": "mevahib/5/1/10/2",
+   "new": "mevahib/5/1/12",
+   "title": "وأما القسم الثالث: وهو ما كان معه من حين ولادته إلى وفاته،"
+  },
+  {
+   "old": "mevahib/5/1/10/3",
+   "new": "mevahib/5/1/12/1",
+   "title": "حديث القصعة"
+  }
+ ]
+}

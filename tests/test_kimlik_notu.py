@@ -18,10 +18,10 @@ def test_klasik_old_id_note_is_b16():
 def test_mid_thought_part_comes_with_the_part_before():
     """B16 (Y1): "في تفصيل لهم في ذلك …" önceki parçanın devamıdır; get_passage ikisini birlikte verir."""
     lib = Library(DB)
-    r = lib.passage("bidayetul-muctehid/4/4/p033")
-    assert [(s["id"].rsplit("/", 1)[1], s["target"]) for s in r["sentences"]] == [("p032", False), ("p033", True)]
+    r = lib.passage("bidayetul-muctehid/4/4/p032")
+    assert [(s["id"].rsplit("/", 1)[1], s["target"]) for s in r["sentences"]] == [("p031", False), ("p032", True)]
     assert "middle of a thought" in r["note"]
-    plain = lib.passage("bidayetul-muctehid/4/4/p031")            # "المسألة الثالثة …" ile başlıyor
+    plain = lib.passage("bidayetul-muctehid/4/4/p030")            # "المسألة الثالثة …" ile başlıyor
     assert len(plain["sentences"]) == 1 and "note" not in plain
 
 

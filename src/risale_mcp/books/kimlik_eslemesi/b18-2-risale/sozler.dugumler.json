@@ -1,0 +1,18 @@
+{
+ "sema": 1,
+ "eser": "sozler",
+ "ad": "b18-2-risale",
+ "not": "B18.2 (B), 2026-12-06: K25.2 başka esere gönderme düğüm değil (sozler/30/…/soz-28, sozler/33/pencere-31/soz-11, kastamonu-lahikasi/…/85/sua-05); K23.2 Sirâcü'n-Nûr'un On İkinci Şuâ başlığı.",
+ "takma": [
+  {
+   "old": "sozler/30/maksad-02/nokta-03/soz-28",
+   "new": "sozler/30/maksad-02/nokta-03",
+   "title": "Yirmisekizinci Söz’"
+  },
+  {
+   "old": "sozler/33/pencere-31/soz-11",
+   "new": "sozler/33/pencere-31",
+   "title": "“Onbirinci Söz”"
+  }
+ ]
+}

@@ -528,6 +528,40 @@ ve sırası `docs/tefsir-pilot-degerlendirme.md` "Nihai adım listesi"nde.
 
 #### Kimlikli işler (2026-11-09'dan sonra)
 
+**B18.2 (A) ve (B): parça bölücüsü ve başlık ağacı, eski kimlikler takma ad** (2026-12-06, dal
+`worktree-b18-kararlar`; tek kurulum, vektörler bir kez). (C) yayında (2026-12-06, `74fde7d`, `klasik` ve
+`tefsir-kod`, beklenmeyen fark yok).
+- **(A) Parça bölücüsü** (`sentences.split(parts=True)`, yalnız `unit: parca` eserler; Risale'nin cümle kuralı
+  değişmedi). Eşli `( … )` ve `« … »` içinde parça bitmez (her derinlikte, 500 karakteri aşmayan çift), iki yanı
+  boşluklu ve önünde Arapça harf olan "?" (Celâleyn'in kayıp işareti) parça bitirmez. Kararda Mâtürîdî için ≈%10
+  yazıyordu: kapanmayan ayraçların çoğu âyet numarasıyla biten alıntılardı ("… (42)"), bölme hatası değil. Âyet
+  numarası ayraç sayılmaz, eşi olmayan açılış bölmeyi durdurmaz. Kurtubî'de baskı kapanışı çoğu yerde ters yazmış
+  ("(."), bir yerde 92 parça birleşiyordu: 500 karakter sınırı bundan. Sonuç (silinen parça, değişen bölüm):
+  Mâtürîdî 2.114 (771), Taberî 666 (296), Kurtubî 528 (305), Âlûsî 325 (222), Keşşâfü'l-Kınâ 254 (166), Bidâye 217
+  (90), Muğnî 172 (79), Reddü'l-Muhtâr 128 (72), Râzî 126 (69), Bahr 90 (60), Bursevî 83 (28), Keşşâf 82 (51),
+  Celâleyn 40 (24), öbür yedi eser 1–32. Rastgele örneklerde birleşenler ". . ." ya da nokta taşıyan âyet ve hadis
+  alıntıları.
+- **(B) Başlık ağacı.** K25.2: erisale'de satır başındaki etiket başka esere göndermeyse düğüm açmaz (etiket
+  kesme ya da kapanış tırnağıyla bitip küçük harfle sürüyorsa: "Yirmisekizinci Söz’ün …", "“Onbirinci Söz”de …";
+  virgülle bitip ana birim türüyse: "Beşinci Şuâ, – …"). Virgül kuralı önce bütün türlerde denendi, gerçek
+  etiketleri de ("Üçüncü Dal, …", "Üçüncü Nokta, …", "Birinci cümle, …") kaldırdı: ana birimlerle (Söz, Mektub,
+  Lem'a, Şuâ) sınırlandı. Bütün erisale eserlerinde yalnız hedefteki üç düğüm kalktı. K23.2: Sirâcü'n-Nûr'un
+  fihrist satırı "On İkinci ŞuâDenizli müdafaanamesi" başlık ve alt başlık olarak ayrıldı (`risaleoku_app.TOC_FIXES`),
+  kimlik `siracun-nur/sua-12`. K14.3: Mevâhib'de "وأما القسم الثانى/الثالث" ön ekiyle "القسم الأول"in çocuğu
+  sanılıyordu, kardeş oldu (`mevahib/5/1/11`, `/12`, "حديث القصعة" `/12/1`).
+- **Eski kimlikler.** `kimlik_esleme kur … --dugum --zincir` (eşlemeler `b18-2-risale`, `b18-2-klasik`,
+  `b18-2-tefsir`): eski cümle ve parçaların hepsi metinden bulundu (tefsirde 71.107, klasikte 24.836, Risale'de 529
+  tek cümleye; tahmini eşleme yalnız artık başlık olan "On İkinci Şuâ" satırı). Zincir: A6 ve B16'nın eski `c`
+  kimlikleri yeni parçalara bağlandı (Mâtürîdî 27.630, Kurtubî 12.214…). Bölüm takma adı Risale'de 17 (Sirâcü'n-Nûr
+  14), Mevâhib'de 3. `build` artık her eserde `<eser>.dugumler.json` okur (önce yalnız İhyâ). Cümlesi olmayan bölümler
+  (Sirâcü'n-Nûr'da ana cilde eşlenmiş paragraflar) eşlemede düşüyordu: üst bölümün yeni yolu altında aynı ad, yoksa
+  üst bölüm (`kimlik_esleme.build_node_aliases`). Mecmualar (Sikke, Tılsımlar, Sirâcü'n-Nûr'un Hayrat baskısı ve
+  derlemeler) yeniden eşlendi, oranlar aynı.
+- **Kurulum:** `build_db --accept-id-changes` klasik (1.363 cümle silindi, 23.420 metni değişti, 3 bölüm), tefsir
+  (4.055 silindi, 67.035 değişti), genel (530 silindi, 529 eklendi, 17 bölüm silindi, 14 eklendi), kişisel. Vektörler
+  `voyage-context-4` 106.608 eksik cümle. Testler `tests/test_b18_2.py`; iki eski testin parça kimliği güncellendi
+  (`test_kimlik_notu` Bidâye 4/4, `test_razi_fatiha_fasillari`: bölümün başında birleşme numaraları kaydırdı).
+
 **B18.2 (C): kimlik değişmeden üç düzeltme** (2026-12-06, dal `worktree-b18-kararlar`). Kullanıcının sırasıyla ilk
 adım: (C), sonra (A) ve (B) tek kurulumda, en son (D). B18.4 yayında (2026-12-06, `3c13bf5`, `risale-kod`; beklenen
 fark `search`).

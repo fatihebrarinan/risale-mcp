@@ -1,0 +1,13 @@
+{
+ "sema": 1,
+ "eser": "kastamonu-lahikasi",
+ "ad": "b18-2-risale",
+ "not": "B18.2 (B), 2026-12-06: K25.2 başka esere gönderme düğüm değil (sozler/30/…/soz-28, sozler/33/pencere-31/soz-11, kastamonu-lahikasi/…/85/sua-05); K23.2 Sirâcü'n-Nûr'un On İkinci Şuâ başlığı.",
+ "takma": [
+  {
+   "old": "kastamonu-lahikasi/1-105-mektuplar/85/sua-05",
+   "new": "kastamonu-lahikasi/1-105-mektuplar/85",
+   "title": "Beşinci Şuâ,"
+  }
+ ]
+}

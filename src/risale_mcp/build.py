@@ -19,7 +19,7 @@ import sys
 from collections import Counter
 from functools import cache
 
-from risale_mcp import build_db, checklist, embeddings, local_only, sentences
+from risale_mcp import build_db, checklist, embeddings, kimlik_esleme, local_only, sentences
 from risale_mcp.books import erisale as erisale_parser
 from risale_mcp.books import kastamonur as kastamonur_parser
 from risale_mcp.books import mesnevi_arabi as mesnevi_parser
@@ -239,6 +239,11 @@ def build_work(work: Work) -> None:
                                                  keep_unique=work.source.site is not Site.ERISALE,
                                                  fill=not work.private))     # sonradan derlemelerde dizin ve başlık çok
     data["sentences"] = sentences.segment(data)
+    # Kaybolan bölüm kimlikleri takma adla çözülür (kullanıcının kararı, 2026-12-03): eşleme klasörlerindeki
+    # `<eser>.dugumler.json` (`kimlik_esleme kur --dugum`) her eserde okunur (B18.2; önce yalnız İhyâ okuyordu).
+    known = {a["old"] for a in data.get("aliases", [])}
+    if more := [a for a in kimlik_esleme.node_aliases_for(work.slug) if a["old"] not in known]:
+        data["aliases"] = data.get("aliases", []) + more
     if count := printed.apply(data):                          # yalnız sayfa veren klasik eserler
         extra.append(f"  basılı sayfalı cümle : {count}")
     extra.append(f"  telif bilgisi        : {telif.apply(data)} bölüm")

@@ -46,13 +46,13 @@
 
 | # | Eser | Kaynak | Ham veri | Ayrıştırma | Not |
 |---:|---|---|---|---|---|
-| 29 | Sözler | `erisale/sozler` | ✅ indirildi | ✅ 690 düğüm, 4305 paragraf, 13183 cümle |  |
+| 29 | Sözler | `erisale/sozler` | ✅ indirildi | ✅ 688 düğüm, 4305 paragraf, 13183 cümle |  |
 | 30 | Mektubat | `erisale/mektubat` | ✅ indirildi | ✅ 678 düğüm, 3565 paragraf, 9371 cümle |  |
 | 31 | Lem'alar | `erisale/lemalar` | ✅ indirildi | ✅ 741 düğüm, 3273 paragraf, 9298 cümle |  |
 | 32 | Şualar | `erisale/sualar` | ✅ indirildi | ✅ 850 düğüm, 4414 paragraf, 9878 cümle |  |
 | 33 | Rumuzat-ı Semaniye | `nurpedia/rumuzat-i-semaniye` | ✅ indirildi | ✅ 125 düğüm, 1528 paragraf, 2634 cümle; %4 ana cilde eşlendi | Yirmi Dokuzuncu Mektub'un Üçüncü, Dördüncü ve Sekizinci Kısımları ve Yirmi Sekizinci Mektub'un Yedinci Mes'elesinden bir parça; nurpedia.org (baskısı belirtilmemiş). Yedinci Remz'in tabloları kullanıcının PDF'inden (nurpedia'da resim). Mektubat'ta da bulunan paragraflar oraya eşlenir. |
 | 34 | Barla Lahikası | `erisale/barla-lahikasi` | ✅ indirildi | ✅ 405 düğüm, 2382 paragraf, 6618 cümle |  |
-| 35 | Kastamonu Lahikası | `erisale/kastamonu-lahikasi` | ✅ indirildi | ✅ 213 düğüm, 1520 paragraf, 4030 cümle |  |
+| 35 | Kastamonu Lahikası | `erisale/kastamonu-lahikasi` | ✅ indirildi | ✅ 212 düğüm, 1520 paragraf, 4030 cümle |  |
 | 36 | Emirdağ Lahikası | `erisale/emirdag-lahikasi` | ✅ indirildi | ✅ 425 düğüm, 3073 paragraf, 7948 cümle | İki cilt. |
 | 37 | Tarihçe-i Hayat | `erisale/tarihce-i-hayat` | ✅ indirildi | ✅ 538 düğüm, 4226 paragraf, 11244 cümle |  |
 
@@ -66,8 +66,8 @@
 | 41 | Âsâr-ı Bediiyye | `risaleoku_app/abed` | ✅ indirildi | ✅ 209 düğüm, 4535 paragraf, 3939 cümle; %58 ana cilde eşlendi | Eski Said dönemi eserlerinin mecmuası; Abdülkadir Badıllı'nın derlemesi. |
 | 42 | Sikke-i Tasdik-i Gaybî | `erisale/sikke-i-tasdik-i-gaybi` | ✅ indirildi (15 blok tamamlandı) | ✅ 255 düğüm, 1592 paragraf, 1633 cümle; %64 ana cilde eşlendi |  |
 | 43 | İman ve Küfür Muvazeneleri | `erisale/iman-ve-kufur-muvazeneleri` | ✅ indirildi | ✅ 146 düğüm, 1011 paragraf, 68 cümle; %98 ana cilde eşlendi |  |
-| 44 | Siracü'n-Nur | `risaleoku_app/ihls_siracunnur` | ✅ indirildi | ✅ 178 düğüm, 1370 paragraf, 780 cümle; %68 ana cilde eşlendi |  |
-| 45 | Siracü'n-Nur (Hayrat) | `risale_online/siracun-nur` | ✅ indirildi | ✅ 250 düğüm, 1329 paragraf, 1848 cümle; %51 ana cilde eşlendi | Hayrat baskısı; Onikinci Şuâ'ya bağlı belgeler (raporlar, müdafaalar) yalnız burada. Yalnızca kullanıcıda. |
+| 44 | Siracü'n-Nur | `risaleoku_app/ihls_siracunnur` | ✅ indirildi | ✅ 178 düğüm, 1369 paragraf, 779 cümle; %68 ana cilde eşlendi |  |
+| 45 | Siracü'n-Nur (Hayrat) | `risale_online/siracun-nur` | ✅ indirildi | ✅ 250 düğüm, 1328 paragraf, 1848 cümle; %51 ana cilde eşlendi | Hayrat baskısı; Onikinci Şuâ'ya bağlı belgeler (raporlar, müdafaalar) yalnız burada. Yalnızca kullanıcıda. |
 | 46 | Küçük Sözler | `risaleoku_app/rnk_ksozler` | ✅ indirildi | ✅ 37 düğüm, 263 paragraf, 35 cümle; %89 ana cilde eşlendi |  |
 | 47 | Gençlik Rehberi | `risaleoku_app/rnk_gencreh` | ✅ indirildi | ✅ 69 düğüm, 714 paragraf, 255 cümle; %80 ana cilde eşlendi |  |
 | 48 | Hanımlar Rehberi | `risaleoku_app/rnk_hanimreh` | ✅ indirildi | ✅ 48 düğüm, 467 paragraf, 515 cümle; %54 ana cilde eşlendi |  |

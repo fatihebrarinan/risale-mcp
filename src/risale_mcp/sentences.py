@@ -22,6 +22,12 @@ Bölme kuralları (CLAUDE.md "Cümle kuralları"):
   "وقال تعالى"…; düzenli ifade parçası olabilir) bölünür; söz `not_after` listesindeki bir kelimeden sonra geliyorsa
   ("كما قال", "حيث قلنا", "قوله وأما…") cümlenin ortasıdır, bölünmez; önceki parça en az `before`, sonraki en az
   `after` kelime olmalı; sözün önündeki "(" yeni parçaya geçer (`_rule_split`).
+- Parça birimli eserde (`unit: "parca"`; B18.2, kullanıcının kararı 2026-12-03: K15.1, K24.1, K23.1) eşi bulunan bir
+  `( … )` ya da `« … »` çiftinin içinde parça bitmez (Mâtürîdî âyeti ayraçla alıntılar, içindeki noktalar âyeti
+  bölüyordu, fıkıh eserleri rivayeti «…» içinde). Eşi olmayan ayraç sayılmaz (Mâtürîdî'de âyet alıntısı çoğu yerde
+  kapanmaz, "(42)" numarasıyla biter); âyet numarası "(42)" ayraç sayılmaz. Arapça harften sonra iki yanı boşluklu
+  "?" (Celâleyn'de kayıp bir işaretin yerinde) parça bitirmez. 500 karakterden uzun çift sayılmaz (baskının ters
+  ayracı). Risale'nin cümleleri bu kurallara girmez.
 - Eser `stops: "*"` taşıyorsa (Badıllı'nın el-Mesnevî el-Arabî baskısı cümleleri klasik baskılardaki gibi
   " * " ile ayırır) iki yanı boşluklu "*" de, ardından Arapça harf gelirse cümleyi bitirir.
 
@@ -47,6 +53,8 @@ from risale_mcp.paths import KULLIYAT_DIR, ROOT
 _END = re.compile(r"[.!?؟…‥]+[”’\"»)\]']*(?=\s)")
 _STAR_END = re.compile(r"[.!?؟…‥]+[”’\"»)\]']*(?=\s)|(?<=\s)[*٭](?=\s|$)")
 _ARABIC_LETTER = re.compile(r"[\u0600-\u06FF]")
+MAX_PAIR = 500                                                # B18.2: bundan uzun ayraç çifti parça bölmesini durdurmaz
+_VERSE_NUMBER = re.compile(r"\(\s*[0-9٠-٩]{1,3}\s*\)")      # müfessirin âyet numarası "(42)": ayraç çifti değil
 _OPENERS = "“\"‘'«("
 _LIST_MARKER = re.compile(r"\d{1,2}\.\s+\S")
 _NUMBER_MARK = re.compile(r"\[\d+\]")             # Arapça aslı ile tercümesini eşleştiren numara: "[44]Kezâ…"
@@ -151,14 +159,45 @@ def starts_pattern(starts: list[str] | None) -> re.Pattern | None:
     return re.compile(r"(?<=\s)(?=(?:%s)(?!\w))" % "|".join(map(re.escape, starts))) if starts else None
 
 
+def _paired_mask(text: str) -> list[bool]:
+    """Parça birimli eser (B18.2): eşi bulunan `( … )` ve `« … »` çiftlerinin içi, iç içe de olsa. Âyet numarası
+    "(42)" çift sayılmaz; eşi olmayan açılış hiçbir yeri örtmez. `MAX_PAIR` karakterden uzun çift sayılmaz: Kurtubî'nin
+    baskısı kapanışı çoğu yerde ters yazar ("… بالخيار (."), eşsiz açılışı uzaktaki bir ")" kapatıp 92 parçayı
+    birleştiriyordu."""
+    mask = [False] * len(text)
+    skip = {m.start() for m in _VERSE_NUMBER.finditer(text)} | {m.end() - 1 for m in _VERSE_NUMBER.finditer(text)}
+    for opener, closer in (("(", ")"), ("«", "»")):
+        stack = []
+        for i, ch in enumerate(text):
+            if i in skip:
+                continue
+            if ch == opener:
+                stack.append(i)
+            elif ch == closer and stack:
+                a = stack.pop()
+                if i - a <= MAX_PAIR:                   # daha uzunu baskının ters ya da eksik ayracıdır (Kurtubî)
+                    for k in range(a + 1, i):
+                        mask[k] = True
+    return mask
+
+
+def _lost_mark(text: str, at: int) -> bool:
+    """Celâleyn'in kayıp işareti (B18.2, K23.1): Arapça harften sonra iki yanı boşluklu tek "?"."""
+    return text[at] == "?" and at >= 2 and text[at - 1] == " " and bool(_ARABIC_LETTER.match(text[at - 2]))
+
+
 def split(text: str, arabic: list[dict] | None = None, star: bool = False,
           lemma: bool = False, markers: re.Pattern | None = None,
-          rule: StartsRule | None = None) -> list[tuple[int, int]]:
-    """Düz metni cümlelere böler: (başlangıç, bitiş) karakter konumları, boşluksuz."""
+          rule: StartsRule | None = None, parts: bool = False) -> list[tuple[int, int]]:
+    """Düz metni cümlelere böler: (başlangıç, bitiş) karakter konumları, boşluksuz. `parts`: parça birimli eser
+    (eşli ayraç ve tırnağın içi, kayıp işaretin "?"i parça bitirmez)."""
     mask = _arabic_mask(text, arabic or [])
+    paired = _paired_mask(text) if parts else None
     bounds, start = [], 0
     for match in (_STAR_END if star else _END).finditer(text):
         if mask[match.start()]:
+            continue
+        if paired is not None and (paired[match.start()] or (match.group() == "?" and _lost_mark(text, match.start()))):
             continue
         nxt = match.end()
         while nxt < len(text) and text[nxt].isspace():
@@ -182,7 +221,8 @@ def split(text: str, arabic: list[dict] | None = None, star: bool = False,
 
 
 def split_paragraph(paragraph: dict, star: bool = False, lemma: bool = False,
-                    markers: re.Pattern | None = None, rule: StartsRule | None = None) -> list[tuple[int, int]]:
+                    markers: re.Pattern | None = None, rule: StartsRule | None = None,
+                    parts: bool = False) -> list[tuple[int, int]]:
     text = paragraph["text"]
     if paragraph["kind"] == "ayah":                 # müfessirin baskısındaki âyet satırı: adresi âyetin kendisi
         return []
@@ -196,7 +236,7 @@ def split_paragraph(paragraph: dict, star: bool = False, lemma: bool = False,
                 out.append((pos, pos + len(line)))
             pos += len(line) + 1
         return out
-    return split(text, paragraph.get("arabic"), star, lemma, markers, rule)
+    return split(text, paragraph.get("arabic"), star, lemma, markers, rule, parts)
 
 
 # ---------------------------------------------------------------- eserin cümleleri
@@ -250,7 +290,8 @@ def segment(book: dict) -> list[dict]:
             k = hasiye_count[anchor, letter]
             hasiye_prefix[p["id"]] = (f"{anchor}/{letter}{k}", (anchor, letter), k)
         spans = []
-        for m, (start, end) in enumerate(split_paragraph(p, book.get("stops") == "*", book.get("stops") == "{", markers, rule), 1):
+        for m, (start, end) in enumerate(split_paragraph(p, book.get("stops") == "*", book.get("stops") == "{", markers, rule,
+                                                         book.get("unit") == "parca"), 1):
             if p["kind"] == "hasiye":
                 prefix, anchor, k = hasiye_prefix[p["id"]]
                 sid, n = f"{prefix}/c{m:03d}", m

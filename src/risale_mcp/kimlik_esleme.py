@@ -15,8 +15,11 @@ A6.2'de birimine dönen "(57)" satırı) kendinden sonraki ilk yeni cümleye eş
 
 İkinci yeniden numaralamada (`--zincir`; İhyâ, B16 Tur 3) önceki eşlemenin hedefleri de yok olur: önceki
 eşlemelerdeki eski kimlikler bu eşlemeden geçirilip yeni klasöre de yazılır, zincir kurulmaz. Bölümlerin kimliği
-de değiştiyse (`--dugum`) eski bölümler `<eser>.dugumler.json`'a takma ad olarak yazılır; ayrıştırıcı okur
-(`node_aliases_for`), `build_db` `node_aliases`'a yükler, araçlar eski bölümü yenisine çözer.
+de değiştiyse (`--dugum`) eski bölümler `<eser>.dugumler.json`'a takma ad olarak yazılır; `build` her eserde okur
+(`node_aliases_for`, B18.2'den beri bütün eserler), `build_db` `node_aliases`'a yükler, araçlar eski bölümü yenisine
+çözer. Akış: eski JSON'lar bir klasöre kopyalanır, eserler yeniden kurulur, `kur <ad> <eski> <eser…> --dugum
+--zincir` (önceki eşlemeler varsa zincir şarttır), bölüm takma adı olan eserler bir kez daha kurulur,
+`build_db --accept-id-changes`.
 
 Kural (kullanıcının kararı, 2026-12-03): bir düzeltme kimliği kaydırırsa eski kimlik her zaman takma adla çözülür,
 Risale'de de; kurulum `--accept-id-changes` ve eşleme ister (`manifest.py`). Araçlarda çözüm `library.resolve_old`
@@ -170,6 +173,20 @@ def build_node_aliases(old: dict, new: dict, mapping: dict[str, str]) -> list[di
             dest = target_node
         if dest and dest != oid:
             out.append({"old": oid, "new": dest, "title": o["title"]})
+    # Cümlesi olmayan bölüm (mecmuada ana cilde eşlenmiş paragraflar; B18.2 Sirâcü'n-Nûr): takma adı olan üst
+    # bölümün yeni yolu altında aynı yerel ad, yoksa o üst bölümün kendisi.
+    moved = {a["old"]: a["new"] for a in out}
+    for o in old_nodes:
+        oid = o["id"]
+        if oid in new_ids or oid in moved:
+            continue
+        up = oid.rpartition("/")[0]
+        while up and up not in moved:
+            up = up.rpartition("/")[0]
+        if up:
+            same = moved[up] + oid[len(up):]
+            moved[oid] = same if same in new_ids else moved[up]
+            out.append({"old": oid, "new": moved[oid], "title": o["title"]})
     return out
 
 

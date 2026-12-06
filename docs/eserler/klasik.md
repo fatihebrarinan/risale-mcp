@@ -42,10 +42,10 @@
 | # | Eser | Kaynak | Ham veri | Ayrıştırma | Not |
 |---:|---|---|---|---|---|
 | 11 | el-Mevâhibü'l-Ledünniyye | `openiti/mevahib` | ✅ indirildi | ✅ 354 düğüm, 11630 paragraf, 20096 cümle | OpenITI Shamela0023685 (Tevfîkıyye, Kahire; muhakkik yazılmamış). |
-| 12 | es-Sîretü'n-Nebeviyye | `openiti/ibn-hisam` | ✅ indirildi | ✅ 2374 düğüm, 9239 paragraf, 13199 cümle | OpenITI Shamela0023833 (Halebî, Kahire 1375/1955). İbn İshak'ın siyerinin İbn Hişâm rivayeti. |
-| 13 | et-Tabakātü'l-Kübrâ | `openiti/tabakat` | ✅ indirildi | ✅ 761 düğüm, 30549 paragraf, 38357 cümle | OpenITI ShamAY0035884 (Hâncî, Kahire 1421/2001). Siyerden sonra sahâbe, tâbiîn ve hanımların tabakaları. |
-| 14 | Uyûnü'l-Eser | `openiti/uyunul-eser` | ✅ indirildi | ✅ 276 düğüm, 3666 paragraf, 5795 cümle | OpenITI Shamela0023653 (Dâru'l-Kalem, Beyrut; muhakkik yazılmamış). Muhaddisin siyeri, senetleriyle. |
-| 15 | es-Sîretü'n-Nebeviyye | `openiti/sire-ibn-kesir` | ✅ indirildi | ✅ 113 düğüm, 22559 paragraf, 25656 cümle | OpenITI Shamela0000930 (Dâru'l-Ma'rife 1395/1976): el-Bidâye ve'n-Nihâye'nin siyer kısmı. |
+| 12 | es-Sîretü'n-Nebeviyye | `openiti/ibn-hisam` | ✅ indirildi | ✅ 2374 düğüm, 9239 paragraf, 13169 cümle | OpenITI Shamela0023833 (Halebî, Kahire 1375/1955). İbn İshak'ın siyerinin İbn Hişâm rivayeti. |
+| 13 | et-Tabakātü'l-Kübrâ | `openiti/tabakat` | ✅ indirildi | ✅ 761 düğüm, 30549 paragraf, 38356 cümle | OpenITI ShamAY0035884 (Hâncî, Kahire 1421/2001). Siyerden sonra sahâbe, tâbiîn ve hanımların tabakaları. |
+| 14 | Uyûnü'l-Eser | `openiti/uyunul-eser` | ✅ indirildi | ✅ 276 düğüm, 3666 paragraf, 5780 cümle | OpenITI Shamela0023653 (Dâru'l-Kalem, Beyrut; muhakkik yazılmamış). Muhaddisin siyeri, senetleriyle. |
+| 15 | es-Sîretü'n-Nebeviyye | `openiti/sire-ibn-kesir` | ✅ indirildi | ✅ 113 düğüm, 22559 paragraf, 25652 cümle | OpenITI Shamela0000930 (Dâru'l-Ma'rife 1395/1976): el-Bidâye ve'n-Nihâye'nin siyer kısmı. |
 
 ### Fıkıh ve usûl
 
@@ -53,15 +53,15 @@
 |---:|---|---|---|---|---|
 | 16 | et-Telvîh ilâ Keşfi Hakāiki't-Tenkîh | `openiti/telvih` | ✅ indirildi | ✅ 199 düğüm, 2028 paragraf, 2636 cümle | OpenITI JK007110 (Umeyrât, Dâru'l-Kütübi'l-İlmiyye 1416): yalnız Teftâzânî'nin şerhi; Sadrüşşerîa'nın Tavzîh'i yok, "قوله" ile anılır. Başlıklar aynı baskının ShamAY0034200 sürümünün içindekilerinden. |
 | 17 | er-Risâle | `openiti/risale-kayrevani` | ✅ indirildi | ✅ 47 düğüm, 205 paragraf, 207 cümle | OpenITI Shamela0011373 (Dâru'l-Fikr); mukaddime JK000171'den. Mâlikî fıkhın kısa metni. |
-| 18 | Bidâyetü'l-Müctehid ve Nihâyetü'l-Muktesıd | `openiti/bidayetul-muctehid` | ✅ indirildi | ✅ 482 düğüm, 7304 paragraf, 12847 cümle | OpenITI Shamela0021739 (Dâru'l-Hadîs, Kahire 1425/2004). Mukayeseli fıkıh: mezheplerin görüşleri ve ihtilafın sebepleri; müellif Mâlikîdir. |
-| 19 | Muğni'l-Muhtâc | `openiti/mugnil-muhtac` | ✅ indirildi | ✅ 339 düğüm, 15936 paragraf, 27680 cümle | OpenITI Shamela0011444BK2 (Dâru'l-Kütübi'l-İlmiyye). Nevevî'nin Minhâcü't-Tâlibîn'inin şerhi. |
+| 18 | Bidâyetü'l-Müctehid ve Nihâyetü'l-Muktesıd | `openiti/bidayetul-muctehid` | ✅ indirildi | ✅ 482 düğüm, 7304 paragraf, 12630 cümle | OpenITI Shamela0021739 (Dâru'l-Hadîs, Kahire 1425/2004). Mukayeseli fıkıh: mezheplerin görüşleri ve ihtilafın sebepleri; müellif Mâlikîdir. |
+| 19 | Muğni'l-Muhtâc | `openiti/mugnil-muhtac` | ✅ indirildi | ✅ 339 düğüm, 15936 paragraf, 27508 cümle | OpenITI Shamela0011444BK2 (Dâru'l-Kütübi'l-İlmiyye). Nevevî'nin Minhâcü't-Tâlibîn'inin şerhi. |
 | 20 | Fethu'l-Muîn | `openiti/fethul-muin` | ✅ indirildi | ✅ 187 düğüm, 4644 paragraf, 4811 cümle | OpenITI Shamela0011327 (Dâru İbn Hazm). Müellifin kendi metni Kurretü'l-Ayn'ın şerhi; metin katman. |
-| 21 | Keşşâfü'l-Kınâ' | `openiti/kessaful-kina` | ✅ indirildi | ✅ 800 düğüm, 22442 paragraf, 23106 cümle | OpenITI Shamela0021642 (Dâru'l-Kütübi'l-İlmiyye). Haccâvî'nin el-İknâ'ının şerhi. |
-| 22 | er-Ravzu'l-Murbi' | `openiti/ravzul-murbi` | ✅ indirildi | ✅ 290 düğüm, 2485 paragraf, 3622 cümle | OpenITI Shamela0001679 (Dâru'l-Müeyyed ve Müessesetü'r-Risâle). Haccâvî'nin Zâdü'l-Müstakni'inin şerhi. |
+| 21 | Keşşâfü'l-Kınâ' | `openiti/kessaful-kina` | ✅ indirildi | ✅ 800 düğüm, 22442 paragraf, 22852 cümle | OpenITI Shamela0021642 (Dâru'l-Kütübi'l-İlmiyye). Haccâvî'nin el-İknâ'ının şerhi. |
+| 22 | er-Ravzu'l-Murbi' | `openiti/ravzul-murbi` | ✅ indirildi | ✅ 290 düğüm, 2485 paragraf, 3590 cümle | OpenITI Shamela0001679 (Dâru'l-Müeyyed ve Müessesetü'r-Risâle). Haccâvî'nin Zâdü'l-Müstakni'inin şerhi. |
 | 23 | Merâki'l-Felâh | `openiti/merakil-felah` | ✅ indirildi | ✅ 283 düğüm, 1039 paragraf, 1307 cümle | OpenITI Shamela0000412 (el-Mektebetü'l-Asriyye). Müellifin Nûru'l-Îzâh'ının şerhi; metin katman. |
-| 24 | Mecmau'l-Enhur | `openiti/mecmaul-enhur` | ✅ indirildi | ✅ 417 düğüm, 10273 paragraf, 10620 cümle | OpenITI Shamela0021644 (Dâru İhyâi't-Türâsi'l-Arabî). İbrâhîm el-Halebî'nin Mülteka'l-Ebhur'unun şerhi. |
-| 25 | Hâşiyetü'd-Desûkî ale'ş-Şerhi'l-Kebîr | `openiti/hasiyetud-desuki` | ✅ indirildi | ✅ 700 düğüm, 19556 paragraf, 23431 cümle | OpenITI Shamela0021604 (Dâru'l-Fikr). Derdîr'in eş-Şerhu'l-Kebîr'i (Halîl'in Muhtasar'ının şerhi) üstte, katman. |
-| 26 | Reddü'l-Muhtâr ale'd-Dürri'l-Muhtâr | `openiti/reddul-muhtar` | ✅ indirildi | ✅ 1918 düğüm, 34716 paragraf, 64743 cümle | OpenITI Shamela0021613 (Dâru'l-Fikr). Haskefî'nin ed-Dürrü'l-Muhtâr'ı (Timurtâşî'nin Tenvîrü'l-Ebsâr'ının şerhi) üstte, katman. Hanefî mezhebinde fetvada esas alınan hâşiye. |
+| 24 | Mecmau'l-Enhur | `openiti/mecmaul-enhur` | ✅ indirildi | ✅ 417 düğüm, 10273 paragraf, 10613 cümle | OpenITI Shamela0021644 (Dâru İhyâi't-Türâsi'l-Arabî). İbrâhîm el-Halebî'nin Mülteka'l-Ebhur'unun şerhi. |
+| 25 | Hâşiyetü'd-Desûkî ale'ş-Şerhi'l-Kebîr | `openiti/hasiyetud-desuki` | ✅ indirildi | ✅ 700 düğüm, 19556 paragraf, 23404 cümle | OpenITI Shamela0021604 (Dâru'l-Fikr). Derdîr'in eş-Şerhu'l-Kebîr'i (Halîl'in Muhtasar'ının şerhi) üstte, katman. |
+| 26 | Reddü'l-Muhtâr ale'd-Dürri'l-Muhtâr | `openiti/reddul-muhtar` | ✅ indirildi | ✅ 1918 düğüm, 34716 paragraf, 64615 cümle | OpenITI Shamela0021613 (Dâru'l-Fikr). Haskefî'nin ed-Dürrü'l-Muhtâr'ı (Timurtâşî'nin Tenvîrü'l-Ebsâr'ının şerhi) üstte, katman. Hanefî mezhebinde fetvada esas alınan hâşiye. |
 
 Kaynak alınmaz (`catalog/excluded.py`, kullanıcının kararı): Muhammed Abduh: kaynak alınmaz; Tefsîru'l-Menâr: Abduh'un derslerine dayanır, kaynak alınmaz.
 

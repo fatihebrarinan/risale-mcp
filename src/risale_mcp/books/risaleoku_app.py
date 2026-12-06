@@ -61,6 +61,9 @@ from risale_mcp.normalize import match_words, slugify
 from risale_mcp.sources import risaleoku_app as source
 
 EDITION_GAPS = {"makalat": ASAR_GAPS["makalat"][2:]}  # ilk ikisi (Makale 11 Hâtimesi, 12/8) bu kaynakta var
+# Fihristin bozuk satırları: başlık ile alt başlık bitişik yazılmış (K23.2, B18.2; metinde başlık "&On İkinci Şuâ>",
+# ardından ayrı satırda "[Denizli Müdafaanamesi]"). Kimlik başlıktan gelir: eski kimlik takma addır (`kimlik_esleme`).
+TOC_FIXES = {"On İkinci ŞuâDenizli müdafaanamesi": ("On İkinci Şuâ", "Denizli müdafaanamesi")}
 SOURCE_FIXES = (("âÚ§îkat", "Hakîkat"),)     # kaynaktaki bozuk kodlama (Âsâr-ı Bediiyye, Nutuk 7); metnin tek istisnası
 WRONG_MEALS = {"فَلْيَشْهَدِ الثَّقَلَانِ اَنّ۪ى مُرْتَجِعٌ"}     # kaynakta başka bir mealin numarası yazılı (6509: "Gerçek hile…"); meal verilmez
 _PAGE = re.compile(r"^#(\d+)\s*$")
@@ -307,7 +310,7 @@ def read_toc(body: str) -> list[TocEntry]:
     for i, row in enumerate(rows):
         if row[2] is None:
             row[2] = next((r[2] for r in rows[i + 1:] if r[2] is not None), 0)
-    entries = [TocEntry(d, t, p, a) for d, t, p, a in rows]
+    entries = [TocEntry(d, TOC_FIXES[t][0], p, a, TOC_FIXES[t][1]) if t in TOC_FIXES else TocEntry(d, t, p, a) for d, t, p, a in rows]
     if entries and entries[0].depth == 0 and all(e.depth > 0 for e in entries[1:]):
         entries = entries[1:]
     return entries
