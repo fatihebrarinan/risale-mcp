@@ -117,7 +117,7 @@ Tefsir verisine D5 kuyruğu durunca tek dokunuş (B3, E6): D5 2026-11-30'da bitt
 | 1 | B18 | Gece turlarının (B16 Tur 4–30) kararları ve düzeltmeleri: yayın, veri paketi, 27 karar | |
 | 2 | B19 | Hadis tarafında ertelenenler: künye kuralları, Tirmizî'nin hükmü, çözülmeyen bağlar, eşleme | |
 | 3 | D18 | Fıkıhta kitabın hükmü ve hatırlanan mezhep (DeepSeek'le önce ölçü) | |
-| 3a | — | DeepSeek ile okuma turları (B16'nın düzeni, yalnız sohbet yolu; kimlik başlarken alınır) | |
+| 3a | — | DeepSeek ile okuma turları (B16'nın düzeni, yalnız sohbet yolu; kimlik başlarken alınır; bilinen eski hatalar B18.3'ün sonunda, ilk turda bir `okuma_olc` koşusu) | |
 | 4 | S13.19.4 | Defter: alıntıyı kişisel deftere kaydetmek | S13 (9) |
 | 5 | S13.19.5 | Okuma platformuyla bağ ("bu bölüm hakkında sor") | S13 (6) |
 | 6 | S13.19.6 | Cevap uzunluğu: kısa ya da ayrıntılı | S13 (9) |
@@ -172,23 +172,25 @@ Tefsir verisine D5 kuyruğu durunca tek dokunuş (B3, E6): D5 2026-11-30'da bitt
       ya da önündeki blokta tek aday varsa o, yoksa adres yok); K27.1 mecmualarda 52 kısa paragraf başka esere
       eşlenmiş (Zülfikâr'ın besmelesi bir talebe takrizine).
     - İzlenecek: K15.3 Küçük Sözler'in 30 paragrafı, K8.2 Ta'likat'ın bölümsüz açılışı.
-  - B18.3 **Karar bekleyenler** (27; öneriler kararlar dosyasında, kullanıcıya 2026-12-03'te tablo olarak verildi):
-    - Sayfa ve araç notları: K4.1 nâşirin meali tırnakta (sayfa notu), K4.2 eklenti fıkıhta kişiye hüküm (fıkıh
-      arama sonucuna hatırlatma notu, bir turda dene; K7.2 hadis derecesi için de), K7.1 `book_note`'un sahibi, K16.1
-      iki eklentinin kaynak numaraları (`cite` notuna `first`), K20.2 bağın gücü (araç açıklaması, talimat sayılır),
-      K13.3 talebe mektubu (ortak talimata bir satır), K26.1 `risale://outline` 40 bini aşıyor (öneri: bırak).
-    - Arama: K11.1 kelime başı notu ("Cevşen* 49"), K13.1 p/b, t/d yazım farkı ("iktisat / iktisad"), K27.3 ذ/د
-      farkı ("هاذم / هادم").
-    - Dil: K8.1, K12.1, K29.2 İngilizce soruda Türkçe cevap, damga ve meal (sayfa dili tanısın; önce dört soruda
-      ölçü).
-    - Okuma eki: K20.1 zeyl başlığının göndermesi, K30.1 "yazdır…" nüsha yazdırmak gönderme sayılıyor, K30.2 önceki
-      turun tam okuması; ardından `okuma_olc` bir koşu.
-    - Veri ve gösterim: K6.3 Arapça eserden Türkçe paralel bölüme `parallel` alanı, K10.1 Tarihçe-i Hayat'ın anlatım
-      bölümlerine bölüm notu, K18.1 uzun ara başlık kaynakçada kısalır (bütün sunucularda mı, yalnız klasik ve
-      tefsirde mi), K22.2 116 parçada meal yerine künye, K22.3 Türkçe Ta'likat'ın aslı katalog notunda, K24.2 Hüve
-      Nüktesi'nin telif tarihi (kullanıcıdan), K27.4 "kastamonur" → "kastamonur.com", K29.3 öbür kütüphanenin başlık
-      Türkçesi uyarı almasın, K29.4 Vakıf mealinde üç çift tırnak (Tanzil'in şartı meali kapsıyor mu).
-    - Ölçü setleri: K7.3 tercüme setine Ta'rîfât tanımı ve ravi adı, K9.4 fıkıh setine Demîrî nakli.
+  - B18.3 **27 karar** (kullanıcının kararları, 2026-12-06; oturumun önerisi ve gerekçesi
+    `data/interim/b16/gece-20261203/b18-kararlar-20261206.md`). Yapılacaklar:
+    - Araç: K7.1 `book_note` sahibini söyler ("This library's note, not the book's"), K16.1 `CITE_NOTE`'a ikinci
+      bağdaştırıcı için `first`, K22.2 meal künyeyle aynıysa `publisher_translation` yok, K22.3 Türkçe Ta'likat'ın
+      notunda aslı ve `get_outline` kökünde eserin notu, K6.3 aslı Arapça eserle Türkçesi arasında `parallel`, K18.1
+      12 kelimeden uzun ara başlık kaynakçada kısalır (bütün sunucular).
+    - Künye: K27.4 `telif.json`'da "kastamonur.com", K24.2 Hüve Nüktesi 1946–1947 (kullanıcının bilgisi), Emirdağ;
+      sonradan eklenen öbür bölümlerin listesi.
+    - Arama: K11.1 az sonuçta kelime başı notu ("Cevşen* 49"), K13.1 bugünkü yazım t/d, p/b karşılığıyla (metnin
+      yazımı en az 5 kat sıksa, veriden; yahut/Yahud, edip/edib gibi çiftler süzülür), K27.3 sonuçsuz aramada ذ↔د.
+    - Sohbet: K4.1 nâşirin meali notu, K29.2 meal yalnız okuyucunun dilinde varsa, K30.2 okuma kaydında kapsam,
+      K29.3 öbür kütüphanenin başlığının Türkçesi uyarı almaz. K12.1 okuyucu Türkçe yazmıyorsa Kaynaklar, damga ve
+      kaynakçanın kalıp sözleri onun dilinde (eklentide de; `cite` dil alır).
+    - Okuma eki: K20.1 zeyl başlığının göndermesi (atalar süzgeciyle) ve `lemalar/25/zeyl`, `26/zeyl`'in
+      `text_elsewhere`'i (talimata girmez), K30.1 "yazdır…", "yazdığı" tetikleyici değil, "havâle" tetikleyici.
+    - Ölçü setleri: K7.3 tercüme setine beş anlam hatası, K9.4 fıkıh setine FK50 ve MG80.
+    - Yapılmayanlar: K26.1 (bırakıldı). Talimat değişmez: K4.2'de 7. maddenin kişiye uygulama yasağı kalır (ölçü:
+      hükmü kitabın sözü olarak vermek serbest, okumadan, hafızadan vermek değil). DeepSeek turlarına bilinen hata
+      olarak: K4.2, K20.2, K8.1, K13.3, K10.1, K29.4, K7.3'ün damga kısmı.
   - B18.4 Tur 3'ten kalan C7: Fihrist'in özet satırları.
 - B19 **Hadis tarafında ertelenenler** (kullanıcının kararı, 2026-12-02: "hadis kısmındaki problemleri gidermek";
   2026-12-03'te ayrı iş). Kanıtlar `data/interim/b16/gece-20261203/kararlar.md` ve E7'nin ölçüleri:
