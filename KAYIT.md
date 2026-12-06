@@ -528,6 +528,161 @@ ve sırası `docs/tefsir-pilot-degerlendirme.md` "Nihai adım listesi"nde.
 
 #### Kimlikli işler (2026-11-09'dan sonra)
 
+**D17 kapandı: sohbette hafif talimat, düşük çaba ve model** (2026-12-03 – 2026-12-06). Kullanıcının
+teşhisi: okuyucular geri dönmüyor, önce ucuz ve ölçülebilir deneme. Sonuç: hafif talimat ve çaba `low` (D17.4,
+`2e6711b`), kendi hesabında model seçimi (D17.6, `3b31a49`), DeepSeek V4.1 Flash OpenRouter'dan sohbetin
+varsayılanı (D17.7, D17.8, `fac6768`, `2c24ba0`, `07b903a`, yayın 2026-12-06 `yayin.sh sohbet`). Sunucuda uçtan
+uca deneme: bir soru 4 tur, 5 araç, 43 bin token önbellekten, 0,0027 $, 18,5 sn. Kullanıcının kontrolü: OpenRouter
+hesabında girdi ve çıktı kaydı ile "Use of Inputs/Outputs" kapalı kalmalı (gizlilik sayfası buna dayanır).
+Kısa cevap S13.19.6'ya, fıkıh ve mezhep D18'e (DeepSeek'e göre yeniden) gitti. Planın son hâli:
+
+- D17 **Sohbette hafif talimat ve düşük çaba** (kullanıcının kararları, 2026-12-03, kapsam 2026-12-05). Sebep:
+  okuyucular geri dönmüyor (soru sormuş 24 hesabın 22'si yalnız bir gün sordu, 👍/👎 hiç yok) ve cevap yavaş (son
+  iki haftanın 153 sorusunda medyan 27 sn, %90'ı 47 sn; medyan 4 model turu, 7 araç, ≈4.700 çıktı tokenı: süre
+  araçlarda değil modelin yazdığı tokenda; Haiku 5.5, çaba `medium`). Kullanıcının teşhisi: kaynak gereken soruda
+  bizimki konuyu dolaştırıyor, gereksiz kaynak okuyor, yorumu kısık ("ChatGPT'nin yanında bot kalıyor": kullanıcının
+  annesi eklentileri ChatGPT'de kullanıyor, geniş yorum yaptığı için). Bugünkü hâliyle akademik çalışan %1 için iyi,
+  hızlı ve net bir şey isteyen çoğunluk için değil. Aynı soruya iki cevabın farklı olması kusur değil, tenevvüye de
+  uyar. MCP, `read.` ve `lab.` değişmez, değişen sohbetin varsayılanıdır.
+  - **Kapsam** (kullanıcının kararı, 2026-12-05): yalnız iki şey ölçülür: (1) talimattaki biçim kuralları kalkınca
+    model ne yapıyor, (2) çaba düşünce ne oluyor. Kısa cevap da biçim değişikliği olduğu için fıkıh ve mezheple
+    birlikte D18'e ayrıldı. Önce Haiku'daki iyileşme görülür, Sonnet ayrı adımdır (D17.5).
+  - **Örnek konuşma** (kullanıcının, 2026-12-05, genel sayfa, hadis kipi): "Kolaylaştırın, zorlaştırmayın hangi
+    kitaplarda geçer?", ardından iki yorum sorusu. İlk cevap yerinde. Kusurlar: (a) ikinci soru düz bir yorum
+    sorusuydu, model önceki cevapta verdiği hadisi yeniden verip yeniden yorumladı, Risale'den ilgisiz bir yer
+    (Yirmi Birinci Söz, "dinde yüsr") ve Gazâlî getirdi: yorum sorusu yalnız yorumla, birkaç kaynağa dayanarak
+    cevaplanabilmeli, her kütüphaneden yer zorlanmamalı. (b) Yorum kısık: üçüncü cevap "ruhundan çıkarılabilir,
+    ama…" diye çekinceyle başladı, sonu da çekince. (c) İlk cevapta "Notlar: hiçbir rivayette uyarı çıkmadı,
+    Risale'de bağlantı bulunmadı": bulunmayanın raporu, talimatın dayatması. İkinci cevaptaki "O kontrolü o zaman
+    yapmamıştım" düzeltmesi bundan doğdu. (d) Devam sorusunda önceki cevaptan habersiz gibi.
+  - **Koddaki karşılıkları** (2026-12-05): önceki sorular ve cevaplar modele eksiksiz gidiyor (`sohbet.messages`),
+    bağlam kaybı yok. Ama (1) yönlendirici yalnız yeni soruya bakıyor (`yonlendirici.choose(question)`), (2) genel
+    sayfanın tarifi (`ORDER_GENERAL`: âyet önce, hadis hemen ardından, sonra tefsir, Risale, klasik; kütüphane-konu
+    listesi) ve `SHAPE`'in "Order" maddesi (önce alıntılar, sonra "Yorum") her soruyu ilk soru sayıyor, "devam
+    sorusu" diye bir ayrım yok. "No library has to be quoted" cümlesi tarifin altında kalıyor. (3) Yorumun çiti
+    `SHAPE`'te (her çıkarım alıntıdan başlar, "bir okuma" diye sunulur, "her zaman / yalnız" yok). (4) Hadis kipinin
+    talimatı (`kipler.HADITH_INSTRUCTIONS`) cevapta geçecekleri sayıyor (katmanlar, `book_note`, Risale yerleri) ve
+    "Risale bağı yoksa Risale'yi anma" diyor: model listeyi kontrol listesi gibi doldurup boş çıkanı da raporluyor.
+  - D17.1 **Ölçü seti:** kullanıcının "Kolaylaştırın" konuşması `tests/golden/sohbet_konusmalar/`'a (`sohbet dene`
+    tur tur yeniden sorar), yanına yorum isteyen devam sorulu 3–4 konuşma daha ve 8–10 tek soru (avamın soracağı
+    türden ve bugünkü setten birkaçı; `sohbet olc`). Kullanıcı seti okur.
+  - D17.2 **Hafif ve samimi talimat** (kullanıcının kararı, 2026-12-05: en önemli adım, ölçümden önce): biçim
+    kuralları kalkar: `ORDER_GENERAL`'ın sırası ve kütüphane listesi, `SHAPE`'in "Order" kalıbı ve yorumun çiti,
+    hadis kipinin kontrol listesi ve yokluk cümleleri, "şunu yapma" listeleri, basit soruda araç sayısı. Metin ve
+    yorum ayrı söylenir ama **ayrı başlık şartı kalkar** (kullanıcının kararı, 2026-12-05; sohbet ortak
+    `TEXT_APART`'ın yerine kendi cümlesini koyar, MCP talimatı bayt bayt aynı kalır). **Kaynağa bağlılık kuralları
+    kalır:** eserin dediğine dair her söz okunmuş metne dayanır, tam alıntı, işaret, meal nâşirin, hadiste hüküm yok,
+    müellifin sözü olmayan katmanlar. Yeni kural eklenmez (devam sorusu için de: tarif kalkınca model önceki cevabın
+    üzerine kurabilmeli, ölçü gösterir). **Devam sorusu** (kullanıcının kararı, 2026-12-05, geçici, ileride daha
+    iyisi aranır): Otomatik'te konuşmanın ilk sorusundan sonra kip seçilmez, soru serbesttir (yönlendirici yalnız yeni
+    soruyu görüyor: "Bu hadis başka hangi kitaplarda geçiyor?" hadis çalışmasını baştan açıyordu); menüden seçilen kip
+    çalışır. Hafif talimatla birlikte açılır. **Samimiyet** (kullanıcının isteği, 2026-12-05: "bot" izlenimini kırmak):
+    model daha samimi ve cana yakın konuşur. Bugünkü talimatta "warm, courteous teacher" maddesi zaten var (`SHAPE`,
+    S16.5), "bot" izlenimi daha çok rapor gibi kuruluştan geliyor: sabit başlıklar, kendi kurallarından söz etmesi
+    ("bu notu kendi değerlendirmem olarak değil… aktarıyorum"), her cevabın aynı kalıpla bitmesi ("İsterseniz …
+    birlikte okuyabiliriz"). Önce bunlar kalkar, gerekirse ton maddesi sohbet eder gibi yeniden yazılır. Taslak
+    kullanıcıya gösterilir.
+  - D17.3 **Ölçüm:** set üç hâlde: bugünkü talimat, çaba `medium` (bugünkü); (a) bugünkü talimat, çaba `low`
+    (`SOHBET_EFFORT`, kod değişmez); (b) hafif talimat, çaba `low` (fark talimattan mı çabadan mı ayrılamazsa hafif
+    talimat `medium` eklenir). Bakılan: devam sorusunda tekrar ve zorlama var mı, yorum açılıyor mu, konuşma samimi
+    mi, ilk paragraf soruyu cevaplıyor mu, süre, token, maliyet; atıf denetiminin sonucu (`problems`) kötüleşmemeli.
+    **Sonuç** (2026-12-05; 27 cevap, Haiku; set `tests/golden/sohbet_konusmalar/d17.txt`, döküm
+    `data/interim/d17/haller.txt`, yan yana `lab.ayinedar.org/d17-tur2.html`, sayfa `scripts/d17-karsilastir.py`):
+    medyan süre 26 → 20 (`low`) → 18 sn (hafif), modelin tokenı 4.813 → 3.082 → 2.473, araç 6,2 → 4,7 → 3,8,
+    maliyet 0,19 → 0,11 $; atıf sorunu yok. Kullanıcı gizli kipte altı sorunun beşinde hafifi seçti ("kısa ve öz",
+    "net", "kaynakçalı"). Hafifin ilk turundaki kusurlar ve ikinci turun düzeltmeleri (kullanıcının kararları): (1)
+    "Yorum" başlığı kalkınca modelin örnek cümleleri "⚠ kaynağı gösterilmemiş söz" aldı (5 → 10): talimat değil sayfa
+    çözer, hafifte düz yazının bütünü Yorum bölgesidir (S14.8; işaretsiz blok yine uyarı alır) → 0. (2) Blok alıntı
+    önemli değil, söylenen işaretle desteklenir: "bir ila üç alıntı" yerine işaret. (3) Hadis dosyası Risale'de yer
+    yokken "Risale'yi anma" notunu modele yazıyordu, model onu "Risale'de bulamadım" diye aktarıyordu: hafifte not
+    gitmez; `risale_find_hadith` yalnız soru Risale'yi sorunca. (4) Devam sorusunun notunda hadis dosyası okunmuş
+    sayılır (model "o kaynakları okumadan yazmışım" diye kendini düzeltiyordu). İkinci tur: token 2.131, ⚠ 0,
+    maliyet 0,09 $; kullanıcı hafif 2'yi seçti. Kalanlar: kendi kurallarından söz etme yer yer ("hüküm vermiyorum"),
+    "bir âlime danışın" kapanışı (D18), bir kez önceki sözünü düzelten devam cevabı (izlenir).
+  - D17.4 **Karar ve yayın** (kullanıcının kararı, 2026-12-05): hafif talimat ve çaba `low` sohbetin varsayılanı
+    (`sohbet.EFFORT`, `Settings.light`); eskisi `SOHBET_TALIMAT=bugunku` ile seçilir. Yayın `yayin.sh risale-kod`
+    (2026-12-05, `2e6711b`; `sohbet` hedefi master'daki yalnız açıklama değişen 17 modül yüzünden reddetti, araç
+    çıktısında fark yok).
+  - D17.5 **Model karşılaştırması** (kullanıcının kararı, 2026-12-05; önce yalnız Sonnet'ti): Haiku bariz hatalar
+    yapıyor (Kiril harfi, alıntısız işaret…), yakın fiyata başka modeller var; e-Risale'nin sahibi DeepSeek'i bu
+    işlerde daha iyi bulduğunu söyledi (kullanıcıyla konuşması, 2026-12-05). D17.3'ün seti aynı hafif talimat ve
+    çaba `low` ile beş modelde: Haiku 5.5 (dayanak), `deepseek-flash` (V4.1 Flash), `deepseek-v4-pro`, `gpt-6-luna`,
+    `claude-sonnet-5-5`. Fiyatlar (milyon token, sağlayıcıların sayfaları, 2026-12-05): Haiku $0.10/$0.50 (100 bin
+    tokeni aşan istemde $0.50/$2.50); DeepSeek Flash $0.15/$0.60, yoğun saatte (hafta içi UTC 01–04, 06–10) iki
+    katı, önbellekten okunan girdi $0.003; V4 Pro $0.66/$1.98, yoğun saatte iki katı; GPT-6 Luna $0.10/$0.50;
+    Sonnet 5.5 $2/$10. Türkçe, Arapça ve alıntı sadakati için güvenilir ölçüm bulunamadı: ölçü kullanıcının yan yana
+    okumasıdır (`scripts/d17-karsilastir.py`).
+    - **Bağlantı:** DeepSeek'in Anthropic uyumlu adresi var (`https://api.deepseek.com/anthropic`; `claude-haiku*`
+      ve `claude-sonnet*` adları `deepseek-flash`'a, `claude-opus*` `deepseek-v4-pro`'ya gider; `cache_control` ve
+      `mcp_servers` yok sayılır, `output_config.effort` geçer). Sohbet araçları kendisi çağırdığı için istemciye
+      adres ve anahtar vermek yeter. GPT-6 Luna Responses API uyarlayıcısıyla (Chat Completions araçla düşünme
+      çabasını birlikte kabul etmiyor). Ayrıntı `saglayici.py` başında; `serve` Anthropic dışını reddeder.
+      Anahtarlar `.env`'de (`DEEPSEEK_API_KEY`, `OPENAI_API_KEY`). `sohbet.PRICES` yeni modelleri ve DeepSeek'in
+      yoğun saatini tanır.
+    - **Bakılan:** D17.3'ünkiler (ilk paragraf, devam sorusu, yorum, samimiyet, süre, token, maliyet) ve ayrıca
+      alıntının bayt bayt doğruluğu (`problems`), Arapçada bozulma ve yabancı harf, araç çağrılarının yerindeliği.
+    - **Gizlilik ayrı karardır:** DeepSeek'in gizlilik politikası veriyi Çin'de saklayıp işlediğini ve kişisel veriyi
+      eğitimde kullanabileceğini söyler (API şartları ayrı, okunmadı). Deneme yerelde, ölçü setiyle yapılır, okuyucu
+      verisi gitmez. Sohbet Anthropic dışı bir sağlayıcıya geçerse sohbetin ve çatının gizlilik sayfaları değişir.
+    - **Ölçüm** (2026-12-05, 27 cevap her model, yoğun olmayan saat; betik `data/interim/d17/modeller.sh`, klasörler
+      `modeller.txt`): medyan süre, medyan çıktı tokenı, soru başına araç, toplam maliyet, doğrulanamayan alıntı,
+      cevabın medyan kelimesi: Haiku 17,5 sn, 2.361, 3,7, 0,094 $, 0, 347; Luna 12,6 sn, 560, 4,1, 0,043 $, 0
+      (bir düşen işaret), 193; DeepSeek Flash 39,1 sn, 5.968, 11,3, 0,193 $, 2, 777; DeepSeek V4 Pro 26,9 sn,
+      2.553, 5,2, 0,428 $, 2, 449; Sonnet 17,0 sn, 1.417, 2,1, 1,281 $, 1, 311. Kesilen tur yok. Haiku bir kez
+      olmayan bir aracı çağırdı (`isaratul-icaz-placeholder`). Karar kullanıcının okumasından sonra.
+    - **Okuma** (kullanıcı, 2026-12-05): DeepSeek Flash'ın cevapları "kapsamlı, cana yakın ve çok iyi
+      tertiplenmiş"; Sonnet ve V4 Pro parasına değmez. Ama "bu böyle oturup karar verilecek bir iş değil": D17.6.
+  - D17.6 **Kendi hesabında model seçimi** (kullanıcının kararları, 2026-12-05): izinli hesap (`SOHBET_MODEL_SECEN`,
+    `.env.sunucu`; yalnız kullanıcının hesabı) soru kutusunun üstündeki seçiciden Haiku, DeepSeek Flash ya da GPT-6
+    Luna'yı seçer, seçim tarayıcıda hatırlanır, her cevabın altında model, süre ve yaklaşık maliyet yazılır, model
+    tura ve kullanım satırına girer. Öbür hesaplar değişmez (sunucu isteklerindeki modeli reddeder), gizlilik
+    sayfaları değişmez. "Başka modelle yeniden sor" düğmesi yok. Arapçanın Türkçesi Haiku'da kalır. Kullanımdan
+    sonra karar: varsayılan model değişirse gizlilik sayfaları da değişir (DeepSeek veriyi Çin'de saklar).
+    Kullanıcı kullanarak DeepSeek Flash'ı seçti (2026-12-06).
+  - D17.7 **DeepSeek Flash OpenRouter'da** (kullanıcının kararı, 2026-12-06: "daha ucuz olması için"; karşılaştırmayı
+    kullanıcı okumaz, oturum inceler, hız da ölçülür). OpenRouter'da DeepSeek'in kendisi aynı fiyatta ($0.15/$0.60),
+    ucuzluk üçüncü taraf barındırıcılardan; çoğu fp8 ya da fp4 sıkıştırılmış. Girdinin ≈%89'u önbellekten okunuyor
+    (D17.5: 27 cevapta ≈4,8 milyon token): önbellek tutmazsa maliyet üç katına çıkar, bu yüzden uçlar sabit, yedeğe
+    düşme yalnız ölçülen uçlar arasında, fp4 ve `flex` katmanı yok (DeepInfra'nın $0.078/$0.235'i `flex`, istek
+    bekliyor), Çin şirketleri yok (Baidu, StreamLake), `zdr` şart (DeepSeek'in kendisi bu süzgeçten geçmiyor).
+    Ölçülen uçlar: DeepInfra fp8, Cohere fp8, Cloudflare, Tenstorrent fp8; karşılaştırma için DeepSeek'in kendisi
+    aynı saatte yeniden. Bağlantı `saglayici.py` (`or-*` modelleri), fiyatlar ve %5,5 komisyon `sohbet.PRICES`,
+    `OPENROUTER_FEE`; `sohbet dene` önbellek sayılarını da yazar. Klasörler `data/interim/d17/openrouter.txt`.
+    - **Ölçüm** (2026-12-06 pazar, beşi aynı anda, 27 cevap her biri): medyan süre, p90, toplam maliyet (komisyon
+      dahil), önbellek payı, doğrulanamayan alıntı, medyan kelime: DeepSeek'in kendisi 42 sn, 54 sn, 0,188 $, %90, 6,
+      865; DeepInfra 51 sn, 67 sn, 0,118 $, %89, 1, 751; Cloudflare 64 sn, 83 sn, 0,108 $, %87, 1, 811; Cohere 100 sn,
+      132 sn, 0,115 $, %88, 0, 902 (çıktı tokenı 1,5 katı: çabayı uygulamıyor gibi); Tenstorrent 95 sn, 165 sn,
+      0,091 $, %86, 6, 813. Hata yok, kesilen tur yok, yabancı harf yok.
+    - **İnceleme** (oturum): doğrulanamayan alıntıların hepsi modelin davranışı, sıkıştırma izi değil: satır içinde
+      tırnaklı serbest aktarma, iki cümleyi birleştiren alıntı, aracın "…" ile kestiği hadisi ezberden tamamlamak,
+      bab başlığının tırnağa alınması, Şuayb el-Arnaût'un notunu rivayetin sözü gibi vermek; hepsi DeepSeek'in
+      kendisinde de var. Onarılan alıntı sayısı benzer (DeepSeek 6, uçlar 2–7). Aynı modelin iki koşusu arasında
+      doğrulanamayan sayısı 2 ile 6 arasında oynuyor: 27 cevapla fark ölçülemez. Cevapların başı yan yana okundu:
+      kuruluş, Türkçe, kaynak kullanımı aynı.
+    - **Kullanıcının soruları** (2026-12-06): Çin uçları neden yok, Cloudflare neden fp8 değil. Ek ölçüm (aynı set,
+      üçü birlikte): Pareto Inference (fp8, ABD, `zdr`) 54 sn, 70 sn, 0,100 $, %85, 0, 766; Baidu (Çin, `zdr` yok)
+      43 sn, 55 sn, 0,212 $, önbellek yalnız %71 (maliyet DeepSeek'in kendisini aştı), 1; StreamLake (Çin, `zdr` yok)
+      60 sn, 81 sn, 0,115 $, %88, 1. Çin uçları ne ucuz ne `zdr`'li; Cloudflare'in hassasiyeti OpenRouter'da ve kendi
+      sayfasında bildirilmemiş. SiliconFlow OpenRouter'da "geçici sağlayıcı", hesap ayarında kapalı.
+    - **Karar** (oturumun önerisi): `or-flash` = DeepInfra fp8 birincil, Pareto fp8 yedek (Cloudflare'in hassasiyeti
+      bilinmiyor, Cohere ve Tenstorrent yavaş; Pareto küçük ve yeni, durum sayfası yok, bu yüzden birincil değil).
+      Maliyet ≈%37 düşük, yoğun saat zammı yok (DeepSeek'in kendisi o saatlerde iki katı), soru Çin'e gitmez, `zdr`.
+      Bedeli medyanda ≈9 sn. `or-flash` izinli hesabın seçicisinde ("DeepSeek Flash (OpenRouter)"); sunucuda
+      çalışması için `.env.sunucu`'ya `OPENROUTER_API_KEY`. Sırada varsayılan modelin kararı ve gizlilik sayfaları
+      (OpenRouter, DeepInfra ve Pareto yeni üçüncü taraflar). Ölçülen yeni hata türleri (bab başlığı, "…"dan
+      sonrası ezberden, notu rivayet gibi vermek) DeepSeek turlarının girdisidir.
+  - D17.8 **DeepSeek sohbetin varsayılanı** (kullanıcının kararı, 2026-12-06: "Asıl modeli DeepSeek yap ve gizlilik
+    sayfasını güncelle"). `sohbet.MODEL = "or-flash"`; `serve` yalnız gizlilik sayfalarının saydığı sağlayıcılara izin
+    verir (`SERVE_PROVIDERS`: Anthropic, OpenRouter; DeepSeek'in kendisi ve OpenAI varsayılan olamaz). Arapçanın
+    Türkçesi Haiku'da kalır: tercüme sohbetin istemcisini değil kendi modelininkini ister (`chat.client_for`).
+    `OPENROUTER_API_KEY` sunucuya `.env`'den gider (`deploy.sh` `ENV_KEYS`). Sohbetin gizlilik ve şartlar
+    sayfaları (Türkçe, İngilizce; tarih 6 Aralık): cevabı DeepSeek V4.1 Flash yazar, istek OpenRouter'a (ABD), oradan
+    DeepInfra'ya (ABD), olmazsa Pareto Inference'a (ABD) gider, DeepSeek'e ve Çin'e gitmez; sıfır veri saklama,
+    OpenRouter yalnız metin miktarı ve süreyi tutar (kanunun gerektirdiği istisna: çocuk istismarı taraması),
+    DeepInfra ve Pareto saklamaz ve eğitmez (sağlayıcıların sayfalarından, 2026-12-06); Anthropic yalnız tercümede.
+    Çatının gizlilik sayfası sohbet için sohbetinkine gönderiyor, değişmedi. Sitedeki örnek konuşmalar Haiku'yla
+    yazılmıştı, alındığı hâliyle kalır.
+
 **B17 kapandı: ortak yayın akışı** (2026-12-02 – 2026-12-03; tarifi ve ilk kurulumu aşağıda "B17: ortak yayın
 akışı" girdisinde). Kullanıcının isteği (2026-12-02): "birden çok session'la çalışıyorum, her şey birbirine karışıyor,
 özellikle deploylar; her session'un ortak kullanabileceği bir workflow". Yapılan işler:
