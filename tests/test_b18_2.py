@@ -175,3 +175,55 @@ def test_mevahib_kisimlari_kardes():
     parent = {n["id"]: n.get("parent_id") for n in book["outline"]}
     assert parent["mevahib/5/1/11"] == parent["mevahib/5/1/12"] == "mevahib/5/1"
     assert {a["old"]: a["new"] for a in book.get("aliases", [])}.get("mevahib/5/1/10/2") == "mevahib/5/1/12"
+
+
+def test_mecmua_kopuk_kisa_paragraf():
+    """K27.1 (B18.2, D): bölümü bir ana cilde giden mecmuada tek başına başka esere düşen kısa paragraf: ana ciltte
+    komşuların yanında varsa oraya taşınır, kalıp sözse (birden çok yerde) çözülür, tek yerdeyse bağı kalır; ana
+    ciltte bölüm başlığı olan söz bağlanmaz."""
+    from risale_mcp.books.mecmua import CanonicalIndex, _odd_short
+
+    long = [f"uzun paragraf {n} bir iki üç dört beş altı yedi sekiz dokuz on onbir oniki" for n in range(1, 6)]
+    para = lambda pid, text: {"id": pid, "node_id": pid.rpartition("/")[0], "text": text}   # noqa: E731
+    index = CanonicalIndex()
+    index.add("a", {"paragraphs": [para("a/1/p001", long[0]), para("a/1/p002", "Bismillahirrahmanirrahim ve bihi"),
+                                   para("a/1/p003", long[1]), para("a/1/p004", long[2]),
+                                   para("a/1/gayr-i-muslimlerle-nasil-musavi-olacagiz/p001", long[3]),
+                                   para("a/1/p005", long[4])]})
+    index.add("b", {"paragraphs": [para("b/1/p001", "Bismillahirrahmanirrahim ve bihi"),
+                                   para("b/1/p002", "Yalnız burada geçen kısa söz")]})
+    index.add("c", {"paragraphs": [para("c/1/p001", "Ortak kalıp söz burada")]})
+    index.add("d", {"paragraphs": [para("d/1/p001", "Ortak kalıp söz burada"),
+                                   para("d/1/p002", "S- Gayr-ı müslimlerle nasıl müsâvî olacağız?")]})
+    at = {pid: i for i, (_, pid, _) in enumerate(index.paragraphs)}
+    rows = [("m/1", long[0], "a/1/p001"), ("m/1", "Bismillahirrahmanirrahim ve bihi", "b/1/p001"),
+            ("m/1", long[1], "a/1/p003"), ("m/1", long[2], "a/1/p004"),
+            ("m/2", long[1], "a/1/p003"), ("m/2", long[2], "a/1/p004"),
+            ("m/2", "Yalnız burada geçen kısa söz", "b/1/p002"), ("m/2", long[4], "a/1/p005"),
+            ("m/3", long[1], "a/1/p003"), ("m/3", "Ortak kalıp söz burada", "c/1/p001"),
+            ("m/3", long[2], "a/1/p004"), ("m/3", long[4], "a/1/p005"),
+            ("m/4", long[2], "a/1/p004"), ("m/4", "S- Gayr-ı müslimlerle nasıl müsâvî olacağız?", "d/1/p002"),
+            ("m/4", long[3], "a/1/gayr-i-muslimlerle-nasil-musavi-olacagiz/p001"), ("m/4", long[4], "a/1/p005")]
+    mains = [{"id": f"{node}/p{k:03d}", "node_id": node, "text": text} for k, (node, text, _) in enumerate(rows)]
+    found = [[at[src]] for *_, src in rows]
+    moved, dropped = _odd_short(mains, found, index)
+    assert moved == ["m/1/p001"] and found[1] == [at["a/1/p002"]]
+    assert found[6] == [at["b/1/p002"]]                                  # tek yerde geçiyor: bağı kalır
+    assert dropped == ["m/3/p009", "m/4/p013"] and found[9] == found[13] == []
+
+
+def test_elmalili_esit_adaylar():
+    """K29.1 (B18.2, D): aynı söz birden çok âyette geçince birimden ve şerhin işlediği âyetten seçilir, seçilemezse
+    adres verilmez; kelime-i tevhid ancak âyet olarak geçtiği sûrede adreslenir."""
+    from risale_mcp.books.elmalili import QuranFinder
+    from risale_mcp.quran import Quran
+
+    try:
+        finder = QuranFinder(Quran.load())
+    except FileNotFoundError:
+        pytest.skip("Kur'ân verisi yok")
+    assert finder.find("االهااالله", 2, None, ({255}, set()), set(range(253, 257))) is None
+    assert finder.find("االهااالله", 47, None, ({19}, set()), {19}) == (47, 19, 19)
+    assert finder.find("مما لا يعلمون", 36, None, (set(), set()), set(range(33, 51))) == (36, 36, 36)
+    assert finder.find("اياهتدعون", 6, None, ({41}, {40, 41}), set(range(40, 46))) == (6, 41, 41)
+    assert finder.find("اياهتدعون", 6, None, (set(), set()), set()) is None

@@ -16,6 +16,13 @@ harfler **metne yazılmaz** (ayrılmış âyetlerde harf hatası %5 civarı; Kur
 ("[Yûnus Sûresi, 10:2]"; âyetin metni `get_ayah`'tan gelir), vermiyorsa "[Arapça: çözülemedi]". İki harften kısa
 parça (süs, işaret) atılır, sayılır.
 
+**Eşit adaylar** (K29.1, B18.2). Şerhin andığı kısa söz sûrede birden çok âyette geçebilir. Seçim dardan genişe: önündeki
+"34." numarası, şerhin işlediği âyet (metindeki son numara), aynı paragrafta çözülmüş adresler, birimin âyetleri
+(yalnız birebir eşleşmede ve en az `UNIT_MIN` harfte). Bir kümede tek aday varsa o, birden çok varsa ya da hiçbirinde
+yoksa adres verilmez (eskiden en büyük âyet numarası seçiliyordu ve çoğu yanlıştı). Önceki âyet bloğu bakılmaz
+(örneklemde yarısında yanlış seçti). Kelime-i tevhid gibi kalıp söz yalnız âyet olarak geçtiği sûrede adreslenir
+(`NOT_VERSE`).
+
 **Yapı.** Her sûre bir düğüm; sûrenin başındaki metin (mekkî/medenî, âyet ve kelime sayısı, sebeb-i nüzûl, münasebet)
 sûrenin kendi metni. Birim: baskının âyet grubu: numara işaretli Arapça âyet bloğu, "Meali Şerifi", Elmalılı'nın meali
 ve şerhi, bir sonraki âyet bloğuna kadar. Birimin âyetleri bloğun numara işaretlerinden gelir (tahmin edilmez). Âyet
@@ -60,6 +67,11 @@ OWN_MIN, OWN_SCORE = 4, 0.80       # birimin kendi âyetlerinde: en az harf, ben
 ANY_MIN, ANY_SCORE = 8, 0.88       # bütün Kur'ân'da
 SHORT_MIN, SHORT_SCORE = 6, 0.97   # bütün Kur'ân'da kısa alıntı: neredeyse birebir ve tek ("يا ايها المدثر")
 HINT_SCORE = 0.6                   # önündeki âyet numarasıyla (şerhin "6. …" başlığı)
+UNIT_MIN = 5                       # eşit adaylar arasında birimden seçim için en az harf (K29.1)
+# Şerhin çoğu yerde âyet olarak değil kalıp söz olarak andığı söz -> âyet olarak geçtiği sûreler (K29.1). Kelime-i
+# tevhid: baskının lâm-elifi elif diye çözülür ("االهااالله"), iskeleti beş harftir ve kelime sınırı olmadığı için
+# başka âyetlerin içinde rastlantıyla geçer (bütün eserde 37 kez; İhlâs 112:1'e 6, Bakara 2:256'ya 3 kez gidiyordu).
+NOT_VERSE = {skeleton("االهااالله"): {37, 47}}
 SKIP_CODES = set("\xa0\x7f ")
 
 
@@ -314,28 +326,42 @@ class QuranFinder:
         return best
 
     def find(self, letters: str, sura: int, hint: int | None = None,
-             near: tuple[set, ...] = ()) -> tuple[int, int, int] | None:
+             near: tuple[set, ...] = (), unit: set = frozenset()) -> tuple[int, int, int] | None:
         """(sûre, ilk âyet, son âyet) ya da None. `hint`: önündeki "6." numarası (birimin âyet başlığı). `near`:
-        eşit puanlı adaylar arasında seçim için âyet kümeleri, dardan genişe (şerhin işlediği âyet, birimin
-        âyetleri, önündeki bloğun âyetleri)."""
+        eşit puanlı adaylar arasında seçim için âyet kümeleri, dardan genişe (şerhin işlediği âyet, aynı paragrafta
+        çözülmüş adresler); `unit`: birimin âyetleri (en geniş küme, yalnız birebir ve uzunca sözde)."""
         s = skeleton(letters)
         if hint and (sura, hint) in self.skel and len(s) >= 2:
             if self._semi(s, self.skel[(sura, hint)]) >= HINT_SCORE:
                 return (sura, hint, hint)
-        if len(s) < OWN_MIN:
+        if len(s) < OWN_MIN or sura not in NOT_VERSE.get(s, (sura,)):
             return None
         grams = [s[i:i + 3] for i in range(len(s) - 2)] or [s]
         own = Counter(k for g in grams for k in self.index.get(g, ()) if k[0] == sura)
         keys = {k for k, _ in own.most_common(5)}
         scored = sorted((self._span(s, k) for k in keys), reverse=True)
         if scored and scored[0][0] >= OWN_SCORE:
+            # K29.1 (B18.2): sûrede eşik geçildiyse yakın âyetler de puanlanır (yalnız en çok ortak üçlüsü olan beş
+            # âyet bakılıyordu, birimdeki birebir âyet dışarıda kalabiliyordu: Yâsîn 36:36 "مما لا يعلمون"). Sûrede eşik
+            # geçilmediyse eklenmez: bütün Kur'ân'daki birebir adresin yerine birimdeki yaklaşık eşleşme geçmesin.
+            # Birim geniştir (40 âyete kadar) ve iskeletin kelime sınırı yoktur ("لا إله إلا الله" Bakara 2:256'nın
+            # içinde de geçer): birim yalnız en az UNIT_MIN harflik sözde ve birebir eşleşmede kullanılır.
+            wide = unit if len(s) >= UNIT_MIN else set()
+            near_keys = {k for k in own if any(k[1] in v for v in near)}
+            unit_keys = {k for k in own if k[1] in wide} - near_keys - keys
+            if more := (near_keys | unit_keys) - keys:
+                scored = sorted(scored + [self._span(s, k) for k in more], reverse=True)
+            exact = scored[0][0] >= 1 - 1e-9
             tied = {x[1] for x in scored if scored[0][0] - x[0] < 1e-9}
             if len(tied) == 1:
+                if (sura, scored[0][1][1]) in unit_keys and not exact:
+                    return None                              # yalnız birimden gelen yaklaşık eşleşme
                 return scored[0][1]
-            # K29.1 (B18.2): aynı söz birden çok âyette (çoğu kısa kalıp söz). Dardan genişe: önündeki numara,
-            # şerhin işlediği âyet, birimin âyetleri, önündeki blok; ilk kümede tek aday varsa o, birden çok varsa ya
-            # da hiçbirinde yoksa adres verilmez (eskiden en büyük âyet numarası seçiliyordu).
-            for verses in ({hint} if hint else set(), *near):
+            # Aynı söz birden çok âyette (çoğu kısa kalıp söz). Dardan genişe: önündeki numara, şerhin işlediği âyet,
+            # aynı paragrafta çözülmüş adresler, birimin âyetleri (birebirse); ilk kümede tek aday varsa o, birden çok
+            # varsa ya da hiçbirinde yoksa adres verilmez (eskiden en büyük âyet numarası seçiliyordu). Önceki blok
+            # bakılmaz: örneklemde yarısında yanlış âyeti seçti.
+            for verses in ({hint} if hint else set(), *near, wide if exact else set()):
                 inside = [t for t in tied if any(a in verses for a in range(t[1], t[2] + 1))]
                 if len(inside) == 1:
                     return inside[0]
@@ -379,14 +405,20 @@ def parse_sura(sura: int, toks: list[Tok], quran: Quran, table: dict, finder: Qu
     """Sûrenin öğeleri: ("para", text, page, indent) | ("block", [numaralar], page) | ("meal", page)."""
     items, buf, para, page = [], [], [], None
     after_arabic = False
-    blocks: list[set] = [set(), set()]                  # önündeki blok, birimin bloğu (K29.1)
-    current: set = set()                                # şerhin işlediği âyet: paragraf başındaki "34." (K29.1)
+    unit: set = set()                                   # birimin bloğunun âyetleri (K29.1)
+    current: set = set()                                # şerhin işlediği âyet: metindeki son "34." (K29.1)
 
     def commented(text: str) -> None:
-        m = re.match(r"\s*(\d{1,3})\s*\.", text)
-        if m and int(m.group(1)) in blocks[1]:
-            current.clear()
-            current.add(int(m.group(1)))
+        # şerh âyete numarasıyla girer ("34. «…»"), paragrafın ortasında da; numara birimin âyetlerinden olmalı
+        for m in re.finditer(r"(?:^|\s)(\d{1,3})\s*\.\s", text):
+            if int(m.group(1)) in unit:
+                current.clear()
+                current.add(int(m.group(1)))
+
+    def resolved(text: str) -> set:
+        """Paragrafta bu sûreden yazılmış adreslerin âyetleri."""
+        return {a for m in re.finditer(rf"Sûresi, {sura}:(\d+)(?:-(\d+))?\]", text)
+                for a in range(int(m.group(1)), int(m.group(2) or m.group(1)) + 1)}
 
     def flush_arabic():
         if not buf:
@@ -398,7 +430,8 @@ def parse_sura(sura: int, toks: list[Tok], quran: Quran, table: dict, finder: Qu
         if nums and len(decode(NUM.sub("", codes), table)) >= 6 and (len(nums) >= 2 or not para):
             flush_para()
             items.append(("block", sorted(set(nums)), page))
-            blocks[:] = [blocks[1], set(nums)]
+            unit.clear()
+            unit.update(nums)
             current.clear()
             return
         letters = decode(codes, table)
@@ -409,7 +442,7 @@ def parse_sura(sura: int, toks: list[Tok], quran: Quran, table: dict, finder: Qu
         prev = "".join(s for s, _ in para)
         m = re.search(r"(\d{1,3})\s*\.\s*$", prev)
         commented(prev)
-        hit = finder.find(letters, sura, int(m.group(1)) if m else None, (set(current), blocks[1], blocks[0]))
+        hit = finder.find(letters, sura, int(m.group(1)) if m else None, (set(current), resolved(prev)), unit)
         if hit:
             report.found_own += 1
             para.append((f"[{_ref(*hit)}]", False))
