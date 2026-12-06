@@ -12,7 +12,7 @@ from pathlib import Path
 
 import numpy as np
 
-from risale_mcp import osmanlica
+from risale_mcp import cite_dili, osmanlica
 from risale_mcp import search as fts
 from risale_mcp.catalog.permissions import book_source_label
 from risale_mcp.hadis_kunye import parse as parse_citation
@@ -164,7 +164,8 @@ def _match_excerpt(text: str, query: str) -> str | None:
 UNIT_NOTE = ("A report is evidence, not a verdict: never rule on its soundness yourself. layers are other scholars' "
              "notes (by), not the book author's. Grades are given only as the source holds them. If you translate "
              "this report yourself, short or long, in one piece or part by part, begin your translation with "
-             "\"Yapay zekâ tercümesi:\" (in Turkish; the same label in the user's language). If you give the chain, "
+             "\"Yapay zekâ tercümesi:\" (in Turkish; in English \"AI translation:\", otherwise the same label in the "
+             "user's language). If you give the chain, "
              "give it as isnad holds it, with every route (ح) and its names in order; never shorten it into a chain "
              "it does not hold.")
 PARALLELS_SHORT_NOTE = ("parallels: groups of reports that share this report's wording (found mechanically by words, not "
@@ -585,11 +586,12 @@ class HadisLibrary(Library):
             raise LibraryError("No book recognised in the citation; give it as e.g. 'Buharî, Ezân: 148' or 'Müsned 14870'.")
         return {"citations": out}
 
-    def cite_reports(self, sources: list[dict], first: int = 1, legacy: bool = False) -> dict:
+    def cite_reports(self, sources: list[dict], first: int = 1, legacy: bool = False, language: str | None = None) -> dict:
         """Kaynakça satırları ve alıntı denetimi (2026-11-09; Risale'nin `cite`'ı gibi): her alıntı o rivayetin
         metninde aranır. Hareke, "ابن"/"بن" ve baskının dipnot işaretleri yok sayılır, "…" atlanan yerdir. Söz yalnız
         başkasının katmanındaysa (Zehebî, Şuayb el-Arnaût) ya da başka rivayetteyse problem o yeri söyler."""
         lines, issues, out, seen = [], [], [], {}
+        lang = cite_dili.language(language)              # K12.1
         n = first - 1
         for source in sources:
             source = {"id": source} if isinstance(source, str) else source
@@ -598,7 +600,7 @@ class HadisLibrary(Library):
             if again is None:
                 n += 1
             if unit_id.startswith("kunye/") and self._has_kunye():      # E7: künye kimliği, aynı numaralamayla
-                record = self._cite_kunye(again or n, unit_id, quote)
+                record = self._cite_kunye(again or n, unit_id, quote, lang)
                 if record.get("status") == "problem":
                     issues.append(record)
                 elif again is None:
@@ -616,7 +618,7 @@ class HadisLibrary(Library):
                 issues.append(record)
                 out.append(record)
                 continue
-            record["cite_as"] = _cite(row)
+            record["cite_as"] = _cite(row, lang)
             if label := book_source_label(json.loads(row["source"] or "{}")):    # B11: kaynak gösterilir
                 record["source_name"] = label
             if again is None:
@@ -641,7 +643,7 @@ class HadisLibrary(Library):
             else:
                 record["status"] = "ok"
             out.append(record)
-        result = {"problems": len(issues), "sources": out, "bibliography": "\n".join(lines), "note": CITE_NOTE}
+        result = {"problems": len(issues), **({"heading": cite_dili.heading(lang)} if language else {}), "sources": out, "bibliography": "\n".join(lines), "note": CITE_NOTE}
         if legacy:
             result["note"] += LEGACY_NOTE
         elif unquoted := [r["id"] for r, src in zip(out, sources) if r.get("status") == "ok"
@@ -650,7 +652,7 @@ class HadisLibrary(Library):
                                "of these reports, call cite again with them (sources: [{id, quote}]).")
         return result
 
-    def _cite_kunye(self, n: int, ident: str, quote: str) -> dict:
+    def _cite_kunye(self, n: int, ident: str, quote: str, lang: str = "tr") -> dict:
         """Künyenin kaynakça satırı; alıntı künyenin rivayetlerinden birinde aranır."""
         kid, id_note = self.resolve_kunye(ident)
         record = {"n": n, "id": ident}
@@ -659,8 +661,7 @@ class HadisLibrary(Library):
                                                                 "get_parallels return.")
             return record
         k = self.conn.execute("SELECT * FROM lib_kunye WHERE id = ?", (kid,)).fetchone()
-        record["cite_as"] = (f"Rivayet künyesi {kid}: «{k['title']}…» ({k['size']} rivayet, {k['books']} kitap; "
-                             "lafız ortaklığıyla mekanik olarak bulundu)")
+        record["cite_as"] = cite_dili.kunye(kid, k['title'], k['size'], k['books'], lang)
         if id_note:
             record["id_note"] = id_note
         if quote and (parts := _quote_parts(quote)):
@@ -783,9 +784,10 @@ def _quote_parts(quote: str) -> list[str]:
     return [k for part in re.split(r"…|\.\.\.", text) if (k := _quote_key(part))]
 
 
-def _cite(row) -> str:
-    number = f"no. {row['number']}" if row["number"] is not None else f"sıra {row['id'].split('/', 1)[1]} (baskıda numara yok)"
+def _cite(row, lang: str = "tr") -> str:
+    number = (f"no. {row['number']}" if row["number"] is not None
+              else cite_dili.hadith_number(row['id'].split('/', 1)[1], lang))
     printed = json.loads(row["printed"] or "null")
     page = (f", {printed['volume']}/{printed['page']}" if printed and printed.get("volume")
-            else f", s. {printed['page']} (cilt bilinmiyor)" if printed else "")   # kaynak yalnız [ص: n] veriyor
+            else cite_dili.hadith_page(printed['page'], lang) if printed else "")   # kaynak yalnız [ص: n] veriyor
     return f"{row['book_title']} ({row['author']}), {number}{page}"

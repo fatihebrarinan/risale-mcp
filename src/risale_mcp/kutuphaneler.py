@@ -466,12 +466,12 @@ class Kutuphaneler:
             text += UNKNOWN_REPORT_HINT
         return text, error
 
-    async def verify(self, kutuphane: str, items: list[dict]) -> list[dict]:
+    async def verify(self, kutuphane: str, items: list[dict], lang: str = "tr") -> list[dict]:
         """İşaretlerin denetimi: her öğe {id, quote?}; dönen her kayıtta cite_as, source_name ve tutmuyorsa problem
         (bilinmeyen kimlikte `unknown: True`). Kimlik cümle değilse ve alıntısızsa bölüm atfı denenir."""
         if not items:
             return []
-        text, error = await self.call(kutuphane, "cite", {"sources": items})
+        text, error = await self.call(kutuphane, "cite", {"sources": items, **({"language": lang} if lang != "tr" else {})})
         try:
             records = json.loads(text)["sources"] if not error else []
         except (ValueError, KeyError):
@@ -586,7 +586,7 @@ def instructions(chosen: tuple[str, ...], unavailable: tuple[str, ...] = (), gen
         "[[tefsir:ibnkesir/2/255/c001]], a range [[tefsir:ibnkesir/2/255/c001..c003]], a report [[hadis:bukhari/1]], "
         "[[klasik:tarifat/2/c001]]. The Risale-i Nur's ids stay without a name. Quote the Arabic exactly as returned, "
         "in a block quote, with no vowel marks added; after it, on its own line, give your own translation into the "
-        "reader's language, labelled where it begins (in Turkish \"Yapay zekâ tercümesi:\"), never inside the "
+        "reader's language, labelled where it begins (in Turkish \"Yapay zekâ tercümesi:\", in English \"AI translation:\"), never inside the "
         "quotation and never with a mark. Your rendering of these works' words inside your own sentences is never in "
         "quotation marks: write it as plain prose (\"Taberî halifeyi, yeryüzünde birbirinin yerine geçen nesil diye "
         "anlar\"). Keep the Risale-i Nur first and apart: what each library says has its own "

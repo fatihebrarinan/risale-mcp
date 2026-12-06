@@ -99,9 +99,19 @@ def _span(first: int, last: int) -> str:
     return str(first) if first == last else f"{first}-{last}"
 
 
-def block(v: Verses, number: int) -> str:
-    """İşaretin yerine giren Markdown: Arapça alıntı bloğunda (sonunda kaynak numarası), altında meal."""
+CUT_NOTE = {"en": "The first {n} verses of the requested range {start}-{end} are shown.",
+            "ar": "عُرضت أول {n} آية من المدى المطلوب {start}-{end}."}
+
+
+def block(v: Verses, number: int, lang: str = "tr") -> str:
+    """İşaretin yerine giren Markdown: Arapça alıntı bloğunda (sonunda kaynak numarası), altında meal. K29.2 (B18,
+    kullanıcının kararı, 2026-12-06): meal yalnız okuyucunun dilinde varsa konur; bugün yalnız Türkçe (Vakıf), öbür
+    dilde cevapta âyetin altında yalnız adresi durur (FE150: İngilizce cevapta Türkçe meal)."""
     arabic = " ".join(f"{text} ﴿{str(n).translate(DIGITS)}﴾" for n, text in v.ayahs)
+    if lang != "tr":
+        cut = (f"\n\n_({CUT_NOTE.get(lang, CUT_NOTE['en']).format(start=v.start, end=v.cut, n=MAX_AYAHS)})_"
+               if v.cut else "")
+        return f"> {arabic} [{number}]\n\n{v.ref}{cut}"
     if len(v.meals) == 1 and len(v.ayahs) == 1:
         # B16 Tur 22 (YS112): baştan sona tırnaklı meal (konuşma: "Ey Rabbim! … kat!") ikinci tırnak almaz (“"…"”)
         text = v.meals[0][2].strip()

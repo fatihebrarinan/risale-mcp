@@ -31,6 +31,7 @@ from risale_mcp import lugat
 from risale_mcp import osmanlica
 from risale_mcp import pointers
 from risale_mcp.quran import skeleton
+from risale_mcp import cite_dili
 from risale_mcp.embeddings import EmbeddingError
 from risale_mcp.normalize import search_words
 from risale_mcp.paths import DB_PATH
@@ -337,10 +338,11 @@ def short_path(section_ref: str) -> str:
     return REF_SEP.join(parts)
 
 
-def cite(section_ref: str, opening_words: str, count: int = 1, unit: str = "cümle") -> str:
-    """Kullanıcıya gösterilen atıf: yol › “ilk kelimeler…”; ardışık cümlelerde “…” ile başlayan N cümle."""
-    quoted = f"{short_path(section_ref)} › “{opening_words}”"
-    return quoted if count == 1 else f"{quoted} ile başlayan {count} {unit}"
+def cite(section_ref: str, opening_words: str, count: int = 1, unit: str = "cümle", lang: str = "tr") -> str:
+    """Kullanıcıya gösterilen atıf: yol › “ilk kelimeler…”; ardışık cümlelerde “…” ile başlayan N cümle. K12.1:
+    `lang` okuyucunun dili, kalıp sözler onda (`cite_dili`)."""
+    quoted = f"{cite_dili.path(short_path(section_ref), lang)} › “{opening_words}”"
+    return quoted if count == 1 else cite_dili.range_phrase(quoted, count, unit, lang)
 
 
 # Arama sonuçlarına eklenen hatırlatma: claude.ai gibi genel istemcilerde model aramadan doğrudan cevaba geçiyordu

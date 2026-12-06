@@ -94,7 +94,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import AsyncIterator
 
-from risale_mcp import ayet_isareti, paylasim, sohbet_hesap, tercume
+from risale_mcp import ayet_isareti, cite_dili, paylasim, sohbet_hesap, tercume
 from risale_mcp.library import MAX_CITED as MAX_RANGE   # bir işaretin en çok cümlesi
 from risale_mcp.normalize import search_words
 from risale_mcp.sohbet_hesap import COOKIE, Config, Store
@@ -163,7 +163,7 @@ BARE_ID = re.compile(rf"[ \t]*\(\s*{_ID}(?:\s*(?:\.\.|[–—-])\s*{_ID})?\s*\)|
                      rf"|(?<![\w/\[])[cp]\d{{3,}}(?:\.\.[cp]\d{{3,}})?\b(?![\]/])")
 MARK = re.compile(r"\[\[\s*([^\[\]\s]+?)\s*\]\]")
 RELOCATE_CANDIDATES = 30      # başka yerde aranan alıntının bakılan en çok geçişi
-SOURCES_HEADING = re.compile(r"^\s*(?:#{1,6}\s*)?(?:\*\*)?(?:Kaynaklar|Kaynakça|Sources)(?:\*\*)?\s*:?\s*(?:\*\*)?\s*$",
+SOURCES_HEADING = re.compile(r"^\s*(?:#{1,6}\s*)?(?:\*\*)?(?:Kaynaklar|Kaynakça|Sources|References|المصادر|المراجع)(?:\*\*)?\s*:?\s*(?:\*\*)?\s*$",
                              re.M | re.I)
 
 # ---------------------------------------------------------------- talimat
@@ -512,6 +512,7 @@ class Checked:
     problems: list[dict] = field(default_factory=list)   # denetimden ilk geçişte düşen her işaret ve düz kimlik
     raw: str = ""                      # modelin cevabı, işaretler düzeltilmiş (sonraki soruda geçmiş olarak gider)
     counts: dict = field(default_factory=dict)          # fixed, repaired, unverified, dropped, leaks, paragraphs, unmarked, unmarked_found, unmarked_missing
+    lang: str = "tr"                   # K12.1: cevabın dili (`cite_dili.detect`)
 
 
 def strip_own_sources(text: str) -> str:
@@ -647,11 +648,18 @@ def check(checker, text: str, read: frozenset[str] | set[str] = frozenset(), for
     outside = _verify_foreign(found, foreign)        # (kütüphane, kimlik, alıntı) -> kayıt
     edits: dict[int, list[tuple[str, str]]] = {}     # S13.16 (c): onarılan alıntının cevaptaki sözleri
     checker.refresh()
+    # K12.1 (B18, 2026-12-06): Türkçe olmayan cevapta kaynakça satırlarının kalıp sözleri okuyucunun dilinde
+    # (`cite_dili`); K29.2: âyetin altına meal yalnız okuyucunun dilinde meal varsa (bugün yalnız Türkçe) konur
+    lang = cite_dili.detect(text)
+    if foreign is not None and lang != "tr":
+        base_foreign = foreign
+        foreign = lambda kutuphane, items: base_foreign(kutuphane, items, lang)     # noqa: E731
     nodes = getattr(checker, "nodes", {})
     sections: set[str] = set()         # bölüm atfı: alıntısız ya da alıntısı bölümün başlığı olan bölüm kimliği
     resolved = []                      # (yeni kimlik ya da None: silinir, alıntı, doğrulandı mı, yer)
     verses: dict = {}                  # S16.4: âyetin işareti -> âyetler (`ayet_isareti`)
     shown: set[int] = set()            # yerine âyetin kendisi konacak işaretler (satırda tek başına, önünde alıntı yok)
+    meal_quoted: set[str] = set()      # K4.1: tırnaktaki sözü nâşirin meali diye kabul edilen işaretler
     for ident, quote, span in found:
         if ayet_isareti.is_mark(ident):
             v = ayet_isareti.resolve(checker.refresh(), ident)
@@ -710,6 +718,7 @@ def check(checker, text: str, read: frozenset[str] | set[str] = frozenset(), for
             continue
         if quote and _meal_quote(checker, ident, quote):     # S13.11: nâşirin meali, metin değil; doğru aktarılmış
             resolved.append((ident, None, True, span))
+            meal_quoted.add(ident)       # K4.1 (B18): kaynakça satırı tırnaktaki sözün nâşirin meali olduğunu söyler
             continue
         problems.append({"id": ident, "quote": quote, "problem": record["problem"]})
         fixed = _relocate(checker, ident, quote, read) if quote else _trim(checker, ident)
@@ -773,7 +782,8 @@ def check(checker, text: str, read: frozenset[str] | set[str] = frozenset(), for
             sources.append(source)
     if plain:
         items = [{"id": key[0], **({"quote": " … ".join(quotes[key])} if key in quotes else {})} for key in plain]
-        for key, item, record in zip(plain, items, checker.sources(items)["sources"]):
+        records = checker.sources(items, language=lang) if lang != "tr" else checker.sources(items)
+        for key, item, record in zip(plain, items, records["sources"]):
             source = {"n": keys[key], "id": item["id"], "cite_as": record.get("cite_as")}
             if name := source_name(checker, item["id"]):
                 source["source_name"] = name
@@ -782,6 +792,8 @@ def check(checker, text: str, read: frozenset[str] | set[str] = frozenset(), for
             if len(key) > 1 or record.get("problem"):
                 source["problem"] = record.get("problem") or "The quoted words are not in the works."
                 source["unverified"] = True
+            if len(key) == 1 and key[0] in meal_quoted:
+                source["publisher_meal"] = True
             sources.append(source)
     sources.sort(key=lambda source: source["n"])
     raw_out, out, last = [], [], 0          # düz kimlikler işaretlerin arasındaki metinden silinir
@@ -795,7 +807,7 @@ def check(checker, text: str, read: frozenset[str] | set[str] = frozenset(), for
                 out[-1] = out[-1].rstrip(" \t>")
                 if out[-1] and not out[-1].endswith("\n"):     # B16: "…şu âyetler okundu: [[kuran:…]]"
                     out[-1] += "\n\n"
-                out.append(ayet_isareti.block(verses[ident], number))
+                out.append(ayet_isareti.block(verses[ident], number, lang))
             else:
                 out.append(f"[{number}]")
         last = end
@@ -808,7 +820,7 @@ def check(checker, text: str, read: frozenset[str] | set[str] = frozenset(), for
     markdown = _lone_numbers(_same_sentence(_dedupe(re.sub(r"[ \t]+(\[\d+\])", r" \1",
                                                            _tidy(EMPTY_PARENS.sub("", "".join(out)))),
                                                     NUMBER_REPEAT)))
-    return Checked(markdown, sources, problems, raw, counts)
+    return Checked(markdown, sources, problems, raw, counts, lang)
 
 
 def _after_colon(text: str, span: tuple[int, int]) -> bool:
@@ -1090,6 +1102,11 @@ def _covers(checker, outer: str, inner: str) -> bool:
         return True
     a, b = _seqs(checker, outer), _seqs(checker, inner)
     return bool(a and b) and a[0] <= b[0] and b[1] <= a[1]
+
+
+# K4.1 (B18, 2026-12-06): sayfa doğru aktarılmış meali alıntı saymaz (S13.11), ama okuyucu tırnaktaki sözü
+# müellifinki sanıyordu (HD08: "Bediüzzaman şu sözün sahibi olarak anar: 'Allahım! …'"); kaynakça satırı söyler.
+PUBLISHER_MEAL_LABEL = "tırnaktaki söz nâşirin meali"
 
 
 def _meal_quote(checker, ident: str, quote: str) -> bool:
@@ -2519,8 +2536,8 @@ class Chat:
         tally.libraries = chosen
         loop = asyncio.get_running_loop()
 
-        def foreign(kutuphane: str, items: list[dict]) -> list[dict]:      # denetim iş parçacığından
-            return asyncio.run_coroutine_threadsafe(self.libraries.verify(kutuphane, items), loop).result(90)
+        def foreign(kutuphane: str, items: list[dict], lang: str = "tr") -> list[dict]:      # denetim iş parçacığından
+            return asyncio.run_coroutine_threadsafe(self.libraries.verify(kutuphane, items, lang), loop).result(90)
 
         def foreign_tool(kutuphane: str, name: str, args: dict) -> tuple[str, bool]:     # B16 Tur 3 (C3)
             return asyncio.run_coroutine_threadsafe(self.libraries.call(kutuphane, name, args), loop).result(60)
@@ -2573,6 +2590,7 @@ class Chat:
                            "libraries": list(chosen),
                            **({"risale_off": True} if risale_off else {}),
                            **({"closed_groups": list(groups)} if groups else {}),
+                           **({"lang": checked.lang} if checked.lang != "tr" else {}),     # K12.1
                            "problems": checked.counts["unverified"], "corrected": corrected, "checks": checked.counts,
                            "steps": tally.steps, "reads": reads(tally.calls),
                            "usage": {"cost": round(tally.cost, 5), "tools": tally.tools, "rounds": tally.rounds},
@@ -3137,7 +3155,9 @@ class Conversations:
                  "sources": json.loads(r["sources"]), "corrected": bool(r["corrected"]), "feedback": r["feedback"],
                  "steps": json.loads(r["steps"] or "[]"), "r": None if r["reads"] is None else json.loads(r["reads"]),
                  "mode": r["mode"] or "serbest", "libraries": json.loads(r["libraries"] or "[]"),
-                 **({"auto": True} if r["auto"] else {}), **({"model": r["model"]} if r["model"] else {})}
+                 **({"auto": True} if r["auto"] else {}), **({"model": r["model"]} if r["model"] else {}),
+                 # K12.1: Kaynaklar başlığının dili kaydedilmez, cevabın metninden yeniden bulunur
+                 **({"lang": lang} if (lang := cite_dili.detect(r["raw"] or "")) != "tr" else {})}
                 for r in rows]
 
     def get(self, email: str, ident: str) -> dict | None:
@@ -3943,9 +3963,10 @@ QUICK = ["A1", "B7", "C11", "D15", "E19", "K2", "K4", "T2"]
 
 def answer_text(done: dict) -> str:
     """Okuyucunun gördüğü cevap düz metin olarak: cevap ve Kaynaklar (altın soru denetimi bunu okur)."""
-    lines = [done["markdown"].rstrip(), "", "Kaynaklar"]
+    lines = [done["markdown"].rstrip(), "", cite_dili.heading(done.get("lang"))]
     for s in done["sources"]:
-        lines.append(f"[{s['n']}] {s.get('cite_as') or 'Adresi bulunamadı'}" + (" ⚠ doğrulanamadı" if s.get("unverified") else ""))
+        lines.append(f"[{s['n']}] {s.get('cite_as') or 'Adresi bulunamadı'}" + (" ⚠ doğrulanamadı" if s.get("unverified") else "")
+                     + (f" ({PUBLISHER_MEAL_LABEL})" if s.get("publisher_meal") else ""))
         lines += [f"  - {e['line']}" for e in s.get("embedded", ())]
     return "\n".join(lines) if done["sources"] else done["markdown"]
 

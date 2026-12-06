@@ -56,3 +56,79 @@ def test_notes_name_their_owner_and_the_second_connector():
     assert CAUTION["kesfulhafa"].startswith("This library's note, not the book's")
     for note in (CITE_NOTE, HADIS_CITE_NOTE):
         assert "another connector's cite" in note and "first" in note
+
+
+# ------------------------------------------------------------ K12.1, K29.2, K4.1
+
+from types import SimpleNamespace as NS
+
+from risale_mcp import ayet_isareti, cite_dili, sohbet
+
+
+def test_cite_language_codes():
+    assert cite_dili.language(None) == "tr" and cite_dili.language("") == "tr"
+    assert cite_dili.language("EN-us") == "en" and cite_dili.language("ar") == "ar"
+    assert cite_dili.language("de") == "en"                         # öbür diller İngilizceye düşer
+    assert cite_dili.heading("fr") == "Sources" and cite_dili.heading(None) == "Kaynaklar"
+
+
+def test_cite_fixed_words_follow_the_language():
+    """K12.1: aralık, yoldaki numara, hâşiye, alt satırın öneki ve notları okuyucunun dilinde; adlar aynı."""
+    quoted = "Sözler › Birinci Söz › “Bismillah her hayrın başıdır”"
+    assert cite_dili.range_phrase(quoted, 3, "cümle", "tr") == quoted + " ile başlayan 3 cümle"
+    assert cite_dili.range_phrase(quoted, 3, "cümle", "en") == "Sözler › Birinci Söz › 3 sentences beginning “Bismillah her hayrın başıdır”"
+    assert cite_dili.range_phrase(quoted, 2, "parça", "ar").endswith("› جزءان أولهما “Bismillah her hayrın başıdır”")
+    ref = "Sözler › Onuncu Söz › 32. cümle › Hâşiye 2"
+    assert cite_dili.path(ref, "en") == "Sözler › Onuncu Söz › sentence 32 › Footnote 2"
+    assert cite_dili.path(ref, "tr") == ref
+    assert cite_dili.path("Tefsir › Bakara › 4.–7. parça › Şerh", "ar") == "Tefsir › Bakara › الجزء 4–7 › شرح"
+    line = "Hadis: Tirmizî, İlim: 19 (iktibas, doğrulanmadı)"
+    assert cite_dili.embedded_line(line, "en") == "Hadith: Tirmizî, İlim: 19 (adapted, not verified)"
+    assert cite_dili.embedded_line("Hadis: Buhârî (Fethu'l-Bârî), 1:5", "en") == "Hadith: Buhârî (Fethu'l-Bârî), 1:5"
+    assert cite_dili.embedded_line("Âyet: Bakara Sûresi, 2:255", "ar") == "آية: Bakara Sûresi, 2:255"
+
+
+def test_answer_language():
+    assert cite_dili.detect('Risale-i Nur\'da sabır için şöyle denir ve bu böyledir:\n> "The quote" [[x/c001]]') == "tr"
+    assert cite_dili.detect("The author says that patience is the key to relief, and this is in the Words.") == "en"
+    assert cite_dili.detect("يقول المؤلف إن الصبر مفتاح الفرج") == "ar"
+    assert cite_dili.detect("Haşir") == "tr"                         # belirsizse sayfanın dili
+
+
+class LanguageChecker:
+    def __init__(self):
+        self.languages = []
+
+    def sources(self, items, language=None):
+        self.languages.append(language)
+        return {"sources": [{"n": n, "id": i["id"], "cite_as": f"Yol {i['id']}"} for n, i in enumerate(items, 1)]}
+
+    def _quote_sentences(self, quote, node, limit):
+        return []
+
+    def refresh(self):
+        return NS(execute=lambda *a: NS(fetchone=lambda: None))
+
+
+def test_chat_passes_the_answer_language():
+    checker = LanguageChecker()
+    checked = sohbet.check(checker, "The author says that patience is the key, and this is what the text says [[x/c001]].")
+    assert checked.lang == "en" and checker.languages[-1] == "en"          # kaynakça satırları; ilk denetim dilsiz
+    turkish = sohbet.check(LanguageChecker(), "Müellif sabrın ferahın anahtarı olduğunu söyler ve bu böyledir [[x/c001]].")
+    assert turkish.lang == "tr"
+    assert sohbet.answer_text({"markdown": "x", "sources": [{"n": 1, "cite_as": "Yol"}], "lang": "en"}).splitlines()[2] == "Sources"
+
+
+def test_verse_block_has_no_turkish_meal_in_another_language():
+    """K29.2: meal yalnız okuyucunun dilinde varsa (bugün yalnız Türkçe)."""
+    v = ayet_isareti.Verses(5, 6, 6, "Mâide Sûresi, 5:6", [(6, "يَٓا اَيُّهَا الَّذ۪ينَ اٰمَنُٓوا")],
+                            [(6, 6, "Ey iman edenler!")], "Tanzil")
+    assert ayet_isareti.MEAL in ayet_isareti.block(v, 1)
+    english = ayet_isareti.block(v, 1, "en")
+    assert ayet_isareti.MEAL not in english and "Ey iman" not in english and english.endswith("Mâide Sûresi, 5:6")
+
+
+def test_publisher_meal_label_in_answer_text():
+    """K4.1: meal diye kabul edilen tırnaklı sözün kaynakça satırı nâşirin meali olduğunu söyler."""
+    text = sohbet.answer_text({"markdown": "x", "sources": [{"n": 1, "cite_as": "Yol", "publisher_meal": True}]})
+    assert text.endswith(f"[1] Yol ({sohbet.PUBLISHER_MEAL_LABEL})")

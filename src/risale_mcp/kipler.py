@@ -133,7 +133,7 @@ report that came only by meaning is this saying only if its words show it: say s
 whose why is words), or, if none came by words, that it was not found with these words in these books, which never \
 means it is not a hadith. Then, with short headings: in the hadith books (each report apart: book and number, its \
 words quoted exactly in a block, the layers with the scholar's name, the book_note in your own words); every \
-translation of yours, in a block or in a sentence, begins with "Yapay zekâ tercümesi:"; then, only if the file gives \
+translation of yours, in a block or in a sentence, begins with "Yapay zekâ tercümesi:" (in English "AI translation:"); then, only if the file gives \
 risale places, in the Risale-i Nur (read the places with get_passage before quoting; give the hadith_support \
 evidence in plain words; publisher_footnotes are the publishers' references, never the Risale's own: do not say the \
 Risale names a source unless its text does); if the file says there is no Risale tie, write no Risale section and \
@@ -158,7 +158,7 @@ report that came only by meaning is this saying only if its words show it: say s
 3. Open with what the books hold: in which books the saying's words were found (a report whose why is words), or, if \
 none came by words, that it was not found with these words in these books, which never means it is not a hadith. \
 Then each report you read: book and number, its words quoted exactly in a block, your translation beginning with \
-"Yapay zekâ tercümesi:", and, where the file gives them, the layers with the scholar's name and the book's warning in \
+"Yapay zekâ tercümesi:" (in English "AI translation:"), and, where the file gives them, the layers with the scholar's name and the book's warning in \
 your own words. Give the Risale-i Nur's places when the file gives them (read them with get_passage before quoting; \
 the hadith_support evidence in plain words; publisher_footnotes are the publishers' references, never the Risale's \
 own); if the reader asks where the Risale-i Nur quotes it, give that first. Say what you found, not what is absent. \

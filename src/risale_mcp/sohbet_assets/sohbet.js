@@ -725,6 +725,9 @@ function turnNote(turns) {              // "1. soruda", "1. ve 3. soruda", "1., 
   return (ns.length > 1 ? `${ns.slice(0, -1).join(", ")} ve ${ns[ns.length - 1]}` : ns[0]) + " soruda";
 }
 
+// K4.1 (B18, 2026-12-06): sayfanın meal diye kabul ettiği tırnaktaki söz müellifin değil, nâşirin tercümesidir
+const MEAL_NOTE = "tırnaktaki söz nâşirin meali";
+
 function sourceList(pieces) {           // bölüm başlıklarıyla gruplu; gruplar ilk numaralarının sırasıyla
   const box = el("div", "kaynak-listesi");
   const groups = new Map();
@@ -746,6 +749,7 @@ function sourceList(pieces) {           // bölüm başlıklarıyla gruplu; grup
       b.dataset.g = p.g;
       const label = pieceLabel(p) || "Bölümün tamamı";
       const meta = [names.size > 1 && s.source_name ? `Kaynak: ${esc(s.source_name)}` : "",
+        p.members.some((m) => m.publisher_meal) ? MEAL_NOTE : "",      // K4.1 (B18)
         cur.turns.length > 1 ? turnNote(p.turns) : ""].filter(Boolean).join(" · ");
       b.innerHTML = `<span class="no">[${p.g}]</span><span class="yol-metin">${esc(label)}</span>`
         + (meta ? `<span class="kaynak-adi">${meta}</span>` : "");
@@ -764,10 +768,13 @@ function turnPieces(sources) {
   return [...new Set((sources || []).map((s) => pieceOf.get(s)).filter(Boolean))].sort((a, b) => a.g - b.g);
 }
 
-function renderSources(box, sources) {          // cevabın altında (Kaynaklar paneli yerinde açık değilse görünür)
+// K12.1 (B18, 2026-12-06): Türkçe olmayan cevabın altında başlık okuyucunun dilinde (`cite_dili.HEADINGS`)
+const HEADINGS = { tr: "Kaynaklar", en: "Sources", ar: "المصادر" };
+
+function renderSources(box, sources, lang) {    // cevabın altında (Kaynaklar paneli yerinde açık değilse görünür)
   if (!sources || !sources.length) return;
   const wrap = el("div", "kaynaklar");
-  wrap.append(el("h4", "", "Kaynaklar"));
+  wrap.append(el("h4", "", HEADINGS[lang] || "Kaynaklar"));
   wrap.append(sourceList(turnPieces(sources)));
   box.append(wrap);
 }
@@ -1058,7 +1065,7 @@ function renderTurn(turn) {
   if (turn.markdown) {
     const refs = new Map((turn.sources || []).map((s) => [s.n, s]));
     answer.innerHTML = markdown(turn.markdown, refs);
-    renderSources(box, turn.sources);
+    renderSources(box, turn.sources, turn.lang);
     if (turn.corrected) box.append(el("p", "alt-bilgi", "Alıntılar denetimde düzeltildi."));
     if (turn.model && state.models.length) box.append(el("p", "alt-bilgi model-bilgi", esc(modelLine(turn))));
     if (!turn.example) {
@@ -1077,8 +1084,9 @@ function answerText(turn) {          // okuyucunun gördüğü cevap, düz metin
   const local = new Map((turn.sources || []).map((s) => [s.n, s]));     // sayfadaki numaralarla (S13.5)
   const text = turn.markdown.replace(/\[(\d+)\]/g, (m, n) => (local.has(Number(n)) ? `[${num(local.get(Number(n)))}]` : m));
   const lines = turnPieces(turn.sources).map((p) => `[${p.g}] ${pieceCite(p)}`        // parçalarıyla (S13.6)
-    + (p.first.source_name ? ` (${p.first.source_name})` : "") + (p.members.some((m) => m.problem) ? " ⚠ doğrulanamadı" : ""));
-  return text + (lines.length ? "\n\nKaynaklar\n" + lines.join("\n") : "");
+    + (p.first.source_name ? ` (${p.first.source_name})` : "") + (p.members.some((m) => m.problem) ? " ⚠ doğrulanamadı" : "")
+    + (p.members.some((m) => m.publisher_meal) ? ` (${MEAL_NOTE})` : ""));
+  return text + (lines.length ? `\n\n${HEADINGS[turn.lang] || "Kaynaklar"}\n` + lines.join("\n") : "");
 }
 
 // S13.4: oy tıklanınca gider; not yazmayı bırakınca (ya da kutudan çıkınca) ve onay kutusu değişince aynı kayıt
@@ -2288,7 +2296,7 @@ async function ask(question, resume = null) {
     } else if (event === "done") {
       finished = true;
       Object.assign(turn, { markdown: data.markdown, sources: data.sources, corrected: data.corrected,
-        steps: data.steps || [] });
+        steps: data.steps || [], lang: data.lang });
       if (data.model) Object.assign(turn, { model: data.model, seconds: data.seconds, cost: data.usage && data.usage.cost });
       if (data.mode) turn.mode = data.mode;            // S15.3: Otomatik'in seçtiği kip
       if (data.auto) turn.auto = true;

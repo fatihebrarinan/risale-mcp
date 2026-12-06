@@ -45,6 +45,7 @@ import threading
 from bisect import bisect_left, bisect_right
 from dataclasses import dataclass, field
 
+from risale_mcp import cite_dili
 from risale_mcp.catalog import Group
 from risale_mcp.headings import parse_heading
 from risale_mcp.library import MAX_CITED, REF_SEP, Library, LibraryError, cite, opening, unit_word
@@ -636,23 +637,25 @@ class CitationChecker:
 
     # ------------------------------------------------------------ cite aracı
 
-    def sources(self, items: list[dict], first: int = 1) -> dict:
+    def sources(self, items: list[dict], first: int = 1, language: str | None = None) -> dict:
         """`cite` aracı: her kaynak (`id`: cümle ya da "ilk..son" aralığı, isteğe bağlı `quote`) için
         kullanıcıya gösterilecek atıf ve kaynakça. Kaynakların sırası kaynakça numaralarıdır; `first` ilk numaradır
         (cevap başka bağdaştırıcının kaynaklarını da veriyorsa numara tek listede sürer)."""
         self.refresh()
-        out = number_sources([self._source(item.get("id", ""), item.get("quote")) for item in items], first)
+        lang = cite_dili.language(language)              # K12.1: kalıp sözler okuyucunun dilinde
+        out = number_sources([self._source(item.get("id", ""), item.get("quote"), lang) for item in items], first)
         for o in out:                  # B11: izinlerin şartı, kaynak gösterilir ("e-Risale", "risaleoku.com", "OpenITI")
             if "cite_as" in o and (label := self.labels.get(o["id"].split("/")[0])):
                 o["source_name"] = label
         return {"problems": sum("problem" in o for o in out),
+                **({"heading": cite_dili.heading(lang)} if language else {}),
                 "sources": out,
                 "bibliography": "\n".join(f"[{o['n']}] {o['cite_as']}" + (f" ({o['source_name']})" if o.get("source_name") else "")
                                           + "".join(f"\n  - {e['line']}" for e in o.get("embedded", ()))
                                           for o in out if "cite_as" in o and not o.get("same_as")),
                 "note": CITE_NOTE}
 
-    def _source(self, source_id: str, quote: str | None) -> dict:
+    def _source(self, source_id: str, quote: str | None, lang: str = "tr") -> dict:
         asked = source_id
         source_id, renumbered = self.library.resolve_old(source_id)          # A6: eski kimlik yenisine
         first_id, _, last_id = source_id.strip().partition("..")
@@ -682,7 +685,7 @@ class CitationChecker:
                             "cite the key sentences or split the passage.")
             rows = rows[:MAX_CITED]
         section = first["ref"].rsplit(REF_SEP, 1)[0] if first["hasiye"] else self.nodes[first["node_id"]].ref
-        record["cite_as"] = cite(section, _opening(rows[0]), len(rows), unit_word(rows[0]["id"]))
+        record["cite_as"] = cite(section, _opening(rows[0]), len(rows), unit_word(rows[0]["id"]), lang)
         if quote and (parts := _block_parts(quote)):
             covered = _key(" ".join(r["text"] for r in rows))
             if not all(p in covered for p in parts):
@@ -692,7 +695,8 @@ class CitationChecker:
                                          if where else ", or quote only text the tools returned."))
         # Alıntıdaki âyet ve hadis: kaynakçada atfın alt satırları (`docs/kaynakca-plani.md`). Meal girmez.
         if embedded := embedded_lines(self.library.embedded([r["id"] for r in rows]), quote):
-            record["embedded"] = [{k: e[k] for k in ("kind", "line", "hadith_support") if e.get(k)} for e in embedded]
+            record["embedded"] = [{k: (cite_dili.embedded_line(e[k], lang) if k == "line" else e[k])
+                                   for k in ("kind", "line", "hadith_support") if e.get(k)} for e in embedded]
         record["status"] = "ok" if not problems else "problem"
         if problems:
             record["problem"] = " ".join(problems)

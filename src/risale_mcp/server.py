@@ -111,7 +111,8 @@ returns, unchanged, with the indented Âyet and Hadis lines under a source and t
 sources outside the works go in a separate list after it. Never write references in the body or give sentence \
 numbers. If the same answer also cites another connector (Risale-i Nur, tafsir, hadith), keep one Kaynaklar list: \
 call each server's cite with first set to the number after the last one already used, and give all the \
-lines in one list, in number order."""
+lines in one list, in number order. Give cite the answer's language (language): the list's heading ("Kaynaklar" \
+in Turkish) is the heading cite returns, and the fixed words of its lines are in that language."""
 TEXT_APART = "Keep what the text says apart from your own interpretation, under separate headings."
 
 
@@ -138,8 +139,9 @@ get_ayah's ref ("Bakara Sûresi, 2:255", no ›), name the translation (Türkiye
 A translation aids the meaning; it does not replace the Arabic.
 - Your own translation (of Arabic the tools return without a translation: a hadith, a passage of the Arabic works""" + \
         (""", \
-another connector's text""" if connectors else "") + """) is labelled where it begins, in Turkish "Yapay zekâ tercümesi:", a phrase or a long \
-passage alike; it is never a quotation, never cited, never attributed to the author. The label marks only your \
+another connector's text""" if connectors else "") + """) is labelled where it begins, in Turkish "Yapay zekâ tercümesi:" (in English "AI \
+translation:", in another language the same label in it), a phrase or a long passage alike; it is never a \
+quotation, never cited, never attributed to the author. The label marks only your \
 translation of the source's words: never put it on your own summary, explanation or a remark about your sources.
 - Writing dates (written, in list_works, get_outline and read_section): state when, where and in which language a \
 work was written only from this field, never from memory. Dates come from secondary lists: name its source, say \
@@ -243,7 +245,8 @@ range with get_passage. search finds the works' own words (an Arabic word also m
 you quote. End each quotation with its number [1] and finish with the "Kaynaklar" list cite returns, unchanged. \
 If the same answer also cites another connector (Risale-i Nur, tafsir, hadith), keep one Kaynaklar list: \
 call each server's cite with first set to the number after the last one already used, and give all the \
-lines in one list, in number order.
+lines in one list, in number order. Give cite the answer's language (language): the list's heading ("Kaynaklar" in Turkish) is the heading cite \
+returns, and the fixed words of its lines are in that language.
 
 Work ids (use them for work, section and ids; list_works gives the rest): {work_ids}.
 
@@ -301,7 +304,8 @@ read_section to browse; find_ayah for where a verse is quoted. Results are candi
 words you quote. End each quotation with its number [1] and finish with the "Kaynaklar" list cite returns, \
 unchanged. If the same answer also cites another connector (Risale-i Nur, tafsir, hadith), keep one Kaynaklar \
 list: call each server's cite with first set to the number after the last one already used, and give all the \
-lines in one list, in number order.
+lines in one list, in number order. Give cite the answer's language (language): the list's heading ("Kaynaklar" in Turkish) is the heading cite \
+returns, and the fixed words of its lines are in that language.
 
 Work ids (use them for work, section and ids): {work_ids}.
 
@@ -381,7 +385,8 @@ found by words, not by a scholar: never call its reports one hadith or the same 
 quotation you will show (sources: [{id, quote}]); fix what it flags. End each quotation and each claim drawn from a \
 report (a grade, a remark) with that report's number [1], and finish with the "Kaynaklar" list cite returns, unchanged. If the same answer also cites another connector (Risale-i Nur, tafsir, hadith), keep one Kaynaklar list: \
 call each server's cite with first set to the number after the last one already used, and give all the \
-lines in one list, in number order.
+lines in one list, in number order. Give cite the answer's language (language): the list's heading ("Kaynaklar" in Turkish) is the heading cite \
+returns, and the fixed words of its lines are in that language.
 
 Answering:
 1. Every statement about a report rests on what you read with these tools; never invent a report, a number or a \
@@ -1026,6 +1031,9 @@ def create_server(library: Library, public_url: str | None = None, store: AuthSt
                                                min_length=1, max_length=50)],
         first: Annotated[int, Field(description="Number of the first source; set it to continue the numbering when "
                                                 "the answer also cites another connector's sources.", ge=1)] = 1,
+        language: Annotated[str | None, Field(description="The answer's language (tr, en, ar; another language gets "
+                                                          "English): the list's heading and the fixed words of its "
+                                                          "lines follow it; titles stay as they are.")] = None,
     ) -> str:
         """Get the references to show for the passages you use, checked against the works. Call it once before
         writing the answer, with every sentence or range you quote or rely on, and every quotation you will show
@@ -1036,7 +1044,7 @@ def create_server(library: Library, public_url: str | None = None, store: AuthSt
         the bibliography lines "[n] cite_as" for the answer's Kaynaklar list, with indented lines under a source for
         the verses and hadiths inside its quoted words (the publisher's references; copy them unchanged)."""
         with _tool_errors():
-            result = citations.sources([source.model_dump() for source in sources], first)
+            result = citations.sources([source.model_dump() for source in sources], first, language)
             if version := library.corpus_version():          # atfın dayandığı metin sürümü (manifest.py)
                 result["corpus_version"] = version
             return _json(result)
@@ -1250,6 +1258,9 @@ def _hadis_tools(server: MCPServer, library) -> None:
         first: Annotated[int, Field(description="Number of the first report; set it to continue the numbering when "
                                                 "the answer also cites another connector's sources.", ge=1)] = 1,
         ids: Annotated[list[str] | None, Field(description="Older form: report ids without quotations; use sources.")] = None,
+        language: Annotated[str | None, Field(description="The answer's language (tr, en, ar; another language gets "
+                                                          "English): the list's heading and the fixed words of its "
+                                                          "lines follow it; titles stay as they are.")] = None,
     ) -> str:
         """Get the references for the reports you use, checked against the books. Call it once before writing the
         answer, with every report you quote or rely on and every quotation you will show with its exact words (a
@@ -1260,7 +1271,7 @@ def _hadis_tools(server: MCPServer, library) -> None:
             items = [s.model_dump() for s in sources or []] + [{"id": i} for i in ids or []]
             if not items:
                 raise LibraryError("Give sources: [{id, quote}] for every report you use.")
-            return _json(library.cite_reports(items, first, legacy=bool(ids)))
+            return _json(library.cite_reports(items, first, legacy=bool(ids), language=language))
 
 
 def http_security(public_url: str, extra_hosts: Sequence[str] = ()) -> TransportSecuritySettings:
