@@ -177,10 +177,15 @@ def test_trigger_words():
 
 
 def test_part_of_a_genitive_type_is_not_a_target():
-    """K20.1: "Yirmiikinci Söz'ün Sekizinci Lem'ası" Söz'ün parçasıdır, eski adlı Sekizinci Lem'a değil; kurallı eski
-    ad ("Otuz Birinci Mektub'un Otuzuncu Lem'ası") çözülür."""
+    """K20.1: "Yirmiikinci Söz'ün Sekizinci Lem'ası" Söz'ün içindeki Lem'adır, eski adlı Sekizinci Lem'a değil; içinde
+    bulunmazsa hiçbir yer (b: "Otuzüçüncü Söz'ün Yirmiyedinci Mektûb'u" Otuz Üç Pencere değil); kurallı eski ad
+    ("Otuz Birinci Mektub'un Otuzuncu Lem'ası") çözülür."""
     exists = lambda i: i in {"sozler/22", "sozler/10", "lemalar/30", "sikke-i-tasdik-i-gaybi/lema-08"}
-    assert pointers._numbered("Yirmiikinci Söz’ün Sekizinci Lem'ası’nı izâh eden", exists) == ["sozler/22"]
+    child = lambda owner, slug: {("sozler/22", "lema-08"): "sozler/22/makam-02/lema-08"}.get((owner, slug))
+    assert pointers._numbered("Yirmiikinci Söz’ün Sekizinci Lem'ası’nı izâh eden", exists, child) == [
+        "sozler/22/makam-02/lema-08"]
+    assert pointers._numbered("Yirmiikinci Söz’ün Sekizinci Lem'ası’nı izâh eden", exists) == []
+    assert pointers._numbered("Otuzüçüncü Söz'ün Yirmiyedinci Mektûb'udur", lambda i: i == "sozler/33", child) == []
     assert pointers._numbered("Sekizinci Lem'a", exists) == ["sikke-i-tasdik-i-gaybi/lema-08"]
     assert "lemalar/30" in pointers._numbered("Otuz Birinci Mektub'un Otuzuncu Lem'ası", exists)
     assert pointers._numbered("Onuncu Söz ve Sekizinci Lem'a", exists) == ["sozler/10", "sikke-i-tasdik-i-gaybi/lema-08"]
@@ -193,7 +198,10 @@ def test_zeyl_heading_points_to_its_place():
     zeyl = {"section": "barla-lahikasi/kisim-03/218", "title": "Yirmi İkinci Mektub'un Hatimesindeki bahse bir zeyildir"}
     assert pointers.find([], "barla-lahikasi/kisim-03", exists, ref, [zeyl]) == [
         {"heading": "barla-lahikasi/kisim-03/218", "to": [{"id": "mektubat/22/hatime", "ref": "Yol mektubat/22/hatime"}]}]
+    # a: metni başka yerde olan yer tutucu göndermez (text_elsewhere söyler); asıl yer zeylin aslına gönderir
     own = {"section": "lemalar/25/zeyl", "title": "Yirmibeşinci Lem'anın Zeyli", "subtitle": "Onyedinci Mektûb olup"}
-    assert pointers.find([], "lemalar/25", exists, ref, [own])[0]["to"] == [{"id": "mektubat/17", "ref": "Yol mektubat/17"}]
+    assert pointers.find([], "lemalar/25", exists, ref, [own]) == []
+    copy = {"section": "mektubat/17", "title": "Onyedinci Mektûb", "subtitle": "Yirmibeşinci Lem'anın Zeyli"}
+    assert pointers.find([], "mektubat/17", exists, ref, [copy])[0]["to"] == [{"id": "lemalar/25", "ref": "Yol lemalar/25"}]
     plain = {"section": "x/1", "title": "Onyedinci Mektûb hakkında"}
     assert pointers.find([], "x", exists, ref, [plain]) == []

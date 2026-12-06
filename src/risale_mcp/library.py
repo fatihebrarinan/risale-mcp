@@ -863,6 +863,10 @@ class Library:
             result["coverage"] = coverage
         read = [s for p in page for s in texts[p["id"]].get("sentences", [])]
         headings = [i for i in items if "title" in i and "section" in i]          # K20.1: zeyl başlıkları
+        if cursor is None and not any(h["section"] == root["id"] for h in headings):
+            # okunan bölümün kendi başlığı ("Otuzikinci Söz: … Sekizinci Lem'ası'nı izâh eden bir zeyildir"); kendi
+            # metni yoksa sayfada başlık olarak görünmez
+            headings.insert(0, {"section": root["id"], "title": root["title"], "subtitle": root["subtitle"]})
         if points := self._points_to(root, read, headings):
             result["points_to"] = points
             result["points_to_note"] = POINTS_TO_NOTE
@@ -908,7 +912,14 @@ class Library:
             headings = ()
         exists = lambda ident: self.conn.execute("SELECT 1 FROM nodes WHERE id = ?", (ident,)).fetchone() is not None
         ref = lambda ident: self._node(ident)["ref"]
-        return pointers.find(sentences, root["id"], exists, ref, headings)
+
+        def child(owner: str, slug: str) -> str | None:
+            """Sahibin alt ağacında `slug` ile biten ilk düğüm (K20.1 b)."""
+            row = self.conn.execute("SELECT id FROM nodes WHERE id > ? AND id < ? AND (id = ? OR id LIKE ?) "
+                                    "ORDER BY seq LIMIT 1",
+                                    (f"{owner}/", f"{owner}0", f"{owner}/{slug}", f"%/{slug}")).fetchone()
+            return row["id"] if row else None
+        return pointers.find(sentences, root["id"], exists, ref, headings, child)
 
     def _pointer_work(self, work: str) -> bool:
         row = self.conn.execute("SELECT collection, language FROM works WHERE slug = ?", (work,)).fetchone()

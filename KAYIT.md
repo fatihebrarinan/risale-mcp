@@ -558,8 +558,18 @@ ve sırası `docs/tefsir-pilot-degerlendirme.md` "Nihai adım listesi"nde.
 - **Ölçü setleri:** K7.3 tercüme setine beş anlam hatası (`beklenen` alanıyla, raporda gösterilir), K9.4 fıkıh
   setine F8 (FK50) ve F9 (MG80).
 - **Yapılmayan:** K29.3 (öbür kütüphanenin başlığının Türkçesi uyarı almaz). Sayım beklenmedik çıktı: 22 uyarının
-  19'u düşerdi, en az 4'ü yerinde (MV73). Kararın şartı gereği kullanıcıya, öneri uygulanmasın
-  (`k29.3-sayim.md`).
+  19'u düşerdi, en az 4'ü yerinde (MV73). Kullanıcı uygulanmamasına karar verdi (2026-12-06).
+- **K20.1'in listesi okundu** (kullanıcının kararları, 2026-12-06). "Gönderme" yalnız "bu bölüm oranın ekidir,
+  bağlamı orada" demektir. Başlıklar üç şeyi karıştırıyordu: zeyli olduğu asıl yer, aynı metnin başka yerde
+  durması, başlığın kendini anlatması. (a) Metni başka yerde olan yer tutucunun başlığı göndermez (`lemalar/25/zeyl`,
+  `26/zeyl`: `text_elsewhere` söylüyor, `mektubat/17` ile birbirine gönderiyorlardı). (b) "X'in N'inci Y'si" X'in
+  içindeki Y'yi anar, bulunmazsa hiçbir yeri (`find`'a `child` araması): Barla'nın "Otuzüçüncü Söz'ün Yirmiyedinci
+  Mektûb'u" artık Otuz Üç Pencere'ye gitmez (Otuzüçüncü Söz orada Mektubat'ın bütünü), Otuzikinci Söz
+  `sozler/22/makam-02/lema-08`'e gider. (c) Emirdağ 50 bugünkü gibi `barla-lahikasi`'na. (d) Şualar'daki zeyl
+  `mektubat/16`'ya. Tekrar metinler "Sonra"ya. Ayrıca okunan bölümün kendi başlığı ilk sayfada sayılır (kendi metni
+  olmayan Otuzikinci Söz'ün başlığı `read_section`'da görünmüyordu). Bütün Türkçe külliyatın göndermeleri önce ve
+  sonra döküldü: 668 göndermeden 5'i değişti (dördü yukarıdaki başlıklar, biri Yirmibeşinci Söz'de "Yirmiikinci
+  Söz'ün Altıncı Lem'ası'nda" artık o Lem'aya). Gönderen zeyl başlığı 15 → 13. Araç çıktısı kaydında fark yok.
 - **Bakım:** `build` hadis profilini `build_db` ile kurmaya çalışıp duruyordu (2026-11-13'ten beri, `local_only`
   ve vektör denetimi atlanıyordu). Artık eser klasörü olmayan profil atlanır.
 - **Ölçüm:** telifi olan 38 eser yeniden ayrıştırıldı, dört veritabanı kuruldu, kimliklerde fark yok, eksik vektör

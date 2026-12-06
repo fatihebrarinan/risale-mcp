@@ -13,9 +13,13 @@ Bir cümle gönderme sayılır, iki şart birlikte tutarsa:
 diyor ve çözülebilen bir yer anıyorsa ("Yirmi İkinci Mektub'un Hâtimesindeki bahse bir zeyildir", "Yirmibeşinci
 Lem'anın Zeyli Onyedinci Mektûb olup…") o yer de gönderilen yerdir (`{"heading": bölüm, "to": …}`); başlığın kendi
 bölümü, üstü ve altı sayılmaz. Mecmuaların başlıkları sayılmaz: mecmuanın bölümü ana cildin metnidir, gönderme değil.
-Tamlayan durumundaki türün ardından gelen sıra sayılı tür onun parçasıdır ("Yirmiikinci Söz'ün Sekizinci Lem'ası"
-Sikke'deki Sekizinci Lem'a değildir); eski adı kurallı olan tür istisnadır ("Otuz Birinci Mektub'un Otuzuncu
-Lem'ası").
+Gönderme yalnız "bu bölüm oranın ekidir, bağlamı orada" demektir (kullanıcının kararı, 2026-12-06): metni başka yerde
+olan yer tutucunun başlığı ("Yirmibeşinci Lem'anın Zeyli: Onyedinci Mektûb olup…") göndermez, `text_elsewhere`
+söyler. Okunan bölümün kendi başlığı da sayılır (ilk sayfada, kendi metni olmasa da: Otuzikinci Söz).
+Tamlayan durumundaki türün ardından gelen sıra sayılı tür tek bir yeri anar, onun içindeki parçayı ("Yirmiikinci
+Söz'ün Sekizinci Lem'ası" `sozler/22/makam-02/lema-08`'dir, Sikke'deki Sekizinci Lem'a değil); içinde bulunmazsa
+hiçbir yere gönderilmez ("Otuzüçüncü Söz'ün Yirmiyedinci Mektûb'u" Mektubat'ın bütünüdür, Otuz Üç Pencere değil).
+Eski adı kurallı olan tür istisnadır ("Otuz Birinci Mektub'un Otuzuncu Lem'ası").
 Adın son kelimesi ekli olabilir ("Nokta Risalesi'nde", "İşârâtü'l-İ'câz'da"). Tek kelimelik adlar (Lemeât,
 Muhâkemât) yalnız metinde büyük harfle başlıyorsa sayılır ("nokta", "meyve", "muhâkemât-ı akliye" sıradan
 kelimedir); "Sünûhât" sıradan kelime olarak da çok geçtiği için eser adı listesinde yoktur. Okunan bölümün kendisi, üstü ya da altı hedef sayılmaz. Hüküm değildir: gönderme gösterir, okunmasını
@@ -50,6 +54,7 @@ ZEYL = ("zeyl", "zeyil")
 GENITIVE = ("un", "ün", "in", "ın")          # nun, nin… da bunlarla biter
 # tür kelimesinin başı (fold: küçük harf, şapkasız, kesmesiz) -> eser
 TYPES = {"söz": "sozler", "mektub": "mektubat", "mektup": "mektubat", "lema": "lemalar", "şua": "sualar"}
+SLUGS = {"sozler": "soz", "mektubat": "mektub", "lemalar": "lema", "sualar": "sua"}   # alt düğüm kimliğinde tür
 WORK_NAMES = {           # eser adları (yalnız ayırt edici olanlar; Sözler, Lem'alar gibi ciltler hedef değildir)
     "isaratul-icaz": ["İşârâtü'l-İ'câz", "İşaratü'l-İ'caz", "İşârât-ül İ'câz"],
     "muhakemat": ["Muhâkemât"],
@@ -94,11 +99,12 @@ def _not_trigger(word: str) -> bool:
                                                 for third, first in THIRD_PERSON)
 
 
-def _numbered(text: str, exists) -> list[str]:
-    """"Yirmi Dokuzuncu Söz", "Onuncu Söz'ün Hâtimesi" -> ['sozler/29', 'sozler/10/hatime']."""
+def _numbered(text: str, exists, child=None) -> list[str]:
+    """"Yirmi Dokuzuncu Söz", "Onuncu Söz'ün Hâtimesi" -> ['sozler/29', 'sozler/10/hatime']. `child(sahip, slug)`
+    sahibin altında `slug` ile biten düğüm (yoksa None): "Yirmiikinci Söz'ün Sekizinci Lem'ası" -> 'sozler/22/…/lema-08'."""
     tokens = WORD.findall(text)
     out = []
-    owner = None                               # (tamlayan türün sırası, hedefi, eski adı kurallı mı)
+    owner = None                 # (tamlayan türün sırası, hedefi, eski adı kurallı mı, ondan önceki çıktı uzunluğu)
     for i, token in enumerate(tokens):
         folded = fold(token)
         stem_work = next(((stem, w) for stem, w in TYPES.items()
@@ -117,10 +123,16 @@ def _numbered(text: str, exists) -> list[str]:
         if number is None:
             continue
         previous, owner = owner, None
-        if folded[len(stem):].endswith(GENITIVE) and not (work == "lemalar" and folded.startswith("lemalar")):
-            owner = (i, f"{work}/{number}", bool(OLD_NAMES.get(f"{work}/{number}", {}).get("rule")))
         if previous and start - previous[0] == 1 and not previous[2]:
-            continue                          # "Yirmiikinci Söz'ün Sekizinci Lem'ası": Söz'ün parçası
+            # "Yirmiikinci Söz'ün Sekizinci Lem'ası" tek yerdir: Söz'ün içindeki Lem'a. Bulunmazsa hiçbir yer
+            # ("Otuzüçüncü Söz'ün Yirmiyedinci Mektûb'u": Mektubat'ın bütünü, Otuz Üç Pencere değil; K20.1 b).
+            del out[previous[3]:]
+            part = child(previous[1], f"{SLUGS[work]}-{number:02d}") if child else None
+            if part:
+                out.append(part)
+            continue
+        if folded[len(stem):].endswith(GENITIVE) and not (work == "lemalar" and folded.startswith("lemalar")):
+            owner = (i, f"{work}/{number}", bool(OLD_NAMES.get(f"{work}/{number}", {}).get("rule")), len(out))
         if work == "lemalar" and folded.startswith("lemalar"):
             continue                          # "Lem'alar" cildin adıdır, sıra sayısıyla bir Lem'a değil
         target = f"{work}/{number}"
@@ -152,10 +164,11 @@ def _matches(window: list[str], key: list[str]) -> bool:
             and len(window[-1]) - len(key[-1]) <= SUFFIX)
 
 
-def find(sentences: list[dict], here: str, exists, ref, headings: list[dict] = ()) -> list[dict]:
+def find(sentences: list[dict], here: str, exists, ref, headings: list[dict] = (), child=None) -> list[dict]:
     """Okunan cümlelerdeki göndermeler: [{sentence, to: [{id, ref}]}]. `here` okunan bölüm (kendisi, üstü ve altı
     hedef sayılmaz); `exists(id)` düğüm var mı, `ref(id)` atıf yolu. `headings` sayfanın başlıkları ({section, title,
-    subtitle?}): zeyl başlığı andığı yere gönderir ([{heading, to}], K20.1)."""
+    subtitle?}): zeyl başlığı andığı yere gönderir ([{heading, to}], K20.1); metni başka yerde olan yer tutucunun
+    başlığı göndermez (`text_elsewhere` söyler). `child` tamlamadaki parçayı bulur (`_numbered`)."""
     out = []
     for h in headings:
         text = " ".join(filter(None, (h.get("title"), h.get("subtitle"))))
@@ -163,8 +176,10 @@ def find(sentences: list[dict], here: str, exists, ref, headings: list[dict] = (
         if not any(w.startswith(ZEYL) for w in words):
             continue
         node = h["section"]
+        if node in OLD_NAMES:
+            continue
         targets = []
-        for target in [*_numbered(text, exists), *_named(text, words)]:
+        for target in [*_numbered(text, exists, child), *_named(text, words)]:
             related = any(target == x or x.startswith(target + "/") or target.startswith(x + "/") for x in (node, here))
             if not related and target not in targets and exists(target):
                 targets.append(target)
@@ -176,7 +191,7 @@ def find(sentences: list[dict], here: str, exists, ref, headings: list[dict] = (
         if not words or not _trigger(words):
             continue
         targets = []
-        for target in [*_numbered(text, exists), *_named(text, words)]:
+        for target in [*_numbered(text, exists, child), *_named(text, words)]:
             related = target == here or here.startswith(target + "/") or target.startswith(here + "/")
             if not related and target not in targets and exists(target):
                 targets.append(target)
