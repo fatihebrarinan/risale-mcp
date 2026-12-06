@@ -35,9 +35,10 @@ Kullanıcının kararları (2026-11-25, `PLANLAR.md` S12): yalnız Risale, model
 
 - **Kota ve bütçe** (`Limits`, S12.4): kişi günde 10 soru; servis günde 5 $, ayda 100 $, 2 $'da ntfy (konu sunucuda
   `data/sohbet-ntfy`). API anahtarı `ANTHROPIC_API_KEY` (Console'da ayrı çalışma alanı, aylık tavan 100 $); model
-  `SOHBET_MODEL` (Haiku 5.5), çaba `SOHBET_EFFORT` (low; D17.4), talimat `SOHBET_TALIMAT` (varsayılan hafif, D17.2;
-  `bugunku` eskisi). Başka sağlayıcının modeli (`deepseek-*`, `gpt-*`) varsayılan olamaz, `serve`
-  reddeder (D17.5, `saglayici.py`). İzinli hesap (`SOHBET_MODEL_SECEN`) cevabın modelini sayfada seçer
+  `SOHBET_MODEL` (D17.8: DeepSeek Flash OpenRouter'dan, `or-flash`, anahtarı `OPENROUTER_API_KEY`; önce Haiku 5.5),
+  çaba `SOHBET_EFFORT` (low; D17.4), talimat `SOHBET_TALIMAT` (varsayılan hafif, D17.2; `bugunku` eskisi). Gizlilik
+  sayfalarının saymadığı sağlayıcının modeli (`deepseek-*` doğrudan, `gpt-*`) varsayılan olamaz, `serve` reddeder
+  (`SERVE_PROVIDERS`, `saglayici.py`). Arapçanın Türkçesi Haiku'da kalır (`tercume.MODEL`). İzinli hesap (`SOHBET_MODEL_SECEN`) cevabın modelini sayfada seçer
   (`CHOOSABLE`, D17.6); seçilen model tura (`turns.model`) ve kullanım satırına yazılır. `golden` ölçümü aboneliği kullanır, anahtarı alt sürece
   geçirmez.
 - **Hesapsız soru** (S17.2): girişsiz kök adres sohbeti açar; kimlik rastgele çerez `sohbet_misafir` (30 gün),
@@ -101,9 +102,11 @@ from risale_mcp.sohbet_hesap import COOKIE, Config, Store
 ASSETS = Path(__file__).parent / "sohbet_assets"
 GUEST_COOKIE = "sohbet_misafir"   # S17.2: hesapsız okuyucunun rastgele kimliği (yalnız günlük hak sayımı için)
 GUEST_DAYS = 30
-MODEL = "claude-haiku-5-5"
-EFFORT = "low"                 # D17.4 (kullanıcının kararı, 2026-12-05; önce medium)
+MODEL = "or-flash"             # D17.8 (kullanıcının kararı, 2026-12-06): DeepSeek Flash, OpenRouter'dan; önce Haiku
+EFFORT = "low"               # D17.4 (kullanıcının kararı, 2026-12-05; önce medium)
 MAX_TOKENS = 16000
+# Okuyucunun sorusunun gidebileceği sağlayıcılar: sohbetin ve çatının gizlilik sayfaları bunları sayar (D17.8)
+SERVE_PROVIDERS = ("anthropic", "openrouter")
 MAX_TOOL_CALLS = 20           # soru başına
 MAX_ROUNDS = 14               # soru başına model çağrısı (düzeltme dahil)
 MAX_TURNS = 10                # konuşma başına soru
@@ -4069,7 +4072,7 @@ def main(argv: list[str] | None = None) -> None:
     if args.command == "serve":
         import uvicorn
         from risale_mcp.saglayici import provider
-        if provider(settings.model) != "anthropic":      # D17.5: başka sağlayıcı yalnız ölçüm için
+        if provider(settings.model) not in SERVE_PROVIDERS:     # D17.5, D17.8: gizlilik sayfalarının saydıkları
             raise SystemExit(f"{settings.model} varsayılan olamaz: okuyucunun sorusu başka sağlayıcıya giderse "
                              "sohbetin ve çatının gizlilik sayfaları değişmeli (saglayici.py; seçim SOHBET_MODEL_SECEN)")
         store = Store()

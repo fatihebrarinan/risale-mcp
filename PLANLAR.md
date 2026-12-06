@@ -81,9 +81,10 @@ Haber ve kararlar ilgili işin maddesine ya da "Bekleyen"e yazılır. `tests/tes
   varsayılanı, yayında (2026-12-05, `2e6711b`). Sırada D17.5 (model karşılaştırması: aynı ölçü seti ve hafif
   talimatla DeepSeek Flash, DeepSeek V4 Pro, GPT-6 Luna, Sonnet 5.5): ölçüm bitti. Kullanıcı kullanarak DeepSeek
   Flash'ı seçti (2026-12-06). D17.7 ölçüldü: aynı Flash OpenRouter'da DeepInfra (yedek Pareto) ≈%37 ucuz,
-  kalite aynı, medyanda ≈9 sn yavaş (`or-flash`). Sırada varsayılan modelin kararı ve gizlilik sayfaları. Sıra (kullanıcının kararı, 2026-12-06): D17 → B18 (önce
+  kalite aynı, medyanda ≈9 sn yavaş (`or-flash`). D17.8: `or-flash` sohbetin varsayılanı, gizlilik ve şartlar
+  sayfaları yeni (kullanıcının kararı, 2026-12-06). Sıra (kullanıcının kararı, 2026-12-06): D17 → B18 (önce
   B18.3'ün her kararına öneri) → B19 → D18 (DeepSeek'e göre yeniden) → DeepSeek ile okuma turları (kimlik başlarken).
-- **Kullanıcıdan beklenen:** D17.7'nin dalının master'a alınması ve `.env.sunucu`'ya `OPENROUTER_API_KEY`; DeepSeek'in okuyucuların varsayılanı olup olmayacağı (gizlilik sayfaları onunla); E9/E10'un Yenilikler taslağı (`yenilikler/2026-12-02-siyer-ve-fikih`); A6'nın okuması (lab.ayinedar.org › Okumalar › `a6-orneklem`: her tefsirden 6 lemma ve
+- **Kullanıcıdan beklenen:** OpenRouter hesabının gizlilik ayarlarında girdi ve çıktı kaydının ve "OpenRouter Use of Inputs/Outputs"un kapalı kaldığı (gizlilik sayfası buna dayanır); E9/E10'un Yenilikler taslağı (`yenilikler/2026-12-02-siyer-ve-fikih`); A6'nın okuması (lab.ayinedar.org › Okumalar › `a6-orneklem`: her tefsirden 6 lemma ve
   Elmalılı'dan 12 paragraf); `b3-sinir-kor` okuması artık gerekmiyor (model bölmesi bırakıldı). İki duyuru taslağı okunup yayımlanır (önizleme lab.ayinedar.org › Okumalar › Yazı
   taslakları; `python3 scripts/site-uret.py yayinla yenilikler/<ad> --gonder`): `arapca-metnin-turkcesi`,
   `eski-kelimelerin-anlami`, `konunun-gectigi-yerler`. "Bekleyen"deki cevaplar gelince haber; dizin metinleri başvurular sonuçlanınca
@@ -260,6 +261,17 @@ Tefsir verisine D5 kuyruğu durunca tek dokunuş (B3, E6): D5 2026-11-30'da bitt
       çalışması için `.env.sunucu`'ya `OPENROUTER_API_KEY`. Sırada varsayılan modelin kararı ve gizlilik sayfaları
       (OpenRouter, DeepInfra ve Pareto yeni üçüncü taraflar). Ölçülen yeni hata türleri (bab başlığı, "…"dan
       sonrası ezberden, notu rivayet gibi vermek) DeepSeek turlarının girdisidir.
+  - D17.8 **DeepSeek sohbetin varsayılanı** (kullanıcının kararı, 2026-12-06: "Asıl modeli DeepSeek yap ve gizlilik
+    sayfasını güncelle"). `sohbet.MODEL = "or-flash"`; `serve` yalnız gizlilik sayfalarının saydığı sağlayıcılara izin
+    verir (`SERVE_PROVIDERS`: Anthropic, OpenRouter; DeepSeek'in kendisi ve OpenAI varsayılan olamaz). Arapçanın
+    Türkçesi Haiku'da kalır: tercüme sohbetin istemcisini değil kendi modelininkini ister (`chat.client_for`).
+    `OPENROUTER_API_KEY` sunucuya `.env`'den gider (`deploy.sh` `ENV_KEYS`). Sohbetin gizlilik ve şartlar
+    sayfaları (Türkçe, İngilizce; tarih 6 Aralık): cevabı DeepSeek V4.1 Flash yazar, istek OpenRouter'a (ABD), oradan
+    DeepInfra'ya (ABD), olmazsa Pareto Inference'a (ABD) gider, DeepSeek'e ve Çin'e gitmez; sıfır veri saklama,
+    OpenRouter yalnız metin miktarı ve süreyi tutar (kanunun gerektirdiği istisna: çocuk istismarı taraması),
+    DeepInfra ve Pareto saklamaz ve eğitmez (sağlayıcıların sayfalarından, 2026-12-06); Anthropic yalnız tercümede.
+    Çatının gizlilik sayfası sohbet için sohbetinkine gönderiyor, değişmedi. Sitedeki örnek konuşmalar Haiku'yla
+    yazılmıştı, alındığı hâliyle kalır.
 - D18 **Fıkıhta kitabın hükmü ve hatırlanan mezhep** (kullanıcının kararları, 2026-12-03; D17'den 2026-12-05'te
   ayrıldı; 2026-12-06'da yeniden: Haiku'ya ve onun eksiklerine göre yazılmıştı, DeepSeek daha net görünüyor, kısa
   cevap S13.19.6'ya gitti). Ayrım: **net cevap hüküm değildir.** Model kendi ağzından hüküm vermez, tefsir yapmaz,

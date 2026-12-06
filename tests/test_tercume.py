@@ -48,7 +48,10 @@ class FakeLibraries:
 
 
 def translator(tmp_path, client=None, limits=tercume.TranslationLimits(account=4, guest=2, reader=6)):
-    chat = SimpleNamespace(client=client or FakeClient(), libraries=FakeLibraries(), settings=SimpleNamespace(model="m"))
+    client = client or FakeClient()
+    # D17.8: sohbetin modeli başka sağlayıcıda olsa da tercüme kendi modelinin istemcisini ister
+    chat = SimpleNamespace(client=None, client_for={"claude-haiku-5-5": client}.__getitem__, libraries=FakeLibraries(),
+                           settings=SimpleNamespace(model="or-flash"))
     return tercume.Translator(chat, Store(tmp_path / "s.db"), model="claude-haiku-5-5", limits=limits)
 
 
@@ -82,11 +85,11 @@ def test_translate_caches_and_counts(tmp_path):
     out = run(t.translate("a@b.c", "klasik", IDS[1:3], Limits()))
     assert [x["id"] for x in out["translations"]] == IDS[1:3]
     assert out["label"] == tercume.LABEL
-    prompt = t.chat.client.calls[0]["messages"][0]["content"]
+    prompt = t.chat.client_for("claude-haiku-5-5").calls[0]["messages"][0]["content"]
     assert "Context before" in prompt and AR[0] in prompt and "[2] " + AR[2] in prompt
     assert tercume.translated_today(t.store, "a@b.c") == 2
     run(t.translate("x@y.z", "klasik", IDS[1:3], Limits()))            # önbellekten: model çağrılmaz, hak düşmez
-    assert len(t.chat.client.calls) == 1
+    assert len(t.chat.client_for("claude-haiku-5-5").calls) == 1
     assert tercume.translated_today(t.store, "x@y.z") == 0
 
 

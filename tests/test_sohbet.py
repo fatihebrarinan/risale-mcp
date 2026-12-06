@@ -209,7 +209,7 @@ def test_loop_with_tool_and_correction(library):
     names = {t["name"] for t in params["tools"]}
     assert "cite" not in names and {"semantic_search", "read_section", "get_passage"} <= names
     assert params["system"][0]["cache_control"] == {"type": "ephemeral"}
-    assert params["model"] == "claude-haiku-5-5"
+    assert params["model"] == sohbet.MODEL
     # aracın sonucu modele gitti; düzeltme isteği okuyucunun sözü değil
     tool_result = client.calls[1]["messages"][2]["content"][0]
     assert tool_result["tool_use_id"] == "t1" and TEXT_32 in tool_result["content"]

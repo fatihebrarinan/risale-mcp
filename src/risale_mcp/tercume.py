@@ -390,7 +390,7 @@ class Translator:
         from risale_mcp.sohbet import Tally
         start, tally, outcome = time.time(), Tally(), "error"
         try:
-            texts, usage = await call_model(self.chat.client, self.model, passage.get("section_ref") or "",
+            texts, usage = await call_model(self.chat.client_for(self.model), self.model, passage.get("section_ref") or "",
                                             [s["text"] for s in sentences[:lo]], [s["text"] for s in fresh],
                                             [s["text"] for s in sentences[hi + 1:]])
             tally.add(self.model, usage)
@@ -441,7 +441,7 @@ async def _once(chat, model: str, lib: str, ids: list[str]) -> dict:
         ids = order[lo:hi + 1]
     chosen = [s for s in sentences if s["id"] in set(ids) and arabic(s["text"])]
     start = time.time()
-    texts, usage = await call_model(chat.client, model, passage.get("section_ref") or "",
+    texts, usage = await call_model(chat.client_for(model), model, passage.get("section_ref") or "",
                                     [s["text"] for s in sentences[:lo]], [s["text"] for s in chosen],
                                     [s["text"] for s in sentences[hi + 1:]])
     return {"section_ref": passage.get("section_ref"), "sentences": chosen, "texts": texts,

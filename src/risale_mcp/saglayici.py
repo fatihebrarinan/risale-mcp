@@ -20,9 +20,10 @@ değişmez. Sağlayıcı modelin adından seçilir (`SOHBET_MODEL`):
   süzgeçten geçmez). Tek uçlu adlar ölçüm içindir, yedeğe düşmez. Önbellek kendiliğindendir, `input_tokens`
   önbellekten okunanı saymaz (Anthropic'teki gibi). Fiyata OpenRouter'ın kredi komisyonu eklenir (`OPENROUTER_FEE`).
 
-**Okuyucular için değildir:** `sohbet serve`'ün varsayılan modeli Anthropic'in olmalıdır. Okuyucunun sorusu başka
-sağlayıcıya giderse sohbetin ve çatının gizlilik sayfaları değişmelidir (CLAUDE.md); DeepSeek veriyi Çin'de saklar.
-Başka sağlayıcı iki yerde kullanılır: yerel ölçüm (`sohbet dene`, `olc`, `sor`; `SOHBET_MODEL`) ve D17.6'da izinli
+**Okuyucunun sorusu yalnız gizlilik sayfalarının saydığı sağlayıcıya gider** (`sohbet.SERVE_PROVIDERS`: Anthropic ve
+OpenRouter; D17.8, kullanıcının kararı 2026-12-06: sohbetin varsayılanı `or-flash`). Başka sağlayıcı varsayılan
+olursa sohbetin ve çatının gizlilik sayfaları değişmelidir (CLAUDE.md); DeepSeek'in kendisi veriyi Çin'de saklar.
+Öbür sağlayıcılar iki yerde kullanılır: yerel ölçüm (`sohbet dene`, `olc`, `sor`; `SOHBET_MODEL`) ve D17.6'da izinli
 hesabın kendi seçimi (`SOHBET_MODEL_SECEN`, `sohbet.CHOOSABLE`; kullanıcının kararı, 2026-12-05: yalnız kendi
 hesabı, modelleri kendi kullanımıyla karşılaştırmak için). İzin soru ucunda denetlenir, öbür hesapların isteğindeki
 model reddedilir. Arapçanın Türkçesi (`tercume.py`) her zaman varsayılan istemcidedir.

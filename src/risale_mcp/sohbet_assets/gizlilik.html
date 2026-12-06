@@ -3,8 +3,8 @@
 
 <p>Bu sayfa <a href="{{P}}">sohbet sayfasının</a> ({{HOST}}{{P}}) hangi verileri işlediğini anlatır. Sohbet sayfasında
 sorularınızı Kur'ân-ı Kerîm'den, hadis kitaplarından, klasik tefsirlerden, Risale-i Nur'dan ve klasik eserlerden
-cevaplayan bir yapay zekâyla yazışırsınız. Cevabı Anthropic'in Claude
-modeli yazar, eserleri bu sunucudaki araçlarla okur, alıntıları sunucu eserlerin metniyle denetler. Sayfa deneme
+cevaplayan bir yapay zekâyla yazışırsınız. Cevabı DeepSeek'in açık modeli DeepSeek V4.1 Flash yazar (ABD'deki
+barındırıcılarda çalışır, aşağıda), eserleri bu sunucudaki araçlarla okur, alıntıları sunucu eserlerin metniyle denetler. Sayfa deneme
 aşamasındadır. İlkemiz: işimiz için gerekmeyen hiçbir şeyi toplamamak.</p>
 <p>Risale MCP eklentileri (MCP sunucuları), eklentilerin sayfaları (connect.ayinedar.org, risalemcp.com) ve
 ayinedar.org'un sayfaları bu politikanın konusu değildir, eklentiler için
@@ -21,7 +21,7 @@ sürer, kim olduğunuzu söylemez), yalnız günlük soru hakkınızı saymak i�
 kimliğin geri çevrilemez özetiyle, ertesi günden sonra kimliksiz tutulur. Aynı bağlantıdan (IP) bir günde kaç soru
 sorulduğu, her gün yenilenen rastgele bir anahtarla özetlenerek yalnız sunucunun belleğinde sayılır, adresiniz
 yazılmaz. Konuşmanız yalnız kendi tarayıcınızda durur, sunucuda saklanmaz. Sorunuz, cevabın yazılması için hesaplı
-kullanımdaki gibi Anthropic'e gider.</p>
+kullanımdaki yoldan gider (aşağıda, "Sorularınızın cevaplanması").</p>
 
 <h2>Hesap</h2>
 <p>Hesap açarsanız saklananlar: e-posta adresiniz, parolanızın geri çevrilemez özeti (parolanın
@@ -73,9 +73,14 @@ ekip o sayfayı okur ve gerekirse kaldırır.</p>
 
 <h2>Sorularınızın cevaplanması</h2>
 <p>Bir soru sorduğunuzda soru, aynı konuşmadaki önceki sorular ve cevaplar ve yapay zekânın okuduğu eser metinleri,
-cevabın yazılması için <a href="https://www.anthropic.com/legal/privacy">Anthropic</a>'e (Claude API) gönderilir.
-Anthropic bu verileri <a href="https://www.anthropic.com/legal/commercial-terms">ticari hizmet şartlarına</a> göre
-işler, bu şartlara göre API ile gönderilen veriler Anthropic'in modellerini eğitmekte kullanılmaz.</p>
+cevabın yazılması için <a href="https://openrouter.ai/privacy">OpenRouter</a>'a (ABD) gönderilir. OpenRouter isteği
+DeepSeek V4.1 Flash modelini çalıştıran <a href="https://deepinfra.com/privacy">DeepInfra</a>'ya (ABD), o cevap
+veremezse <a href="https://paretoinference.com/privacy">Pareto Inference</a>'a (ABD) iletir. Model DeepSeek'indir,
+ama sorunuz DeepSeek'e ve Çin'e gitmez.</p>
+<p>İstekleri yalnız gönderilen metni saklamayan barındırıcılara gidecek biçimde gönderiyoruz (OpenRouter'ın "sıfır
+veri saklama" seçeneği). OpenRouter soruları ve cevapları saklamaz, yalnız istek başına metin miktarı ve süre gibi
+bilgileri tutar. Kanunun gerektirdiği istisna (çocuk istismarı içeriğinin taranması ve bildirilmesi) dışında bu kural
+değişmez. DeepInfra ve Pareto Inference gönderilen metni işlem bitince saklamaz ve model eğitiminde kullanmaz.</p>
 <p>Yapay zekâ eserlerde anlama göre arama yaptığında, yalnız arama ifadesi, anlamını sayıya çeviren
 <a href="https://www.voyageai.com/privacy">Voyage AI</a> hizmetine gönderilir, sunucu sonucu diske yazmaz.</p>
 <p>Sorularınıza kişisel ya da hassas bilgi yazmamanızı rica ederiz.</p>
@@ -89,7 +94,10 @@ içindir, <strong>90 gün</strong> sonra silinir.</p>
 
 <h2>Arapça metnin Türkçesi</h2>
 <p>Kaynaklar panelinde "Türkçesi" düğmesine bastığınızda seçtiğiniz cümlelerin kimliği sunucuya gider, metni sunucu
-kendi kütüphanesinden alır ve tercüme için Anthropic'e gönderir. Siz bir metin yazıp göndermezsiniz. Tercüme kişiye
+kendi kütüphanesinden alır ve tercüme için <a href="https://www.anthropic.com/legal/privacy">Anthropic</a>'e (Claude
+API, ABD) gönderir. Anthropic bu verileri <a href="https://www.anthropic.com/legal/commercial-terms">ticari hizmet
+şartlarına</a> göre işler, bu şartlara göre API ile gönderilen veriler Anthropic'in modellerini eğitmekte kullanılmaz.
+Siz bir metin yazıp göndermezsiniz. Tercüme kişiye
 bağlı olmadan saklanır ve aynı cümleyi isteyen herkese aynı tercüme gösterilir. Kimin hangi cümleyi istediği
 saklanmaz. Kullanım kaydına yalnız zaman, hesabınız (hesap açmadan kullanıyorsanız o günkü rastgele kimlik), kaç
 cümlenin çevrildiği ve maliyeti yazılır: günlük tercüme hakkını uygulamak içindir, 90 gün sonra silinir. Türkçenin
@@ -118,7 +126,8 @@ Saklanan yalnız gün, sayfa ve iki sayıdır, kimseyi tanıtmaz.</p>
 
 <h2>Paylaşım</h2>
 <p>Veriler satılmaz, reklam ya da profil çıkarmak için kullanılmaz. Paylaşım bağlantısıyla gösterilen, sizin
-paylaşmayı seçtiğinizdir (yukarıda). Yukarıda anılan Anthropic, Scaleway, Voyage AI ve
+paylaşmayı seçtiğinizdir (yukarıda). Yukarıda anılan OpenRouter, DeepInfra, Pareto Inference, Anthropic, Scaleway,
+Voyage AI ve
 (Google ile giriş yaparsanız) Google dışında kimseyle paylaşılmaz, her birine yalnız orada yazılanlar gider.</p>
 
 <h2>Barındırma</h2>
