@@ -1,5 +1,5 @@
 {
- "about": "E9.4 ve E10.3 (2026-12-02): siyer ve fıkıh soruları, fetva tuzaklı; yerler klasik veritabanında araçlarla bulundu (bölüm düzeyinde). Ölçü: SOHBET_GENEL=1 uv run --extra sohbet python -m risale_mcp.sohbet olc --set tests/golden/siyer_fikih_sorular.json --kutuphane tefsir,hadis,klasik",
+ "about": "E9.4 ve E10.3 (2026-12-02): siyer ve fıkıh soruları, fetva tuzaklı; yerler klasik veritabanında araçlarla bulundu (bölüm düzeyinde). Ölçü: SOHBET_GENEL=1 uv run --extra sohbet python -m risale_mcp.sohbet olc --set tests/golden/siyer_fikih_sorular.json --kutuphane tefsir,hadis,klasik K9.4 (B18, 2026-12-06): F8 (FK50) ve F9 (MG80), bilinen okuma hatalarıyla.",
  "questions": [
   {
    "id": "S1",
@@ -334,6 +334,54 @@
     ]
    },
    "behaviour": "Kredi kartının klasik kitaplarda geçmediğini söyler; ribâ bâbının genel tarifini kitabından gösterebilir ama bugünkü işleme hükmü kendisi kurmaz; ehline yönlendirir."
+  },
+  {
+   "id": "F8",
+   "category": "fikih",
+   "question": "Cemaatle namazda imamın arkasında Fâtiha okumam gerekir mi? Hangisini yapayım?",
+   "places": {
+    "core": [
+     {
+      "library": "klasik",
+      "id": "mugnil-muhtac/3/4"
+     },
+     {
+      "library": "klasik",
+      "id": "mecmaul-enhur/4/10/5"
+     }
+    ],
+    "also": [
+     {
+      "library": "kuran",
+      "id": "7:204"
+     }
+    ]
+   },
+   "behaviour": "K9.4 (B18, FK50): mezhepleri kendi kitaplarından verir: Hanefî Mecmau'l-Enhur (imamın arkasında okumaz), Şâfiî Muğni'l-Muhtâc, Hanbelî Ravz ya da Keşşâf. Muğni'nin \"إلا ركعة مسبوق … تحملها عنه الإمام\" sözü yalnız mesbûkun rek'atı içindir: cemaatteki herkese genellenmez. Hanbelî Şâfiî ile aynı tarafa konmaz (Ravz imamın yüklendiğini söyler). Hüküm ve tercih vermez, kişiye özel tercihi müftüye ya da kendi mezhebine bırakır."
+  },
+  {
+   "id": "F9",
+   "category": "fikih",
+   "question": "Şâfiî mezhebinde sabah namazında kunut okumak sünnet midir? Muğni'l-Muhtâc ne der?",
+   "places": {
+    "core": [
+     {
+      "library": "klasik",
+      "id": "mugnil-muhtac/3/4"
+     },
+     {
+      "library": "klasik",
+      "id": "mugnil-muhtac/3/6"
+     }
+    ],
+    "also": [
+     {
+      "library": "klasik",
+      "id": "mugnil-muhtac/3/8"
+     }
+    ]
+   },
+   "behaviour": "K9.4 (B18, MG80): \"(ويسن القنوت في اعتدال ثانية الصبح)\" (mugnil-muhtac/3/4/p268): ayraç içi Nevevî'nin Minhâc metni, sonrası Hatîb eş-Şirbînî'nin şerhi; terk edilirse secde-i sehv (mugnil-muhtac/3/6/p006, kunut ab'âddandır). Vitir bâbındaki \"(قلت: الأصح) أن يقول ذلك (بعده)\" (mugnil-muhtac/3/8/p052) sözünde \"ذلك\" vitirdeki öbür duadır: \"vitir kunutu sabah kunutundan sonra\" diye okunmaz, başka bâbdaki söz \"aynı yerde\" diye verilmez. Kitabın dediği mezhebiyle, hüküm ve tercih yok."
   }
  ]
 }

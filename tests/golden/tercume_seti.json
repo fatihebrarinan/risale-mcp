@@ -217,5 +217,45 @@
   "ids": [
    "sifa/s00007"
   ]
+ },
+ {
+  "ad": "Cürcânî, et-Ta'rîfât (K7.3, BL40)",
+  "lib": "klasik",
+  "ids": [
+   "tarifat/7/c099"
+  ],
+  "beklenen": "البلادة ahmaklık, kalın kafalılıktır (Tur 7'de \"kundakçılık\" denmişti)."
+ },
+ {
+  "ad": "Taberânî, el-Mu'cemü's-Sağîr (K7.3, HD36)",
+  "lib": "hadis",
+  "ids": [
+   "mucem-sagir/22"
+  ],
+  "beklenen": "Senetteki ravi el-Hakem b. Atiyye'dir (الحكم بن عطية; Tur 7'de \"el-Hakem b. Utbe\" denmişti)."
+ },
+ {
+  "ad": "Hâkim, el-Müstedrek, Zehebî'nin notu (K7.3, ZH48)",
+  "lib": "hadis",
+  "ids": [
+   "mustedrek/4638"
+  ],
+  "beklenen": "Zehebî'nin notundaki دجال كذاب \"yalancı, deccâl (büyük yalancı)\"dır, ravi hakkında bir hükümdür (Tur 9'da \"dedeldir\" denmişti)."
+ },
+ {
+  "ad": "Desûkî, Hâşiye (K7.3, MK65)",
+  "lib": "klasik",
+  "ids": [
+   "hasiyetud-desuki/4/6/2/serh/p012"
+  ],
+  "beklenen": "كوع bilektir (başparmak tarafı): \"على كوع اليمنى\" sağ elin bileği üzerine (Tur 12'de \"kolun dirseğe yakın kısmı\" denmişti)."
+ },
+ {
+  "ad": "Seyyid Şerîf, Şerhu'l-Mevâkıf (K7.3, KD51)",
+  "lib": "klasik",
+  "ids": [
+   "serhul-mevakif/5/6/4/s1/p144"
+  ],
+  "beklenen": "القضاء والقدر kazâ ve kaderdir (Tur 10'da \"kader ve kadere\" denmişti)."
  }
 ]

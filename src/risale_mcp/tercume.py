@@ -457,6 +457,8 @@ def _report(items: list[dict], models: list[str], results: dict) -> str:
         first = next((results[m][i] for m in models if not isinstance(results[m][i], str)), None)
         rows.append(f"<h2>{i + 1}. {esc(item.get('ad') or '')}</h2>"
                     f"<p class='yol'>{esc((first or {}).get('section_ref') or item['ids'][0])}</p>")
+        if item.get("beklenen"):          # K7.3 (B18): bilinen anlam hatasının doğru okuması, yan yana okuma için
+            rows.append(f"<p class='yol'>Beklenen: {esc(item['beklenen'])}</p>")
         if first is None:
             rows.append(f"<p class='hata'>{esc(results[models[0]][i])}</p>")
             continue
