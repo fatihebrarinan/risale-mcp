@@ -171,7 +171,7 @@ Tefsir verisine D5 kuyruğu durunca tek dokunuş (B3, E6): D5 2026-11-30'da bitt
     - (C) **Yayında** (2026-12-06, `74fde7d`, `klasik` ve `tefsir-kod`; ayrıntı `KAYIT.md` › B18.2 (C)). Kimlik değişmeden: K6.1 (b) Şerhu'l-Mevâkıf'ın 68 bölümünde Îcî'nin metni paragrafta katman işaretiyle
       (4.932 cümle bugün şârihinki gibi), K9.3 (a) aynı adlı iki Sîre kaynakçada yazarıyla, K10.2 (b) Râzî'nin
       Fâtiha fasıllarına âyetten gösterge (`find_ayah(1,5)` 3 parçalık birime götürüyor, fasıl 1:7'nin içinde).
-    - (D) **Yayında** (2026-12-07, `risale` ve `tefsir`; ayrıntı `KAYIT.md` › B18.2 (D)). K29.1 Elmalılı'nın eşit
+    - (D) **Yayında** (2026-12-07, `bda621e`, `risale` ve `tefsir`; ayrıntı `KAYIT.md` › B18.2 (D)). K29.1 Elmalılı'nın eşit
       adaylarında dardan genişe seçim, seçilemezse adres yok (921 cümle). K27.1 mecmuanın kopuk kısa paragrafı ana
       cildine taşınır (18) ya da kalıp sözse metniyle kalır (35). Okuma gerekmedi, maddeler kütüphaneyle çözüldü.
       Not: Elmalılı'da birim sınırı bazı yerlerde kaymış (Mâide'nin girişi, `elmalili/11/102-107`). Ayrı iş.

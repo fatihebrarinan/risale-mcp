@@ -562,6 +562,8 @@ ve sırası `docs/tefsir-pilot-degerlendirme.md` "Nihai adım listesi"nde.
 - **Kurulum.** `build_db --accept-id-changes` genel (9 cümle silindi, 806 metni değişti, 36 eklendi), tefsir
   (921), kisisel. 26.463 vektör (1,74 M token). Araç çıktısındaki farklar beklenen: `cite`'ın sürümü, mecmuaların
   cümle sayıları, Zülfikâr Hâtime'nin "باسمه سبحانه"sı kendi metninde.
+- **Yayın** (2026-12-07 00.55 ve 01.00, `bda621e`, `yayin.sh risale tefsir`): beklenmeyen fark yok (beklenen
+  `cite list_works get_outline read_section risale://works`, tefsirde `cite`).
 
 **B18.2 (A) ve (B): parça bölücüsü ve başlık ağacı, eski kimlikler takma ad** (2026-12-06, dal
 `worktree-b18-kararlar`; tek kurulum, vektörler bir kez). (C) yayında (2026-12-06, `74fde7d`, `klasik` ve
