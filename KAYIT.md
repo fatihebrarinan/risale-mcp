@@ -561,6 +561,13 @@ ve sırası `docs/tefsir-pilot-degerlendirme.md` "Nihai adım listesi"nde.
   (4.055 silindi, 67.035 değişti), genel (530 silindi, 529 eklendi, 17 bölüm silindi, 14 eklendi), kişisel. Vektörler
   `voyage-context-4` 106.608 eksik cümle. Testler `tests/test_b18_2.py`; iki eski testin parça kimliği güncellendi
   (`test_kimlik_notu` Bidâye 4/4, `test_razi_fatiha_fasillari`: bölümün başında birleşme numaraları kaydırdı).
+- **Yayın** (2026-12-06, `de5adf8`, kullanıcının onayıyla: `risale`, `tefsir`, `klasik`). Araç kaydı (`b182ab-genel`,
+  `b182ab-tefsir`, `b182ab-klasik`) yayındakiyle: farkların hepsi değişikliğin kendisi, beklenen bildirildi. Genelde
+  `list_works` ve `risale://works` sayıları, `get_outline` Sözler'de kalkan gönderme düğümü. Tefsirde `find_ayah`
+  alıntılarının kimlik ve ilk kelimeleri, Kurtubî'nin ağaç sayıları, bir `search` sonucunun parça numarası,
+  Mâtürîdî'nin `coverage`'ı. Klasikte fıkıh ve siyer eserlerinin cümle sayıları. Üçünde `cite`'ın `corpus_version`'ı.
+  Hadis veritabanı yeniden kurulmadı: Risale'nin değişen kimlikleri hadis bağı taşımıyor, taşısa da eski kimlik
+  Risale sunucusunda takma adla çözülür.
 
 **B18.2 (C): kimlik değişmeden üç düzeltme** (2026-12-06, dal `worktree-b18-kararlar`). Kullanıcının sırasıyla ilk
 adım: (C), sonra (A) ve (B) tek kurulumda, en son (D). B18.4 yayında (2026-12-06, `3c13bf5`, `risale-kod`; beklenen

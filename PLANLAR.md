@@ -77,8 +77,8 @@ Sıra kullanıcının kararıdır. Sıranın ve "Sıradaki"nin tarihli geçmiş 
 süren**. Biten adım buraya yazılmaz ("Son adım", "Önceki adım" yok): "Biten"e tek satır, ayrıntısı `KAYIT.md`'ye.
 Haber ve kararlar ilgili işin maddesine ya da "Bekleyen"e yazılır. `tests/test_planlar.py` denetler. Eski notlar
 `KAYIT.md` › "Sıradaki'nin notları".
-- **Şu an: B18** (gece turlarının kararları ve düzeltmeleri): B18.3, B18.4 ve B18.2'nin (C)'si yayında, (A) ve
-  (B) yayına gidiyor (`worktree-b18-kararlar`); sırada (D)'nin daraltılmış listeleri. Sıra (kullanıcının kararı, 2026-12-06):
+- **Şu an: B18** (gece turlarının kararları ve düzeltmeleri): B18.3, B18.4 ve B18.2'nin (A), (B), (C)'si
+  yayında; sırada B18.2 (D)'nin daraltılmış listeleri (`worktree-b18-kararlar`). Sıra (kullanıcının kararı, 2026-12-06):
   B18 → B19 → D18 (DeepSeek'e göre yeniden) → DeepSeek ile okuma turları (kimlik başlarken). D17 bitti: sohbetin
   modeli DeepSeek V4.1 Flash, OpenRouter'dan (2026-12-06, `07b903a`).
 - **Kullanıcıdan beklenen:** OpenRouter hesabının gizlilik ayarlarında girdi ve çıktı kaydının ve "OpenRouter Use of Inputs/Outputs"un kapalı kaldığı (gizlilik sayfası buna dayanır); E9/E10'un Yenilikler taslağı (`yenilikler/2026-12-02-siyer-ve-fikih`); A6'nın okuması (lab.ayinedar.org › Okumalar › `a6-orneklem`: her tefsirden 6 lemma ve
@@ -159,7 +159,7 @@ Tefsir verisine D5 kuyruğu durunca tek dokunuş (B3, E6): D5 2026-11-30'da bitt
     eşleme ister. **Sıra** (kullanıcının kararı, 2026-12-06): önce (C) (kimlik değişmez, Îcî'nin metni başta),
     sonra (A) ve (B) tek kurulumda (vektörler bir kez), en son (D): listeleri oturum daraltır, kullanıcı yalnız
     şüphelileri okur.
-    - (A) ve (B) **master'da** (2026-12-06, kullanıcının onayıyla; ayrıntı `KAYIT.md` › B18.2 (A) ve (B)): eski
+    - (A) ve (B) **yayında** (2026-12-06, `de5adf8`, `risale`, `tefsir`, `klasik`; ayrıntı `KAYIT.md` › B18.2 (A) ve (B)): eski
       kimliklerin hepsi takma adla çözülüyor, tahmini eşleme yok.
     - (A) Bölücü açık bir `( … )`, `« … »` içinde ya da iki yanı boşluklu "?"de parça bitirmez; eski parça kimlikleri
       `kimlik_esleme` ile yeni parçalara (A6'nın yolu): K15.1 Mâtürîdî (parçaların ≈%10'u, Kurtubî %1), K24.1 fıkıh
