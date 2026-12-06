@@ -240,10 +240,10 @@ def _insert_paragraphs(conn: sqlite3.Connection, work: str, paragraphs: list[dic
     for ord_, p in enumerate(paragraphs):
         conn.execute(
             "INSERT INTO paragraphs (id, work, node_id, ord, kind, text, parent_id, mark_offset, anchor,"
-            " commentator, center, continued, verses) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            " commentator, center, continued, verses, layer) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
             (p["id"], work, p["node_id"], ord_, p["kind"], p.get("text"), p.get("parent_id"),
              p.get("offset"), p.get("anchor"), p.get("commentator"), int(p.get("center", False)), int(p.get("continued", False)),
-             p.get("verses")))
+             p.get("verses"), json.dumps(p["layer"], ensure_ascii=False) if p.get("layer") else None))
         conn.executemany("INSERT INTO paragraph_sources VALUES (?, ?, ?)",
                          [(p["id"], i, source) for i, source in enumerate(p.get("source", []))])
 

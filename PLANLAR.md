@@ -77,8 +77,8 @@ Sıra kullanıcının kararıdır. Sıranın ve "Sıradaki"nin tarihli geçmiş 
 süren**. Biten adım buraya yazılmaz ("Son adım", "Önceki adım" yok): "Biten"e tek satır, ayrıntısı `KAYIT.md`'ye.
 Haber ve kararlar ilgili işin maddesine ya da "Bekleyen"e yazılır. `tests/test_planlar.py` denetler. Eski notlar
 `KAYIT.md` › "Sıradaki'nin notları".
-- **Şu an: B18** (gece turlarının kararları ve düzeltmeleri): B18.3 yayında, B18.4 dalda (`worktree-b18-kararlar`);
-  sonra B18.2: önce (C), sonra (A) ve (B), en son (D)'nin daraltılmış listeleri. Sıra (kullanıcının kararı, 2026-12-06):
+- **Şu an: B18** (gece turlarının kararları ve düzeltmeleri): B18.3 ve B18.4 yayında, B18.2'nin (C)'si dalda
+  (`worktree-b18-kararlar`); sırada (A) ve (B) tek kurulumda, en son (D)'nin daraltılmış listeleri. Sıra (kullanıcının kararı, 2026-12-06):
   B18 → B19 → D18 (DeepSeek'e göre yeniden) → DeepSeek ile okuma turları (kimlik başlarken). D17 bitti: sohbetin
   modeli DeepSeek V4.1 Flash, OpenRouter'dan (2026-12-06, `07b903a`).
 - **Kullanıcıdan beklenen:** OpenRouter hesabının gizlilik ayarlarında girdi ve çıktı kaydının ve "OpenRouter Use of Inputs/Outputs"un kapalı kaldığı (gizlilik sayfası buna dayanır); E9/E10'un Yenilikler taslağı (`yenilikler/2026-12-02-siyer-ve-fikih`); A6'nın okuması (lab.ayinedar.org › Okumalar › `a6-orneklem`: her tefsirden 6 lemma ve
@@ -88,7 +88,7 @@ Haber ve kararlar ilgili işin maddesine ya da "Bekleyen"e yazılır. `tests/tes
   (`docs/e5-dizin-metni-taslagi.md`); okuma platformunun karşılaması (`read.ayinedar.org/#/~hosgeldin`) ve ilk davetler
   (`scripts/sunucu.sh taslak davet <e-posta>`); E8.6 için
   Arapça okuyan bir denetçi.
-  B18.4'ün master'a alınması ve yayın onayı. B18.2'nin iki listesi gelince okuması (K29.1,
+  B18.2 (C)'nin master'a alınması ve yayın onayı (klasik ve tefsir). B18.2'nin iki listesi gelince okuması (K29.1,
   K27.1). Elmalılı ve el-Bahru'l-Muhît'in Yenilikler duyurusu (kullanıcı düzenleyecek; tefsir sayfalarındaki
   anma önden gidebilir, kullanıcının kararı 2026-12-03).
 - **Tarihli hatırlatmalar:** ≈2026-12-02 sohbet denemesinin sonu: `sohbet usage` ve `geri-bildirim --days 7`
@@ -167,7 +167,7 @@ Tefsir verisine D5 kuyruğu durunca tek dokunuş (B3, E6): D5 2026-11-30'da bitt
       (başlık "On İkinci Şuâ", alt başlık "Denizli müdafaanamesi"), K25.2 başka esere gönderme düğüm sanılmış
       (`sozler/30/…/soz-28`, `sozler/33/pencere-31/soz-11`, `kastamonu-lahikasi/…/85/sua-05`), K14.3 Mevâhib'in üç
       "kısmı" kardeş seviyeye. İbn Kesîr'in Sîre'sinde cümle sanılan 13 başlık (K13.2, K9.3 b) ayrı, sonra.
-    - (C) Kimlik değişmeden: K6.1 (b) Şerhu'l-Mevâkıf'ın 68 bölümünde Îcî'nin metni paragrafta katman işaretiyle
+    - (C) **Dalda** (2026-12-06; ayrıntı `KAYIT.md` › B18.2 (C)). Kimlik değişmeden: K6.1 (b) Şerhu'l-Mevâkıf'ın 68 bölümünde Îcî'nin metni paragrafta katman işaretiyle
       (4.932 cümle bugün şârihinki gibi), K9.3 (a) aynı adlı iki Sîre kaynakçada yazarıyla, K10.2 (b) Râzî'nin
       Fâtiha fasıllarına âyetten gösterge (`find_ayah(1,5)` 3 parçalık birime götürüyor, fasıl 1:7'nin içinde).
     - (D) Önce liste, kullanıcı okur: K29.1 Elmalılı'da 555 yerde âyet adresi uzaktaki âyete gidiyor (öneri: birimde
@@ -188,7 +188,7 @@ Tefsir verisine D5 kuyruğu durunca tek dokunuş (B3, E6): D5 2026-11-30'da bitt
     - Yapılmayanlar: K26.1 (bırakıldı). Talimat değişmez: K4.2'de 7. maddenin kişiye uygulama yasağı kalır (ölçü:
       hükmü kitabın sözü olarak vermek serbest, okumadan, hafızadan vermek değil). DeepSeek turlarına bilinen hata
       olarak: K4.2, K20.2, K8.1, K13.3, K10.1, K29.4, K11.1, K7.3'ün damga kısmı.
-  - B18.4 Tur 3'ten kalan C7: Fihrist'in özet satırları. **Dalda** (2026-12-06): fihrist cümlesi asıl bölümü
+  - B18.4 Tur 3'ten kalan C7: Fihrist'in özet satırları. **Yayında** (2026-12-06, `3c13bf5`, `risale-kod`): fihrist cümlesi asıl bölümü
     gösterir (`index_of`, `index_note`; arama, anlamsal arama, `find_sentence`, `get_passage`, `read_section`, `cite`
     not düşer ama durmaz). 624 fihrist düğümünden 512'si tam bölümüne, 111'i üst bölümüne, 1'i hiçbir yere (birebir
     karşılığı yok, tahmin edilmez). Fihristelerin yazarı karışık, `authority` verilmez (kullanıcının kararı).

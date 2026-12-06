@@ -411,6 +411,49 @@ def _words(text: str) -> int:
     return len(text.split())
 
 
+MATN_NOTE = ("This is the base text (matn) by {by} that the commentary explains, not the commentator's words "
+             "(the edition's label المتن opens its paragraph).")
+PARAGRAPH_LAYER_NOTE = ("A paragraph with layer has its own layer, whatever its section's: authority metin is the base "
+                        "text (matn) by its author (by), not the commentator's words; authority serh is the commentary, "
+                        "the work's author's words, though it stands in the base-text section.")
+SHARH_NOTE = ("This paragraph is the commentary, the work's author's words, though it stands in the base-text section "
+              "(the edition's label الشرح ends the line before it).")
+
+
+def _paragraph_layer(raw: str | None) -> dict | None:
+    """Paragrafın kendi katmanı (K6.1): `{authority: metin, by}` Îcî'nin metni, `{authority: serh}` metin bölümündeki
+    şerh."""
+    if not raw:
+        return None
+    layer = json.loads(raw)
+    if layer.get("authority") == "metin":
+        return {"authority": "metin", "by": layer.get("by"), "note": MATN_NOTE.format(by=layer.get("by"))}
+    return {"authority": layer.get("authority", "serh"), "note": SHARH_NOTE}
+
+
+ALSO_TREATED_NOTE = ("also_treated: a chapter (fasl) of this work on this verse that the edition places inside another "
+                     "verse's unit; its heading names the verse. Read it (get_passage with its id, a range) before "
+                     "relying on it; cite its own parts.")
+_HEADING_PHRASE = re.compile(r"(?:(?:تفسير\s+)?قوله(?:\s+تعالى)?|تفسير)\s*:?\s*[«(\"]?([^،,:؛.«»()\"]+)")
+
+
+def _verse_of_heading(text: str, verses: list[tuple[int, list[str]]]) -> int | None:
+    """Fasıl başlığının andığı âyet (K10.2): "قوله"/"تفسير"den sonraki söz bir âyetin başıysa o, değilse sûrede yalnız
+    bir âyette geçiyorsa o; yoksa None."""
+    if not (m := _HEADING_PHRASE.search(text[:160])):
+        return None
+    words = search_words(m[1])
+    for size in range(min(4, len(words)), 1, -1):
+        phrase = words[:size]
+        starts = [n for n, v in verses if v[:size] == phrase]
+        if len(starts) == 1:
+            return starts[0]
+        inside = [n for n, v in verses if any(v[i:i + size] == phrase for i in range(len(v) - size + 1))]
+        if len(inside) == 1:
+            return inside[0]
+    return None
+
+
 def _placeholders(items) -> str:
     return ",".join("?" * len(items))
 
@@ -863,6 +906,8 @@ class Library:
         if next_cursor is None:
             headings_until(root["last_ord"])           # metinsiz son alt bölümler
         result = {"section": root["id"], "ref": root["ref"], "items": items, "next_cursor": next_cursor}
+        if any(item.get("layer") and "kind" in item for item in items):          # K6.1: paragrafın kendi katmanı
+            result["paragraph_layer_note"] = PARAGRAPH_LAYER_NOTE
         if root["id"].endswith("/fihrist") or "/fihrist/" in root["id"]:        # B18.4: cildin fihristi
             if target := self._index_target(root["id"]):
                 result["index_of"] = {"id": target, "ref": self._node(target)["ref"]}
@@ -986,6 +1031,8 @@ class Library:
                 record["hasiye_of"] = p["anchor"] or p["parent_id"]
                 if p["commentator"]:
                     record["commentary_by"] = p["commentator"]
+            if "layer" in p.keys() and (layer := _paragraph_layer(p["layer"])):   # K6.1: etiketi yapışık katman
+                record["layer"] = {k: v for k, v in layer.items() if k != "note"}   # not sayfada bir kez
             if p["id"] in canonical:
                 # Mecmuada eşlenmiş paragraf: metin ve atıf ana cilttedir.
                 group = canonical[p["id"]]
@@ -1189,8 +1236,8 @@ class Library:
         node = self._node(first["node_id"])
         result = ({"section": node["id"], "section_ref": node["ref"], "sentences": out}
                   | self._work_status(node["work"], node["id"]) | _inline_base(node["work"]))
-        if node["work"] in self._layered_works() and (layer := self._layer(node["id"])):   # muhakkikin girişi (T6)
-            result |= self._layer_fields(node["work"], layer)
+        if node["work"] in self._layered_works():                       # muhakkikin girişi (T6), şerhin metni
+            result |= self._passage_layer(node["work"], rows, out)
         if len(rows) > 1 and not hasiye_only:
             if len({r["node_id"] for r in rows}) > 1:
                 notes.append("The range spans several sections; cite each section's sentences separately.")
@@ -2019,8 +2066,48 @@ class Library:
         eserde."""
         if work not in self._layered_works():
             return {}
+        if self._has_paragraph_layer() and (row := self.conn.execute(
+                "SELECT p.layer FROM sentences s JOIN paragraphs p ON p.id = s.paragraph_id WHERE s.id = ?",
+                (sentence_id,)).fetchone()) and (own := _paragraph_layer(row[0])):
+            return self._layer_fields(work, own) if own["authority"] == "metin" else {}
         layer = self._layer(sentence_id.rsplit("/", 1)[0])
         return self._layer_fields(work, layer) if layer else {}
+
+    def _has_paragraph_layer(self) -> bool:
+        """`paragraphs.layer` sütunu (K6.1) bu veritabanında var mı? Şema sürümü artırılmadı: sütunsuz eski
+        veritabanları da çalışır."""
+        return any(r[1] == "layer" for r in self.conn.execute("PRAGMA table_info(paragraphs)"))
+
+    def _passage_layer(self, work: str, rows: list[sqlite3.Row], out: list[dict]) -> dict:
+        """get_passage: istenen cümlelerin katmanı. Paragrafın kendi katmanı (K6.1: Mevâkıf'ta etiketi paragrafa
+        yapışık metin ya da şerh) bölümünkinin önündedir. Hepsi aynıysa sonuçta tek `layer`, karışıksa metin
+        cümlelerinde `layer` ve bir not."""
+        own = {}
+        if self._has_paragraph_layer():
+            ids = list({r["paragraph_id"] for r in rows})
+            own = {r[0]: layer for r in self.conn.execute(
+                f"SELECT id, layer FROM paragraphs WHERE id IN ({_placeholders(ids)}) AND layer IS NOT NULL", ids)
+                if (layer := _paragraph_layer(r[1]))}
+        nodes = {}
+
+        def effective(r: sqlite3.Row) -> dict | None:
+            if layer := own.get(r["paragraph_id"]):
+                return layer if layer["authority"] == "metin" else None
+            if r["node_id"] not in nodes:
+                nodes[r["node_id"]] = self._layer(r["node_id"])
+            return nodes[r["node_id"]]
+
+        layers = {r["id"]: effective(r) for r in rows}
+        kinds = {(x or {}).get("authority") for x in layers.values()}
+        if len(kinds) == 1:
+            first = next(iter(layers.values()))
+            return self._layer_fields(work, first) if first else {}
+        by = next((x["by"] for x in layers.values() if x and x.get("by")), None) or "another author"
+        for record in out:
+            if layers.get(record["id"]):
+                record["layer"] = {k: v for k, v in layers[record["id"]].items() if k != "note"}
+        return {"layer_note": f"The range mixes the base text (matn) and the commentary: only the sentences marked "
+                              f"layer are {by}'s; the others are the commentator's."}
 
     def _layer_fields(self, work: str, layer: dict) -> dict:
         """Katmanın alanları. Şerh edilen metin katmanında (`metin`) `author` sözün sahibidir, eserin yazarı `work_author`
@@ -2144,8 +2231,48 @@ class Library:
                 if reviews := self._reviews(r["source"], r["target"], r["type"], r["part"] or ""):
                     quote.update(reviews)
                 entry["quotations"].append(quote)
+        for work, chapters in self._chapters_on(sura, ayah, works).items():   # K10.2: başka birimdeki fasıl
+            entry = out.setdefault(work, {"work": work, "title": works[work]["title"], "author": works[work]["author"],
+                                          "units": [], "quotations": [], "quotations_total": 0})
+            entry["also_treated"] = chapters
+            entry["also_treated_note"] = ALSO_TREATED_NOTE
         order = {slug: n for n, slug in enumerate(works)}            # katalog sırası: müellifin vefatına göre
         return sorted(out.values(), key=lambda e: order[e["work"]])
+
+    def _chapters_on(self, sura: int, ayah: int, works: dict) -> dict[str, list[dict]]:
+        """K10.2 (B18.2, kullanıcının kararı 2026-12-06, b): müfessirin bir âyete ayırdığı fasıl başka âyetin biriminde
+        durabilir (Râzî'nin Fâtiha'sı konu konu yazılmış: "الفصل الخامس في تفسير قوله إياك نعبد وإياك نستعين" altafsir
+        sınırıyla 1:7'nin biriminde). Fasıl başlığı ("الفصل …" / "الباب …") parçanın başıdır; başlıktaki "قوله" ya da
+        "تفسير"den sonraki söz (en çok 4 kelime, ilk virgüle kadar) bir âyetin başıysa o âyet, değilse sûrede yalnız bir
+        âyette geçiyorsa o âyettir. Fasıl bir sonraki başlığa ya da birimin sonuna kadar sürer. Yalnız birimi o âyeti
+        kapsamayan fasıl gösterilir; kimlik değişmez."""
+        verses = [(n, search_words(t)) for n, t in self.conn.execute(
+            "SELECT ayah, text_simple FROM quran_ayahs WHERE sura = ? ORDER BY ayah", (sura,))]
+        out: dict[str, list[dict]] = {}
+        for work in works:
+            rows = self.conn.execute(
+                "SELECT id, node_id, seq, text FROM sentences WHERE node_id >= ? AND node_id < ? AND hasiye = 0"
+                " AND (text LIKE 'الفصل%' OR text LIKE 'الباب%') ORDER BY seq",
+                (f"{work}/{sura}/", f"{work}/{sura}0")).fetchall()
+            for i, r in enumerate(rows):
+                if _verse_of_heading(r["text"], verses) != ayah:
+                    continue
+                node = self._node(r["node_id"])
+                covered = json.loads(node["extra"]).get("verses") if node["extra"] else None
+                if covered and covered["start"] <= ayah <= covered["end"]:
+                    continue                                   # fasıl âyetin kendi biriminde
+                nxt = rows[i + 1] if i + 1 < len(rows) and rows[i + 1]["node_id"] == r["node_id"] else None
+                last = self.conn.execute(
+                    "SELECT id FROM sentences WHERE node_id = ? AND hasiye = 0 AND seq >= ?" + (" AND seq < ?" if nxt else "")
+                    + " ORDER BY seq DESC LIMIT 1", (r["node_id"], r["seq"], *([nxt["seq"]] if nxt else []))).fetchone()[0]
+                first = self._sentence(r["id"])
+                count = self.conn.execute("SELECT COUNT(*) FROM sentences WHERE node_id = ? AND hasiye = 0 AND seq"
+                                          " BETWEEN ? AND ?", (r["node_id"], r["seq"],
+                                                               self._sentence(last)["seq"])).fetchone()[0]
+                out.setdefault(work, []).append({
+                    "id": r["id"] if last == r["id"] else f"{r['id']}..{last.rsplit('/', 1)[1]}", "parts": count,
+                    "heading": r["text"][:120], "cite_as": hit_cite(first["ref"], first["incipit"], first["text"])})
+        return out
 
     def _links(self, sura: int, ayah: int) -> list[dict]:
         """Âyetle bağ kuran yerler (güçlüler önce, kitap sırasıyla), kanıt cümleleriyle."""

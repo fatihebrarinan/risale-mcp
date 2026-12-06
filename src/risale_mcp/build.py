@@ -188,7 +188,10 @@ def parse(work: Work) -> tuple[Book, list[str]]:
                       f"  metne katılan başlık : {len(report.inline)} {report.inline[:6]}",
                       f"  atılan başlık satırı : {report.dropped}; beyit {report.verses}"]
                      + ([f"  metin katmanı        : {report.layers}; cümlesi bitmeden gelen başlık {report.split}"]
-                        if hasattr(report, "split") else []))
+                        if hasattr(report, "split") else [])
+                     + ([f"  yapışık etiket (K6.1): metin sayılan {report.glued_matn}, metin bölümünde şerh "
+                         f"{report.glued_serh} paragraf"] if getattr(report, "glued_matn", 0) or
+                        getattr(report, "glued_serh", 0) else []))
     if work.source.site is Site.ARCHIVE_ORG and work.slug == "elmalili":
         book, report = elmalili.build(work)
         return book, [f"  sûre, birim, paragraf: {report.suras}, {report.units}, {report.paragraphs}; eksik sûre {report.missing}",

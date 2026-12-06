@@ -104,7 +104,8 @@ CREATE TABLE paragraphs (
     commentator TEXT,
     center      INTEGER NOT NULL DEFAULT 0,
     continued   INTEGER NOT NULL DEFAULT 0,
-    verses      TEXT                   -- müfessirin âyet satırı (`kind: ayah`): "quran:2:6" (T6)
+    verses      TEXT,                  -- müfessirin âyet satırı (`kind: ayah`): "quran:2:6" (T6)
+    layer       TEXT                   -- paragrafın eser içi katmanı, bölümününkinden farklıysa (JSON; K6.1)
 );
 CREATE INDEX paragraphs_node ON paragraphs(node_id, ord);
 CREATE INDEX paragraphs_parent ON paragraphs(parent_id);

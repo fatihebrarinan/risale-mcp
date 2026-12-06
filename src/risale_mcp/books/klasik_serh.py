@@ -21,8 +21,10 @@ seviye seriden çıkar. Bedeli: eksik bir başlık serisinin devamını metne d�
 **Şerhu'l-Mevâkıf** (ShamAY0033881, Umeyre baskısı; OpenITI'de Îcî'nin adı altında "المواقف" diye durur, içi Seyyid
 Şerîf'in şerhidir): baskı Îcî'nin metnini "المتن" satırıyla, şerhi "الشرح" satırıyla ayırır. Bu satırlar bölümün
 içinde alt bölüm açar (`m1` "المتن", `s1` "الشرح"); metin bölümü katmandır (`authority: metin`, `by: Îcî`),
-şârihin sözü değildir. Baskı metni her yerde ayırmamıştır (145 "المتن", 179 "الشرح"): ayrılmayan yerde metin şerhin
-içinde kalır ve şârihin bölümünde görünür. Başlıklar Şâmile'nin "AUTO" başlıklarıdır, `[جزء n]` satırları atılır.
+şârihin sözü değildir. Etiket çoğu yerde paragrafa yapışıktır ("المتن في الرؤية", önceki satırın sonunda "… الشرح"):
+orada bölüm açılmaz, kimlik değişmesin diye katman paragrafa yazılır (`layer`, `_glued_layers`; K6.1, B18.2: 3.971
+paragraf Îcî'nin metni, metin bölümünde 104 paragraf şerh). Baskının hiç ayırmadığı yerde metin şerhin içinde kalır
+ve şârihin bölümünde görünür. Başlıklar Şâmile'nin "AUTO" başlıklarıdır, `[جزء n]` satırları atılır.
 İlk başlıktan önceki metin (şârihin mukaddimesi, Îcî'nin hutbesinin şerhi) başlıksız bir bölümdür.
 
 **Şerhu'l-Makāsıd** (JK001157; ShamAY sürümü aynı düzende): başlık satırı yoktur. Teftâzânî kendi metnini "قال"
@@ -118,6 +120,8 @@ class Report(K.Report):
     lost: int = 0                                            # İhyâ: bağlanacak paragrafı olmayan şerh parçası
     jumps: int = 0                                           # İhyâ: reddedilen uzak ileri eşleşme (`confirm`)
     anchored: int = 0                                        # İhyâ: başlık satırında açılan bölüm (`anchors`)
+    glued_matn: int = 0                                      # Mevâkıf: yapışık etiketle metin sayılan paragraf
+    glued_serh: int = 0                                      # Mevâkıf: metin bölümünde etiketten sonraki şerh paragrafı
 
 
 @dataclass
@@ -226,8 +230,9 @@ def _finish(book: Book, notes: tuple[str, ...]) -> None:
 MEVAKIF_NOTES = (
     "Başlıklar Şâmile sürümünün (ShamAY0033881) içindekilerinden; bölüm başlarındaki içindekiler satırları ve "
     "tekrarlar bölüm açmaz, metinde kalır.",
-    "Îcî'nin metni baskının \"المتن\" satırıyla ayrıldığı yerde ayrı bölümdür (katman: metin, Îcî); baskının ayırmadığı "
-    "yerde şerhin içindedir.",
+    "Îcî'nin metni baskının \"المتن\" satırıyla ayrıldığı yerde ayrı bölümdür (katman: metin, Îcî). Etiket paragrafa "
+    "yapışık olduğu yerde (\"المتن …\" ile başlayan, \"… الشرح\" ile biten paragraf) katman paragrafın kendisindedir. "
+    "Baskının hiç ayırmadığı yerde metin şerhin içindedir.",
 )
 
 
@@ -280,8 +285,55 @@ def parse_mevakif(work: Work, raw_root=RAW_DIR / "openiti") -> tuple[Book, Repor
             continue
         asm.add(K._line(p, text))
     w.flush()
+    _glued_layers(book, report)
     _finish(book, MEVAKIF_NOTES)
     return book, report
+
+
+ICI = "Adudüddîn el-Îcî"
+_GLUED_MATN = re.compile(r"^المتن(?=[\s:.،(«])")      # "المتن في الرؤية": etiket ilk paragrafa yapışık
+_GLUED_SERH = re.compile(r"[\s.]الشرح\s*$")           # "… ويجوز في تعلقه الشرح": şerhin etiketi önceki satırın devamı
+
+
+def _glued_layers(book: Book, report: Report) -> None:
+    """K6.1 (B18.2, kullanıcının kararı 2026-12-03, b): baskının etiketi paragrafa yapışıksa ("# المتن …",
+    "~~الشرح") bölüm açılmamıştır. Kimlik değişmesin diye katman paragrafa yazılır (`layer`: `{authority: metin, by}`
+    ya da `{authority: serh}`, yalnız bölümün katmanından farklıysa): "المتن …" ile başlayan paragraftan "… الشرح" ile biten paragrafa kadar
+    Îcî'nin metni, sonrası şerh. Metin bölümünde (`m1`) yapışık "الشرح"den sonrası şerhtir (B18.2'de bulundu: 154
+    cümle Îcî'ye mal ediliyordu). Metin değişmez."""
+    nodes, stack = {}, [book.root]
+    while stack:
+        node = stack.pop()
+        nodes[node.id] = node
+        stack.extend(node.children)
+
+    def in_matn(node_id: str) -> bool:
+        node = nodes.get(node_id)
+        while node is not None:
+            if node.title in ("المتن", "الشرح"):
+                return node.title == "المتن"
+            node = node.parent
+        return False
+
+    own: dict[str, list[dict]] = {}
+    for p in book.paragraphs:
+        if p.get("kind") != "hasiye" and p.get("text"):
+            own.setdefault(p["node_id"], []).append(p)
+    for node_id, paragraphs in own.items():
+        if not any(_GLUED_MATN.match(p["text"]) or _GLUED_SERH.search(p["text"]) for p in paragraphs):
+            continue
+        base = state = in_matn(node_id)
+        for p in paragraphs:
+            if _GLUED_MATN.match(p["text"]):
+                state = True
+            if state != base:
+                p["layer"] = {"authority": "metin", "by": ICI} if state else {"authority": "serh"}
+                if state:
+                    report.glued_matn += 1
+                else:
+                    report.glued_serh += 1
+            if _GLUED_SERH.search(p["text"]):
+                state = False
 
 
 # ---------------------------------------------------------------- Şerhu'l-Makāsıd

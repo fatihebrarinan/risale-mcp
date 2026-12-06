@@ -528,6 +528,37 @@ ve sırası `docs/tefsir-pilot-degerlendirme.md` "Nihai adım listesi"nde.
 
 #### Kimlikli işler (2026-11-09'dan sonra)
 
+**B18.2 (C): kimlik değişmeden üç düzeltme** (2026-12-06, dal `worktree-b18-kararlar`). Kullanıcının sırasıyla ilk
+adım: (C), sonra (A) ve (B) tek kurulumda, en son (D). B18.4 yayında (2026-12-06, `3c13bf5`, `risale-kod`; beklenen
+fark `search`).
+- **K6.1 (b) Şerhu'l-Mevâkıf'ta Îcî'nin metni.** Baskının "المتن" etiketi çoğu yerde ilk paragrafa yapışık ("المتن في
+  الرؤية"), "الشرح" ise önceki satırın sonunda ("… في تعلقه الشرح", ham veride `~~الشرح`). Ayrıştırıcı bu etiketlerde
+  bölüm açmıyordu. Şimdi kitap kurulduktan sonra bir geçiş (`klasik_serh._glued_layers`) katmanı paragrafa yazıyor:
+  `layer: {authority: metin, by: Îcî}` ya da `{authority: serh}`, yalnız bölümün katmanından farklıysa. Başlık ağacı,
+  paragraf metinleri ve cümleler değişmedi (JSON karşılaştırmasıyla denetlendi), kimlik manifestosu "fark yok".
+  Sayım: 3.971 paragraf (3.986 cümle) Îcî'nin metni sayıldı. Kararda 4.932 cümle yazıyordu, o sayı bölümlerin bütün
+  kendi cümleleriydi: metin "… الشرح"te bitiyor, ardındaki şerh bölüm başlığıyla şârihin sözüne geçiyor. Ayrıca
+  bulundu: `m1` metin bölümlerinin 104 paragrafı (154 cümle) yapışık "الشرح"den sonra gelen şerh, bugüne kadar Îcî'ye
+  mal ediliyordu (örnek `serhul-mevakif/3/4/3/2/2/m1/p012` "المقصد الثاني العلم الواحد الحادث قيده بالحدوث…").
+  Veritabanı: `paragraphs.layer` sütunu (JSON). Şema sürümü artırılmadı, kod sütunun varlığına bakıyor (eski
+  veritabanları sunucuda çalışmayı sürdürür). Araçlar: arama ve anlamsal aramada metin cümlesi `author: Îcî`,
+  `layer`, `work_author`. `get_passage`'ta aralık tek katmansa sonuçta, karışıksa metin cümlelerinde `layer` ve
+  `layer_note`. `read_section`'da paragraf kaydında `layer`, sayfada bir kez `paragraph_layer_note`. `cite`
+  değişmedi (`m1` bölümlerinde de katman göstermiyordu). Talimat değişmedi, araç çıktısı kendini açıklıyor.
+- **K9.3 (a) aynı adlı iki Sîre.** Profilde başka bir eserle aynı adı taşıyan eserin kaynakça satırı ve atıf
+  denetiminin önerdiği yol yazarıyla: "es-Sîretü'n-Nebeviyye (İbn Kesîr) › …", "es-Sîretü'n-Nebeviyye (İbn Hişâm) ›
+  …". Denetim yazarlı yazılışı tam yol sayar, yazarsız yazılana yazarlıyı önerir. Katalog adı, `ref` ve kimlik
+  değişmedi. Bugün yalnız klasik ve kişisel profilde bir çift var.
+- **K10.2 (b) Râzî'nin Fâtiha fasılları.** `find_ayah` müfessirin kaydına `also_treated` ekliyor: fasıl başlığı
+  ("الفصل …"/"الباب …") "قوله"/"تفسير"den sonraki sözle bir âyeti anıyorsa (âyetin başıysa o, değilse sûrede tek
+  geçtiği âyet), fasıl bir sonraki başlığa kadar sürer ve yalnız birimi o âyeti kapsamıyorsa gösterilir. Bütün
+  tefsir kütüphanesinde 8 gösterge çıktı, hepsi Râzî'nin Fâtiha'sı (1:2'ye üç, 1:3, 1:4, 1:5'e iki, 1:6). Tâhâ
+  20:25 ve İhlâs'ın fasılları kendi birimlerinde, gösterilmiyor. Bakara'da tarama 28 ms.
+- **Kurulum ve ölçü:** Mevâkıf yeniden ayrıştırıldı, `build_db --profile klasik`. Tefsir veritabanı değişmedi (K10.2
+  sorgu anında). Kişisel profil (A)+(B) kurulumunda yenilenecek: o zamana kadar orada `layer` sütunu yok, kod
+  sütunsuz çalışıyor. Testler `tests/test_b18_2.py`. Araç kaydı: klasik (`b182c-klasik`) ve tefsir (`b182c-tefsir`)
+  yayındakiyle 0 fark (sabit çağrı seti bu yerlere değmiyor).
+
 **B18.4: Fihrist'in özet satırları** (2026-12-06, dal `worktree-b18-kararlar`; Tur 3 C7). Ciltlerin Fihrist'i (Sözler,
 Mektubat, Lem'alar, Şualar, Mesnevî; genelde 2.016 cümle) her bölümü bir iki cümleyle özetler, arama asıl metinle yan
 yana getiriyordu (AH19: Onyedinci Lem'a İkinci Nota yerine özet satırı alıntılandı). Fihrist cümlesi artık asıl bölümü

@@ -305,6 +305,13 @@ class CitationChecker:
         ranks = {w: GROUP_RANK.get(g, len(GROUP_RANK)) for w, g in conn.execute("SELECT slug, group_name FROM works")}
         from risale_mcp.catalog.permissions import source_label
         labels = {w: source_label(p) for w, p in conn.execute("SELECT slug, permission FROM works")}
+        # K9.3 (B18.2): aynı adı taşıyan eserler (İbn Hişâm'ın ve İbn Kesîr'in "es-Sîretü'n-Nebeviyye"si) kaynakçada
+        # yazarıyla ayrılır; yazılmış "Ad (Yazar)" da yalnız o eserin köküne çıkar.
+        named: dict[str, list[tuple[str, str]]] = {}
+        for slug, title, author in conn.execute("SELECT slug, title, author FROM works WHERE built = 1"):
+            named.setdefault(title, []).append((slug, author))
+        distinct = {slug: (title, f"{title} ({author})") for title, group in named.items() if len(group) > 1
+                    for slug, author in group if author}
         nodes: dict[str, _Node] = {}
         by_key: dict[str, list[_Node]] = {}
         by_heading: dict[tuple[str, int], list[_Node]] = {}
@@ -315,8 +322,13 @@ class CitationChecker:
             heading = (row["type"], row["number"]) if row["type"] and row["number"] is not None else None
             titles = [t for t in (row["title"], row["toc_title"]) if t]
             keys = frozenset(_key(v) for t in titles for v in (t, _PARENTHETICAL.sub("", t)))
+            if row["parent_id"] is None and row["work"] in distinct:
+                keys |= {_key(distinct[row["work"]][1])}
+            ref = row["ref"]
+            if (names := distinct.get(row["work"])) and ref.startswith(names[0]):
+                ref = names[1] + ref[len(names[0]):]                 # K9.3: denetimin önerdiği yol da yazarıyla
             node = _Node(row["id"], row["work"], row["parent_id"], row["ord"], row["last_ord"], row["depth"],
-                         row["ref"], keys, row["subtitle"], heading, ranks.get(row["work"], len(GROUP_RANK)))
+                         ref, keys, row["subtitle"], heading, ranks.get(row["work"], len(GROUP_RANK)))
             nodes[node.id] = node
             for k in keys:
                 by_key.setdefault(k, []).append(node)
@@ -327,7 +339,7 @@ class CitationChecker:
             in_order.setdefault(node.work, []).append(node)
         ords = {work: [n.ord for n in group] for work, group in in_order.items()}
         (self.labels, self.nodes, self.by_key, self.by_heading, self.children, self.in_order,
-         self.ords) = labels, nodes, by_key, by_heading, children, in_order, ords
+         self.ords, self.distinct) = labels, nodes, by_key, by_heading, children, in_order, ords, distinct
 
     # ------------------------------------------------------------ metindeki atıflar
 
@@ -686,6 +698,9 @@ class CitationChecker:
             rows = rows[:MAX_CITED]
         section = first["ref"].rsplit(REF_SEP, 1)[0] if first["hasiye"] else self.nodes[first["node_id"]].ref
         record["cite_as"] = cite(section, _opening(rows[0]), len(rows), unit_word(rows[0]["id"]), lang)
+        if ((names := self.distinct.get(first["work"])) and record["cite_as"].startswith(names[0])   # K9.3 (hâşiye yolu)
+                and not record["cite_as"].startswith(names[1])):
+            record["cite_as"] = names[1] + record["cite_as"][len(names[0]):]
         if quote and (parts := _block_parts(quote)):
             covered = _key(" ".join(r["text"] for r in rows))
             if not all(p in covered for p in parts):
