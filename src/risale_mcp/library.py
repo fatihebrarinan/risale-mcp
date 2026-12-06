@@ -117,13 +117,44 @@ def _report_summary(row) -> dict:
     elif row["id"].split(":")[0] in ("bukhari", "muslim"):
         record["collection_note"] = "In this Sahih; no per-hadith grade is held."
     if CAUTION_BOOKS.search(row["title"]):
-        record["book_note"] = "This book collects weak or forged reports: a match here means the saying is discussed there, not that it is sound, and it may be listed as forged."
+        record["book_note"] = "This library's note, not the book's: this book collects weak or forged reports: a match here means the saying is discussed there, not that it is sound, and it may be listed as forged."
     return record
+
+
+DHAL_DAL_MAX = 16                              # K27.3: denenecek en çok iskelet
+
+
+def _dhal_dal_keys(text: str) -> list[str]:
+    """K27.3: metnin harf iskeleti, kelimelerinde ذ ile د yer değiştirilerek (kelime kelime; asıl iskelet hariç)."""
+    choices = []
+    for word in text.split():
+        sk = skeleton(word)
+        if sk:
+            choices.append(list(dict.fromkeys([sk, sk.replace("ذ", "د"), sk.replace("د", "ذ")])))
+    keys = [""]
+    for options in choices:
+        keys = [k + o for k in keys for o in options][:DHAL_DAL_MAX * 3]
+    original = "".join(c[0] for c in choices)
+    return [k for k in dict.fromkeys(keys) if k != original][:DHAL_DAL_MAX]
+
+
+SPELLING_FINAL = {"t": "d", "p": "b"}          # K13.1: bugünkü yazımın son harfi -> metnin yazımı
+SPELLING_RATIO = 5
+SPELLING_EXCLUDED = frozenset({"kurt"})        # kurt / Kürd: süzgeçten geçen iki ayrı kelime (B18 ölçümü)
+
+
+def _same_as_source(meal: str | None, source: str | None) -> bool:
+    """K22.2 (B18, 2026-12-06): kaynağın meal alanı künyesiyle aynıysa (aramanın yazımıyla; genelde 116 parça, çoğu
+    Osmanlıca ciltlerde: "İmam-i Gazâli, İhyâu Ulûmi'd-Dîn, 3:75.") meal değildir: `publisher_translation`
+    verilmez, künye `source`'ta kalır. Veri değişmez."""
+    return bool(meal and source) and search_words(meal) == search_words(source)
 
 
 def _arabic_record(row) -> dict:
     """Bağlamdan çıkarılan hadis adaydır, doğrulanmamıştır: model bunu bilmeli."""
     record = {k: row[k] for k in ("text", "kind", "publisher_translation", "source") if row[k]}
+    if _same_as_source(record.get("publisher_translation"), record.get("source")):
+        del record["publisher_translation"]
     if row["kind_source"] == "baglam":
         record["kind_unverified"] = True
     if row["hadith_support"]:
@@ -162,6 +193,14 @@ def _elsewhere(node_id: str) -> dict:
     if entry is None:
         return {}
     return {"text_elsewhere": {k: entry[k] for k in ("elsewhere", "rule", "evidence") if k in entry}}
+
+
+# K6.3 (B18, 2026-12-06): aslı Arapça eserle Türkçesinin bölüm kimlikleri paraleldir (isaratul-icaz-arabi/… ↔
+# isaratul-icaz/…); kural yalnız talimattaydı, eklenti Türkçesini Latin harfli aramalarla aradı (AR35, 7 boş çağrı).
+# `read_section` ve `get_outline` öbür dildeki bölümün kimliğini verir, yalnız o kimlik varsa.
+PARALLEL_WORKS = {"isaratul-icaz-arabi": "isaratul-icaz", "el-mesnevi-el-arabi": "mesnevi-i-nuriye",
+                  "talikat-arabi": "talikat", "hutbe-i-samiye-arabi": "hutbe-i-samiye"}
+PARALLEL_WORKS |= {tr: ar for ar, tr in PARALLEL_WORKS.items()}
 
 
 def _default_scope(work: str | None, group: str | None, include_related: bool) -> str | None:
@@ -282,9 +321,25 @@ def unit_word(sentence_id: str) -> str:
     return "parça" if _PART_ID.search(sentence_id) else "cümle"
 
 
+# K18.1 (B18, 2026-12-06): baskının uzun ara başlıkları kaynakça satırını okunmaz yapıyordu (Tabakât'ta satır ≈570
+# harf, aynı zincir beş yedi kez; UM95). Atıfın gösteriminde eserin adı ve en alttaki başlık arasındaki 12 kelimeden
+# uzun başlık ilk 8 kelimesi ve "…" ile kısalır; kimlik, veri ve `ref` değişmez. Bütün sunucular (Risale'de 34 ara başlık).
+LONG_HEADING_WORDS = 12
+SHORT_HEADING_WORDS = 8
+
+
+def short_path(section_ref: str) -> str:
+    parts = section_ref.split(REF_SEP)
+    for i in range(1, len(parts) - 1):
+        words = parts[i].split()
+        if len(words) > LONG_HEADING_WORDS:
+            parts[i] = " ".join(words[:SHORT_HEADING_WORDS]) + "…"
+    return REF_SEP.join(parts)
+
+
 def cite(section_ref: str, opening_words: str, count: int = 1, unit: str = "cümle") -> str:
     """Kullanıcıya gösterilen atıf: yol › “ilk kelimeler…”; ardışık cümlelerde “…” ile başlayan N cümle."""
-    quoted = f"{section_ref} › “{opening_words}”"
+    quoted = f"{short_path(section_ref)} › “{opening_words}”"
     return quoted if count == 1 else f"{quoted} ile başlayan {count} {unit}"
 
 
@@ -605,12 +660,15 @@ class Library:
         return []
 
     def named(self, query: str) -> list[dict]:
-        """S13.12: sorguda adıyla anılan risaleler ve metinlerinin yeri (`books/risale_adlari.json`)."""
-        words = search_words(query)
+        """S13.12: sorguda adıyla anılan risaleler ve metinlerinin yeri (`books/risale_adlari.json`). K13.1: kelime
+        sonundaki d/b ile t/p bir sayılır ("İktisat Risalesi" -> "İktisad Risalesi")."""
+        fold = lambda ws: [w[:-1] + {"d": "t", "b": "p"}[w[-1]] if len(w) >= 4 and w[-1] in "db" and w.isascii()
+                           else w for w in ws]
+        words = fold(search_words(query))
         out = []
         for entry in RISALE_NAMES:
             for alias in (entry["name"], *entry.get("aliases", ())):
-                key = search_words(alias)
+                key = fold(search_words(alias))
                 if key and any(words[i:i + len(key)] == key for i in range(len(words) - len(key) + 1)):
                     places = []
                     for ident in entry["ids"]:
@@ -661,8 +719,14 @@ class Library:
             "SELECT sum(length(trim(s.text)) - length(replace(trim(s.text), ' ', '')) + 1) FROM sentences s"
             " JOIN nodes n ON n.id = s.node_id WHERE n.work = ? AND n.ord BETWEEN ? AND ? AND s.hasiye = 0",
             (root["work"], root["ord"], root["last_ord"])).fetchone()[0] or 0
-        return {"work": root["work"], "ref": root["ref"], **records[root["id"]], "profile": self.profile(root),
-                **_elsewhere(root["id"])}
+        out = {"work": root["work"], "ref": root["ref"], **records[root["id"]], "profile": self.profile(root),
+               **_elsewhere(root["id"]), **self._parallel(root)}
+        # K22.3 (B18, 2026-12-06): eserin kökünde eserin notu (aslı, tercümesi, baskısı); yalnız `list_works`'teydi,
+        # sohbet onu çağırmadan Ta'likat'ın neyin şerhi olduğunu "belirtilmiyor" dedi (MT114)
+        if not root["parent_id"] and (note := self.conn.execute(
+                "SELECT note FROM works WHERE slug = ?", (root["work"],)).fetchone()) and note[0]:
+            out["work_note"] = note[0]
+        return out
 
     # ------------------------------------------------------------ okuma
 
@@ -798,7 +862,17 @@ class Library:
         if points := self._points_to(root, read):
             result["points_to"] = points
             result["points_to_note"] = POINTS_TO_NOTE
-        return result | _elsewhere(root["id"]) | self._work_status(root["work"], root["id"]) | _inline_base(root["work"])
+        return (result | _elsewhere(root["id"]) | self._parallel(root) | self._work_status(root["work"], root["id"])
+                | _inline_base(root["work"]))
+
+    def _parallel(self, root: sqlite3.Row) -> dict:
+        """K6.3: aslı Arapça eserin bölümünün Türkçesi (ya da tersi), kimliği varsa."""
+        other = PARALLEL_WORKS.get(root["work"])
+        if not other:
+            return {}
+        ident = other + root["id"][len(root["work"]):]
+        row = self.conn.execute("SELECT id, ref FROM nodes WHERE id = ?", (ident,)).fetchone()
+        return {"parallel": {"id": row["id"], "ref": row["ref"]}} if row else {}
 
     def _coverage(self, root: sqlite3.Row, page: list[sqlite3.Row]) -> dict | None:
         """S13.14: sayfanın bölümün hangi cümleleri olduğu ("41–120 / 412"). Model uzun bölümün ilk sayfasından
@@ -1462,6 +1536,44 @@ class Library:
                 "SELECT 1 FROM works WHERE collection = ? AND built = 1 LIMIT 1", (Collection.KULLIYAT,)).fetchone() is not None
         return _default_scope(work, group, include_related) if self._has_kulliyat else None
 
+    def _doc_count(self, word: str) -> int:
+        """Kelimenin (dizin biçimi) geçtiği cümle sayısı, FTS5'in sözlüğünden (geçici tablo; veritabanı değişmez)."""
+        conn = self.conn
+        if getattr(self, "_vocab_conn", None) is not conn:
+            conn.execute("CREATE VIRTUAL TABLE IF NOT EXISTS temp.sentences_vocab USING fts5vocab(main, 'sentences_fts', 'row')")
+            self._vocab_conn = conn
+        row = conn.execute("SELECT doc FROM temp.sentences_vocab WHERE term = ?", (word,)).fetchone()
+        return row[0] if row else 0
+
+    def spelling_variants(self, query: str) -> dict[str, list[str]]:
+        """K13.1 (B18, 2026-12-06): okuyucu bugünkü yazımla arar ("iktisat", "kalp"), metin sonu d, b yazar
+        ("iktisad" 101 cümle, "iktisat" 1). Tırnaksız, Latin harfli, en az 4 harfli, t ya da p ile biten kelime
+        karşılığıyla da aranır, yalnız metnin yazımı yazılan yazımdan en az `SPELLING_RATIO` kat sıksa (veriden):
+        ayrı kelime olan çiftler kendiliğinden düşer (yahut 221 / Yahud 7, edip 2199 / edib 15, adet / aded, ifrat,
+        sert, kalıp); süzgeçten geçen ayrı kelime `SPELLING_EXCLUDED`'tadır (kurt / Kürd). Dizin değişmez."""
+        out = {}
+        for word in fts.plain_words(query):
+            if len(word) < 4 or word[-1] not in SPELLING_FINAL or word in SPELLING_EXCLUDED or not word.isascii():
+                continue
+            other = word[:-1] + SPELLING_FINAL[word[-1]]
+            if (text := self._doc_count(other)) and text >= SPELLING_RATIO * self._doc_count(word):
+                out[word] = [other]
+        return out
+
+    @staticmethod
+    def arabic_variants(query: str) -> dict[str, list[str]]:
+        """K27.3 (B18, 2026-12-06): hadis kitapları "هاذم اللذات" yazar, Risale "هَادِمِ" (ذ / د); kelime öbür harfle
+        de aranır. Yalnız sonuçsuz aramada denenir, kelime kelime ("اللذات" bozulmasın diye hepsi birden değil);
+        normalleştirme değişmez (ذكر / دكر birleşmesin)."""
+        out = {}
+        for word in fts.plain_words(query):
+            if not fts.has_arabic(word):
+                continue
+            others = [word.replace(a, b) for a, b in (("ذ", "د"), ("د", "ذ")) if a in word]
+            if others:
+                out[word] = others
+        return out
+
     def search(self, query: str, work: str | None = None, group: str | None = None,
                limit: int = 20, offset: int = 0, include_related: bool = False) -> dict:
         if work:
@@ -1471,18 +1583,26 @@ class Library:
         hidden = () if work or group else tuple(sorted(self.search_excluded))
         try:
             expanded = False
+            spelling = self.spelling_variants(query)
+            variants = spelling
             # B16 Tur 20 (HS101): eser verilince karar o eserin sayısıyla verilir; "altı hastalık" başka eserde geçtiği
             # için Hutbe-i Şâmiye'de kelime başı denenmiyor ("altı tane hastalıktır" bulunmuyordu), Arapça ipucu çıkıyordu.
-            by_work = fts.count_by_work(self.conn, query, group=group, collection=collection, exclude=hidden, work=work)
+            by_work = fts.count_by_work(self.conn, query, group=group, collection=collection, exclude=hidden, work=work,
+                                        variants=variants)
+            if not by_work and (arabic := self.arabic_variants(query)):         # K27.3: ذ / د
+                retry = fts.count_by_work(self.conn, query, group=group, collection=collection, exclude=hidden,
+                                          work=work, variants=spelling | arabic)
+                if retry:
+                    by_work, variants = retry, spelling | arabic
             if not by_work:            # Türkçe ek: "Beyzavi" dizinde "beyzavinin"; sonuçsuzsa kelime başı olarak bir kez daha
                 retry = fts.count_by_work(self.conn, query, group=group, collection=collection, prefix_all=True,
-                                          exclude=hidden, work=work)
+                                          exclude=hidden, work=work, variants=variants)
                 if retry:
                     by_work, expanded = retry, True
             hits = fts.search(self.conn, query, work=work, group=group, limit=limit, offset=max(offset, 0),
-                              collection=collection, prefix_all=expanded, exclude=hidden)
+                              collection=collection, prefix_all=expanded, exclude=hidden, variants=variants)
             sections = fts.search_nodes(self.conn, query, work=work, limit=5, collection=collection, prefix_all=expanded,
-                                        exclude=hidden)
+                                        exclude=hidden, variants=variants)
         except fts.QueryError as error:
             raise LibraryError(str(error)) from None
         if work:
@@ -1503,6 +1623,15 @@ class Library:
                                          "from other works are passages of this compilation, cited where the text stands.")
         if named := self.named(query):
             result["named_sections"] = named
+        if variants and result["total"]:
+            arabic_used = any(fts.has_arabic(w) for w in variants)
+            result["spelling_variant"] = {
+                "searched_also": variants,
+                "note": ("No exact match: the books spell some Arabic words with ذ or د differently (هاذم / هادم), so "
+                         "each word was also searched with the other letter. Check that the hits are the words meant."
+                         if arabic_used else
+                         "The works spell these words with a final d or b (iktisad, kalb): each was also searched in "
+                         "the works' spelling.")}
         if expanded:
             result["expanded"] = ("No exact word matched, so each unquoted word was searched as a word start "
                                   "(Turkish suffixes: Beyzavi -> Beyzâvî'nin). Check that the hits are the word meant.")
@@ -1511,7 +1640,7 @@ class Library:
             # diyordu. Az sonuçta kelime başı aramasının sayısı verilir.
             try:
                 wider = sum(fts.count_by_work(self.conn, query, group=group, collection=collection,
-                                              prefix_all=True, exclude=hidden, work=work).values())
+                                              prefix_all=True, exclude=hidden, work=work, variants=variants).values())
             except fts.QueryError:
                 wider = 0
             if wider > result["total"]:
@@ -1587,8 +1716,9 @@ class Library:
         where, params = fts._filters(None, None, collection, hidden)
         limit = min(max(int(limit), 1), PLACES_CAP)
         try:
-            exact = fts.to_fts(query)
-            wide = fts.to_fts(query, True)
+            variants = self.spelling_variants(query)            # K13.1: search ile aynı sayım
+            exact = fts.to_fts(query, variants=variants)
+            wide = fts.to_fts(query, True, variants=variants)
         except fts.QueryError as error:
             raise LibraryError(str(error)) from None
         if within:
@@ -1755,6 +1885,8 @@ class Library:
         results = []
         for r in rows:
             item = {k: r[k] for k in ("id", "ref", "incipit", "arabic", "publisher_translation", "source") if r[k]}
+            if _same_as_source(item.get("publisher_translation"), item.get("source")):
+                del item["publisher_translation"]
             item["ayahs"] = _ayah_span(r["ayah_start"], r["ayah_end"])
             item["via"] = r["via"]
             if r["ayah_check"] in AYAH_CHECK_NOTES:
@@ -2096,9 +2228,17 @@ class Library:
                 raise LibraryError("Too few Arabic letters to match a hadith: give more of its words (two or three "
                                    "at least); for a single word use search.")
             raise LibraryError("Give the Arabic words of the hadith; use search for Turkish words.")
-        keys = [r[0] for r in self.conn.execute(
+        lookup = lambda k: [r[0] for r in self.conn.execute(
             "SELECT hadith_key FROM arabic WHERE hadith_key = ? OR hadith_key LIKE ? OR (length(hadith_key) >= 8 AND ? LIKE '%' || hadith_key || '%')"
-            " GROUP BY hadith_key ORDER BY hadith_key != ?, count(*) DESC LIMIT 5", (key, f"%{key}%", key, key))]
+            " GROUP BY hadith_key ORDER BY hadith_key != ?, count(*) DESC LIMIT 5", (k, f"%{k}%", k, k))]
+        keys = lookup(key)
+        spelled = None
+        if not keys:
+            # K27.3 (B18, 2026-12-06): kitaplar "هاذم اللذات", Risale "هَادِمِ" (ذ / د); kelime kelime öbür harfle denenir
+            for other in _dhal_dal_keys(text):
+                if keys := lookup(other):
+                    spelled = other
+                    break
         if not keys:
             return {"parts": [], "note": "No part marked as a hadith in the works has these words. Try search."}
         parts = []
@@ -2138,7 +2278,12 @@ class Library:
         if any("ottoman_repeats" in p for p in parts):
             note += (" ottoman_repeats: the same sentences again in the Ottoman-script volumes; they are not further "
                      "places in the works and are not counted in occurrences.")
-        return {"parts": parts, "note": note}
+        out = {"parts": parts, "note": note}
+        if spelled:
+            out["spelling_variant"] = ("No part has these words as written: found with ذ and د exchanged in a word "
+                                       "(هاذم / هادم), as the books and the works spell them differently. Check that "
+                                       "the part is the saying meant.")
+        return out
 
     def _turkish_readings(self, text: str, limit: int) -> dict | None:
         """Türkçe sözden E7.5'in okumaları (yalnız yerel profil; tablo yoksa None: araç eskisi gibi hata verir).

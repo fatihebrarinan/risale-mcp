@@ -83,7 +83,9 @@ def english_section(book: str, chapter: str) -> int | None:
 
 NO_BOOK_NOTE = ("This book is not recognised or not in the library (list_books gives the books). Write the reference "
                 "as e.g. 'Bukhari, Adhan: 148', 'Muslim, Iman: 20', 'Musnad 14870' or 'Mustadrak, 4:123'.")
-CAUTION = {"kesfulhafa": "This book collects sayings current among people, many weak or baseless: a match here means "
+# K7.1 (B18, 2026-12-06): not kütüphanenindir, kitabın değil; model onu Aclûnî'nin sözü sanıyordu.
+CAUTION = {"kesfulhafa": "This library's note, not the book's: this book collects sayings current among people, many "
+                          "weak or baseless: a match here means "
                           "the saying is discussed there, not that it is sound."}
 # Dizgi şüphesi (C6, 2026-12-02; `docs/hadis-dizgi-suphesi.md`): metin değişmez, araç rivayetin yanında uyarır (âyetlerin
 # `arabic_kinds.AYAH_SUSPECTS` düzeni). Karar okumayladır, başka baskıyla doğrulanmadı.
@@ -755,7 +757,11 @@ CITE_NOTE = ("Finish the answer with a Kaynaklar list made of these bibliography
              "order. End every quotation, and every claim drawn from a report, with that report's number, e.g. [1]: a "
              "grade or a note belongs to the report it comes from. List only reports you use in the answer. Quote "
              "only words checked here, exactly as get_hadith returned them (no vowel marks you add): a quotation added "
-             "after this call needs cite again. If a source has a problem, fix it and call cite again.")
+             "after this call needs cite again. If a source has a problem, fix it and call cite again. "
+             + "If the answer also has sources from another connector's cite, do not renumber: call this cite again "
+             "with first set to the number after the last one used, so the answer keeps one Kaynaklar list.")
+# K16.1 (B18, 2026-12-06): son cümle `citations.CITE_NOTE`'unkiyle aynı; model ikinci bağdaştırıcının numaralarını
+# ya çakıştırıyor ya kendi başına değiştiriyordu (NS84, MF85, KZ113, MT114)
 
 
 # Eski biçim (`ids`): ChatGPT araç tanımlarını bağdaştırıcı eklendiğinde önbelleğe alıyor, yenilenmedikçe yeni şemayı ve

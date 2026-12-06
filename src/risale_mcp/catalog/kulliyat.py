@@ -35,7 +35,8 @@ KULLIYAT_WORKS: tuple[Work, ...] = (
          note="Arapça asıl: Ahdarî'nin Süllem'ine hâşiye; İhsan Kasım es-Sâlihî tahkiki (Saykalü'l-İslâm).",
          language="ar", editor=_IKS),
     Work("talikat", "Ta'likat", _E, SourceRef(Site.KESIF, "talikat"), translation=True,
-         note="Türkçe tam tercüme (Protranslate; Keşif Yolculukları Risale-i Nur Eğitim Programı).", translator="Protranslate"),
+         note="Aslı Arapça: Gelenbevî'nin Burhân'ına hâşiye (talikat-arabi). Türkçe tam tercüme (Protranslate; "
+              "Keşif Yolculukları Risale-i Nur Eğitim Programı).", translator="Protranslate"),
     Work("talikat-arabi", "Ta'likat (Arapça)", _E, _app("ar_asaribediyye", "تعليقات", "السانحات"),
          note="Arapça asıl: Gelenbevî'nin Burhân'ına hâşiye; İhsan Kasım es-Sâlihî tahkiki (Saykalü'l-İslâm).",
          language="ar", editor=_IKS),

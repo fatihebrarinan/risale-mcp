@@ -1,6 +1,6 @@
 {
  "sources": {
-  "kastamonur": {
+  "kastamonur.com": {
    "name": "kastamonur.com",
    "url": "https://www.kastamonur.com/risale-i-nur-telif-tarihleri/"
   },
@@ -19,6 +19,10 @@
   "eser": {
    "name": "eserin kendisi",
    "url": null
+  },
+  "proje": {
+   "name": "proje kaydı (Nur Hadimleri)",
+   "url": null
   }
  },
  "written": {
@@ -26,63 +30,63 @@
    "date": "1926",
    "place": "Barla",
    "language": "Türkçe",
-   "source": "kastamonur",
+   "source": "kastamonur.com",
    "note": "Hayrat listesi 1927 der."
   },
   "sozler/2": {
    "date": "1926",
    "place": "Barla",
    "language": "Türkçe",
-   "source": "kastamonur",
+   "source": "kastamonur.com",
    "note": "Hayrat listesi 1927 der."
   },
   "sozler/3": {
    "date": "1926",
    "place": "Barla",
    "language": "Türkçe",
-   "source": "kastamonur",
+   "source": "kastamonur.com",
    "note": "Hayrat listesi 1927 der."
   },
   "sozler/4": {
    "date": "1926",
    "place": "Barla",
    "language": "Türkçe",
-   "source": "kastamonur",
+   "source": "kastamonur.com",
    "note": "Hayrat listesi 1927 der."
   },
   "sozler/5": {
    "date": "1926",
    "place": "Barla",
    "language": "Türkçe",
-   "source": "kastamonur",
+   "source": "kastamonur.com",
    "note": "Hayrat listesi 1927 der."
   },
   "sozler/6": {
    "date": "1926",
    "place": "Barla",
    "language": "Türkçe",
-   "source": "kastamonur",
+   "source": "kastamonur.com",
    "note": "Hayrat listesi 1927 der."
   },
   "sozler/7": {
    "date": "1926",
    "place": "Barla",
    "language": "Türkçe",
-   "source": "kastamonur",
+   "source": "kastamonur.com",
    "note": "Hayrat listesi 1927 der."
   },
   "sozler/8": {
    "date": "1926",
    "place": "Barla",
    "language": "Türkçe",
-   "source": "kastamonur",
+   "source": "kastamonur.com",
    "note": "Hayrat listesi 1927 der."
   },
   "sozler/9": {
    "date": "1926",
    "place": "Barla",
    "language": "Türkçe",
-   "source": "kastamonur",
+   "source": "kastamonur.com",
    "note": "Hayrat listesi 1927 der."
   },
   "sozler/10": {
@@ -90,7 +94,7 @@
    "place": "Barla",
    "language": "Türkçe",
    "source": "hayrat",
-   "note": "Kaynaklar ayrılıyor: Enstitü 1926, Hayrat 1927, Sorularla Risale ve kastamonur 1928 (1342). Müellif satır sayısını 1342 ile ilişkilendirir; Rûmî 1342, 13 Mart 1927'de biter. Nurpedia: Barla'ya varış 1 Mart 1927, ilk baskı 1928 (İstanbul)."
+   "note": "Kaynaklar ayrılıyor: Enstitü 1926, Hayrat 1927, Sorularla Risale ve kastamonur.com 1928 (1342). Müellif satır sayısını 1342 ile ilişkilendirir; Rûmî 1342, 13 Mart 1927'de biter. Nurpedia: Barla'ya varış 1 Mart 1927, ilk baskı 1928 (İstanbul)."
   },
   "sozler/10/parca-01": {
    "date": "1938",
@@ -104,160 +108,167 @@
    "date": "1935–1936",
    "place": "Eskişehir Hapsi",
    "language": "Türkçe",
-   "source": "kastamonur"
+   "source": "kastamonur.com"
   },
   "sozler/10/parca-03": {
    "date": "1936",
    "place": "Eskişehir Hapsi",
    "language": "Türkçe",
-   "source": "kastamonur"
+   "source": "kastamonur.com"
   },
   "sozler/10/parca-04": {
    "date": "1927",
    "place": "Barla",
    "language": "Türkçe",
-   "source": "kastamonur"
+   "source": "kastamonur.com"
   },
   "sozler/10/parca-05": {
    "date": "1934",
    "place": "Barla",
    "language": "Türkçe",
-   "source": "kastamonur"
+   "source": "kastamonur.com"
   },
   "sozler/11": {
    "date": "1928",
    "place": "Barla",
    "language": "Türkçe",
    "source": "hayrat",
-   "note": "Hayrat'ın 11–24. Sözler için verdiği toplu tarih; kastamonur boş."
+   "note": "Hayrat'ın 11–24. Sözler için verdiği toplu tarih; kastamonur.com boş."
   },
   "sozler/12": {
    "date": "1928",
    "place": "Barla",
    "language": "Türkçe",
    "source": "hayrat",
-   "note": "Hayrat'ın 11–24. Sözler için verdiği toplu tarih; kastamonur boş."
+   "note": "Hayrat'ın 11–24. Sözler için verdiği toplu tarih; kastamonur.com boş."
   },
   "sozler/13": {
    "date": "1928",
    "place": "Barla",
    "language": "Türkçe",
    "source": "hayrat",
-   "note": "Hayrat'ın 11–24. Sözler için verdiği toplu tarih; kastamonur boş."
+   "note": "Hayrat'ın 11–24. Sözler için verdiği toplu tarih; kastamonur.com boş."
+  },
+  "sozler/13/makam-02/huve-nuktesi": {
+   "date": "1946–1947",
+   "place": "Emirdağ",
+   "language": "Türkçe",
+   "source": "proje",
+   "note": "Sonradan eklenmiş bir Emirdağ mektubudur, üst risalenin tarihini almaz. Tarih proje kaydından (2026-12-06); yer, nüktenin Emirdağ Lâhikası'ndaki mektupla gönderilmesinden."
   },
   "sozler/14": {
    "date": "1928",
    "place": "Barla",
    "language": "Türkçe",
    "source": "hayrat",
-   "note": "Hayrat'ın 11–24. Sözler için verdiği toplu tarih; kastamonur boş."
+   "note": "Hayrat'ın 11–24. Sözler için verdiği toplu tarih; kastamonur.com boş."
   },
   "sozler/15": {
    "date": "1928",
    "place": "Barla",
    "language": "Türkçe",
    "source": "hayrat",
-   "note": "Hayrat'ın 11–24. Sözler için verdiği toplu tarih; kastamonur boş."
+   "note": "Hayrat'ın 11–24. Sözler için verdiği toplu tarih; kastamonur.com boş."
   },
   "sozler/16": {
    "date": "1928",
    "place": "Barla",
    "language": "Türkçe",
    "source": "hayrat",
-   "note": "Hayrat'ın 11–24. Sözler için verdiği toplu tarih; kastamonur boş."
+   "note": "Hayrat'ın 11–24. Sözler için verdiği toplu tarih; kastamonur.com boş."
   },
   "sozler/17": {
    "date": "1928",
    "place": "Barla",
    "language": "Türkçe",
    "source": "hayrat",
-   "note": "Hayrat'ın 11–24. Sözler için verdiği toplu tarih; kastamonur boş."
+   "note": "Hayrat'ın 11–24. Sözler için verdiği toplu tarih; kastamonur.com boş."
   },
   "sozler/19": {
    "date": "1928",
    "place": "Barla",
    "language": "Türkçe",
    "source": "hayrat",
-   "note": "Hayrat'ın 11–24. Sözler için verdiği toplu tarih; kastamonur boş."
+   "note": "Hayrat'ın 11–24. Sözler için verdiği toplu tarih; kastamonur.com boş."
   },
   "sozler/24": {
    "date": "1928",
    "place": "Barla",
    "language": "Türkçe",
    "source": "hayrat",
-   "note": "Hayrat'ın 11–24. Sözler için verdiği toplu tarih; kastamonur boş."
+   "note": "Hayrat'ın 11–24. Sözler için verdiği toplu tarih; kastamonur.com boş."
   },
   "sozler/14/zeyl": {
    "date": "1933",
    "place": "Barla",
    "language": "Türkçe",
-   "source": "kastamonur"
+   "source": "kastamonur.com"
   },
   "sozler/18": {
    "date": "1927",
    "place": "Barla",
    "language": "Türkçe",
-   "source": "kastamonur",
+   "source": "kastamonur.com",
    "note": "Hayrat listesi 1928 der."
   },
   "sozler/20": {
    "date": "1926–1930",
    "place": "Barla",
    "language": "Türkçe",
-   "source": "kastamonur",
+   "source": "kastamonur.com",
    "note": "İki makam ayrı tarihlidir. Tablo Yirminci Söz'ün tamamı için 1926 der."
   },
   "sozler/20/makam-01": {
    "date": "1930",
    "place": "Barla",
    "language": "Türkçe",
-   "source": "kastamonur"
+   "source": "kastamonur.com"
   },
   "sozler/20/makam-02": {
    "date": "1926",
    "place": "Barla",
    "language": "Türkçe",
-   "source": "kastamonur"
+   "source": "kastamonur.com"
   },
   "sozler/21": {
    "date": "1926",
    "place": "Barla",
    "language": "Türkçe",
-   "source": "kastamonur",
+   "source": "kastamonur.com",
    "note": "Hayrat listesi 1928 der."
   },
   "sozler/22": {
    "date": "1926",
    "place": "Barla",
    "language": "Türkçe",
-   "source": "kastamonur",
+   "source": "kastamonur.com",
    "note": "Hayrat listesi 1928 der."
   },
   "sozler/23": {
    "date": "1929",
    "place": "Barla",
    "language": "Türkçe",
-   "source": "kastamonur",
+   "source": "kastamonur.com",
    "note": "Hayrat listesi 1928 der."
   },
   "sozler/25": {
    "date": "1927",
    "place": "Barla",
    "language": "Türkçe",
-   "source": "kastamonur",
+   "source": "kastamonur.com",
    "note": "Hayrat listesi 1928 der."
   },
   "sozler/25/zeyl-01": {
    "date": "1938",
    "place": "Kastamonu",
    "language": "Türkçe",
-   "source": "kastamonur"
+   "source": "kastamonur.com"
   },
   "sozler/25/mesele-10": {
    "date": "1943–1944",
    "place": "Denizli Hapsi",
    "language": "Türkçe",
-   "source": "kastamonur"
+   "source": "kastamonur.com"
   },
   "sozler/26": {
    "date": "1928–1929",
@@ -269,185 +280,185 @@
    "date": "1929",
    "place": "Barla",
    "language": "Türkçe",
-   "source": "kastamonur"
+   "source": "kastamonur.com"
   },
   "sozler/28": {
    "date": "1928",
    "place": "Barla",
    "language": "Türkçe",
    "estimated": true,
-   "source": "kastamonur"
+   "source": "kastamonur.com"
   },
   "sozler/29": {
    "date": "1928–1930",
    "place": "Barla",
    "language": "Türkçe",
-   "source": "kastamonur",
+   "source": "kastamonur.com",
    "note": "Hayrat listesi 1929 der."
   },
   "sozler/30": {
    "date": "1928–1930",
    "place": "Barla",
    "language": "Türkçe",
-   "source": "kastamonur",
+   "source": "kastamonur.com",
    "note": "Hayrat listesi 1929 der."
   },
   "sozler/31": {
    "date": "1928–1930",
    "place": "Barla",
    "language": "Türkçe",
-   "source": "kastamonur",
+   "source": "kastamonur.com",
    "note": "Hayrat listesi 1929 der."
   },
   "sozler/32": {
    "date": "1928–1930",
    "place": "Barla",
    "language": "Türkçe",
-   "source": "kastamonur",
+   "source": "kastamonur.com",
    "note": "Hayrat listesi 1929 der."
   },
   "sozler/33": {
    "date": "1928–1930",
    "place": "Barla",
    "language": "Türkçe",
-   "source": "kastamonur",
+   "source": "kastamonur.com",
    "note": "Hayrat listesi 1929 der."
   },
   "mektubat/1": {
    "date": "1929",
    "place": "Barla",
    "language": "Türkçe",
-   "source": "kastamonur"
+   "source": "kastamonur.com"
   },
   "mektubat/2": {
    "date": "1930",
    "place": "Barla",
    "language": "Türkçe",
-   "source": "kastamonur"
+   "source": "kastamonur.com"
   },
   "mektubat/3": {
    "date": "1930",
    "place": "Barla (Çam Dağı, yaz ayları)",
    "language": "Türkçe",
-   "source": "kastamonur"
+   "source": "kastamonur.com"
   },
   "mektubat/4": {
    "date": "1930–1931",
    "place": "Barla",
    "language": "Türkçe",
    "estimated": true,
-   "source": "kastamonur"
+   "source": "kastamonur.com"
   },
   "mektubat/5": {
    "date": "1930–1931",
    "place": "Barla",
    "language": "Türkçe",
    "estimated": true,
-   "source": "kastamonur"
+   "source": "kastamonur.com"
   },
   "mektubat/6": {
    "date": "1930–1931",
    "place": "Barla",
    "language": "Türkçe",
    "estimated": true,
-   "source": "kastamonur"
+   "source": "kastamonur.com"
   },
   "mektubat/7": {
    "date": "1930",
    "place": "Barla",
    "language": "Türkçe",
    "source": "hayrat",
-   "note": "Hayrat'ın 1–18. Mektuplar için verdiği toplu tarih; kastamonur boş."
+   "note": "Hayrat'ın 1–18. Mektuplar için verdiği toplu tarih; kastamonur.com boş."
   },
   "mektubat/8": {
    "date": "1930",
    "place": "Barla",
    "language": "Türkçe",
    "source": "hayrat",
-   "note": "Hayrat'ın 1–18. Mektuplar için verdiği toplu tarih; kastamonur boş."
+   "note": "Hayrat'ın 1–18. Mektuplar için verdiği toplu tarih; kastamonur.com boş."
   },
   "mektubat/10": {
    "date": "1930",
    "place": "Barla",
    "language": "Türkçe",
    "source": "hayrat",
-   "note": "Hayrat'ın 1–18. Mektuplar için verdiği toplu tarih; kastamonur boş."
+   "note": "Hayrat'ın 1–18. Mektuplar için verdiği toplu tarih; kastamonur.com boş."
   },
   "mektubat/11": {
    "date": "1930",
    "place": "Barla",
    "language": "Türkçe",
    "source": "hayrat",
-   "note": "Hayrat'ın 1–18. Mektuplar için verdiği toplu tarih; kastamonur boş."
+   "note": "Hayrat'ın 1–18. Mektuplar için verdiği toplu tarih; kastamonur.com boş."
   },
   "mektubat/12": {
    "date": "1930",
    "place": "Barla",
    "language": "Türkçe",
    "source": "hayrat",
-   "note": "Hayrat'ın 1–18. Mektuplar için verdiği toplu tarih; kastamonur boş."
+   "note": "Hayrat'ın 1–18. Mektuplar için verdiği toplu tarih; kastamonur.com boş."
   },
   "mektubat/15": {
    "date": "1930",
    "place": "Barla",
    "language": "Türkçe",
    "source": "hayrat",
-   "note": "Hayrat'ın 1–18. Mektuplar için verdiği toplu tarih; kastamonur boş."
+   "note": "Hayrat'ın 1–18. Mektuplar için verdiği toplu tarih; kastamonur.com boş."
   },
   "mektubat/18": {
    "date": "1930",
    "place": "Barla",
    "language": "Türkçe",
    "source": "hayrat",
-   "note": "Hayrat'ın 1–18. Mektuplar için verdiği toplu tarih; kastamonur boş."
+   "note": "Hayrat'ın 1–18. Mektuplar için verdiği toplu tarih; kastamonur.com boş."
   },
   "mektubat/9": {
    "date": "1930",
    "place": "Barla",
    "language": "Türkçe",
-   "source": "kastamonur"
+   "source": "kastamonur.com"
   },
   "mektubat/13": {
    "date": "1929",
    "place": "Barla",
    "language": "Türkçe",
-   "source": "kastamonur"
+   "source": "kastamonur.com"
   },
   "mektubat/14": {
    "status": "telif edilmedi",
-   "source": "kastamonur",
+   "source": "kastamonur.com",
    "note": "Eserin kendi kaydı da böyle: \"Te'lif edilmemiştir.\""
   },
   "mektubat/16": {
    "date": "1930–1931",
    "place": "Barla",
    "language": "Türkçe",
-   "source": "kastamonur"
+   "source": "kastamonur.com"
   },
   "mektubat/16/zeyl": {
    "date": "1931",
    "place": "Barla",
    "language": "Türkçe",
-   "source": "kastamonur"
+   "source": "kastamonur.com"
   },
   "mektubat/17": {
    "date": "1930",
    "place": "Barla",
    "language": "Türkçe",
-   "source": "kastamonur"
+   "source": "kastamonur.com"
   },
   "mektubat/19": {
    "date": "1929",
    "place": "Barla",
    "language": "Türkçe",
-   "source": "kastamonur",
+   "source": "kastamonur.com",
    "note": "Hayrat listesi 1930 der."
   },
   "mektubat/20": {
    "date": "1928",
    "place": "Barla",
    "language": "Türkçe",
-   "source": "kastamonur",
+   "source": "kastamonur.com",
    "note": "Hayrat listesi 1930–1932 der."
   },
   "mektubat/21": {
@@ -455,52 +466,52 @@
    "place": "Barla",
    "language": "Türkçe",
    "source": "hayrat",
-   "note": "Hayrat'ın 20–24. Mektuplar için verdiği toplu tarih; kastamonur boş."
+   "note": "Hayrat'ın 20–24. Mektuplar için verdiği toplu tarih; kastamonur.com boş."
   },
   "mektubat/22": {
    "date": "1930–1932",
    "place": "Barla",
    "language": "Türkçe",
    "source": "hayrat",
-   "note": "Hayrat'ın 20–24. Mektuplar için verdiği toplu tarih; kastamonur boş."
+   "note": "Hayrat'ın 20–24. Mektuplar için verdiği toplu tarih; kastamonur.com boş."
   },
   "mektubat/23": {
    "date": "1933",
    "place": "Barla",
    "language": "Türkçe",
-   "source": "kastamonur",
+   "source": "kastamonur.com",
    "note": "Hayrat listesi 1930–1932 der."
   },
   "mektubat/24": {
    "date": "1928",
    "place": "Barla",
    "language": "Türkçe",
-   "source": "kastamonur",
+   "source": "kastamonur.com",
    "note": "Hayrat listesi 1930–1932 der."
   },
   "mektubat/25": {
    "status": "telif edilmedi",
-   "source": "kastamonur",
+   "source": "kastamonur.com",
    "note": "Eserin kendi kaydı da böyle: \"Te'lif edilmemiştir.\""
   },
   "mektubat/26": {
    "date": "1931–1932",
    "place": "Barla",
    "language": "Türkçe",
-   "source": "kastamonur",
+   "source": "kastamonur.com",
    "note": "Kaynak mektup için 1932, \"İkinci Kısmı\" için 1931 der; bizim dört mebhasımızdan hangisi olduğu belli olmadığı için mektubun tamamına yazıldı."
   },
   "mektubat/27": {
    "date": "1929–1960",
    "language": "Türkçe",
-   "source": "kastamonur",
+   "source": "kastamonur.com",
    "note": "Lâhika mektuplarının tamamı; tarihler Lâhika eserlerindedir."
   },
   "mektubat/28": {
    "date": "1931–1933",
    "place": "Barla",
    "language": "Türkçe",
-   "source": "kastamonur",
+   "source": "kastamonur.com",
    "note": "Kaynak birinci parça için 1931 (tahminen), ikinci parça için 1933 der; parçalar bizim mes'elelerimize eşlenemedi."
   },
   "mektubat/29": {
@@ -513,24 +524,24 @@
    "date": "1934",
    "place": "Barla",
    "language": "Türkçe",
-   "source": "kastamonur"
+   "source": "kastamonur.com"
   },
   "mektubat/30": {
    "date": "1914–1916",
    "place": "Birinci Dünya Savaşı, doğu cephesi",
    "language": "Arapça",
-   "source": "kastamonur",
-   "note": "İşârâtü'l-İ'câz. Baskı 1918 (İstanbul). Köprü tablosu 1916–18, Hayrat 1914–18, kastamonur'un ikinci listesi 1916 (baskı) der. Dili kaynaklarda yanlışlıkla Türkçe; eser Arapça yazılmıştır."
+   "source": "kastamonur.com",
+   "note": "İşârâtü'l-İ'câz. Baskı 1918 (İstanbul). Köprü tablosu 1916–18, Hayrat 1914–18, kastamonur.com'un ikinci listesi 1916 (baskı) der. Dili kaynaklarda yanlışlıkla Türkçe; eser Arapça yazılmıştır."
   },
   "mektubat/31": {
    "status": "tarih verilmedi",
-   "source": "kastamonur",
+   "source": "kastamonur.com",
    "note": "Tarih yok: Lem'alar'ın ve Şualar'ın kendisidir, tarihler tek tek oradadır."
   },
   "mektubat/32": {
    "date": "1921",
    "language": "Türkçe",
-   "source": "kastamonur",
+   "source": "kastamonur.com",
    "note": "Lemeât."
   },
   "mektubat/33": {
@@ -538,7 +549,7 @@
    "place": "Barla",
    "language": "Türkçe",
    "estimated": true,
-   "source": "kastamonur",
+   "source": "kastamonur.com",
    "note": "Otuzüçüncü Söz ile aynı risale. Afyon müdafaası Birinci Mektup'tan önce yazıldığını söyler."
   },
   "lemalar/1": {
@@ -546,7 +557,7 @@
    "place": "Barla",
    "language": "Türkçe",
    "estimated": true,
-   "source": "kastamonur",
+   "source": "kastamonur.com",
    "note": "Hayrat listesi 1933 der."
   },
   "lemalar/2": {
@@ -554,7 +565,7 @@
    "place": "Barla",
    "language": "Türkçe",
    "estimated": true,
-   "source": "kastamonur",
+   "source": "kastamonur.com",
    "note": "Hayrat listesi 1933 der."
   },
   "lemalar/3": {
@@ -562,7 +573,7 @@
    "place": "Barla",
    "language": "Türkçe",
    "estimated": true,
-   "source": "kastamonur",
+   "source": "kastamonur.com",
    "note": "Hayrat listesi 1933 der."
   },
   "lemalar/4": {
@@ -570,37 +581,37 @@
    "place": "Barla",
    "language": "Türkçe",
    "estimated": true,
-   "source": "kastamonur",
+   "source": "kastamonur.com",
    "note": "Hayrat listesi 1933 der."
   },
   "lemalar/5": {
    "status": "telif edilmedi",
-   "source": "kastamonur",
+   "source": "kastamonur.com",
    "note": "Eser: Dördüncü Şuâ (Hasbiye Risalesi) olarak sonradan yazıldı. Hayrat toplu tarihi (1–7. Lem'alar, 1933) bu ikisini ayırmaz."
   },
   "lemalar/6": {
    "status": "telif edilmedi",
-   "source": "kastamonur",
+   "source": "kastamonur.com",
    "note": "Hayrat toplu tarihi (1–7. Lem'alar, 1933) bu ikisini ayırmaz."
   },
   "lemalar/7": {
    "date": "1932",
    "place": "Barla",
    "language": "Türkçe",
-   "source": "kastamonur",
+   "source": "kastamonur.com",
    "note": "Hayrat listesi 1933 der."
   },
   "lemalar/8": {
    "date": "1933",
    "place": "Barla",
    "language": "Türkçe",
-   "source": "kastamonur"
+   "source": "kastamonur.com"
   },
   "lemalar/9": {
    "date": "1932",
    "place": "Barla",
    "language": "Türkçe",
-   "source": "kastamonur",
+   "source": "kastamonur.com",
    "note": "Hayrat listesi 1933–1934 der."
   },
   "lemalar/10": {
@@ -608,41 +619,41 @@
    "place": "Barla",
    "language": "Türkçe",
    "estimated": true,
-   "source": "kastamonur"
+   "source": "kastamonur.com"
   },
   "lemalar/11": {
    "date": "1933",
    "place": "Barla",
    "language": "Türkçe",
    "estimated": true,
-   "source": "kastamonur"
+   "source": "kastamonur.com"
   },
   "lemalar/12": {
    "date": "1934",
    "place": "Barla",
    "language": "Türkçe",
-   "source": "kastamonur"
+   "source": "kastamonur.com"
   },
   "lemalar/13": {
    "date": "1933–1934",
    "place": "Barla",
    "language": "Türkçe",
    "source": "hayrat",
-   "note": "Hayrat'ın 9–17. Lem'alar için verdiği toplu tarih; kastamonur \"tesbit edilemedi\" der."
+   "note": "Hayrat'ın 9–17. Lem'alar için verdiği toplu tarih; kastamonur.com \"tesbit edilemedi\" der."
   },
   "lemalar/14": {
    "date": "1934",
    "place": "Barla",
    "language": "Türkçe",
    "estimated": true,
-   "source": "kastamonur"
+   "source": "kastamonur.com"
   },
   "lemalar/14/makam-02": {
    "date": "1934",
    "place": "Barla",
    "language": "Türkçe",
    "estimated": true,
-   "source": "kastamonur"
+   "source": "kastamonur.com"
   },
   "lemalar/15": {
    "date": "1933–1934",
@@ -656,19 +667,19 @@
    "place": "Barla",
    "language": "Türkçe",
    "estimated": true,
-   "source": "kastamonur"
+   "source": "kastamonur.com"
   },
   "lemalar/17": {
    "date": "1933",
    "place": "Barla",
    "language": "Türkçe",
-   "source": "kastamonur"
+   "source": "kastamonur.com"
   },
   "lemalar/18": {
    "date": "1934",
    "place": "Isparta",
    "language": "Türkçe",
-   "source": "kastamonur",
+   "source": "kastamonur.com",
    "note": "Kasım 1934. Yer Hayrat'tan."
   },
   "lemalar/19": {
@@ -676,27 +687,27 @@
    "place": "Isparta",
    "language": "Türkçe",
    "source": "hayrat",
-   "note": "kastamonur iki yerde iki tarih verir: tablo 1935, liste \"1934, Ramazandan sonra\". Hayrat aralığı ikisini kapsar."
+   "note": "kastamonur.com iki yerde iki tarih verir: tablo 1935, liste \"1934, Ramazandan sonra\". Hayrat aralığı ikisini kapsar."
   },
   "lemalar/20": {
    "date": "1934",
    "place": "Isparta",
    "language": "Türkçe",
-   "source": "kastamonur",
+   "source": "kastamonur.com",
    "note": "Hayrat'ın 19–23. Lem'alar için toplu tarihi 1934–1935."
   },
   "lemalar/21": {
    "date": "1934",
    "place": "Isparta",
    "language": "Türkçe",
-   "source": "kastamonur",
+   "source": "kastamonur.com",
    "note": "Hayrat'ın 19–23. Lem'alar için toplu tarihi 1934–1935."
   },
   "lemalar/22": {
    "date": "1934",
    "place": "Isparta",
    "language": "Türkçe",
-   "source": "kastamonur",
+   "source": "kastamonur.com",
    "note": "Hayrat'ın 19–23. Lem'alar için toplu tarihi 1934–1935."
   },
   "lemalar/23": {
@@ -704,93 +715,93 @@
    "place": "Isparta",
    "language": "Türkçe",
    "source": "hayrat",
-   "note": "Hayrat'ın toplu tarihi; kastamonur \"tesbit edilemedi\" der."
+   "note": "Hayrat'ın toplu tarihi; kastamonur.com \"tesbit edilemedi\" der."
   },
   "lemalar/24": {
    "date": "1934",
    "place": "Isparta",
    "language": "Türkçe",
-   "source": "kastamonur",
+   "source": "kastamonur.com",
    "note": "Hayrat listesi 1935 der."
   },
   "lemalar/25": {
    "date": "1934",
    "place": "Isparta",
    "language": "Türkçe",
-   "source": "kastamonur",
+   "source": "kastamonur.com",
    "note": "Hayrat listesi 1935 der."
   },
   "lemalar/26": {
    "date": "1934",
    "place": "Isparta",
    "language": "Türkçe",
-   "source": "kastamonur",
+   "source": "kastamonur.com",
    "note": "Hayrat listesi 1935 der."
   },
   "lemalar/27": {
    "date": "1935–1936",
    "place": "Eskişehir Hapsi",
    "language": "Türkçe",
-   "source": "kastamonur",
+   "source": "kastamonur.com",
    "note": "Müdafaa. Hayrat listesi 1935 der."
   },
   "lemalar/28": {
    "date": "1935",
    "place": "Eskişehir Hapsi",
    "language": "Türkçe",
-   "source": "kastamonur"
+   "source": "kastamonur.com"
   },
   "lemalar/29": {
    "date": "1935",
    "place": "Eskişehir Hapsi",
    "language": "Arapça",
-   "source": "kastamonur",
+   "source": "kastamonur.com",
    "note": "Kaynağın tablosu dili Türkçe der; Lem'a-i Arabiye'dir, metnimiz tercümesidir."
   },
   "lemalar/30": {
    "date": "1935–1936",
    "place": "Eskişehir Hapsi",
    "language": "Türkçe",
-   "source": "kastamonur"
+   "source": "kastamonur.com"
   },
   "lemalar/31": {
    "date": "1935–1936",
    "place": "Eskişehir Hapsi",
    "language": "Türkçe",
-   "source": "kastamonur",
+   "source": "kastamonur.com",
    "note": "Şualar'ın kendisidir; bu tarih başlangıcıdır, Şualar tek tek tarihlidir."
   },
   "lemalar/32": {
    "date": "1921",
    "language": "Türkçe",
-   "source": "kastamonur",
+   "source": "kastamonur.com",
    "note": "Lemeât. Eser: \"yirmi gün Ramazan'da\"."
   },
   "lemalar/33": {
    "date": "1921–1923",
    "place": "İstanbul, Ankara",
    "language": "Arapça",
-   "source": "kastamonur",
+   "source": "kastamonur.com",
    "note": "Mesnevî-i Arabî. Yer Hayrat'tan. Kaynağın tablosu dili Türkçe der; eser Arapçadır."
   },
   "sualar/1": {
    "date": "1936",
    "place": "Eskişehir Hapsi",
    "language": "Türkçe",
-   "source": "kastamonur",
+   "source": "kastamonur.com",
    "note": "Tebyiz 1938. Yer Hayrat'tan."
   },
   "sualar/2": {
    "date": "1936",
    "place": "Eskişehir Hapsi",
    "language": "Türkçe",
-   "source": "kastamonur"
+   "source": "kastamonur.com"
   },
   "sualar/3": {
    "date": "1937",
    "place": "Kastamonu",
    "language": "Türkçe",
-   "source": "kastamonur",
+   "source": "kastamonur.com",
    "note": "Yer Hayrat'tan."
   },
   "sualar/4": {
@@ -798,14 +809,14 @@
    "place": "Kastamonu",
    "language": "Türkçe",
    "estimated": true,
-   "source": "kastamonur",
+   "source": "kastamonur.com",
    "note": "Yer Hayrat'tan."
   },
   "sualar/5": {
    "date": "1938",
    "place": "Kastamonu",
    "language": "Türkçe",
-   "source": "kastamonur",
+   "source": "kastamonur.com",
    "note": "Bu tebyiz tarihidir; eser aslının çok daha eski olduğunu söyler. Bir listede 1908 geçer, dizgi hatasıdır."
   },
   "sualar/6": {
@@ -813,21 +824,21 @@
    "place": "Kastamonu",
    "language": "Türkçe",
    "source": "hayrat",
-   "note": "Hayrat'ın 3–6. Şuâlar için toplu tarihi; kastamonur \"tesbit edilemedi\" der."
+   "note": "Hayrat'ın 3–6. Şuâlar için toplu tarihi; kastamonur.com \"tesbit edilemedi\" der."
   },
   "sualar/7": {
    "date": "1938",
    "place": "Kastamonu",
    "language": "Türkçe",
-   "source": "kastamonur",
+   "source": "kastamonur.com",
    "note": "Âyetü'l-Kübrâ. Yer Hayrat'tan."
   },
   "sualar/8": {
    "date": "1938 veya 1942",
    "place": "Kastamonu",
    "language": "Türkçe",
-   "source": "kastamonur",
-   "note": "Kaynaklar ayrılıyor: kastamonur ve Enstitü 1942, Hayrat 1938. Kastamonu Lâhikası'nın 26. mektubu eseri anar."
+   "source": "kastamonur.com",
+   "note": "Kaynaklar ayrılıyor: kastamonur.com ve Enstitü 1942, Hayrat 1938. Kastamonu Lâhikası'nın 26. mektubu eseri anar."
   },
   "sualar/9": {
    "date": "1938",
@@ -835,93 +846,93 @@
    "language": "Türkçe",
    "estimated": true,
    "source": "hayrat",
-   "note": "kastamonur \"tesbit edilemedi\" der. Eser Onuncu Söz'den \"dokuz-on sene sonra\" dediği için Hayrat'ın tarihiyle uyumludur."
+   "note": "kastamonur.com \"tesbit edilemedi\" der. Eser Onuncu Söz'den \"dokuz-on sene sonra\" dediği için Hayrat'ın tarihiyle uyumludur."
   },
   "sualar/10": {
    "date": "1940",
    "place": "Kastamonu",
    "language": "Türkçe",
    "estimated": true,
-   "source": "kastamonur",
+   "source": "kastamonur.com",
    "note": "Fihrist. Hayrat 1938–1943 der."
   },
   "sualar/11": {
    "date": "1943–1944",
    "place": "Denizli Hapsi",
    "language": "Türkçe",
-   "source": "kastamonur",
+   "source": "kastamonur.com",
    "note": "Meyve Risalesi. Tablolar adı yanlışlıkla Onikinci Şuâ'nın yanına yazar; tarih Onbirinci Şuâ satırındandır."
   },
   "sualar/12": {
    "date": "1944",
    "place": "Denizli Hapsi",
    "language": "Türkçe",
-   "source": "kastamonur",
+   "source": "kastamonur.com",
    "note": "Hayrat 12–13. Şuâlar için 1943–1944 der."
   },
   "sualar/13": {
    "date": "1943–1944",
    "place": "Denizli Hapsi",
    "language": "Türkçe",
-   "source": "kastamonur"
+   "source": "kastamonur.com"
   },
   "sualar/14": {
    "date": "1948–1949",
    "place": "Afyon Hapsi",
    "language": "Türkçe",
-   "source": "kastamonur",
+   "source": "kastamonur.com",
    "note": "Hayrat listesi 1949 der."
   },
   "sualar/15": {
    "date": "1949",
    "place": "Afyon Hapsi",
    "language": "Türkçe",
-   "source": "kastamonur"
+   "source": "kastamonur.com"
   },
   "kizil-icaz-arabi": {
    "date": "1899",
    "language": "Arapça",
-   "source": "kastamonur",
+   "source": "kastamonur.com",
    "note": "İlk baskı 1921."
   },
   "talikat-arabi": {
    "date": "1899–1906",
    "language": "Arapça",
-   "source": "kastamonur",
-   "note": "kastamonur: \"1899–1906 yılları arasında\"."
+   "source": "kastamonur.com",
+   "note": "kastamonur.com: \"1899–1906 yılları arasında\"."
   },
   "talikat": {
    "date": "1899–1906",
    "language": "Arapça",
-   "source": "kastamonur",
+   "source": "kastamonur.com",
    "note": "Metnimiz tercümedir."
   },
   "divan-i-harb-i-orfi": {
    "date": "1909",
    "source": "eser",
-   "note": "Eserin künyesi; kastamonur da aynı. İlk baskı 1911."
+   "note": "Eserin künyesi; kastamonur.com da aynı. İlk baskı 1911."
   },
   "nutuk": {
    "date": "1908–1909",
-   "source": "kastamonur",
-   "note": "kastamonur'un öbür listesi ve Enstitü 1911 der; nutukların kendisi 1908 hürriyet ilânına bağlıdır."
+   "source": "kastamonur.com",
+   "note": "kastamonur.com'un öbür listesi ve Enstitü 1911 der; nutukların kendisi 1908 hürriyet ilânına bağlıdır."
   },
   "muhakemat": {
    "date": "1911",
    "language": "Türkçe",
-   "source": "kastamonur",
+   "source": "kastamonur.com",
    "note": "İlk baskı 1911; Badıllı 1921 der."
   },
   "teshisul-illet-zeyli": {
    "date": "1911",
    "language": "Arapça",
-   "source": "kastamonur",
+   "source": "kastamonur.com",
    "note": "Teşhîsü'l-İllet. Metnimiz tercümedir."
   },
   "hutbe-i-samiye": {
    "date": "1911",
    "source": "eser",
-   "note": "Eserin künyesi; kastamonur da aynı."
+   "note": "Eserin künyesi; kastamonur.com da aynı."
   },
   "munazarat": {
    "date": "1911",
@@ -932,14 +943,14 @@
    "date": "1914–1916",
    "place": "Birinci Dünya Savaşı, doğu cephesi",
    "language": "Arapça",
-   "source": "kastamonur",
+   "source": "kastamonur.com",
    "note": "Baskı 1918 (İstanbul). Eser: \"birinci senesinde, cebhe-i harpte\". Metnimiz Abdülmecid Nursî'nin tercümesidir."
   },
   "isaratul-icaz-arabi": {
    "date": "1914–1916",
    "place": "Birinci Dünya Savaşı, doğu cephesi",
    "language": "Arapça",
-   "source": "kastamonur",
+   "source": "kastamonur.com",
    "note": "Baskı 1918 (İstanbul). TDV: Pasinler cephesi. Metinde tebyiz notu: 19 Şubat 1331."
   },
   "nokta": {
@@ -947,33 +958,33 @@
    "place": "İstanbul",
    "language": "Türkçe",
    "source": "eser",
-   "note": "Eserin künyesi Hicrî 1337. Yer kastamonur: Darü'l-Hikmet'te iken."
+   "note": "Eserin künyesi Hicrî 1337. Yer kastamonur.com: Darü'l-Hikmet'te iken."
   },
   "sunuhat": {
    "date": "1920",
    "place": "İstanbul",
    "language": "Türkçe",
    "source": "eser",
-   "note": "Eserin künyesi; yer kastamonur: Darü'l-Hikmet'te iken."
+   "note": "Eserin künyesi; yer kastamonur.com: Darü'l-Hikmet'te iken."
   },
   "hutuvat-i-sitte": {
    "date": "1920",
    "place": "İstanbul",
    "source": "eser",
-   "note": "Eserin künyesi. kastamonur'un öbür listesi ve Enstitü 1922 der; takdimi 1920–1923 der."
+   "note": "Eserin künyesi. kastamonur.com'un öbür listesi ve Enstitü 1922 der; takdimi 1920–1923 der."
   },
   "hakikat-cekirdekleri": {
    "date": "1920",
    "place": "İstanbul",
    "language": "Türkçe",
-   "source": "kastamonur",
+   "source": "kastamonur.com",
    "note": "Yer: Darü'l-Hikmet'te iken."
   },
   "hakikat-cekirdekleri-2": {
    "date": "1921",
    "place": "İstanbul",
    "language": "Türkçe",
-   "source": "kastamonur",
+   "source": "kastamonur.com",
    "note": "Yer: Darü'l-Hikmet'te iken."
   },
   "tuluat": {
@@ -981,20 +992,20 @@
    "place": "İstanbul",
    "language": "Türkçe",
    "source": "eser",
-   "note": "Eserin künyesi Hicrî 1339. Yer kastamonur: Darü'l-Hikmet'te iken."
+   "note": "Eserin künyesi Hicrî 1339. Yer kastamonur.com: Darü'l-Hikmet'te iken."
   },
   "rumuz": {
    "date": "1921",
    "place": "İstanbul",
    "language": "Türkçe",
    "source": "eser",
-   "note": "Eserin künyesi Hicrî 1339. Yer kastamonur: Darü'l-Hikmet'te iken."
+   "note": "Eserin künyesi Hicrî 1339. Yer kastamonur.com: Darü'l-Hikmet'te iken."
   },
   "isarat": {
    "date": "1921",
    "place": "İstanbul",
    "source": "eser",
-   "note": "Eserin künyesi Hicrî 1339. Yer kastamonur: Darü'l-Hikmet'te iken."
+   "note": "Eserin künyesi Hicrî 1339. Yer kastamonur.com: Darü'l-Hikmet'te iken."
   },
   "suaat-i-marifetin-nebi": {
    "date": "1921",
@@ -1006,12 +1017,12 @@
    "date": "1921",
    "place": "İstanbul",
    "language": "Türkçe",
-   "source": "kastamonur",
+   "source": "kastamonur.com",
    "note": "Eser: \"Eski Said'in en son te'lifi\", \"yirmi gün Ramazan'da\". Yer: Darü'l-Hikmet'te iken."
   },
   "nurun-ilk-kapisi": {
    "date": "1925",
-   "source": "kastamonur"
+   "source": "kastamonur.com"
   },
   "vukufsuz-ehl-i-vukufa-cevap": {
    "date": "1953",
@@ -1029,40 +1040,40 @@
    "place": "İstanbul, Ankara",
    "language": "Arapça",
    "source": "hayrat",
-   "note": "kastamonur da aynı."
+   "note": "kastamonur.com da aynı."
   },
   "el-mesnevi-el-arabi/katre": {
    "date": "1922",
    "language": "Arapça",
-   "source": "kastamonur"
+   "source": "kastamonur.com"
   },
   "el-mesnevi-el-arabi/habbe": {
    "date": "1922",
    "place": "Ankara",
    "language": "Arapça",
-   "source": "kastamonur",
+   "source": "kastamonur.com",
    "note": "Yer eserin fihristinden."
   },
   "el-mesnevi-el-arabi/zerre": {
    "date": "1922",
    "language": "Arapça",
-   "source": "kastamonur"
+   "source": "kastamonur.com"
   },
   "el-mesnevi-el-arabi/semme": {
    "date": "1922",
    "language": "Arapça",
-   "source": "kastamonur"
+   "source": "kastamonur.com"
   },
   "el-mesnevi-el-arabi/zuhre": {
    "date": "1923",
    "language": "Arapça",
-   "source": "kastamonur"
+   "source": "kastamonur.com"
   },
   "el-mesnevi-el-arabi/hubab": {
    "date": "1923",
    "place": "Ankara",
    "language": "Arapça",
-   "source": "kastamonur",
+   "source": "kastamonur.com",
    "note": "Yer eserin fihristinden."
   },
   "el-mesnevi-el-arabi/nokta": {
@@ -1077,40 +1088,40 @@
    "place": "İstanbul, Ankara",
    "language": "Arapça",
    "source": "hayrat",
-   "note": "kastamonur da aynı. Metnimiz tercümedir: tarih Arapça aslının (el-Mesnevî el-Arabî), Türkçe tercümenin tarihi değildir."
+   "note": "kastamonur.com da aynı. Metnimiz tercümedir: tarih Arapça aslının (el-Mesnevî el-Arabî), Türkçe tercümenin tarihi değildir."
   },
   "mesnevi-i-nuriye/katre": {
    "date": "1922",
    "language": "Arapça",
-   "source": "kastamonur"
+   "source": "kastamonur.com"
   },
   "mesnevi-i-nuriye/habbe": {
    "date": "1922",
    "place": "Ankara",
    "language": "Arapça",
-   "source": "kastamonur",
+   "source": "kastamonur.com",
    "note": "Yer eserin fihristinden."
   },
   "mesnevi-i-nuriye/zerre": {
    "date": "1922",
    "language": "Arapça",
-   "source": "kastamonur"
+   "source": "kastamonur.com"
   },
   "mesnevi-i-nuriye/semme": {
    "date": "1922",
    "language": "Arapça",
-   "source": "kastamonur"
+   "source": "kastamonur.com"
   },
   "mesnevi-i-nuriye/zuhre": {
    "date": "1923",
    "language": "Arapça",
-   "source": "kastamonur"
+   "source": "kastamonur.com"
   },
   "mesnevi-i-nuriye/hubab": {
    "date": "1923",
    "place": "Ankara",
    "language": "Arapça",
-   "source": "kastamonur",
+   "source": "kastamonur.com",
    "note": "Yer eserin fihristinden."
   },
   "mesnevi-i-nuriye/nokta": {
@@ -1124,39 +1135,46 @@
    "date": "1926–1935",
    "place": "Barla",
    "language": "Türkçe",
-   "source": "kastamonur",
+   "source": "kastamonur.com",
    "note": "Hayrat 1927–1935 der. Sonundaki bir kısım Kastamonu ve Emirdağ mektuplarıdır."
   },
   "kastamonu-lahikasi": {
    "date": "1936–1943",
    "place": "Kastamonu",
    "language": "Türkçe",
-   "source": "kastamonur"
+   "source": "kastamonur.com"
   },
   "emirdag-lahikasi": {
    "date": "1944–1960",
    "place": "Emirdağ",
    "language": "Türkçe",
-   "source": "kastamonur",
+   "source": "kastamonur.com",
    "note": "Hayrat: ikinci ciltte son Isparta hayatı da var."
   },
   "emirdag-lahikasi/emirdag-lahikasi-1": {
    "date": "1944–1947",
    "place": "Emirdağ",
    "language": "Türkçe",
-   "source": "kastamonur"
+   "source": "kastamonur.com"
   },
   "emirdag-lahikasi/emirdag-lahikasi-2": {
    "date": "1949–1960",
    "place": "Emirdağ, Isparta",
    "language": "Türkçe",
-   "source": "kastamonur"
+   "source": "kastamonur.com"
   },
   "sikke-i-tasdik-i-gaybi": {
    "date": "1943",
    "place": "Kastamonu",
    "source": "hayrat",
    "note": "Derleme tarihi; içindeki risaleler kendi tarihlerini taşır."
+  },
+  "sikke-i-tasdik-i-gaybi/risale-i-nurdan-parlak-fikralar-ve-2/huve-nuktesi": {
+   "date": "1946–1947",
+   "place": "Emirdağ",
+   "language": "Türkçe",
+   "source": "proje",
+   "note": "Sonradan eklenmiş bir Emirdağ mektubudur, üst risalenin tarihini almaz. Tarih proje kaydından (2026-12-06); yer, nüktenin Emirdağ Lâhikası'ndaki mektupla gönderilmesinden."
   },
   "asa-yi-musa": {
    "date": "1945",

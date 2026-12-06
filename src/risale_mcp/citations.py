@@ -268,7 +268,11 @@ CITE_NOTE = ("Finish the answer with a Kaynaklar list made of these bibliography
              "every quotation with its source's number, e.g. [1]. List only sources the answer uses. Sources outside the works (web pages, other books) "
              "go in a separate list after Kaynaklar, never in it. Quote only words checked here: a quotation from a "
              "sentence outside these sources, or one you add after this call, needs cite again. If a source has a "
-             "problem, fix it and call cite again.")
+             "problem, fix it and call cite again. "
+             # K16.1 (B18, 2026-12-06): not "renumber etme" deyip ikinci bağdaştırıcıyı anmıyordu; model numaraları
+             # ya çakıştırıyor ya kendi başına değiştiriyordu (NS84, MF85, KZ113, MT114). Hadis sunucusunda aynısı.
+             "If the answer also has sources from another connector's cite, do not renumber: call this cite again "
+             "with first set to the number after the last one used, so the answer keeps one Kaynaklar list.")
 
 
 class CitationChecker:
