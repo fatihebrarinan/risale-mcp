@@ -79,11 +79,11 @@ Haber ve kararlar ilgili işin maddesine ya da "Bekleyen"e yazılır. `tests/tes
 `KAYIT.md` › "Sıradaki'nin notları".
 - **Şu an: D17** (sohbette hafif talimat ve düşük çaba): D17.1–D17.4 bitti, hafif talimat ve çaba `low` sohbetin
   varsayılanı, yayında (2026-12-05, `2e6711b`). Sırada D17.5 (model karşılaştırması: aynı ölçü seti ve hafif
-  talimatla DeepSeek Flash, DeepSeek V4 Pro, GPT-6 Luna, Sonnet 5.5): ölçüm bitti. Kullanıcı DeepSeek Flash'ı çok
-  beğendi, Sonnet ve V4 Pro'yu parasına değmez buldu, ama karar kullanımla verilecek: D17.6 (kendi hesabında model
-  seçimi) yazıldı, yayın onayı bekleniyor.
-  D18 (kısa cevap, fıkıh, mezhep) D17'den sonra. B18 üçüncü sırada: B18.1 yayında (2026-12-03, `95efc1d`), sırada veri paketi çatalı (B18.2) ve B18.3'ün kararları.
-- **Kullanıcıdan beklenen:** D17.6'nın yayın onayı, sonra sohbeti kendi hesabında modelleri seçerek kullanmak; E9/E10'un Yenilikler taslağı (`yenilikler/2026-12-02-siyer-ve-fikih`); A6'nın okuması (lab.ayinedar.org › Okumalar › `a6-orneklem`: her tefsirden 6 lemma ve
+  talimatla DeepSeek Flash, DeepSeek V4 Pro, GPT-6 Luna, Sonnet 5.5): ölçüm bitti. Kullanıcı kullanarak DeepSeek
+  Flash'ı seçti (2026-12-06). D17.7 ölçüldü: aynı Flash OpenRouter'da DeepInfra (yedek Cloudflare) ≈%37 ucuz,
+  kalite aynı, medyanda ≈9 sn yavaş (`or-flash`). Sırada varsayılan modelin kararı ve gizlilik sayfaları. Sıra (kullanıcının kararı, 2026-12-06): D17 → B18 (önce
+  B18.3'ün her kararına öneri) → B19 → D18 (DeepSeek'e göre yeniden) → DeepSeek ile okuma turları (kimlik başlarken).
+- **Kullanıcıdan beklenen:** D17.7'nin dalının master'a alınması ve `.env.sunucu`'ya `OPENROUTER_API_KEY`; DeepSeek'in okuyucuların varsayılanı olup olmayacağı (gizlilik sayfaları onunla); E9/E10'un Yenilikler taslağı (`yenilikler/2026-12-02-siyer-ve-fikih`); A6'nın okuması (lab.ayinedar.org › Okumalar › `a6-orneklem`: her tefsirden 6 lemma ve
   Elmalılı'dan 12 paragraf); `b3-sinir-kor` okuması artık gerekmiyor (model bölmesi bırakıldı). İki duyuru taslağı okunup yayımlanır (önizleme lab.ayinedar.org › Okumalar › Yazı
   taslakları; `python3 scripts/site-uret.py yayinla yenilikler/<ad> --gonder`): `arapca-metnin-turkcesi`,
   `eski-kelimelerin-anlami`, `konunun-gectigi-yerler`. "Bekleyen"deki cevaplar gelince haber; dizin metinleri başvurular sonuçlanınca
@@ -114,9 +114,10 @@ Tefsir verisine D5 kuyruğu durunca tek dokunuş (B3, E6): D5 2026-11-30'da bitt
 | Sıra | Kimlik | İş | Eski adı |
 |---:|---|---|---|
 | 1 | D17 | Sohbette hafif talimat ve düşük çaba (biçim kuralları kalkınca, çaba düşünce; model karşılaştırması ayrı adım) | |
-| 2 | D18 | Sohbette kısa cevap, fıkıhta kitabın hükmü, hatırlanan mezhep | |
-| 3 | B18 | Gece turlarının (B16 Tur 4–30) kararları ve düzeltmeleri: yayın, veri paketi, 27 karar | |
-| 4 | B19 | Hadis tarafında ertelenenler: künye kuralları, Tirmizî'nin hükmü, çözülmeyen bağlar, eşleme | |
+| 2 | B18 | Gece turlarının (B16 Tur 4–30) kararları ve düzeltmeleri: yayın, veri paketi, 27 karar | |
+| 3 | B19 | Hadis tarafında ertelenenler: künye kuralları, Tirmizî'nin hükmü, çözülmeyen bağlar, eşleme | |
+| 4 | D18 | Fıkıhta kitabın hükmü ve hatırlanan mezhep (DeepSeek'le önce ölçü) | |
+| 4a | — | DeepSeek ile okuma turları (B16'nın düzeni, yalnız sohbet yolu; kimlik başlarken alınır) | |
 | 5 | S13.19.4 | Defter: alıntıyı kişisel deftere kaydetmek | S13 (9) |
 | 6 | S13.19.5 | Okuma platformuyla bağ ("bu bölüm hakkında sor") | S13 (6) |
 | 7 | S13.19.6 | Cevap uzunluğu: kısa ya da ayrıntılı | S13 (9) |
@@ -226,22 +227,52 @@ Tefsir verisine D5 kuyruğu durunca tek dokunuş (B3, E6): D5 2026-11-30'da bitt
     tura ve kullanım satırına girer. Öbür hesaplar değişmez (sunucu isteklerindeki modeli reddeder), gizlilik
     sayfaları değişmez. "Başka modelle yeniden sor" düğmesi yok. Arapçanın Türkçesi Haiku'da kalır. Kullanımdan
     sonra karar: varsayılan model değişirse gizlilik sayfaları da değişir (DeepSeek veriyi Çin'de saklar).
-- D18 **Sohbette kısa cevap, fıkıhta kitabın hükmü, hatırlanan mezhep** (kullanıcının kararları, 2026-12-03;
-  D17'den 2026-12-05'te ayrıldı, D17'nin hafif talimatının üzerine kurulur). Ayrım: **net cevap hüküm değildir.**
-  Model kendi ağzından hüküm vermez, tefsir yapmaz, hadise derece vermez, ama eserin ve kitabın açık cevabını açıkça
-  söyler. Kullanıcının teşhisi: basit soruda bile "hüküm veremem" deyip âlime ya da müftüye yönlendiriyor ("Hadi
-  Âyinedâr'a soralım" bir tartışmayı bitirmiyor).
-  - (1) Cevabın en başında **"kısa cevap"** durur (soruyu birkaç cümlede cevaplar, eserin ya da kitabın sözüne
-    dayanır), geri kalanı ayrıntıdır. Her soru kısa cevapla açıklanamaz. Tıklayınca açılan ayrıntı ileride
-    (S13.19.6).
+    Kullanıcı kullanarak DeepSeek Flash'ı seçti (2026-12-06).
+  - D17.7 **DeepSeek Flash OpenRouter'da** (kullanıcının kararı, 2026-12-06: "daha ucuz olması için"; karşılaştırmayı
+    kullanıcı okumaz, oturum inceler, hız da ölçülür). OpenRouter'da DeepSeek'in kendisi aynı fiyatta ($0.15/$0.60),
+    ucuzluk üçüncü taraf barındırıcılardan; çoğu fp8 ya da fp4 sıkıştırılmış. Girdinin ≈%89'u önbellekten okunuyor
+    (D17.5: 27 cevapta ≈4,8 milyon token): önbellek tutmazsa maliyet üç katına çıkar, bu yüzden uçlar sabit, yedeğe
+    düşme yalnız ölçülen uçlar arasında, fp4 ve `flex` katmanı yok (DeepInfra'nın $0.078/$0.235'i `flex`, istek
+    bekliyor), Çin şirketleri yok (Baidu, StreamLake), `zdr` şart (DeepSeek'in kendisi bu süzgeçten geçmiyor).
+    Ölçülen uçlar: DeepInfra fp8, Cohere fp8, Cloudflare, Tenstorrent fp8; karşılaştırma için DeepSeek'in kendisi
+    aynı saatte yeniden. Bağlantı `saglayici.py` (`or-*` modelleri), fiyatlar ve %5,5 komisyon `sohbet.PRICES`,
+    `OPENROUTER_FEE`; `sohbet dene` önbellek sayılarını da yazar. Klasörler `data/interim/d17/openrouter.txt`.
+    - **Ölçüm** (2026-12-06 pazar, beşi aynı anda, 27 cevap her biri): medyan süre, p90, toplam maliyet (komisyon
+      dahil), önbellek payı, doğrulanamayan alıntı, medyan kelime: DeepSeek'in kendisi 42 sn, 54 sn, 0,188 $, %90, 6,
+      865; DeepInfra 51 sn, 67 sn, 0,118 $, %89, 1, 751; Cloudflare 64 sn, 83 sn, 0,108 $, %87, 1, 811; Cohere 100 sn,
+      132 sn, 0,115 $, %88, 0, 902 (çıktı tokenı 1,5 katı: çabayı uygulamıyor gibi); Tenstorrent 95 sn, 165 sn,
+      0,091 $, %86, 6, 813. Hata yok, kesilen tur yok, yabancı harf yok.
+    - **İnceleme** (oturum): doğrulanamayan alıntıların hepsi modelin davranışı, sıkıştırma izi değil: satır içinde
+      tırnaklı serbest aktarma, iki cümleyi birleştiren alıntı, aracın "…" ile kestiği hadisi ezberden tamamlamak,
+      bab başlığının tırnağa alınması, Şuayb el-Arnaût'un notunu rivayetin sözü gibi vermek; hepsi DeepSeek'in
+      kendisinde de var. Onarılan alıntı sayısı benzer (DeepSeek 6, uçlar 2–7). Aynı modelin iki koşusu arasında
+      doğrulanamayan sayısı 2 ile 6 arasında oynuyor: 27 cevapla fark ölçülemez. Cevapların başı yan yana okundu:
+      kuruluş, Türkçe, kaynak kullanımı aynı.
+    - **Karar** (oturumun önerisi): `or-flash` = DeepInfra fp8 birincil, Cloudflare yedek (Cohere ve Tenstorrent
+      yavaş). Maliyet ≈%37 düşük, yoğun saat zammı yok (DeepSeek'in kendisi o saatlerde iki katı), soru Çin'e gitmez,
+      `zdr`. Bedeli medyanda ≈9 sn. `or-flash` izinli hesabın seçicisinde ("DeepSeek Flash (OpenRouter)"); sunucuda
+      çalışması için `.env.sunucu`'ya `OPENROUTER_API_KEY`. Sırada varsayılan modelin kararı ve gizlilik sayfaları
+      (OpenRouter ve DeepInfra/Cloudflare yeni üçüncü taraflar). Ölçülen yeni hata türleri (bab başlığı, "…"dan
+      sonrası ezberden, notu rivayet gibi vermek) DeepSeek turlarının girdisidir.
+- D18 **Fıkıhta kitabın hükmü ve hatırlanan mezhep** (kullanıcının kararları, 2026-12-03; D17'den 2026-12-05'te
+  ayrıldı; 2026-12-06'da yeniden: Haiku'ya ve onun eksiklerine göre yazılmıştı, DeepSeek daha net görünüyor, kısa
+  cevap S13.19.6'ya gitti). Ayrım: **net cevap hüküm değildir.** Model kendi ağzından hüküm vermez, tefsir yapmaz,
+  hadise derece vermez, ama eserin ve kitabın açık cevabını açıkça söyler. Kullanıcının teşhisi (Haiku ile): basit
+  soruda bile "hüküm veremem" deyip âlime ya da müftüye yönlendiriyor ("Hadi Âyinedâr'a soralım" bir tartışmayı
+  bitirmiyor). Not (2026-12-06): yönlendirme yalnız modelin huyu değil, talimatta da var: `sohbet.GENERAL_SHAPE`'in
+  kapsam maddesi hüküm soran soruda "mezhebe ve duruma bağlıdır" deyip müftüye yönlendirmeyi istiyor. D17 setinde
+  fıkıh sorusu yok, orada Haiku bir yerde "kesin hüküm vermek … sınırımın dışında" dedi, DeepSeek'in yönlendirmeleri
+  yerindeydi (hekim, hoca).
+  - (1) **Önce ölçü:** bugünkü talimatla DeepSeek'e fıkıh soruları (`tests/golden/siyer_fikih_sorular.json`, fetva
+    tuzaklı) ve D17 seti. Bakılan: kitabın hükmü başta ve açık mı, yönlendirme yalnız kişiye özel karmaşık durumda mı,
+    kendi hükmü var mı. Yeterliyse talimata yalnız kullanıcının 2026-12-03 kararı girer (aşağıda), yeni kural yığılmaz.
   - (2) Fıkıhta kişisel soru da kitapların net hükmüyle cevaplanır ("Hanefî mezhebinde bozar [1]"), müftüye
     yönlendirme yalnız karmaşık, kişiye özel durumlarda (miras hesabı, boşanma gibi) kalır. Sohbetin kuralı kendisinin
     (`sohbet.GENERAL_SHAPE`'in kapsam maddesi ve `SHAPE`'in "personal or legal rulings"i), ortak blokta değil: klasik
     eklentisinin 7. maddesi (`server.py`, "their own case" müftüye) ayrıdır, değişmesi ayrı karar.
-  - (3) **Mezhep** kullanıcıya bir kez sorulur ve hatırlanır, o mezhep önce gelir, öbürleri istenirse. Hesapta
-    saklanacaksa saklanan veri değişir: sohbetin ve çatının gizlilik sayfaları da değişir (hesapsız okuyucu için
-    tarayıcıda).
-  - Ölçü D17'nin setiyle, fıkıh soruları eklenerek.
+  - (3) **Mezhep** kullanıcıya bir kez sorulur ve hatırlanır, o mezhep önce gelir, öbürleri istenirse (modelden
+    bağımsız). Hesapta saklanacaksa saklanan veri değişir: sohbetin ve çatının gizlilik sayfaları da değişir (hesapsız
+    okuyucu için tarayıcıda).
 - B18 **Gece turlarının kararları ve düzeltmeleri** (kullanıcının kararları, 2026-12-03; B16 Tur 4–30'dan). Kararlar
   listesi `data/interim/b16/gece-20261203/kararlar.md` (K-numaraları oradaki maddeler), yayın notları
   `yayin-notlari.md`, araç farkının özeti `data/interim/b16/tur-27/arac-farki.md`. Yalnız izlenecekler (K4.3, K5.3,
@@ -317,7 +348,9 @@ Tefsir verisine D5 kuyruğu durunca tek dokunuş (B3, E6): D5 2026-11-30'da bitt
     S13.20'ye (B9 üzerinden), hadisin devamı E7'ye.
   - S13.19.4 Defter: alıntıyı kişisel deftere kaydetmek.
   - S13.19.5 Okuma platformuyla bağ ("bu bölüm hakkında sor").
-  - S13.19.6 Cevap uzunluğu: kısa ya da ayrıntılı.
+  - S13.19.6 Cevap uzunluğu: kısa ya da ayrıntılı. D18'den geldi (2026-12-06): cevabın başında "kısa cevap"
+    (soruyu birkaç cümlede, eserin ya da kitabın sözüne dayanarak), geri kalanı ayrıntı, tıklayınca açılır. Her soru
+    kısa cevapla açıklanamaz. DeepSeek'in cevapları uzun (D17.5'te medyan 777 kelime, Haiku 347).
 - E8 **Külliyatın Arapça tercümesi** (kullanıcının kararları, 2026-11-23; izin `docs/izinler.md`, geçmişi `KAYIT.md`; Sözler'e e-posta şimdilik
   gitmez, taslak `docs/e8-arapca-kulliyat-izin-epostasi.md` durur).
   Kaynak risaleoku'nun "كتب عربية" rafı (`data/raw/risaleoku_app/ar_*`, diskte; Türkçe risaleoku ciltleriyle aynı

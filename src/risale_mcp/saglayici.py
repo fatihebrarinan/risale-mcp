@@ -13,6 +13,12 @@ değişmez. Sağlayıcı modelin adından seçilir (`SOHBET_MODEL`):
   çağrıları `function_call`, sonuçları `function_call_output`) çevrilir; akış aynı olaylara (`text`) ve aynı son
   mesaja döner. Çaba `reasoning.effort`'a gider. `store: false`: modelin düşünme kaydı şifreli döner
   (`reasoning.encrypted_content`), son mesajda `openai_item` bloğu olarak durur ve sonraki turda geri verilir.
+- `or-*` (D17.7, 2026-12-06): aynı DeepSeek Flash (`deepseek/deepseek-v4.1-flash-1017`) OpenRouter'ın Anthropic
+  uyumlu adresinden, üçüncü taraf barındırıcılarda (`OPENROUTER_API_KEY`). `OpenRouterClient` model adını çevirir,
+  sağlayıcı tercihini ekler: yalnız `OPENROUTER`'daki uçlar (Çin dışı, fp8 ya da hassasiyeti belirtilmemiş; fp4 ve
+  `flex` katmanı yok), sıra sabit (önbellek aynı uçta kalsın), `zdr` (istemi saklamayan uç; DeepSeek'in kendisi bu
+  süzgeçten geçmez). Tek uçlu adlar ölçüm içindir, yedeğe düşmez. Önbellek kendiliğindendir, `input_tokens`
+  önbellekten okunanı saymaz (Anthropic'teki gibi). Fiyata OpenRouter'ın kredi komisyonu eklenir (`OPENROUTER_FEE`).
 
 **Okuyucular için değildir:** `sohbet serve`'ün varsayılan modeli Anthropic'in olmalıdır. Okuyucunun sorusu başka
 sağlayıcıya giderse sohbetin ve çatının gizlilik sayfaları değişmelidir (CLAUDE.md); DeepSeek veriyi Çin'de saklar.
@@ -30,10 +36,23 @@ from types import SimpleNamespace
 
 DEEPSEEK_URL = "https://api.deepseek.com/anthropic"
 OPENAI_URL = "https://api.openai.com/v1/responses"
-KEYS = {"anthropic": "ANTHROPIC_API_KEY", "deepseek": "DEEPSEEK_API_KEY", "openai": "OPENAI_API_KEY"}
+KEYS = {"anthropic": "ANTHROPIC_API_KEY", "deepseek": "DEEPSEEK_API_KEY", "openai": "OPENAI_API_KEY",
+        "openrouter": "OPENROUTER_API_KEY"}
+
+
+OPENROUTER_URL = "https://openrouter.ai/api"
+# D17.7: DeepSeek Flash'ın ölçülen sürümü (`deepseek-flash` = 1017) OpenRouter'da üçüncü taraf barındırıcılarla;
+# yalnız listelenen uçlar (Çin dışı, fp8 ya da belirtilmemiş), istem saklamayanlar (`zdr`), sıra önbellek için sabit
+OPENROUTER_SLUG = "deepseek/deepseek-v4.1-flash-1017"
+# Ölçüm (2026-12-06): DeepInfra birincil, Cloudflare yedek; Cohere ve Tenstorrent yavaş (medyan ≈100 sn)
+OPENROUTER = {"or-flash": ("deepinfra/fp8", "cloudflare"),
+              "or-flash-deepinfra": ("deepinfra/fp8",), "or-flash-cohere": ("cohere/fp8",),
+              "or-flash-cloudflare": ("cloudflare",), "or-flash-tenstorrent": ("tenstorrent/fp8",)}
 
 
 def provider(model: str) -> str:
+    if model.startswith("or-"):
+        return "openrouter"
     if model.startswith("deepseek-"):
         return "deepseek"
     if model.startswith(("gpt-", "o3", "o4")):
@@ -53,7 +72,25 @@ def client(model: str, timeout: dict):
     limits = anthropic.Timeout(timeout["total"], read=timeout["read"], connect=timeout["connect"])
     if name == "deepseek":
         return anthropic.AsyncAnthropic(api_key=key, base_url=DEEPSEEK_URL, timeout=limits)
+    if name == "openrouter":
+        return OpenRouterClient(anthropic.AsyncAnthropic(api_key=key, base_url=OPENROUTER_URL, timeout=limits))
     return anthropic.AsyncAnthropic(timeout=limits)
+
+
+class OpenRouterClient:
+    """D17.7: OpenRouter'ın Anthropic uyumlu adresi; model adı OpenRouter'ınkine çevrilir, sağlayıcı tercihi eklenir."""
+
+    def __init__(self, inner):
+        self.inner = inner
+        self.messages = SimpleNamespace(stream=self._stream)
+
+    def _stream(self, **params):
+        endpoints = OPENROUTER[params["model"]]
+        prefs = {"order": list(endpoints), "only": list(endpoints), "allow_fallbacks": len(endpoints) > 1,
+                 "zdr": True}
+        params = {**params, "model": OPENROUTER_SLUG,
+                  "extra_body": {**params.get("extra_body", {}), "provider": prefs}}
+        return self.inner.messages.stream(**params)
 
 
 # ---------------------------------------------------------------- OpenAI uyarlayıcısı (Responses API)

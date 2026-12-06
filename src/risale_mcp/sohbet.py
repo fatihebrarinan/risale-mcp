@@ -130,13 +130,24 @@ PRICES = {"claude-haiku-5-5": ((0.10, 0.50), (0.50, 2.50), 100_000),
           "claude-sonnet-5-5": ((2.00, 10.00), (2.00, 10.00), 10**9),
           "deepseek-flash": ((0.15, 0.60), (0.15, 0.60), 10**9),
           "deepseek-v4-pro": ((0.66, 1.98), (0.66, 1.98), 10**9),
-          "gpt-6-luna": ((0.10, 0.50), (0.10, 0.50), 10**9)}
+          "gpt-6-luna": ((0.10, 0.50), (0.10, 0.50), 10**9),
+          # D17.7: OpenRouter'da aynı Flash, uç başına (OpenRouter'ın uç listesinden, 2026-12-06); `or-flash`
+          # sıradaki ilk uçla hesaplanır. Kredi yüklemesindeki komisyon `OPENROUTER_FEE`.
+          "or-flash": ((0.098, 0.294), (0.098, 0.294), 10**9),
+          "or-flash-deepinfra": ((0.098, 0.294), (0.098, 0.294), 10**9),
+          "or-flash-cohere": ((0.045, 0.27), (0.045, 0.27), 10**9),
+          "or-flash-cloudflare": ((0.075, 0.30), (0.075, 0.30), 10**9),
+          "or-flash-tenstorrent": ((0.051, 0.25), (0.051, 0.25), 10**9)}
+OPENROUTER_FEE = 1.055
 CACHE_WRITE, CACHE_READ = 1.25, 0.10
 # D17.6 (kullanıcının kararı, 2026-12-05): izinli hesap (`SOHBET_MODEL_SECEN`) cevabı hangi modelle alacağını seçer;
 # öbür herkes varsayılanla (`MODEL`) sorar, sorusu Anthropic dışına gitmez. Sıra sayfadaki sıradır.
-CHOOSABLE = {"claude-haiku-5-5": "Haiku", "deepseek-flash": "DeepSeek Flash", "gpt-6-luna": "GPT-6 Luna"}
+CHOOSABLE = {"claude-haiku-5-5": "Haiku", "deepseek-flash": "DeepSeek Flash",
+             "or-flash": "DeepSeek Flash (OpenRouter)", "gpt-6-luna": "GPT-6 Luna"}     # D17.7
 # Anthropic dışında önbelleğe yazma ek ücretsiz; okuma oranı modelin kendi fiyatından (0,003/0,15; 0,022/0,66; 0,01/0,10)
-CACHE_RATES = {"deepseek-flash": (1.0, 0.02), "deepseek-v4-pro": (1.0, 1 / 30), "gpt-6-luna": (1.0, 0.10)}
+CACHE_RATES = {"deepseek-flash": (1.0, 0.02), "deepseek-v4-pro": (1.0, 1 / 30), "gpt-6-luna": (1.0, 0.10),
+               "or-flash": (1.0, 0.03), "or-flash-deepinfra": (1.0, 0.03), "or-flash-cohere": (1.0, 0.0556),
+               "or-flash-cloudflare": (1.0, 0.04), "or-flash-tenstorrent": (1.0, 0.0412)}
 DEEPSEEK_PEAK = ((1, 4), (6, 10))     # UTC saatleri, pazartesi–cuma (Çin'in resmî tatilleri hariç; hesaba katılmaz)
 
 INLINE_QUOTE = re.compile(r"[\"“]([^\"“”]{8,})[\"”]\s*$")
@@ -1935,8 +1946,9 @@ def cost(model: str, usage) -> float:
     if model.startswith("deepseek-") and deepseek_peak():
         inp, out = inp * 2, out * 2
     rate_write, rate_read = CACHE_RATES.get(model, (CACHE_WRITE, CACHE_READ))
-    return (usage.input_tokens * inp + write * inp * rate_write + read * inp * rate_read
-            + usage.output_tokens * out) / 1e6
+    fee = OPENROUTER_FEE if model.startswith("or-") else 1.0
+    return fee * (usage.input_tokens * inp + write * inp * rate_write + read * inp * rate_read
+                  + usage.output_tokens * out) / 1e6
 
 
 @dataclass

@@ -105,6 +105,25 @@ def test_cost():
     assert sohbet.cost("claude-haiku-5-5", usage) == pytest.approx(expected)
 
 
+def test_openrouter_cost_and_request():
+    """D17.7: OpenRouter'da önbellek yazma ek ücretsiz, okuma ucun oranıyla, hepsine komisyon; istek modeli çevirir."""
+    usage = NS(input_tokens=1000, output_tokens=500, cache_creation_input_tokens=None, cache_read_input_tokens=20000)
+    expected = 1.055 * (1000 * 0.045 + 20000 * 0.045 * 0.0556 + 500 * 0.27) / 1e6
+    assert sohbet.cost("or-flash-cohere", usage) == pytest.approx(expected)
+
+    from risale_mcp import saglayici
+    seen = {}
+    inner = NS(messages=NS(stream=lambda **params: seen.update(params) or "stream"))
+    client = saglayici.OpenRouterClient(inner)
+    assert saglayici.provider("or-flash") == "openrouter"
+    assert client.messages.stream(model="or-flash", max_tokens=10, messages=[]) == "stream"
+    assert seen["model"] == saglayici.OPENROUTER_SLUG
+    prefs = seen["extra_body"]["provider"]
+    assert prefs["zdr"] and prefs["allow_fallbacks"] and prefs["only"] == prefs["order"] == list(saglayici.OPENROUTER["or-flash"])
+    client.messages.stream(model="or-flash-deepinfra", messages=[])
+    assert seen["extra_body"]["provider"]["allow_fallbacks"] is False      # tek uçta yedeğe düşmez
+
+
 # ------------------------------------------------------------ sahte istemciyle döngü
 
 def text_block(text):
@@ -1756,6 +1775,7 @@ def test_model_choice(library, tmp_path, monkeypatch):
     monkeypatch.setenv("ANTHROPIC_API_KEY", "x")
     monkeypatch.setenv("DEEPSEEK_API_KEY", "x")
     monkeypatch.setenv("OPENAI_API_KEY", "")
+    monkeypatch.setenv("OPENROUTER_API_KEY", "")
     store = Store(tmp_path / "s.db")
     for email in ("a@b.co", "c@d.co"):
         code, _ = store.new_code(email, 10)

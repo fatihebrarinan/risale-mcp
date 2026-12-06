@@ -80,7 +80,8 @@ async def converse(chat, conversation: dict) -> dict:
             "markdown": done and done["markdown"], "raw": done and done["raw"], "sources": done and done["sources"],
             "checks": done and done["checks"],
             "usage": {"cost": round(tally.cost, 5), "rounds": tally.rounds, "tools": tally.tools,
-                      "input": tally.input, "output": tally.output}})
+                      "input": tally.input, "output": tally.output,       # D17.7: önbellek ayrı sayılır
+                      "cache_read": tally.cache_read, "cache_write": tally.cache_write}})
         if done is None:
             break
         history.append({"q": question, "a": done["raw"], "r": done["reads"]})
