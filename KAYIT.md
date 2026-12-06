@@ -536,7 +536,8 @@ ve sırası `docs/tefsir-pilot-degerlendirme.md` "Nihai adım listesi"nde.
   arasında `parallel` (eser ve bölüm). K18.1 12 kelimeden uzun ara başlık kaynakçada kısalır (bütün sunucular).
 - **Künye:** K27.4 `telif.json`'da "kastamonur" → "kastamonur.com". K24.2 Hüve Nüktesi 1946–1947, Emirdağ
   (kullanıcının bilgisi). Sonradan eklenen öbür bölümlerin aday listesi `k24-sonradan-eklenenler.md` (156 aday,
-  gürültülü), kullanıcı okuyacak.
+  gürültülü) çıkarıldı, sonra bırakıldı (kullanıcının kararı, 2026-12-06): yalnız telif künyesini etkiler (üst
+  risaleden alınan tarih ve yer), soru seyrek, emeğe değmez. Okuma turlarında görülürse o bölüm tek başına düzeltilir.
 - **Arama:** K13.1 `search` bugünkü yazımı metnin yazımıyla da arar (sondaki t/d, p/b; metnin yazımı en az 5 kat
   sıksa, veriden; "kurt" hariç), sonuçta `spelling_variant`. `count_places` ve risale adları da. K27.3 sonuçsuz
   aramada ve `find_hadith`'te ذ↔د. `plain_words` `NEAR(…)` içini saymaz. K11.1 kod istemedi: kelime başı notu

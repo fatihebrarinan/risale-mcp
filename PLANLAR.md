@@ -88,7 +88,7 @@ Haber ve kararlar ilgili işin maddesine ya da "Bekleyen"e yazılır. `tests/tes
   (`docs/e5-dizin-metni-taslagi.md`); okuma platformunun karşılaması (`read.ayinedar.org/#/~hosgeldin`) ve ilk davetler
   (`scripts/sunucu.sh taslak davet <e-posta>`); E8.6 için
   Arapça okuyan bir denetçi.
-  B18.3'ün dalını master'a alma ve yayın onayı, K24.2 listesi (B18.3 maddesinde). B18.2'nin iki listesi gelince okuması (K29.1,
+  B18.3'ün dalını master'a alma ve yayın onayı (B18.3 maddesinde). B18.2'nin iki listesi gelince okuması (K29.1,
   K27.1). Elmalılı ve el-Bahru'l-Muhît'in Yenilikler duyurusu (kullanıcı düzenleyecek; tefsir sayfalarındaki
   anma önden gidebilir, kullanıcının kararı 2026-12-03).
 - **Tarihli hatırlatmalar:** ≈2026-12-02 sohbet denemesinin sonu: `sohbet usage` ve `geri-bildirim --days 7`
@@ -177,11 +177,11 @@ Tefsir verisine D5 kuyruğu durunca tek dokunuş (B3, E6): D5 2026-11-30'da bitt
     `worktree-b18-kararlar`; ayrıntı `KAYIT.md` › B18.3): K7.1, K16.1, K22.2, K22.3, K6.3, K18.1, K27.4, K24.2, K13.1,
     K27.3, K4.1, K29.2, K30.2, K12.1, K20.1, K30.1, K7.3, K9.4. Kalanlar:
     - Yayın: master'a alma ve `yayin.sh` kullanıcının onayıyla (araç çıktısı kaydının beklenen farkları `KAYIT.md`'de). Claude eklentisi yayına girmez (S4.7: dizinde kabul alana kadar).
-    - Kullanıcının okuyacağı: K24.2 sonradan eklenenler (lab › `b18-k24-2-sonradan-eklenenler.html`, 156 aday).
     - Karara bağlananlar (kullanıcı, 2026-12-06): K29.3 uygulanmaz (sayım: 22 uyarının 19'u düşerdi, en az 4'ü
       yerinde). K20.1'in listesi okundu (lab › `b18-k20-1-zeyl-listesi.html`): gönderme yalnız "zeyli olduğu asıl
       yer", yer tutucu göndermez (a), "X'in N'inci Y'si" X'in içindeki Y'ye ya da hiçbir yere (b), Emirdağ 50 ve
-      Şualar'daki zeyl bugünkü gibi (c, d). Birinci Söz'deki "havâle" göndermesi (`lemalar/14`) kalır.
+      Şualar'daki zeyl bugünkü gibi (c, d). Birinci Söz'deki "havâle" göndermesi (`lemalar/14`) kalır. K24.2'nin
+      sonradan eklenenler listesi bırakıldı (yalnız telif künyesini etkiler; görülürse tek tek düzeltilir).
     - K11.1 kod istemedi: kelime başı notu 2026-11-26'dan beri var, model uymadı; DeepSeek turlarına.
     - Yapılmayanlar: K26.1 (bırakıldı). Talimat değişmez: K4.2'de 7. maddenin kişiye uygulama yasağı kalır (ölçü:
       hükmü kitabın sözü olarak vermek serbest, okumadan, hafızadan vermek değil). DeepSeek turlarına bilinen hata
