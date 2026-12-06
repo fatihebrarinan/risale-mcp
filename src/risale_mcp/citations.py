@@ -48,7 +48,7 @@ from dataclasses import dataclass, field
 from risale_mcp import cite_dili
 from risale_mcp.catalog import Group
 from risale_mcp.headings import parse_heading
-from risale_mcp.library import MAX_CITED, REF_SEP, Library, LibraryError, cite, opening, unit_word
+from risale_mcp.library import INDEX_NOTE, MAX_CITED, REF_SEP, Library, LibraryError, cite, opening, unit_word
 from risale_mcp.normalize import parse_ordinal, search_words
 
 MAX_TITLE_WORDS = 12        # bir başlık en çok bu kadar kelime sayılır
@@ -697,6 +697,10 @@ class CitationChecker:
         if embedded := embedded_lines(self.library.embedded([r["id"] for r in rows]), quote):
             record["embedded"] = [{k: (cite_dili.embedded_line(e[k], lang) if k == "line" else e[k])
                                    for k in ("kind", "line", "hadith_support") if e.get(k)} for e in embedded]
+        # B18.4: fihristin özet satırı asıl bölümün metni değildir; atıf durmaz (fihristin kendisi sorulmuş olabilir)
+        if index_of := self.library._index_of(first["id"]).get("index_of"):
+            record["index_of"] = index_of
+            record["note"] = " ".join(filter(None, (record.get("note"), INDEX_NOTE)))
         record["status"] = "ok" if not problems else "problem"
         if problems:
             record["problem"] = " ".join(problems)

@@ -528,6 +528,20 @@ ve sırası `docs/tefsir-pilot-degerlendirme.md` "Nihai adım listesi"nde.
 
 #### Kimlikli işler (2026-11-09'dan sonra)
 
+**B18.4: Fihrist'in özet satırları** (2026-12-06, dal `worktree-b18-kararlar`; Tur 3 C7). Ciltlerin Fihrist'i (Sözler,
+Mektubat, Lem'alar, Şualar, Mesnevî; genelde 2.016 cümle) her bölümü bir iki cümleyle özetler, arama asıl metinle yan
+yana getiriyordu (AH19: Onyedinci Lem'a İkinci Nota yerine özet satırı alıntılandı). Fihrist cümlesi artık asıl bölümü
+gösterir (`index_of: {id, ref}`) ve sonuçta bir kez `index_note`: arama, anlamsal arama, `find_sentence`,
+`get_passage`, `read_section` (fihrist bölümü), `cite` (not düşer, durmaz: fihristin kendisi sorulmuş olabilir).
+Eşleme `library._index_target`: kimlik düz eşlenir (`lemalar/fihrist/lema-17/nota-02` → `lemalar/17/nota-02`), kökte
+sıra sayısı (`yirmidokuzuncu-lema-i-arabiye` → 29), baştaki numara (Mesnevî `1-lemalar`), ayrı eser (Lemeât, Hakikat
+Çekirdekleri) ya da başka eserde aynı adlı tek bölüm (Anglikan → Lemeât); alt yol bulunmazsa altında aynı adla biten
+tek düğüm, o da yoksa üst bölüm. 624 düğümden 512 tam, 111 üst bölüm, 1 yok (Medine'deki âlimin manzûmesi: benzer
+başlıklı başka mektuplar var, birebir değil, tahmin edilmez). Fihristelerin yazarı karışık olduğu için `authority`
+verilmez (kullanıcının kararı). Kimlik ve veri değişmez. Araç çıktısında fark: bir `search` sonucu `index_note` aldı.
+B18.3 yayında (2026-12-06, `5760d20`, beş hedef); klasikte K18.1'in kısalttığı `search` kaynakça satırı kullanıcının
+onayıyla beklenen sayıldı. B18.2'nin sırası kullanıcının kararıyla: (C), sonra (A) ve (B), en son daraltılmış (D).
+
 **B18.3: 27 kararın kodu ve verisi** (2026-12-06, dal `worktree-b18-kararlar`). Kararlar ve oturumun önerileri
 `data/interim/b16/gece-20261203/b18-kararlar-20261206.md`. Yapılanlar:
 - **Araç:** K7.1 `book_note` "This library's note, not the book's" ile başlar. K16.1 `CITE_NOTE` ikinci

@@ -33,7 +33,7 @@ from risale_mcp import pointers
 from risale_mcp.quran import skeleton
 from risale_mcp import cite_dili
 from risale_mcp.embeddings import EmbeddingError
-from risale_mcp.normalize import search_words
+from risale_mcp.normalize import fold, parse_ordinal, search_words
 from risale_mcp.paths import DB_PATH
 from risale_mcp.semantic import SemanticIndex, SemanticUnavailable
 
@@ -353,6 +353,14 @@ ORIGINAL_TEXT = "The author wrote this section in this language himself: it is t
 SEARCH_NOTE = ("These are candidates, not evidence. Before relying on one, read it in context with get_passage(id, "
                "context=2) or read_section. Quote the text itself in a > block and get the answer's Kaynaklar list "
                "from cite; never give sentence numbers.")
+
+# B18.4 (Tur 3, C7): ciltlerin Fihrist'i her bölümü bir iki cümleyle özetler (genelde ≈2.000 cümle); arama asıl
+# metinle yan yana getiriyor, model özet satırını müellifin o bölümdeki sözü diye alıntıladı (AH19). Fihristelerin
+# yazarı belirsiz olduğu için `authority` verilmez (kullanıcının kararı, 2026-12-06): yalnız asıl bölüm gösterilir.
+INDEX_NOTE = ("index_of: this sentence is a line of the volume's index (Fihrist), a summary of the section it names, "
+              "not that section's own text. Read and quote the section itself (index_of) for what the text says.")
+_INDEX_ID = re.compile(r"^([^/]+)/fihrist/(.+)$")
+_INDEX_ROOT = re.compile(r"^(?:lema|soz|mektub|sua)-0*(\d+)$")
 
 
 def hit_cite(sentence_ref: str, incipit: str, text: str) -> str:
@@ -855,6 +863,10 @@ class Library:
         if next_cursor is None:
             headings_until(root["last_ord"])           # metinsiz son alt bölümler
         result = {"section": root["id"], "ref": root["ref"], "items": items, "next_cursor": next_cursor}
+        if root["id"].endswith("/fihrist") or "/fihrist/" in root["id"]:        # B18.4: cildin fihristi
+            if target := self._index_target(root["id"]):
+                result["index_of"] = {"id": target, "ref": self._node(target)["ref"]}
+            result["index_note"] = INDEX_NOTE
         if written := self._written(root):
             result["written"] = written
         if cursor is None:
@@ -1197,6 +1209,9 @@ class Library:
                 result["of_section"] = {"sentences": seen, "of": total, "note": PARTIAL_PASSAGE_NOTE}
         if signed := self._signed(node):          # B16 Tur 13: talebe mektubu get_passage'la okununca da belli olsun
             result["signatures"] = signed
+        if "/fihrist/" in node["id"] and (target := self._index_target(node["id"])):     # B18.4
+            result["index_of"] = {"id": target, "ref": self._node(target)["ref"]}
+            notes.append(INDEX_NOTE)
         if points := self._points_to(node, [{"id": r["id"], "text": r["text"]} for r in shown]):
             result["points_to"] = points
             result["points_to_note"] = POINTS_TO_NOTE
@@ -1495,10 +1510,11 @@ class Library:
         for r in rows:
             head = search_words(r["text"])[:len(words)]
             if head[:-1] == words[:-1] and head and head[-1].startswith(words[-1]):
-                matches.append({"id": r["id"], "ref": r["ref"], "incipit": r["incipit"], "text": _preview(r["text"])})
+                matches.append({"id": r["id"], "ref": r["ref"], "incipit": r["incipit"], "text": _preview(r["text"]),
+                                **self._index_of(r["id"])})
                 if len(matches) >= limit:
                     break
-        return {"matches": matches}
+        return {"matches": matches} | ({"index_note": INDEX_NOTE} if any("index_of" in m for m in matches) else {})
 
     # ------------------------------------------------------------ arama ve âyetler
 
@@ -1632,9 +1648,11 @@ class Library:
             "by_work": by_work,
             "results": [{"id": h.sentence_id, "cite_as": hit_cite(h.ref, h.incipit, h.text), "text": _preview(h.text),
                          **self._work_status(h.work, h.sentence_id.rsplit("/", 1)[0], status),
-                         **self._sentence_layer(h.work, h.sentence_id)} for h in hits],
+                         **self._sentence_layer(h.work, h.sentence_id), **self._index_of(h.sentence_id)} for h in hits],
             "note": SEARCH_NOTE,
         }
+        if any("index_of" in r for r in result["results"]):
+            result["index_note"] = INDEX_NOTE
         if sections:
             result["matching_sections"] = [{"id": s.node_id, "ref": s.ref} for s in sections]
         if work and any(h.work != work for h in hits):
@@ -1841,9 +1859,11 @@ class Library:
                                              rows[h.sentence_id]["text"]),
                          "text": _preview(rows[h.sentence_id]["text"]), "similarity": round(h.score, 3),
                          **self._work_status(h.work, h.sentence_id.rsplit("/", 1)[0], status),
-                         **self._sentence_layer(h.work, h.sentence_id)} for h in hits],
+                         **self._sentence_layer(h.work, h.sentence_id), **self._index_of(h.sentence_id)} for h in hits],
             "note": SEARCH_NOTE,
         }
+        if any("index_of" in r for r in result["results"]):
+            result["index_note"] = INDEX_NOTE
         if refs:
             result["sections"] = [{"id": s.node_id, "ref": refs[s.node_id], "matches": s.matches} for s in sections]
         if work and any(h.work != work for h in hits):
@@ -1947,6 +1967,52 @@ class Library:
         rows, _, _ = osmanlica.split(rows, key=lambda r: r["id"])    # B16 Tur 20: Osmanlıca bağ Türkçenin tekrarı
         return [{"id": r["id"], "cite_as": r["cite_as"], "kind": r["kind"], "strength": r["strength"], "scope": r["scope"]}
                 for r in rows]
+
+    def _index_target(self, node_id: str) -> str | None:
+        """B18.4: fihrist düğümünün özetlediği asıl bölüm (`lemalar/fihrist/lema-17/nota-02` -> `lemalar/17/nota-02`).
+        Kök: kimliğin kendisi (`munacat`), `lema-17`, baştaki numara (Mesnevî: `1-lemalar`) ya da sıra sayısı
+        (`yirmidokuzuncu-lema-i-arabiye` -> 29). Alt yol düğüm düğüm: yoksa asıl bölümün altında aynı adla biten tek
+        düğüm, o da yoksa en yakın üst bölüm. Kök bulunmazsa None."""
+        cache = self.__dict__.setdefault("_index_cache", {})
+        if node_id in cache:
+            return cache[node_id]
+        target = None
+        if m := _INDEX_ID.match(node_id):
+            volume, (root, *rest) = m.group(1), m.group(2).split("/")
+            exists = lambda ident: self.conn.execute("SELECT 1 FROM nodes WHERE id = ?", (ident,)).fetchone()
+            candidates = [root]
+            if n := _INDEX_ROOT.match(root):
+                candidates.append(n.group(1))
+            if n := re.match(r"^\d+-(.+)$", root):
+                candidates.append(n.group(1))
+            if (number := parse_ordinal(fold(root.split("-")[0]))) is not None:
+                candidates.append(str(number))
+            target = next((f"{volume}/{c}" for c in candidates if exists(f"{volume}/{c}")), None)
+            if target is None and exists(root):               # cildin sonundaki ayrı eser (Lemeât, Hakikat Çekirdekleri)
+                target = root
+            if target is None:                                # başka eserde aynı adlı tek bölüm (Anglikan → Lemeât)
+                rows = self.conn.execute("SELECT id FROM nodes WHERE id LIKE ? AND id NOT LIKE '%/fihrist/%' LIMIT 2",
+                                         (f"%/{root}",)).fetchall()
+                target = rows[0][0] if len(rows) == 1 else None
+            for part in rest if target else ():
+                if exists(f"{target}/{part}"):
+                    target = f"{target}/{part}"
+                    continue
+                rows = self.conn.execute("SELECT id FROM nodes WHERE id > ? AND id < ? AND id LIKE ? LIMIT 2",
+                                         (f"{target}/", f"{target}0", f"%/{part}")).fetchall()
+                if len(rows) != 1:
+                    break
+                target = rows[0][0]
+        cache[node_id] = target
+        return target
+
+    def _index_of(self, sentence_id: str) -> dict:
+        """Fihrist cümlesinde `index_of` (asıl bölüm); öbür cümlelerde boş."""
+        if "/fihrist/" not in sentence_id:
+            return {}
+        node = self.conn.execute("SELECT node_id FROM sentences WHERE id = ?", (sentence_id,)).fetchone()
+        target = self._index_target(node[0] if node else sentence_id.rsplit("/", 1)[0])
+        return {"index_of": {"id": target, "ref": self._node(target)["ref"]}} if target else {}
 
     def _sentence_layer(self, work: str, sentence_id: str) -> dict:
         """Arama sonucunda: cümle eser içi bir katmandaysa (muhakkikin girişi) onu söyler; yalnız müfessirin ve klasik

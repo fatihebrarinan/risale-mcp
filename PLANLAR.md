@@ -77,8 +77,8 @@ Sıra kullanıcının kararıdır. Sıranın ve "Sıradaki"nin tarihli geçmiş 
 süren**. Biten adım buraya yazılmaz ("Son adım", "Önceki adım" yok): "Biten"e tek satır, ayrıntısı `KAYIT.md`'ye.
 Haber ve kararlar ilgili işin maddesine ya da "Bekleyen"e yazılır. `tests/test_planlar.py` denetler. Eski notlar
 `KAYIT.md` › "Sıradaki'nin notları".
-- **Şu an: B18** (gece turlarının kararları ve düzeltmeleri): B18.3'ün kodu dalda (`worktree-b18-kararlar`),
-  master'a alma ve yayın onayda; sonra B18.2'nin veri işleri. Sıra (kullanıcının kararı, 2026-12-06):
+- **Şu an: B18** (gece turlarının kararları ve düzeltmeleri): B18.3 yayında, B18.4 dalda (`worktree-b18-kararlar`);
+  sonra B18.2: önce (C), sonra (A) ve (B), en son (D)'nin daraltılmış listeleri. Sıra (kullanıcının kararı, 2026-12-06):
   B18 → B19 → D18 (DeepSeek'e göre yeniden) → DeepSeek ile okuma turları (kimlik başlarken). D17 bitti: sohbetin
   modeli DeepSeek V4.1 Flash, OpenRouter'dan (2026-12-06, `07b903a`).
 - **Kullanıcıdan beklenen:** OpenRouter hesabının gizlilik ayarlarında girdi ve çıktı kaydının ve "OpenRouter Use of Inputs/Outputs"un kapalı kaldığı (gizlilik sayfası buna dayanır); E9/E10'un Yenilikler taslağı (`yenilikler/2026-12-02-siyer-ve-fikih`); A6'nın okuması (lab.ayinedar.org › Okumalar › `a6-orneklem`: her tefsirden 6 lemma ve
@@ -88,7 +88,7 @@ Haber ve kararlar ilgili işin maddesine ya da "Bekleyen"e yazılır. `tests/tes
   (`docs/e5-dizin-metni-taslagi.md`); okuma platformunun karşılaması (`read.ayinedar.org/#/~hosgeldin`) ve ilk davetler
   (`scripts/sunucu.sh taslak davet <e-posta>`); E8.6 için
   Arapça okuyan bir denetçi.
-  B18.3'ün dalını master'a alma ve yayın onayı (B18.3 maddesinde). B18.2'nin iki listesi gelince okuması (K29.1,
+  B18.4'ün master'a alınması ve yayın onayı. B18.2'nin iki listesi gelince okuması (K29.1,
   K27.1). Elmalılı ve el-Bahru'l-Muhît'in Yenilikler duyurusu (kullanıcı düzenleyecek; tefsir sayfalarındaki
   anma önden gidebilir, kullanıcının kararı 2026-12-03).
 - **Tarihli hatırlatmalar:** ≈2026-12-02 sohbet denemesinin sonu: `sohbet usage` ve `geri-bildirim --days 7`
@@ -157,7 +157,9 @@ Tefsir verisine D5 kuyruğu durunca tek dokunuş (B3, E6): D5 2026-11-30'da bitt
     onayıyla kalır (2026-12-03).
   - B18.2 **Veri paketi** (kullanıcının kararları, 2026-12-03; tek çatal, B18.1'den sonra). **Kayan eski kimlikler
     her zaman takma adla çözülür** (Risale'de de: eski atıflar kırılmaz). Kimlik değişikliği `--accept-id-changes` ve
-    eşleme ister.
+    eşleme ister. **Sıra** (kullanıcının kararı, 2026-12-06): önce (C) (kimlik değişmez, Îcî'nin metni başta),
+    sonra (A) ve (B) tek kurulumda (vektörler bir kez), en son (D): listeleri oturum daraltır, kullanıcı yalnız
+    şüphelileri okur.
     - (A) Bölücü açık bir `( … )`, `« … »` içinde ya da iki yanı boşluklu "?"de parça bitirmez; eski parça kimlikleri
       `kimlik_esleme` ile yeni parçalara (A6'nın yolu): K15.1 Mâtürîdî (parçaların ≈%10'u, Kurtubî %1), K24.1 fıkıh
       (Bidâye 146, Reddü'l-Muhtâr 97, Muğnî 125 parça), K23.1 Celâleyn (40 parça).
@@ -176,7 +178,7 @@ Tefsir verisine D5 kuyruğu durunca tek dokunuş (B3, E6): D5 2026-11-30'da bitt
     `data/interim/b16/gece-20261203/b18-kararlar-20261206.md`). **Kod ve veri yapıldı** (2026-12-06, dal
     `worktree-b18-kararlar`; ayrıntı `KAYIT.md` › B18.3): K7.1, K16.1, K22.2, K22.3, K6.3, K18.1, K27.4, K24.2, K13.1,
     K27.3, K4.1, K29.2, K30.2, K12.1, K20.1, K30.1, K7.3, K9.4. Kalanlar:
-    - Yayın: master'a alma ve `yayin.sh` kullanıcının onayıyla (araç çıktısı kaydının beklenen farkları `KAYIT.md`'de). Claude eklentisi yayına girmez (S4.7: dizinde kabul alana kadar).
+    - **Yayında** (2026-12-06, `5760d20`: risale, sohbet, hadis, tefsir, klasik). Claude eklentisi yayına girmedi (S4.7: dizinde kabul alana kadar).
     - Karara bağlananlar (kullanıcı, 2026-12-06): K29.3 uygulanmaz (sayım: 22 uyarının 19'u düşerdi, en az 4'ü
       yerinde). K20.1'in listesi okundu (lab › `b18-k20-1-zeyl-listesi.html`): gönderme yalnız "zeyli olduğu asıl
       yer", yer tutucu göndermez (a), "X'in N'inci Y'si" X'in içindeki Y'ye ya da hiçbir yere (b), Emirdağ 50 ve
@@ -186,7 +188,10 @@ Tefsir verisine D5 kuyruğu durunca tek dokunuş (B3, E6): D5 2026-11-30'da bitt
     - Yapılmayanlar: K26.1 (bırakıldı). Talimat değişmez: K4.2'de 7. maddenin kişiye uygulama yasağı kalır (ölçü:
       hükmü kitabın sözü olarak vermek serbest, okumadan, hafızadan vermek değil). DeepSeek turlarına bilinen hata
       olarak: K4.2, K20.2, K8.1, K13.3, K10.1, K29.4, K11.1, K7.3'ün damga kısmı.
-  - B18.4 Tur 3'ten kalan C7: Fihrist'in özet satırları.
+  - B18.4 Tur 3'ten kalan C7: Fihrist'in özet satırları. **Dalda** (2026-12-06): fihrist cümlesi asıl bölümü
+    gösterir (`index_of`, `index_note`; arama, anlamsal arama, `find_sentence`, `get_passage`, `read_section`, `cite`
+    not düşer ama durmaz). 624 fihrist düğümünden 512'si tam bölümüne, 111'i üst bölümüne, 1'i hiçbir yere (birebir
+    karşılığı yok, tahmin edilmez). Fihristelerin yazarı karışık, `authority` verilmez (kullanıcının kararı).
 - B19 **Hadis tarafında ertelenenler** (kullanıcının kararı, 2026-12-02: "hadis kısmındaki problemleri gidermek";
   2026-12-03'te ayrı iş). Kanıtlar `data/interim/b16/gece-20261203/kararlar.md` ve E7'nin ölçüleri:
   - B19.1 **Kalıp kuralı ve dua listesi** (E7'den): kalıp zikir ve kalıp ifade yüzünden birleşen farklı hadisler
