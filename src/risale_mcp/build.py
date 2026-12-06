@@ -273,6 +273,8 @@ def main() -> None:
     checklist.main()
     if not args.no_db:
         for profile in PROFILES.values():
+            if not profile.book_dirs:       # hadis profili `hadis_db` ile kurulur (birimi hadistir)
+                continue
             lines = build_db.build_profile(profile, args.accept_id_changes).lines()
             print(f"\nveritabanı ({profile.name}):\n" + "\n".join(lines))
         local_only.main()

@@ -528,6 +528,47 @@ ve sırası `docs/tefsir-pilot-degerlendirme.md` "Nihai adım listesi"nde.
 
 #### Kimlikli işler (2026-11-09'dan sonra)
 
+**B18.3: 27 kararın kodu ve verisi** (2026-12-06, dal `worktree-b18-kararlar`). Kararlar ve oturumun önerileri
+`data/interim/b16/gece-20261203/b18-kararlar-20261206.md`. Yapılanlar:
+- **Araç:** K7.1 `book_note` "This library's note, not the book's" ile başlar. K16.1 `CITE_NOTE` ikinci
+  bağdaştırıcı için `first` der. K22.2 meal künyeyle aynıysa `publisher_translation` verilmez. K22.3 Türkçe
+  Ta'likat'ın notunda aslı, `get_outline` kökünde eserin notu (`work_note`). K6.3 aslı Arapça eserle Türkçesi
+  arasında `parallel` (eser ve bölüm). K18.1 12 kelimeden uzun ara başlık kaynakçada kısalır (bütün sunucular).
+- **Künye:** K27.4 `telif.json`'da "kastamonur" → "kastamonur.com". K24.2 Hüve Nüktesi 1946–1947, Emirdağ
+  (kullanıcının bilgisi). Sonradan eklenen öbür bölümlerin aday listesi `k24-sonradan-eklenenler.md` (156 aday,
+  gürültülü), kullanıcı okuyacak.
+- **Arama:** K13.1 `search` bugünkü yazımı metnin yazımıyla da arar (sondaki t/d, p/b; metnin yazımı en az 5 kat
+  sıksa, veriden; "kurt" hariç), sonuçta `spelling_variant`. `count_places` ve risale adları da. K27.3 sonuçsuz
+  aramada ve `find_hadith`'te ذ↔د. `plain_words` `NEAR(…)` içini saymaz. K11.1 kod istemedi: kelime başı notu
+  2026-11-26'dan beri var, model uymadı, DeepSeek turlarına.
+- **Cite'ın dili (K12.1, kullanıcının kararı):** okuyucu Türkçe yazmıyorsa Kaynaklar başlığı, "Yapay zekâ
+  tercümesi" damgası ve kaynakçanın kalıp sözleri (cümle, hâşiye, şerh, aralık, Âyet ve Hadis satırları, notlar)
+  onun dilinde. Yeni modül `cite_dili.py` (tr, en, ar, öbür diller İngilizce). Dört sunucunun `cite`'ı `language`
+  alır, talimatın kaynakça kuralı başlığı `cite`'tan alır. Eklentinin `instructions.md`'si de. Sohbet cevabın
+  dilini kendisi bulur (`cite_dili.detect`, alıntılar sayılmaz), sayfa başlığı ve meal notu o dilde.
+- **Sohbet:** K29.2 âyet kartında meal yalnız okuyucunun dilinde varsa (Türkçe dışında Arapça ve adres). K4.1
+  nâşirin meali tırnakla verilmişse kaynak satırında not ("tırnaktaki söz nâşirin meali"). K30.2 okuma kaydında
+  kapsam ("cümle a–b/toplam", "bölümün tamamı"), önceki turların kapsamı kapsam notunda birleşir.
+- **Okuma eki:** K20.1 "zeyl" diyen başlığın göndermesi `points_to`'da `heading` ile (bölümün kendisi, ataları
+  ve altındakiler süzülür, mecmualarda başlık göndermesi yok; ilgi hâlindeki tür "Yirmiikinci Söz'ün Sekizinci
+  Lem'ası" sahibinin adı kuralsa gönderir). `lemalar/25/zeyl` → `mektubat/17`, `lemalar/26/zeyl` → `mektubat/21`
+  eski adlarda `text_elsewhere` için, talimata girmez (`instructions: false`). 69 zeyl başlığından 15'i gönderir,
+  liste `k20.1-liste.md`. Barla'nın 27. Mektub zeyilleri → `sozler/33` şüpheli. K30.1 "yazdır…", "yazdığı"
+  tetikleyici değil, "havâle" tetikleyici.
+- **Ölçü setleri:** K7.3 tercüme setine beş anlam hatası (`beklenen` alanıyla, raporda gösterilir), K9.4 fıkıh
+  setine F8 (FK50) ve F9 (MG80).
+- **Yapılmayan:** K29.3 (öbür kütüphanenin başlığının Türkçesi uyarı almaz). Sayım beklenmedik çıktı: 22 uyarının
+  19'u düşerdi, en az 4'ü yerinde (MV73). Kararın şartı gereği kullanıcıya, öneri uygulanmasın
+  (`k29.3-sayim.md`).
+- **Bakım:** `build` hadis profilini `build_db` ile kurmaya çalışıp duruyordu (2026-11-13'ten beri, `local_only`
+  ve vektör denetimi atlanıyordu). Artık eser klasörü olmayan profil atlanır.
+- **Ölçüm:** telifi olan 38 eser yeniden ayrıştırıldı, dört veritabanı kuruldu, kimliklerde fark yok, eksik vektör
+  yok. Testler 1075 geçti. Araç çıktısı kaydı `b18-once-*` → `b18-sonra-*`: genel 23, tefsir 6, klasik 11, hadis
+  15 çağrıda fark, hepsi kararlardan. Yayında beklenen araçlar: genel `cite find_hadith get_outline list_works
+  read_section`, hadis `cite get_hadith`, tefsir ve klasik `cite get_outline` (talimat ve `cite` şeması dördünde).
+  Sınırda bir gönderme: Birinci Söz'ün İkinci Makamı'nda "… tasvîblerine havâle ediyorum" `lemalar/14`'e
+  gönderir (havâle burada sunmak anlamında, gösterdiği yer yine dersin bağlı olduğu Lem'a).
+
 **D17 kapandı: sohbette hafif talimat, düşük çaba ve model** (2026-12-03 – 2026-12-06). Kullanıcının
 teşhisi: okuyucular geri dönmüyor, önce ucuz ve ölçülebilir deneme. Sonuç: hafif talimat ve çaba `low` (D17.4,
 `2e6711b`), kendi hesabında model seçimi (D17.6, `3b31a49`), DeepSeek V4.1 Flash OpenRouter'dan sohbetin

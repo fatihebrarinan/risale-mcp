@@ -14,7 +14,7 @@
 | # | Eser | Kaynak | Ham veri | Ayrıştırma | Not |
 |---:|---|---|---|---|---|
 | 1 | Kızıl İcaz (Arapça) | `risaleoku_app/ar_asaribediyye` | ✅ indirildi | ✅ 13 düğüm, 432 paragraf, 1525 cümle | Arapça asıl: Ahdarî'nin Süllem'ine hâşiye; İhsan Kasım es-Sâlihî tahkiki (Saykalü'l-İslâm). |
-| 2 | Ta'likat | `kesif/talikat` | ✅ indirildi | ✅ 12 düğüm, 501 paragraf, 3989 cümle | Türkçe tam tercüme (Protranslate; Keşif Yolculukları Risale-i Nur Eğitim Programı). |
+| 2 | Ta'likat | `kesif/talikat` | ✅ indirildi | ✅ 12 düğüm, 501 paragraf, 3989 cümle | Aslı Arapça: Gelenbevî'nin Burhân'ına hâşiye (talikat-arabi). Türkçe tam tercüme (Protranslate; Keşif Yolculukları Risale-i Nur Eğitim Programı). |
 | 3 | Ta'likat (Arapça) | `risaleoku_app/ar_asaribediyye` | ✅ indirildi | ✅ 12 düğüm, 453 paragraf, 2880 cümle | Arapça asıl: Gelenbevî'nin Burhân'ına hâşiye; İhsan Kasım es-Sâlihî tahkiki (Saykalü'l-İslâm). |
 | 4 | Divan-ı Harb-i Örfî | `erisale/ilk-donem-eserleri` | ✅ indirildi | ✅ 40 düğüm, 310 paragraf, 842 cümle |  |
 | 5 | Nutuk | `risaleoku_app/abed` | ✅ indirildi | ✅ 20 düğüm, 146 paragraf, 290 cümle; %30 ana cilde eşlendi | Âsâr-ı Bedîiyye baskısı. Ana parçası (Hürriyete Hitab) erisale'de Divan-ı Harb-i Örfî içinde. |
@@ -61,7 +61,7 @@
 | # | Eser | Kaynak | Ham veri | Ayrıştırma | Not |
 |---:|---|---|---|---|---|
 | 38 | Asâ-yı Mûsâ | `erisale/asa-yi-musa` | ✅ indirildi | ✅ 176 düğüm, 1270 paragraf, 50 cümle; %97 ana cilde eşlendi |  |
-| 39 | Zülfikâr | `risaleoku_app/ihlas_zulfikar` | ✅ indirildi | ✅ 343 düğüm, 2168 paragraf, 662 cümle; %81 ana cilde eşlendi |  |
+| 39 | Zülfikâr | `risaleoku_app/ihlas_zulfikar` | ✅ indirildi | ✅ 343 düğüm, 2167 paragraf, 662 cümle; %81 ana cilde eşlendi |  |
 | 40 | Tılsımlar Mecmuası | `risaleoku_app/ihlas_tilsimlar` | ✅ indirildi | ✅ 128 düğüm, 1000 paragraf, 215 cümle; %81 ana cilde eşlendi |  |
 | 41 | Âsâr-ı Bediiyye | `risaleoku_app/abed` | ✅ indirildi | ✅ 209 düğüm, 4535 paragraf, 3939 cümle; %58 ana cilde eşlendi | Eski Said dönemi eserlerinin mecmuası; Abdülkadir Badıllı'nın derlemesi. |
 | 42 | Sikke-i Tasdik-i Gaybî | `erisale/sikke-i-tasdik-i-gaybi` | ✅ indirildi (15 blok tamamlandı) | ✅ 255 düğüm, 1592 paragraf, 1633 cümle; %64 ana cilde eşlendi |  |
