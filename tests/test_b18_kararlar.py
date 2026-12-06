@@ -132,3 +132,68 @@ def test_publisher_meal_label_in_answer_text():
     """K4.1: meal diye kabul edilen tırnaklı sözün kaynakça satırı nâşirin meali olduğunu söyler."""
     text = sohbet.answer_text({"markdown": "x", "sources": [{"n": 1, "cite_as": "Yol", "publisher_meal": True}]})
     assert text.endswith(f"[1] Yol ({sohbet.PUBLISHER_MEAL_LABEL})")
+
+
+# ------------------------------------------------------------ K30.2
+
+import json  # noqa: E402
+
+
+def _read_call(section, first, last, of=120):
+    result = {"section": section, "ref": "X › Bölüm", "coverage": {"sentences": f"{first}–{last}", "of": of}}
+    return ("read_section", {"section": section}, json.dumps(result), False)
+
+
+def test_reads_line_carries_coverage_past_the_length_limit():
+    assert sohbet.reads([_read_call("x/1", 1, 40)]) == ["read_section(section=x/1) -> sentences 1–40/120"]
+    whole = ("read_section", {"section": "x/2"}, json.dumps({"section": "x/2", "ref": "X"}), False)
+    assert sohbet.reads([whole]) == ["read_section(section=x/2) -> whole section"]
+    line = sohbet.reads([_read_call("x/" + "a" * 300, 1, 40)])[0]
+    assert len(line) <= sohbet.MAX_READ_LINE and line.endswith("… -> sentences 1–40/120")
+    assert sohbet.reads([("search", {"query": "haşir"}, "{}", False)]) == ["search(query=haşir)"]
+
+
+def test_scope_note_merges_earlier_turns_coverage():
+    """K30.2: önceki turda 1–40, bu turda 41–80 okunduysa kısmen okunan 80/120 cümledir; kapsamsız eski kayıt sayılmaz."""
+    calls = [_read_call("x/1", 41, 80)]
+    assert "(40/120 cümle)" in sohbet.scope_note(calls, [])
+    assert "(80/120 cümle)" in sohbet.scope_note(calls, [], [{"r": ["read_section(section=x/1) -> sentences 1–40/120"]}])
+    assert "(40/120 cümle)" in sohbet.scope_note(calls, [], [{"r": ["read_section(section=x/1)"]}])
+    assert "Kısmen okunanlar" not in sohbet.scope_note(calls, [], [{"r": ["read_section(section=x/1) -> whole section"]}])
+
+
+# ------------------------------------------------------------ K30.1, K20.1
+
+from risale_mcp import pointers  # noqa: E402
+from risale_mcp.normalize import search_words  # noqa: E402
+
+
+def test_trigger_words():
+    """K30.1: "yazdır…" ve "yazdığı/yazdıkları" tetiklemez; "yazdığım/yazdığımız", "yazdıklarım", "havâle" tetikler."""
+    yes = ["Bunu Haşir Risalesi'nde yazdığım için", "yazdığımız gibi", "yazdıklarımda", "havâle ediyoruz", "yazdım"]
+    no = ["Bunu yazdırdım", "onun yazdığı mektup", "talebelerin yazdıkları", "yazdırmak"]
+    assert all(pointers._trigger(search_words(s)) for s in yes)
+    assert not any(pointers._trigger(search_words(s)) for s in no)
+
+
+def test_part_of_a_genitive_type_is_not_a_target():
+    """K20.1: "Yirmiikinci Söz'ün Sekizinci Lem'ası" Söz'ün parçasıdır, eski adlı Sekizinci Lem'a değil; kurallı eski
+    ad ("Otuz Birinci Mektub'un Otuzuncu Lem'ası") çözülür."""
+    exists = lambda i: i in {"sozler/22", "sozler/10", "lemalar/30", "sikke-i-tasdik-i-gaybi/lema-08"}
+    assert pointers._numbered("Yirmiikinci Söz’ün Sekizinci Lem'ası’nı izâh eden", exists) == ["sozler/22"]
+    assert pointers._numbered("Sekizinci Lem'a", exists) == ["sikke-i-tasdik-i-gaybi/lema-08"]
+    assert "lemalar/30" in pointers._numbered("Otuz Birinci Mektub'un Otuzuncu Lem'ası", exists)
+    assert pointers._numbered("Onuncu Söz ve Sekizinci Lem'a", exists) == ["sozler/10", "sikke-i-tasdik-i-gaybi/lema-08"]
+
+
+def test_zeyl_heading_points_to_its_place():
+    """K20.1: zeyl başlığı andığı yere gönderir (GB103); başlığın kendi atası sayılmaz, zeyl demeyen başlık sayılmaz."""
+    nodes = {"mektubat/22/hatime", "mektubat/22", "lemalar/25", "mektubat/17"}
+    exists, ref = (lambda i: i in nodes), (lambda i: f"Yol {i}")
+    zeyl = {"section": "barla-lahikasi/kisim-03/218", "title": "Yirmi İkinci Mektub'un Hatimesindeki bahse bir zeyildir"}
+    assert pointers.find([], "barla-lahikasi/kisim-03", exists, ref, [zeyl]) == [
+        {"heading": "barla-lahikasi/kisim-03/218", "to": [{"id": "mektubat/22/hatime", "ref": "Yol mektubat/22/hatime"}]}]
+    own = {"section": "lemalar/25/zeyl", "title": "Yirmibeşinci Lem'anın Zeyli", "subtitle": "Onyedinci Mektûb olup"}
+    assert pointers.find([], "lemalar/25", exists, ref, [own])[0]["to"] == [{"id": "mektubat/17", "ref": "Yol mektubat/17"}]
+    plain = {"section": "x/1", "title": "Onyedinci Mektûb hakkında"}
+    assert pointers.find([], "x", exists, ref, [plain]) == []

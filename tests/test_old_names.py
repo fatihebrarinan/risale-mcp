@@ -34,4 +34,6 @@ def test_tools_point_to_the_real_text(lib):
 
 def test_note_lists_every_name():
     note = old_names_note()
-    assert all(e["name"] in note for e in OLD_NAMES.values())
+    assert all(e["name"] in note for e in OLD_NAMES.values() if e.get("instructions", True))
+    # K20.1: metinsiz zeyl yer tutucuları yalnız araçta (`text_elsewhere`), talimata girmez
+    assert "Yirmi Beşinci Lem'anın Zeyli" not in note and OLD_NAMES["lemalar/25/zeyl"]["elsewhere"] == ["mektubat/17"]

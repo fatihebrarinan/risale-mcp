@@ -9,6 +9,13 @@ Bir cümle gönderme sayılır, iki şart birlikte tutarsa:
 - **hedef:** çözülebilen bir yer: sıra sayısı ve tür ("Yirmi Dokuzuncu Söz", "Onuncu Söz'ün Hâtimesi",
   "Yirminci Mektûb", "Otuzuncu Lem'a", "Yedinci Şuâ"; eski adı olan numara `old_names.json`'daki asıl yerine),
   risale adı (`risale_adlari.json`: "Haşir Risalesi") ya da eser adı (`WORK_NAMES`: "İşârâtü'l-İ'câz").
+**Zeyl başlığı** (K20.1, B18, kullanıcının kararı, 2026-12-06): okunan sayfadaki bir başlık (ve alt başlığı) "zeyl"
+diyor ve çözülebilen bir yer anıyorsa ("Yirmi İkinci Mektub'un Hâtimesindeki bahse bir zeyildir", "Yirmibeşinci
+Lem'anın Zeyli Onyedinci Mektûb olup…") o yer de gönderilen yerdir (`{"heading": bölüm, "to": …}`); başlığın kendi
+bölümü, üstü ve altı sayılmaz. Mecmuaların başlıkları sayılmaz: mecmuanın bölümü ana cildin metnidir, gönderme değil.
+Tamlayan durumundaki türün ardından gelen sıra sayılı tür onun parçasıdır ("Yirmiikinci Söz'ün Sekizinci Lem'ası"
+Sikke'deki Sekizinci Lem'a değildir); eski adı kurallı olan tür istisnadır ("Otuz Birinci Mektub'un Otuzuncu
+Lem'ası").
 Adın son kelimesi ekli olabilir ("Nokta Risalesi'nde", "İşârâtü'l-İ'câz'da"). Tek kelimelik adlar (Lemeât,
 Muhâkemât) yalnız metinde büyük harfle başlıyorsa sayılır ("nokta", "meyve", "muhâkemât-ı akliye" sıradan
 kelimedir); "Sünûhât" sıradan kelime olarak da çok geçtiği için eser adı listesinde yoktur. Okunan bölümün kendisi, üstü ya da altı hedef sayılmaz. Hüküm değildir: gönderme gösterir, okunmasını
@@ -33,8 +40,14 @@ RISALE_NAMES = json.loads((BOOKS / "risale_adlari.json").read_text(encoding="utf
 
 TRIGGERS = ("tafsil", "muracaat", "izah", "beyan", "isbat", "ispat", "zikred", "zikrol", "zikril", "bahsed",
             "bahsol", "bahsedil", "yazmis", "yazdi", "yazil", "yazacag", "mutalaa", "gosterilmis", "gostermis",
-            "mufassal", "icmalen", "dercedil", "dercet")
+            "mufassal", "icmalen", "dercedil", "dercet", "havale")
 TRIGGER_WORDS = {"bak", "bakiniz", "bakin", "bakilsin"}
+# K30.1 (B18, kullanıcının kararı, 2026-12-06): "yazdır…" (yazdırdım, yazdırmak: istinsah) ve üçüncü şahsın
+# "yazdığı / yazdıkları" (başkasının yazısı) gönderme değildir; "yazdığım / yazdığımız", "yazdıklarım" kalır
+NOT_TRIGGERS = ("yazdir",)
+THIRD_PERSON = (("yazdigi", "yazdigim"), ("yazdiklari", "yazdiklarim"))
+ZEYL = ("zeyl", "zeyil")
+GENITIVE = ("un", "ün", "in", "ın")          # nun, nin… da bunlarla biter
 # tür kelimesinin başı (fold: küçük harf, şapkasız, kesmesiz) -> eser
 TYPES = {"söz": "sozler", "mektub": "mektubat", "mektup": "mektubat", "lema": "lemalar", "şua": "sualar"}
 WORK_NAMES = {           # eser adları (yalnız ayırt edici olanlar; Sözler, Lem'alar gibi ciltler hedef değildir)
@@ -73,25 +86,41 @@ NAMES = _names()
 
 
 def _trigger(words: list[str]) -> bool:
-    return any(w in TRIGGER_WORDS or w.startswith(TRIGGERS) for w in words)
+    return any(w in TRIGGER_WORDS or (w.startswith(TRIGGERS) and not _not_trigger(w)) for w in words)
+
+
+def _not_trigger(word: str) -> bool:
+    return word.startswith(NOT_TRIGGERS) or any(word.startswith(third) and not word.startswith(first)
+                                                for third, first in THIRD_PERSON)
 
 
 def _numbered(text: str, exists) -> list[str]:
     """"Yirmi Dokuzuncu Söz", "Onuncu Söz'ün Hâtimesi" -> ['sozler/29', 'sozler/10/hatime']."""
     tokens = WORD.findall(text)
     out = []
+    owner = None                               # (tamlayan türün sırası, hedefi, eski adı kurallı mı)
     for i, token in enumerate(tokens):
         folded = fold(token)
-        work = next((w for stem, w in TYPES.items() if folded.startswith(stem) and len(folded) <= len(stem) + 6), None)
-        if work is None or i == 0:
+        stem_work = next(((stem, w) for stem, w in TYPES.items()
+                          if folded.startswith(stem) and len(folded) <= len(stem) + 6), None)
+        if stem_work is None or i == 0:
             continue
+        stem, work = stem_work
         number = None
+        start = i - 1
         if i >= 2:
             number = parse_ordinal(fold(tokens[i - 2]) + fold(tokens[i - 1]))
+            start = i - 2
         if number is None:
             number = parse_ordinal(fold(tokens[i - 1]))
+            start = i - 1
         if number is None:
             continue
+        previous, owner = owner, None
+        if folded[len(stem):].endswith(GENITIVE) and not (work == "lemalar" and folded.startswith("lemalar")):
+            owner = (i, f"{work}/{number}", bool(OLD_NAMES.get(f"{work}/{number}", {}).get("rule")))
+        if previous and start - previous[0] == 1 and not previous[2]:
+            continue                          # "Yirmiikinci Söz'ün Sekizinci Lem'ası": Söz'ün parçası
         if work == "lemalar" and folded.startswith("lemalar"):
             continue                          # "Lem'alar" cildin adıdır, sıra sayısıyla bir Lem'a değil
         target = f"{work}/{number}"
@@ -123,10 +152,24 @@ def _matches(window: list[str], key: list[str]) -> bool:
             and len(window[-1]) - len(key[-1]) <= SUFFIX)
 
 
-def find(sentences: list[dict], here: str, exists, ref) -> list[dict]:
+def find(sentences: list[dict], here: str, exists, ref, headings: list[dict] = ()) -> list[dict]:
     """Okunan cümlelerdeki göndermeler: [{sentence, to: [{id, ref}]}]. `here` okunan bölüm (kendisi, üstü ve altı
-    hedef sayılmaz); `exists(id)` düğüm var mı, `ref(id)` atıf yolu."""
+    hedef sayılmaz); `exists(id)` düğüm var mı, `ref(id)` atıf yolu. `headings` sayfanın başlıkları ({section, title,
+    subtitle?}): zeyl başlığı andığı yere gönderir ([{heading, to}], K20.1)."""
     out = []
+    for h in headings:
+        text = " ".join(filter(None, (h.get("title"), h.get("subtitle"))))
+        words = search_words(text)
+        if not any(w.startswith(ZEYL) for w in words):
+            continue
+        node = h["section"]
+        targets = []
+        for target in [*_numbered(text, exists), *_named(text, words)]:
+            related = any(target == x or x.startswith(target + "/") or target.startswith(x + "/") for x in (node, here))
+            if not related and target not in targets and exists(target):
+                targets.append(target)
+        if targets:
+            out.append({"heading": node, "to": [{"id": t, "ref": ref(t)} for t in targets]})
     for s in sentences:
         text = s.get("text") or ""
         words = search_words(text)

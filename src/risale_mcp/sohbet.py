@@ -2693,6 +2693,26 @@ def earlier_places(history: list[dict]) -> set[str]:
     return {p.split("..")[0] for p in out}
 
 
+_READ_COVERAGE = re.compile(r"^read_section\(section=([^,)\s]+)[^\n]*? -> (?:sentences (\d+)–(\d+)/\d+|(whole) section)")
+
+
+def earlier_coverage(history: list[dict]) -> dict[str, tuple[bool, set[int]]]:
+    """K30.2: önceki turlarda `read_section`'ın okuduğu cümleler (bölüm -> (bitti mi, cümle numaraları)), `reads`
+    satırlarının kapsamından. Kapsamsız eski kayıtlar sayılmaz (bugünkü gibi)."""
+    out: dict[str, tuple[bool, set[int]]] = {}
+    for turn in history or []:
+        for call in turn.get("r") or []:
+            if not isinstance(call, str) or not (m := _READ_COVERAGE.match(call)):
+                continue
+            whole, covered = out.get(m.group(1), (False, set()))
+            if m.group(4):
+                whole = True
+            else:
+                covered = covered | set(range(int(m.group(2)), int(m.group(3)) + 1))
+            out[m.group(1)] = (whole, covered)
+    return out
+
+
 def mentioned_fn(calls: list, sources: list[dict], earlier: set[str] = frozenset()):
     """Bu cevapta ya da konuşmada anılan, okunan yer mi: `(kimlik) -> bool`. Kaynak yerin içindeyse (ya da yer
     kaynağın içindeyse) anılmış sayılır; öbür kütüphanelerin kimlikleri önekli."""
@@ -2788,10 +2808,14 @@ def scope_note(calls: list, sources: list[dict], history: list[dict] | None = No
             entry["count"] += part["sentences"] if part else 0
             entry["of"] = part["of"] if part else None
         for point in data.get("points_to") or []:
-            if point.get("to"):
-                pointers_seen.append((point["to"], point.get("sentence", "")))
+            if point.get("to"):                          # K20.1: zeyl başlığının göndermesi bölümünden
+                pointers_seen.append((point["to"], point.get("sentence") or point.get("heading") or ""))
     if not pages and not passages:
         return ""
+    for section, (whole_before, covered) in earlier_coverage(history or []).items():     # K30.2
+        if section in pages:
+            pages[section]["whole"] = pages[section]["whole"] or whole_before
+            pages[section]["covered"] |= covered
     earlier = earlier_places(history or [])
     whole = {s for s, e in pages.items() if e["whole"] or (e["total"] and len(e["covered"]) >= e["total"])}
     partial = [(e["ref"], len(e["covered"]), e["total"]) for s, e in pages.items() if s not in whole and e["total"]]
@@ -2848,13 +2872,48 @@ MAX_READ_LINE = 160
 
 def reads(calls: list) -> list[str]:
     """S13.4 (c): cevabın çağırdığı araçlar, kısa satırlar ("read_section(section=sozler/11)"); sonraki soruda modele
-    sayfa notu olarak gider (geçmişe yalnız cevabın metni girer, araç sonuçları girmez)."""
+    sayfa notu olarak gider (geçmişe yalnız cevabın metni girer, araç sonuçları girmez). K30.2 (B18, kullanıcının
+    kararı, 2026-12-06): okumanın kapsamı satırın sonundadır ("-> sentences 1–40/120", bölüm bittiyse "-> whole
+    section", `get_passage`'da "-> 6/120 sentences of the section"), uzunluk sınırında kesilmez: model sonraki turda
+    bölümün ne kadarını okuduğunu bilir, kapsam notu önceki turların okumasını birleştirir (`scope_note`)."""
     out = []
-    for name, args, _, error in calls[:MAX_READS]:
+    for name, args, result, error in calls[:MAX_READS]:
         shown = ", ".join(f"{k}={v}" for k, v in (args or {}).items() if v not in (None, "", []))
-        line = f"{name}({shown})" + (" -> error" if error else "")
-        out.append(line if len(line) <= MAX_READ_LINE else line[:MAX_READ_LINE - 1] + "…")
+        line = f"{name}({shown})"
+        tail = " -> error" if error else _read_coverage(name, result)
+        if len(line) + len(tail) > MAX_READ_LINE:
+            line = line[:max(MAX_READ_LINE - len(tail) - 1, 20)] + "…"
+        out.append(line + tail)
     return out
+
+
+def _read_coverage(name: str, result) -> str:
+    """K30.2: okuma çağrısının kapsamı, `reads` satırının sonu için; okuma değilse ya da bilinmiyorsa boş."""
+    if name not in ("read_section", "get_passage") or not result:
+        return ""
+    try:
+        data = json.loads(result)
+    except (TypeError, ValueError):
+        return ""
+    if not isinstance(data, dict) or not data.get("section"):
+        return ""
+    if name == "read_section":
+        coverage = data.get("coverage")
+        if coverage is None:
+            return " -> whole section"
+        return f" -> sentences {coverage.get('sentences')}/{coverage.get('of')}"
+    part = data.get("of_section")
+    return f" -> {part['sentences']}/{part['of']} sentences of the section" if part else ""
+
+
+def _short_read(call: str) -> str:
+    """Kaydedilmiş satır sınırı aşarsa kısalır, kapsamı ("-> sentences 1–40/120") kalır (K30.2)."""
+    if len(call) <= MAX_READ_LINE:
+        return call
+    head, sep, tail = call.rpartition(" -> ")
+    if sep and len(tail) < 60:
+        return head[:max(MAX_READ_LINE - len(tail) - 5, 20)] + "…" + sep + tail
+    return call[:MAX_READ_LINE]
 
 
 def reads_note(n: int, calls, library=None) -> str:
@@ -2862,7 +2921,7 @@ def reads_note(n: int, calls, library=None) -> str:
         return f"Answer {n}: not recorded."
     if not isinstance(calls, list):          # tarayıcıdan bozuk geldiyse: kayıt yok sayılır
         return f"Answer {n}: not recorded."
-    calls = [read_place(library, str(c)[:MAX_READ_LINE]) for c in calls[:MAX_READS]]
+    calls = [read_place(library, _short_read(str(c))) for c in calls[:MAX_READS]]
     return f"Answer {n}: " + ("; ".join(calls) if calls else "no tools called.")
 
 

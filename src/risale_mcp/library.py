@@ -57,8 +57,9 @@ OLD_NAMES = json.loads((Path(__file__).parent / "books" / "old_names.json").read
 RISALE_NAMES = json.loads((Path(__file__).parent / "books" / "risale_adlari.json").read_text(encoding="utf-8"))["names"]
 # S13.14: bölümlerin kendi metninden anlaşılmayan olguları (yazılmamış kısımlar); künyede verilir
 SECTION_NOTES = json.loads((Path(__file__).parent / "books" / "bolum_notlari.json").read_text(encoding="utf-8"))["notes"]
-POINTS_TO_NOTE = ("The text sends the reader to these places for its point (points_to, from the sentence that does): read "
-                  "them before saying what the text holds there or that it does not treat it.")
+POINTS_TO_NOTE = ("The text sends the reader to these places for its point (points_to, from the sentence that does, or "
+                  "from a heading that calls its section a supplement (zeyl) to a place): read them before saying what "
+                  "the text holds there or that it does not treat it.")
 # B16 Tur 7: bir `read_section` sayfasının en çok karakteri (sıkıştırılmış JSON); Claude Code 54 bin karakteri
 # reddetti (MCP sonucu ≈25 bin token sınırı)
 PAGE_CHARS = 40_000
@@ -185,7 +186,7 @@ AYAH_CHECK_NOTES = {
 def old_names_note() -> str:
     """Sunucu talimatı için eski adlar listesi: "Otuz Birinci Mektub = lemalar (its Nth Lem'a is lemalar/N)"."""
     return "; ".join(f"{e['name']} = {', '.join(e['elsewhere'])}" + (f" ({e['rule']})" if "rule" in e else "")
-                     for e in OLD_NAMES.values())
+                     for e in OLD_NAMES.values() if e.get("instructions", True))
 
 
 def _elsewhere(node_id: str) -> dict:
@@ -861,7 +862,8 @@ class Library:
         if (cursor is not None or next_cursor is not None) and (coverage := self._coverage(root, page)):
             result["coverage"] = coverage
         read = [s for p in page for s in texts[p["id"]].get("sentences", [])]
-        if points := self._points_to(root, read):
+        headings = [i for i in items if "title" in i and "section" in i]          # K20.1: zeyl başlıkları
+        if points := self._points_to(root, read, headings):
             result["points_to"] = points
             result["points_to_note"] = POINTS_TO_NOTE
         return (result | _elsewhere(root["id"]) | self._parallel(root) | self._work_status(root["work"], root["id"])
@@ -896,13 +898,17 @@ class Library:
             out["note"] = PARTIAL_PAGE_NOTE
         return out
 
-    def _points_to(self, root: sqlite3.Row, sentences: list[dict]) -> list[dict]:
-        """S13.14: okunan cümlelerdeki göndermeler (`pointers.py`); yalnız Türkçe külliyat ve ilgili eserlerde."""
-        if not sentences or not self._pointer_work(root["work"]):
+    def _points_to(self, root: sqlite3.Row, sentences: list[dict], headings: list[dict] = ()) -> list[dict]:
+        """S13.14: okunan cümlelerdeki göndermeler (`pointers.py`); yalnız Türkçe külliyat ve ilgili eserlerde. K20.1:
+        sayfanın zeyl başlıkları da (mecmuada değil: mecmuanın bölümü ana cildin metnidir)."""
+        if not (sentences or headings) or not self._pointer_work(root["work"]):
             return []
+        if headings and self.conn.execute("SELECT group_name FROM works WHERE slug = ?",
+                                          (root["work"],)).fetchone()[0] == "mecmua":
+            headings = ()
         exists = lambda ident: self.conn.execute("SELECT 1 FROM nodes WHERE id = ?", (ident,)).fetchone() is not None
         ref = lambda ident: self._node(ident)["ref"]
-        return pointers.find(sentences, root["id"], exists, ref)
+        return pointers.find(sentences, root["id"], exists, ref, headings)
 
     def _pointer_work(self, work: str) -> bool:
         row = self.conn.execute("SELECT collection, language FROM works WHERE slug = ?", (work,)).fetchone()
