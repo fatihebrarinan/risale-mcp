@@ -88,7 +88,7 @@ Haber ve kararlar ilgili işin maddesine ya da "Bekleyen"e yazılır. `tests/tes
   (`docs/e5-dizin-metni-taslagi.md`); okuma platformunun karşılaması (`read.ayinedar.org/#/~hosgeldin`) ve ilk davetler
   (`scripts/sunucu.sh taslak davet <e-posta>`); E8.6 için
   Arapça okuyan bir denetçi.
-  B18.2'nin iki listesi gelince okuması (K29.1, K27.1). Elmalılı ve el-Bahru'l-Muhît'in Yenilikler duyurusu (kullanıcı düzenleyecek; tefsir sayfalarındaki
+  B18.2 (D)'nin okuması (lab.ayinedar.org › `b18-2-d-okuma`: K29.1'in 27 şüpheli yeri ve örneklem, adressiz yerin işareti, K27.1'in 6 yeri). Elmalılı ve el-Bahru'l-Muhît'in Yenilikler duyurusu (kullanıcı düzenleyecek; tefsir sayfalarındaki
   anma önden gidebilir, kullanıcının kararı 2026-12-03).
 - **Tarihli hatırlatmalar:** ≈2026-12-02 sohbet denemesinin sonu: `sohbet usage` ve `geri-bildirim --days 7`
   (sunucuda `.venv/bin/python -m risale_mcp.sohbet …`; başlangıç kaydı
@@ -171,7 +171,7 @@ Tefsir verisine D5 kuyruğu durunca tek dokunuş (B3, E6): D5 2026-11-30'da bitt
     - (C) **Yayında** (2026-12-06, `74fde7d`, `klasik` ve `tefsir-kod`; ayrıntı `KAYIT.md` › B18.2 (C)). Kimlik değişmeden: K6.1 (b) Şerhu'l-Mevâkıf'ın 68 bölümünde Îcî'nin metni paragrafta katman işaretiyle
       (4.932 cümle bugün şârihinki gibi), K9.3 (a) aynı adlı iki Sîre kaynakçada yazarıyla, K10.2 (b) Râzî'nin
       Fâtiha fasıllarına âyetten gösterge (`find_ayah(1,5)` 3 parçalık birime götürüyor, fasıl 1:7'nin içinde).
-    - (D) Önce liste, kullanıcı okur: K29.1 Elmalılı'da 555 yerde âyet adresi uzaktaki âyete gidiyor (öneri: birimde
+    - (D) **Okumada** (2026-12-06, kod dalda, veri kurulmadı; `b18-2-d-okuma`). Önce liste, kullanıcı okur: K29.1 Elmalılı'da 555 yerde âyet adresi uzaktaki âyete gidiyor (öneri: birimde
       ya da önündeki blokta tek aday varsa o, yoksa adres yok); K27.1 mecmualarda 52 kısa paragraf başka esere
       eşlenmiş (Zülfikâr'ın besmelesi bir talebe takrizine).
     - İzlenecek: K15.3 Küçük Sözler'in 30 paragrafı, K8.2 Ta'likat'ın bölümsüz açılışı.

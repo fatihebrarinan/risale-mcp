@@ -70,6 +70,7 @@ def mapping_report(report: MappingReport) -> list[str]:
         f"{dict(report.sources.most_common(6))}",
         f"  mecmuaya özgü       : {report.unique} paragraf, {report.unique_hasiye} hâşiye",
         f"  birleşen eşleme     : {report.merged} paragraf (ana cilt paragrafı bölünmüş)",
+        f"  kopuk kısa paragraf : {len(report.odd_short)} metniyle kaldı (K27.1) {report.odd_short[:3]}",
         *(f"      {s}" for s in report.unique_samples[:6]),
     ]
 

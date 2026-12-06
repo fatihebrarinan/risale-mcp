@@ -313,8 +313,11 @@ class QuranFinder:
                 break
         return best
 
-    def find(self, letters: str, sura: int, hint: int | None = None) -> tuple[int, int, int] | None:
-        """(sûre, ilk âyet, son âyet) ya da None. `hint`: önündeki "6." numarası (birimin âyet başlığı)."""
+    def find(self, letters: str, sura: int, hint: int | None = None,
+             near: tuple[set, ...] = ()) -> tuple[int, int, int] | None:
+        """(sûre, ilk âyet, son âyet) ya da None. `hint`: önündeki "6." numarası (birimin âyet başlığı). `near`:
+        eşit puanlı adaylar arasında seçim için âyet kümeleri, dardan genişe (şerhin işlediği âyet, birimin
+        âyetleri, önündeki bloğun âyetleri)."""
         s = skeleton(letters)
         if hint and (sura, hint) in self.skel and len(s) >= 2:
             if self._semi(s, self.skel[(sura, hint)]) >= HINT_SCORE:
@@ -323,9 +326,22 @@ class QuranFinder:
             return None
         grams = [s[i:i + 3] for i in range(len(s) - 2)] or [s]
         own = Counter(k for g in grams for k in self.index.get(g, ()) if k[0] == sura)
-        scored = sorted((self._span(s, k) for k, _ in own.most_common(5)), reverse=True)
+        keys = {k for k, _ in own.most_common(5)}
+        scored = sorted((self._span(s, k) for k in keys), reverse=True)
         if scored and scored[0][0] >= OWN_SCORE:
-            return scored[0][1]
+            tied = {x[1] for x in scored if scored[0][0] - x[0] < 1e-9}
+            if len(tied) == 1:
+                return scored[0][1]
+            # K29.1 (B18.2): aynı söz birden çok âyette (çoğu kısa kalıp söz). Dardan genişe: önündeki numara,
+            # şerhin işlediği âyet, birimin âyetleri, önündeki blok; ilk kümede tek aday varsa o, birden çok varsa ya
+            # da hiçbirinde yoksa adres verilmez (eskiden en büyük âyet numarası seçiliyordu).
+            for verses in ({hint} if hint else set(), *near):
+                inside = [t for t in tied if any(a in verses for a in range(t[1], t[2] + 1))]
+                if len(inside) == 1:
+                    return inside[0]
+                if inside:
+                    return None
+            return None
         if len(s) < SHORT_MIN:
             return None
         hits = Counter(k for g in grams for k in self.index.get(g, ()))
@@ -363,6 +379,14 @@ def parse_sura(sura: int, toks: list[Tok], quran: Quran, table: dict, finder: Qu
     """Sûrenin öğeleri: ("para", text, page, indent) | ("block", [numaralar], page) | ("meal", page)."""
     items, buf, para, page = [], [], [], None
     after_arabic = False
+    blocks: list[set] = [set(), set()]                  # önündeki blok, birimin bloğu (K29.1)
+    current: set = set()                                # şerhin işlediği âyet: paragraf başındaki "34." (K29.1)
+
+    def commented(text: str) -> None:
+        m = re.match(r"\s*(\d{1,3})\s*\.", text)
+        if m and int(m.group(1)) in blocks[1]:
+            current.clear()
+            current.add(int(m.group(1)))
 
     def flush_arabic():
         if not buf:
@@ -374,6 +398,8 @@ def parse_sura(sura: int, toks: list[Tok], quran: Quran, table: dict, finder: Qu
         if nums and len(decode(NUM.sub("", codes), table)) >= 6 and (len(nums) >= 2 or not para):
             flush_para()
             items.append(("block", sorted(set(nums)), page))
+            blocks[:] = [blocks[1], set(nums)]
+            current.clear()
             return
         letters = decode(codes, table)
         report.arabic += 1
@@ -382,7 +408,8 @@ def parse_sura(sura: int, toks: list[Tok], quran: Quran, table: dict, finder: Qu
             return
         prev = "".join(s for s, _ in para)
         m = re.search(r"(\d{1,3})\s*\.\s*$", prev)
-        hit = finder.find(letters, sura, int(m.group(1)) if m else None)
+        commented(prev)
+        hit = finder.find(letters, sura, int(m.group(1)) if m else None, (set(current), blocks[1], blocks[0]))
         if hit:
             report.found_own += 1
             para.append((f"[{_ref(*hit)}]", False))

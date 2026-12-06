@@ -27,6 +27,11 @@ Eşleme baskıdan bağımsızdır: metinler `match_words` ile işaretsiz kelimel
   ittihâd-ı millî!" paragrafına bağlanmıştı).
 - Eşlenen paragrafın metni mecmuadan silinir. Bu yüzden `keep_unique` ile mecmuaya özgü kelimesi çok olan
   (en az 8 kelime ve %15) paragraf metniyle kalır; erisale mecmualarında kimlikler kaymasın diye kapalıdır.
+- Kısa ana cilt paragrafına (en çok 12 kelime) giden eşleme, bölümün ana cildinden kopup tek başına başka bir esere
+  gidiyorsa çözülür,
+  metniyle mecmuada kalır (`_drop_odd_short`; K27.1, B18.2): çoğu kalıp sözdür (besmele, imza, "Cevaben dedim:",
+  âyet, dua) ve başka bir eserin aynı satırına düşüyordu (Zülfikâr'ın besmelesi bir talebe takrizine). Bölümde en az
+  üç paragraf aynı ana cilde gitmeli. Metni gerçekten o eserden olan istisnalar `ODD_KEEP`'te (elle bakılmış).
 - Mecmua bir ana cilt paragrafını birkaç paragrafa bölmüşse (Hayrat baskısı şiirin her
   satırını ayrı paragraf yapar), aynı düğümde art arda gelen ve ana ciltte örtüşen eşlemeler
   tek kayıtta birleşir; ana cilt paragrafı okunurken bir kez görünür. Kimlikler yeniden
@@ -54,6 +59,9 @@ FILL_WINDOW = 60         # iki eşlemenin arası bundan uzunsa aranmaz
 FILL_REACH = 8           # tek komşusu olan paragraf için aranacak uzaklık
 UNIQUE_WORDS = 8         # `keep_unique`: bu kadar kelime…
 UNIQUE_SHARE = 0.15      # …ve bu oran ana cilt paragraflarında yoksa metin mecmuada kalır
+ODD_WORDS = 12           # `_drop_odd_short`: bu kadar kelimeye kadar kısa paragraf…
+ODD_MAJORITY = 3         # …bölümün en az bu kadar paragrafı başka bir esere gidiyorsa
+ODD_KEEP: frozenset[str] = frozenset()   # elle bakılıp bağı doğru bulunanlar (mecmua paragrafı kimliği)
 
 
 def _shingles(words: list[str]) -> list[int]:
@@ -160,6 +168,7 @@ class MappingReport:
     merged: int = 0                                          # öncekiyle birleşen eşlenmiş paragraf
     filled: int = 0                                          # ikinci geçişte bulunan
     kept_unique: int = 0                                     # özgü kelimesi çok olduğu için metniyle kalan
+    odd_short: list[str] = field(default_factory=list)       # bölümün ana cildinden kopuk kısa paragraf (K27.1)
 
 
 def _fill_short_backwards(mains: list[dict], found: list[list[int]], index: CanonicalIndex) -> None:
@@ -241,6 +250,27 @@ def _drop_lone_parts(mains: list[dict], found: list[list[int]], filled: set[int]
     return dropped
 
 
+def _drop_odd_short(mains: list[dict], found: list[list[int]], index: CanonicalIndex) -> list[str]:
+    """Bölümün paragrafları bir esere giderken tek başına başka esere eşlenen kısa paragraf çözülür (K27.1)."""
+    by_node: dict[str, list[int]] = defaultdict(list)
+    for k, p in enumerate(mains):
+        if found[k]:
+            by_node[p["node_id"]].append(k)
+    dropped = []
+    for ks in by_node.values():
+        works = Counter(index.paragraphs[found[k][0]][0] for k in ks)
+        main, n = works.most_common(1)[0]
+        if n < ODD_MAJORITY:
+            continue
+        for k in ks:
+            work = index.paragraphs[found[k][0]][0]
+            if work != main and works[work] == 1 and len(index.words[found[k][0]]) <= ODD_WORDS \
+                    and mains[k]["id"] not in ODD_KEEP:
+                found[k] = []
+                dropped.append(mains[k]["id"])
+    return dropped
+
+
 def _plausible(words: list[str], j: int, index: CanonicalIndex, cursor: int, after: int | None) -> bool:
     """Metnin büyük kısmı değilse (başlık, "Elcevab:") yalnızca komşu paragrafta aranır: uzak bir paragrafa düşmesin."""
     return (2 * len(words) >= len(index.words[j]) or j - cursor <= 1
@@ -273,6 +303,8 @@ def map_to_canonical(book: dict, index: CanonicalIndex, kinds: frozenset[str] | 
             if found[k] and _unique_words(match_words(p["text"]), found[k], index):
                 found[k] = []
                 report.kept_unique += 1
+    if kinds is None:
+        report.odd_short = _drop_odd_short(mains, found, index)
     found_by_id = {p["id"]: f for p, f in zip(mains, found)}
 
     mapped_ids: set[str] = set()
