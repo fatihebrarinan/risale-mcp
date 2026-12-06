@@ -528,6 +528,41 @@ ve sırası `docs/tefsir-pilot-degerlendirme.md` "Nihai adım listesi"nde.
 
 #### Kimlikli işler (2026-11-09'dan sonra)
 
+**B18.2 (D): Elmalılı'nın eşit adayları (K29.1) ve mecmuanın kopuk kısa paragrafı (K27.1)** (2026-12-06/07, dal
+`worktree-b18-kararlar`). Okuma listesi kullanıcıya verilmişti. Kullanıcı başka bir Claude'a okutup cevabını getirdi
+("bunlar senin çözebileceğin şeylerdi"). Maddeler kütüphaneyle tek tek çözüldü, okuma geri alındı.
+- **K29.1 Elmalılı.** Şerhin andığı kısa söz sûrede birden çok âyette geçince eskiden en büyük âyet numarası
+  seçiliyordu. Yeni sıra dardan genişe: önündeki "34." numarası, şerhin işlediği âyet (metindeki son numara,
+  paragrafın ortasında da), aynı paragrafta çözülmüş adresler, birimin âyetleri (yalnız birebir eşleşme ve en az 5
+  harf). Tek aday varsa o, yoksa adres verilmez. Önceki âyet bloğu denendi, örneklemde yarısında yanlış seçti,
+  bırakıldı. Birimin âyetleri yalnız sûrede eşik geçilince adaya eklenir, yoksa A'râf 7:43 Zuhruf 43:71'e
+  dönüyordu. Kelime-i tevhid ("االهااالله" diye çözülür, iskeleti beş harf) başka âyetlerin içinde rastlantıyla
+  geçiyordu (37 kez, İhlâs'a 6, Bakara 2:256'ya 3). Artık yalnız âyet olarak geçtiği sûrelerde (Sâffât, Muhammed)
+  adreslenir (`NOT_VERSE`). Öbür Claude'un "ة/ت karışıyor" teşhisi doğrulanmadı (çözme tablosu ة yerine ه
+  veriyor). 45 maddelik ölçüt: 38'i doğru ya da doğru biçimde adressiz, 5'i adressiz (doğrusu belli: 18:65, 12:87,
+  25:4, 5:110), 1'i tartışmalı (Mülk 67:16/17, söz ikisinde de geçiyor). Bütün eserde 921 cümle değişti: 765 adres
+  değişti, 265 adres kalktı. İşaret "[Arapça: çözülemedi]" kaldı, talimat değişmedi. Ayrı iş olarak not:
+  birim sınırı bazı yerlerde kaymış (Mâide'nin giriş düğümünde 5:1–3'ün şerhi, `elmalili/11/102-107`'de Yûsuf'un
+  metni).
+- **K27.1 mecmua.** Bölümü bir ana cilde giden mecmuada (en az üç paragraf) kısa paragraf (en çok 12 kelime) tek
+  başına başka esere eşlenmişse:
+  - Önce bölümün ana cildinde, komşu eşlemelerin yakınında aranır. Karşılaştırma boşluksuz ve Arapça elifsiz
+    yapılır ("خداست" / "خدا است"). Paragrafın tamamı, başı ya da sonuysa oraya taşınır.
+  - Ana ciltte bölüm başlığıysa (Münazarat'ın soruları) bağ çözülür.
+  - Ana ciltlerde birden çok yerde geçiyorsa (kalıp söz: besmele, "باسمه سبحانه", mektup girişi) bağ çözülür,
+    metniyle mecmuada kalır.
+  - Tek yerde geçiyorsa bağı kalır.
+
+  Sonuç: 18 paragraf taşındı, 35 paragraf metniyle kaldı (11'i yerel derlemelerde). Altı tartışmalı yerden ikisinde
+  öbür Claude'dan ayrılındı. Tulûat'ın "elzemdir"i iki ana ciltte "gerektir" diye geçiyor, mecmuanın kendi lafzı
+  kalsın diye çözüldü. Sikke'nin 7. Sebebi Barla Lâhikası'ndan Mektubat 28'e taşındı, bölümün ana cildi orası.
+- **Kimlikler.** Bağı çözülen paragraf mecmuada cümle kazanır, aynı bölümün sonraki cümle numaraları kayar
+  (Asâr-ı Bediiyye 510, Sirâcü'n-Nûr 268, öbürleri 3–32). Eşleme `b18-2-d` (`--zincir`). Elmalılı'da kimlik
+  kaymadı.
+- **Kurulum.** `build_db --accept-id-changes` genel (9 cümle silindi, 806 metni değişti, 36 eklendi), tefsir
+  (921), kisisel. 26.463 vektör (1,74 M token). Araç çıktısındaki farklar beklenen: `cite`'ın sürümü, mecmuaların
+  cümle sayıları, Zülfikâr Hâtime'nin "باسمه سبحانه"sı kendi metninde.
+
 **B18.2 (A) ve (B): parça bölücüsü ve başlık ağacı, eski kimlikler takma ad** (2026-12-06, dal
 `worktree-b18-kararlar`; tek kurulum, vektörler bir kez). (C) yayında (2026-12-06, `74fde7d`, `klasik` ve
 `tefsir-kod`, beklenmeyen fark yok).
