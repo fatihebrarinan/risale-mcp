@@ -137,7 +137,8 @@ PRICES = {"claude-haiku-5-5": ((0.10, 0.50), (0.50, 2.50), 100_000),
           "or-flash-deepinfra": ((0.098, 0.294), (0.098, 0.294), 10**9),
           "or-flash-cohere": ((0.045, 0.27), (0.045, 0.27), 10**9),
           "or-flash-cloudflare": ((0.075, 0.30), (0.075, 0.30), 10**9),
-          "or-flash-tenstorrent": ((0.051, 0.25), (0.051, 0.25), 10**9)}
+          "or-flash-tenstorrent": ((0.051, 0.25), (0.051, 0.25), 10**9),
+          "or-flash-pareto": ((0.075, 0.30), (0.075, 0.30), 10**9)}
 OPENROUTER_FEE = 1.055
 CACHE_WRITE, CACHE_READ = 1.25, 0.10
 # D17.6 (kullanıcının kararı, 2026-12-05): izinli hesap (`SOHBET_MODEL_SECEN`) cevabı hangi modelle alacağını seçer;
@@ -147,7 +148,8 @@ CHOOSABLE = {"claude-haiku-5-5": "Haiku", "deepseek-flash": "DeepSeek Flash",
 # Anthropic dışında önbelleğe yazma ek ücretsiz; okuma oranı modelin kendi fiyatından (0,003/0,15; 0,022/0,66; 0,01/0,10)
 CACHE_RATES = {"deepseek-flash": (1.0, 0.02), "deepseek-v4-pro": (1.0, 1 / 30), "gpt-6-luna": (1.0, 0.10),
                "or-flash": (1.0, 0.03), "or-flash-deepinfra": (1.0, 0.03), "or-flash-cohere": (1.0, 0.0556),
-               "or-flash-cloudflare": (1.0, 0.04), "or-flash-tenstorrent": (1.0, 0.0412)}
+               "or-flash-cloudflare": (1.0, 0.04), "or-flash-tenstorrent": (1.0, 0.0412),
+               "or-flash-pareto": (1.0, 0.02)}
 DEEPSEEK_PEAK = ((1, 4), (6, 10))     # UTC saatleri, pazartesi–cuma (Çin'in resmî tatilleri hariç; hesaba katılmaz)
 
 INLINE_QUOTE = re.compile(r"[\"“]([^\"“”]{8,})[\"”]\s*$")

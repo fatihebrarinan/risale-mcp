@@ -15,7 +15,7 @@ değişmez. Sağlayıcı modelin adından seçilir (`SOHBET_MODEL`):
   (`reasoning.encrypted_content`), son mesajda `openai_item` bloğu olarak durur ve sonraki turda geri verilir.
 - `or-*` (D17.7, 2026-12-06): aynı DeepSeek Flash (`deepseek/deepseek-v4.1-flash-1017`) OpenRouter'ın Anthropic
   uyumlu adresinden, üçüncü taraf barındırıcılarda (`OPENROUTER_API_KEY`). `OpenRouterClient` model adını çevirir,
-  sağlayıcı tercihini ekler: yalnız `OPENROUTER`'daki uçlar (Çin dışı, fp8 ya da hassasiyeti belirtilmemiş; fp4 ve
+  sağlayıcı tercihini ekler: yalnız `OPENROUTER`'daki uçlar (Çin dışı, fp8; fp4 ve
   `flex` katmanı yok), sıra sabit (önbellek aynı uçta kalsın), `zdr` (istemi saklamayan uç; DeepSeek'in kendisi bu
   süzgeçten geçmez). Tek uçlu adlar ölçüm içindir, yedeğe düşmez. Önbellek kendiliğindendir, `input_tokens`
   önbellekten okunanı saymaz (Anthropic'teki gibi). Fiyata OpenRouter'ın kredi komisyonu eklenir (`OPENROUTER_FEE`).
@@ -42,12 +42,15 @@ KEYS = {"anthropic": "ANTHROPIC_API_KEY", "deepseek": "DEEPSEEK_API_KEY", "opena
 
 OPENROUTER_URL = "https://openrouter.ai/api"
 # D17.7: DeepSeek Flash'ın ölçülen sürümü (`deepseek-flash` = 1017) OpenRouter'da üçüncü taraf barındırıcılarla;
-# yalnız listelenen uçlar (Çin dışı, fp8 ya da belirtilmemiş), istem saklamayanlar (`zdr`), sıra önbellek için sabit
+# yalnız listelenen uçlar (Çin dışı, fp8), istem saklamayanlar (`zdr`), sıra önbellek için sabit
 OPENROUTER_SLUG = "deepseek/deepseek-v4.1-flash-1017"
-# Ölçüm (2026-12-06): DeepInfra birincil, Cloudflare yedek; Cohere ve Tenstorrent yavaş (medyan ≈100 sn)
-OPENROUTER = {"or-flash": ("deepinfra/fp8", "cloudflare"),
-              "or-flash-deepinfra": ("deepinfra/fp8",), "or-flash-cohere": ("cohere/fp8",),
-              "or-flash-cloudflare": ("cloudflare",), "or-flash-tenstorrent": ("tenstorrent/fp8",)}
+# Ölçüm (2026-12-06): DeepInfra birincil, Pareto (fp8, ABD) yedek. Cloudflare'in hassasiyeti bildirilmemiş, Cohere ve
+# Tenstorrent yavaş (medyan ≈100 sn); Çin uçları (Baidu, StreamLake) `zdr`'den geçmiyor, ucuz da değil (Baidu'da
+# önbellek %71 tuttu, maliyet DeepSeek'in kendisini aştı)
+OPENROUTER = {"or-flash": ("deepinfra/fp8", "pareto-inference/fp8"),
+              "or-flash-deepinfra": ("deepinfra/fp8",), "or-flash-pareto": ("pareto-inference/fp8",),
+              "or-flash-cohere": ("cohere/fp8",), "or-flash-cloudflare": ("cloudflare",),
+              "or-flash-tenstorrent": ("tenstorrent/fp8",)}
 
 
 def provider(model: str) -> str:

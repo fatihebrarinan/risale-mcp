@@ -80,7 +80,7 @@ Haber ve kararlar ilgili işin maddesine ya da "Bekleyen"e yazılır. `tests/tes
 - **Şu an: D17** (sohbette hafif talimat ve düşük çaba): D17.1–D17.4 bitti, hafif talimat ve çaba `low` sohbetin
   varsayılanı, yayında (2026-12-05, `2e6711b`). Sırada D17.5 (model karşılaştırması: aynı ölçü seti ve hafif
   talimatla DeepSeek Flash, DeepSeek V4 Pro, GPT-6 Luna, Sonnet 5.5): ölçüm bitti. Kullanıcı kullanarak DeepSeek
-  Flash'ı seçti (2026-12-06). D17.7 ölçüldü: aynı Flash OpenRouter'da DeepInfra (yedek Cloudflare) ≈%37 ucuz,
+  Flash'ı seçti (2026-12-06). D17.7 ölçüldü: aynı Flash OpenRouter'da DeepInfra (yedek Pareto) ≈%37 ucuz,
   kalite aynı, medyanda ≈9 sn yavaş (`or-flash`). Sırada varsayılan modelin kararı ve gizlilik sayfaları. Sıra (kullanıcının kararı, 2026-12-06): D17 → B18 (önce
   B18.3'ün her kararına öneri) → B19 → D18 (DeepSeek'e göre yeniden) → DeepSeek ile okuma turları (kimlik başlarken).
 - **Kullanıcıdan beklenen:** D17.7'nin dalının master'a alınması ve `.env.sunucu`'ya `OPENROUTER_API_KEY`; DeepSeek'in okuyucuların varsayılanı olup olmayacağı (gizlilik sayfaları onunla); E9/E10'un Yenilikler taslağı (`yenilikler/2026-12-02-siyer-ve-fikih`); A6'nın okuması (lab.ayinedar.org › Okumalar › `a6-orneklem`: her tefsirden 6 lemma ve
@@ -248,11 +248,17 @@ Tefsir verisine D5 kuyruğu durunca tek dokunuş (B3, E6): D5 2026-11-30'da bitt
       kendisinde de var. Onarılan alıntı sayısı benzer (DeepSeek 6, uçlar 2–7). Aynı modelin iki koşusu arasında
       doğrulanamayan sayısı 2 ile 6 arasında oynuyor: 27 cevapla fark ölçülemez. Cevapların başı yan yana okundu:
       kuruluş, Türkçe, kaynak kullanımı aynı.
-    - **Karar** (oturumun önerisi): `or-flash` = DeepInfra fp8 birincil, Cloudflare yedek (Cohere ve Tenstorrent
-      yavaş). Maliyet ≈%37 düşük, yoğun saat zammı yok (DeepSeek'in kendisi o saatlerde iki katı), soru Çin'e gitmez,
-      `zdr`. Bedeli medyanda ≈9 sn. `or-flash` izinli hesabın seçicisinde ("DeepSeek Flash (OpenRouter)"); sunucuda
+    - **Kullanıcının soruları** (2026-12-06): Çin uçları neden yok, Cloudflare neden fp8 değil. Ek ölçüm (aynı set,
+      üçü birlikte): Pareto Inference (fp8, ABD, `zdr`) 54 sn, 70 sn, 0,100 $, %85, 0, 766; Baidu (Çin, `zdr` yok)
+      43 sn, 55 sn, 0,212 $, önbellek yalnız %71 (maliyet DeepSeek'in kendisini aştı), 1; StreamLake (Çin, `zdr` yok)
+      60 sn, 81 sn, 0,115 $, %88, 1. Çin uçları ne ucuz ne `zdr`'li; Cloudflare'in hassasiyeti OpenRouter'da ve kendi
+      sayfasında bildirilmemiş. SiliconFlow OpenRouter'da "geçici sağlayıcı", hesap ayarında kapalı.
+    - **Karar** (oturumun önerisi): `or-flash` = DeepInfra fp8 birincil, Pareto fp8 yedek (Cloudflare'in hassasiyeti
+      bilinmiyor, Cohere ve Tenstorrent yavaş; Pareto küçük ve yeni, durum sayfası yok, bu yüzden birincil değil).
+      Maliyet ≈%37 düşük, yoğun saat zammı yok (DeepSeek'in kendisi o saatlerde iki katı), soru Çin'e gitmez, `zdr`.
+      Bedeli medyanda ≈9 sn. `or-flash` izinli hesabın seçicisinde ("DeepSeek Flash (OpenRouter)"); sunucuda
       çalışması için `.env.sunucu`'ya `OPENROUTER_API_KEY`. Sırada varsayılan modelin kararı ve gizlilik sayfaları
-      (OpenRouter ve DeepInfra/Cloudflare yeni üçüncü taraflar). Ölçülen yeni hata türleri (bab başlığı, "…"dan
+      (OpenRouter, DeepInfra ve Pareto yeni üçüncü taraflar). Ölçülen yeni hata türleri (bab başlığı, "…"dan
       sonrası ezberden, notu rivayet gibi vermek) DeepSeek turlarının girdisidir.
 - D18 **Fıkıhta kitabın hükmü ve hatırlanan mezhep** (kullanıcının kararları, 2026-12-03; D17'den 2026-12-05'te
   ayrıldı; 2026-12-06'da yeniden: Haiku'ya ve onun eksiklerine göre yazılmıştı, DeepSeek daha net görünüyor, kısa
