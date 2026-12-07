@@ -79,11 +79,10 @@ Haber ve kararlar ilgili işin maddesine ya da "Bekleyen"e yazılır. `tests/tes
 `KAYIT.md` › "Sıradaki'nin notları".
 - **Şu an: D18** (fıkıhta kitabın hükmü ve hatırlanan mezhep; DeepSeek'e göre yeniden). Sıra (2026-12-06):
   D18 → B20 (DeepSeek ile okuma turları; Tur 1–2 bitti, sonrakiler kullanıcı isteyince).
-- **Kullanıcıdan beklenen:** B19'dan: kör okumanın sonucu (lab.ayinedar.org › Okumalar ›
-  `e7-turkce-okuma`), K5.2'nin kararı (`bukhari/1` kısaltılmış rivayet künyesiz: kapsama eşiği ya da
-  "kısım" kuralı, `KAYIT.md` › B19), `data/d1`'de lab sayfasının commit'i (oturumun worktree koruması
-  izin vermedi: `git -C data/d1 add masa/e7-turkce-okuma.html && git -C data/d1 commit -m B19.6 && git -C
-  data/d1 push`). OpenRouter hesabının gizlilik ayarlarında girdi ve çıktı kaydının ve "OpenRouter Use of Inputs/Outputs"un kapalı kaldığı (gizlilik sayfası buna dayanır); E9/E10'un Yenilikler taslağı (`yenilikler/2026-12-02-siyer-ve-fikih`); A6'nın okuması (lab.ayinedar.org › Okumalar › `a6-orneklem`: her tefsirden 6 lemma ve
+- **Kullanıcıdan beklenen:** B19'dan: Risale'nin yalnız Türkçe aktardığı 17 hadisin okuması (lab.ayinedar.org ›
+  Okumalar › `e7-turkce-okuma`, sade sayfa: her söz için aynı söz, kısmen, değil), K5.2'nin kararı (şimdilik kalsın,
+  kullanıcı 2026-12-07: `bukhari/1` kısaltılmış rivayet künyesiz, kapsama eşiği ya da "kısım" kuralı, `KAYIT.md` ›
+  B19). OpenRouter hesabının gizlilik ayarlarında girdi ve çıktı kaydının ve "OpenRouter Use of Inputs/Outputs"un kapalı kaldığı (gizlilik sayfası buna dayanır); E9/E10'un Yenilikler taslağı (`yenilikler/2026-12-02-siyer-ve-fikih`); A6'nın okuması (lab.ayinedar.org › Okumalar › `a6-orneklem`: her tefsirden 6 lemma ve
   Elmalılı'dan 12 paragraf); `b3-sinir-kor` okuması artık gerekmiyor (model bölmesi bırakıldı). İki duyuru taslağı okunup yayımlanır (önizleme lab.ayinedar.org › Okumalar › Yazı
   taslakları; `python3 scripts/site-uret.py yayinla yenilikler/<ad> --gonder`): `arapca-metnin-turkcesi`,
   `eski-kelimelerin-anlami`, `konunun-gectigi-yerler`. "Bekleyen"deki cevaplar gelince haber; dizin metinleri başvurular sonuçlanınca

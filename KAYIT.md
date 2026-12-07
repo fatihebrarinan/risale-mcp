@@ -558,7 +558,11 @@ ve sırası `docs/tefsir-pilot-degerlendirme.md` "Nihai adım listesi"nde.
   kelimelerinin yarısını taşımıyorsa ve `mentioned` bağları alınmaz; okuyucu Risale'yi sorduysa (`about_risale`)
   yer yokken yasak değil arama notu (`NOTE_RISALE_ASKED`; S15'teki kararı değiştirir).
 - **B19.6** E7.5'in sonucu lab'da (`lab.ayinedar.org/e7-turkce-okuma.html`, Okumalar'da görev `e7-turkce-okuma`):
-  38 söz, 17'si okumayla bulundu, kontrolde "aynı" yok; kullanıcı okuyacak.
+  38 söz, 17'si okumayla bulundu, kontrolde "aynı" yok; kullanıcı okuyacak. İlk sayfa (raporun kendisi) ne
+  istendiğini söylemiyordu (kullanıcı, 2026-12-07): sade sayfa `scripts/e7-turkce-okuma.py` ile yeniden kuruldu,
+  aynı adres ve görev (karar yoktu, görevin maddeleri 17 söze güncellendi). Her sözde Risale'nin cümlesi, eşleşen
+  rivayetlerin ilgili Arapça kısmı (rivayetin metninde sırayla denetlenir), yapay zekâ tercümesi ve tek cümlelik fark
+  notu; seçim aynı söz, kısmen, değil, emin değilim, not.
 - Araç farkı: risale `get_hadith` (açıklama), `find_hadith` (Feyz ve Keşf'in şerh eşleşmeleri düştü:
   `kesfulhafa:3125`, toplam 48 → 44); hadis `get_hadith` (`collector_note`). Testler 1.129 geçti; künye sınırı testi
   veriden bağımsız oldu (kalıp kuralından sonra hiçbir rivayetin künyeleri 40 bini aşmıyor).
