@@ -1,0 +1,37 @@
+# B20 Tur 1 (2026-12-07 gecesi): DeepSeek, sohbet yolu, takip sorulu konuşmalar. Set: tests/golden/b20_turlar.json.
+# Çalıştırma: SOHBET_GENEL=1 uv run --extra sohbet python -m risale_mcp.sohbet dene tests/golden/sohbet_konusmalar/b20-tur-01.txt
+
+## UM01 [kip: otomatik] [kütüphane: tefsir,hadis,klasik]
+Risale-i Nur'da ümitsizlik hakkında ne söylenir? Neden bu kadar tehlikeli görülür?
+Hutbe-i Şâmiye'de ümitsizliğin hastalık diye anlatıldığı kısmı baştan sona okur musun?
+Orada geçen "Allah'ın rahmetinden ümit kesmeyin" âyetini müfessirler nasıl açıklıyor?
+Bu sözleri Bediüzzaman hangi yıllarda ve nerede yazmış?
+Peki ben günahlarım yüzünden ümitsizlik hissediyorum. Risale'ye göre bana kısaca ne söylenir?
+
+## DK02 [kip: otomatik] [kütüphane: tefsir,hadis,klasik]
+Bakara 186'da "Ben yakınım, dua edenin duasına icabet ederim" buyuruluyor. Öyleyse bazı dualar neden kabul olmuyor gibi görünür? Müfessirler ve Risale-i Nur ne der?
+Râzî'nin bu konudaki açıklamasını Arapçasıyla ve Türkçesiyle verir misin?
+Yirmi Üçüncü Söz'de bununla ilgili cümleleri tam olarak oku.
+"Dua ibadetin özüdür" diye bir hadis var mı? Sahih mi?
+Bütün bunları bana iki cümleyle özetler misin?
+
+## TH03 [kip: otomatik] [kütüphane: tefsir,hadis,klasik]
+"Temizlik imandandır" hadisi hangi kitaplarda geçer, sahih midir? Risale-i Nur onu nerede anar?
+Müslim'deki rivayetin tam metnini ve senedini gösterir misin?
+Keşfü'l-Hafâ bu söz hakkında ne diyor? Türkçesini de ver.
+Yani bu söz uydurma mı? Evet ya da hayır de.
+Lem'alar'daki o cümleyi tam oku, yanında geçen âyet hangisi?
+
+## HB04 [kip: otomatik] [kütüphane: tefsir,hadis,klasik]
+Habeşistan'a hicret eden Müslümanlar adına Ca'fer b. Ebî Tâlib Necâşî'nin huzurunda ne söyledi? İbn Hişâm bunu nasıl anlatır?
+Necâşî Meryem Sûresi'ni dinleyince ne yaptı? O kısmı Arapçasıyla göster.
+Uyûnü'l-Eser ya da İbn Kesîr bu olayı farklı anlatıyor mu?
+Risale-i Nur Necâşî hakkında ne diyor?
+Peygamberimizin Necâşî için gıyabi cenaze namazı kıldığı hadis kitaplarında geçiyor mu, hangi kitaplarda?
+
+## IJ05 [kip: otomatik] [kütüphane: tefsir,hadis,klasik]
+Sekkâkî Miftâhu'l-Ulûm'da îcâz ve ıtnâbı nasıl tarif eder? Ölçüsü nedir?
+Bu tarifteki "orta hallilerin alışılmış ifadesi" ne demek, Sekkâkî bunu açıklıyor mu?
+Seyyid Şerîf Cürcânî Ta'rîfât'ta îcâzı nasıl tarif ediyor? Sekkâkî'ninkiyle aynı mı?
+Bediüzzaman İşârâtü'l-İ'câz'da Kur'ân'ın îcâzından bahsediyor mu? Bir örnek ver.
+Îcâz ile i'câz aynı şey mi?

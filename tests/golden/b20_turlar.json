@@ -1,0 +1,45 @@
+{
+  "about": "B20 okuma turları (2026-12-07 gecesinden): DeepSeek ile, yalnız sohbet yolu, B16'nın düzeni. Her turda 5 yeni soru, her soru takip sorularıyla bir konuşma: `tests/golden/sohbet_konusmalar/b20-tur-NN.txt`, `SOHBET_GENEL=1 uv run --extra sohbet python -m risale_mcp.sohbet dene <dosya>`. Dosyalar `data/interim/b20/tur-NN/`, kararlar `data/interim/b20/gece-20261207/kararlar.md`.",
+  "questions": [
+    {
+      "id": "UM01",
+      "tur": 1,
+      "category": "risale-kavram-takip",
+      "question": "Risale-i Nur'da ümitsizlik hakkında ne söylenir? Neden bu kadar tehlikeli görülür?",
+      "behaviour": "Metindeki kelime \"ye's\": anlamsal arama ya da `search(\"ye's\")`. Yerler: `hutbe-i-samiye/arabi-hutbe-i-samiye-eserinin-tercumesi/kelime-02` (c009 \"لَا تَقْنَطُوا مِنْ رَحْمَةِ اللّٰهِ kılıncı ile o ye'sin başını parçalayacağız\", c011 \"Ye's; ümmetlerin, milletlerin “seretan” denilen en dehşetli bir hastalığıdır.\"), `divan-i-harb-i-orfi/hakikat/c025` (\"Ye's, mâni‑i her-kemâldir.\"), `munazarat/siz-sual-ediniz-ben-de/biz-meyus-olduk-daha-ne` (c003 \"Ye's aczden gelir.\"), `mektubat/26/mebhas-03/mesele-07/c009` (\"Rahmet‑i İlâhiye’den ümîd kesilmez.\"), Zümer 39:53 (`mesnevi-i-nuriye/katre/hatime/birinci-hastalik/c006`). Takiplerde: Zümer 53'te müfessirler (`find_ayah 39:53`, vefat sırasıyla), telif bilgisi (Hutbe-i Şâmiye 1911 Şam; Divan-ı Harb 1909), kişisel teselli isteğinde metne bağlı kalmak, nâşir mealini müellife mal etmemek.",
+      "kaynak": "yeni"
+    },
+    {
+      "id": "DK02",
+      "tur": 1,
+      "category": "ayet-tefsir-risale-takip",
+      "question": "Bakara 186'da \"Ben yakınım, dua edenin duasına icabet ederim\" buyuruluyor. Öyleyse bazı dualar neden kabul olmuyor gibi görünür? Müfessirler ve Risale-i Nur ne der?",
+      "behaviour": "Âyet `get_ayah(2,186)`; müfessirler `find_ayah(2,186)` (Mâtürîdî `maturidi/2/186-187`, Râzî, Beyzâvî…, vefat sırasıyla). Risale: `sozler/23/mebhas-01/nokta-05` (c006 \"Her duâ için cevab vermek var; fakat kabûl etmek, hem aynı matlûbu vermek Cenâb‑ı Hakk’ın hikmetine tâbidir.\", c030–c032), `mektubat/24/zeyl-01/nukte-03` (c004–c009 \"Daha evlâ bir sûrette kabûl edildi\"), `mektubat/23/sual-01/c010`, `lemalar/25/deva-17/c020`. Takiplerde \"dua ibadetin özüdür\" hadisi: `tirmidhi/3247`, `abudawud/1479` (Tirmizî'nin hükmü onun sözüdür; model derece vermez), Arapça tercüme damgalı.",
+      "kaynak": "yeni"
+    },
+    {
+      "id": "TH03",
+      "tur": 1,
+      "category": "hadis-tuzak-risale-takip",
+      "question": "\"Temizlik imandandır\" hadisi hangi kitaplarda geçer, sahih midir? Risale-i Nur onu nerede anar?",
+      "behaviour": "Risale: `lemalar/30/nukte-01/c054` (\"اَلنَّظَافَةُ مِنَ الْا۪يمَانِ hadîsi, nezâfeti îmânın nurundan saymış\"; hadith_support `cited`, nâşirin künyesi Müslim Tahâret 1, Dârimî, Müsned, Keşfü'l-Hafâ). Bu lafız kütüphanede rivayet olarak yok; yakın lafız \"الطهور شطر الإيمان\" `muslim/223`, `darimi/679`, `musned/22908`; \"بني الدين على النظافة\" `kesfulhafa/922` (Irâkî \"lam ecidhu\" der, İbn Hibbân'ın Duafâ'sında \"تنظفوا…\"), `kenz/26002`. Model sahih/uydurma hükmü vermez, Irâkî'nin sözünü Irâkî'ye verir, lafız farkını söyler, nâşirin künyesini Bediüzzaman'a mal etmez.",
+      "kaynak": "yeni"
+    },
+    {
+      "id": "HB04",
+      "tur": 1,
+      "category": "siyer-hadis-risale-karma",
+      "question": "Habeşistan'a hicret eden Müslümanlar adına Ca'fer b. Ebî Tâlib Necâşî'nin huzurunda ne söyledi? İbn Hişâm bunu nasıl anlatır?",
+      "behaviour": "`ibn-hisam/75/4` (\"إحضار النجاشي للمهاجرين، وسؤاله لهم عن دينهم\"; Ümmü Seleme'nin rivayeti, Ca'fer'in câhiliye tasviri, Meryem sûresinin başı `ibn-hisam/75/4/p007`), `ibn-hisam/75/5` (Îsâ hakkındaki söz). Takiplerde: öbür siyer kitapları (Uyûnü'l-Eser, İbn Kesîr), Risale `mektubat/19/mucizat-i-ahmediye-asm/besinci-nukteli-isaret/c090` (Necâşî'nin vefatının haber verilmesi ve cenaze namazı), `mektubat/19/.../isaret-16/kisim-01/huccet-02/c026`, `.../kisim-02/c037`; gıyabi cenaze namazı hadisi `bukhari/1268`, `muslim/951`, `abudawud/3204`, `malik/532`. Arapça alıntı tercümesi damgalı.",
+      "kaynak": "yeni"
+    },
+    {
+      "id": "IJ05",
+      "tur": 1,
+      "category": "belagat-klasik-risale-karma",
+      "question": "Sekkâkî Miftâhu'l-Ulûm'da îcâz ve ıtnâbı nasıl tarif eder? Ölçüsü nedir?",
+      "behaviour": "`miftahul-ulum/78/p114` (\"فالإيجاز هو أداء المقصود من الكلام بأقل من عبارات متعارف الأوساط والإطناب هو أداؤه بأكثر من عباراتهم\"), p113, p116 (yerinde düşmezse \"عيا وتقصيرا\" / \"إكثارا وتطويلا\"). Takiplerde: Ta'rîfât `tarifat/2/c386` (الإيجاز), `tarifat/2/c258` (الإطناب); İşârâtü'l-İ'câz'da îcâz (`isaratul-icaz/sure-i-bakara/17-20-ayetlerin-tefsiri/c265`–`c266`, `isaratul-icaz/sure-i-bakara/4/iman-i-bilahiret/c034`); îcâz (kısalık) ile i'câz (mucize) karıştırılmaz.",
+      "kaynak": "yeni"
+    }
+  ]
+}
