@@ -528,6 +528,73 @@ ve sırası `docs/tefsir-pilot-degerlendirme.md` "Nihai adım listesi"nde.
 
 #### Kimlikli işler (2026-11-09'dan sonra)
 
+**B19 kapandı** (2026-12-07, kullanıcının kararlarıyla "bitirene kadar durma"; dal `worktree-b19`). Yapılanlar ve
+ölçüler:
+- **B19.1 künye kuralları** (`rivayet_kunye.py` başında): (a) kalıp zikir (17 metin) ağır basan ortaklıkta kapsama
+  0,9; (g) ham dizilerin çekirdeği %35 örtmesi; kısa sözde (≤ 14 kelime) tek işlev kelimesi farkı (`variant`,
+  olumsuzluk ancak olumsuzlukla değişir). Ölçü setinde 5 hatanın 3'ü düştü (k056, k113, k119; kalan k092, k203),
+  2 doğru üye kaybedildi (k111, k135); kısa kural ölçü setini değiştirmedi, iki 30'luk örneklemde 60 / 60 aynı söz
+  (oturumun Arapçadan okuması). Künye 21.469 → 21.751, künyeli rivayet 59.892 (kayda göre 1.205 giren, 147 çıkan),
+  1.180 `variant` üye; kayıtta 105 yeni takma ad (kısa kuralın birleştirdiği), 115 bölünme, 19 dağılan (`--kayit`).
+  a+g'nin tek başına etkisi E7'nin ölçüsüne yakın (yeni kimlik 87, künyesiz kalan 124; E7: 59 ve 115).
+- **B19.2 kitap sahibinin sözü** (`hadis_senet.collector_note`, `hadis_library.collector`): Tirmizî'nin hükmü ve
+  "وفي الباب", Ebû Dâvûd ve öbür kaynağı ayırmış kitapların kendi künyeleriyle başlayan sözü matn'dan ayrılır,
+  araçta `collector_note`; veri metni değişmez. Matn'da not: Tirmizî 3.601, Ebû Dâvûd 826, Nesâî 181, Buhârî 103.
+- **B19.3 eşleme** (`hadis.py`): K9.1 C Feyz ve Keşf'te eşleşme yalnız lemmada; şerhte tahric sözünün ±15 kelime
+  yakınında aynen geçen söz `mentioned` bağı (30 parça, 79 bağ; `find_hadith` `mentioned_in_entries`, hadis
+  sunucusunda `relation: mentioned`). Ölçü (karar öncesi): 47 lemmada, 44 yalnız şerhte tahricsiz (düştü), 16 şerhte
+  tahricli. K14.4 ve K22.1 numaralı künye (`_by_number`: Câmiu's-Sağîr ve Feyz numarası `feyz/N`, Kenz): 2 parça yeri
+  bulundu, 7 parça `partly_found` ("مداد العلماء", Mektubat 24'teki kelime-i şehâdet). K10.3 aslı Arapça eserde
+  Türkçenin paralel yerindeki nâşir işaretiyle hadis parçası (`arabic_kinds.Twins`, dayanak `paralel`): 6 parça
+  (Mesnevî 4, İşârât 2); "المرء مع من أحب" Türkçe Mesnevî'de Arapça aktarılmadığı için aday olmadı. K5.1 Müslim'in
+  sırası tarik kayıtları sayılmadan ölçüyü düşürdü (pencere 10'da 9 / 23 → 6 / 23), değişmedi (karar 5); nâşirin
+  numarası ne kütüphanenin ne Hadith API'nin kitap içi sırası (oran 0,68–0,85). **K5.2 çözülmedi:** `bukhari/1`
+  kısaltılmış rivayet ("إلى الله ورسوله" yok), en yakın üyeyle ortak dizi %47, eşik 0,6; çözümü kapsama eşiği ya da
+  "kısım" kuralı, bütün künyeleri etkiler, kullanıcının kararını bekler.
+- **B19.4 bağlar** (`hadis_db.TextResolver`): API numarası metinle (Jaccard ≥ 0,7, ikinciden 0,25 önde); 48 bağ
+  çözüldü, çözülmeyen 51 → 3 (`tirmidhi:2780.2`, en iyi aday 0,57). K15.4 veride süzülmedi: araçlar Osmanlıca ciltleri
+  Tur 16–19'dan beri ayırıyor, `ottoman_repeats` ve yalnız Osmanlıca bağlı 15 rivayetin yerleri bu bağlardan geliyor.
+- **B19.5 hadis dosyasının Risale kısmı** (`hadis_dosyasi.py`): Feyz ve Keşf maddesine bağlı yer, aranan Arapçanın
+  kelimelerinin yarısını taşımıyorsa ve `mentioned` bağları alınmaz; okuyucu Risale'yi sorduysa (`about_risale`)
+  yer yokken yasak değil arama notu (`NOTE_RISALE_ASKED`; S15'teki kararı değiştirir).
+- **B19.6** E7.5'in sonucu lab'da (`lab.ayinedar.org/e7-turkce-okuma.html`, Okumalar'da görev `e7-turkce-okuma`):
+  38 söz, 17'si okumayla bulundu, kontrolde "aynı" yok; kullanıcı okuyacak.
+- Araç farkı: risale `get_hadith` (açıklama), `find_hadith` (Feyz ve Keşf'in şerh eşleşmeleri düştü:
+  `kesfulhafa:3125`, toplam 48 → 44); hadis `get_hadith` (`collector_note`). Testler 1.129 geçti; künye sınırı testi
+  veriden bağımsız oldu (kalıp kuralından sonra hiçbir rivayetin künyeleri 40 bini aşmıyor).
+
+PLANLAR'daki tarifi:
+- B19 **Hadis tarafında ertelenenler** (kullanıcının kararı, 2026-12-02: "hadis kısmındaki problemleri gidermek";
+  2026-12-03'te ayrı iş). Kanıtlar `data/interim/b16/gece-20261203/kararlar.md` ve E7'nin ölçüleri:
+  - B19.1 **Kalıp kuralı ve dua listesi** (E7'den): kalıp zikir ve kalıp ifade yüzünden birleşen farklı hadisler
+    (kör okumada 350 üyede 5 hata), adaylar `data/interim/hadis/e7-kalip.md`, ölçü seti `tests/golden/kunye_okuma.json`
+    (çatalın önerisi a+g, main'in yalnız g).
+  - B19.2 **Kitap sahibinin hükmü metinde** (K25.1, K28.1): Tirmizî'nin "قال أبو عيسى …" ve "قال هذا حديث …" hükmü,
+    Ebû Dâvûd'un notları `matn` alanında, Peygamber'in sözüyle aynı yerde (Tirmizî'de 3.178 rivayet; bir cevapta ters
+    okundu). Öneri: künyede ve araçta metinden ayrılır (`collector_note`), künye yeniden kurulur, `--kayit`
+    kullanıcının onayıyla; 241 rivayet künyesiz kalıyor.
+  - B19.3 **Künye ve eşleme:** K5.1 Müslim künyesinin numarası (Abdülbâkî'nin iç numarası mı), K5.2 Buhârî'nin ilk
+    hadisi künyesiz, K14.4 ve K22.1 künyesi olan ("Câmiu's-Sağîr, no: N", "baş tarafı hadis") Risale hadisinin
+    rivayeti bağlanmamış, K9.1 Feyzü'l-Kadîr ve Keşfü'l-Hafâ'da şerh içi eşleşmeler (yalnız lemmaya bakılsın),
+    K10.3 Arapça Mesnevî'deki hadisler hadis parçası değil.
+  - B19.4 **Bağlar ve süzgeç:** K27.2 hadis sunucusunda 51 bağ çözülmüyor (Hadith API numarasının baskıda karşılığı
+    yok), K15.4 Osmanlıca ciltlerin bağ üretiminde süzülmesi (araçlarda Tur 16–19'da yapıldı, veride kalan).
+  - B19.5 **Hadis dosyasının Risale kısmı** (K21.1, S15'teki kararı değiştirir): çok sözlü maddede yanlış bağ ve
+    okuyucu Risale'yi sorduğunda yasak.
+  - B19.6 Yalnız Türkçe aktarılan hadislerin kör okumasının sonucu (E7.5, `data/interim/hadis/turkce-okuma/sonuc.md`):
+    kullanıcı okur; veritabanına ve araçlara hadisçi görmeden girmez.
+  - **Kararlar (kullanıcı, 2026-12-07; "bitirene kadar durma"):** (1) kalıp kuralı a+g, 17 kalıp metinlik liste
+    olduğu gibi. (2) Kısa sözde gevşek ölçü denenir, ölçü setinde hata artmaz ve yeni bağların örneklemi temizse
+    alınır. (3) `--kayit` önceden onaylı, değişen künye sayısı ölçülenin çok üstüne çıkarsa durulur. (4) Tirmizî'nin
+    ve Ebû Dâvûd'un hükmü künyeden önce kesilir, araçta `collector_note` (yalnız kaynağı ayırmış yedi kitap; veri
+    metni değişmez). (5) Müslim'in sırası tarik kayıtları sayılmadan, pencereler yeniden ölçülür, kontrol düşerse
+    geri. (6) Feyz ve Keşf: eşleme yalnız lemmada, şerhte geçen söz rivayet sayılmaz, yakınında tahric sözü varsa
+    ayrı gönderme ("maddenin içinde anılır"; C, ölçülerek). (7) "Câmiu's-Sağîr, no: N" → `feyz/N`, "baş tarafı"
+    künyesinde baştaki kısım tutarsa `partly_found`. (8) Aslı Arapça eserlerde yalnız Türkçe tercümenin paralel
+    yerindeki nâşir işaretiyle hadis adayı. (9) 51 bağ metin eşleştirmesiyle, tek ve açık aday yoksa bağ yok.
+    (10) K21.1 (a) ve (b) birlikte (S15'teki kararı değiştirir). (11) Kör okuma lab'a, kullanıcı sonra okur. (12)
+    Testler geçerse master ve `yayin.sh`, beklenmeyen farkta durulur.
+
 **B18 kapandı** (kullanıcının kararı, 2026-12-07; dört alt adım da yayında). Ondan kalanlar B20'nin bilinen
 kusurlarında (PLANLAR › B20: DeepSeek turlarına bilinen hatalar, İbn Kesîr'in Sîre'sindeki 13 başlık, Elmalılı'da
 birim sınırı kayması);

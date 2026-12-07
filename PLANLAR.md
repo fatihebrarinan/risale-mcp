@@ -77,9 +77,13 @@ Sıra kullanıcının kararıdır. Sıranın ve "Sıradaki"nin tarihli geçmiş 
 süren**. Biten adım buraya yazılmaz ("Son adım", "Önceki adım" yok): "Biten"e tek satır, ayrıntısı `KAYIT.md`'ye.
 Haber ve kararlar ilgili işin maddesine ya da "Bekleyen"e yazılır. `tests/test_planlar.py` denetler. Eski notlar
 `KAYIT.md` › "Sıradaki'nin notları".
-- **Şu an: B19** (hadis tarafında ertelenenler; kararlar verildi, 2026-12-07'de başladı, `worktree-b19`). Sıra (2026-12-06): B19 → D18 (DeepSeek'e göre
-  yeniden) → B20 (DeepSeek ile okuma turları; Tur 1–2 bitti, sonrakiler kullanıcı isteyince).
-- **Kullanıcıdan beklenen:** OpenRouter hesabının gizlilik ayarlarında girdi ve çıktı kaydının ve "OpenRouter Use of Inputs/Outputs"un kapalı kaldığı (gizlilik sayfası buna dayanır); E9/E10'un Yenilikler taslağı (`yenilikler/2026-12-02-siyer-ve-fikih`); A6'nın okuması (lab.ayinedar.org › Okumalar › `a6-orneklem`: her tefsirden 6 lemma ve
+- **Şu an: D18** (fıkıhta kitabın hükmü ve hatırlanan mezhep; DeepSeek'e göre yeniden). Sıra (2026-12-06):
+  D18 → B20 (DeepSeek ile okuma turları; Tur 1–2 bitti, sonrakiler kullanıcı isteyince).
+- **Kullanıcıdan beklenen:** B19'dan: kör okumanın sonucu (lab.ayinedar.org › Okumalar ›
+  `e7-turkce-okuma`), K5.2'nin kararı (`bukhari/1` kısaltılmış rivayet künyesiz: kapsama eşiği ya da
+  "kısım" kuralı, `KAYIT.md` › B19), `data/d1`'de lab sayfasının commit'i (oturumun worktree koruması
+  izin vermedi: `git -C data/d1 add masa/e7-turkce-okuma.html && git -C data/d1 commit -m B19.6 && git -C
+  data/d1 push`). OpenRouter hesabının gizlilik ayarlarında girdi ve çıktı kaydının ve "OpenRouter Use of Inputs/Outputs"un kapalı kaldığı (gizlilik sayfası buna dayanır); E9/E10'un Yenilikler taslağı (`yenilikler/2026-12-02-siyer-ve-fikih`); A6'nın okuması (lab.ayinedar.org › Okumalar › `a6-orneklem`: her tefsirden 6 lemma ve
   Elmalılı'dan 12 paragraf); `b3-sinir-kor` okuması artık gerekmiyor (model bölmesi bırakıldı). İki duyuru taslağı okunup yayımlanır (önizleme lab.ayinedar.org › Okumalar › Yazı
   taslakları; `python3 scripts/site-uret.py yayinla yenilikler/<ad> --gonder`): `arapca-metnin-turkcesi`,
   `eski-kelimelerin-anlami`, `konunun-gectigi-yerler`. "Bekleyen"deki cevaplar gelince haber; dizin metinleri başvurular sonuçlanınca
@@ -96,7 +100,7 @@ Haber ve kararlar ilgili işin maddesine ya da "Bekleyen"e yazılır. `tests/tes
   Bakara'nın sonunda kendisi durdu, hizmet kapalı: Pro kotasını yemez).
 - **Kendi kendine süren:** yok.
 
-Sıra (kullanıcının kararı, 2026-12-06): B18 → B19 → D18 → DeepSeek ile okuma turları (B18 2026-12-07'de bitti,
+Sıra (kullanıcının kararı, 2026-12-06): B18 → B19 → D18 → DeepSeek ile okuma turları (B18 ve B19 2026-12-07'de bitti,
 turlar B20'de, Tur 1–2 bitti). Model değişti, hata profili
 de değişir: önce bilinen kararlar ve veri işleri, sonra turlar onları sınar. D18 Haiku'ya göre yazılmıştı, DeepSeek'le
 önce ölçülür, kısa cevap S13.19.6'ya.
@@ -112,15 +116,14 @@ Tefsir verisine D5 kuyruğu durunca tek dokunuş (B3, E6): D5 2026-11-30'da bitt
 
 | Sıra | Kimlik | İş | Eski adı |
 |---:|---|---|---|
-| 1 | B19 | Hadis tarafında ertelenenler: künye kuralları, Tirmizî'nin hükmü, çözülmeyen bağlar, eşleme | |
-| 2 | D18 | Fıkıhta kitabın hükmü ve hatırlanan mezhep (DeepSeek'le önce ölçü) | |
-| 3 | B20 | DeepSeek ile okuma turları (B16'nın düzeni, yalnız sohbet yolu; Tur 1–2 yayında 2026-12-07, sonraki turlar kullanıcı isteyince) | |
-| 4 | S13.19.4 | Defter: alıntıyı kişisel deftere kaydetmek | S13 (9) |
-| 5 | S13.19.5 | Okuma platformuyla bağ ("bu bölüm hakkında sor") | S13 (6) |
-| 6 | S13.19.6 | Cevap uzunluğu: kısa ya da ayrıntılı | S13 (9) |
-| 7 | E8 | Külliyatın Arapça tercümesi (İhsan Kasım; risaleoku'nun izni, 2026-11-23): ayrıştırma, bölüm eşlemesi, Sîret-i Zâtiyye mecmua, Arapça arama | |
-| 8 | S13.20 | Arapça ve İngilizce arayüz (E8'in ehil okuyucusu ikisini birlikte sınar) | S13 (10) |
-| 9 | B12 | Anlamsal dizinin bellekteki Python yapılarını sıkıştırmak (sunucunun belleği daralırsa öne alınır) | |
+| 1 | D18 | Fıkıhta kitabın hükmü ve hatırlanan mezhep (DeepSeek'le önce ölçü) | |
+| 2 | B20 | DeepSeek ile okuma turları (B16'nın düzeni, yalnız sohbet yolu; Tur 1–2 yayında 2026-12-07, sonraki turlar kullanıcı isteyince) | |
+| 3 | S13.19.4 | Defter: alıntıyı kişisel deftere kaydetmek | S13 (9) |
+| 4 | S13.19.5 | Okuma platformuyla bağ ("bu bölüm hakkında sor") | S13 (6) |
+| 5 | S13.19.6 | Cevap uzunluğu: kısa ya da ayrıntılı | S13 (9) |
+| 6 | E8 | Külliyatın Arapça tercümesi (İhsan Kasım; risaleoku'nun izni, 2026-11-23): ayrıştırma, bölüm eşlemesi, Sîret-i Zâtiyye mecmua, Arapça arama | |
+| 7 | S13.20 | Arapça ve İngilizce arayüz (E8'in ehil okuyucusu ikisini birlikte sınar) | S13 (10) |
+| 8 | B12 | Anlamsal dizinin bellekteki Python yapılarını sıkıştırmak (sunucunun belleği daralırsa öne alınır) | |
 
 - D18 **Fıkıhta kitabın hükmü ve hatırlanan mezhep** (kullanıcının kararları, 2026-12-03; D17'den 2026-12-05'te
   ayrıldı; 2026-12-06'da yeniden: Haiku'ya ve onun eksiklerine göre yazılmıştı, DeepSeek daha net görünüyor, kısa
@@ -165,36 +168,6 @@ Tefsir verisine D5 kuyruğu durunca tek dokunuş (B3, E6): D5 2026-11-30'da bitt
     - (4) B19 bitince turlar onun düzeltmelerini sınar, özellikle hadis soruları (B19.2 Tirmizî'nin hükmü bir
       cevapta ters okunmuştu, B19.5 hadis dosyasının Risale kısmı). B19 ayrı iş olarak kalır (kullanıcının kararı,
       2026-12-07).
-- B19 **Hadis tarafında ertelenenler** (kullanıcının kararı, 2026-12-02: "hadis kısmındaki problemleri gidermek";
-  2026-12-03'te ayrı iş). Kanıtlar `data/interim/b16/gece-20261203/kararlar.md` ve E7'nin ölçüleri:
-  - B19.1 **Kalıp kuralı ve dua listesi** (E7'den): kalıp zikir ve kalıp ifade yüzünden birleşen farklı hadisler
-    (kör okumada 350 üyede 5 hata), adaylar `data/interim/hadis/e7-kalip.md`, ölçü seti `tests/golden/kunye_okuma.json`
-    (çatalın önerisi a+g, main'in yalnız g).
-  - B19.2 **Kitap sahibinin hükmü metinde** (K25.1, K28.1): Tirmizî'nin "قال أبو عيسى …" ve "قال هذا حديث …" hükmü,
-    Ebû Dâvûd'un notları `matn` alanında, Peygamber'in sözüyle aynı yerde (Tirmizî'de 3.178 rivayet; bir cevapta ters
-    okundu). Öneri: künyede ve araçta metinden ayrılır (`collector_note`), künye yeniden kurulur, `--kayit`
-    kullanıcının onayıyla; 241 rivayet künyesiz kalıyor.
-  - B19.3 **Künye ve eşleme:** K5.1 Müslim künyesinin numarası (Abdülbâkî'nin iç numarası mı), K5.2 Buhârî'nin ilk
-    hadisi künyesiz, K14.4 ve K22.1 künyesi olan ("Câmiu's-Sağîr, no: N", "baş tarafı hadis") Risale hadisinin
-    rivayeti bağlanmamış, K9.1 Feyzü'l-Kadîr ve Keşfü'l-Hafâ'da şerh içi eşleşmeler (yalnız lemmaya bakılsın),
-    K10.3 Arapça Mesnevî'deki hadisler hadis parçası değil.
-  - B19.4 **Bağlar ve süzgeç:** K27.2 hadis sunucusunda 51 bağ çözülmüyor (Hadith API numarasının baskıda karşılığı
-    yok), K15.4 Osmanlıca ciltlerin bağ üretiminde süzülmesi (araçlarda Tur 16–19'da yapıldı, veride kalan).
-  - B19.5 **Hadis dosyasının Risale kısmı** (K21.1, S15'teki kararı değiştirir): çok sözlü maddede yanlış bağ ve
-    okuyucu Risale'yi sorduğunda yasak.
-  - B19.6 Yalnız Türkçe aktarılan hadislerin kör okumasının sonucu (E7.5, `data/interim/hadis/turkce-okuma/sonuc.md`):
-    kullanıcı okur; veritabanına ve araçlara hadisçi görmeden girmez.
-  - **Kararlar (kullanıcı, 2026-12-07; "bitirene kadar durma"):** (1) kalıp kuralı a+g, 17 kalıp metinlik liste
-    olduğu gibi. (2) Kısa sözde gevşek ölçü denenir, ölçü setinde hata artmaz ve yeni bağların örneklemi temizse
-    alınır. (3) `--kayit` önceden onaylı, değişen künye sayısı ölçülenin çok üstüne çıkarsa durulur. (4) Tirmizî'nin
-    ve Ebû Dâvûd'un hükmü künyeden önce kesilir, araçta `collector_note` (yalnız kaynağı ayırmış yedi kitap; veri
-    metni değişmez). (5) Müslim'in sırası tarik kayıtları sayılmadan, pencereler yeniden ölçülür, kontrol düşerse
-    geri. (6) Feyz ve Keşf: eşleme yalnız lemmada, şerhte geçen söz rivayet sayılmaz, yakınında tahric sözü varsa
-    ayrı gönderme ("maddenin içinde anılır"; C, ölçülerek). (7) "Câmiu's-Sağîr, no: N" → `feyz/N`, "baş tarafı"
-    künyesinde baştaki kısım tutarsa `partly_found`. (8) Aslı Arapça eserlerde yalnız Türkçe tercümenin paralel
-    yerindeki nâşir işaretiyle hadis adayı. (9) 51 bağ metin eşleştirmesiyle, tek ve açık aday yoksa bağ yok.
-    (10) K21.1 (a) ve (b) birlikte (S15'teki kararı değiştirir). (11) Kör okuma lab'a, kullanıcı sonra okur. (12)
-    Testler geçerse master ve `yayin.sh`, beklenmeyen farkta durulur.
 - S13.19 **Okuma ve paylaşma** (eski S13 (5), (6), (7), (9); kullanıcının kararı, 2026-11-28 akşam: parçalar sırada
   ayrı durur):
   - S13.19.3 Kaynağı okumak: "devamını oku" ve âyet görünümü. Kararlar (kullanıcı, 2026-12-02): panelde "↑ Öncesi" ve
@@ -488,6 +461,10 @@ Kod, veri ve belgeler yerinde durur; ileride bir heyet çıkarsa altyapı hazır
   Ölçüt: çizelgeyle V3 gizlenen metnin nüktelerinden daha çoğunu yakalıyor mu.
 ## Biten (özet)
 
+- B19 Hadis tarafında ertelenenler (2026-12-07, yayında): künyede kalıp zikir, kapsama ve kısa söz
+  kuralları (kayıt yenilendi), Tirmizî ve Ebû Dâvûd'un sözü `collector_note`, Feyz ve Keşf'te yalnız lemma
+  (şerhte anılan ayrı), numaralı künye, Arapça eserde Türkçenin işareti, API numarası metinle (çözülmeyen 51 → 3),
+  hadis dosyasının Risale kısmı. K5.2 kullanıcının kararını bekler. Ayrıntı `KAYIT.md` › B19 (planı da orada).
 - B18 Gece turlarının kararları ve düzeltmeleri (2026-12-03 – 2026-12-07, yayında): gece dalının yayını, veri paketi
   (parça bölücüsü, başlık ağacı, Îcî'nin metni, Elmalılı'nın eşit adayları, mecmuanın kopuk paragrafı; eski
   kimlikler takma adla), 27 karar, Fihrist'in özet satırları. Kalanlar B20'nin bilinen kusurlarında.

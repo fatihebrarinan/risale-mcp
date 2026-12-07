@@ -150,7 +150,7 @@ Ayrıntı ve kilit `sentences.py`, `tests/test_sentences.py`, `tests/golden/sent
 - **Orijinal metin:** `text` alanı asla değiştirilmez. **Hâşiyeler** ana metinden ayrılır ve geçtikleri cümleye bağlanır.
 - **Arapça** korunur ve işaretlenir; kaynağın âyet/hadis/Arapça ayrımı saklanır, meali ve türü verilmemiş Arapça da Arapça parçadır (`arabi`).
 - **Mealler nâşirindir.** Âyet ve hadis mealleri (`meal`) Bediüzzaman'ın değil, sonradan nâşirlerin eklediği tercümelerdir, baskıdan baskıya değişir. Araçlarda `publisher_translation` adıyla gider; model anlamı aktarmak için kullanır, müellife mal etmez, metin diye alıntılamaz. Müellifin kendi izahı Arapçanın ardından metnin içindedir ("Yani, …") ve metin olarak atfedilir.
-- **Arapça türü ve dayanağı** (`arabic_kinds.py` başında): kaynağın işareti (`kind_source = kaynak`) değiştirilmez; `build_db` her parçayı oradan geçirir (JSON'lar değişmez). Dayanaklar `kuran`, `meal`, `kaynakca`, `erisale`, `baglam` (yalnız yanındaki söz: hadis adayı, araçta `kind_unverified`). Parçanın yalnız bir kısmı âyetse parça `arabi`, âyet `ayah_quotes`'tadır.
+- **Arapça türü ve dayanağı** (`arabic_kinds.py` başında): kaynağın işareti (`kind_source = kaynak`) değiştirilmez; `build_db` her parçayı oradan geçirir (JSON'lar değişmez). Dayanaklar `kuran`, `meal`, `kaynakca`, `erisale`, `paralel` (aslı Arapça eserde Türkçenin paralel yerindeki nâşir işareti; yeni parça açar), `baglam` (yalnız yanındaki söz: hadis adayı, araçta `kind_unverified`). Parçanın yalnız bir kısmı âyetse parça `arabi`, âyet `ayah_quotes`'tadır.
 
 ## Veritabanı
 
