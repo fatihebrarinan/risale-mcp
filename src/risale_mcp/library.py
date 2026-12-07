@@ -87,6 +87,10 @@ HADITH_NOTE = ("hadith_support is evidence, not a verdict: found = the Arabic oc
                "numbering (bukhari:1 is not bukhari/1), never build one from it.")
 
 
+MENTIONED_NOTE = ("mentioned_in_entries: the saying occurs word for word only inside the commentary of these entries "
+                  "of Fayd al-Qadir or Kashf al-Khafa, next to a source reference (رواه، أخرجه …). The entry is "
+                  "about another saying: it is not a report of this one and does not count as evidence for it. Say "
+                  "that the book mentions it there, with the entry's id.")
 # Model okuması ve rivayet denetimi (`hadis_okumalar.py`): yalnız yerel profilde dolu. Hüküm değildir.
 READING_NOTE = ("model_readings and report_flags come from two model readers and rule-based checks, not from a hadith "
                 "scholar: they are leads, never a verdict. A candidate the readers called the same saying (same: true) "
@@ -200,9 +204,8 @@ def _elsewhere(node_id: str) -> dict:
 # K6.3 (B18, 2026-12-06): aslı Arapça eserle Türkçesinin bölüm kimlikleri paraleldir (isaratul-icaz-arabi/… ↔
 # isaratul-icaz/…); kural yalnız talimattaydı, eklenti Türkçesini Latin harfli aramalarla aradı (AR35, 7 boş çağrı).
 # `read_section` ve `get_outline` öbür dildeki bölümün kimliğini verir, yalnız o kimlik varsa.
-PARALLEL_WORKS = {"isaratul-icaz-arabi": "isaratul-icaz", "el-mesnevi-el-arabi": "mesnevi-i-nuriye",
-                  "talikat-arabi": "talikat", "hutbe-i-samiye-arabi": "hutbe-i-samiye"}
-PARALLEL_WORKS |= {tr: ar for ar, tr in PARALLEL_WORKS.items()}
+from risale_mcp.arabic_kinds import TURKISH_TWIN  # noqa: E402
+PARALLEL_WORKS = TURKISH_TWIN | {tr: ar for ar, tr in TURKISH_TWIN.items()}
 
 
 def _default_scope(work: str | None, group: str | None, include_related: bool) -> str | None:
@@ -2524,6 +2527,7 @@ class Library:
                 "located_reports": [self._with_library_id(_report_summary(r)) for r in self.conn.execute(
                     "SELECT DISTINCT r.* FROM arabic a JOIN hadith_located l ON l.paragraph_id = a.paragraph_id AND l.ord = a.ord"
                     " JOIN hadith_reports r ON r.id = l.report_id WHERE a.hadith_key = ? LIMIT ?", (k, MAX_CITATIONS))],
+                **self._mentioned(k),
                 **self._readings(k),
                 "places": [{"id": p["id"], "ref": p["ref"]} for p in places[:limit]],
                 "reports": [self._with_parallels(_report_summary(r)) for r in self.conn.execute(
@@ -2541,6 +2545,18 @@ class Library:
                                        "(هاذم / هادم), as the books and the works spell them differently. Check that "
                                        "the part is the saying meant.")
         return out
+
+    def _mentioned(self, key: str) -> dict:
+        """K9.1 C (B19): söz Feyzü'l-Kadîr ya da Keşfü'l-Hafâ maddesinin şerhinde aynen geçiyor, yanında tahric
+        sözü var. Maddenin rivayeti değildir, dayanağa sayılmaz."""
+        rows = self.conn.execute(
+            "SELECT DISTINCT r.* FROM links l JOIN hadith_reports r ON r.id = substr(l.target, 14)"
+            " WHERE l.part = ? AND l.method = 'corpus' AND l.relation = 'mentioned'"
+            " AND l.target LIKE 'hadis-derlem:%' LIMIT ?", (key, MAX_CITATIONS)).fetchall()
+        if not rows:
+            return {}
+        return {"mentioned_in_entries": [self._with_library_id(_report_summary(r)) for r in rows],
+                "mentioned_note": MENTIONED_NOTE}
 
     def _turkish_readings(self, text: str, limit: int) -> dict | None:
         """Türkçe sözden E7.5'in okumaları (yalnız yerel profil; tablo yoksa None: araç eskisi gibi hata verir).

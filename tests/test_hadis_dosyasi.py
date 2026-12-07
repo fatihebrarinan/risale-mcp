@@ -51,6 +51,36 @@ def test_places_only_in_the_ottoman_volumes_are_kept():
     assert [p["id"] for p in out["quoted"][0]["places"]] == ["mektubat-osmanlica/019/c914"]
 
 
+def test_k21_1_entry_books_keep_only_places_of_this_saying():
+    """K21.1 (a): Keşf ve Feyz maddesine bağlı yer aranan sözü taşımıyorsa alınmaz; şerhte anılan (`mentioned`) hiç."""
+    import sqlite3
+    conn = sqlite3.connect(":memory:")
+    conn.executescript("CREATE TABLE paragraphs (id, text); CREATE TABLE arabic (paragraph_id, sentence_id, span_start,"
+                       " span_end, hadith_key);")
+    for sid, text in (("lemalar/26/c071", "حب الدنيا رأس كل خطيئة"), ("sozler/10/c040", "الدنيا مزرعة الآخرة")):
+        conn.execute("INSERT INTO paragraphs VALUES (?, ?)", (sid + "/p", text))
+        conn.execute("INSERT INTO arabic VALUES (?, ?, 0, ?, 'k')", (sid + "/p", sid, len(text)))
+
+    class Lib:
+        def __init__(self):
+            self.conn = conn
+
+        def find_hadith(self, *a, **k):
+            return {"parts": []}
+    reports = [{"id": "kesfulhafa/1320", "why": ["words"], "in_risale": [
+        {"id": "lemalar/26/c071", "cite_as": "a"}, {"id": "sozler/10/c040", "cite_as": "b"}]},
+        {"id": "feyz/1", "why": ["words"], "in_risale": [{"id": "sozler/10/c040", "cite_as": "b", "relation": "mentioned"}]}]
+    out = hadis_dosyasi.risale_part(Lib(), "الدنيا مزرعة الآخرة", reports)
+    assert [(p["id"], p["reports"]) for p in out["linked"]] == [("sozler/10/c040", ["kesfulhafa/1320"])]
+
+
+def test_k21_1_reader_asking_about_the_risale_gets_a_search_note():
+    """K21.1 (b): okuyucu Risale'yi sorduysa yer yokken yasak değil arama notu (hafif talimatta da)."""
+    assert "about_risale" in kipler.LOCAL_TOOLS["hadith_file"]["input_schema"]["properties"]
+    assert "about_risale" in kipler.get("hadis").instructions
+    assert "search the saying's words" in hadis_dosyasi.NOTE_RISALE_ASKED
+
+
 def test_hadith_places_is_a_clickable_list_with_read_marks():
     import json
     page = {"reports": [{"id": "bukhari/1", "cite_as": "Buhârî, no. 1", "why": ["words"]},

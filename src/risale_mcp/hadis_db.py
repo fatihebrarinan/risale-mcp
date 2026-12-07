@@ -188,7 +188,8 @@ def build(out: Path = HADIS_DB, source_db: Path = PUBLIC_DB_PATH, manifest_check
                      (key, ord_, book["title"], author, json.dumps(source, ensure_ascii=False), len(book["hadiths"])))
         counts["books"] += 1
     seen: set[tuple[str, str]] = set()     # aynı yer iki yoldan (Hadith API numarası, kütüphane kimliği) gelebilir
-    for name in ("corpus", "cited_chapter", "reading"):
+    by_text = TextResolver(conn)
+    for name in ("corpus", "cited_chapter", "reading", "mentioned"):
         path = LINKS_DIR / "hadis" / f"{name}.jsonl"
         if not path.exists():
             continue
@@ -197,6 +198,8 @@ def build(out: Path = HADIS_DB, source_db: Path = PUBLIC_DB_PATH, manifest_check
             if "meta" in rec:
                 continue
             unit = resolve_target(rec["target"], api_index)
+            if unit is None and (unit := by_text(rec["target"])):
+                counts["risale_by_text"] += 1
             if unit is None:
                 counts["risale_unresolved"] += 1
                 continue
@@ -258,6 +261,49 @@ def load_kunye(conn: sqlite3.Connection, path: Path = KUNYE_PATH) -> Counter:
             conn.execute("INSERT INTO lib_fil_bab VALUES (?, ?)", (uid, text))
             counts["fil_bab"] += 1
     return counts
+
+
+# K27.2 (B19, kullanıcının kararı 2026-12-07): Hadith API numarasının kütüphanede `api` karşılığı yoksa (API bir
+# hadisi ikiye bölmüş ya da baskı birleştirmiş) metin eşleştirilir: API metninin kelimeleriyle aynı kitabın
+# birimleri; en iyi aday en az `TEXT_MATCH_MIN` benzer (Jaccard) ve ikinciden en az `TEXT_MATCH_MARGIN` öndeyse
+# bağ o birime gider. Tek ve açık aday yoksa bağ yok (sayısı `risale_unresolved`).
+TEXT_MATCH_MIN = 0.7
+TEXT_MATCH_MARGIN = 0.25
+
+
+class TextResolver:
+    def __init__(self, conn: sqlite3.Connection, raw: Path | None = None) -> None:
+        from risale_mcp.hadis import RAW_DIR
+        self.conn, self.raw = conn, raw or RAW_DIR / "hadith_api"
+        self.units: dict[str, list[tuple[str, set[str]]]] = {}
+        self.api: dict[str, dict[str, str]] = {}
+        self.cache: dict[str, str | None] = {}
+
+    def __call__(self, target: str) -> str | None:
+        if target not in self.cache:
+            self.cache[target] = self._resolve(target)
+        return self.cache[target]
+
+    def _resolve(self, target: str) -> str | None:
+        from risale_mcp.hadis import words
+        book, _, number = target.removeprefix("hadis-derlem:").partition(":")
+        if not target.startswith("hadis-derlem:") or book not in AUTHORS:
+            return None
+        if book not in self.api:
+            path = self.raw / f"ara-{book}.json"
+            self.api[book] = ({str(h["hadithnumber"]): h["text"] for h in json.loads(path.read_text("utf-8"))["hadiths"]}
+                              if path.exists() else {})
+            self.units[book] = [(i, set(words(t))) for i, t in
+                                self.conn.execute("SELECT id, text FROM lib_units WHERE book = ?", (book,))]
+        if not (text := self.api[book].get(number)):
+            return None
+        a = set(words(text))
+        scored = sorted(((len(a & b) / len(a | b), i) for i, b in self.units[book] if a | b), reverse=True)[:2]
+        if not scored or scored[0][0] < TEXT_MATCH_MIN:
+            return None
+        if len(scored) > 1 and scored[0][0] - scored[1][0] < TEXT_MATCH_MARGIN:
+            return None
+        return scored[0][1]
 
 
 def resolve_target(target: str, api_index: dict[tuple[str, int], str]) -> str | None:

@@ -8,6 +8,8 @@ yazılır. Rivayetin metni bağda değil, üreten işin dosyasındadır (`matche
 
     corpus.jsonl         derlemde bulunan (`found` verbatim, `partly_found` partial, `phrase_found` phrase)
     cited_chapter.jsonl  kısa parça, geçişin künyesindeki kitabın anılan bölümünde (künye `evidence.citation`)
+    mentioned.jsonl      söz Feyz ya da Keşf maddesinin şerhinde aynen geçiyor, yanında tahric sözü (K9.1 C; ilişki
+                         `mentioned`, rivayet değil)
     reading.jsonl        künyenin bölgesinde iki kör okuyucu aynı söz dedi (kullanıcının kararıyla bulundu sayılır)
     reading_lead.jsonl   model okumalarının hepsi, hüküm değil (Adım 3–7, 9); private: yalnız yerel profil
 
@@ -61,6 +63,17 @@ def corpus_links(rows: list[dict], parts: dict) -> list[Link]:
             out.append(Link(r["sentence_id"], target(rid), "quote", "corpus", "weak" if relation == "phrase" else "strong",
                             relation, r["hadith_key"], evidence={"match": entry["match"], "rank": rank, "total": entry["total"]},
                             display=r["display"]))
+    return out
+
+
+def mentioned_links(rows: list[dict], parts: dict) -> list[Link]:
+    """K9.1 C: söz Feyz ya da Keşf maddesinin şerhinde aynen geçiyor, yanında tahric sözü var. Rivayet değil, lafız
+    bağıdır (ilişki `mentioned`, zayıf): "bu maddenin içinde anılır"; parçanın dayanağını değiştirmez."""
+    out = []
+    for r in rows:
+        for rank, m in enumerate((parts.get(r["hadith_key"]) or {}).get("mentioned", ())):
+            out.append(Link(r["sentence_id"], target(m["report"]), "quote", "corpus", "weak", "mentioned", r["hadith_key"],
+                            evidence={"near": m["near"], "rank": rank}, display=r["display"]))
     return out
 
 
@@ -118,6 +131,8 @@ def export(db: Path = DB_PATH, out: Path = OUT, matches: Path = HADIS_PATH, regi
         "corpus": write(out / "corpus.jsonl", corpus_links(rows, parts), producer="hadis.py", source="matches.json"),
         "cited_chapter": write(out / "cited_chapter.jsonl", located_links(rows, parts), producer="hadis.py",
                                source="matches.json"),
+        "mentioned": write(out / "mentioned.jsonl", mentioned_links(rows, parts), producer="hadis.py",
+                           source="matches.json"),
     }
     if region.exists():
         counts["reading"] = write(out / "reading.jsonl", reading_links(conn, rows, json.loads(region.read_text("utf-8"))),

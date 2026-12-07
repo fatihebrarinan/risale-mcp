@@ -12,6 +12,10 @@ buradan geçirir; JSON'lar değişmez. Karar sırası (`kind_source` sütununda 
     baglam   yalnız yanındaki söz ("hadîs-i şerîf", "ferman etmiş", "âyeti") söylüyor; hadiste kesin değil, adaydır:
              derlemle dayanağı `hadis.py`'dedir
 
+    paralel  aslı Arapça eserde metnin içindeki söz (ayrı parça değildir); Türkçe tercümenin paralel bölümünde
+             nâşir aynı sözü hadis diye işaretlemiş (K10.3, B19; kullanıcının kararı 2026-12-07). Yeni parça olarak
+             eklenir (`twin_hadiths`), künyesi Türkçe parçanınkidir; Türkçenin işareti yoksa aday olmaz.
+
 Kalıp sözler (`FORMULAS`: Besmele, hamdele, "Mâşâallâh"…) Kur'ân'da geçse de âyet sayılmaz; yanında "âyet" denirse
 sayılır. Bir parçanın yalnız bir kısmı âyetse parça `arabi` kalır, âyet `ayah_quotes`'tadır.
 """
@@ -19,6 +23,7 @@ sayılır. Bir parçanın yalnız bir kısmı âyetse parça `arabi` kalır, ây
 import gzip
 import json
 import re
+import unicodedata
 from collections import Counter, defaultdict
 from dataclasses import dataclass, field
 from functools import cache
@@ -132,6 +137,7 @@ class Classifier:
     def __init__(self, quran: Quran, meal: dict[str, tuple[str, str]], books: dict[str, dict]) -> None:
         self.quran, self.meal, self.report = quran, meal, Report()
         self.marked: dict[str, tuple[str, str | None]] = {}
+        self.twins = Twins(books)
         for book in books.values():
             for p in book["paragraphs"]:
                 for part in p.get("arabic") or []:
@@ -198,6 +204,61 @@ class Classifier:
             size, hits = self._in_quran(text)
             if hits and size >= MIN_QURAN:
                 self.report.conflicts.append((paragraph, "hadis", "metin Kur'ân'da geçiyor: " + _ref(hits, many=True), text))
+
+
+# Aslı Arapça eser -> Türkçesi; bölüm kimlikleri paraleldir (`isaratul-icaz-arabi/…` ↔ `isaratul-icaz/…`).
+TURKISH_TWIN = {"isaratul-icaz-arabi": "isaratul-icaz", "el-mesnevi-el-arabi": "mesnevi-i-nuriye",
+                "talikat-arabi": "talikat", "hutbe-i-samiye-arabi": "hutbe-i-samiye"}
+MIN_TWIN = 10             # paralel yerde aranan en kısa hadis iskeleti (harf)
+
+
+class Twins:
+    """K10.3: Türkçe tercümenin hadis işaretli parçaları, Arapça eserin paralel düğümüne göre."""
+
+    def __init__(self, books: dict[str, dict]) -> None:
+        self.by_node: dict[str, list[tuple[str, str | None]]] = defaultdict(list)
+        for ar, tr in TURKISH_TWIN.items():
+            for p in (books.get(tr) or {}).get("paragraphs", ()):
+                for part in p.get("arabic") or []:
+                    source = part.get("source") or ""
+                    # nâşirin işareti: hadis türü ya da hadis kitabını gösteren künye (`kaynakca` dayanağı)
+                    marked = part["kind"] == "hadis" or (part["kind"] == "arabi" and HADITH_BOOKS.search(source))
+                    if marked and p.get("text"):
+                        key = skeleton(p["text"][part["start"]:part["end"]])
+                        if len(key) >= MIN_TWIN:
+                            self.by_node[ar + p["node_id"][len(tr):]].append((key, part.get("source")))
+
+    def find(self, paragraph: dict) -> list[tuple[int, int, str | None]]:
+        """Paragrafta Türkçenin paralel düğümündeki hadislerin yeri: (baş, son, künye); var olan parçalarla
+        örtüşen ya da bir kez daha geçen alınmaz."""
+        wanted = self.by_node.get(paragraph["node_id"])
+        if not wanted or not (text := paragraph.get("text")):
+            return []
+        letters, at = _skeleton_map(text)
+        taken = [(a["start"], a["end"]) for a in paragraph.get("arabic") or []]
+        out = []
+        for key, source in dict.fromkeys(wanted):
+            i = letters.find(key)
+            if i < 0:
+                continue
+            start, end = at[i], at[i + len(key) - 1] + 1
+            while end < len(text) and unicodedata.category(text[end]).startswith("M"):    # son harfin harekesi
+                end += 1
+            if any(s < end and start < e for s, e in taken):
+                continue
+            taken.append((start, end))
+            out.append((start, end, source))
+        return sorted(out)
+
+
+def _skeleton_map(text: str) -> tuple[str, list[int]]:
+    """Metnin harf iskeleti ve her harfin metindeki yeri."""
+    letters, at = [], []
+    for i, ch in enumerate(text):
+        for s in skeleton(ch):
+            letters.append(s)
+            at.append(i)
+    return "".join(letters), at
 
 
 def _mukattaat(text: str) -> bool:

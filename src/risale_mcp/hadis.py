@@ -28,6 +28,12 @@ kitapta geçmek kanıt değildir ve saklanmaz. Bölüm düzeyinde gerçek %10–
 müellif hadisi çoğu yerde kendi ifadesiyle yazar (`docs/hadis-plani.md`). Sanadset'in kitapları arasında tefsir ve tabakât da var: eşleşme rivayettir, her zaman hadis kitabı değil.
 Derece yalnız Hadith API'dendir, âlimin adıyla; Buhârî ve Müslim'de hadis başına derece yoktur, verilmez.
 
+B19 (kullanıcının kararları, 2026-12-07): Feyz ve Keşf'te eşleşme yalnız maddenin lemmasına bakar, şerhte tahric
+sözünün yanında anılan söz ayrı tutulur (`Mentions`, `mentioned`, K9.1 C); künyenin numarası kütüphanedeki rivayetin
+numarasıysa ("Câmiu's-Sağîr, no: N" = `feyz/N`, Kenz) parça o rivayette aranır (`_by_number`, K14.4, K22.1).
+Müslim'in kitap içi sırası tarik kayıtları sayılmadan hesaplanınca künye–bölge ölçüsü düştü (pencere 10'da 9 / 23'ten
+6 / 23'e; nâşirlerin numarası ne kütüphanenin ne Hadith API'nin kitap içi sırasıdır, oran 0,68–0,85), değişmedi (K5.1).
+
 Tam derlem ham veride durur; `matches.json` yalnız eşleşenleri taşır (ileride `hadis` profili bütününü kuracak).
 
 Kullanıcının kararları (hüküm verilmez, kanıt gösterilir): Elbânî, Zübeyr Ali Zâî ve Salim el-Hilâlî'nin dereceleri
@@ -119,12 +125,25 @@ class Report:
     source: str
     grades: tuple[tuple[str, str], ...] = ()
     section: int | None = None      # Hadith API bölümü
+    key_text: str | None = None     # eşleşmenin arandığı metin, `text`'ten başkaysa (Feyz ve Keşf'te lemma)
+
+
+# K9.1 (B19, kullanıcının kararı C, 2026-12-07): Feyzü'l-Kadîr ve Keşfü'l-Hafâ'nın birimi bir maddedir: lemması
+# (Feyz'de ayraç içindeki hadis, Keşf'te başlıktaki söz) ve onun şerhi. Eşleşme yalnız lemmaya bakar: şerhte geçerken
+# anılan söz (Râgıb'ın kelime izahındaki örnek) o sözün rivayeti değildir. Şerhte kelimesi kelimesine geçen söz,
+# yakınında tahric sözü (رواه، أخرجه، ذكره، عزاه …) varsa ayrı gönderme olur (`mentioned`, `links_hadis`
+# `mentioned.jsonl`): "bu maddenin içinde anılır", rivayet değil, dayanağı değiştirmez.
+ENTRY_BOOKS = ("feyz", "kesfulhafa")
+TAHRIC = re.compile(r"^(?:و|ف)?(?:رواه|رواها|رواهما|أخرجه|اخرجه|خرجه|ذكره|أورده|عزاه|أسنده)$")
+MENTION_WINDOW = 15     # tahric sözünün aranacağı kelime, geçişin önünde ve ardında
+MIN_MENTION = 3         # anılan sözün en az kelimesi
 
 
 def library_reports() -> Iterator[Report]:
     """Kütüphanenin Hadith API dışındaki kitapları (`hadis_openiti.SPECS`): kimlik `musned:14870`, numarasızda
     `sifa:s00007`; metin senet ve metin birlikte, başkasının katmanları (`layers`) hariç."""
     from risale_mcp.hadis_openiti import KUTUB_DIR, SPECS
+    from risale_mcp.hadis_senet import split_unit
     for key in SPECS:
         path = KUTUB_DIR / f"{key}.json"
         if not path.exists():
@@ -134,7 +153,10 @@ def library_reports() -> Iterator[Report]:
             if text := (h.get("text") or "").strip():
                 local = h["id"].split("/", 1)[1]             # baskının numarası ("-2": kaynakta tekrar) ya da sıra
                 number = str(h["number"]) if h.get("number") is not None else local
-                yield Report(f"{key}:{local}", book["title"], number, text, "kutuphane")
+                lemma = None
+                if key in ENTRY_BOOKS and (s := split_unit(key, h)).how != "yok":
+                    lemma = " ".join(s.segments)
+                yield Report(f"{key}:{local}", book["title"], number, text, "kutuphane", key_text=lemma)
 
 
 def read_reports(raw: Path = RAW_DIR, library: bool = True) -> Iterator[Report]:
@@ -169,10 +191,11 @@ class Corpus:
     def __init__(self, reports: list[Report]) -> None:
         reports = sorted(reports, key=rank)         # sıralama kararlıdır: seçim bu sırayla yapılır
         self.reports = reports
-        keys = [skeleton(r.text) for r in reports]
+        keys = [skeleton(r.key_text or r.text) for r in reports]
         self.text = "\n".join(keys)
         self.spaced_text: dict[int, str] = {}
         self.books: dict[str, list[int]] = defaultdict(list)
+        self.by_id = {r.id: i for i, r in enumerate(reports)}
         for i, r in enumerate(reports):
             self.books[r.title].append(i)
         self.starts, at = [], 0
@@ -206,7 +229,8 @@ class Corpus:
 
     def _spaced(self, report: int) -> str:
         if report not in self.spaced_text:
-            self.spaced_text[report] = f" {' '.join(words(self.reports[report].text))} "
+            r = self.reports[report]
+            self.spaced_text[report] = f" {' '.join(words(r.key_text or r.text))} "
         return self.spaced_text[report]
 
     def match(self, text: str, prefer: Iterable[str] = (), limit: int | None = MAX_REPORTS) -> tuple[str, list[int], int]:
@@ -240,6 +264,49 @@ class Corpus:
             (rest if title in seen else cited if title in wanted else first).append(r)
             seen.add(title)
         return (cited + first + rest)[:limit]
+
+
+class Mentions:
+    """Feyz ve Keşf'in şerhinde anılan söz (K9.1, C): maddenin bütün metninde kelimesi kelimesine geçer, lemmada
+    değildir ve geçişin `MENTION_WINDOW` kelime önünde ya da ardında tahric sözü vardır."""
+
+    def __init__(self, reports: list[Report]) -> None:
+        from dataclasses import replace
+        entry = [r for r in reports if r.id.split(":", 1)[0] in ENTRY_BOOKS]
+        self.lemma = {r.id: f" {' '.join(words(r.key_text))} " for r in entry if r.key_text}
+        self.corpus = Corpus([replace(r, key_text=None) for r in entry])
+
+    def find(self, text: str, exclude: set[str]) -> list[dict]:
+        needle = words(text)
+        if len(needle) < MIN_MENTION or len(key := skeleton(text)) < MIN_MATCH:
+            return []
+        spaced = f" {' '.join(needle)} "
+        out = []
+        for i in sorted(self.corpus.containing(key)):
+            r = self.corpus.reports[i]
+            if r.id in exclude or spaced in self.lemma.get(r.id, "") or not self.corpus._has_words(text, i):
+                continue
+            if (near := _tahric_near(r.text, needle)) is not None:
+                out.append({"report": r.id, "near": near})
+        return out[:MAX_REPORTS]
+
+
+def _tahric_near(text: str, needle: list[str]) -> str | None:
+    """Sözün maddedeki ilk geçişinin yakınındaki tahric sözü (yoksa None)."""
+    tokens = text.split()
+    sk = [skeleton(t) for t in tokens]
+    keep = [i for i, s in enumerate(sk) if s]
+    seq = [sk[i] for i in keep]
+    n = len(needle)
+    for p in range(len(seq) - n + 1):
+        if seq[p:p + n] == needle:
+            first, last = keep[p], keep[p + n - 1]
+            around = tokens[max(0, first - MENTION_WINDOW):first] + tokens[last + 1:last + 1 + MENTION_WINDOW]
+            for t in around:
+                if TAHRIC.match(re.sub(r"[ـً-ٰٟ]", "", re.sub(r"[^؀-ۿ]", "", t))):
+                    return t
+            return None
+    return None
 
 
 def words(text: str) -> list[str]:
@@ -298,15 +365,29 @@ def build(db: Path = DB_PATH, raw: Path = RAW_DIR, out: Path = HADIS_PATH, libra
             sources[skeleton(row["text"])].add(row["source"])
     corpus = Corpus(list(read_reports(raw, library)))
     reports = corpus.reports
+    mentions = Mentions(reports) if library else None
+    by_id = {r.id: r for r in reports}
     citations = nurpedia_citations(raw / "nurpedia")
     entries, used, counts = {}, {}, Counter()
     for key, (text, cited) in parts.items():
         parsed = {raw: parse_citation(raw).citations for raw in sources[key]}
         match, found, total = corpus.match(text, book_titles(c for cs in parsed.values() for c in cs))
         refs = _refs_for(key, citations)
+        located = _located(corpus, text, match, parsed)
+        if match not in ("found", "partly_found") and (numbered := _by_number(corpus, text, parsed)):
+            how, i, cite_raw = numbered
+            if how == "located":
+                located.setdefault(cite_raw, {"level": "chapter", "found": [i], "reports": [reports[i].id]})
+            else:
+                match, found, total = "partly_found", [i], 1
+            counts[f"by_number_{how}"] += 1
         entries[key] = {"match": match, "cited": cited or bool(refs), "total": total, "identifies": identifies(text),
-                        "nurpedia": refs, "located": (located := _located(corpus, text, match, parsed)),
+                        "nurpedia": refs, "located": located,
                         "reports": [reports[i].id for i in found]}
+        if mentions and (mentioned := mentions.find(text, set(entries[key]["reports"]))):
+            entries[key]["mentioned"] = mentioned
+            used.update((m["report"], by_id[m["report"]]) for m in mentioned)
+            counts["mentioned"] += len(mentioned)
         counts[match] += 1
         used.update((reports[i].id, reports[i]) for i in found)
         used.update((reports[i].id, reports[i]) for place in located.values() for i in place.pop("found"))
@@ -335,7 +416,7 @@ def support(entry: dict | None, kind_source: str, cited: bool | None = None, sou
         return "cited"
     if entry["match"] == "phrase_found":
         return "phrase_found"
-    return "marked" if kind_source in ("kaynak", "erisale") else "unsupported"
+    return "marked" if kind_source in ("kaynak", "erisale", "paralel") else "unsupported"
 
 
 def _located(corpus: Corpus, text: str, match: str, parsed: dict[str, list[Citation]]) -> dict[str, dict]:
@@ -348,6 +429,50 @@ def _located(corpus: Corpus, text: str, match: str, parsed: dict[str, list[Citat
         if level == "chapter":
             places[raw] = {"level": level, "found": found, "reports": [corpus.reports[i].id for i in found]}
     return places
+
+
+# K14.4, K22.1 (B19, kullanıcının kararı 2026-12-07): künyenin numarası kütüphanedeki rivayetin numarasıysa
+# ("Câmiu's-Sağîr, no: 10026" = `feyz/10026`, Feyzü'l-Kadîr Câmiu's-Sağîr'in numarasıyla; "Kenzü'l-ummal, no: 5058")
+# parça o rivayette aranır. Yalnız numarası baskının numarası olduğu bilinen kitaplar; Elbânî'nin "Sahîhu'l-Câmi"i
+# başka numaralıdır (3336 = başka hadis), alınmaz. Parça rivayette kelimesi kelimesine geçiyorsa yeri bulunmuştur
+# (`located`); kelimelerin en az `NUMBER_SHARE`'i (ve en az `NUMBER_MIN` kelime) ortaksa ya da künye "baş tarafı"
+# diyor ve baştan en az `NUMBER_MIN` kelime aynen geçiyorsa `partly_found`.
+NUMBERED_BOOKS = {"camius-sagir": "feyz", "feyzul-kadir": "feyz", "kenzul-ummal": "kenz"}
+NOT_SAME_NUMBERING = re.compile(r"sah[iî]h|elb[aâ]n[iî]|da.[iî]f|za[iî]f", re.I)
+HEAD_ONLY = re.compile(r"ba[şs] taraf|ilk k[ıi]sm", re.I)
+NUMBER_SHARE = 0.6
+NUMBER_MIN = 3
+
+
+def _by_number(corpus: Corpus, text: str, parsed: dict[str, list[Citation]]) -> tuple[str, int, str] | None:
+    """(located | partly_found, rivayet, künye) ya da None."""
+    needle = words(text)
+    if len(needle) < MIN_LOCATE:
+        return None
+    best = None
+    for raw, citations in parsed.items():
+        for c in citations:
+            book = NUMBERED_BOOKS.get(c.book or "")
+            if book is None or NOT_SAME_NUMBERING.search(c.raw or ""):
+                continue
+            for loc in c.locators:
+                if loc.kind != "no" or not (loc.number or "").isdigit():
+                    continue
+                i = corpus.by_id.get(f"{book}:{loc.number}")
+                if i is None:
+                    continue
+                spaced = corpus._spaced(i)
+                if f" {' '.join(needle)} " in spaced:
+                    return "located", i, raw
+                have, unique = set(spaced.split()), set(needle)
+                share = len(unique & have)
+                head = 0
+                if HEAD_ONLY.search(raw):
+                    head = max((n for n in range(len(needle), NUMBER_MIN - 1, -1)
+                                if f" {' '.join(needle[:n])} " in spaced), default=0)
+                if head >= NUMBER_MIN or (share >= NUMBER_MIN and share >= NUMBER_SHARE * len(unique)):
+                    best = best or ("partly_found", i, raw)
+    return best
 
 
 def main() -> None:

@@ -318,6 +318,13 @@ def _insert_arabic(conn: sqlite3.Connection, book: dict, suras: SuraNames, quran
                  part.get("meal"), source, ayah and ayah.sura, ayah and ayah.start, ayah and ayah.end, check,
                  skeleton(text) if kind == "hadis" else None, None))
             report.counts["arabic"] += 1
+        # K10.3: aslı Arapça eserde Türkçenin paralel yerinde nâşirin hadis dediği söz yeni parça olur
+        for k, (start, end, source) in enumerate(kinds.twins.find(p) if kinds else ()):
+            conn.execute("INSERT INTO arabic VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                         (p["id"], len(p.get("arabic", [])) + k, sentence_at(p["id"], start), start, end, "hadis",
+                          "paralel", None, source, None, None, None, None, skeleton(p["text"][start:end]), None))
+            report.counts["arabic"] += 1
+            report.counts["arabic_twin_hadith"] += 1
     if quran and book.get("language") == "ar":  # bölümün âyetlerinde (İşaratü'l-İ'caz) ya da Kur'ân'da tek yerde
         located += _parenthesized(book, verse_context(book["outline"]), quran)
         for p in book["paragraphs"]:            # aslı Arapça eserlerde "﴿ … ﴾" metnin içindedir, ayrı parça değildir
@@ -664,8 +671,12 @@ def _insert_hadith(conn: sqlite3.Connection, path: Path, report: BuildReport) ->
     report.counts["hadith_stale"] = len(keys - set(entries))
     from risale_mcp.links_hadis import report_id
     matches = sorted({(part, json.loads(ev)["rank"], report_id(t)) for part, t, ev in conn.execute(
-        "SELECT part, target, evidence FROM links WHERE method = 'corpus' AND part IS NOT NULL")})
-    used = {rid for _, _, rid in matches} | {rid for *_, rid in located}
+        "SELECT part, target, evidence FROM links WHERE method = 'corpus' AND part IS NOT NULL"
+        " AND relation IS NOT 'mentioned'")})
+    # K9.1 C: Feyz ya da Keşf maddesinin şerhinde anılan söz rivayet değildir, eşleşme sayılmaz; metni gösterilir
+    mentioned = {report_id(t) for (t,) in conn.execute(
+        "SELECT target FROM links WHERE method = 'corpus' AND relation = 'mentioned'")}
+    used = {rid for _, _, rid in matches} | {rid for *_, rid in located} | mentioned
     _insert_reports(conn, used, _report_store(path))
     conn.executemany("INSERT INTO hadith_matches VALUES (?, ?, ?)", matches)
     conn.executemany("INSERT INTO hadith_located VALUES (?, ?, ?, ?)", located)

@@ -289,6 +289,9 @@ class HadisLibrary(Library):
             out["in_risale_note"] = ("Places in the Risale-i Nur linked to this report (id and citation only; the text "
                                      "is on the Risale-i Nur server). method: corpus = the words occur in the report, "
                                      "cited_chapter = a short part in the cited chapter, reading = two blind readers.")
+            if any(p["relation"] == "mentioned" for p in places):
+                out["in_risale_note"] += (" relation mentioned: the saying is only quoted inside this entry's "
+                                          "commentary, next to a source reference; this entry is not a report of it.")
         if only_ottoman:
             out["in_risale_note"] += (" These places are only in the Ottoman-script volumes: the same passage in the "
                                       "Turkish volumes is not linked to this report.")

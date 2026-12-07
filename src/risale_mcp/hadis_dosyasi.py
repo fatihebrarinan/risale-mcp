@@ -137,7 +137,9 @@ async def hadith_part(client, saying: str, arabic: str, citation: str) -> dict:
         if full.get("layers"):
             report["layers"] = [{"by": x.get("by"), "text": _short(x.get("text"), 200)} for x in full["layers"]]
         if full.get("in_risale"):
-            report["in_risale"] = [{"id": p["id"], "cite_as": p.get("cite_as")} for p in full["in_risale"]]
+            report["in_risale"] = [{"id": p["id"], "cite_as": p.get("cite_as"),
+                                    **({"relation": p["relation"]} if p.get("relation") else {})}
+                                   for p in full["in_risale"]]
     out = {"reports": reports, "by_words": bool(words)}
     if citations:
         out["citations"] = citations
@@ -149,6 +151,30 @@ async def hadith_part(client, saying: str, arabic: str, citation: str) -> dict:
     return out
 
 
+# K21.1 (a) (B19, kullanıcının kararı 2026-12-07): Feyzü'l-Kadîr ve Keşfü'l-Hafâ'nın bir maddesi birçok sözü anar;
+# maddeye bağlı Risale yeri başka bir sözün yeri olabilir (DM109: "الدنيا مزرعة الآخرة" maddesine "حب الدنيا رأس كل
+# خطيئة" yeri bağlıydı). Bu kitaplarda yer, hadis parçası aranan Arapçanın kelimelerinin en az `ENTRY_SHARE`'ini
+# taşıyorsa alınır. Maddenin şerhinde anılan söz (`relation: mentioned`, K9.1 C) rivayet bağı değildir, hiç alınmaz.
+ENTRY_BOOKS = ("feyz/", "kesfulhafa/")
+ENTRY_SHARE = 0.5
+
+
+def _place_words(library, sentence_id: str) -> set[str]:
+    """Cümlenin hadis parçalarının kelimeleri (iskelet)."""
+    from risale_mcp.hadis import words
+    rows = library.conn.execute(
+        "SELECT substr(p.text, a.span_start + 1, a.span_end - a.span_start) FROM arabic a"
+        " JOIN paragraphs p ON p.id = a.paragraph_id WHERE a.sentence_id = ? AND a.hadith_key IS NOT NULL",
+        (sentence_id,)).fetchall()
+    return {w for (text,) in rows for w in words(text or "")}
+
+
+def _same_saying(library, arabic: str, sentence_id: str) -> bool:
+    from risale_mcp.hadis import words
+    wanted = set(words(arabic))
+    return not wanted or len(wanted & _place_words(library, sentence_id)) >= ENTRY_SHARE * len(wanted)
+
+
 def risale_part(library, arabic: str, reports: list[dict]) -> dict:
     """Risale yalnız o hadisi anıyorsa: rivayete kayıtlı bağı olan yerler ve bu Arapçanın Risale'de hadis parçası
     olarak geçtiği yerler (dayanağıyla). Hiçbiri yoksa boş."""
@@ -156,7 +182,9 @@ def risale_part(library, arabic: str, reports: list[dict]) -> dict:
     for r in reports:
         if not any(w in ("words", "citation") for w in r.get("why", [])):     # anlamca yakın: başka bir hadis olabilir
             continue
-        places = r.get("in_risale", [])
+        places = [p for p in r.get("in_risale", []) if p.get("relation") != "mentioned"]
+        if r["id"].startswith(ENTRY_BOOKS):
+            places = [p for p in places if _same_saying(library, arabic, p["id"])]
         for p in osmanlica.split(places, key=lambda p: p["id"])[0]:   # Osmanlıca: tekrar; yalnız onlardaysa yer (Tur 17)
             linked.setdefault(p["id"], {"id": p["id"], "cite_as": p.get("cite_as"), "reports": []})["reports"].append(r["id"])
     parts = []
@@ -189,17 +217,25 @@ def risale_part(library, arabic: str, reports: list[dict]) -> dict:
 
 NOTE_RISALE_NONE = ("The Risale-i Nur has no recorded tie to these reports and does not quote these Arabic words as a "
                     "hadith: write no Risale section and do not mention the Risale.")
+# K21.1 (b) (B19, kullanıcının kararı 2026-12-07; S15'teki "ikisi de yoksa Risale bölümü yok" kararını değiştirir):
+# okuyucu Risale'yi sorduysa yasak yerine arama: Risale sözü hadis diye işaretlemeden ya da Türkçesiyle kullanabilir.
+NOTE_RISALE_ASKED = ("The Risale-i Nur does not quote these Arabic words as a marked hadith and has no recorded tie to "
+                     "these reports. The reader asks about the Risale: search the saying's words in the works (search "
+                     "for its Arabic and Turkish words, semantic_search for its meaning) and read what you find. Where "
+                     "the Risale uses the saying without calling it a hadith, say so; where it calls it a hadith "
+                     "(\"Hadîs-i Şerîfte\"), quote that; if you find nothing, say you could not find it in the works.")
 NOTE = ("Reports are candidates: read the ones you use with hadis_get_hadith. layers are other scholars' notes and "
         "grades as the edition gives them (name the scholar); book_note warns about the book. Never rule on a "
         "report yourself. Not found by these words never means it is not a hadith.")
 
 
 async def hadith_file(library, libraries, saying: str, arabic: str = "", citation: str = "",
-                      risale: bool = True, silent_none: bool = False) -> dict:
+                      risale: bool = True, silent_none: bool = False, about_risale: bool = False) -> dict:
     """Modele giden dosya; `_page`: cevaptan sonra eklenen liste için bütün yerler (modele gitmez). `risale` (B15.6):
     okuyucu Risale'yi kapattıysa Risale'nin kısmı yok, rivayetlerin Risale bağları da süzülür. `silent_none` (D17.2,
     kullanıcının kararı 2026-12-05; hafif talimatla): Risale'de yer yoksa dosya Risale'yi hiç anmaz (`NOTE_RISALE_NONE`
-    gitmez: model onu okuyup "Risale'de bulamadım" diye aktarıyordu)."""
+    gitmez: model onu okuyup "Risale'de bulamadım" diye aktarıyordu). `about_risale` (K21.1 b, B19): okuyucu
+    Risale'yi sorduysa ve yer yoksa `NOTE_RISALE_ASKED` gider (hafif talimatta da)."""
     saying = (saying or "").strip()
     if not saying and not arabic and not citation:
         raise LookupError("Give the saying (as the reader wrote it), its Arabic wording or a citation.")
@@ -216,6 +252,8 @@ async def hadith_file(library, libraries, saying: str, arabic: str = "", citatio
         out["risale"] = "closed by the reader for this question"
     elif part:
         out["risale"] = {k: v for k, v in part.items() if not k.startswith("_")}
+    elif about_risale:                  # K21.1 (b): okuyucu Risale'yi sordu
+        out["risale"] = NOTE_RISALE_ASKED
     elif not silent_none:
         out["risale"] = NOTE_RISALE_NONE
     out["note"] = NOTE

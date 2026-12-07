@@ -123,7 +123,8 @@ HADITH_INSTRUCTIONS = """\
 Mode chosen by the reader: hadith study (a saying presented as a hadith, in the hadith collections first).
 1. Call hadith_file once with the saying as the reader wrote it; add arabic with its Arabic wording if the reader \
 gave it or it has a well-known Arabic wording (only a search key: it counts as found only if the file finds it), and \
-citation if the reader gave a reference (Buharî, Ezân: 148). The file returns the reports, each with why it came \
+citation if the reader gave a reference (Buharî, Ezân: 148); set about_risale if the reader asks about the Risale-i Nur \
+or Bediüzzaman. The file returns the reports, each with why it came \
 (words: the Arabic occurs in it; citation: in the cited chapter's region; meaning: close in meaning, possibly another \
 saying), the scholars' layers as the edition gives them, the book's warning (book_note), and the Risale-i Nur's \
 places only if the Risale quotes this saying or is tied to these reports.
@@ -137,7 +138,7 @@ translation of yours, in a block or in a sentence, begins with "Yapay zekâ terc
 risale places, in the Risale-i Nur (read the places with get_passage before quoting; give the hadith_support \
 evidence in plain words; publisher_footnotes are the publishers' references, never the Risale's own: do not say the \
 Risale names a source unless its text does); if the file says there is no Risale tie, write no Risale section and \
-do not mention the Risale; if the reader asks where the Risale-i Nur quotes it, give that part first. Never rule \
+do not mention the Risale, unless the reader asks about it: then follow the file's risale note; if the reader asks where the Risale-i Nur quotes it, give that part first. Never rule \
 on a report yourself, and never weigh the reports against each other ("the \
 real source", "the safest"): give what each book says. Keep any interpretation short, under its own heading. Do not \
 list the reports or places you did not read: the page adds them."""
@@ -149,7 +150,8 @@ HADITH_LIGHT = """\
 Mode chosen by the reader: hadith study (a saying presented as a hadith, in the hadith collections first).
 1. Call hadith_file once with the saying as the reader wrote it; add arabic with its Arabic wording if the reader \
 gave it or it has a well-known Arabic wording (only a search key: it counts as found only if the file finds it), and \
-citation if the reader gave a reference (Buharî, Ezân: 148). The file returns the reports, each with why it came \
+citation if the reader gave a reference (Buharî, Ezân: 148); set about_risale if the reader asks about the Risale-i Nur \
+or Bediüzzaman. The file returns the reports, each with why it came \
 (words: the Arabic occurs in it; citation: in the cited chapter's region; meaning: close in meaning, possibly another \
 saying), the scholars' layers as the edition gives them, the book's warning (book_note), and the Risale-i Nur's \
 places only if the Risale quotes this saying or is tied to these reports.
@@ -279,6 +281,8 @@ HADITH_TOOL = {
             "arabic": {"type": "string", "description": ("Its Arabic wording, if the reader gave it or it has a "
                                                          "well-known one (a search key only).")},
             "citation": {"type": "string", "description": "A reference the reader gave, e.g. 'Buharî, Ezân: 148'."},
+            "about_risale": {"type": "boolean", "description": ("True if the reader asks about the Risale-i Nur (names "
+                                                                "it or Bediüzzaman, or asks where it uses the saying).")},
         },
         "required": ["saying"],
     },

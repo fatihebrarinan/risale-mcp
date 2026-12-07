@@ -2563,7 +2563,8 @@ class Chat:
                     result = await hadis_dosyasi.hadith_file(self.library, self.libraries, str(args.get("saying") or ""),
                                                              str(args.get("arabic") or ""),
                                                              str(args.get("citation") or ""), risale=not closed.risale,
-                                                             silent_none=self.settings.light)
+                                                             silent_none=self.settings.light,
+                                                             about_risale=bool(args.get("about_risale")))
                 except LookupError as e:
                     raise ValueError(str(e)) from None
                 page = result.pop("_page", None)
