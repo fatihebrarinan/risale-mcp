@@ -78,7 +78,7 @@ süren**. Biten adım buraya yazılmaz ("Son adım", "Önceki adım" yok): "Bite
 Haber ve kararlar ilgili işin maddesine ya da "Bekleyen"e yazılır. `tests/test_planlar.py` denetler. Eski notlar
 `KAYIT.md` › "Sıradaki'nin notları".
 - **Şu an: B19** (hadis tarafında ertelenenler; henüz başlamadı). Sıra (2026-12-06): B19 → D18 (DeepSeek'e göre
-  yeniden) → DeepSeek ile okuma turlarının sonrakileri (kullanıcı isteyince, yeni kimlikle; "Sonra"da).
+  yeniden) → B20 (DeepSeek ile okuma turları; Tur 1–2 bitti, sonrakiler kullanıcı isteyince).
 - **Kullanıcıdan beklenen:** OpenRouter hesabının gizlilik ayarlarında girdi ve çıktı kaydının ve "OpenRouter Use of Inputs/Outputs"un kapalı kaldığı (gizlilik sayfası buna dayanır); E9/E10'un Yenilikler taslağı (`yenilikler/2026-12-02-siyer-ve-fikih`); A6'nın okuması (lab.ayinedar.org › Okumalar › `a6-orneklem`: her tefsirden 6 lemma ve
   Elmalılı'dan 12 paragraf); `b3-sinir-kor` okuması artık gerekmiyor (model bölmesi bırakıldı). İki duyuru taslağı okunup yayımlanır (önizleme lab.ayinedar.org › Okumalar › Yazı
   taslakları; `python3 scripts/site-uret.py yayinla yenilikler/<ad> --gonder`): `arapca-metnin-turkcesi`,
@@ -96,8 +96,8 @@ Haber ve kararlar ilgili işin maddesine ya da "Bekleyen"e yazılır. `tests/tes
   Bakara'nın sonunda kendisi durdu, hizmet kapalı: Pro kotasını yemez).
 - **Kendi kendine süren:** yok.
 
-Sıra (kullanıcının kararı, 2026-12-06): B18 → B19 → D18 → DeepSeek ile okuma turları (B18 ve turların ilk ikisi,
-B20, 2026-12-07'de bitti). Model değişti, hata profili
+Sıra (kullanıcının kararı, 2026-12-06): B18 → B19 → D18 → DeepSeek ile okuma turları (B18 2026-12-07'de bitti,
+turlar B20'de, Tur 1–2 bitti). Model değişti, hata profili
 de değişir: önce bilinen kararlar ve veri işleri, sonra turlar onları sınar. D18 Haiku'ya göre yazılmıştı, DeepSeek'le
 önce ölçülür, kısa cevap S13.19.6'ya.
 Önceki (2026-12-05): D17'den kısa cevap, fıkıh ve mezhep D18'e ayrıldı, hemen ardından.
@@ -114,12 +114,13 @@ Tefsir verisine D5 kuyruğu durunca tek dokunuş (B3, E6): D5 2026-11-30'da bitt
 |---:|---|---|---|
 | 1 | B19 | Hadis tarafında ertelenenler: künye kuralları, Tirmizî'nin hükmü, çözülmeyen bağlar, eşleme | |
 | 2 | D18 | Fıkıhta kitabın hükmü ve hatırlanan mezhep (DeepSeek'le önce ölçü) | |
-| 3 | S13.19.4 | Defter: alıntıyı kişisel deftere kaydetmek | S13 (9) |
-| 4 | S13.19.5 | Okuma platformuyla bağ ("bu bölüm hakkında sor") | S13 (6) |
-| 5 | S13.19.6 | Cevap uzunluğu: kısa ya da ayrıntılı | S13 (9) |
-| 6 | E8 | Külliyatın Arapça tercümesi (İhsan Kasım; risaleoku'nun izni, 2026-11-23): ayrıştırma, bölüm eşlemesi, Sîret-i Zâtiyye mecmua, Arapça arama | |
-| 7 | S13.20 | Arapça ve İngilizce arayüz (E8'in ehil okuyucusu ikisini birlikte sınar) | S13 (10) |
-| 8 | B12 | Anlamsal dizinin bellekteki Python yapılarını sıkıştırmak (sunucunun belleği daralırsa öne alınır) | |
+| 3 | B20 | DeepSeek ile okuma turları (B16'nın düzeni, yalnız sohbet yolu; Tur 1–2 yayında 2026-12-07, sonraki turlar kullanıcı isteyince) | |
+| 4 | S13.19.4 | Defter: alıntıyı kişisel deftere kaydetmek | S13 (9) |
+| 5 | S13.19.5 | Okuma platformuyla bağ ("bu bölüm hakkında sor") | S13 (6) |
+| 6 | S13.19.6 | Cevap uzunluğu: kısa ya da ayrıntılı | S13 (9) |
+| 7 | E8 | Külliyatın Arapça tercümesi (İhsan Kasım; risaleoku'nun izni, 2026-11-23): ayrıştırma, bölüm eşlemesi, Sîret-i Zâtiyye mecmua, Arapça arama | |
+| 8 | S13.20 | Arapça ve İngilizce arayüz (E8'in ehil okuyucusu ikisini birlikte sınar) | S13 (10) |
+| 9 | B12 | Anlamsal dizinin bellekteki Python yapılarını sıkıştırmak (sunucunun belleği daralırsa öne alınır) | |
 
 - D18 **Fıkıhta kitabın hükmü ve hatırlanan mezhep** (kullanıcının kararları, 2026-12-03; D17'den 2026-12-05'te
   ayrıldı; 2026-12-06'da yeniden: Haiku'ya ve onun eksiklerine göre yazılmıştı, DeepSeek daha net görünüyor, kısa
@@ -145,6 +146,22 @@ Tefsir verisine D5 kuyruğu durunca tek dokunuş (B3, E6): D5 2026-11-30'da bitt
     mü?" → "Hayır") cevaba hüküm kelimesiyle başladı, fıkıhta (FK07) başlamadı, müftüye yönlendirdi. Kanıt ve öneri
     `data/interim/b20/gece-20261207/kararlar.md` › K1.1 (öneri: kural yığılmasın, gerekirse hadis ve akideyi birlikte
     kapsayan tek cümle).
+- B20 **DeepSeek ile okuma turları** (kullanıcının kararları, 2026-12-06 ve 2026-12-07): B16'nın gece düzeni,
+  yalnız sohbet yolu (`sohbet dene`, DeepSeek V4.1 Flash), her turda 5 konuşma × 5 soru. Sorular
+  `tests/golden/b20_turlar.json`, dosyalar `data/interim/b20/tur-0N/`, kararlar `data/interim/b20/gece-20261207/kararlar.md`.
+  - **Tur 1 ve 2 bitti** (2026-12-07, yayında `61d84a4`; ayrıntı `KAYIT.md` › B20): 50 cevap, yanlış bilgi yok;
+    K2.1 ve K2.2 yapıldı, K1.1 D18'e. Sonraki turlar kullanıcı isteyince, D18'den sonra.
+  - **Bilinen kusurlar** (B18'den kalanlar, kullanıcının kararı 2026-12-07; K-numaraları
+    `data/interim/b16/gece-20261203/kararlar.md`'deki maddeler):
+    - (1) Turlarda sınanacak bilinen hatalar (B18.3'ten): K4.2 eklentinin fıkıhta kaynaksız hükmü, K20.2 bağın
+      gücünün müellifin sözüne hüküm diye kullanılması, K8.1 cevap dilinin kayması, K13.3 ve K10.1 müellifin olmayan
+      metnin (talebe mektubu, Tarihçe'nin anlatımı) ona mal edilmesi, K29.4 Vakıf mealinin kaynağında çift tırnak
+      (2:154, 4:78, 7:155), K11.1 "Cevşen" aramasında kelime başı, K7.3'ün damga kısmı.
+    - (2) İbn Kesîr'in Sîre'sinde cümle sanılan 13 başlık (K13.2, K9.3 b; B18.2'den ayrılmıştı): `sire-ibn-kesir/56`'da
+      önceki paragrafın cümlesi başlık olmuş, Hudeybiye'nin 380 parçası onun altında; Uhud gibi büyük bölümler
+      başlıksız. Başlık ağacı değişir, eski kimlikler takma adla.
+    - (3) Elmalılı'da birim sınırı kayması (B18.2 (D)'de görüldü): bazı yerlerde birimin âyet aralığı kaymış
+      (Mâide'nin girişi, `elmalili/11/102-107`); yaygınlığı sayılmadı.
 - B19 **Hadis tarafında ertelenenler** (kullanıcının kararı, 2026-12-02: "hadis kısmındaki problemleri gidermek";
   2026-12-03'te ayrı iş). Kanıtlar `data/interim/b16/gece-20261203/kararlar.md` ve E7'nin ölçüleri:
   - B19.1 **Kalıp kuralı ve dua listesi** (E7'den): kalıp zikir ve kalıp ifade yüzünden birleşen farklı hadisler
@@ -242,13 +259,6 @@ fikir olanlar "Fikirler"de, gereği kalmayanlar "Dondurulan"da). Kalanlar:
   birden çok ana ciltte duruyor ve birbirini bilmiyor (Onaltıncı Mektûb'un Zeyli `mektubat/16/zeyl`,
   `sualar/14/zeyl` ve Tarihçe'deki `…/mektub-16/zeyl`, 107–109 cümle). Mecmualar ana cilde eşleniyor, ana ciltlerin
   kendi aralarındaki tekrarlar eşlenmiyor.
-- **DeepSeek ile okuma turlarının sonrakileri** (B20'nin düzeni, yalnız sohbet yolu; kullanıcı isteyince, yeni
-  kimlikle; sıra D18'den sonra). Bilinen hata olarak sınanacaklar (B18.3'ten): K4.2, K20.2, K8.1, K13.3, K10.1,
-  K29.4, K11.1, K7.3'ün damga kısmı. Kararlar `data/interim/b16/gece-20261203/kararlar.md`.
-- **İbn Kesîr'in Sîre'sinde cümle sanılan 13 başlık** (B18.2'den ayrıldı; K13.2, K9.3 b): başlık ağacına girer,
-  kimlik değişirse takma adla.
-- **Elmalılı'da birim sınırı kayması** (B18.2 (D)'de görüldü): bazı yerlerde birim sınırı kaymış (Mâide'nin girişi,
-  `elmalili/11/102-107`).
 
 - **Taslak hattının Bakara'dan sonrası** (kullanıcının kararı, 2026-12-01: hat geliştirilir; odak şimdilik Âyinedâr'da
   olduğu için "Sonra"nın başında). Üç parça, sırayla:
@@ -464,14 +474,10 @@ Kod, veri ve belgeler yerinde durur; ileride bir heyet çıkarsa altyapı hazır
   Ölçüt: çizelgeyle V3 gizlenen metnin nüktelerinden daha çoğunu yakalıyor mu.
 ## Biten (özet)
 
-- B20 DeepSeek ile okuma turları (2026-12-07, yayında; kullanıcının kararıyla Tur 1–2 ile kapandı): 10 konuşma, 50
-  cevap, yanlış bilgi yok; atıf denetimi ve hata iletilerinde kendiliğinden düzeltmeler, K2.2 açılış âyeti (127 yeni
-  bağ), K2.1 fıkıhta bâbın metni ve kimlik eşlemesi (eski kimlikler takma adla); K1.1 D18'e. Sonraki turlar
-  "Sonra"da. Ayrıntı `KAYIT.md` › B20.
 - B18 Gece turlarının kararları ve düzeltmeleri (2026-12-03 – 2026-12-07, yayında): gece dalının yayını, veri paketi
   (parça bölücüsü, başlık ağacı, Îcî'nin metni, Elmalılı'nın eşit adayları, mecmuanın kopuk paragrafı; eski
-  kimlikler takma adla), 27 karar, Fihrist'in özet satırları. İbn Kesîr'in 13 başlığı ve Elmalılı'nın birim sınırı
-  "Sonra"da. Ayrıntı `KAYIT.md` › B18 (planı da orada).
+  kimlikler takma adla), 27 karar, Fihrist'in özet satırları. Kalanlar B20'nin bilinen kusurlarında.
+  Ayrıntı `KAYIT.md` › B18 (planı da orada).
 - D17 Sohbette hafif talimat, düşük çaba ve model (2026-12-03 – 2026-12-06, yayında): hafif ve samimi talimat,
   çaba `low`; beş model ölçüldü, kullanıcı kullanarak DeepSeek V4.1 Flash'ı seçti; OpenRouter'dan DeepInfra (yedek
   Pareto), sıfır veri saklama, ≈%37 ucuz; sohbetin varsayılanı, gizlilik ve şartlar sayfaları yeni. Ayrıntı

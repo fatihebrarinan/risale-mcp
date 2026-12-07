@@ -528,11 +528,9 @@ ve sırası `docs/tefsir-pilot-degerlendirme.md` "Nihai adım listesi"nde.
 
 #### Kimlikli işler (2026-11-09'dan sonra)
 
-**B20 kapandı** (kullanıcının kararı, 2026-12-07: Tur 1–2 ile). Sonraki turlar yeni kimlikle, kullanıcı isteyince
-(PLANLAR › "Sonra"). K1.1 D18'de.
-
-**B18 kapandı** (kullanıcının kararı, 2026-12-07; dört alt adım da yayında). Ondan kalanlar PLANLAR › "Sonra"da
-(İbn Kesîr'in Sîre'sindeki 13 başlık, Elmalılı'da birim sınırı kayması, DeepSeek turlarına bilinen hatalar);
+**B18 kapandı** (kullanıcının kararı, 2026-12-07; dört alt adım da yayında). Ondan kalanlar B20'nin bilinen
+kusurlarında (PLANLAR › B20: DeepSeek turlarına bilinen hatalar, İbn Kesîr'in Sîre'sindeki 13 başlık, Elmalılı'da
+birim sınırı kayması);
 izlenecekler (K15.3, K8.2 ve B18'in başındaki liste) kararlar dosyasında durur. PLANLAR'daki tarifi:
 - B18 **Gece turlarının kararları ve düzeltmeleri** (kullanıcının kararları, 2026-12-03; B16 Tur 4–30'dan). Kararlar
   listesi `data/interim/b16/gece-20261203/kararlar.md` (K-numaraları oradaki maddeler), yayın notları
