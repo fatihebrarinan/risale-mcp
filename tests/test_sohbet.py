@@ -684,6 +684,19 @@ def test_quote_of_short_sentences_marked_with_its_last_moves_to_the_range(checke
     assert checked.sources[0]["id"] == "sozler/23/mebhas-01/nokta-05/c036..c039"
 
 
+
+@needs_db
+def test_mark_without_the_hasiye_path_goes_to_the_hasiye_read(checker):
+    """B20 Tur 2 (MN06): Ta'likat'ın Arapçasında hâşiye cümleleri `…/hadd/c062..c065` diye işaretlendi (ana metinde 38
+    cümle var), işaret siliniyordu. Model hâşiyeyi okuduysa o aralığa gider; okumadıysa silinir."""
+    home = "talikat-arabi/hadd/c001/h1"
+    read = {f"{home}/c{i:03d}" for i in range(1, 70)}
+    text = "Cevabı mantıkçıların hadd ve resmi böyle sınırladıklarıdır [[talikat-arabi/hadd/c062..c065]]. Son."
+    checked = sohbet.check(checker, text, read)
+    assert [s["id"] for s in checked.sources] == [f"{home}/c062..c065"] and checked.counts["dropped"] == 0
+    checked = sohbet.check(checker, text, set())
+    assert checked.sources == [] and checked.counts["dropped"] == 1
+
 def test_lone_id_with_a_suffix_leaves_no_suffix():
     """B20 Tur 1 (UM01): "c007'deki cümle" kimliği silinince "'deki cümle" kalıyordu: ek de gider."""
     checked = sohbet.check(NS(refresh=lambda: None, nodes={}),

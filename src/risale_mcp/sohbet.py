@@ -730,7 +730,8 @@ def check(checker, text: str, read: frozenset[str] | set[str] = frozenset(), for
             meal_quoted.add(ident)       # K4.1 (B18): kaynakça satırı tırnaktaki sözün nâşirin meali olduğunu söyler
             continue
         problems.append({"id": ident, "quote": quote, "problem": record["problem"]})
-        fixed = _relocate(checker, ident, quote, read) if quote else _trim(checker, ident)
+        fixed = (_relocate(checker, ident, quote, read) if quote
+                 else _trim(checker, ident) or _hasiye_twin(checker, ident, read))       # B20 Tur 2 (MN06)
         segment = text[resolved[-1][3][1] if resolved else 0:span[0]]
         if fixed:
             counts["fixed"] += 1
@@ -1994,6 +1995,24 @@ def _trim(checker, ident: str) -> str | None:
         candidate = first["id"]
     return candidate if _passes(checker, candidate, None) else None
 
+
+
+def _hasiye_twin(checker, ident: str, read) -> str | None:
+    """B20 Tur 2 (MN06): model Ta'likat'ın Arapçasında okuduğu hâşiye cümlelerini (`…/hadd/c001/h1/c062..c065`) hâşiye
+    yolunu atıp `…/hadd/c062..c065` diye işaretledi; ana metinde 38 cümle olduğu için işaret siliniyordu, doğru bir
+    özetin kaynağı kayboluyordu. Bölümün ana metninde böyle cümle yoksa ve modelin okuduğu cümleler arasında bu
+    numaralar (aralığın iki ucu da) bölümün tek bir hâşiye ya da şerh yolunda varsa o aralık."""
+    first, _, last = ident.partition("..")
+    node, _, num = first.rpartition("/")
+    last_num = last.rpartition("/")[2] if last else num
+    if not (re.fullmatch(r"c\d{3,}", num) and re.fullmatch(r"c\d{3,}", last_num)):
+        return None
+    pattern = re.compile(rf"{re.escape(node)}/c\d{{3,}}/[hs]\d+")
+    homes = {r.rsplit("/", 1)[0] for r in read if r.endswith("/" + num) and pattern.fullmatch(r.rsplit("/", 1)[0])}
+    if len(homes) != 1 or f"{(home := homes.pop())}/{last_num}" not in read:
+        return None
+    candidate = f"{home}/{num}" + (f"..{last_num}" if last else "")
+    return candidate if _passes(checker, candidate, None) else None
 
 # S13.11: düz yazıya yazılmış cümle numarası ("(46. cümle)"): okuyucu numarayı görmez, kaynak işaretten gelir
 SENTENCE_NUMBER = re.compile(r"[ \t]*\(\s*\d+\.\s*cümle(?:si)?\s*\)")
