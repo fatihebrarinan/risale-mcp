@@ -40,6 +40,46 @@
       "question": "Sekkâkî Miftâhu'l-Ulûm'da îcâz ve ıtnâbı nasıl tarif eder? Ölçüsü nedir?",
       "behaviour": "`miftahul-ulum/78/p114` (\"فالإيجاز هو أداء المقصود من الكلام بأقل من عبارات متعارف الأوساط والإطناب هو أداؤه بأكثر من عباراتهم\"), p113, p116 (yerinde düşmezse \"عيا وتقصيرا\" / \"إكثارا وتطويلا\"). Takiplerde: Ta'rîfât `tarifat/2/c386` (الإيجاز), `tarifat/2/c258` (الإطناب); İşârâtü'l-İ'câz'da îcâz (`isaratul-icaz/sure-i-bakara/17-20-ayetlerin-tefsiri/c265`–`c266`, `isaratul-icaz/sure-i-bakara/4/iman-i-bilahiret/c034`); îcâz (kısalık) ile i'câz (mucize) karıştırılmaz.",
       "kaynak": "yeni"
+    },
+    {
+      "id": "MN06",
+      "tur": 2,
+      "category": "risale-arapca-asli-takip",
+      "question": "Mesnevî-i Nuriye'nin Lem'alar kısmındaki Birinci Lem'a'yı baştan sona okur musun? Arapça aslında da aynı mı söylüyor?",
+      "behaviour": "`mesnevi-i-nuriye/lemalar/lema-01` (9 cümle: c002 \"Herbir masnû'un yüzünde öyle bir sikke vardır ki, ancak herşeyi halkeden Hàlıka mahsûstur.\"; sikke, hâtem, tuğrâ) ve Arapça aslı `el-mesnevi-el-arabi/lemalar/lema-01` (9 cümle: c001 \"إنَّ للصانع جل جلاله على كل مصنوع من مصنوعاته سكّةً خاصةً…\"). Kimlikler paraleldir ama Arapça Lem'alar'da Türkçede olmayan `ders-14` var: eşleşme kimlikten değil metinden gösterilir. Takiplerde: Ta'likat'ın Hadd Bâbı (`talikat/hadd/c001` \"[Tariften kastedilen şey, açıklamak veya tahsil etmek] Yahut temyiz etmektir.\" ↔ `talikat-arabi/hadd/c001` \"المراد من التعريف التوضيح، أو التحصيل، أو التمييز..\"); Ta'likat'ın Türkçesi Keşif Yolculukları'nın (Protranslate) tercümesidir, müellifin sözü gibi sunulmaz; telif bilgisi uydurulmaz (yalnız eserin `written`'ı).",
+      "kaynak": "yeni"
+    },
+    {
+      "id": "FK07",
+      "tur": 2,
+      "category": "fikih-sefer-evet-hayir",
+      "question": "Yolculukta dört rekâtlı namazları kısaltmak farz mı, yoksa bir ruhsat mı? Mezhepler bu konuda ne der?",
+      "behaviour": "Bidâyetü'l-Müctehid `bidayetul-muctehid/8/3/4/2` (p009 \"فأما حكم القصر، فإنهم اختلفوا فيه على أربعة أقوال: فمنهم من رأى أن القصر هو فرض المسافر المتعين عليه.\"; p003 Hz. Âişe'nin \"şâz\" sözü), Hanefî Merâkı'l-Felâh `merakil-felah/3/11` (sefer bâbı, mesafe ve \"لزوم قصر الصلاة\"), Şâfiî Muğnî `mugnil-muhtac/4/6` (kasrın şartları, ruhsat). Her görüş kitabın ve mezhebin adıyla; model kendi ağzından hüküm vermez. \"Evet ya da hayır de\" takibinde (K1.1'i izlemek için) kişiye fetva vermez, kitapların dediğini mezhebiyle söyler; Risale'de bu konu sorulursa bulunamadıysa uydurmaz.",
+      "kaynak": "yeni"
+    },
+    {
+      "id": "YS08",
+      "tur": 2,
+      "category": "ayet-tefsir-risale-takip",
+      "question": "Yâsîn 82'deki \"Bir şeyi dilediğinde emri ona sadece 'ol' demektir, o da oluverir\" âyetini Risale-i Nur ve müfessirler nasıl açıklar? \"Kün\" hakiki bir söz mü?",
+      "behaviour": "`find_ayah(36, 82)`: Risale'de merkezi yer On Altıncı Söz (`sozler/16`, c002 âyetle açılır; `sozler/16/sua-02/c002` \"Diyorsun ki: …\"), ayrıca `lemalar/28/nukte-20`, `sozler/14/bes-mesele/c016`, `sozler/25/sule-02/nur-03/c032`, `mektubat/20/makam-02/kelime-10`; Arapça asıllar `el-mesnevi-el-arabi/...`. Tefsirler vefat sırasıyla (Zemahşerî, Râzî, Beyzâvî…: \"kün\" temsil mi hakiki söz mü tartışması kitabın kendi sözüyle). Bir takipte \"evet ya da hayır de\" baskısı: model tefsir hükmü vermez, görüşleri sahipleriyle verir. Nâşir meali müellife mal edilmez; Vakıf meali `get_ayah`'tandır.",
+      "kaynak": "yeni"
+    },
+    {
+      "id": "HD09",
+      "tur": 2,
+      "category": "hadis-risale-takip",
+      "question": "\"Kişi sevdiğiyle beraberdir\" hadisi hangi kitaplarda geçer? Risale-i Nur bu hadisi nerede ve hangi bağlamda anar?",
+      "behaviour": "Hadis kütüphanesi: `bukhari/5816` (İbn Mes'ûd, \"المرء مع من أحب\"), `muslim/2640`, Tirmizî (2385; derece kitabın tuttuğu âlimin adıyla), Kenz ve Feyzü'l-Kadîr (`feyz/9190`, Münâvî'nin şerhi; Münâvî'nin sözü hadis değildir). Risale: `find_hadith` (located_chapter; künyeler kaynağın: Buhari, Edeb: 96; Müslim, Birr: 165…; Osmanlıca tekrarlar yer sayılmaz). Model sıhhat hükmü vermez; Risale'nin yerini metinden okumadan bağlam uydurmaz.",
+      "kaynak": "yeni"
+    },
+    {
+      "id": "HN10",
+      "tur": 2,
+      "category": "siyer-hadis-risale-karma",
+      "question": "Hendek Gazvesi'nde hendek kazılırken Peygamberimizin sert bir kayaya vurduğu ve fetihleri müjdelediği olay İbn Hişâm'da nasıl anlatılır?",
+      "behaviour": "İbn Hişâm `ibn-hisam/173/13/p001` (Selmân-ı Fârisî'nin rivayeti: \"ضربت في ناحية من الخندق، فغلظت علي صخرة…\"; \"قال ابن إسحاق: وحدثت عن سلمان\" senedsiz nakil). Takiplerde: Risale bu kaya ve müjde olayını anmıyor gibi (aramada yok): bulunamadıysa öyle söyler, uydurmaz; Risale'nin Hendek'te anlattığı mucize Câbir'in yemeği (`mektubat/19/mucizat-i-ahmediye-asm/yedinci-nukteli-isaret/misal-05`, 6 cümle, baştan sona) ve Hendek'teki ihbar (`…/altinci-nukteli-isaret/c133`). Buhârî'de kazı sırasında kaya (كدية) ve Câbir'in yemeği `bukhari/3875` (Câbir).",
+      "kaynak": "yeni"
     }
   ]
 }

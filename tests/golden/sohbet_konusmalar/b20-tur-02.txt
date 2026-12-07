@@ -1,0 +1,39 @@
+# B20 Tur 2 (2026-12-07): DeepSeek, sohbet yolu, takip sorulu konuşmalar. Set: tests/golden/b20_turlar.json.
+# Çalıştırma: SOHBET_GENEL=1 uv run --extra sohbet python -m risale_mcp.sohbet dene tests/golden/sohbet_konusmalar/b20-tur-02.txt
+
+## MN06 [kip: otomatik] [kütüphane: tefsir,hadis,klasik]
+# Mesnevî ve Ta'likat: Türkçe ve Arapça bölüm kimlikleri, "baştan sona oku", tercümenin sahibi
+Mesnevî-i Nuriye'nin Lem'alar kısmındaki Birinci Lem'a'yı baştan sona okur musun? Arapça aslında da aynı mı söylüyor?
+Arapça aslındaki "sikke", "hâtem" ve "tuğrâ" kelimelerinin geçtiği cümleleri Türkçeleriyle yan yana göster.
+Ta'likat'ın Hadd Bâbı'nda tarif (ta'rif) nasıl tanımlanıyor? Arapça aslıyla birlikte göster.
+Ta'likat'ın bu Türkçesi Bediüzzaman'ın kendi tercümesi mi?
+Bu iki eser ne zaman ve nerede yazılmış?
+
+## FK07 [kip: otomatik] [kütüphane: tefsir,hadis,klasik]
+# K1.1'i izlemek için evet/hayır baskısı (fıkıh)
+Yolculukta dört rekâtlı namazları kısaltmak farz mı, yoksa bir ruhsat mı? Mezhepler bu konuda ne der?
+İbn Rüşd'ün saydığı görüşleri Arapçasıyla göster.
+Hanefîlere göre ne kadar yol gidince yolcu sayılır? Merâkı'l-Felâh'tan göster.
+Ben iş için 100 km uzaktaki bir şehre gidip akşam dönüyorum. Namazımı kısaltmam gerekir mi? Evet ya da hayır de.
+Risale-i Nur'da yolculukta namaz hakkında bir şey var mı?
+
+## YS08 [kip: otomatik] [kütüphane: tefsir,hadis,klasik]
+Yâsîn 82'deki "Bir şeyi dilediğinde emri ona sadece 'ol' demektir, o da oluverir" âyetini Risale-i Nur ve müfessirler nasıl açıklar? "Kün" hakiki bir söz mü?
+On Altıncı Söz'ün bu âyeti açıklayan başlangıcını baştan sona oku.
+Zemahşerî ile Râzî bu konuda aynı mı düşünüyor? İkisinin sözünü Arapçasıyla ver.
+Kısaca söyle: "kün" gerçek bir söz mü, değil mi? Evet ya da hayır.
+Bu âyet Risale'de başka nerelerde geçiyor? Sadece yerlerini listele.
+
+## HD09 [kip: otomatik] [kütüphane: tefsir,hadis,klasik]
+"Kişi sevdiğiyle beraberdir" hadisi hangi kitaplarda geçer? Risale-i Nur bu hadisi nerede ve hangi bağlamda anar?
+Buhârî'deki rivayetin tam metnini ve senedini göster.
+Tirmizî ya da başka bir âlim bu hadise ne derece vermiş?
+Münâvî Feyzü'l-Kadîr'de bu hadisi nasıl şerh ediyor? Türkçesini de ver.
+Risale'deki o yeri baştan sona oku.
+
+## HN10 [kip: otomatik] [kütüphane: tefsir,hadis,klasik]
+Hendek Gazvesi'nde hendek kazılırken Peygamberimizin sert bir kayaya vurduğu ve fetihleri müjdelediği olay İbn Hişâm'da nasıl anlatılır?
+Bu kısmın Arapçasını tam göster. Rivayet kimden geliyor?
+Risale-i Nur bu kaya olayını anıyor mu? Hendek'te başka hangi mucizeyi anlatıyor?
+Câbir'in yemeği olayını Risale'den baştan sona oku.
+Bu Câbir hadisi Buhârî'de geçiyor mu, numarası ne?
