@@ -618,9 +618,25 @@ class Library:
             row = self.conn.execute("SELECT n.* FROM node_aliases a JOIN nodes n ON n.id = a.new_id "
                                     "WHERE a.old_id = ?", (node_id,)).fetchone()
         if row is None:
-            hint = "use get_outline to see section ids" if "/" in node_id else self._work_hint(node_id)
+            hint = self._section_hint(node_id) if "/" in node_id else self._work_hint(node_id)
             raise LibraryError(f"No section with id {node_id!r}; {hint}.")
         return row
+
+    SECTION_HINT_MAX = 12
+
+    def _section_hint(self, node_id: str) -> str:
+        """B20 Tur 1 (IJ05): bilinmeyen alt bölümde en yakın var olan üst bölüm ve onun alt bölümleri (Arapça
+        İşârât'ın `…/2/mukaddime` bölümü Türkçesinde yok; model eşini tahmin etmişti)."""
+        parent = node_id.rstrip("/")
+        while "/" in parent:
+            parent = parent.rsplit("/", 1)[0]
+            if self.conn.execute("SELECT 1 FROM nodes WHERE id = ?", (parent,)).fetchone():
+                kids = [r[0] for r in self.conn.execute("SELECT id FROM nodes WHERE parent_id = ? ORDER BY seq LIMIT ?",
+                                                         (parent, self.SECTION_HINT_MAX + 1))]
+                more = ", …" if len(kids) > self.SECTION_HINT_MAX else ""
+                listed = f" (its subsections: {', '.join(kids[:self.SECTION_HINT_MAX])}{more})" if kids else ""
+                return f"the nearest existing section is {parent!r}{listed}; use get_outline to see section ids"
+        return "use get_outline to see section ids"
 
     WORK_LIST_MAX = 40              # bundan az eserli kütüphanede bilinmeyen eser kimliği hatası listeyi verir
 

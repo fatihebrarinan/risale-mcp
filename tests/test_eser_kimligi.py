@@ -30,3 +30,15 @@ def test_unknown_work_in_the_risale_library_gives_the_close_id_not_the_whole_lis
     with pytest.raises(LibraryError) as e:
         lib.outline("sozler/999")
     assert "use get_outline to see section ids" in str(e.value)
+
+
+@pytest.mark.skipif(not GENEL.exists(), reason="genel veritabanı yok")
+def test_unknown_nested_section_names_the_nearest_section_and_its_subsections():
+    """B20 Tur 1 (IJ05): Arapça İşârât'ın `…/2/mukaddime` bölümü Türkçede yok; hata en yakın bölümü ve alt
+    bölümlerini söyler."""
+    lib = Library(GENEL)
+    with pytest.raises(LibraryError) as e:
+        lib.read_section("isaratul-icaz/sure-i-bakara/2/mukaddime")
+    msg = str(e.value)
+    assert "nearest existing section is 'isaratul-icaz/sure-i-bakara/2'" in msg
+    assert "isaratul-icaz/sure-i-bakara/2/misal-01" in msg and "use get_outline to see section ids" in msg
