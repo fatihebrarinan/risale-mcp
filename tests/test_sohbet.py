@@ -674,6 +674,13 @@ def test_s13_11_lone_sentence_number_is_a_leak():
     assert checked.markdown == "Bir cümlesi (sonrası karşılaştırma) yok." and checked.counts["leaks"] == 1
 
 
+def test_lone_id_with_a_suffix_leaves_no_suffix():
+    """B20 Tur 1 (UM01): "c007'deki cümle" kimliği silinince "'deki cümle" kalıyordu: ek de gider."""
+    checked = sohbet.check(NS(refresh=lambda: None, nodes={}),
+                           "Ümitsizlik alıyor: c007'deki cümle bunu söyler. Aynısı sozler/10/c012’de de var.")
+    assert checked.markdown == "Ümitsizlik alıyor: cümle bunu söyler. Aynısı de var." and checked.counts["leaks"] == 2
+
+
 def test_ids_joined_by_a_conjunction_leave_no_empty_parens():
     """B16 Tur 14 (BS74): "(p031 ve p042)" silinince "(ve )" kalıyordu."""
     checked = sohbet.check(NS(refresh=lambda: None, nodes={}), "Ayrı tutar (p031 ve p042). Sonra (p038) bina eder (asm).")

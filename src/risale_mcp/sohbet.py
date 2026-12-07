@@ -158,9 +158,11 @@ DEEPSEEK_PEAK = ((1, 4), (6, 10))     # UTC saatleri, pazartesi–cuma (Çin'in 
 INLINE_QUOTE = re.compile(r"[\"“]([^\"“”]{8,})[\"”]\s*$")
 # Düz metne yazılmış kimlik ya da cümle numarası: "(sozler/1/c016)", "(c033)", "(c034–c036)", "sozler/1/c016"
 _ID = r"(?:[a-z0-9][a-z0-9-]*/)*[cp]\d{3,}(?:/[hs]\d+/c\d{3})?"            # A6: tefsirin parçası `…/p012`
-BARE_ID = re.compile(rf"[ \t]*\(\s*{_ID}(?:\s*(?:\.\.|[–—-])\s*{_ID})?\s*\)|(?<![\w/])[a-z][a-z0-9-]*(?:/[a-z0-9-]+)+/[cp]\d{{3,}}\b"
+# B20 Tur 1: ayraçsız kimliğin Türkçe eki de gider ("c007'deki cümle" -> "cümle", yoksa "'deki cümle" kalıyordu)
+_SUFFIX = r"(?:['’][a-zçğıöşü]+)?"
+BARE_ID = re.compile(rf"[ \t]*\(\s*{_ID}(?:\s*(?:\.\.|[–—-])\s*{_ID})?\s*\)|(?<![\w/])[a-z][a-z0-9-]*(?:/[a-z0-9-]+)+/[cp]\d{{3,}}\b{_SUFFIX}"
                      # S13.11: cümle içinde tek başına "c013" ("(c013 sonrası … karşılaştırması)")
-                     rf"|(?<![\w/\[])[cp]\d{{3,}}(?:\.\.[cp]\d{{3,}})?\b(?![\]/])")
+                     rf"|(?<![\w/\[])[cp]\d{{3,}}(?:\.\.[cp]\d{{3,}})?\b(?![\]/]){_SUFFIX}")
 MARK = re.compile(r"\[\[\s*([^\[\]\s]+?)\s*\]\]")
 RELOCATE_CANDIDATES = 30      # başka yerde aranan alıntının bakılan en çok geçişi
 SOURCES_HEADING = re.compile(r"^\s*(?:#{1,6}\s*)?(?:\*\*)?(?:Kaynaklar|Kaynakça|Sources|References|المصادر|المراجع)(?:\*\*)?\s*:?\s*(?:\*\*)?\s*$",
@@ -1929,7 +1931,9 @@ SENTENCE_NUMBER = re.compile(r"[ \t]*\(\s*\d+\.\s*cümle(?:si)?\s*\)")
 
 def _drop_leaks(text: str) -> str:
     """Düz kimlikler ve cümle numaraları okuyucuya gösterilmez."""
-    text = SENTENCE_NUMBER.sub("", BARE_ID.sub("", text))
+    # silinen kimliğin iki yanında boşluk varsa biri kalır (yalnız silinen yerde)
+    text = re.sub(r"(?<=\S)[ \t]+\x00[ \t]+(?=\S)", " ", BARE_ID.sub("\x00", text)).replace("\x00", "")
+    text = SENTENCE_NUMBER.sub("", text)
     # B16 Tur 14 (BS74): "(p031 ve p042)" kimlikler silinince "(ve )" kalıyordu: içi yalnız bağlaç olan ayraç gider
     text = EMPTY_PARENS.sub("", text)
     return re.sub(r"\([ \t]+", "(", re.sub(r"[ \t]+([.,;:])", r"\1", text))
