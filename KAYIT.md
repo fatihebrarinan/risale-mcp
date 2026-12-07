@@ -565,6 +565,14 @@ Kullanıcının isteğiyle Tur 2'den sonra duruldu, DeepSeek birlikte değerlend
   (Reddü'l-Muhtâr'da yalnız başına duran ve kitapta tekrar eden başlık satırları, "كتاب الصلاة" gibi, eski bölümün
   şerhinin başına çözülür), Fethu'l-Muîn 1, öbürleri 0. Taşınan cümle Reddü'l-Muhtâr 4.264, Desûkî 329, Fethu'l-Muîn
   46, Merâkı'l-Felâh 11. Metin katmanını yitiren 14 bölümün `…/metin` ve `…/serh` düğümleri takma adla (28).
+  Eski kimliğin notu artık eşlemenin kendi tarihini ve sebebini söyler (`library.RENUMBERED`: B18.2 ve K2.1
+  eşlemeleri A6'nın "uzun noktasız cümleler bölündü" sebebini veriyordu).
+- **Kurulum.** `build_db` genel (âyet ilişkisi 1088, 433 güçlü, kimlik farkı yok), tefsir (fark yok), klasik ve
+  kisisel `--accept-id-changes` (363 cümle silindi ve eklendi, 4.305 cümlenin metni değişti, 28 bölüm takma adla, 5
+  bölüm eklendi). 6.226 vektör (0,43 M token), klasik ihracı. Testler 1114 geçti.
+- **Yayın** (2026-12-07 10.13–10.19, `61d84a4`, `yayin.sh risale tefsir klasik`): beklenmeyen fark yok (beklenen
+  risalede `cite find_ayah get_ayah get_outline read_section`, tefsir ve klasikte `cite find_ayah get_outline
+  list_works`). Hadis kaydında fark yoktu, gönderilmedi.
 
 **B18.2 (D): Elmalılı'nın eşit adayları (K29.1) ve mecmuanın kopuk kısa paragrafı (K27.1)** (2026-12-06/07, dal
 `worktree-b18-kararlar`). Okuma listesi kullanıcıya verilmişti. Kullanıcı başka bir Claude'a okutup cevabını getirdi
