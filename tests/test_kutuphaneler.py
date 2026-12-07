@@ -60,7 +60,8 @@ class FakeClient:
             for i, item in enumerate(args["sources"], 1):
                 if item["id"] not in self.texts:
                     out.append({"n": i, "id": item["id"], "status": "unknown_id", "problem": "No sentence"})
-                elif item.get("quote") and item["quote"] not in self.texts[item["id"]]:
+                elif item.get("quote") and (sohbet.HAREKE.sub("", item["quote"])          # cite harekeyi saymaz
+                                            not in sohbet.HAREKE.sub("", self.texts[item["id"]])):
                     out.append({"n": i, "id": item["id"], "status": "problem", "cite_as": f"Eser › {item['id']}",
                                 "problem": "The quoted words are not in these sentences.", "source_name": "OpenITI"})
                 else:
@@ -314,6 +315,19 @@ def test_foreign_quote_over_four_parts_marked_with_a_wrong_range_finds_its_windo
     checked = _check_with_tools(f'> "{quote}" [[klasik:bidaye/4/2/p012..p013]]\n\nSon.', {"klasik": Neighbours(texts)})
     assert [s["id"] for s in checked.sources] == ["klasik:bidaye/4/2/p009..p012"]
     assert not checked.sources[0].get("unverified")
+
+
+def test_vowel_marks_the_model_added_to_an_unvowelled_source_are_dropped():
+    """B20 Tur 2 (YS08): Keşşâf'ın harekesiz metni modelin harekesiyle alıntılanmıştı; denetim harekeyi saymadığı için
+    tutuyordu, okuyucu modelin harekesini müfessirin metni diye görüyordu. Harekeli kaynakta (Buhârî) dokunulmaz."""
+    texts = {"kessaf/36/77-83/p016": "فإن قلت: ما حقيقة قوله أن يقول له كن فيكون؟",
+             "kessaf/36/77-83/p017": "وَنَحْنُ نَقُولُ قَوْلُهُ حَقٌّ"}
+    text = ('> "فَإِنْ قُلْتَ: مَا حَقِيقَةُ قَوْلِهِ" [[tefsir:kessaf/36/77-83/p016]]\n\n'
+            '> "وَنَحْنُ نَقُولُ قَوْلُهُ حَقٌّ" [[tefsir:kessaf/36/77-83/p017]]\n\nSon.')
+    checked = _check_with_tools(text, {"tefsir": Readable(texts)})
+    assert '> "فإن قلت: ما حقيقة قوله" [1]' in checked.markdown
+    assert '> "وَنَحْنُ نَقُولُ قَوْلُهُ حَقٌّ" [2]' in checked.markdown
+    assert not any(s.get("unverified") for s in checked.sources)
 
 # ---------------------------------------------------------------- uzak istemci: gerçek bir HTTP sunucusuna
 

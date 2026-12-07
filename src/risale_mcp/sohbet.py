@@ -712,6 +712,9 @@ def check(checker, text: str, read: frozenset[str] | set[str] = frozenset(), for
             else:
                 if record.get("section"):
                     sections.add(ident)
+                elif quote and foreign_tool is not None and (
+                        bare := _foreign_unvowelled(foreign_tool, where[0], where[1], quote)):
+                    quote, edits[len(resolved)] = bare                  # B20 Tur 2 (YS08)
                 resolved.append((ident, quote if not record.get("section") else None, True, span))
             continue
         if (node := nodes.get(ident)) is not None and (not quote or _heading_quote(node, quote)):
@@ -1246,6 +1249,44 @@ def _near_marked(checker, ident: str, quote: str, segment: str) -> tuple[str, li
 
 
 FOREIGN_CANDIDATES = 5        # B16 Tur 3 (C3): öbür kütüphanede alıntı için okunan en çok aday
+
+
+HAREKE = re.compile(r"[ً-ْٰ]")
+_ARABIC_LETTER = re.compile(r"[ء-ي]")
+
+
+def _foreign_unvowelled(tool, kutuphane: str, local: str, quote: str) -> tuple[str, list[tuple[str, str]]] | None:
+    """B20 Tur 2 (YS08): model harekesiz Keşşâf ve Râzî alıntılarını harekeleyip yazdı; denetim harekeyi saymadığı için
+    alıntı tutuyor, okuyucu modelin harekesini müfessirin metni diye görüyordu (talimat: "Add no vowel marks"). Kaynağın
+    metni harekesizse alıntının harekeli parçası, harekesi atılınca metinde aynen geçiyorsa harekesiz yazılır.
+    (yeni alıntı, [(eski söz, yeni söz)]) ya da None. Harekeli kaynakta (Buhârî) dokunulmaz."""
+    if not HAREKE.search(quote):
+        return None
+    try:
+        if kutuphane == "hadis":
+            body, error = tool(kutuphane, "get_hadith", {"id": local})
+            r = None if error else json.loads(body)
+            source = (r.get("matn") or r.get("text") or "") if r else ""
+        else:
+            body, error = tool(kutuphane, "get_passage", {"id": local})
+            source = "" if error else " ".join(x["text"] for x in json.loads(body).get("sentences", [])
+                                                if x.get("target", True))
+    except Exception:
+        return None
+    if not source or len(HAREKE.findall(source)) * 50 > len(_ARABIC_LETTER.findall(source)):
+        return None
+    flat = " ".join(source.split())
+    edits = []
+    for piece in re.split(r"…|\.\.\.", quote):
+        piece = piece.strip()
+        bare = HAREKE.sub("", piece)
+        if bare != piece and " ".join(bare.strip(" .،,؛:!؟?\"“”«»").split()) in flat:
+            edits.append((piece, bare))
+    if not edits:
+        return None
+    for old, new in edits:
+        quote = quote.replace(old, new)
+    return quote, edits
 
 
 def _foreign_window(near: dict | None, local: str, fit) -> tuple | None:
