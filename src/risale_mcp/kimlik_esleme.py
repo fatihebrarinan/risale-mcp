@@ -42,7 +42,9 @@ MAPS_DIR = Path(__file__).parent / "books" / "kimlik_eslemesi"
 REPORTS_DIR = ROOT / "data" / "manifest" / "kimlik-eslemesi"
 
 
-FAR = 2000        # karakter: bundan uzak eşleşme sonraki eski cümleyle sınanır (`build_map`)
+FAR = 2000        # karakter: bundan uzak eşleşme sonraki eski cümleyle (kısa da olsa) sınanır (`build_map`)
+LOOKAHEAD = 300   # B20 K2.1: her boşlukta bu kadar sonraki eski cümleye bakılır (ileri taşınan, çok parçalı satır öbeği)…
+LOOK_MIN = 20     # …ama yalnız bu kadar harften uzun olanlara: "اه." gibi kısa söz boşlukta rastlantıyla bulunur
 
 
 def _squeeze(text: str) -> str:
@@ -51,6 +53,10 @@ def _squeeze(text: str) -> str:
 
 def _main_sentences(book: dict) -> list[dict]:
     return [s for s in book["sentences"]]
+
+
+def _target(a: str, b: str) -> str:
+    return a if a == b else f"{a}..{b.rsplit('/', 1)[1] if a.rsplit('/', 1)[0] == b.rsplit('/', 1)[0] else b}"
 
 
 def build_map(old: dict, new: dict) -> tuple[dict[str, str], dict]:
@@ -69,17 +75,33 @@ def build_map(old: dict, new: dict) -> tuple[dict[str, str], dict]:
     out, stat = {}, {"eski": 0, "ayni": 0, "tek": 0, "aralik": 0, "yaklasik": 0}
     cursor = 0
     olds = _main_sentences(old)
+    squeezed = [_squeeze(s["text"]) for s in olds]
     for n, s in enumerate(olds):
         stat["eski"] += 1
-        t = _squeeze(s["text"])
+        t = squeezed[n]
         i = stream_s.find(t, cursor) if t else -1
-        if 0 <= i and i - cursor > FAR and n + 1 < len(olds):
-            # Uzak eşleşme, sonraki eski cümle daha yakında bulunuyorsa yanlıştır: kısa, sık geçen bir satır (silinen
-            # kitap başlığı, besmele) ileride tekrar geçiyor; imleç oraya atlarsa aradaki her şey yaklaşık kalırdı.
-            nt = _squeeze(olds[n + 1]["text"])
-            ni = stream_s.find(nt, cursor) if nt else -1
-            if 0 <= ni < i:
-                i = -1
+        if 0 <= i and i > cursor and n + 1 < len(olds):
+            # Uzak eşleşme, sonraki eski cümlelerden biri daha yakında bulunuyorsa yanlıştır: kısa, sık geçen bir satır
+            # (silinen kitap başlığı, besmele) ileride tekrar geçiyor, ya da cümle öbeğiyle ileri taşındı (B20 K2.1:
+            # bâbın metni sonraki bölüme geçti); imleç oraya atlarsa aradaki her şey yaklaşık kalırdı.
+            for k, nt in enumerate(squeezed[n + 1:n + 1 + LOOKAHEAD]):
+                if len(nt) < LOOK_MIN and not (k == 0 and i - cursor > FAR):
+                    continue
+                ni = stream_s.find(nt, cursor, i)                   # yalnız aradaki dilim: ucuz
+                if 0 <= ni < i:
+                    i = -1
+                    break
+            if i < 0 and t and (g := stream_s.find(t)) >= 0 and stream_s.find(t, g + 1) < 0:
+                # yerinden taşınmış, metinde tek geçen cümle: oraya eşlenir, imleç yerinde kalır
+                first = bisect.bisect_right(starts, g) - 1
+                last = bisect.bisect_right(starts, g + len(t) - 1) - 1
+                target = _target(new_ids[first], new_ids[last])
+                if target == s["id"] and new_sents[first]["text"] == s["text"]:
+                    stat["ayni"] += 1
+                    continue
+                out[s["id"]] = target
+                stat["tek" if first == last else "aralik"] += 1
+                continue
         if i < 0 or i - cursor > 200000:         # çok uzaktaki eşleşme yanlış olur: yaklaşık
             k = min(bisect.bisect_left(starts, cursor), len(new_ids) - 1)
             out[s["id"]] = new_ids[k]
@@ -90,7 +112,7 @@ def build_map(old: dict, new: dict) -> tuple[dict[str, str], dict]:
         last = bisect.bisect_right(starts, j - 1) - 1
         cursor = j
         a, b = new_ids[first], new_ids[last]
-        target = a if a == b else f"{a}..{b.rsplit('/', 1)[1] if a.rsplit('/', 1)[0] == b.rsplit('/', 1)[0] else b}"
+        target = _target(a, b)
         if target == s["id"] and s["id"] in new_set and new_sents[first]["text"] == s["text"]:
             stat["ayni"] += 1
             continue

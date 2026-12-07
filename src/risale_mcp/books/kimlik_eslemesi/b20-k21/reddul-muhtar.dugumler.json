@@ -1,0 +1,148 @@
+{
+ "sema": 1,
+ "eser": "reddul-muhtar",
+ "ad": "b20-k21",
+ "not": "B20 K2.1: bâbın başlıktan önce gelen metni yeni bölüme geçti",
+ "takma": [
+  {
+   "old": "reddul-muhtar/3/6/4/metin",
+   "new": "reddul-muhtar/3/6/5/metin",
+   "title": "المتن"
+  },
+  {
+   "old": "reddul-muhtar/3/6/4/serh",
+   "new": "reddul-muhtar/3/6/4",
+   "title": "الحاشية"
+  },
+  {
+   "old": "reddul-muhtar/6/2/1/metin",
+   "new": "reddul-muhtar/6/2/2/metin",
+   "title": "المتن"
+  },
+  {
+   "old": "reddul-muhtar/6/2/1/serh",
+   "new": "reddul-muhtar/6/2/1",
+   "title": "الحاشية"
+  },
+  {
+   "old": "reddul-muhtar/9/24/5/metin",
+   "new": "reddul-muhtar/9/24/6/metin",
+   "title": "المتن"
+  },
+  {
+   "old": "reddul-muhtar/9/24/5/serh",
+   "new": "reddul-muhtar/9/24/5",
+   "title": "الحاشية"
+  },
+  {
+   "old": "reddul-muhtar/9/24/6/1/metin",
+   "new": "reddul-muhtar/9/24/7/metin",
+   "title": "المتن"
+  },
+  {
+   "old": "reddul-muhtar/9/24/6/1/serh",
+   "new": "reddul-muhtar/9/24/6/1",
+   "title": "الحاشية"
+  },
+  {
+   "old": "reddul-muhtar/10/6/1/metin",
+   "new": "reddul-muhtar/10/6/1",
+   "title": "المتن"
+  },
+  {
+   "old": "reddul-muhtar/10/6/1/serh",
+   "new": "reddul-muhtar/10/6/1",
+   "title": "الحاشية"
+  },
+  {
+   "old": "reddul-muhtar/14/4/3/8/metin",
+   "new": "reddul-muhtar/14/5/metin",
+   "title": "المتن"
+  },
+  {
+   "old": "reddul-muhtar/14/4/3/8/serh",
+   "new": "reddul-muhtar/14/4/3/8",
+   "title": "الحاشية"
+  },
+  {
+   "old": "reddul-muhtar/14/6/1",
+   "new": "reddul-muhtar/15/metin",
+   "title": "مطلب في كراهة بيع ما تقوم المعصية بعينه"
+  },
+  {
+   "old": "reddul-muhtar/14/6/1/metin",
+   "new": "reddul-muhtar/15/metin",
+   "title": "المتن"
+  },
+  {
+   "old": "reddul-muhtar/16/5/metin",
+   "new": "reddul-muhtar/17/metin",
+   "title": "المتن"
+  },
+  {
+   "old": "reddul-muhtar/16/5/serh",
+   "new": "reddul-muhtar/16/5",
+   "title": "الحاشية"
+  },
+  {
+   "old": "reddul-muhtar/20/24/22/metin",
+   "new": "reddul-muhtar/20/25/metin",
+   "title": "المتن"
+  },
+  {
+   "old": "reddul-muhtar/20/24/22/serh",
+   "new": "reddul-muhtar/20/24/22",
+   "title": "الحاشية"
+  },
+  {
+   "old": "reddul-muhtar/25/2/1/metin",
+   "new": "reddul-muhtar/25/3/metin",
+   "title": "المتن"
+  },
+  {
+   "old": "reddul-muhtar/25/2/1/serh",
+   "new": "reddul-muhtar/25/2/1",
+   "title": "الحاشية"
+  },
+  {
+   "old": "reddul-muhtar/25/3/1/metin",
+   "new": "reddul-muhtar/25/4/metin",
+   "title": "المتن"
+  },
+  {
+   "old": "reddul-muhtar/25/3/1/serh",
+   "new": "reddul-muhtar/25/3/1",
+   "title": "الحاشية"
+  },
+  {
+   "old": "reddul-muhtar/26/2/1/metin",
+   "new": "reddul-muhtar/26/2/1",
+   "title": "المتن"
+  },
+  {
+   "old": "reddul-muhtar/26/2/1/serh",
+   "new": "reddul-muhtar/26/2/1",
+   "title": "الحاشية"
+  },
+  {
+   "old": "reddul-muhtar/34/6/5/metin",
+   "new": "reddul-muhtar/34/7/metin",
+   "title": "المتن"
+  },
+  {
+   "old": "reddul-muhtar/34/6/5/serh",
+   "new": "reddul-muhtar/34/6/5",
+   "title": "الحاشية"
+  },
+  {
+   "old": "reddul-muhtar/55/1/metin",
+   "new": "reddul-muhtar/55/2/metin",
+   "title": "المتن"
+  },
+  {
+   "old": "reddul-muhtar/55/1/serh",
+   "new": "reddul-muhtar/55/1",
+   "title": "الحاشية"
+  }
+ ]
+}

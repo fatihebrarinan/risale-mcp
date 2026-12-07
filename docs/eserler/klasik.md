@@ -60,8 +60,8 @@
 | 22 | er-Ravzu'l-Murbi' | `openiti/ravzul-murbi` | ✅ indirildi | ✅ 290 düğüm, 2485 paragraf, 3590 cümle | OpenITI Shamela0001679 (Dâru'l-Müeyyed ve Müessesetü'r-Risâle). Haccâvî'nin Zâdü'l-Müstakni'inin şerhi. |
 | 23 | Merâki'l-Felâh | `openiti/merakil-felah` | ✅ indirildi | ✅ 283 düğüm, 1039 paragraf, 1307 cümle | OpenITI Shamela0000412 (el-Mektebetü'l-Asriyye). Müellifin Nûru'l-Îzâh'ının şerhi; metin katman. |
 | 24 | Mecmau'l-Enhur | `openiti/mecmaul-enhur` | ✅ indirildi | ✅ 417 düğüm, 10273 paragraf, 10613 cümle | OpenITI Shamela0021644 (Dâru İhyâi't-Türâsi'l-Arabî). İbrâhîm el-Halebî'nin Mülteka'l-Ebhur'unun şerhi. |
-| 25 | Hâşiyetü'd-Desûkî ale'ş-Şerhi'l-Kebîr | `openiti/hasiyetud-desuki` | ✅ indirildi | ✅ 700 düğüm, 19556 paragraf, 23404 cümle | OpenITI Shamela0021604 (Dâru'l-Fikr). Derdîr'in eş-Şerhu'l-Kebîr'i (Halîl'in Muhtasar'ının şerhi) üstte, katman. |
-| 26 | Reddü'l-Muhtâr ale'd-Dürri'l-Muhtâr | `openiti/reddul-muhtar` | ✅ indirildi | ✅ 1918 düğüm, 34716 paragraf, 64615 cümle | OpenITI Shamela0021613 (Dâru'l-Fikr). Haskefî'nin ed-Dürrü'l-Muhtâr'ı (Timurtâşî'nin Tenvîrü'l-Ebsâr'ının şerhi) üstte, katman. Hanefî mezhebinde fetvada esas alınan hâşiye. |
+| 25 | Hâşiyetü'd-Desûkî ale'ş-Şerhi'l-Kebîr | `openiti/hasiyetud-desuki` | ✅ indirildi | ✅ 704 düğüm, 19556 paragraf, 23404 cümle | OpenITI Shamela0021604 (Dâru'l-Fikr). Derdîr'in eş-Şerhu'l-Kebîr'i (Halîl'in Muhtasar'ının şerhi) üstte, katman. |
+| 26 | Reddü'l-Muhtâr ale'd-Dürri'l-Muhtâr | `openiti/reddul-muhtar` | ✅ indirildi | ✅ 1891 düğüm, 34716 paragraf, 64615 cümle | OpenITI Shamela0021613 (Dâru'l-Fikr). Haskefî'nin ed-Dürrü'l-Muhtâr'ı (Timurtâşî'nin Tenvîrü'l-Ebsâr'ının şerhi) üstte, katman. Hanefî mezhebinde fetvada esas alınan hâşiye. |
 
 Kaynak alınmaz (`catalog/excluded.py`, kullanıcının kararı): Muhammed Abduh: kaynak alınmaz; Tefsîru'l-Menâr: Abduh'un derslerine dayanır, kaynak alınmaz.
 

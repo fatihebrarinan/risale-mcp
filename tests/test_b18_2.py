@@ -255,3 +255,19 @@ def test_desuki_yolcu_namazi_kendi_babinda():
     assert first["text"].startswith("فصل في أحكام صلاة السفر")
     last = [p for p in book["paragraphs"] if p["node_id"] == "hasiyetud-desuki/4/13/1/metin"][-1]
     assert "صلاة السفر" not in last["text"]
+
+
+def test_kimlik_esleme_yer_degistiren_metin_satiri():
+    """B20 K2.1: bâbın metni sonraki bölüme geçince eski bölümün kısa şerhi onun önüne düşer; eşleme şerhi
+    yaklaşık bırakmaz, taşınan satırı yeni yerine bağlar."""
+    from risale_mcp import kimlik_esleme
+
+    book = lambda pairs: {"sentences": [{"id": i, "text": t} for i, t in pairs]}   # noqa: E731
+    old = book([("w/4/metin/p001", "فصل في البئر إذا وقعت نجاسة"), ("w/4/serh/p001", "مطلب في التداوي بالمحرم"),
+                ("w/4/serh/p002", "وفي الخانية في معنى قوله"), ("w/5/metin/p001", "وينزح كل مائها")])
+    new = book([("w/4/p001", "مطلب في التداوي بالمحرم"), ("w/4/p002", "وفي الخانية في معنى قوله"),
+                ("w/5/metin/p001", "فصل في البئر إذا وقعت نجاسة"), ("w/5/metin/p002", "وينزح كل مائها")])
+    mapping, stat = kimlik_esleme.build_map(old, new)
+    assert mapping == {"w/4/metin/p001": "w/5/metin/p001", "w/4/serh/p001": "w/4/p001",
+                       "w/4/serh/p002": "w/4/p002", "w/5/metin/p001": "w/5/metin/p002"}
+    assert stat["yaklasik"] == 0
