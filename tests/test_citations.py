@@ -175,6 +175,15 @@ def real_checker():
     lib.close()
 
 
+def test_a_too_long_range_checks_its_quote_against_all_its_sentences(real_checker):
+    # B20 Tur 1 (DK02): 9 cümlelik aralık 8'e kesilince alıntının son cümlesi "metinde yok" sayılıyor, ileti sözün
+    # yalnız ilk cümlede geçtiğini söylüyordu; sorun yalnız aralığın uzunluğudur
+    ident = "sozler/23/mebhas-01/nokta-05/c007..c015"
+    quote = " ".join(r["text"] for r in real_checker.library.passage(ident)["sentences"])
+    (record,) = real_checker.sources([{"id": ident, "quote": quote}])["sources"]
+    assert "at most 8" in record["problem"] and "not in these sentences" not in record["problem"]
+
+
 @pytest.mark.parametrize("line,status,node", [
     # Toc adı: basılı başlık "Yirminci Söz’ün İkinci Makamı".
     ("Sözler › Yirminci Söz › İkinci Makam › Bir Nükte‑i Mühimme ve Bir Sırr-ı Ehemm", "section",

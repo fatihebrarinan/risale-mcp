@@ -697,6 +697,7 @@ class CitationChecker:
         elif rows[-1]["id"] != last["id"]:
             problems.append(f"A reference stays inside one section (hâşiyes apart); the section's part of this range ends "
                             f"at {rows[-1]['id']}. Cite the rest as a separate source.")
+        whole = rows                 # B20 Tur 1: alıntı aralığın bütününde aranır, kesilen pay "metinde yok" sayılmaz
         if len(rows) > MAX_CITED:
             problems.append(f"A reference covers at most {MAX_CITED} consecutive sentences (this one {len(rows)}); "
                             "cite the key sentences or split the passage.")
@@ -707,7 +708,7 @@ class CitationChecker:
                 and not record["cite_as"].startswith(names[1])):
             record["cite_as"] = names[1] + record["cite_as"][len(names[0]):]
         if quote and (parts := _block_parts(quote)):
-            covered = _key(" ".join(r["text"] for r in rows))
+            covered = _key(" ".join(r["text"] for r in whole))
             if not all(p in covered for p in parts):
                 where = self._elsewhere(quote)
                 problems.append("The quoted words are not in these sentences; quote them exactly as the tools return "
