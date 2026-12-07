@@ -295,7 +295,18 @@ RENUMBERED = {"a6-20261201": ("2026-12-01", "its long unpunctuated sentences wer
                                               "begins"),
               "b16d-20261202": ("2026-12-02", "its sections were rebuilt so that each opens at its own heading (many "
                                               "headings had been left inside the section before), and the work's "
-                                              "sections took new ids (ihya/k29)")}
+                                              "sections took new ids (ihya/k29)"),
+              # B20 (2026-12-07): B18.2'nin eşlemeleri de A6'nın sebebini söylüyordu
+              "b18-2-tefsir": ("2026-12-06", "a part no longer ends inside brackets or quotation marks"),
+              "b18-2-klasik": ("2026-12-06", "a part no longer ends inside brackets or quotation marks, and some "
+                                             "sections were rebuilt at their own headings"),
+              "b18-2-risale": ("2026-12-06", "some sections were rebuilt: a line that refers to another treatise no "
+                                             "longer opens a section, and a heading was separated from its subtitle"),
+              "b18-2-d": ("2026-12-07", "a short paragraph of a compilation that had been tied to an unrelated place "
+                                        "in another volume now keeps its own text, so the sentence numbers after it "
+                                        "moved"),
+              "b20-k21": ("2026-12-07", "the line that opens a chapter's base text (matn), which the edition prints "
+                                        "before the chapter's heading, moved into its own chapter")}
 
 
 # B16 (Y1): klasik Arapçada baskının noktası cümleyi bölebilir; harf-i cerle, "أو", "إلا", "أي", "لأن" gibi bir
