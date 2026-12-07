@@ -691,6 +691,15 @@ def test_lone_id_with_a_suffix_leaves_no_suffix():
     assert checked.markdown == "Ümitsizlik alıyor: cümle bunu söyler. Aynısı de var." and checked.counts["leaks"] == 2
 
 
+def test_half_closed_mark_is_completed_not_left_as_a_stub():
+    """B20 Tur 2 (FK07): "([[klasik:…/p050])" tek ayraçla kapanmıştı, kimlik düz kimlik diye silinince okuyucuya
+    "([[klasik:])" kalıyordu."""
+    text = "Kitap bunu delil gösterir ([[klasik:kessaful-kina/5/13/1/p050]). Sonra devam eder."
+    checked = sohbet.check(NS(refresh=lambda: None, nodes={}), text, foreign=lambda *a, **k: [])
+    assert checked.markdown == "Kitap bunu delil gösterir. Sonra devam eder." and checked.counts["leaks"] == 0
+    assert sohbet.HALF_CLOSED_MARK.sub(r"[[\1]]", "a [[x/c001]] b [[y/c002] c") == "a [[x/c001]] b [[y/c002]] c"
+
+
 def test_ids_joined_by_a_conjunction_leave_no_empty_parens():
     """B16 Tur 14 (BS74): "(p031 ve p042)" silinince "(ve )" kalıyordu."""
     checked = sohbet.check(NS(refresh=lambda: None, nodes={}), "Ayrı tutar (p031 ve p042). Sonra (p038) bina eder (asm).")

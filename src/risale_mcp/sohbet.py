@@ -164,6 +164,9 @@ BARE_ID = re.compile(rf"[ \t]*\(\s*{_ID}(?:\s*(?:\.\.|[–—-])\s*{_ID})?\s*\)|
                      # S13.11: cümle içinde tek başına "c013" ("(c013 sonrası … karşılaştırması)")
                      rf"|(?<![\w/\[])[cp]\d{{3,}}(?:\.\.[cp]\d{{3,}})?\b(?![\]/]){_SUFFIX}")
 MARK = re.compile(r"\[\[\s*([^\[\]\s]+?)\s*\]\]")
+# B20 Tur 2 (FK07): tek ayraçla kapanan işaret ("([[klasik:kessaful-kina/5/13/1/p050])"): düz kimlik diye silinince
+# okuyucuya "[[klasik:]" kalıyordu; işaret tamamlanır, öbür işaretler gibi denetlenir
+HALF_CLOSED_MARK = re.compile(r"\[\[\s*([^\[\]\s]+?)\s*\](?!\])")
 RELOCATE_CANDIDATES = 30      # başka yerde aranan alıntının bakılan en çok geçişi
 SOURCES_HEADING = re.compile(r"^\s*(?:#{1,6}\s*)?(?:\*\*)?(?:Kaynaklar|Kaynakça|Sources|References|المصادر|المراجع)(?:\*\*)?\s*:?\s*(?:\*\*)?\s*$",
                              re.M | re.I)
@@ -630,6 +633,7 @@ def check(checker, text: str, read: frozenset[str] | set[str] = frozenset(), for
     S14.4: öneksiz yazılmış ama Risale'de olmayan kimlik, bu cevapta tek bir öbür kütüphanede okunduysa
     (`foreign_read`: `foreign_read_ids`) o kütüphanenin işareti sayılır (model `[[ihya/4/3/4/c041]]` yazmıştı)."""
     text, cyrillic = latin_words(text)
+    text = HALF_CLOSED_MARK.sub(r"[[\1]]", text)               # B20 Tur 2
     text = _marks_before_translation(_translations_out_of_blocks(_split_blocks(strip_own_sources(text))))
     text = _unquote_verse_marks(text)                          # B16 Tur 27
     if foreign is not None:
