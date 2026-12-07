@@ -629,14 +629,29 @@ class Library:
         İşârât'ın `…/2/mukaddime` bölümü Türkçesinde yok; model eşini tahmin etmişti)."""
         parent = node_id.rstrip("/")
         while "/" in parent:
-            parent = parent.rsplit("/", 1)[0]
+            asked, parent = parent.rsplit("/", 1)[1], parent.rsplit("/", 1)[0]
             if self.conn.execute("SELECT 1 FROM nodes WHERE id = ?", (parent,)).fetchone():
+                if covering := self._covering_unit(parent, asked):
+                    return f"verse {asked} is treated in the unit {covering!r}: read that section"
                 kids = [r[0] for r in self.conn.execute("SELECT id FROM nodes WHERE parent_id = ? ORDER BY seq LIMIT ?",
                                                          (parent, self.SECTION_HINT_MAX + 1))]
                 more = ", …" if len(kids) > self.SECTION_HINT_MAX else ""
                 listed = f" (its subsections: {', '.join(kids[:self.SECTION_HINT_MAX])}{more})" if kids else ""
                 return f"the nearest existing section is {parent!r}{listed}; use get_outline to see section ids"
-        return "use get_outline to see section ids"
+        # B20 Tur 2 (YS08): eser kimliği yanlışsa ("zamahseri/36/82") yalnız "use get_outline" diyordu
+        return f"no work {node_id.split('/')[0]!r}: {self._work_hint(node_id.split('/')[0])}"
+
+    def _covering_unit(self, parent: str, asked: str) -> str | None:
+        """B20 Tur 2 (YS08): tefsirde âyet birimleri aralıklıdır (`kessaf/36/77-83`); "kessaf/36/82" istenince ilk 12
+        alt bölüm "…" ile kesiliyor, 82'yi kapsayan birim söylenmiyordu. Sorulan numara (ya da aralığın başı) bir
+        kardeş birimin aralığındaysa o birim."""
+        if not (m := re.fullmatch(r"(\d+)(?:-\d+)?", asked)):
+            return None
+        n = int(m[1])
+        for (kid,) in self.conn.execute("SELECT id FROM nodes WHERE parent_id = ? ORDER BY seq", (parent,)):
+            if (r := re.fullmatch(r"(\d+)(?:-(\d+))?", kid.rsplit("/", 1)[1])) and int(r[1]) <= n <= int(r[2] or r[1]):
+                return kid
+        return None
 
     WORK_LIST_MAX = 40              # bundan az eserli kütüphanede bilinmeyen eser kimliği hatası listeyi verir
 

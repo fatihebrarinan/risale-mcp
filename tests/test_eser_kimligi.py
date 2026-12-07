@@ -42,3 +42,22 @@ def test_unknown_nested_section_names_the_nearest_section_and_its_subsections():
     msg = str(e.value)
     assert "nearest existing section is 'isaratul-icaz/sure-i-bakara/2'" in msg
     assert "isaratul-icaz/sure-i-bakara/2/misal-01" in msg and "use get_outline to see section ids" in msg
+
+
+TEFSIR = PROFILES["tefsir"].db
+
+
+@pytest.mark.skipif(not TEFSIR.exists(), reason="tefsir veritabanı yok")
+def test_section_of_an_unknown_work_and_a_verse_inside_a_unit():
+    """B20 Tur 2 (YS08): "zamahseri/36/82" yalnız "use get_outline" aldı; "kessaf/36/82" ilk 12 birimi "…" ile
+    kesip 82'yi kapsayan `kessaf/36/77-83`'ü söylemedi. Model iki çağrı daha yaptı."""
+    lib = Library(TEFSIR)
+    with pytest.raises(LibraryError) as e:
+        lib.read_section("zamahseri/36/82")
+    assert "no work 'zamahseri'" in str(e.value) and "kessaf" in str(e.value)
+    with pytest.raises(LibraryError) as e:
+        lib.read_section("kessaf/36/82")
+    assert "verse 82 is treated in the unit 'kessaf/36/77-83'" in str(e.value)
+    with pytest.raises(LibraryError) as e:
+        lib.read_section("kessaf/36/999")
+    assert "nearest existing section is 'kessaf/36'" in str(e.value)
