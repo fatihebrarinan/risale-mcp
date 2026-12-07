@@ -77,7 +77,7 @@ Sıra kullanıcının kararıdır. Sıranın ve "Sıradaki"nin tarihli geçmiş 
 süren**. Biten adım buraya yazılmaz ("Son adım", "Önceki adım" yok): "Biten"e tek satır, ayrıntısı `KAYIT.md`'ye.
 Haber ve kararlar ilgili işin maddesine ya da "Bekleyen"e yazılır. `tests/test_planlar.py` denetler. Eski notlar
 `KAYIT.md` › "Sıradaki'nin notları".
-- **Şu an: B19** (hadis tarafında ertelenenler; henüz başlamadı). Sıra (2026-12-06): B19 → D18 (DeepSeek'e göre
+- **Şu an: B19** (hadis tarafında ertelenenler; kararlar verildi, 2026-12-07'de başladı, `worktree-b19`). Sıra (2026-12-06): B19 → D18 (DeepSeek'e göre
   yeniden) → B20 (DeepSeek ile okuma turları; Tur 1–2 bitti, sonrakiler kullanıcı isteyince).
 - **Kullanıcıdan beklenen:** OpenRouter hesabının gizlilik ayarlarında girdi ve çıktı kaydının ve "OpenRouter Use of Inputs/Outputs"un kapalı kaldığı (gizlilik sayfası buna dayanır); E9/E10'un Yenilikler taslağı (`yenilikler/2026-12-02-siyer-ve-fikih`); A6'nın okuması (lab.ayinedar.org › Okumalar › `a6-orneklem`: her tefsirden 6 lemma ve
   Elmalılı'dan 12 paragraf); `b3-sinir-kor` okuması artık gerekmiyor (model bölmesi bırakıldı). İki duyuru taslağı okunup yayımlanır (önizleme lab.ayinedar.org › Okumalar › Yazı
@@ -184,6 +184,17 @@ Tefsir verisine D5 kuyruğu durunca tek dokunuş (B3, E6): D5 2026-11-30'da bitt
     okuyucu Risale'yi sorduğunda yasak.
   - B19.6 Yalnız Türkçe aktarılan hadislerin kör okumasının sonucu (E7.5, `data/interim/hadis/turkce-okuma/sonuc.md`):
     kullanıcı okur; veritabanına ve araçlara hadisçi görmeden girmez.
+  - **Kararlar (kullanıcı, 2026-12-07; "bitirene kadar durma"):** (1) kalıp kuralı a+g, 17 kalıp metinlik liste
+    olduğu gibi. (2) Kısa sözde gevşek ölçü denenir, ölçü setinde hata artmaz ve yeni bağların örneklemi temizse
+    alınır. (3) `--kayit` önceden onaylı, değişen künye sayısı ölçülenin çok üstüne çıkarsa durulur. (4) Tirmizî'nin
+    ve Ebû Dâvûd'un hükmü künyeden önce kesilir, araçta `collector_note` (yalnız kaynağı ayırmış yedi kitap; veri
+    metni değişmez). (5) Müslim'in sırası tarik kayıtları sayılmadan, pencereler yeniden ölçülür, kontrol düşerse
+    geri. (6) Feyz ve Keşf: eşleme yalnız lemmada, şerhte geçen söz rivayet sayılmaz, yakınında tahric sözü varsa
+    ayrı gönderme ("maddenin içinde anılır"; C, ölçülerek). (7) "Câmiu's-Sağîr, no: N" → `feyz/N`, "baş tarafı"
+    künyesinde baştaki kısım tutarsa `partly_found`. (8) Aslı Arapça eserlerde yalnız Türkçe tercümenin paralel
+    yerindeki nâşir işaretiyle hadis adayı. (9) 51 bağ metin eşleştirmesiyle, tek ve açık aday yoksa bağ yok.
+    (10) K21.1 (a) ve (b) birlikte (S15'teki kararı değiştirir). (11) Kör okuma lab'a, kullanıcı sonra okur. (12)
+    Testler geçerse master ve `yayin.sh`, beklenmeyen farkta durulur.
 - S13.19 **Okuma ve paylaşma** (eski S13 (5), (6), (7), (9); kullanıcının kararı, 2026-11-28 akşam: parçalar sırada
   ayrı durur):
   - S13.19.3 Kaynağı okumak: "devamını oku" ve âyet görünümü. Kararlar (kullanıcı, 2026-12-02): panelde "↑ Öncesi" ve
