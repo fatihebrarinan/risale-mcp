@@ -57,7 +57,7 @@ LIBRARIES = ("risale", "tefsir", "hadis", "klasik")
 LABEL = "Yapay zekâ tercümesi"
 NOTE = "Yapay zekâ tercümesidir, yayımlanmış bir tercüme değildir. Müellife ve mütercimlere mal edilmez."
 OUTCOME = "tercume"
-ID = re.compile(r"^[a-z0-9][a-z0-9_.:/-]{0,200}(#isnad)?$")
+ID = re.compile(r"^[a-z0-9][a-z0-9_.:/-]{0,200}(#isnad|#note)?$")
 
 # Risale'nin Arapça eserleri ve yayımlanmış Türkçeleri: bölüm kimlikleri paraleldir (CLAUDE.md › Aslı Arapça eserler)
 COUNTERPARTS = {"isaratul-icaz-arabi": "isaratul-icaz", "el-mesnevi-el-arabi": "mesnevi-i-nuriye",

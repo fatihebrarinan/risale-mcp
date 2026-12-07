@@ -17,7 +17,16 @@ Kullanıcının ölçütü hatayı en aza çekmek: sınır tahmin edilmez. Her r
 - `yok`: ayrılmadı. Metin bütün hâliyle durur; künyeye yalnız katılır, künye açmaz (`rivayet_kunye.py`).
 
 Metin parçalar (`segments`) hâlindedir: iki «…» aralığı ayrı parçadır, 5'li diziler parça sınırını aşmaz. Sonuç
-yalnız eşleşmeye girer; araçların gösterdiği `isnad`/`matn` baskınınkidir, buradaki sınır gösterilmez.
+yalnız eşleşmeye girer; araçların gösterdiği `isnad` baskınınkidir, buradaki sınır gösterilmez.
+
+**Kitap sahibinin sözü** (B19.2, kullanıcının kararı 2026-12-07; K25.1, K28.1): kaynak ayrımlı altı kitapta
+(Muvatta hariç) matn'ın sonundaki derleyici sözü `collector_note` ile ayrılır, araçlar (`get_hadith`, `read_chapter`,
+panel) onu metinden ayrı alanda verir, künye onu eşleştirmez. Veri dosyasındaki metin değişmez. Ayrılanlar:
+kitabın sahibinin (Müslim'de kitabın râvisinin) künyesiyle açılan söz ("قال أبو عيسى", Buhârî'de "قال أبو عبد الله";
+bitişik yazılmış "عليهقال أبو عيسى" de, "فقال …" değil), Tirmizî'nin "قال هذا حديث / قال وهذا حديث" hükmü ve "وفي
+الباب عن …" sözü, sondaki
+karşılaştırma notu "لم يقل فلان …" (fulân senetteki bir râvi, notun ardında en çok 15 kelime). Metnin ortasına örülmüş
+notlar ("زاد فلان", "قال فلان …") ayrılmaz: kesmek Peygamber'in sözünü de keser.
 """
 
 from __future__ import annotations
@@ -97,6 +106,66 @@ def _rule(text: str) -> tuple[int | None, str]:
                 m += 1
             return (toks[m][0] if m < len(toks) else len(text)), "Peygambere geçiş"
     return None, "Peygambere geçiş yok"
+
+
+OWN_COMMENT = {"bukhari": "أبو عبد الله", "muslim": "أبو إسحاق", "abudawud": "أبو داود", "tirmidhi": "أبو عيسى",
+               "nasai": "أبو عبد الرحمن", "ibnmajah": "أبو عبد الله"}
+_OWN = {b: re.compile(r"(?<!ف)قال " + k) for b, k in OWN_COMMENT.items()}
+TIRMIDHI_VERDICT = re.compile(r"(?:^|\s)(?:قال و?هذا حديث|وفي الباب عن)")
+NOT_SAID = re.compile(r"(?:^|\s)و?لم يقل\s+(\S+)")
+NOTE_TAIL_MAX = 15
+
+
+def _names(text: str) -> set[str]:
+    out = set()
+    for w in TOKEN.findall(text):
+        out.add(w)
+        if w.startswith("و"):
+            out.add(w[1:])
+    return out
+
+
+def _note_cut(book: str, matn: str, isnad: str) -> int | None:
+    """Matn'da kitap sahibinin sözünün başladığı yer (yoksa None). `isnad` notun râvi adlarının arandığı senet."""
+    if book not in _OWN or not matn:
+        return None
+    cuts = [m.start() for m in _OWN[book].finditer(matn) if m.start() > 0][:1]
+    if book == "tirmidhi" and (m := TIRMIDHI_VERDICT.search(matn)) and m.start() > 0:
+        cuts.append(m.start())
+    names = _names(isnad)
+    for m in NOT_SAID.finditer(matn):
+        if m.start() > 0 and len(m.group(1)) > 2 and len(matn[m.end():].split()) <= NOTE_TAIL_MAX \
+                and m.group(1) in names:
+            cuts.append(m.start())
+            break
+    cut = min(cuts) if cuts else None
+    return cut if cut is not None and matn[:cut].strip() and matn[cut:].strip() else None
+
+
+def collector_note(book: str, matn: str, isnad: str = "") -> tuple[str, str | None]:
+    """(metin, kitap sahibinin sözü ya da None): baskının ayırdığı matn ve senedi."""
+    cut = _note_cut(book, matn, isnad)
+    return (matn, None) if cut is None else (matn[:cut].strip(), matn[cut:].strip())
+
+
+HARAKA = re.compile(r"[ـً-ٰٟۖ-ۭ]")
+
+
+def collector_note_text(book: str, text: str) -> tuple[str, str | None]:
+    """Birleşik (senetli, harekeli olabilir) metinde aynı ayrım: Risale sunucusunun rivayet metni. Not yalnız senedin
+    Peygamber'e geçtiği yerden (`_rule`) sonra aranır; geçiş bulunamazsa ayrılmaz (senet bölünmesin)."""
+    if book not in _OWN or not text:
+        return text, None
+    keep = [i for i, ch in enumerate(text) if not HARAKA.match(ch)]
+    plain = "".join(text[i] for i in keep)
+    start, _ = _rule(plain)
+    if start is None or start >= len(plain):
+        return text, None
+    cut = _note_cut(book, plain[start:], plain[:start])
+    if cut is None:
+        return text, None
+    at = keep[start + cut]
+    return text[:at].strip(), text[at:].strip()
 
 
 def _guillemets(text: str) -> list[str]:
@@ -180,6 +249,7 @@ def _split(book: str, h: dict) -> Split:
     if book in SOURCE_SPLIT:
         matn = (h.get("matn") or "").strip()
         if h.get("isnad") and matn:
+            matn, _ = collector_note(book, matn, h["isnad"])
             c = AUTHOR_COMMENT.search(matn)
             if c and c.start() > 0:
                 matn = matn[:c.start()].strip()

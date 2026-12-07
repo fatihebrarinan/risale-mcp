@@ -2638,7 +2638,9 @@ class Library:
         record = self._with_parallels(_report_summary(row))
         places, ottoman = self._report_places(report_id)
         only_ottoman = bool(places) and all(osmanlica.is_ottoman(p["id"]) for p in places)
-        return record | {"text": row["text"], "source": ATTRIBUTION[row["source"]],
+        from risale_mcp.hadis_library import collector          # B19.2: kitap sahibinin sözü ayrı
+        text, note = collector(report_id.split(":", 1)[0], row["text"])
+        return record | {"text": text, **({"collector_note": note} if note else {}), "source": ATTRIBUTION[row["source"]],
                          **({"linked_in_works": places} if places else {}),
                          **({"ottoman_repeats": ottoman} if ottoman else {}),
                          "note": HADITH_NOTE + (" " + PARALLELS_NOTE if "parallels" in record else "")

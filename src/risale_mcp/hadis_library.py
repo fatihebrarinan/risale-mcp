@@ -83,8 +83,28 @@ def english_section(book: str, chapter: str) -> int | None:
 
 NO_BOOK_NOTE = ("This book is not recognised or not in the library (list_books gives the books). Write the reference "
                 "as e.g. 'Bukhari, Adhan: 148', 'Muslim, Iman: 20', 'Musnad 14870' or 'Mustadrak, 4:123'.")
+# B19.2 (K25.1, K28.1): kitap sahibinin metinden sonraki sözü (`hadis_senet.collector_note`) matn'dan ayrı alanda
+COMPILER = {"bukhari": "al-Bukhari", "muslim": "Muslim", "abudawud": "Abu Dawud", "tirmidhi": "al-Tirmidhi",
+            "nasai": "al-Nasa'i", "ibnmajah": "Ibn Majah"}
+COLLECTOR_NOTE = ("The compiler's own words after the report (a grading, a remark on its chain or wording, the other "
+                  "narrations of the chapter): not the Prophet's words and not part of the matn.")
+
+
+def collector(book: str, text: str, isnad: str | None = None) -> tuple[str, dict | None]:
+    """(metin, collector_note): kitap sahibinin sözü ayrılır. `isnad` verilirse `text` baskının matn'ıdır, verilmezse
+    birleşik (Risale sunucusunun harekeli) metin."""
+    from risale_mcp.hadis_senet import collector_note, collector_note_text
+    head, note = collector_note(book, text, isnad) if isnad else collector_note_text(book, text)
+    if not note:
+        return text, None
+    by = COMPILER[book]
+    if book == "muslim" and search_words(note[:20])[:3] == search_words("قال أبو إسحاق"):
+        by = "Abu Ishaq Ibrahim b. Sufyan, the transmitter of Muslim's book"
+    return head, {"by": by, "text": note, "note": COLLECTOR_NOTE}
+
+
 # K7.1 (B18, 2026-12-06): not kütüphanenindir, kitabın değil; model onu Aclûnî'nin sözü sanıyordu.
-CAUTION = {"kesfulhafa": "This library's note, not the book's: this book collects sayings current among people, many "
+CAUTION ={"kesfulhafa": "This library's note, not the book's: this book collects sayings current among people, many "
                           "weak or baseless: a match here means "
                           "the saying is discussed there, not that it is sound."}
 # Dizgi şüphesi (C6, 2026-12-02; `docs/hadis-dizgi-suphesi.md`): metin değişmez, araç rivayetin yanında uyarır (âyetlerin
@@ -324,8 +344,12 @@ class HadisLibrary(Library):
     @staticmethod
     def _panel_parts(row, target: bool, heading: bool = False) -> list[dict]:
         if row["isnad"] and row["matn"]:
+            matn, note = collector(row["book"], row["matn"], row["isnad"])
             parts = [{"id": row["id"] + "#isnad", "p": row["id"] + "#isnad", "text": row["isnad"], "target": False},
-                     {"id": row["id"], "p": row["id"], "text": row["matn"], "target": target}]
+                     {"id": row["id"], "p": row["id"], "text": matn, "target": target}]
+            if note:
+                parts.append({"id": row["id"] + "#note", "p": row["id"] + "#note", "text": note["text"],
+                              "target": False})
         else:
             parts = [{"id": row["id"], "p": row["id"], "text": row["text"], "target": target}]
         if heading:
@@ -710,7 +734,9 @@ class HadisLibrary(Library):
         text = row["text"] if full else (row["text"][:PREVIEW] + ("…" if len(row["text"]) > PREVIEW else ""))
         out = {"id": row["id"], "book": row["book"], "number": row["number"], "text": text}
         if full and row["isnad"] and row["matn"]:
-            out["isnad"], out["matn"] = row["isnad"], row["matn"]
+            out["isnad"], (out["matn"], note) = row["isnad"], collector(row["book"], row["matn"], row["isnad"])
+            if note:
+                out["collector_note"] = note
         if row["printed"]:
             out["printed"] = json.loads(row["printed"])
         if full and row["layers"]:

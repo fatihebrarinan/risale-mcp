@@ -887,7 +887,8 @@ def create_server(library: Library, public_url: str | None = None, store: AuthSt
         def get_hadith(
             id: Annotated[str, Field(description="A report id from find_hadith.")],
         ) -> str:
-            """The full Arabic text of a report, its book and number, scholars' grades where held, its source, and
+            """The full Arabic text of a report (the compiler's own remark after it, such as al-Tirmidhi's grading, apart
+        in collector_note), its book and number, scholars' grades where held, its source, and
         where the works quote it (linked_in_works: the sentence, how the link was made: corpus = the words occur in
         the report, cited_chapter = a short part in the cited chapter, reading = two blind readers in the cited
         region)."""
@@ -1164,8 +1165,9 @@ def _hadis_tools(server: MCPServer, library) -> None:
     def get_hadith(
         id: Annotated[str, Field(description="A report id, e.g. musned/14870 or sifa/s00007.")],
     ) -> str:
-        """A report: its book, number, text (isnad and matn where the edition separates them), printed page, other
-        scholars' layers (by), and the places in the Risale-i Nur linked to it (in_risale: id and citation)."""
+        """A report: its book, number, text (isnad and matn where the edition separates them; the compiler's own remark
+        after it, such as al-Tirmidhi's grading, apart in collector_note), printed page, other scholars' layers (by), and
+        the places in the Risale-i Nur linked to it (in_risale: id and citation)."""
         with _tool_errors():
             return _json(library.report(id))
 
