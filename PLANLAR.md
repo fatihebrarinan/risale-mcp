@@ -162,6 +162,9 @@ Tefsir verisine D5 kuyruğu durunca tek dokunuş (B3, E6): D5 2026-11-30'da bitt
       başlıksız. Başlık ağacı değişir, eski kimlikler takma adla.
     - (3) Elmalılı'da birim sınırı kayması (B18.2 (D)'de görüldü): bazı yerlerde birimin âyet aralığı kaymış
       (Mâide'nin girişi, `elmalili/11/102-107`); yaygınlığı sayılmadı.
+    - (4) B19 bitince turlar onun düzeltmelerini sınar, özellikle hadis soruları (B19.2 Tirmizî'nin hükmü bir
+      cevapta ters okunmuştu, B19.5 hadis dosyasının Risale kısmı). B19 ayrı iş olarak kalır (kullanıcının kararı,
+      2026-12-07).
 - B19 **Hadis tarafında ertelenenler** (kullanıcının kararı, 2026-12-02: "hadis kısmındaki problemleri gidermek";
   2026-12-03'te ayrı iş). Kanıtlar `data/interim/b16/gece-20261203/kararlar.md` ve E7'nin ölçüleri:
   - B19.1 **Kalıp kuralı ve dua listesi** (E7'den): kalıp zikir ve kalıp ifade yüzünden birleşen farklı hadisler
