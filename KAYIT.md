@@ -528,6 +528,64 @@ ve sırası `docs/tefsir-pilot-degerlendirme.md` "Nihai adım listesi"nde.
 
 #### Kimlikli işler (2026-11-09'dan sonra)
 
+**B20 kapandı** (kullanıcının kararı, 2026-12-07: Tur 1–2 ile). Sonraki turlar yeni kimlikle, kullanıcı isteyince
+(PLANLAR › "Sonra"). K1.1 D18'de.
+
+**B18 kapandı** (kullanıcının kararı, 2026-12-07; dört alt adım da yayında). Ondan kalanlar PLANLAR › "Sonra"da
+(İbn Kesîr'in Sîre'sindeki 13 başlık, Elmalılı'da birim sınırı kayması, DeepSeek turlarına bilinen hatalar);
+izlenecekler (K15.3, K8.2 ve B18'in başındaki liste) kararlar dosyasında durur. PLANLAR'daki tarifi:
+- B18 **Gece turlarının kararları ve düzeltmeleri** (kullanıcının kararları, 2026-12-03; B16 Tur 4–30'dan). Kararlar
+  listesi `data/interim/b16/gece-20261203/kararlar.md` (K-numaraları oradaki maddeler), yayın notları
+  `yayin-notlari.md`, araç farkının özeti `data/interim/b16/tur-27/arac-farki.md`. Yalnız izlenecekler (K4.3, K5.3,
+  K6.2, K7.2, K7.4, K9.5, K11.2, K12.2, K12.3, K14.1, K14.2, K16.2) plana alınmadı, kararlar dosyasında durur.
+  - B18.1 **Gece dalının yayını:** dal master'a alındı (2026-12-03, 7de36c3, 93 commit). Önce kişisel, genel ve tefsir
+    veritabanları kurulur (hadis Tur 27'de, klasik Tur 28'de kuruldu); Kurtubî'nin yeni işaretlenen 335 âyeti
+    beklenen fark sayılmadan okunur. Gönderim `yayin.sh hadis tefsir klasik` (risale ile hadis, tefsir ve klasik
+    veriyle); beklenen farklar `DEPLOY_EXPECT="cite find_ayah find_hadith get_ayah get_hadith get_passage search"`,
+    `HADIS_EXPECT="get_hadith get_outline search_hadith"`, tefsirde `find_ayah get_outline get_passage read_section`,
+    klasikte `find_ayah`'sız. K9.2 (kaynakçanın hadis satırında 46 yanlış "doğrulanmadı" kalkar) kullanıcının
+    onayıyla kalır (2026-12-03).
+  - B18.2 **Veri paketi** (kullanıcının kararları, 2026-12-03; tek çatal, B18.1'den sonra). **Kayan eski kimlikler
+    her zaman takma adla çözülür** (Risale'de de: eski atıflar kırılmaz). Kimlik değişikliği `--accept-id-changes` ve
+    eşleme ister. **Sıra** (kullanıcının kararı, 2026-12-06): önce (C) (kimlik değişmez, Îcî'nin metni başta),
+    sonra (A) ve (B) tek kurulumda (vektörler bir kez), en son (D): listeleri oturum daraltır, kullanıcı yalnız
+    şüphelileri okur.
+    - (A) ve (B) **yayında** (2026-12-06, `de5adf8`, `risale`, `tefsir`, `klasik`; ayrıntı `KAYIT.md` › B18.2 (A) ve (B)): eski
+      kimliklerin hepsi takma adla çözülüyor, tahmini eşleme yok.
+    - (A) Bölücü açık bir `( … )`, `« … »` içinde ya da iki yanı boşluklu "?"de parça bitirmez; eski parça kimlikleri
+      `kimlik_esleme` ile yeni parçalara (A6'nın yolu): K15.1 Mâtürîdî (parçaların ≈%10'u, Kurtubî %1), K24.1 fıkıh
+      (Bidâye 146, Reddü'l-Muhtâr 97, Muğnî 125 parça), K23.1 Celâleyn (40 parça).
+    - (B) Başlık ağacı, eski bölüm kimliği takma ad: K23.2 Sirâcü'n-Nûr'un "On İkinci ŞuâDenizli müdafaanamesi"
+      (başlık "On İkinci Şuâ", alt başlık "Denizli müdafaanamesi"), K25.2 başka esere gönderme düğüm sanılmış
+      (`sozler/30/…/soz-28`, `sozler/33/pencere-31/soz-11`, `kastamonu-lahikasi/…/85/sua-05`), K14.3 Mevâhib'in üç
+      "kısmı" kardeş seviyeye. İbn Kesîr'in Sîre'sinde cümle sanılan 13 başlık (K13.2, K9.3 b) ayrı, sonra.
+    - (C) **Yayında** (2026-12-06, `74fde7d`, `klasik` ve `tefsir-kod`; ayrıntı `KAYIT.md` › B18.2 (C)). Kimlik değişmeden: K6.1 (b) Şerhu'l-Mevâkıf'ın 68 bölümünde Îcî'nin metni paragrafta katman işaretiyle
+      (4.932 cümle bugün şârihinki gibi), K9.3 (a) aynı adlı iki Sîre kaynakçada yazarıyla, K10.2 (b) Râzî'nin
+      Fâtiha fasıllarına âyetten gösterge (`find_ayah(1,5)` 3 parçalık birime götürüyor, fasıl 1:7'nin içinde).
+    - (D) **Yayında** (2026-12-07, `bda621e`, `risale` ve `tefsir`; ayrıntı `KAYIT.md` › B18.2 (D)). K29.1 Elmalılı'nın eşit
+      adaylarında dardan genişe seçim, seçilemezse adres yok (921 cümle). K27.1 mecmuanın kopuk kısa paragrafı ana
+      cildine taşınır (18) ya da kalıp sözse metniyle kalır (35). Okuma gerekmedi, maddeler kütüphaneyle çözüldü.
+      Not: Elmalılı'da birim sınırı bazı yerlerde kaymış (Mâide'nin girişi, `elmalili/11/102-107`). Ayrı iş.
+    - İzlenecek: K15.3 Küçük Sözler'in 30 paragrafı, K8.2 Ta'likat'ın bölümsüz açılışı.
+  - B18.3 **27 karar** (kullanıcının kararları, 2026-12-06; oturumun önerisi ve gerekçesi
+    `data/interim/b16/gece-20261203/b18-kararlar-20261206.md`). **Kod ve veri yapıldı** (2026-12-06, dal
+    `worktree-b18-kararlar`; ayrıntı `KAYIT.md` › B18.3): K7.1, K16.1, K22.2, K22.3, K6.3, K18.1, K27.4, K24.2, K13.1,
+    K27.3, K4.1, K29.2, K30.2, K12.1, K20.1, K30.1, K7.3, K9.4. Kalanlar:
+    - **Yayında** (2026-12-06, `5760d20`: risale, sohbet, hadis, tefsir, klasik). Claude eklentisi yayına girmedi (S4.7: dizinde kabul alana kadar).
+    - Karara bağlananlar (kullanıcı, 2026-12-06): K29.3 uygulanmaz (sayım: 22 uyarının 19'u düşerdi, en az 4'ü
+      yerinde). K20.1'in listesi okundu (lab › `b18-k20-1-zeyl-listesi.html`): gönderme yalnız "zeyli olduğu asıl
+      yer", yer tutucu göndermez (a), "X'in N'inci Y'si" X'in içindeki Y'ye ya da hiçbir yere (b), Emirdağ 50 ve
+      Şualar'daki zeyl bugünkü gibi (c, d). Birinci Söz'deki "havâle" göndermesi (`lemalar/14`) kalır. K24.2'nin
+      sonradan eklenenler listesi bırakıldı (yalnız telif künyesini etkiler; görülürse tek tek düzeltilir).
+    - K11.1 kod istemedi: kelime başı notu 2026-11-26'dan beri var, model uymadı; DeepSeek turlarına.
+    - Yapılmayanlar: K26.1 (bırakıldı). Talimat değişmez: K4.2'de 7. maddenin kişiye uygulama yasağı kalır (ölçü:
+      hükmü kitabın sözü olarak vermek serbest, okumadan, hafızadan vermek değil). DeepSeek turlarına bilinen hata
+      olarak: K4.2, K20.2, K8.1, K13.3, K10.1, K29.4, K11.1, K7.3'ün damga kısmı.
+  - B18.4 Tur 3'ten kalan C7: Fihrist'in özet satırları. **Yayında** (2026-12-06, `3c13bf5`, `risale-kod`): fihrist cümlesi asıl bölümü
+    gösterir (`index_of`, `index_note`; arama, anlamsal arama, `find_sentence`, `get_passage`, `read_section`, `cite`
+    not düşer ama durmaz). 624 fihrist düğümünden 512'si tam bölümüne, 111'i üst bölümüne, 1'i hiçbir yere (birebir
+    karşılığı yok, tahmin edilmez). Fihristelerin yazarı karışık, `authority` verilmez (kullanıcının kararı).
+
 **B20: DeepSeek ile okuma turları, Tur 1 ve 2; K2.1 ve K2.2** (2026-12-07, dal `gece-20261207`). B16'nın gece
 düzeni, yalnız sohbet yolu (`sohbet dene`, DeepSeek V4.1 Flash), her turda 5 konuşma × 5 soru, bolca takip sorusu.
 Sorular `tests/golden/b20_turlar.json`, konuşmalar `tests/golden/sohbet_konusmalar/b20-tur-0N.txt`, dosyalar
