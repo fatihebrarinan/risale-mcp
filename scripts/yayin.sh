@@ -2,7 +2,7 @@
 # Ortak yayın (deploy) akışı (B17, 2026-12-02): birden çok Claude oturumu aynı anda çalışırken deploy'lar karışmasın.
 # Bütün gönderimler buradan geçer; deploy.sh, tefsir-sunucu.sh gonder ve taslak-sunucu.sh gonder doğrudan çalışmaz.
 #
-#   scripts/yayin.sh durum                                    # kilit kimde, son yayınlar, sunucularda hangi commit
+#   scripts/yayin.sh durum                                    # kilit kimde, son yayınlar, sunucularda hangi commit, birikim
 #   scripts/yayin.sh <hedef…> --not "<iş kimliği>" [--bekle] [--deneme]
 #   DEPLOY_EXPECT="cite" scripts/yayin.sh risale-kod --not "B16"   # beklenen araç farkı eskisi gibi ortamdan
 #
@@ -107,6 +107,8 @@ status() {
     if [[ -s "$LOG" ]]; then
         tail -n 12 "$LOG" | awk -F'\t' '{printf "  %s  %-10s %s  %-6s %4ss  %s\n", $1, $3, substr($4,1,7), $5, $2, $6}'
     else echo "  (boş)"; fi
+    echo "== birikim (scripts/temizlik.py)"
+    python3 "$HERE/scripts/temizlik.py" --ozet 2>/dev/null || echo "  (rapor alınamadı)"
 }
 
 # ---- seçenekler

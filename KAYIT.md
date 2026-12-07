@@ -528,6 +528,21 @@ ve sırası `docs/tefsir-pilot-degerlendirme.md` "Nihai adım listesi"nde.
 
 #### Kimlikli işler (2026-11-09'dan sonra)
 
+**B21 kapandı: biriken geçici dosyaların temizliği** (2026-12-07, kullanıcının isteği; dal `worktree-temizlik`).
+- **Elle temizlik (≈24 GB, kullanıcının onayıyla):** `data/interim/d1-prova/*/` altındaki 22 prova veritabanı
+  (≈16,5 GB, `hazirla --db-yenile` kurar), bir arka plan işinin geçici klasörü (3,8 GB: `kisisel-test.db`, B19'un
+  önce/sonra kopyaları), eski kopyalar (`interim/b18-2/eski`, `b20-k21-eski`, `b18-2-d-eski`,
+  `archive/tefsir-a6-oncesi`, `archive/b16-klasik-eski`; ≈3,7 GB), master'da olan 7 worktree ve 10 yerel dal
+  (kullanıcı `d17` ve `worktree-ayinedar-banner`'dan vazgeçti; uzak dallara dokunulmadı), yayın kaydı olmayan
+  92 araç kaydı. Kalanlar: `archive/vektor-kurtarma-20261201` (ücretli vektörler), yayın kayıtları,
+  `query_vectors.npz`, ölçüm raporları.
+- **Neden birikiyordu:** prova her birime 1,5 GB veritabanı kopyalıyor ve silmiyordu; oturumlar işi master'a alınca
+  worktree'yi bırakıyordu; yarıda kalan deploy'un `aday-*` kaydı kalıyordu; yeniden kurulumdan önceki "eski/önce"
+  kopyaları unutuluyordu.
+- **Önlem:** `scripts/temizlik.py` (rapor, `sil`, `--ozet`; kurallar betiğin başında, `tests/test_temizlik.py`),
+  `scripts/yayin.sh durum` sonunda tek satır gösterir. `CLAUDE.md` › Oturum düzeni: oturum dalı master'a alınınca
+  kendi worktree'sini ve dalını siler, karşılaştırma kopyasının adı `-eski`/`-once` ile biter, iş kapanınca silinir.
+
 **B19 kapandı** (2026-12-07, kullanıcının kararlarıyla "bitirene kadar durma"; dal `worktree-b19`; yayında 0240bb4: risale, hadis, sohbet, araç farkı beklenenlerin dışında yok). Yapılanlar ve
 ölçüler:
 - **B19.1 künye kuralları** (`rivayet_kunye.py` başında): (a) kalıp zikir (17 metin) ağır basan ortaklıkta kapsama

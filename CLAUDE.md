@@ -321,7 +321,10 @@ Sunucu kapatılacaksa önce kullanıcıya hatırlatılır.
 - **Oturum düzeni: bir oturum, bir iş** (kullanıcının kararı, 2026-12-05; "main ve çatallar" düzeni bırakıldı):
   kullanıcı bir işi tek oturumla konuşur; oturum işi kendisi yapar (kendi worktree'sinde ya da kullanıcı isterse ana
   kopyada), commit eder, kendi işinin `PLANLAR.md` ve `KAYIT.md` satırlarını kendisi yazar, dalını kullanıcının
-  onayıyla master'a alır ve `scripts/yayin.sh` ile gönderir. Aynı anda başka oturumlar da çalışıyorsa bu dosyalarda
+  onayıyla master'a alır ve `scripts/yayin.sh` ile gönderir. Dalı master'a alınınca kendi worktree'sini ve dalını
+  siler. Karşılaştırma için kopya alırsa adı `-eski` ya da `-once` ile biter, iş kapanınca silinir. Birikim
+  `python3 scripts/temizlik.py` ile görülür (rapor, `sil`; neyin silinebildiği betiğin başında), `yayin.sh durum` tek
+  satırla gösterir. Aynı anda başka oturumlar da çalışıyorsa bu dosyalarda
   yalnız kendi satırlarına dokunur, yazmadan önce master'ın son hâlini alır.
   - Yeni iş kimliği almadan önce master'daki `PLANLAR.md`'nin "Son verilen kimlikler" satırına bakılır, kimlik
     alınınca o satır hemen commit edilir (iki oturum aynı kimliği almasın). Paralel gidenler farklı dosyalara dokunan
