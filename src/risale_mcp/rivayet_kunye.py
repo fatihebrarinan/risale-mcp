@@ -16,6 +16,15 @@ Kullanıcının kararları (`PLANLAR.md` › E7; ölçüt hatayı en aza çekmek
   hadisin künyesine ayrı girer, hadisleri birbirine bağlamaz. Üye olan rivayet çekirdek olamaz.
 - **Kalıp sözler:** ortak dizi `LONG_SHARED`'den (10) azsa üyenin kendi dizilerinin de en az `SELF`'i (0,3)
   çekirdekle ortak olmalı: kısa bir kalıbı (tevhid, tehlîl, telbiye) içinde geçiren farklı hadisler künyeye girmez.
+- **Kalıp zikir ve kapsama** (B19.1, kullanıcının kararı 2026-12-07; ölçü `data/interim/hadis/e7-kalip.md`): (a)
+  ortak dizilerin yarısı ya da fazlası bilinen kalıp zikirlerden (`FORMULAS`: teşehhüd, salavât, ezan, kamet,
+  telbiye, kunût, istiftah, rükû ve kalkış, tehlîl ve tesbih) geliyorsa kapsama en az 0,9 olmalı (iki ayrı
+  teşehhüd); (g) ortak ham 5'li diziler çekirdeğin kelimelerinin en az %35'ini örtmeli (Bedir'de neseb ile sayı).
+  Altın sette 5 hatanın 3'ünü düşürür, 2 doğru üyeyi kaybeder; bedeli salavât künyesinin bölünmesi.
+- **Kısa sözde tek kelime farkı** (B19.1, K5.2'nin Tur 19 kanıtı): çekirdek en çok 14 kelimeyse, üyede çekirdekle
+  hizalanan ve tek farkı bir işlev kelimesi (edat, bağlaç: "إنما" / "ولكن") olan pencere yeter (`variant`);
+  olumsuzluk ancak olumsuzlukla yer değiştirir, içerik kelimesi değişirse bağ yok. Altın sette hata artmadı, iki
+  30'luk örneklemde 60 / 60 aynı hadis (oturumun Arapçadan okuması).
 - **Ayrılmamış rivayet** (`how = yok`) çekirdek olamaz, yalnız künyeye katılır (aynı ölçüyle); "senedi ayrılmadı"
   diye işaretlidir.
 - **Kitabın kendi bağı** (E7.3): metinsiz "بمثله / نحوه / بهذا الإسناد" rivayeti, aynı bâbda kendinden önceki tam
@@ -33,6 +42,7 @@ Kullanıcının kararları (`PLANLAR.md` › E7; ölçüt hatayı en aza çekmek
 
 from __future__ import annotations
 
+import difflib
 import gzip
 import json
 import math
@@ -67,6 +77,66 @@ FORMULA = {_W(x) for x in search_words(
     "صلى الله عليه وسلم قال قالت رسول النبي عن أن إن رضي عنه عنها عنهما تعالى عز وجل سبحانه يا في من ما لا و ثم "
     "على إلى هذا ذلك كان يقول فقال وقال سمعت")}
 POINTER = {_W(x) for x in search_words("بمثله بمثل مثله بنحوه بنحو نحوه بمعناه معناه")}
+
+# B19.1 (kullanıcının kararı, 2026-12-07; ölçü `data/interim/hadis/e7-kalip.md`): bilinen kalıp zikirler. Ortak
+# dizilerin yarısı ya da fazlası bunlardansa (iki ayrı teşehhüd) kapsama en az FORMULA_COVER olmalı (kural a).
+FORMULAS = [
+    # teşehhüd (İbn Mes'ûd, İbn Abbâs, Ömer, Ebû Mûsâ…)
+    "التحيات لله والصلوات والطيبات السلام عليك ايها النبي ورحمة الله وبركاته السلام علينا وعلى عباد الله "
+    "الصالحين اشهد ان لا اله الا الله واشهد ان محمدا عبده ورسوله",
+    "التحيات المباركات الصلوات الطيبات لله السلام عليك ايها النبي ورحمة الله وبركاته السلام علينا وعلى عباد "
+    "الله الصالحين اشهد ان لا اله الا الله واشهد ان محمدا رسول الله",
+    "التحيات لله الزاكيات لله الطيبات الصلوات لله السلام عليك ايها النبي ورحمة الله وبركاته",
+    "اشهد ان لا اله الا الله وحده لا شريك له واشهد ان محمدا عبده ورسوله",
+    # salavât-ı İbrâhîmiyye
+    "اللهم صل على محمد وعلى ال محمد كما صليت على ابراهيم وعلى ال ابراهيم انك حميد مجيد اللهم بارك على محمد "
+    "وعلى ال محمد كما باركت على ابراهيم وعلى ال ابراهيم انك حميد مجيد",
+    "اللهم صل على محمد وعلى ازواجه وذريته كما صليت على ال ابراهيم وبارك على محمد وعلى ازواجه وذريته كما "
+    "باركت على ال ابراهيم انك حميد مجيد",
+    # ezan, kamet
+    "الله اكبر الله اكبر الله اكبر الله اكبر اشهد ان لا اله الا الله اشهد ان لا اله الا الله اشهد ان محمدا "
+    "رسول الله اشهد ان محمدا رسول الله حي على الصلاة حي على الصلاة حي على الفلاح حي على الفلاح الله اكبر "
+    "الله اكبر لا اله الا الله",
+    "قد قامت الصلاة قد قامت الصلاة الله اكبر الله اكبر لا اله الا الله",
+    # telbiye
+    "لبيك اللهم لبيك لبيك لا شريك لك لبيك ان الحمد والنعمة لك والملك لا شريك لك",
+    # kunût
+    "اللهم اهدني فيمن هديت وعافني فيمن عافيت وتولني فيمن توليت وبارك لي فيما اعطيت وقني شر ما قضيت فانك "
+    "تقضي ولا يقضى عليك وانه لا يذل من واليت تباركت ربنا وتعاليت",
+    # istiftah
+    "سبحانك اللهم وبحمدك وتبارك اسمك وتعالى جدك ولا اله غيرك",
+    "وجهت وجهي للذي فطر السماوات والارض حنيفا وما انا من المشركين ان صلاتي ونسكي ومحياي ومماتي لله رب "
+    "العالمين لا شريك له وبذلك امرت وانا من المسلمين",
+    "اللهم باعد بيني وبين خطاياي كما باعدت بين المشرق والمغرب اللهم نقني من الخطايا كما ينقى الثوب الابيض "
+    "من الدنس اللهم اغسل خطاياي بالماء والثلج والبرد",
+    # rükû, secde, kalkış
+    "سمع الله لمن حمده ربنا ولك الحمد ملء السماوات وملء الارض وملء ما بينهما وملء ما شئت من شيء بعد",
+    "سبحان ربي العظيم سبحان ربي الاعلى",
+    # tehlîl ve tesbih
+    "لا اله الا الله وحده لا شريك له له الملك وله الحمد وهو على كل شيء قدير",
+    "سبحان الله والحمد لله ولا اله الا الله والله اكبر ولا حول ولا قوة الا بالله",
+]
+FORMULA_SHARE = 0.5        # ortak dizilerin bu payı kalıptansa…
+FORMULA_COVER = 0.9        # …kapsama en az bu olmalı (a)
+RAW_COVER = 0.35           # ortak ham 5'li diziler çekirdeğin kelimelerinin en az bu payını örtmeli (g)
+# Kısa sözde tek kelime farkı (B19.1, K5.2'nin Tur 19 kanıtı: "إنما الشديد" / "ولكن الشديد"): çekirdek en çok
+# SHORT_WORDS kelimeyse üyede çekirdekle hizalanan pencere aranır; fark en çok bir kelime ve iki yanı da işlev
+# kelimesi (edat, bağlaç) olmalı. İçerik kelimesi değişirse (k203: يوتر / يسجد) bağ kurulmaz.
+SHORT_WORDS = 14
+RULES = {"a": True, "g": True, "short": True}      # ölçüm için kapatılabilir (kurulumda hepsi açık)
+FUNCTION_WORDS = {_W(x) for x in search_words(
+    "إنما وإنما فإنما ولكن لكن ولكنه لكنه إن وإن فإن أن وأن قد لقد وقد إذا وإذا فإذا إذ ثم أو بل هو هي و ف "
+    "ما لا ولا فلا من في على إلى عن ب ل")} | FORMULA
+NEGATION = {_W(x) for x in search_words("لا ولا فلا ما وما فما لن ولن لم ولم ليس وليس")}
+FUNCTION_WORDS |= NEGATION
+
+
+def _formula_shingles() -> set[tuple]:
+    out: set[tuple] = set()
+    for text in FORMULAS:
+        ws = [_W(w) for w in search_words(text)]
+        out.update(tuple(ws[i:i + K]) for i in range(len(ws) - K + 1))
+    return out
 POINTER_PHRASES = ("بهذا الاسناد", "بهذا الحديث", "وبهذا الاسناد")
 
 
@@ -165,9 +235,71 @@ def _excerpt(u: Unit, positions: list[int]) -> str:
     return text if len(text) <= EXCERPT else text[:EXCERPT].rsplit(" ", 1)[0] + "…"
 
 
+def _raw_cover(core: Unit, member: Unit) -> float:
+    """Ham 5'li dizilerle (zincir ve kalıp atılmadan) çekirdeğin kelimelerinden örtülen pay (kural g)."""
+    shared = core.shingles.keys() & member.shingles.keys()
+    cov = [False] * len(core.words)
+    for sh in shared:
+        for p in core.shingles[sh]:
+            for q in range(p, p + K):
+                cov[q] = True
+    return sum(cov) / max(1, len(cov))
+
+
+def _formula_heavy(shared: set[tuple], formula: set[tuple]) -> bool:
+    return bool(shared) and sum(sh in formula for sh in shared) / len(shared) >= FORMULA_SHARE
+
+
+def _one_function_word_off(core: Unit, member: Unit) -> bool:
+    """Üyede çekirdekle hizalanan pencere: tek fark bir işlev kelimesi (değişen, eklenen ya da düşen)."""
+    a = core.words
+    starts = set()
+    for sh in core.shingles.keys() & member.shingles.keys():
+        for pc in core.shingles[sh]:
+            for pm in member.shingles[sh]:
+                starts.update((pm - pc - 1, pm - pc, pm - pc + 1))
+    for start in sorted(s for s in starts if s >= 0):
+        for size in (len(a) - 1, len(a), len(a) + 1):
+            b = member.words[start:start + size]
+            if len(b) != size:
+                continue
+            ops = [o for o in difflib.SequenceMatcher(None, a, b, autojunk=False).get_opcodes() if o[0] != "equal"]
+            if len(ops) != 1:
+                continue
+            _, a1, a2, b1, b2 = ops[0]
+            da, db = a[a1:a2], b[b1:b2]
+            if len(da) > 1 or len(db) > 1 or not all(w in FUNCTION_WORDS for w in da + db):
+                continue
+            # olumsuzluk ancak olumsuzlukla yer değiştirir ("لا يفلح" / "لن يفلح"); eklenip düşmesi anlamı çevirir
+            neg_a, neg_b = any(w in NEGATION for w in da), any(w in NEGATION for w in db)
+            if neg_a != neg_b:
+                continue
+            return True
+    return False
+
+
+def accept(cu: Unit, mu: Unit, core: set[tuple], member: set[tuple], n: int, formula: set[tuple]) -> str:
+    """Üye çekirdeğe girer mi: `lafiz`, `variant` (kısa sözde tek işlev kelimesi farkı) ya da düşme sebebi.
+    `core`, `member` kullanılır diziler, `n` ortak olanların sayısı."""
+    variant = False
+    need = max(MIN_SHARED, math.ceil(COVER * len(core)))
+    if not (n >= need and (n >= LONG_SHARED or n >= SELF * len(member))):
+        # kısa sözde tek işlev kelimesi farkı; üye çekirdekten çok uzunsa (kalıbı içinde geçiren başka hadis) değil
+        if not (RULES["short"] and len(cu.words) <= SHORT_WORDS and len(member) * SELF <= len(core)
+                and _one_function_word_off(cu, mu)):
+            return "below"
+        variant = True
+    if RULES["a"] and n / len(core) < FORMULA_COVER and _formula_heavy(core & member, formula):
+        return "formula_dropped"
+    if RULES["g"] and _raw_cover(cu, mu) < RAW_COVER:
+        return "cover_dropped"
+    return "variant" if variant else "lafiz"
+
+
 def cluster(units: list[Unit], log=print) -> tuple[list[Kunye], dict]:
     t0 = time.time()
     quran = _quran_shingles()
+    formula = _formula_shingles()
     df: Counter = Counter()
     for u in units:
         df.update(u.shingles.keys())
@@ -198,18 +330,22 @@ def cluster(units: list[Unit], log=print) -> tuple[list[Kunye], dict]:
                     shared[j] += 1
         # Kısa çekirdek (tevhid, tehlîl, telbiye gibi kalıplar) birçok farklı hadisin içinde geçer: ortak lafız kısaysa
         # üyenin kendi metninin de en az SELF'i çekirdek olmalı (2026-12-02 ilk kurulum: 234 rivayetlik tehlîl künyesi).
-        members = [(j, n) for j, n in shared.items()
-                   if n >= need and (n >= LONG_SHARED or n >= SELF * len(usable[j]))]
+        members = []
+        for j, n in shared.items():
+            verdict = accept(units[i], units[j], core, usable[j], n, formula)
+            stats[verdict] += 1
+            if verdict in ("lafiz", "variant"):
+                members.append((j, n, verdict == "variant"))
         if not members:
             continue
         k = Kunye(core=units[i].id)
         k.members[units[i].id] = {"score": 1.0, "how": units[i].how, "method": "lafiz", "core": True,
                                   "excerpt": _excerpt(units[i], [p for sh in core for p in units[i].shingles[sh]])}
-        for j, n in sorted(members, key=lambda x: units[x[0]].order):
+        for j, n, variant in sorted(members, key=lambda x: units[x[0]].order):
             u = units[j]
             pos = [p for sh in core if sh in u.shingles for p in u.shingles[sh]]
             k.members[u.id] = {"score": round(n / len(core), 2), "how": u.how, "method": "lafiz",
-                               "excerpt": _excerpt(u, pos)}
+                               "excerpt": _excerpt(u, pos), **({"variant": "function_word"} if variant else {})}
             is_member.add(j)
             member_of[j] += 1
         is_member.add(i)
@@ -381,6 +517,8 @@ def report() -> None:
              f"- **Birden çok künyedeki rivayet:** " + ", ".join(f"{c} künyede {n}" for c, n in sorted(multi.items()) if c > 1)
              + ".",
              f"- **Tirmizî'nin \"وفي الباب\" sözü:** {len(data['fil_bab'])} rivayette.",
+             f"- **Kısa sözde tek işlev kelimesi farkıyla üye** (B19.1): "
+             f"{sum(1 for k in ks for m in k['members'] if m.get('variant'))}.",
              "- **Üyenin puanı** (çekirdeğin dizilerinden üyede bulunan pay; eşik yükselirse alttaki dilimler düşer): "
              + ", ".join(f"{lo:.1f}–{hi:.1f}: {n}" for (lo, hi), n in _bands(ks)) + ".", "",
              "| Boyut | Künye |", "|---|---:|"]
