@@ -528,6 +528,44 @@ ve sırası `docs/tefsir-pilot-degerlendirme.md` "Nihai adım listesi"nde.
 
 #### Kimlikli işler (2026-11-09'dan sonra)
 
+**B20: DeepSeek ile okuma turları, Tur 1 ve 2; K2.1 ve K2.2** (2026-12-07, dal `gece-20261207`). B16'nın gece
+düzeni, yalnız sohbet yolu (`sohbet dene`, DeepSeek V4.1 Flash), her turda 5 konuşma × 5 soru, bolca takip sorusu.
+Sorular `tests/golden/b20_turlar.json`, konuşmalar `tests/golden/sohbet_konusmalar/b20-tur-0N.txt`, dosyalar
+`data/interim/b20/tur-0N/` (`bulgular.md`, `once-sonra.md`), kararlar `data/interim/b20/gece-20261207/kararlar.md`.
+Kullanıcının isteğiyle Tur 2'den sonra duruldu, DeepSeek birlikte değerlendirildi.
+- **Gece izni.** Tur 1'in çatalı gece boyu (≈7 saat) bir izin isteğinde bekledi: arka plan işinin worktree'si
+  ortak `data/`'ya (bağlantıyla) yazmak için izin istiyordu. Kullanıcı ayarlarına `additionalDirectories` eklendi.
+  Gözetimsiz işten önce izin isteyecek adımlar önceden denenir.
+- **Değerlendirme.** 50 cevap, ortalama 39 sn, 6,7 araç çağrısı (≈4 okuma), 5 denetlenemeyen alıntı, toplam 0,171 $,
+  yanlış bilgi yok. Zayıf yanlar: "evet ya da hayır de" baskısında hüküm kelimesiyle başlamak (K1.1, hadiste ve
+  kelâmda, fıkıhta değil) ve ince Arapça okuma kaymaları. **K1.1 D18'e** (kullanıcının kararı: hüküm meselesiyle
+  birlikte konuşulacak).
+- **Kendiliğinden düzeltilenler** (sohbet, atıf denetimi, hata iletileri): ayraçsız kimliğin Türkçe eki,
+  Arapçanın Türkçe kelimeye bitişik yazıldığı yerde alıntı denetimi, kısa cümleyle başlayan ve 8 cümleyi aşan
+  aralıktaki alıntı, bilinmeyen alt bölüm ve eser kimliği iletileri (en yakın bölüm, başka kütüphanenin eseri,
+  tefsirde âyeti kapsayan birim), tek ayraçla kapanan işaret, öbür kütüphanenin alıntısının en kısa pencerede
+  aranması, harekesiz kaynaktan alıntıya modelin eklediği hareke, hâşiye yolu atlanmış işaret, tek işaretli blokta
+  ayrı tırnaklı paragraflar.
+- **K2.2 açılış âyeti** (kullanıcının kararı). Bölümün ilk paragrafı yalnız besmeleyse açılışa ikinci paragraf
+  bakılır (`ayah_links._only_besmele`). On Altıncı Söz artık Yâsîn 36:82'ye güçlü `acilis` bağıyla bağlı. Genelde 127
+  yeni bağ, kalkan yok (Sözler 34, Sözler Osmanlıca 15, Mektubat 14, Nur'un İlk Kapısı 12, Lem'alar 11…). Yenilerin
+  arasında kalıp âyetler var (Fâtiha 1:2 üç, İsrâ 17:44 üç, Rahmân 55:1 iki). Eski kural da bunları mektup dışında
+  açılış sayıyordu, tutarlı. Kullanıcının denetim kararlarıyla çakışma yok.
+- **K2.1 fıkıhta bâbın metni** (kullanıcının kararı). Baskıda yeni bâbın metni sayfa üstünde, Şâmile'nin başlığından
+  önce geliyor. "فصل في أحكام صلاة السفر (سن) …" satırı önceki bölümün metnine düşüyordu. Başlık açılırken önceki
+  bölümün metin katmanının son 5 satırından biri tür kelimesiyle (كتاب, باب, فصل) başlıyor ve başlığın kelimelerini ilk
+  12 kelimesinde taşıyorsa, o satır ve ardındakiler yeni bölüme geçer (`klasik_fikih._Book._carry`). Reddü'l-Muhtâr
+  157, Desûkî 15, Fethu'l-Muîn 4, Merâkı'l-Felâh 2 bâb. Kararda sayılan Delâilü'l-İ'câz (2), Miftâh (1) ve
+  Keşşâfü'l-Kınâ' (1) başka ayrıştırıcıdadır, durumları da farklı (Delâil'de "فصل" satırı numaralı parçanın sonunda),
+  dokunulmadı.
+- **Kimlikler** (`b20-k21`). Eşleyici ileri taşınan satır öbeğini kaçırıyordu: Reddü'l-Muhtâr'ın 64.615 eski
+  cümlesinin 59.261'i yaklaşık kalıyordu. `kimlik_esleme.build_map` artık her boşlukta sonraki 300 eski cümleden
+  20 harften uzun olanlara bakar, yerinden taşınmış ve metinde tek geçen cümleyi yeni yerine bağlar, imleci
+  oynatmaz. Kısa sözler ("اه.") sayılmaz, yoksa imleç takılıp her şey yedek yola düşüyordu. Sonuç: yaklaşık 17
+  (Reddü'l-Muhtâr'da yalnız başına duran ve kitapta tekrar eden başlık satırları, "كتاب الصلاة" gibi, eski bölümün
+  şerhinin başına çözülür), Fethu'l-Muîn 1, öbürleri 0. Taşınan cümle Reddü'l-Muhtâr 4.264, Desûkî 329, Fethu'l-Muîn
+  46, Merâkı'l-Felâh 11. Metin katmanını yitiren 14 bölümün `…/metin` ve `…/serh` düğümleri takma adla (28).
+
 **B18.2 (D): Elmalılı'nın eşit adayları (K29.1) ve mecmuanın kopuk kısa paragrafı (K27.1)** (2026-12-06/07, dal
 `worktree-b18-kararlar`). Okuma listesi kullanıcıya verilmişti. Kullanıcı başka bir Claude'a okutup cevabını getirdi
 ("bunlar senin çözebileceğin şeylerdi"). Maddeler kütüphaneyle tek tek çözüldü, okuma geri alındı.
