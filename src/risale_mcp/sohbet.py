@@ -1248,6 +1248,33 @@ def _near_marked(checker, ident: str, quote: str, segment: str) -> tuple[str, li
 FOREIGN_CANDIDATES = 5        # B16 Tur 3 (C3): öbür kütüphanede alıntı için okunan en çok aday
 
 
+def _foreign_window(near: dict | None, local: str, fit) -> tuple | None:
+    """İşaretin bölümünde alıntıyı taşıyan en kısa ardışık pencere (en çok `MAX_RANGE` parça): (kimlik, alıntı,
+    düzeltmeler) ya da None. `near` işaretin `get_passage` sonucudur (bağlamıyla); eşit uzunlukta pencerelerden
+    işaretin aralığına en yakın olanı seçilir. Tek parçalık işarette bu, B16 Tur 14'ün iki komşu parçasını da kapsar."""
+    first, _, last = local.partition("..")
+    node = first.rpartition("/")[0]
+    last = f"{node}/{last}" if last and "/" not in last else (last or first)
+    row = [(x["id"], x["text"]) for x in (near or {}).get("sentences", []) if x.get("id", "").rpartition("/")[0] == node]
+    ids = [ident for ident, _ in row]
+    if first not in ids or last not in ids:
+        return None
+    lo, hi = ids.index(first), ids.index(last)
+    near = None                     # yakın karşılıkla tutan pencere, aynen tutan yoksa (daha kısa olsa da sonra gelir)
+    for size in range(1, MAX_RANGE + 1):
+        starts = sorted(range(len(row) - size + 1), key=lambda a: max(lo - (a + size - 1), a - hi, 0))
+        for a in starts:
+            b = a + size - 1
+            if (a, b) == (lo, hi):
+                continue                       # işaretin kendi aralığı önce denendi
+            if got := fit(" ".join(text for _, text in row[a:b + 1])):
+                found = (row[a][0] if a == b else f"{row[a][0]}..{row[b][0].rpartition('/')[2]}"), *got
+                if not got[1]:
+                    return found
+                near = near or found
+    return near
+
+
 def _foreign_fix(tool, kutuphane: str, local: str, quote: str, segment: str,
                  read: frozenset[str] | set[str] = frozenset()) -> tuple[str, str, list[tuple[str, str]]] | None:
     """B16 Tur 3 (C3), kullanıcının kararı (2026-12-02): öbür kütüphanenin tutmayan alıntısı Risale'deki gibi onarılır.
@@ -1300,14 +1327,12 @@ def _foreign_fix(tool, kutuphane: str, local: str, quote: str, segment: str,
     # B16 Tur 14 (BS74): alıntı iki komşu parçaya yayılıyor (Bursevî'de p034 basılı sayfanın sonunda cümle ortasında
     # biter, p035 sürdürür; model "…بالنظر الى ذاته … كمال محض…" yazıp yalnız p035'i gösterdi): aynı bölümde önceki ya da
     # sonraki parçayla birlikte iki parçalık aralık denenir
-    if not hadis and ".." not in local:
-        near = call("get_passage", {"id": local, "context": 1})
-        row = [(x["id"], x["text"]) for x in (near or {}).get("sentences", [])
-               if x.get("id", "").rpartition("/")[0] == local.rpartition("/")[0]]
-        at = next((i for i, (ident, _) in enumerate(row) if ident == local), None)
-        for a, b in ((at - 1, at), (at, at + 1)) if at is not None else ():
-            if 0 <= a and b < len(row) and (got := fit(f"{row[a][1]} {row[b][1]}")):
-                return f"{row[a][0]}..{row[b][0].rpartition('/')[2]}", *got
+    # B20 Tur 2 (FK07): alıntı dört parçaya yayılıyordu (İbn Rüşd'ün dört görüşü p009..p012), model p012..p013
+    # yazmıştı: aralık için de, aynı bölümde en çok MAX_RANGE parçalık en kısa pencere aranır (işarete yakın olan önce)
+    if not hadis:
+        span = _foreign_window(call("get_passage", {"id": local, "context": MAX_RANGE - 1}), local, fit)
+        if span:
+            return span
     # aday yerler: alıntının en uzun kelimeleri, aynı eserde; bir kelime yanlışsa daha azıyla
     longest = max(pieces, key=len)
     words = sorted(dict.fromkeys(w for w in re.findall(r"\w+", longest) if len(w) >= 3), key=len, reverse=True)

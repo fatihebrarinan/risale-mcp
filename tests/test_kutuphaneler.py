@@ -272,10 +272,10 @@ class Neighbours(Readable):
     async def call(self, name, args):
         if name == "get_passage" and args.get("context"):
             self.calls.append((name, args))
-            ids = sorted(self.texts)
-            i = ids.index(args["id"])
-            return json.dumps({"sentences": [{"id": x, "text": self.texts[x], "target": x == args["id"]}
-                                             for x in ids[max(0, i - 1):i + 2]]}), False
+            ids, span = sorted(self.texts), self._range(args["id"])
+            i, j, c = ids.index(span[0]), ids.index(span[-1]), args["context"]
+            return json.dumps({"sentences": [{"id": x, "text": self.texts[x], "target": x in span}
+                                             for x in ids[max(0, i - c):j + c + 1]]}), False
         if name == "cite":
             self.calls.append((name, args))
             out = []
@@ -302,6 +302,18 @@ def test_foreign_quote_across_two_parts_becomes_a_range():
     assert [s["id"] for s in checked.sources] == ["tefsir:bursevi/18/64-65/p034..p035"]
     assert not checked.sources[0].get("unverified")
 
+
+
+def test_foreign_quote_over_four_parts_marked_with_a_wrong_range_finds_its_window():
+    """B20 Tur 2 (FK07): İbn Rüşd'ün dört görüşü p009..p012'ye yayılıyor, model p012..p013 yazdı: alıntı "doğrulanamadı"
+    oluyordu (önceki onarım yalnız tek parçalık işaretin bir komşusuna bakıyordu)."""
+    texts = {"bidaye/4/2/p008": "قال", "bidaye/4/2/p009": "فمنهم من رأى أن القصر هو فرض",
+             "bidaye/4/2/p010": "ومنهم من رأى أنهما فرض مخير", "bidaye/4/2/p011": "ومنهم من رأى أن القصر سنة",
+             "bidaye/4/2/p012": "ومنهم من رأى أنه رخصة", "bidaye/4/2/p013": "وبالرابع قال الشافعي"}
+    quote = " ".join(texts[f"bidaye/4/2/p{i:03d}"] for i in range(9, 13))
+    checked = _check_with_tools(f'> "{quote}" [[klasik:bidaye/4/2/p012..p013]]\n\nSon.', {"klasik": Neighbours(texts)})
+    assert [s["id"] for s in checked.sources] == ["klasik:bidaye/4/2/p009..p012"]
+    assert not checked.sources[0].get("unverified")
 
 # ---------------------------------------------------------------- uzak istemci: gerçek bir HTTP sunucusuna
 
