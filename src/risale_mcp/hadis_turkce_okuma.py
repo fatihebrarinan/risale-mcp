@@ -3,6 +3,7 @@
     uv run python -m risale_mcp.hadis_turkce_okuma hazirla     # data/interim/hadis/turkce-okuma/{ciftler,anahtar}.json
     scripts/d1-arka.sh baslat e7-turkce uv run python -m risale_mcp.hadis_turkce_okuma oku   # iki okuyucu (model)
     uv run python -m risale_mcp.hadis_turkce_okuma sonuc       # sonuc.md, data/library/hadis/turkce-okuma.json
+    uv run python -m risale_mcp.hadis_turkce_okuma okuyucu     # yalnız kullanıcının okumasını işler (masa-gorev.py al'dan sonra)
 
 Aday listesi `data/interim/hadis/e7-turkce-adaylar.json`: Adım 4'ün Türkçe sözleri (`hadis_turkce.py`), her biri hadis
 kütüphanesinin vektörlerinde en yakın üç rivayetle. Kullanıcının kararı (2026-12-02): en yakın rivayetin benzerliği
@@ -20,6 +21,12 @@ bulundu". Bu hüküm değildir; Türkçe söz müellifin aktarmasıdır, rivayet
 `report_records`). Yalnız `kisisel` profilin veritabanına girer (`build_db`, tablo `hadith_turkish_readings`), Risale'nin
 `find_hadith`'i Türkçe sözle çağrılınca "model okuması" damgasıyla verir (kullanıcının kararı, 2026-12-02); genel
 veritabanında ve hadis sunucusunda yoktur.
+
+Kullanıcının okuması (B19.6, 2026-12-07; kullanıcının kararı: "işlensin"): 17 söz lab'da yan yana okundu (`HUMAN_TASK`).
+Karar söz başınadır (`human`: sabit okuyucu numarası; `same_saying`, `partly` = sayfada "hadisin bir kısmını ya da
+farkla aktarıyor", modellerin `part`'ı değil, `not_a_match`, `unsure`; not). `sonuc` her seferinde yeniden işler,
+`okuyucu` yalnız onu yapar. Okuyucu hadisçi değildir: kural değişmez, sonuç yine yalnız yereldedir; araç
+`human_readings` diye verir.
 """
 
 from __future__ import annotations
@@ -48,6 +55,10 @@ DECOYS = 8
 MAX_WORDS = 160          # rivayetin gösterilen kısmı (kelime)
 READERS = {"A": "claude-fable-5-2", "B": "claude-opus-5-5"}
 FOUND = ("same", "part")
+# Kullanıcının okuması (lab › Okumalar › `e7-turkce-okuma`): `scripts/masa-gorev.py al` masadan çeker.
+HUMAN_TASK = "e7-turkce-okuma"
+HUMAN_SOURCE = ROOT / "data" / "d1" / "okumalar" / "masa.json"
+HUMAN_VERDICTS = {"ayni": "same_saying", "kismen": "partly", "degil": "not_a_match", "emin_degilim": "unsure"}
 TIMEOUT = 60 * 60
 
 INSTRUCTIONS = """Her çiftte iki metin var: `a` bir Türkçe kitapta hadis diye aktarılan bir söz (müellifin Türkçe
@@ -260,6 +271,52 @@ def report_records(ids: set[str]) -> dict[str, dict]:
     return out
 
 
+def human_readings(source: Path = HUMAN_SOURCE) -> dict[str, list[dict]]:
+    """Cümle → okuyucuların kararları (sabit numarayla, ad yok; her okuyucunun her yerde son kararı)."""
+    if not source.exists():
+        return {}
+    task = next((t for t in json.loads(source.read_text(encoding="utf-8"))["okumalar"] if t["id"] == HUMAN_TASK), None)
+    if task is None:
+        return {}
+    last: dict[tuple[int, str], dict] = {}
+    for k in sorted(task["kararlar"], key=lambda k: k["zaman"]):
+        last[(k["okuyucu_no"], k["yer"])] = k["veri"]
+    out: dict[str, list[dict]] = {}
+    for (no, _yer), v in sorted(last.items()):
+        if v.get("secim") not in HUMAN_VERDICTS or not v.get("kimlik"):
+            continue
+        rec = {"reader": no, "verdict": HUMAN_VERDICTS[v["secim"]]}
+        if (v.get("not") or "").strip():
+            rec["note"] = v["not"].strip()
+        out.setdefault(v["kimlik"], []).append(rec)
+    return out
+
+
+def apply_human(result: dict, readings: dict[str, list[dict]]) -> int:
+    """Sonuca okuyucuların kararını işler (yeniden `sonuc` alınınca da korunur); işlenen söz sayısı."""
+    n = 0
+    for f in result["found"]:
+        f.pop("human", None)
+        if f["sentence"] in readings:
+            f["human"] = readings[f["sentence"]]
+            n += 1
+    result["meta"]["human"] = {"task": HUMAN_TASK, "sozler": n,
+                               "note": "Kullanıcının okuması (sabit okuyucu numarası); hadisçi değildir, hüküm değildir."}
+    return n
+
+
+def human() -> int:
+    """`okuyucu` komutu: kayıtlı sonuca yalnız okuyucuların kararını işler (model okumasına dokunmaz)."""
+    result = json.loads(RESULT.read_text(encoding="utf-8"))
+    readings = human_readings()
+    missing = set(readings) - {f["sentence"] for f in result["found"]}
+    if missing:
+        raise SystemExit(f"okumada olup sonuçta olmayan söz: {sorted(missing)}")
+    n = apply_human(result, readings)
+    RESULT.write_text(json.dumps(result, ensure_ascii=False, indent=1), encoding="utf-8")
+    return n
+
+
 def score() -> dict:
     key = json.loads((OUT / "anahtar.json").read_text(encoding="utf-8"))
     pairs = {p["id"]: p for p in json.loads((OUT / "ciftler.json").read_text(encoding="utf-8"))["pairs"]}
@@ -294,6 +351,7 @@ def score() -> dict:
                                              for r in decoy),
                   "inkar": sum(bool(r["a"].get("denied") or r["b"].get("denied")) for r in cand if r["found"])},
     }
+    apply_human(result, human_readings())
     RESULT.write_text(json.dumps(result, ensure_ascii=False, indent=1), encoding="utf-8")
     (OUT / "sonuc.md").write_text(render(result, rows), encoding="utf-8")
     return result["stats"]
@@ -315,6 +373,8 @@ def render(result: dict, rows: list[dict]) -> str:
              "## Bulunanlar", ""]
     for f in result["found"]:
         lines.append(f"- `{f['sentence']}`: “{f['quote']}”")
+        for h in f.get("human", []):
+            lines.append(f"  - okuyucu {h['reader']}: **{h['verdict']}**" + (f" ({h['note']})" if h.get("note") else ""))
         for r in f["reports"]:
             k = ", ".join(f"{x['id']} ({x['reports']} rivayet)" for x in r["kunye"]) or "künyesi yok"
             lines.append(f"  - `{r['id']}` ({'/'.join(r['relation'])}, konuşan {r['speaker']}, benzerlik {r['sim']}); künye: {k}")
@@ -337,6 +397,8 @@ def main() -> None:
             read(reader)
     elif cmd == "sonuc":
         print(score())
+    elif cmd == "okuyucu":
+        print(f"{human()} söze okuyucunun kararı işlendi → {RESULT}")
     else:
         raise SystemExit(__doc__)
 

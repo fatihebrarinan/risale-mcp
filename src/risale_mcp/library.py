@@ -106,7 +106,10 @@ TURKISH_READING_NOTE = (
     "reader_notes are the readers' reasons (they often name a difference: give it). book_notes are the book's own "
     "words around a grading term (Haythami in Majma', Munawi in Fayd, al-Tirmidhi, al-Hakim): give them with the "
     "book's name; layers are other scholars' grades, with their names. hadith_library_id opens the report on the "
-    "hadith server (get_hadith).")
+    "hadith server (get_hadith). human_readings, where present, are a project reader's judgement after reading the "
+    "saying beside these reports (not a hadith scholar, not a verdict): same_saying, partly (the saying gives part of "
+    "the report or differs from it), not_a_match or unsure, with the reader's note; give it as a reader's reading, "
+    "never by name.")
 FLAG_TEXT = {"denied": "a report is followed by words denying it is a hadith",
              "other_saying": "a report attributes it to someone else",
              "only_caution": "found only in books that collect weak or forged reports",
@@ -2577,6 +2580,8 @@ class Library:
             place = found.setdefault(r["sentence_id"], {
                 "id": r["sentence_id"], "cite_as": hit_cite(r["ref"], r["incipit"], r["sentence_text"]),
                 "quote": r["quote"], "model_readings": []})
+            if "human" in r.keys() and r["human"] and "human_readings" not in place:
+                place["human_readings"] = json.loads(r["human"])
             place["model_readings"].append({k: v for k, v in {
                 "hadith_library_id": r["report_id"], "book": r["book"], "number": r["number"],
                 "excerpt": r["excerpt"], "relation": json.loads(r["relation"]), "speaker": r["speaker"],

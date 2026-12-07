@@ -578,6 +578,19 @@ ve sırası `docs/tefsir-pilot-degerlendirme.md` "Nihai adım listesi"nde.
   aynı adres ve görev (karar yoktu, görevin maddeleri 17 söze güncellendi). Her sözde Risale'nin cümlesi, eşleşen
   rivayetlerin ilgili Arapça kısmı (rivayetin metninde sırayla denetlenir), yapay zekâ tercümesi ve tek cümlelik fark
   notu; seçim aynı söz, kısmen, değil, emin değilim, not.
+  - **Kullanıcının okuması** (2026-12-07; `masa-gorev.py al`, `data/d1/notlar/d1-tur-E7.5-okuyucu1.json`): 17 sözün
+    hepsi eşleşmiş: 10 "aynı söz", 7 "kısmen"; "değil" ve "emin değilim" yok. Modellerle (iki okuyucunun en güçlü
+    ilişkisi) aynı/kısmen ayrımında 10 sözde aynı yerde: 4 sözde kullanıcı lafız farkı yüzünden "kısmen" dedi, modeller
+    "aynı" ("kırmızı develer" yerine "kırmızı koyun, keçiler", âhirzaman kaydı rivayette yok, Mehdî'ye iktidâ, ömr-ü
+    beşer yedi bin sene); 3 sözde kullanıcı "aynı" dedi, modeller "kısmen" (rivayet daha uzun: kırk kadın, Mûsâ ile
+    Azrâil, parmaklardan su); hûrilerin yetmiş hullesinde iki yer "kısmen". Notu tek: Muhâkemât'taki söz "neredeyse
+    aynı mana olduğundan aynı kabul edilebilir".
+  - **Kayda işlendi** (kullanıcının kararı: "işlensin"): `hadis_turkce_okuma.py` `okuyucu` komutu (`sonuc` da her
+    seferinde işler) okumayı söz başına `human` diye yazar (sabit okuyucu numarası, `same_saying`, `partly`,
+    `not_a_match`, `unsure`, not); `build_db` `hadith_turkish_readings.human` sütunu; kişisel profildeki `find_hadith`
+    `human_readings` verir, not onu "okuyucunun okuması, hadisçi değil, hüküm değil" diye tanıtır. Kural değişmedi:
+    sonuç yine yalnız yerelde (genel veritabanında tablo yok, araç farkı yok). `masa-gorev.py al` birimsiz görevin
+    dosya adına ve anahtarına "None" yazıyordu: birim yoksa adda yok (`d1-tur-E7.5-okuyucu1.json`).
 - Araç farkı: risale `get_hadith` (açıklama), `find_hadith` (Feyz ve Keşf'in şerh eşleşmeleri düştü:
   `kesfulhafa:3125`, toplam 48 → 44); hadis `get_hadith` (`collector_note`). Testler 1.129 geçti; künye sınırı testi
   veriden bağımsız oldu (kalıp kuralından sonra hiçbir rivayetin künyeleri 40 bini aşmıyor).

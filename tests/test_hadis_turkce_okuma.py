@@ -30,6 +30,27 @@ def test_book_notes_are_the_books_own_words():
     assert book_notes("رواه الحسن عن أبيه") == []          # "رواه" ve "الحسن" hüküm değildir
 
 
+def test_human_readings_last_decision_wins(tmp_path):
+    from risale_mcp.hadis_turkce_okuma import HUMAN_TASK, apply_human, human_readings
+    karar = lambda yer, kimlik, secim, zaman, no=1, not_="": {   # noqa: E731
+        "yer": yer, "okuyucu_no": no, "zaman": zaman, "veri": {"kimlik": kimlik, "secim": secim, "not": not_}}
+    src = tmp_path / "masa.json"
+    src.write_text(json.dumps({"okumalar": [
+        {"id": "baska", "kararlar": [karar("s01", "x/c001", "degil", 1)]},
+        {"id": HUMAN_TASK, "kararlar": [
+            karar("s01", "x/c001", "kismen", 5), karar("s01", "x/c001", "ayni", 3),          # sonuncusu (zaman) geçerli
+            karar("s02", "y/c002", "emin_degilim", 1, not_=" bakılacak "),
+            karar("s03", "z/c003", "", 1)]}]}), encoding="utf-8")                          # seçimsiz: alınmaz
+    readings = human_readings(src)
+    assert readings == {"x/c001": [{"reader": 1, "verdict": "partly"}],
+                        "y/c002": [{"reader": 1, "verdict": "unsure", "note": "bakılacak"}]}
+    result = {"meta": {}, "found": [{"sentence": "x/c001"}, {"sentence": "w/c009", "human": [{"reader": 9}]}]}
+    assert apply_human(result, readings) == 1
+    assert result["found"][0]["human"] == [{"reader": 1, "verdict": "partly"}]
+    assert "human" not in result["found"][1]                                           # eski kayıt temizlenir
+    assert human_readings(tmp_path / "yok.json") == {}
+
+
 def _dbs():
     if not (PUBLIC_DB_PATH.exists() and LOCAL_DB.exists() and TURKCE_OKUMA_PATH.exists()):
         pytest.skip("veritabanı ya da okuma dosyası yok")
@@ -53,6 +74,9 @@ def test_find_hadith_gives_turkish_readings_stamped_as_model_reading():
     assert "MODEL READING, NOT A VERDICT" in out["note"]
     mecma = next(r for r in place["model_readings"] if r["hadith_library_id"] == "mecma/3759")
     assert any("متروك" in n for n in mecma["book_notes"]) and mecma["reader_notes"]
+    # B19.6: kullanıcının okuması söz başına, okuyucu numarasıyla (ad yok)
+    assert place["human_readings"] == [{"reader": 1, "verdict": "same_saying"}]
+    assert "human_readings" in out["note"]
     feyz = local.find_hadith("Âdem’den kıyâmete kadar ömr-ü beşer yedi bin senedir")["turkish_readings"][0]
     assert any("معلول" in n for r in feyz["model_readings"] for n in r.get("book_notes", []))
     with pytest.raises(LibraryError):                  # bulunmayan Türkçe söz: eski hata

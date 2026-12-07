@@ -750,7 +750,8 @@ CREATE TABLE hadith_turkish_readings (
     layers      TEXT,                    -- JSON: başkalarının katmanları, adıyla (Şuayb, Zehebî, Esed)
     book_notes  TEXT,                    -- JSON: kitabın kendi hüküm ifadeleri (Heysemî, Münâvî, Tirmizî)
     kunye       TEXT,                    -- JSON: rivayetin künyeleri
-    similarity  REAL
+    similarity  REAL,
+    human       TEXT                     -- JSON: kullanıcının okuması, söz başına (sabit okuyucu numarası, karar, not)
 );
 CREATE INDEX hadith_turkish_readings_sentence ON hadith_turkish_readings(sentence_id);
 """
@@ -775,9 +776,10 @@ def _insert_turkish_readings(conn: sqlite3.Connection, path: Path, report: Build
             rows.append((f["sentence"], f["quote"], " ".join(search_words(f["quote"])), r["id"], rec["book"],
                          rec["number"], rec["excerpt"], json.dumps(r["relation"]), r["speaker"],
                          json.dumps([n for n in r["notes"] if n], ensure_ascii=False), dumps(rec["layers"]),
-                         dumps(rec["book_notes"]), dumps([k["id"] for k in r["kunye"]]), r["sim"]))
+                         dumps(rec["book_notes"]), dumps([k["id"] for k in r["kunye"]]), r["sim"],
+                         dumps(f.get("human"))))
     conn.executescript(TURKISH_READINGS_SCHEMA)
-    conn.executemany(f"INSERT INTO hadith_turkish_readings VALUES ({', '.join('?' * 14)})", rows)
+    conn.executemany(f"INSERT INTO hadith_turkish_readings VALUES ({', '.join('?' * 15)})", rows)
     report.counts["hadith_turkish_readings"] = len(rows)
 
 

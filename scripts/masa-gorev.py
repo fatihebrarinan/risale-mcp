@@ -70,10 +70,11 @@ def al() -> None:
                 v = dict(v)
                 if t["tur"] == "ab" and v.get("secim") in ("A", "B"):
                     v["harf"], v["secim"] = v["secim"], gizli.get(v["secim"], v["secim"])
-                ab[f"{t['birim']}|{tur}|{yer}"] = v
+                ab[f"{t['birim']}|{tur}|{yer}" if t["birim"] else f"{tur}|{yer}"] = v
             rec = {"kind": "d1-tur-okuma-tek", "unit": t["birim"], "tur": tur, "a": gizli.get("A"), "b": gizli.get("B"),
                    "reader": f"okuyucu{no}", "exported": t.get("bitti"), "kaynak": "masa", "ab": ab}
-            (KEEP / "notlar" / f"d1-tur-{t['birim']}-{tur}-okuyucu{no}.json").write_text(
+            unit = f"{t['birim']}-" if t["birim"] else ""      # birimsiz görev (E7.5, A6): adda "None" olmasın
+            (KEEP / "notlar" / f"d1-tur-{unit}{tur}-okuyucu{no}.json").write_text(
                 json.dumps(rec, ensure_ascii=False, indent=1), encoding="utf-8")
             legacy += 1
     print(f"{len(data['okumalar'])} okuma, {len(data['notlar'])} not → {(out / 'masa.json').relative_to(ROOT)}; "
