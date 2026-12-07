@@ -528,7 +528,7 @@ ve sırası `docs/tefsir-pilot-degerlendirme.md` "Nihai adım listesi"nde.
 
 #### Kimlikli işler (2026-11-09'dan sonra)
 
-**B19 kapandı** (2026-12-07, kullanıcının kararlarıyla "bitirene kadar durma"; dal `worktree-b19`). Yapılanlar ve
+**B19 kapandı** (2026-12-07, kullanıcının kararlarıyla "bitirene kadar durma"; dal `worktree-b19`; yayında 0240bb4: risale, hadis, sohbet, araç farkı beklenenlerin dışında yok). Yapılanlar ve
 ölçüler:
 - **B19.1 künye kuralları** (`rivayet_kunye.py` başında): (a) kalıp zikir (17 metin) ağır basan ortaklıkta kapsama
   0,9; (g) ham dizilerin çekirdeği %35 örtmesi; kısa sözde (≤ 14 kelime) tek işlev kelimesi farkı (`variant`,
