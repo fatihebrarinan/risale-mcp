@@ -14,6 +14,7 @@ from risale_mcp.library import Library
 
 IHLAS = "قُلْ هُوَ اللّٰهُ اَحَدٌ"
 OPENING = "وَاِنْ مِنْ شَيْءٍ اِلَّا يُسَبِّحُ بِحَمْدِه۪"
+BESMELE_TEXT = "بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّح۪يمِ"
 SECTIONS = {   # bölüm -> paragraflar (tür, metin, cümleler)
     "lemalar/1": [("paragraph", f"Birinci: {AYAH} âyeti buna işâret eder.", None)],
     "lemalar/2": [("arabic", AYAH, None), ("paragraph", "Bu bölüm hayattan bahseder.", None)],
@@ -26,6 +27,9 @@ SECTIONS = {   # bölüm -> paragraflar (tür, metin, cümleler)
     "lemalar/7": [("paragraph", f"Sûre‑i {IHLAS} mânâsını soruyor.", None)],
     "lemalar/8": [("paragraph", f"Pek uzun bir cümlenin ortasında {AYAH} geçer, sonra bir iki üç dört beş altı yedi "
                                 "sekiz dokuz kelimeden sonra işâret eder.", None)],
+    # B20 K2.2: ayrı satırdaki besmeleden sonra âyetle açılan bölüm açılıştır; Türkçe girişten sonraki âyet değildir
+    "lemalar/9": [("arabic", BESMELE_TEXT, None), ("arabic", AYAH, None), ("paragraph", "Bu bölüm hayattan.", None)],
+    "lemalar/10": [("paragraph", "Giriş sözü.", None), ("arabic", AYAH, None)],
 }
 LETTERS = {   # mektubun açılış ibaresi açılış ilişkisi değildir; Sözler'deki aynı açılış öyledir
     "mektubat/1": [("arabic", f"{OPENING}", None), ("paragraph", "Aziz kardeşlerim.", None)],
@@ -89,6 +93,7 @@ def test_link_kinds_scopes_and_strength(db_path):
         ("lemalar/4", "izah", "strong", "sentence", 112, 1, "lemalar/4/c001"),         # müellifin "Yani"si
         ("lemalar/7", "isaret", "weak", "sentence", 112, 1, "lemalar/7/c001"),         # sûre adı olarak âyet
         ("lemalar/8", "isaret", "weak", "sentence", 2, 255, "lemalar/8/c001"),         # "işâret" âyetten uzak
+        ("lemalar/9", "acilis", "strong", "section", 2, 255, "lemalar/9/c002"),        # besmeleden sonra âyet
         ("sozler/33", "acilis", "strong", "section", 17, 44, "sozler/33/c001"),        # Pencere bu âyetle açılır
         ("sualar/1", "risale", "strong", "section", 2, 255, "sualar/1/c001"),          # Birinci Şuâ
     ]          # Fihrist, risale adındaki "işârât" (lemalar/6), mektubun açılış ibaresi (mektubat/1): ilişki yok
@@ -97,9 +102,9 @@ def test_link_kinds_scopes_and_strength(db_path):
 def test_tools_show_links(db_path):
     lib = Library(db_path)
     links = lib.find_ayah("2", 255)["links"]
-    assert [l["strength"] for l in links] == ["strong"] * 3 + ["weak"] * 2                # güçlüler önce
+    assert [l["strength"] for l in links] == ["strong"] * 4 + ["weak"] * 2                # güçlüler önce
     assert links[0]["evidence"]["ref"] == "lemalar › lemalar/1 › 1. cümle"
-    assert lib.ayahs("2", 255)["ayahs"][0]["linked_in_works"] == {"strong": 3, "weak": 2}
+    assert lib.ayahs("2", 255)["ayahs"][0]["linked_in_works"] == {"strong": 4, "weak": 2}
     heading = lib.read_section("lemalar/1")["items"][0]
     assert heading["linked_verses"] == [{"verse": "Bakara Sûresi, 2:255", "kind": "isaret",
                                          "evidence": "lemalar/1/c001"}]

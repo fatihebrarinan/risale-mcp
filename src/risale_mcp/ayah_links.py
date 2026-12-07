@@ -11,7 +11,8 @@ Türler (`kind`):
 - `isaret`: metin bağı kendisi söyler: âyetin geçtiği cümlede "işâret", "remz", "nükte", "tefsir",
   "mânâ", "meâl" ("…âyetlerin işâret ettiği…", "… âyeti buna işâret eder.").
 - `acilis`: bölüm âyetle açılır: ilk paragrafı (hâşiye sayılmaz) âyet olan Arapça paragraftır.
-  Besmele açılış sayılmaz. Arapça eserde (İşaratü'l-İ'caz) bütün metin Arapçadır: Bakara'nın âyet bölümü
+  Besmele açılış sayılmaz. İlk paragraf yalnız besmeleyse açılışa ikinci paragraf bakılır (On Altıncı Söz: ﷽,
+  sonra Yâsîn 36:82-83; B20 K2.2, kullanıcının kararı 2026-12-07; 87 bölüm). Arapça eserde (İşaratü'l-İ'caz) bütün metin Arapçadır: Bakara'nın âyet bölümü
   başlığındaki âyetle ("6. Âyetin Tefsiri", basılı âyet satırı alt başlıkta), Fâtiha'nın bölümü işlediği
   âyet parçasıyla ("(الحَمْدُ) …"; `quran.FATIHA_VERSES`) açılır.
 - `izah`: müellifin kendi izahı: âyetten hemen sonra, ya da cümlesi âyetle bitiyorsa sonraki cümlenin
@@ -115,6 +116,11 @@ def _cue_distance(text: str, cue: re.Pattern, start: int, end: int) -> tuple[int
     return (min(distances),) if distances else None
 
 
+def _only_besmele(text: str) -> bool:
+    """Paragraf yalnız besmeledir (bölümün başındaki ayrı ﷽ satırı)."""
+    return skeleton(text) == skeleton("بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّح۪يمِ")
+
+
 def _letter_opening(r: sqlite3.Row) -> bool:
     """Mektubun yalnızca "وَاِنْ مِنْ شَيْءٍ اِلَّا يُسَبِّحُ بِحَمْدِه۪" (önünde Besmele ya da "بِاسْمِه۪ سُبْحَانَهُ")
     ile açılması: açılış ibaresidir."""
@@ -185,18 +191,23 @@ def find_links(conn: sqlite3.Connection) -> list[Link]:
             if (nxt := following[q["sid"]]) and _YANI.match(nxt["text"]):
                 add("izah", q, "sentence", nxt["id"])
 
-    # açılış: bölümün ilk paragrafı âyet olan Arapça paragraf
+    # açılış: bölümün ilk paragrafı (yalnız besmeleyse ikincisi) âyet olan Arapça paragraf
     for r in conn.execute("""
             SELECT n.id AS node_id, n.ref AS node_ref, n.work, a.sura, a.ayah_start, a.ayah_end, s.id AS sid,
-                   p.text AS ptext
+                   p.text AS ptext, p.ord, f.ord AS first_ord, f.kind AS first_kind, f.text AS first_text
             FROM nodes n JOIN works w ON w.slug = n.work
-            JOIN paragraphs p ON p.node_id = n.id AND p.kind = 'arabic' AND p.ord =
+            JOIN paragraphs f ON f.node_id = n.id AND f.ord =
                  (SELECT min(ord) FROM paragraphs WHERE node_id = n.id AND kind != 'hasiye')
+            JOIN paragraphs p ON p.node_id = n.id AND p.kind = 'arabic' AND p.ord IN (f.ord,
+                 (SELECT min(ord) FROM paragraphs WHERE node_id = n.id AND kind != 'hasiye' AND ord > f.ord))
             JOIN (SELECT paragraph_id, sura, ayah_start, ayah_end FROM arabic WHERE sura IS NOT NULL
                   UNION ALL SELECT paragraph_id, sura, ayah_start, ayah_end FROM ayah_quotes) a
                  ON a.paragraph_id = p.id
-            JOIN sentences s ON s.paragraph_id = p.id AND s.n = 1
+            JOIN sentences s ON s.paragraph_id = p.id AND s.hasiye = 0 AND s.n =
+                 (SELECT min(n) FROM sentences WHERE paragraph_id = p.id AND hasiye = 0)
             WHERE w.group_name NOT IN ('hizb', 'mecmua') ORDER BY n.seq"""):
+        if r["ord"] != r["first_ord"] and not (r["first_kind"] == "arabic" and _only_besmele(r["first_text"])):
+            continue
         if (r["sura"], r["ayah_start"]) == BESMELE or _letter_opening(r):
             continue
         add("risale" if _about_risale(r["node_id"], r["node_ref"]) else "acilis", r, "section", r["sid"])
