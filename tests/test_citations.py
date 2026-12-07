@@ -311,6 +311,15 @@ def test_edition_note_marks_are_ignored_in_quotes():
     assert _key("Sözler (asm)") == _key("Sözler (asm)") and "32" in _key("32. cümle")
 
 
+def test_arabic_glued_to_turkish_matches_a_spaced_quote():
+    # B20 Tur 1 (UM01): baskı Arapçayı ardındaki Türkçe kelimeye bitişik yazmış ("اللّٰهِkılıncı"); model araya boşluk
+    # koyunca alıntı "metinde yok" sayılıyordu
+    from risale_mcp.citations import _block_parts, _key
+    text = _key("لَا تَقْنَطُوا مِنْ رَحْمَةِ اللّٰهِkılıncı ile o ye'sin başını parçalayacağız.")
+    assert all(p in text for p in _block_parts("لَا تَقْنَطُوا مِنْ رَحْمَةِ اللّٰهِ kılıncı ile o ye'sin başını"))
+    assert all(p in text for p in _block_parts("اللّٰهِkılıncı ile"))                  # bitişik alıntı da tutar
+
+
 def test_braces_in_the_opening_words_become_the_verse_marks():
     # Taberî'nin birim başı: ChatGPT kaynakçayı "{" işaretinde kesti (2026-11-09)
     from risale_mcp.library import opening

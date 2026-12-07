@@ -80,8 +80,13 @@ _MARKERS = re.compile(r"((?:\s*\[\d+(?:\s*[,–-]\s*\d+)*\])+)\s*$")   # bloğun
 _NOTE_MARK = re.compile(r"[(«\[]\s*[0-9٠-٩]{1,3}\s*[)»\]]")
 
 
+# B20 Tur 1: baskının Arapçayı Latin harfli kelimeye bitişik yazdığı yer ("اللّٰهِkılıncı") iki kelime sayılır
+_SCRIPT_SEAM = re.compile(r"(?<=[\u0600-\u06ff\u0750-\u077f\u08a0-\u08ff\ufb50-\ufdff\ufe70-\ufeff])(?=[^\W\d_\u0600-\u06ff\u0750-\u077f\u08a0-\u08ff\ufb50-\ufdff\ufe70-\ufeff])"
+                          r"|(?<=[^\W\d_\u0600-\u06ff\u0750-\u077f\u08a0-\u08ff\ufb50-\ufdff\ufe70-\ufeff])(?=[\u0600-\u06ff\u0750-\u077f\u08a0-\u08ff\ufb50-\ufdff\ufe70-\ufeff])")
+
+
 def _key(text: str) -> str:
-    return " ".join(search_words(_NOTE_MARK.sub(" ", text)))
+    return " ".join(search_words(_SCRIPT_SEAM.sub(" ", _NOTE_MARK.sub(" ", text))))
 
 
 def _clean(text: str) -> str:
