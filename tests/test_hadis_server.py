@@ -257,18 +257,22 @@ def test_a_chapter_page_stays_under_the_result_limit(lib):
     assert len(lib.chapter("bukhari/k01/b001")["reports"]) <= 20
 
 
-def test_all_groups_of_a_report_fit_in_one_result(lib):
+def test_all_groups_of_a_report_fit_in_one_result(lib, monkeypatch):
     """B16 Tur 26: bir rivayetin bütün künyeleri üyeleriyle 40 bini aşıyordu (ibnmajah/1892); sığmayan künyeler
-    üyesiz (kimlik, lafız, sayı) gelir, not get_parallels(kunye/N)'ye gönderir."""
+    üyesiz (kimlik, lafız, sayı) gelir, not get_parallels(kunye/N)'ye gönderir. B19.1'in kalıp kuralından sonra
+    hiçbir rivayetin künyeleri sınırı aşmıyor: sınır o rivayetin tam sonucunun yarısına indirilerek sınanır."""
     import json
-    from risale_mcp.library import PAGE_CHARS
+    from risale_mcp import hadis_library
     if not lib._has_kunye():
         pytest.skip("künye tabloları yok")
+    size = len(json.dumps(lib.parallels("ibnmajah/1892"), ensure_ascii=False, separators=(",", ":")))
+    monkeypatch.setattr(hadis_library, "PAGE_CHARS", size // 2)
     out = lib.parallels("ibnmajah/1892")
-    assert len(json.dumps(out, ensure_ascii=False, separators=(",", ":"))) <= PAGE_CHARS
+    assert len(json.dumps(out, ensure_ascii=False, separators=(",", ":"))) <= size // 2
     brief = [g for g in out["groups"] if "members" not in g]
     assert brief and all(g["id"].startswith("kunye/") and g["reports"] for g in brief)
     assert "kunye/N" in out["groups_note"]
+    monkeypatch.undo()
     full = lib.parallels(brief[0]["id"])["groups"][0]
     assert full["members"] and "groups_note" not in lib.parallels(brief[0]["id"])
 
