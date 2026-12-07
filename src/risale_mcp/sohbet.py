@@ -599,8 +599,14 @@ def _clustered(line: str) -> set[str]:
     return out
 
 
+# B20 Tur 2 (FK07): tek işaretli blokta ayrı tırnaklı paragraflar ("> "…c004…"\n>\n> "…c007…" [[c004..c007]]") tek söz
+# sayılıyordu, aradaki cümleler alıntıda olmadığı için "doğrulanamadı" oluyordu: paragraflar "…" ile birleşir
+QUOTED_PARAGRAPHS = re.compile(r"[\"”»][ \t]*\n(?:[ \t]*\n)*[ \t]*[\"“«]")
+
+
 def _quote_text(text: str) -> str | None:
     text = re.sub(r"^\s*>\s?", "", text, flags=re.M)
+    text = QUOTED_PARAGRAPHS.sub(" … ", text.strip())
     text = re.sub(r"[*_]{1,2}", "", text).strip()
     text = re.sub(r"\[\d+\]", "", text).strip()
     return text.strip('"“”«» \n') or None

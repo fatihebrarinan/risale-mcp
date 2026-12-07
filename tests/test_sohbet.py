@@ -697,6 +697,19 @@ def test_mark_without_the_hasiye_path_goes_to_the_hasiye_read(checker):
     checked = sohbet.check(checker, text, set())
     assert checked.sources == [] and checked.counts["dropped"] == 1
 
+
+@needs_db
+def test_block_of_separately_quoted_paragraphs_with_one_mark_is_checked_piece_by_piece(checker):
+    """B20 Tur 2 (FK07): iki ayrı tırnaklı paragraf tek blokta tek işaretle (c004..c007) yazıldı, ikisi de metinde
+    aynen var, ama arada c005–c006 olduğu için tek söz diye aranınca "doğrulanamadı" oluyordu."""
+    text = ('> "Ruhsat‑ı şer\'iye olan kasr-ı namaz ve takdim-te\'hir; vesâit-i nakliye bir kararda olmadığı için, '
+            'onlara bina edilmez."\n>\n> "Elcevab: Tayyare ve şimendiferde abdest alıp, vaktinde namazını kılmak, '
+            'yayan serbest gidenlerden daha ziyâde müşkülât bulunduğu için, ruhsata sebebiyet verir." '
+            '[[barla-lahikasi/kastamonu-ve-emirdagi-hayatinda-iken/293/c004..c007]]\n\nSon.')
+    checked = sohbet.check(checker, text)
+    assert checked.counts["unverified"] == 0 and not any(x.get("unverified") for x in checked.sources)
+    assert sohbet._quote_text('"Bir söz burada."\n\n"İkinci söz burada."') == "Bir söz burada. … İkinci söz burada."
+
 def test_lone_id_with_a_suffix_leaves_no_suffix():
     """B20 Tur 1 (UM01): "c007'deki cümle" kimliği silinince "'deki cümle" kalıyordu: ek de gider."""
     checked = sohbet.check(NS(refresh=lambda: None, nodes={}),
