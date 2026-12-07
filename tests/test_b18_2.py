@@ -227,3 +227,31 @@ def test_elmalili_esit_adaylar():
     assert finder.find("مما لا يعلمون", 36, None, (set(), set()), set(range(33, 51))) == (36, 36, 36)
     assert finder.find("اياهتدعون", 6, None, ({41}, {40, 41}), set(range(40, 46))) == (6, 41, 41)
     assert finder.find("اياهتدعون", 6, None, (set(), set()), set()) is None
+
+
+def test_klasik_fikih_bab_metni_basliktan_once():
+    """B20 K2.1: bâbın sayfa üstündeki metni Şâmile'nin başlığından önce gelir; önceki bölümün metninin sonundaki
+    "فصل …" satırı ve ardındakiler yeni bölüme geçer. Başlığın kelimelerini taşımayan satır kalır."""
+    from types import SimpleNamespace as NS
+
+    from risale_mcp.books import klasik_fikih as F
+
+    b = F._Book.__new__(F._Book)
+    b.plan, b.report = NS(layer=True), F.Report()
+    line = lambda t: ("line", NS(text=t))   # noqa: E731
+    b.section = F._Section(node=None, matn=[line("وكذا لو استخلفه"), line("فصل في أحكام صلاة السفر (سن) سنة مؤكدة"),
+                                             line("(لمسافر) رجل أو امرأة")])
+    moved = b._carry("فصل في أحكام صلاة السفر")
+    assert [p.text for _, p in moved] == ["فصل في أحكام صلاة السفر (سن) سنة مؤكدة", "(لمسافر) رجل أو امرأة"]
+    assert [p.text for _, p in b.section.matn] == ["وكذا لو استخلفه"] and b.report.carried == 1
+    b.section = F._Section(node=None, matn=[line("فصل في البئر (إذا وقعت نجاسة)")])
+    assert b._carry("باب التيمم") == [] and len(b.section.matn) == 1
+
+
+def test_desuki_yolcu_namazi_kendi_babinda():
+    """K2.1 gerçek veride: Desûkî'de yolcu namazının metni kendi bölümünde başlar."""
+    book = _stored("klasik/hasiyetud-desuki.json")
+    first = next(p for p in book["paragraphs"] if p["node_id"] == "hasiyetud-desuki/4/14/metin")
+    assert first["text"].startswith("فصل في أحكام صلاة السفر")
+    last = [p for p in book["paragraphs"] if p["node_id"] == "hasiyetud-desuki/4/13/1/metin"][-1]
+    assert "صلاة السفر" not in last["text"]

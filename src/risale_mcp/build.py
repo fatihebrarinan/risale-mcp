@@ -188,7 +188,7 @@ def parse(work: Work) -> tuple[Book, list[str]]:
                       f"  satır → paragraf     : {report.lines} → {report.paragraphs}; sayfası bilinmeyen {report.unknown_pages}",
                       f"  metne katılan başlık : {len(report.inline)} {report.inline[:6]}",
                       f"  atılan başlık satırı : {report.dropped}; beyit {report.verses}"]
-                     + ([f"  metin katmanı        : {report.layers}; cümlesi bitmeden gelen başlık {report.split}"]
+                     + ([f"  metin katmanı        : {report.layers}; başlıktan önce gelen bâb metni {getattr(report, 'carried', 0)} (K2.1); cümlesi bitmeden gelen başlık {report.split}"]
                         if hasattr(report, "split") else [])
                      + ([f"  yapışık etiket (K6.1): metin sayılan {report.glued_matn}, metin bölümünde şerh "
                          f"{report.glued_serh} paragraf"] if getattr(report, "glued_matn", 0) or

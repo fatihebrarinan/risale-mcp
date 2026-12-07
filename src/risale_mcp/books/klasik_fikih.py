@@ -39,6 +39,13 @@ bölümde metin varsa bölüm iki alt bölüm açar: "المتن" (`metin`, katm
 (`serh`); bölümün metin parçaları birincisine, öbürleri ikincisine kitap sırasıyla girer. Böylece sayfa sınırında
 bölünen paragraflar kendi katmanında birleşir; bedeli, aynı bölüm içinde metin ve şerh sayfa sayfa değil bölüm bölüm
 okunur (başlıklar ve sıra kaynağındır). Metin parçası olmayan bölümün metni bölümün kendisindedir.
+
+**Bâbın metni başlıktan önce** (B20 K2.1, kullanıcının kararı 2026-12-07). Baskıda yeni bâbın metni sayfanın üstünde
+durur, Şâmile'nin başlığı ise şerhin başında, sonra gelir: metnin "فصل في أحكام صلاة السفر (سن) …" satırı önceki
+bölümün metnine düşüyordu (Desûkî'de yolcu namazının metni "الاستخلاف"in altında). Başlık açılırken önceki bölümün
+metin katmanının son `CARRY_LINES` satırından biri tür kelimesiyle (كتاب, باب, فصل) başlıyor ve yeni başlığın
+kelimelerini ilk `CARRY_WORDS` kelimesinde taşıyorsa, o satır ve ardından gelen metin satırları yeni bölümün metnine
+geçer (`_Book._carry`).
 """
 
 import re
@@ -56,6 +63,9 @@ from risale_mcp.paths import RAW_DIR
 EDITION_HEADING = "Başlık baskının ya da Şâmile'nin eklediği (köşeli parantezli)"
 _OPEN = re.compile(r'<span[^>]*class="matn">')
 _CLOSE = re.compile(r'</span>\s*<span[^>]*class="matn-hr">\s*</span>')
+CARRY_LINES = 5            # K2.1: önceki bölümün metninin son bu kadar satırına bakılır…
+CARRY_WORDS = 12           # …başlığın kelimeleri satırın ilk bu kadar kelimesinde olmalı
+CARRY_KINDS = frozenset(fold(w) for w in ("كتاب", "باب", "فصل"))
 _DROP = re.compile(r"^(?:المجلد\s+\S+|\[?ص:\s*\d+\]?|PARATEXT\|?|EDITOR\|?|\d+\s*-?|[.\s]+)$")
 _NUMBER = re.compile(r"^\d+\s*-$")
 _EDITOR_MARK = re.compile(r"\s?\[\d+\]")        # Uyûnü'l-Eser: muhakkikin dipnot işareti "[2]"
@@ -93,6 +103,7 @@ class Report(K.Report):
     rejected: list[str] = field(default_factory=list)
     density: float = 0.0                         # 100 kelimede . ؟ ! (B16: seyrekse sayfada birleşmez)
     layers: int = 0
+    carried: int = 0                             # K2.1: bâbın başlıktan önce gelen metni yeni bölüme geçti
     shamela_headings: int = 0
     split: int = 0                               # cümlesi bitmeden gelen köşeli başlıklar (paragraf bölündü)
     editor_marks: int = 0
@@ -208,13 +219,31 @@ class _Book:
         self.close()
         self.section = _Section(node)
 
+    def _carry(self, title: str) -> list:
+        """Önceki bölümün metin katmanının sonundaki, yeni başlığın bâbını açan satır ve ardındakiler (K2.1)."""
+        s = self.section
+        if s is None or not self.plan.layer:
+            return []
+        want = [w for w in fold(re.sub(r"[()\[\]]", " ", title)).split() if w not in CARRY_KINDS]
+        if not want:
+            return []
+        lines = [k for k, (kind, _) in enumerate(s.matn) if kind == "line"]
+        for k in lines[-CARRY_LINES:]:
+            words = fold(re.sub(r"[()\[\]]", " ", s.matn[k][1].text)).split()
+            if words and words[0] in CARRY_KINDS and all(w in words[1:CARRY_WORDS] for w in want):
+                moved, s.matn[k:] = s.matn[k:], []
+                self.report.carried += 1
+                return moved
+        return []
+
     def place(self, title: str, level: int, subtitle: str | None) -> Node:
+        carried = self._carry(title)
         self.close()
         while len(self.stack) > 1 and self.stack[-1][0] >= level:
             self.stack.pop()
         node = self.add_node(self.stack[-1][1], title, subtitle)
         self.stack.append((level, node))
-        self.section = _Section(node)
+        self.section = _Section(node, matn=carried)
         return node
 
     def last_body(self) -> openiti.Paragraph | None:
