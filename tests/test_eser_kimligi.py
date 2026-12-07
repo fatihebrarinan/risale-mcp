@@ -61,3 +61,14 @@ def test_section_of_an_unknown_work_and_a_verse_inside_a_unit():
     with pytest.raises(LibraryError) as e:
         lib.read_section("kessaf/36/999")
     assert "nearest existing section is 'kessaf/36'" in str(e.value)
+
+
+@pytest.mark.skipif(not KLASIK.exists(), reason="klasik veritabanı yok")
+def test_work_of_another_library_is_named_not_a_lookalike():
+    """B20 Tur 2 (MN06): klasikte `get_outline("talikat")` "did you mean 'tarifat'?" alıyordu; Ta'likat Risale
+    kütüphanesinin eseri."""
+    lib = Library(KLASIK)
+    with pytest.raises(LibraryError) as e:
+        lib.outline("talikat")
+    msg = str(e.value)
+    assert "'talikat' is a work of the Risale-i Nur Library" in msg and "tarifat" not in msg

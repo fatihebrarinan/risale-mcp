@@ -658,7 +658,10 @@ class Library:
     def _work_hint(self, work: str) -> str:
         """Bilinmeyen eser kimliğinin ipucu. B16 Tur 28 (KC144 sohbet): "kashshaf" yalnız "use list_works" aldı, model
         listeyi ayrıca çağırdı; hadis kütüphanesinin `_book`'u (Tur 25) gibi yakın kimliği ve küçük kütüphanede
-        kimlikleri söyler."""
+        kimlikleri söyler. B20 Tur 2 (MN06): başka kütüphanenin eseriyse o söylenir (klasikte "talikat" "did you mean
+        'tarifat'?" alıyordu, Ta'likat Risale kütüphanesinin eseri)."""
+        if other := self._other_library(work):
+            return other.strip().rstrip(".")
         keys = [r[0] for r in self.conn.execute("SELECT slug FROM works WHERE built = 1 ORDER BY ord")]
         close = difflib.get_close_matches(work, keys, n=1, cutoff=0.6)
         hint = f"did you mean {close[0]!r}? " if close else ""
