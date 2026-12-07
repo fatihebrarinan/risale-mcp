@@ -1134,7 +1134,7 @@ def _relocate(checker, ident: str, quote: str, read) -> str | None:
     rows = [row for _, row in checker._quote_sentences(parts[0], None, RELOCATE_CANDIDATES)]
     if not rows:     # S13.11: iki cümleye yayılan alıntının ilk kelimeleri tek cümlede aranır (dizin cümle başınadır)
         head = re.split(r"(?<=[.!?…])\s+", parts[0].strip().strip('"“”«» '), maxsplit=1)[0]
-        if head != parts[0] and len(head.split()) >= 3:
+        if head != parts[0] and len(head.split()) >= 2:      # B20 Tur 1: "Rubûbiyet’ine karışmamalı."
             rows = [row for _, row in checker._quote_sentences(head, None, RELOCATE_CANDIDATES)]
     first_id = ident.split("..")[0].strip()
     node = first_id if first_id in getattr(checker, "nodes", {}) else first_id.rpartition("/")[0]

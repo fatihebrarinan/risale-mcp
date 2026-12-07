@@ -674,6 +674,16 @@ def test_s13_11_lone_sentence_number_is_a_leak():
     assert checked.markdown == "Bir cümlesi (sonrası karşılaştırma) yok." and checked.counts["leaks"] == 1
 
 
+@needs_db
+def test_quote_of_short_sentences_marked_with_its_last_moves_to_the_range(checker):
+    """B20 Tur 1 (DK02): dört kısa cümlelik alıntı yalnız sonuncusuyla işaretlenmişti, ilk cümle iki kelime olduğu
+    için yeniden yerleştirilmiyordu."""
+    quote = "Rubûbiyet'ine karışmamalı. Tedbiri O'na bırakmalı. Hikmetine i'timâd etmeli. Rahmetini ittiham etmemeli."
+    checked = sohbet.check(checker, f'> "{quote}" [[sozler/23/mebhas-01/nokta-05/c039]]')
+    assert checked.counts["fixed"] == 1 and checked.counts["unverified"] == 0
+    assert checked.sources[0]["id"] == "sozler/23/mebhas-01/nokta-05/c036..c039"
+
+
 def test_lone_id_with_a_suffix_leaves_no_suffix():
     """B20 Tur 1 (UM01): "c007'deki cümle" kimliği silinince "'deki cümle" kalıyordu: ek de gider."""
     checked = sohbet.check(NS(refresh=lambda: None, nodes={}),
