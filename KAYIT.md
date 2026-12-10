@@ -528,6 +528,18 @@ ve sırası `docs/tefsir-pilot-degerlendirme.md` "Nihai adım listesi"nde.
 
 #### Kimlikli işler (2026-11-09'dan sonra)
 
+**S23.3: akışta âyet** (2026-12-11, dal `worktree-erisim-plani`).
+- **Kod:** `Chat._loop` turun metninde tamamlanan `[[kuran:…]]` işaretini arar (parçalara bölünmüş işaret de), her
+  işaret için bir kez `verse` olayı gönderir: `ayet_isareti.block(v, None, lang)`, numarasız, dil o ana kadarki
+  metinden (`cite_dili.detect`; İngilizcede meal yok). Geçersiz işarette olay yok. Sayfa (`sohbet.js` `withVerses`)
+  satırda tek başına duran işaretin yerine bloğu koyar, satır bitince; cümle içindeki işaret "◦" kalır. Numara,
+  Kaynaklar ve son biçim yine `done` ile. `sohbet sor` âyetin geldiği saniyeyi basar. Test
+  `test_verse_shown_while_streaming`.
+- **Deneme** (gerçek model, düşünme kapalı, "Âyetü'l-Kürsî'nin ilk cümlesi Risale-i Nur'da nasıl açıklanır?"): âyet
+  ve meali 18,6. saniyede, cevabın tamamı 63,1. saniyede; okuyucu âyeti 44 saniye önce görür.
+- **Yayın:** 2026-12-11'de `yayin.sh sohbet` durdu: sunucudaki `0240bb4` ile master arasında B19.6'nın sohbet dışı
+  kodu var (`library.py`, `build_db.py`, `hadis_turkce_okuma.py`), betik `risale-kod` ister.
+
 **S23.2: düşünme denemesi** (2026-12-11, dal `worktree-erisim-plani`, `e89495b`; kullanıcının okumasını bekler).
 - **Yoklama:** OpenRouter'ın Anthropic uyumlu adresinde DeepSeek Flash her turda düşünme bloğu üretiyor; bugünkü
   `output_config.effort: low` onu kapatmıyor, `reasoning.effort: none|minimal` ve `reasoning.enabled: false` da

@@ -156,7 +156,8 @@ Tefsir verisine D5 kuyruğu durunca tek dokunuş (B3, E6): D5 2026-11-30'da bitt
     `sohbet usage` süreleri ayara göre ayırır; kanaat oluşunca varsayılan kararı.
   - S23.3 **Akışta âyet:** model âyeti yazmaz, `[[kuran:8:2]]` işareti koyar; işaret bugün cevap bitene kadar "◦"
     görünür (`sohbet.js` `markdown(draft, null)`), âyet ve Vakıf meali `check()`'ten sonra `done` ile gelir. İşaret
-    akışta tamamlanınca âyet bloğu hemen gösterilir (yalnız veritabanı okuması, model yok).
+    akışta tamamlanınca âyet bloğu hemen gösterilir (yalnız veritabanı okuması, model yok). **Yapıldı**
+    (2026-12-11; `KAYIT.md`): `verse` olayı, numarasız blok; denemede âyet 18,6. saniyede, cevap 63. saniyede.
   - S23.4 **Geçici Kaynaklar** (S23.1–S23.3'ten sonra): işaretler geldikçe sırayla geçici liste, `done` gelince
     kesinleşir. Denetim nadiren değiştirir (son 30 günde 235 cevapta 19 işaret düzeltildi, 10 silindi). Bugün model
     araç çağırınca o ana kadarki metin siliniyor (`clear`), faydası S23.2'den sonra görülür.

@@ -1762,6 +1762,7 @@ def _quran():
     return Quran.load()
 
 
+STREAM_VERSE = re.compile(r"\[\[(kuran:[^\[\]\s]+)\]\]")      # S23.3: akışta tamamlanan âyet işareti
 VERSE_IN_TEXT = re.compile(r"\[\[kuran:(\d+):(\d+)(?:-(\d+))?\]\]")
 # B16 Tur 14 (BS74): model âyet işaretinin üstüne adresini alıntı bloğu gibi yazıyor ("> Kehf Sûresi, 18:65:")
 VERSE_ADDRESS = re.compile(r"^(?:Sûre-i\s+)?[^\d\n]{2,40}?(?:\s+S[ûu]resi)?,?\s+\d{1,3}:\d{1,3}(?:\s*[-–]\s*\d{1,3})?\s*[:.]?$")
@@ -2093,6 +2094,7 @@ class Tally:
     calls: list = field(default_factory=list)      # (araç, girdi, sonuç, hata mı): ölçüm dökümü için (`olc`)
     model_text: str = ""                           # modelin son cevabı, sunucu düzeltmeden önce (`olc`)
     steps: list = field(default_factory=list)      # S13.3: okuyucuya gösterilen adımlar ("… okunuyor")
+    verses_sent: set = field(default_factory=set)  # S23.3: akışta bloğu gönderilen âyet işaretleri
     survey_places: list | None = None              # S13.13: taramanın bütün yerleri (modele gitmez, sona eklenir)
     survey_libraries: dict | None = None          # S15.2: taramanın öbür kütüphanelerdeki adayları (modele gitmez)
     libraries: tuple = ()                          # S13.17: bu soruda açık olan öbür kütüphaneler
@@ -2738,6 +2740,11 @@ class Chat:
                            "model": tally.model}
             return
 
+    def _verse(self, ident: str, drafted: str) -> str | None:
+        """S23.3: akışta tamamlanan âyet işaretinin numarasız bloğu (yalnız veritabanı); geçersiz işarette None."""
+        v = ayet_isareti.resolve(self.checker.refresh(), ident)
+        return ayet_isareti.block(v, None, cite_dili.detect(drafted)) if v else None
+
     async def _loop(self, tools: list[dict], messages: list[dict], tally: Tally, system: str | None = None,
                     chosen: tuple[str, ...] = (), closed: Closed = Closed()):
         while True:
@@ -2746,6 +2753,7 @@ class Chat:
                 return
             yield "status", {"text": THINKING_LATER if tally.calls else THINKING_FIRST}
             message, began, first = None, time.monotonic(), None
+            drafted, scanned = "", 0                 # S23.3: bu turun metni, işaretlerin arandığı yer
             model, thinking = split_model(tally.model or self.settings.model)      # S23.2: seçilen düşünme
             for attempt in range(STREAM_ATTEMPTS):
                 try:
@@ -2756,6 +2764,13 @@ class Chat:
                                 if first is None:
                                     first = tally.since()
                                 yield "delta", {"text": event.text}
+                                drafted += event.text
+                                for m in STREAM_VERSE.finditer(drafted, scanned):
+                                    scanned = m.end()
+                                    if (ident := m[1]) not in tally.verses_sent:
+                                        tally.verses_sent.add(ident)
+                                        if shown := await asyncio.to_thread(self._verse, ident, drafted):
+                                            yield "verse", {"id": ident, "markdown": shown}
                         message = await stream.get_final_message()
                     break
                 except Exception as error:      # akış ortasında kopan bağlantı: SDK yeniden denemez, tur baştan
@@ -2764,6 +2779,7 @@ class Chat:
                     import logging
                     logging.warning("sohbet: akış koptu (%s), tur yeniden", type(error).__name__)
                     first = None                 # silinen metin sayılmaz
+                    drafted, scanned = "", 0
                     yield "clear", {}
                     yield "status", {"text": "Bağlantı yenileniyor…"}
             tally.model_seconds += time.monotonic() - began
@@ -4374,10 +4390,12 @@ def main(argv: list[str] | None = None) -> None:
                     print(f"  · {data['text']}", flush=True)
                 elif event == "restart":
                     print(f"  ! {data['text']}", flush=True)
+                elif event == "verse":                       # S23.3
+                    print(f"  ◇ âyet akışta: {data['id']} ({time.time() - start:.1f} sn)", flush=True)
                 elif event == "error":
                     print("HATA:", data["message"])
                 elif event == "done":
-                    print(f"  denetim: {data['checks']}")
+                    print(f"  denetim: {data['checks']} ({time.time() - start:.1f} sn)")
                     print("\n" + data["markdown"] + "\n\nKaynaklar")
                     for s in data["sources"]:
                         print(f"[{s['n']}] {s.get('cite_as') or s['id']}" + (f"  ⚠ {s['problem']}" if s.get("problem") else ""))

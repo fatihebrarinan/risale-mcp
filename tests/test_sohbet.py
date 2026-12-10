@@ -1899,3 +1899,22 @@ def test_model_choice(library, tmp_path, monkeypatch):
     assert other.post("/sohbet/api/sor", json={"question": "q", "model": chosen}).status_code == 403
     assert other.post("/sohbet/api/sor", json={"question": "q", "model": sohbet.MODEL}).status_code == 403
     assert sohbet.split_model(chosen) == (sohbet.MODEL, "kapali") and sohbet.split_model("x") == ("x", None)
+
+
+@needs_db
+def test_verse_shown_while_streaming(library):
+    """S23.3: âyet işareti akışta tamamlanınca âyet ve meali hemen gelir (numarasız; parçalara bölünmüş işaret de,
+    aynı işaret bir kez); geçersiz işaret gelmez; İngilizce cevapta meal yok. Son biçim yine `done` ile."""
+    client = FakeClient([reply(text_block("Enfâl Sûresi'nde müminler şöyle anlatılır:\n\n[[kur"),
+                               text_block("an:8:2]]\n\nSonra [[kuran:999:1]] ve yine:\n\n[[kuran:8:2]]\n\nBitti."))])
+    events = run(sohbet.Chat(library, client), "Müminler nasıl anlatılır?")
+    verses = [d for e, d in events if e == "verse"]
+    assert [v["id"] for v in verses] == ["kuran:8:2"]
+    shown = verses[0]["markdown"]
+    assert shown.startswith("> ") and "[1]" not in shown and "Enfâl Sûresi, 8:2 · Türkiye Diyanet Vakfı meali" in shown
+    kinds = [e for e, _ in events]
+    assert kinds.index("verse") < kinds.index("done") and "[1]" in events[-1][1]["markdown"]
+    client = FakeClient([reply(text_block("The believers are described in this way, which the verse says:\n\n"
+                                          "[[kuran:8:2]]\n\nThat is all."))])
+    verses = [d for e, d in run(sohbet.Chat(library, client), "How are believers described?") if e == "verse"]
+    assert verses and "Diyanet" not in verses[0]["markdown"] and "Enfâl" in verses[0]["markdown"]

@@ -432,6 +432,18 @@ async function openPlace(button) {
   }
 }
 
+// S23.3: akışta satırda tek başına duran âyet işaretinin yerine âyet ve meali (sunucunun `verse` olayı); satır bitmeden
+// konmaz (ardından yazı gelirse işaret cümlenin içindedir, "◦" kalır). Son biçim ve numara `done` ile gelir.
+function withVerses(text, verses) {
+  if (!Object.keys(verses).length) return text;
+  const lines = text.split("\n");
+  return lines.map((line, i) => {
+    if (i === lines.length - 1) return line;
+    const m = line.match(/^[\s>*_]*\[\[(kuran:[^\[\]\s]+)\]\][\s*_.]*$/);
+    return m && verses[m[1]] ? `\n${verses[m[1]]}\n` : line;
+  }).join("\n");
+}
+
 function markdown(text, refs) {
   const lines = text.replace(/\r/g, "").split("\n");
   const out = [];
@@ -2254,12 +2266,13 @@ async function ask(question, resume = null) {
 
   let draft = "";
   let frame = 0;
+  const verses = {};                     // S23.3: akışta gelen âyet blokları (işaret -> numarasız Markdown)
   // Akışta yalnız değişen düğümler yenilenir (morph): bütün cevabı her karede yeniden yazmak alıntıların üzerindeki
   // fare rengini açıp kapatıyordu ve seçimi bozuyordu.
   const paint = () => {
     frame = 0;
     const t = document.createElement("template");
-    t.innerHTML = markdown(draft, null);
+    t.innerHTML = markdown(withVerses(draft, verses), null);
     morph(answer, t.content);
   };
   // saklanan konuşmanın geçmişini sunucu okur; geçici konuşmada tarayıcı gönderir
@@ -2288,6 +2301,9 @@ async function ask(question, resume = null) {
     if (event === "delta") {
       draft += data.text;
       status.hidden = true;
+      if (!frame) frame = requestAnimationFrame(paint);
+    } else if (event === "verse") {
+      verses[data.id] = data.markdown;
       if (!frame) frame = requestAnimationFrame(paint);
     } else if (event === "clear") { draft = ""; answer.innerHTML = ""; }
     else if (event === "restart") {

@@ -12,6 +12,10 @@ aralık kesilir ve söylenir). Sunucu:
 Böylece model Arapçayı kopyalamaz, meallerin adını karıştırmaz, kaynak gösterme şartı her cevapta yerine gelir. Meal
 birkaç âyeti birlikte tercüme etmişse (`first_ayah`..`last_ayah`) bir kez ve aralığıyla gösterilir. Yalnız sohbetin:
 MCP araçları ve talimatı değişmez.
+
+S23.3 (2026-12-11): âyet cevap bitmeden de görünür. Model işareti yazar yazmaz sunucu âyeti okur ve `verse` olayıyla
+numarasız bloğu gönderir (`block(v, None, lang)`, dil o ana kadarki metinden). Sayfa satırda tek başına duran işaretin
+yerine onu koyar, satır bitince. Numara, Kaynaklar ve son biçim yine denetimden sonra `done` ile gelir.
 """
 
 from __future__ import annotations
@@ -103,15 +107,16 @@ CUT_NOTE = {"en": "The first {n} verses of the requested range {start}-{end} are
             "ar": "عُرضت أول {n} آية من المدى المطلوب {start}-{end}."}
 
 
-def block(v: Verses, number: int, lang: str = "tr") -> str:
+def block(v: Verses, number: int | None, lang: str = "tr") -> str:
     """İşaretin yerine giren Markdown: Arapça alıntı bloğunda (sonunda kaynak numarası), altında meal. K29.2 (B18,
     kullanıcının kararı, 2026-12-06): meal yalnız okuyucunun dilinde varsa konur; bugün yalnız Türkçe (Vakıf), öbür
     dilde cevapta âyetin altında yalnız adresi durur (FE150: İngilizce cevapta Türkçe meal)."""
     arabic = " ".join(f"{text} ﴿{str(n).translate(DIGITS)}﴾" for n, text in v.ayahs)
+    tag = "" if number is None else f" [{number}]"          # S23.3: akışta numara henüz yok
     if lang != "tr":
         cut = (f"\n\n_({CUT_NOTE.get(lang, CUT_NOTE['en']).format(start=v.start, end=v.cut, n=MAX_AYAHS)})_"
                if v.cut else "")
-        return f"> {arabic} [{number}]\n\n{v.ref}{cut}"
+        return f"> {arabic}{tag}\n\n{v.ref}{cut}"
     if len(v.meals) == 1 and len(v.ayahs) == 1:
         # B16 Tur 22 (YS112): baştan sona tırnaklı meal (konuşma: "Ey Rabbim! … kat!") ikinci tırnak almaz (“"…"”)
         text = v.meals[0][2].strip()
@@ -122,7 +127,7 @@ def block(v: Verses, number: int, lang: str = "tr") -> str:
     shared = [f"{_span(a, b)}" for a, b, _ in v.meals if a != b]
     note = f" ({', '.join(shared)}. âyetler birlikte tercüme edilmiş.)" if shared else ""
     cut = (f"\n\n_(İstenen {v.start}-{v.cut} aralığının ilk {MAX_AYAHS} âyeti gösterildi.)_" if v.cut else "")
-    return f"> {arabic} [{number}]\n\n{v.ref} · {MEAL}: {meal}{note}{cut}"
+    return f"> {arabic}{tag}\n\n{v.ref} · {MEAL}: {meal}{note}{cut}"
 
 
 def source(v: Verses, number: int) -> dict:
