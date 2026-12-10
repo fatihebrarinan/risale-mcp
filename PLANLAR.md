@@ -85,7 +85,8 @@ Haber ve kararlar ilgili işin maddesine ya da "Bekleyen"e yazılır. `tests/tes
 `KAYIT.md` › "Sıradaki'nin notları".
 - **Şu an: S23** (sohbette hız ve akış: ilk görünen metnin ölçümü, paralel araçlar, akışta âyet). Sıra
   (2026-12-11): S23 → B22 → S26 → S24 → S13.19.6 → S27 → S25 → S28 (S28.1'in brief konuşması o adımda).
-- **Kullanıcıdan beklenen:** Âyinedâr'ın Instagram hesabının adresi (B22, S24). B19'dan: K5.2'nin kararı (şimdilik kalsın,
+- **Kullanıcıdan beklenen:** S23.2'nin okuması (`lab.ayinedar.org/s23-dusunme.html`: bugünkü, düşünme kapalı, yalnız
+  ilk tur; hangisi varsayılan olsun). Âyinedâr'ın Instagram hesabının adresi (B22, S24). B19'dan: K5.2'nin kararı (şimdilik kalsın,
   kullanıcı 2026-12-07: `bukhari/1` kısaltılmış rivayet künyesiz, kapsama eşiği ya da "kısım" kuralı, `KAYIT.md` ›
   B19). OpenRouter hesabının gizlilik ayarlarında girdi ve çıktı kaydının ve "OpenRouter Use of Inputs/Outputs"un kapalı kaldığı (gizlilik sayfası buna dayanır); E9/E10'un Yenilikler taslağı (`yenilikler/2026-12-02-siyer-ve-fikih`); A6'nın okuması (lab.ayinedar.org › Okumalar › `a6-orneklem`: her tefsirden 6 lemma ve
   Elmalılı'dan 12 paragraf); `b3-sinir-kor` okuması artık gerekmiyor (model bölmesi bırakıldı). İki duyuru taslağı okunup yayımlanır (önizleme lab.ayinedar.org › Okumalar › Yazı
@@ -147,7 +148,9 @@ Tefsir verisine D5 kuyruğu durunca tek dokunuş (B3, E6): D5 2026-11-30'da bitt
     kazanç 0,1 sn). Model araç turlarında da düşünüyor (OpenRouter'da `effort: low` düşünmeyi kapatmıyor; kapatan
     `thinking: {"type": "disabled"}`). `SOHBET_DUSUNME`: `acik` (bugünkü, varsayılan), `kapali`, `ilk` (yalnız ilk
     tur düşünür). Aynı 26 soru iki ayarla, süreler ölçülür, kullanıcı cevapları bugünküyle yan yana okur
-    (lab.ayinedar.org); varsayılan onun kararıyla değişir.
+    (lab.ayinedar.org); varsayılan onun kararıyla değişir. **Ölçü** (2026-12-11, `KAYIT.md` › S23.2): ilk metin
+    medyanı bugün 35 sn, kapalı ve ilk turda 15 sn; toplam 59 / 38 / 41 sn; uzunluk, kaynak sayısı ve doğrulanamayan
+    alıntı benzer. Okuma `lab.ayinedar.org/s23-dusunme.html`.
   - S23.3 **Akışta âyet:** model âyeti yazmaz, `[[kuran:8:2]]` işareti koyar; işaret bugün cevap bitene kadar "◦"
     görünür (`sohbet.js` `markdown(draft, null)`), âyet ve Vakıf meali `check()`'ten sonra `done` ile gelir. İşaret
     akışta tamamlanınca âyet bloğu hemen gösterilir (yalnız veritabanı okuması, model yok).

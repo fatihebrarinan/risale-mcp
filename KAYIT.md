@@ -528,6 +528,30 @@ ve sırası `docs/tefsir-pilot-degerlendirme.md` "Nihai adım listesi"nde.
 
 #### Kimlikli işler (2026-11-09'dan sonra)
 
+**S23.2: düşünme denemesi** (2026-12-11, dal `worktree-erisim-plani`, `e89495b`; kullanıcının okumasını bekler).
+- **Yoklama:** OpenRouter'ın Anthropic uyumlu adresinde DeepSeek Flash her turda düşünme bloğu üretiyor; bugünkü
+  `output_config.effort: low` onu kapatmıyor, `reasoning.effort: none|minimal` ve `reasoning.enabled: false` da
+  değiştirmiyor; kapatan tek parametre `thinking: {"type": "disabled"}`.
+- **Kod:** `Settings.thinking` (`SOHBET_DUSUNME`: `acik` varsayılan, istek bugünkü gibi; `kapali`; `ilk` yalnız ilk
+  tur düşünür), `_params` tur numarasını alır. `olc` klasörü ayarı adında taşır. Test `test_thinking_setting`.
+  `scripts/s12-karsilastir.py`: beklenen bölümü olmayan set (genel), `--baslik`, `--aciklama`.
+- **Ölçü** (S23.1 ile aynı 26 soru ve ayar; medyanlar; dökümler `data/interim/golden/20261211-0154…-dusunme-kapali`,
+  `…0157…-dusunme-ilk`, worktree'nin `data/`'sı):
+
+  | | Bugünkü | Kapalı | İlk tur |
+  |---|---|---|---|
+  | İlk metin | 35 sn | 15 sn | 15 sn |
+  | İlk metin %90 | 50 sn | 31 sn | 33 sn |
+  | Toplam | 59 sn | 38 sn | 41 sn |
+  | Çıktı tokenı | 6.100 | 3.500 | 3.700 |
+  | Cevap (karakter) | 8.065 | 8.416 | 8.988 |
+  | Kaynak | 13 | 15 | 14 |
+  | Doğrulanamayan (26 cevapta) | 1 | 1 | 1 |
+  | Maliyet (26 soru) | 0,138 $ | 0,119 $ | 0,116 $ |
+
+  Kalite kullanıcının yan yana okumasıyla: `https://lab.ayinedar.org/s23-dusunme.html` (üç sütun, adları gizleme ve
+  tercih düğmeleri).
+
 **S23.1: cevabın süreleri ölçülür** (2026-12-11, dal `worktree-erisim-plani`, `98c34fc`; yayında değil).
 - **Kod:** `sohbet.Tally` soru başından saniye tutar: kalan metnin ilk parçası (`first_text`, son model turunun ilk
   `delta`'sı; araç isteyen turun metni `clear` ile silindiği için okuyucunun okumaya başladığı an), model, araç ve

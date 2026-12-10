@@ -79,6 +79,7 @@ def collect(run_dir: Path, questions: dict, checkers: dict) -> dict:
         q = questions.get(path.stem)
         if q is None:
             continue
+        q = {"sections": [], **q}             # S23.2: genel setin sorularında beklenen bölüm yok
         if multi:
             checker = checkers.setdefault("multi", golden.MultiChecker())
         else:
@@ -107,6 +108,13 @@ def summary(rows: list[dict]) -> dict:
             "nocite": sum(not r["cite"] for r in rows),
             "seconds": sum(r["seconds"] for r in rows) / n, "cost": sum(r["cost"] for r in rows) / n,
             "failures": sum(bool(r["failure"]) for r in rows)}
+
+
+LEAD = """Sohbet sayfası (S12) için model seçimi. Her model aynı altın soruları yalnız Risale eklentisiyle
+(yayındaki veri) cevapladı. Ölçüler otomatiktir: <strong>atıf</strong> cevaptaki atıfların kaçının veritabanında
+doğrulandığı, <strong>beklenen bölüm</strong> sorunun asıl yerini okuyup okumadığı, <strong>cite</strong> atıf aracını
+çağırıp çağırmadığı; maliyet abonelikteki eşdeğer API fiyatıdır. Asıl ölçü sizin okumanız: her sorunun altında
+hangisini daha iyi bulduğunuzu işaretleyin; tercihleriniz bu tarayıcıda saklanır."""
 
 
 CSS = """
@@ -190,7 +198,8 @@ arrange(); tally();
 """
 
 
-def page(runs: list[tuple[str, Path, dict]], questions: dict) -> str:
+def page(runs: list[tuple[str, Path, dict]], questions: dict, title: str | None = None, heading: str | None = None,
+         lead: str | None = None) -> str:
     site = _site()
     ids = [q for q in questions if all(q in data for _, _, data in runs)]   # her modelin cevapladığı sorular
     keys = {f"m{i}": label for i, (label, _, _) in enumerate(runs)}
@@ -240,15 +249,13 @@ def page(runs: list[tuple[str, Path, dict]], questions: dict) -> str:
             f'<textarea placeholder="Notunuz (isteğe bağlı)"></textarea></div></section>')
     nav = "".join(f'<a href="#{q}">{q}</a>' for q in ids)
     data = {"id": "-".join(p.name for _, p, _ in runs), "names": keys}
+    title, heading = title or "S12.1 · Modeller yan yana", heading or "Aynı soru, farklı modeller"
+    lead = html.escape(lead) if lead else LEAD
     return f"""<!doctype html><html lang="tr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
-<title>S12.1 · Modeller yan yana</title><style>{CSS}</style></head><body>
-<header class=top><h1>Aynı soru, farklı modeller</h1>
-<p class=lead>Sohbet sayfası (S12) için model seçimi. Her model aynı altın soruları yalnız Risale eklentisiyle
-(yayındaki veri) cevapladı. Ölçüler otomatiktir: <strong>atıf</strong> cevaptaki atıfların kaçının veritabanında
-doğrulandığı, <strong>beklenen bölüm</strong> sorunun asıl yerini okuyup okumadığı, <strong>cite</strong> atıf aracını
-çağırıp çağırmadığı; maliyet abonelikteki eşdeğer API fiyatıdır. Asıl ölçü sizin okumanız: her sorunun altında
-hangisini daha iyi bulduğunuzu işaretleyin; tercihleriniz bu tarayıcıda saklanır.</p></header>
+<title>{html.escape(title)}</title><style>{CSS}</style></head><body>
+<header class=top><h1>{html.escape(heading)}</h1>
+<p class=lead>{lead}</p></header>
 <main>
 <table class=sum><thead><tr><th>Model</th><th>Soru</th><th>Doğrulanan atıf</th><th>Beklenen bölüm okundu</th>
 <th>Araç (ort.)</th><th>Araç hatası</th><th>cite'sız cevap</th><th>Süre (ort.)</th><th>Maliyet (ort.)</th></tr></thead>
@@ -267,6 +274,8 @@ def main() -> None:
     ap.add_argument("--gonder", action="store_true")
     ap.add_argument("--set", type=Path, help="başka soru seti (S20.2: tests/golden/yorum_sorular.json)")
     ap.add_argument("--cikti", type=Path, help=f"sayfanın yolu (varsayılan {OUT.relative_to(ROOT)})")
+    ap.add_argument("--baslik", help="S23.2: sayfanın başlığı (varsayılan S12'ninki)")
+    ap.add_argument("--aciklama", help="S23.2: başlığın altındaki açıklama, düz metin (varsayılan S12'ninki)")
     args = ap.parse_args()
     labels = dict(e.split("=", 1) for e in args.etiket)
     questions = {q["id"]: q for q in (golden.load_questions(args.set) if args.set else golden.load_questions())}
@@ -282,7 +291,7 @@ def main() -> None:
         runs.append((label, run_dir.resolve(), collect(run_dir, questions, checkers)))
         print(f"{label}: {len(runs[-1][2])} soru ({run_dir.name})")
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(page(runs, questions), encoding="utf-8")
+    out.write_text(page(runs, questions, args.baslik, args.baslik, args.aciklama), encoding="utf-8")
     print(f"sayfa: {out}")
     if args.gonder:
         subprocess.run([str(ROOT / "scripts" / "taslak-gonder.sh"), str(out)], check=True)
