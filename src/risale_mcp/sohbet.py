@@ -38,8 +38,9 @@ Kullanıcının kararları (2026-11-25, `PLANLAR.md` S12): yalnız Risale, model
   `SOHBET_MODEL` (D17.8: DeepSeek Flash OpenRouter'dan, `or-flash`, anahtarı `OPENROUTER_API_KEY`; önce Haiku 5.5),
   çaba `SOHBET_EFFORT` (low; D17.4), talimat `SOHBET_TALIMAT` (varsayılan hafif, D17.2; `bugunku` eskisi). Gizlilik
   sayfalarının saymadığı sağlayıcının modeli (`deepseek-*` doğrudan, `gpt-*`) varsayılan olamaz, `serve` reddeder
-  (`SERVE_PROVIDERS`, `saglayici.py`). Arapçanın Türkçesi Haiku'da kalır (`tercume.MODEL`). İzinli hesap (`SOHBET_MODEL_SECEN`) cevabın modelini sayfada seçer
-  (`CHOOSABLE`, D17.6); seçilen model tura (`turns.model`) ve kullanım satırına yazılır. `golden` ölçümü aboneliği kullanır, anahtarı alt sürece
+  (`SERVE_PROVIDERS`, `saglayici.py`). Arapçanın Türkçesi Haiku'da kalır (`tercume.MODEL`). İzinli hesap (`SOHBET_MODEL_SECEN`) sayfada seçer
+  (`CHOOSABLE`, D17.6); S23.2'den beri seçim modelin düşünmesidir (`or-flash+kapali`, `split_model`, `SOHBET_DUSUNME`
+  öbür herkes için), seçilen ad tura (`turns.model`) ve kullanım satırına yazılır. `golden` ölçümü aboneliği kullanır, anahtarı alt sürece
   geçirmez.
 - **Hesapsız soru** (S17.2): girişsiz kök adres sohbeti açar; kimlik rastgele çerez `sohbet_misafir` (30 gün),
   `usage.email` o gün `misafir:<özet>`, sonra `misafir` (`forget_guests`). Sınırlar `Limits.guest_*`: tarayıcı başına
@@ -146,8 +147,16 @@ OPENROUTER_FEE = 1.055
 CACHE_WRITE, CACHE_READ = 1.25, 0.10
 # D17.6 (kullanıcının kararı, 2026-12-05): izinli hesap (`SOHBET_MODEL_SECEN`) cevabı hangi modelle alacağını seçer;
 # öbür herkes varsayılanla (`MODEL`) sorar, sorusu Anthropic dışına gitmez. Sıra sayfadaki sıradır.
-CHOOSABLE = {"claude-haiku-5-5": "Haiku", "deepseek-flash": "DeepSeek Flash",
-             "or-flash": "DeepSeek Flash (OpenRouter)", "gpt-6-luna": "GPT-6 Luna"}     # D17.7
+# S23.2 (kullanıcının kararı, 2026-12-11): pencere artık model değil düşünme seçer, varsayılan modelle; seçim
+# `<model>+<ayar>` (`Settings.thinking`, `split_model`), tura ve kullanım satırına bu adla yazılır (`sohbet usage`
+# süreleri ayara göre ayırır). Eski seçenekler: Haiku, DeepSeek Flash, GPT-6 Luna (D17.6, D17.7).
+CHOOSABLE = {MODEL: "Düşünme açık", f"{MODEL}+ilk": "Yalnız ilk adım düşünür", f"{MODEL}+kapali": "Düşünme kapalı"}
+
+
+def split_model(model: str) -> tuple[str, str | None]:
+    """S23.2: `or-flash+kapali` -> (`or-flash`, `kapali`); ayarsız ad (model, None)."""
+    base, _, thinking = model.partition("+")
+    return base, thinking or None
 # Anthropic dışında önbelleğe yazma ek ücretsiz; okuma oranı modelin kendi fiyatından (0,003/0,15; 0,022/0,66; 0,01/0,10)
 CACHE_RATES = {"deepseek-flash": (1.0, 0.02), "deepseek-v4-pro": (1.0, 1 / 30), "gpt-6-luna": (1.0, 0.10),
                "or-flash": (1.0, 0.03), "or-flash-deepinfra": (1.0, 0.03), "or-flash-cohere": (1.0, 0.0556),
@@ -2442,12 +2451,12 @@ class Chat:
         return self.clients[model]
 
     def _params(self, tools: list[dict], messages: list[dict], system: str | None = None,
-                model: str | None = None, round_no: int = 0) -> dict:
+                model: str | None = None, round_no: int = 0, thinking: str | None = None) -> dict:
         params = {"model": model or self.settings.model, "max_tokens": MAX_TOKENS,
                   "system": [{"type": "text", "text": system or self.system, "cache_control": {"type": "ephemeral"}}],
                   "tools": tools, "messages": messages, "cache_control": {"type": "ephemeral"},
                   "output_config": {"effort": self.settings.effort}}
-        mode = self.settings.thinking
+        mode = thinking or self.settings.thinking
         if mode == "kapali" or (mode == "ilk" and round_no > 0):       # S23.2
             params["thinking"] = {"type": "disabled"}
         return params
@@ -2737,11 +2746,11 @@ class Chat:
                 return
             yield "status", {"text": THINKING_LATER if tally.calls else THINKING_FIRST}
             message, began, first = None, time.monotonic(), None
+            model, thinking = split_model(tally.model or self.settings.model)      # S23.2: seçilen düşünme
             for attempt in range(STREAM_ATTEMPTS):
                 try:
-                    model = tally.model or self.settings.model
                     async with self.client_for(model).messages.stream(
-                            **self._params(tools, messages, system, model, tally.rounds)) as stream:
+                            **self._params(tools, messages, system, model, tally.rounds, thinking)) as stream:
                         async for event in stream:
                             if event.type == "text" and event.text:
                                 if first is None:
@@ -2758,7 +2767,7 @@ class Chat:
                     yield "clear", {}
                     yield "status", {"text": "Bağlantı yenileniyor…"}
             tally.model_seconds += time.monotonic() - began
-            tally.add(tally.model or self.settings.model, message.usage)
+            tally.add(model, message.usage)
             messages.append({"role": "assistant", "content": message.content})
             uses = [b for b in message.content if b.type == "tool_use"]
             if message.stop_reason == "refusal":
@@ -3181,7 +3190,8 @@ class Limits:
         if email not in self.choosers:
             return []
         from risale_mcp.saglayici import KEYS, provider
-        return [{"id": m, "label": label} for m, label in CHOOSABLE.items() if os.environ.get(KEYS[provider(m)])]
+        return [{"id": m, "label": label} for m, label in CHOOSABLE.items()
+                if os.environ.get(KEYS[provider(split_model(m)[0])])]
 
 
 TZ = "Europe/Istanbul"

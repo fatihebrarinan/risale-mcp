@@ -2578,7 +2578,8 @@ $("rehber-bildirim-basla").addEventListener("click", () => startTour());
 $("rehber-bildirim-kapat").addEventListener("click", dismissTourNotice);
 $("rehber-bildirim-sonra").addEventListener("click", dismissTourNotice);
 
-// ------------------------------------------------------------ model seçimi (D17.6)
+// ------------------------------------------------------------ model seçimi (D17.6), S23.2'den beri düşünme seçimi
+// (seçenekler sunucudan: varsayılan model, `+ilk`, `+kapali`; bu kod değişmedi)
 
 // Yalnız izinli hesapta (`SOHBET_MODEL_SECEN`): sunucu `durum`da seçilebilen modelleri verir; seçim tarayıcıda
 // hatırlanır, her soruyla gider, cevabın altına model, süre ve yaklaşık maliyet yazılır.

@@ -1864,36 +1864,38 @@ def test_d17_2_hadith_file_counts_as_read_in_the_earlier_note():
 
 @needs_db
 def test_model_choice(library, tmp_path, monkeypatch):
-    """D17.6: yalnız izinli hesap modeli seçer; seçilen modelin istemcisi ve fiyatı, tura ve kullanım satırına yazılır."""
+    """D17.6, S23.2: yalnız izinli hesap seçer; seçenekler varsayılan modelin düşünme ayarlarıdır. Seçilen ayar
+    isteğe gider (araç turunda düşünme kapalı), istemci varsayılan modelinkidir, tura ve kullanım satırına ayarlı ad
+    yazılır."""
     from starlette.testclient import TestClient
     from risale_mcp.sohbet_hesap import Config, LogMailer, Store
-    monkeypatch.setenv("ANTHROPIC_API_KEY", "x")
-    monkeypatch.setenv("DEEPSEEK_API_KEY", "x")
-    monkeypatch.setenv("OPENAI_API_KEY", "")
-    monkeypatch.setenv("OPENROUTER_API_KEY", "")
+    monkeypatch.setenv("OPENROUTER_API_KEY", "x")
     store = Store(tmp_path / "s.db")
     for email in ("a@b.co", "c@d.co"):
         code, _ = store.new_code(email, 10)
         store.redeem(email, code, "uzun-bir-parola")
-    default, chosen = FakeClient([]), FakeClient([reply(text_block(f'> "{TEXT_32}" [[{C32}]]'))])
-    chat = sohbet.Chat(library, default, Config())
-    chat.clients["deepseek-flash"] = chosen
+    client = FakeClient([reply(tool_block("t1", "list_works", {}), stop="tool_use"),
+                         reply(text_block(f'> "{TEXT_32}" [[{C32}]]'))])
+    chat = sohbet.Chat(library, client, Config())
     limits = sohbet.Limits(choosers=frozenset({"a@b.co"}))
     app = sohbet.build(chat, store, LogMailer(tmp_path / "e.log"), Config(), limits)
     web = TestClient(app, base_url="https://testserver")
     web.cookies.set("sohbet_oturum", store.open_session("a@b.co"))
     status = web.get("/sohbet/api/durum").json()
-    assert [m["id"] for m in status["models"]] == ["claude-haiku-5-5", "deepseek-flash"]     # Luna'nın anahtarı yok
+    chosen = f"{sohbet.MODEL}+kapali"
+    assert [m["id"] for m in status["models"]] == [sohbet.MODEL, f"{sohbet.MODEL}+ilk", chosen]
     assert status["model"] == sohbet.MODEL
     assert web.post("/sohbet/api/sor", json={"question": "q", "model": "gpt-6-luna"}).status_code == 403
-    r = web.post("/sohbet/api/sor", json={"question": "Dokuzuncu Hakikat?", "model": "deepseek-flash"})
-    assert '"model": "deepseek-flash"' in r.text and '"seconds": ' in r.text
-    assert chosen.calls and chosen.calls[0]["model"] == "deepseek-flash" and not default.calls
-    assert store._run("SELECT model FROM usage")[0]["model"] == "deepseek-flash"
+    r = web.post("/sohbet/api/sor", json={"question": "Dokuzuncu Hakikat?", "model": chosen})
+    assert f'"model": "{chosen}"' in r.text and '"seconds": ' in r.text
+    assert [c["model"] for c in client.calls] == [sohbet.MODEL] * 2
+    assert all(c.get("thinking") == {"type": "disabled"} for c in client.calls)
+    assert store._run("SELECT model FROM usage")[0]["model"] == chosen
     ident = web.get("/sohbet/api/konusmalar").json()["conversations"][0]["id"]
-    assert web.get("/sohbet/api/konusma", params={"id": ident}).json()["turns"][0]["model"] == "deepseek-flash"
+    assert web.get("/sohbet/api/konusma", params={"id": ident}).json()["turns"][0]["model"] == chosen
     other = TestClient(app, base_url="https://testserver")
     other.cookies.set("sohbet_oturum", store.open_session("c@d.co"))
     assert "models" not in other.get("/sohbet/api/durum").json()
-    assert other.post("/sohbet/api/sor", json={"question": "q", "model": "deepseek-flash"}).status_code == 403
+    assert other.post("/sohbet/api/sor", json={"question": "q", "model": chosen}).status_code == 403
     assert other.post("/sohbet/api/sor", json={"question": "q", "model": sohbet.MODEL}).status_code == 403
+    assert sohbet.split_model(chosen) == (sohbet.MODEL, "kapali") and sohbet.split_model("x") == ("x", None)
