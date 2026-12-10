@@ -137,7 +137,8 @@ Tefsir verisine D5 kuyruğu durunca tek dokunuş (B3, E6): D5 2026-11-30'da bitt
 | 11 | B12 | Anlamsal dizinin bellekteki Python yapılarını sıkıştırmak (sunucunun belleği daralırsa öne alınır) | |
 
 - B22 **Sohbette ve sitelerde küçük düzeltmeler** (kullanıcının kararı, 2026-12-11; tek yayın, `risale-kod`: Caddy
-  de gider). 2026-12-11 dalda yapıldı: (1), (2), (4), (5), (6); (3) adresi bekler.
+  de gider). (1), (2), (4), (5), (6) yayında (`a244925`, 2026-12-11; simgeler adresinden denetlendi: connect.
+  Âyinedâr'ınki, risalemcp.com yeşil); (3) adresi bekler.
   - (1) Kaynaklar panelinde Vakıf meali okunur olur: bugün `#metin-govde .meal` `.88rem`, `--muted` renk, yazı
     tipinde önce Arapça font (`sohbet.css`); metnin boyu ve rengiyle. **Yapıldı:** yalnız Vakıf meali (`meal vakif`),
     Risale'deki nâşir mealleri küçük kalır; tarayıcıda görüldü.
