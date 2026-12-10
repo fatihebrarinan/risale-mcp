@@ -84,8 +84,8 @@ süren**. Biten adım buraya yazılmaz ("Son adım", "Önceki adım" yok): "Bite
 Haber ve kararlar ilgili işin maddesine ya da "Bekleyen"e yazılır. `tests/test_planlar.py` denetler. Eski notlar
 `KAYIT.md` › "Sıradaki'nin notları".
 - **Şu an: S23** (sohbette hız ve akış: ilk görünen metnin ölçümü, paralel araçlar, akışta âyet). Sıra
-  (2026-12-11): S23 → B22 → S26 → S24 → S13.19.6 → S27 → S25 → S28; S28.1 (brief) sıradan bağımsız, kullanıcı istediğinde.
-- **Kullanıcıdan beklenen:** Âyinedâr'ın Instagram hesabının adresi (B22, S24); S28.1 için brief'in açık maddeleri. B19'dan: K5.2'nin kararı (şimdilik kalsın,
+  (2026-12-11): S23 → B22 → S26 → S24 → S13.19.6 → S27 → S25 → S28 (S28.1'in brief konuşması o adımda).
+- **Kullanıcıdan beklenen:** Âyinedâr'ın Instagram hesabının adresi (B22, S24). B19'dan: K5.2'nin kararı (şimdilik kalsın,
   kullanıcı 2026-12-07: `bukhari/1` kısaltılmış rivayet künyesiz, kapsama eşiği ya da "kısım" kuralı, `KAYIT.md` ›
   B19). OpenRouter hesabının gizlilik ayarlarında girdi ve çıktı kaydının ve "OpenRouter Use of Inputs/Outputs"un kapalı kaldığı (gizlilik sayfası buna dayanır); E9/E10'un Yenilikler taslağı (`yenilikler/2026-12-02-siyer-ve-fikih`); A6'nın okuması (lab.ayinedar.org › Okumalar › `a6-orneklem`: her tefsirden 6 lemma ve
   Elmalılı'dan 12 paragraf); `b3-sinir-kor` okuması artık gerekmiyor (model bölmesi bırakıldı). İki duyuru taslağı okunup yayımlanır (önizleme lab.ayinedar.org › Okumalar › Yazı
@@ -130,7 +130,7 @@ Tefsir verisine D5 kuyruğu durunca tek dokunuş (B3, E6): D5 2026-11-30'da bitt
 | 5 | S13.19.6 | Cevap uzunluğu: kısa ya da ayrıntılı | S13 (9) |
 | 6 | S27 | Kütüphane sayfası: katalogdan bütün eserler, sayılar oraya bağlanır | |
 | 7 | S25 | Ana ekrana ekleme rehberi (cihaza göre adımlar) | |
-| 8 | S28 | Sitelerin baştan yenilenmesi: görsel kimlik ve tasarım (S28.1 brief, sıradan bağımsız) | |
+| 8 | S28 | Sitelerin baştan yenilenmesi: görsel kimlik ve tasarım (ilk alt adım S28.1: brief'i netleştirmek) | |
 | 9 | B20 | DeepSeek ile okuma turları (B16'nın düzeni, yalnız sohbet yolu; Tur 1–2 yayında 2026-12-07, sonraki turlar kullanıcı isteyince) | |
 | 10 | E8 | Külliyatın Arapça tercümesi (İhsan Kasım; risaleoku'nun izni, 2026-11-23): ayrıştırma, bölüm eşlemesi, Sîret-i Zâtiyye mecmua, Arapça arama | |
 | 11 | S13.20 | Arapça ve İngilizce arayüz (E8'in ehil okuyucusu ikisini birlikte sınar) | S13 (10) |
@@ -190,7 +190,7 @@ Tefsir verisine D5 kuyruğu durunca tek dokunuş (B3, E6): D5 2026-11-30'da bitt
   "Ayinedar – Logo ve Görsel Kimlik Brief'i". Brief'teki "bir dellal gibi kaynakları tanıtıyor" kalır (kullanıcının
   kararı: Risale-i Nur'un ve Peygamber Efendimiz'in (asm) dellâllığı ayrı, bu da bir nevi dellâllık); "Kur'ân'ın
   âyinedârı" denmez kuralı yerinde.
-  - S28.1 **Brief'i netleştirmek** (sıradan bağımsız, kullanıcı istediğinde): açık maddeler: yazı tipi şartları
+  - S28.1 **Brief'i netleştirmek** (kullanıcının kararı, 2026-12-11: o adıma gelince konuşulur): açık maddeler: yazı tipi şartları
     (kendi sunucumuzdan, açık lisans, Türkçe harfler ve harekeli Arapça, Kur'ân'ın Türk hattı), erişilebilirlik
     (AA kontrastı, temalar), logoda âyet, Besmele ya da Lafzatullah olmaması, yapay zekâyı âlim ya da hoca gibi
     gösteren unsurlar, Instagram ölçüleri ve alıntı kartı, Arapça ve İngilizce arayüzde ad (S13.20), bütçe, takvim,
