@@ -528,6 +528,20 @@ ve sırası `docs/tefsir-pilot-degerlendirme.md` "Nihai adım listesi"nde.
 
 #### Kimlikli işler (2026-11-09'dan sonra)
 
+**S23.4: geçici Kaynaklar** (2026-12-11, dal `worktree-erisim-plani`).
+- **Kod:** `Chat._loop` turun metninde tamamlanan her `[[…]]` işaretini ilk görünüş sırasıyla geçici numaralar
+  (`check`'in sırasıyla: aynı kimlik aynı numara) ve `source` olayı gönderir (`Chat._provisional`: Risale'de bölüm ya
+  da `checker.sources` alıntısız, denetimsiz; âyette `ayet_isareti`; öbür kütüphanede kendi `cite`'ı, yalnız bu
+  soruda açıksa, 10 sn sınırla). Tanınmayan işaret numara almaz. Araç isteyen turun metni silindiği için (`clear`)
+  numaralar her tur yeniden başlar. S23.3'ün `verse` olayı artık numarasını taşır. Sayfa (`sohbet.js`):
+  `numberSources(turns)` geçici turu da katar, metindeki işaret "◦" yerine geçici numarayı gösterir, cevabın altında
+  "Kaynaklar · Cevap bitince denetlenip kesinleşir." listesi ve panel güncellenir; `done`, `clear`, `restart` ya da
+  hata gelince geçici hâl kalkar. `sohbet sor` geçici kaynakları saniyesiyle basar. Testler
+  `test_verse_shown_while_streaming`, `test_provisional_numbers_restart_after_tool_round`.
+- **Tarayıcıda deneme** (yerel sunucu, düşünme kapalı, iki soruluk konuşma, ikincisi "Bu âyetle ilgili bir hadis var
+  mı?"): metin 16. saniyede başladı, geçici numaralar konuşmanın numarasından sürdü (9–13, panel de), 26,7. saniyede
+  kesin liste aynı 9–13 ve bir [14] (denetimin ayrı numara verdiği kaynak).
+
 **S23.3: akışta âyet** (2026-12-11, dal `worktree-erisim-plani`).
 - **Kod:** `Chat._loop` turun metninde tamamlanan `[[kuran:…]]` işaretini arar (parçalara bölünmüş işaret de), her
   işaret için bir kez `verse` olayı gönderir: `ayet_isareti.block(v, None, lang)`, numarasız, dil o ana kadarki
@@ -537,8 +551,8 @@ ve sırası `docs/tefsir-pilot-degerlendirme.md` "Nihai adım listesi"nde.
   `test_verse_shown_while_streaming`.
 - **Deneme** (gerçek model, düşünme kapalı, "Âyetü'l-Kürsî'nin ilk cümlesi Risale-i Nur'da nasıl açıklanır?"): âyet
   ve meali 18,6. saniyede, cevabın tamamı 63,1. saniyede; okuyucu âyeti 44 saniye önce görür.
-- **Yayın:** 2026-12-11'de `yayin.sh sohbet` durdu: sunucudaki `0240bb4` ile master arasında B19.6'nın sohbet dışı
-  kodu var (`library.py`, `build_db.py`, `hadis_turkce_okuma.py`), betik `risale-kod` ister.
+- **Yayın:** `yayin.sh sohbet` durdu (sunucudaki `0240bb4` ile master arasında B19.6'nın sohbet dışı kodu), kullanıcının
+  onayıyla `risale-kod` ile gitti (`ee7d455`, 2026-12-11; 97 çağrıda fark yok). S23.1, S23.2 ve B19.6 da onunla.
 
 **S23.2: düşünme denemesi** (2026-12-11, dal `worktree-erisim-plani`, `e89495b`; kullanıcının okumasını bekler).
 - **Yoklama:** OpenRouter'ın Anthropic uyumlu adresinde DeepSeek Flash her turda düşünme bloğu üretiyor; bugünkü

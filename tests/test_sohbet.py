@@ -1903,18 +1903,39 @@ def test_model_choice(library, tmp_path, monkeypatch):
 
 @needs_db
 def test_verse_shown_while_streaming(library):
-    """S23.3: âyet işareti akışta tamamlanınca âyet ve meali hemen gelir (numarasız; parçalara bölünmüş işaret de,
-    aynı işaret bir kez); geçersiz işaret gelmez; İngilizce cevapta meal yok. Son biçim yine `done` ile."""
-    client = FakeClient([reply(text_block("Enfâl Sûresi'nde müminler şöyle anlatılır:\n\n[[kur"),
-                               text_block("an:8:2]]\n\nSonra [[kuran:999:1]] ve yine:\n\n[[kuran:8:2]]\n\nBitti."))])
+    """S23.3, S23.4: işaret akışta tamamlanınca geçici kaynağı (`source`, ilk görünüş sırasıyla numara) ve âyetse âyetin
+    kendisi (`verse`, aynı numarayla) hemen gelir; parçalara bölünmüş işaret de, aynı işaret bir kez; geçersiz işaret
+    ve açık olmayan kütüphanenin işareti numara almaz; İngilizce cevapta meal yok. Numaralar denetimdekiyle aynı."""
+    client = FakeClient([reply(text_block(f"Metin şöyle der:\n\n> \"{TEXT_32}\" [[{C32}]]\n\nEnfâl Sûresi'nde:\n\n[[kur"),
+                               text_block(f"an:8:2]]\n\nSonra [[kuran:999:1]] [[hadis:bukhari/1]] ve yine [[{C32}]]."
+                                          "\n\nBitti."))])
     events = run(sohbet.Chat(library, client), "Müminler nasıl anlatılır?")
+    sources = [d for e, d in events if e == "source"]
+    assert [(s["n"], s["mark"]) for s in sources] == [(1, C32), (2, "kuran:8:2")]
+    assert sources[0]["cite_as"].startswith("Sözler › Onuncu Söz") and sources[0]["source_name"]
+    assert sources[1]["library"] == "kuran" and sources[1]["cite_as"] == "Enfâl Sûresi, 8:2"
     verses = [d for e, d in events if e == "verse"]
     assert [v["id"] for v in verses] == ["kuran:8:2"]
     shown = verses[0]["markdown"]
-    assert shown.startswith("> ") and "[1]" not in shown and "Enfâl Sûresi, 8:2 · Türkiye Diyanet Vakfı meali" in shown
+    assert shown.startswith("> ") and " [2]\n" in shown and "Enfâl Sûresi, 8:2 · Türkiye Diyanet Vakfı meali" in shown
     kinds = [e for e, _ in events]
-    assert kinds.index("verse") < kinds.index("done") and "[1]" in events[-1][1]["markdown"]
+    done = events[-1][1]
+    assert kinds.index("verse") < kinds.index("done")
+    assert [(s["n"], s["id"]) for s in done["sources"]] == [(1, C32), (2, "kuran:8:2")]
     client = FakeClient([reply(text_block("The believers are described in this way, which the verse says:\n\n"
                                           "[[kuran:8:2]]\n\nThat is all."))])
     verses = [d for e, d in run(sohbet.Chat(library, client), "How are believers described?") if e == "verse"]
     assert verses and "Diyanet" not in verses[0]["markdown"] and "Enfâl" in verses[0]["markdown"]
+
+
+@needs_db
+def test_provisional_numbers_restart_after_tool_round(library):
+    """S23.4: araç isteyen turun metni sayfada silinir (`clear`); son turun numaraları yine 1'den başlar."""
+    client = FakeClient([reply(text_block("Önce [[kuran:8:2]] okuyalım."), tool_block("t1", "get_passage", {"id": C32}),
+                               stop="tool_use"),
+                         reply(text_block(f'> "{TEXT_32}" [[{C32}]]'))])
+    events = run(sohbet.Chat(library, client), "Dokuzuncu Hakikat ne der?")
+    cleared = max(i for i, (e, _) in enumerate(events) if e == "clear")
+    late = [d for e, d in events[cleared:] if e == "source"]
+    assert [(s["n"], s["mark"]) for s in late] == [(1, C32)]
+    assert [s["id"] for s in events[-1][1]["sources"]] == [C32]

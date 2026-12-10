@@ -83,10 +83,10 @@ Sıra kullanıcının kararıdır. Sıranın ve "Sıradaki"nin tarihli geçmiş 
 süren**. Biten adım buraya yazılmaz ("Son adım", "Önceki adım" yok): "Biten"e tek satır, ayrıntısı `KAYIT.md`'ye.
 Haber ve kararlar ilgili işin maddesine ya da "Bekleyen"e yazılır. `tests/test_planlar.py` denetler. Eski notlar
 `KAYIT.md` › "Sıradaki'nin notları".
-- **Şu an: S23** (sohbette hız ve akış: ilk görünen metnin ölçümü, paralel araçlar, akışta âyet). Sıra
-  (2026-12-11): S23 → B22 → S26 → S24 → S13.19.6 → S27 → S25 → S28 (S28.1'in brief konuşması o adımda).
-- **Kullanıcıdan beklenen:** S23.2: kendi hesabında düşünme penceresiyle denemek (açık, yalnız ilk adım, kapalı),
-  kanaat oluşunca varsayılan kararı. Âyinedâr'ın Instagram hesabının adresi (B22, S24). B19'dan: K5.2'nin kararı (şimdilik kalsın,
+- **Şu an: B22** (sohbette ve sitelerde küçük düzeltmeler). Sıra (2026-12-11): B22 → S26 → S24 → S13.19.6 → S27
+  → S25 → S28 (S28.1'in brief konuşması o adımda).
+- **Kullanıcıdan beklenen:** S23.2 (`KAYIT.md`): kendi hesabında düşünme penceresiyle denemek (açık, yalnız ilk
+  adım, kapalı; yayında), kanaat oluşunca varsayılan kararı. Âyinedâr'ın Instagram hesabının adresi (B22, S24). B19'dan: K5.2'nin kararı (şimdilik kalsın,
   kullanıcı 2026-12-07: `bukhari/1` kısaltılmış rivayet künyesiz, kapsama eşiği ya da "kısım" kuralı, `KAYIT.md` ›
   B19). OpenRouter hesabının gizlilik ayarlarında girdi ve çıktı kaydının ve "OpenRouter Use of Inputs/Outputs"un kapalı kaldığı (gizlilik sayfası buna dayanır); E9/E10'un Yenilikler taslağı (`yenilikler/2026-12-02-siyer-ve-fikih`); A6'nın okuması (lab.ayinedar.org › Okumalar › `a6-orneklem`: her tefsirden 6 lemma ve
   Elmalılı'dan 12 paragraf); `b3-sinir-kor` okuması artık gerekmiyor (model bölmesi bırakıldı). İki duyuru taslağı okunup yayımlanır (önizleme lab.ayinedar.org › Okumalar › Yazı
@@ -105,8 +105,8 @@ Haber ve kararlar ilgili işin maddesine ya da "Bekleyen"e yazılır. `tests/tes
   Bakara'nın sonunda kendisi durdu, hizmet kapalı: Pro kotasını yemez).
 - **Kendi kendine süren:** yok.
 
-Sıra (kullanıcının kararı, 2026-12-11): erişilebilirlik ve tanıtım öne ("Yön"). S23 → B22 → S26 → S24 → S13.19.6 →
-S27 → S25 → S28; ardından B20'nin sonraki turları, E8, S13.20, B12. D18, S13.19.4 ve S13.19.5 "Sonra"ya, modların
+Sıra (kullanıcının kararı, 2026-12-11): erişilebilirlik ve tanıtım öne ("Yön"). S23 (bitti) → B22 → S26 → S24 →
+S13.19.6 → S27 → S25 → S28; ardından B20'nin sonraki turları, E8, S13.20, B12. D18, S13.19.4 ve S13.19.5 "Sonra"ya, modların
 Otomatik'e taşınması da "Sonra"da. Ölçü (S26) paylaşımdan önce: Instagram'ın getirdiği okuyucu ölçülerek karşılansın.
 Önceki (2026-12-06): B18 → B19 → D18 → DeepSeek ile okuma turları (B18 ve B19 2026-12-07'de bitti,
 turlar B20'de, Tur 1–2 bitti). Model değişti, hata profili
@@ -124,43 +124,18 @@ Tefsir verisine D5 kuyruğu durunca tek dokunuş (B3, E6): D5 2026-11-30'da bitt
 
 | Sıra | Kimlik | İş | Eski adı |
 |---:|---|---|---|
-| 1 | S23 | Sohbette hız ve akış: ilk görünen metnin ölçümü, paralel araçlar, akışta âyet, geçici Kaynaklar | |
-| 2 | B22 | Sohbette ve sitelerde küçük düzeltmeler (Vakıf meali okunur, Instagram bağlantısı, eski simge ve adlar) | |
-| 3 | S26 | Kullanımı ölçmek: anonim olay sayaçları, geri gelme raporu, "Aradığınızı buldunuz mu?" | |
-| 4 | S24 | Paylaşım menüsü (bağlantı, WhatsApp, Instagram) ve Instagram'dan sohbete yol | |
-| 5 | S13.19.6 | Cevap uzunluğu: kısa ya da ayrıntılı | S13 (9) |
-| 6 | S27 | Kütüphane sayfası: katalogdan bütün eserler, sayılar oraya bağlanır | |
-| 7 | S25 | Ana ekrana ekleme rehberi (cihaza göre adımlar) | |
-| 8 | S28 | Sitelerin baştan yenilenmesi: görsel kimlik ve tasarım (ilk alt adım S28.1: brief'i netleştirmek) | |
-| 9 | B20 | DeepSeek ile okuma turları (B16'nın düzeni, yalnız sohbet yolu; Tur 1–2 yayında 2026-12-07, sonraki turlar kullanıcı isteyince) | |
-| 10 | E8 | Külliyatın Arapça tercümesi (İhsan Kasım; risaleoku'nun izni, 2026-11-23): ayrıştırma, bölüm eşlemesi, Sîret-i Zâtiyye mecmua, Arapça arama | |
-| 11 | S13.20 | Arapça ve İngilizce arayüz (E8'in ehil okuyucusu ikisini birlikte sınar) | S13 (10) |
-| 12 | B12 | Anlamsal dizinin bellekteki Python yapılarını sıkıştırmak (sunucunun belleği daralırsa öne alınır) | |
+| 1 | B22 | Sohbette ve sitelerde küçük düzeltmeler (Vakıf meali okunur, Instagram bağlantısı, eski simge ve adlar) | |
+| 2 | S26 | Kullanımı ölçmek: anonim olay sayaçları, geri gelme raporu, "Aradığınızı buldunuz mu?" | |
+| 3 | S24 | Paylaşım menüsü (bağlantı, WhatsApp, Instagram) ve Instagram'dan sohbete yol | |
+| 4 | S13.19.6 | Cevap uzunluğu: kısa ya da ayrıntılı | S13 (9) |
+| 5 | S27 | Kütüphane sayfası: katalogdan bütün eserler, sayılar oraya bağlanır | |
+| 6 | S25 | Ana ekrana ekleme rehberi (cihaza göre adımlar) | |
+| 7 | S28 | Sitelerin baştan yenilenmesi: görsel kimlik ve tasarım (ilk alt adım S28.1: brief'i netleştirmek) | |
+| 8 | B20 | DeepSeek ile okuma turları (B16'nın düzeni, yalnız sohbet yolu; Tur 1–2 yayında 2026-12-07, sonraki turlar kullanıcı isteyince) | |
+| 9 | E8 | Külliyatın Arapça tercümesi (İhsan Kasım; risaleoku'nun izni, 2026-11-23): ayrıştırma, bölüm eşlemesi, Sîret-i Zâtiyye mecmua, Arapça arama | |
+| 10 | S13.20 | Arapça ve İngilizce arayüz (E8'in ehil okuyucusu ikisini birlikte sınar) | S13 (10) |
+| 11 | B12 | Anlamsal dizinin bellekteki Python yapılarını sıkıştırmak (sunucunun belleği daralırsa öne alınır) | |
 
-- S23 **Sohbette hız ve akış** (kullanıcının kararları, 2026-12-11). Sebep: 6 Aralık'tan beri varsayılan DeepSeek
-  V4.1 Flash'ta (`or-flash`) cevabın medyanı 64 sn, %90'ı 85 sn, medyan 12 araç çağrısı (Haiku eski talimatla 26 sn,
-  7 araç; sunucunun `usage` tablosu, son 30 gün). Model değişmez; araç bütçesi en son, hiçbiri işe yaramazsa denenir.
-  - S23.1 **Ölçmek** (kod bitti 2026-12-11, `98c34fc`, yayında değil; ayrıntı `KAYIT.md` › S23.1): ilk kalan metin,
-    model, araç, denetim süreleri ve paralel kazanç kullanım satırında, `sohbet usage` raporunda. Yereldeki ölçü (26
-    soru): toplam 59 sn, ilk metin 35 sn, model 55 sn, araç 2,5 sn, **paralel kazanç 0,1 sn**; tur başına ≈760 çıktı
-    tokenı, cevap metni çıktının ≈%37'si. Süre modelin turlardaki düşünmesinde ve son turun uzun metninde.
-  - S23.2 **Düşünme denemesi** (kullanıcının kararı, 2026-12-11: paralel araçların yerine; S23.1'e göre paralel
-    kazanç 0,1 sn). Model araç turlarında da düşünüyor (OpenRouter'da `effort: low` düşünmeyi kapatmıyor; kapatan
-    `thinking: {"type": "disabled"}`). `SOHBET_DUSUNME`: `acik` (bugünkü, varsayılan), `kapali`, `ilk` (yalnız ilk
-    tur düşünür). Aynı 26 soru iki ayarla, süreler ölçülür, kullanıcı cevapları bugünküyle yan yana okur
-    (lab.ayinedar.org); varsayılan onun kararıyla değişir. **Ölçü** (2026-12-11, `KAYIT.md` › S23.2): ilk metin
-    medyanı bugün 35 sn, kapalı ve ilk turda 15 sn; toplam 59 / 38 / 41 sn; uzunluk, kaynak sayısı ve doğrulanamayan
-    alıntı benzer. Okuma `lab.ayinedar.org/s23-dusunme.html`. **Kullanıcının kararı** (2026-12-11, ilk okuma:
-    kapalıda kalitede özel bir düşüş yok): varsayılan şimdilik değişmez; kendi hesabının model seçme penceresi
-    düşünme penceresi olur (açık, yalnız ilk adım, kapalı; `CHOOSABLE`, `split_model`), kullanıcı zamanla dener,
-    `sohbet usage` süreleri ayara göre ayırır; kanaat oluşunca varsayılan kararı.
-  - S23.3 **Akışta âyet:** model âyeti yazmaz, `[[kuran:8:2]]` işareti koyar; işaret bugün cevap bitene kadar "◦"
-    görünür (`sohbet.js` `markdown(draft, null)`), âyet ve Vakıf meali `check()`'ten sonra `done` ile gelir. İşaret
-    akışta tamamlanınca âyet bloğu hemen gösterilir (yalnız veritabanı okuması, model yok). **Yapıldı**
-    (2026-12-11; `KAYIT.md`): `verse` olayı, numarasız blok; denemede âyet 18,6. saniyede, cevap 63. saniyede.
-  - S23.4 **Geçici Kaynaklar** (S23.1–S23.3'ten sonra): işaretler geldikçe sırayla geçici liste, `done` gelince
-    kesinleşir. Denetim nadiren değiştirir (son 30 günde 235 cevapta 19 işaret düzeltildi, 10 silindi). Bugün model
-    araç çağırınca o ana kadarki metin siliniyor (`clear`), faydası S23.2'den sonra görülür.
 - B22 **Sohbette ve sitelerde küçük düzeltmeler** (kullanıcının kararı, 2026-12-11; tek yayın):
   - (1) Kaynaklar panelinde Vakıf meali okunur olur: bugün `#metin-govde .meal` `.88rem`, `--muted` renk, yazı
     tipinde önce Arapça font (`sohbet.css`); metnin boyu ve rengiyle.
@@ -570,6 +545,9 @@ Kod, veri ve belgeler yerinde durur; ileride bir heyet çıkarsa altyapı hazır
   Ölçüt: çizelgeyle V3 gizlenen metnin nüktelerinden daha çoğunu yakalıyor mu.
 ## Biten (özet)
 
+- S23 Sohbette hız ve akış (2026-12-11; S23.1–S23.3 yayında, S23.4 dalda): süreler ölçülür (ilk metin 35 sn, süre modelin düşünmesinde, paralel
+  araç kazancı 0,1 sn), düşünme denemesi (kapalıda ilk metin 15 sn; varsayılan kullanıcının denemesinden sonra, kendi
+  hesabında pencere), akışta âyet ve geçici Kaynaklar. Ayrıntı `KAYIT.md` › S23.1–S23.4.
 - B21 Biriken geçici dosyaların temizliği (2026-12-07): ≈24 GB silindi (prova veritabanları, eski kopyalar, birleşmiş
   worktree ve dallar, eski araç kayıtları), önlem `scripts/temizlik.py` ve `yayin.sh durum`'daki satır. Ayrıntı
   `KAYIT.md` › B21.

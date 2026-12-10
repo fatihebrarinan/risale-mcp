@@ -1762,7 +1762,6 @@ def _quran():
     return Quran.load()
 
 
-STREAM_VERSE = re.compile(r"\[\[(kuran:[^\[\]\s]+)\]\]")      # S23.3: akışta tamamlanan âyet işareti
 VERSE_IN_TEXT = re.compile(r"\[\[kuran:(\d+):(\d+)(?:-(\d+))?\]\]")
 # B16 Tur 14 (BS74): model âyet işaretinin üstüne adresini alıntı bloğu gibi yazıyor ("> Kehf Sûresi, 18:65:")
 VERSE_ADDRESS = re.compile(r"^(?:Sûre-i\s+)?[^\d\n]{2,40}?(?:\s+S[ûu]resi)?,?\s+\d{1,3}:\d{1,3}(?:\s*[-–]\s*\d{1,3})?\s*[:.]?$")
@@ -2094,7 +2093,6 @@ class Tally:
     calls: list = field(default_factory=list)      # (araç, girdi, sonuç, hata mı): ölçüm dökümü için (`olc`)
     model_text: str = ""                           # modelin son cevabı, sunucu düzeltmeden önce (`olc`)
     steps: list = field(default_factory=list)      # S13.3: okuyucuya gösterilen adımlar ("… okunuyor")
-    verses_sent: set = field(default_factory=set)  # S23.3: akışta bloğu gönderilen âyet işaretleri
     survey_places: list | None = None              # S13.13: taramanın bütün yerleri (modele gitmez, sona eklenir)
     survey_libraries: dict | None = None          # S15.2: taramanın öbür kütüphanelerdeki adayları (modele gitmez)
     libraries: tuple = ()                          # S13.17: bu soruda açık olan öbür kütüphaneler
@@ -2740,10 +2738,50 @@ class Chat:
                            "model": tally.model}
             return
 
-    def _verse(self, ident: str, drafted: str) -> str | None:
-        """S23.3: akışta tamamlanan âyet işaretinin numarasız bloğu (yalnız veritabanı); geçersiz işarette None."""
-        v = ayet_isareti.resolve(self.checker.refresh(), ident)
-        return ayet_isareti.block(v, None, cite_dili.detect(drafted)) if v else None
+    async def _provisional(self, mark: str, drafted: str, chosen: tuple[str, ...]):
+        """S23.3, S23.4: akışta tamamlanan işaretin geçici kaynağı: (kaynak, âyetler ya da None, dil); tanınmayan
+        işarette None (sayfada "◦" kalır). Denetim yok: alıntı `done`'da denetlenir, numara orada kesinleşir. Âyet ve
+        Risale yalnız veritabanından, öbür kütüphane kendi `cite`'ından (yalnız bu soruda açıksa)."""
+        lang = cite_dili.detect(drafted)
+        if ayet_isareti.is_mark(mark):
+            v = await asyncio.to_thread(ayet_isareti.resolve, self.checker.refresh(), mark)
+            return (ayet_isareti.source(v, 0), v, lang) if v else None
+        if (where := _foreign(mark)) is not None:
+            if where[0] not in chosen:
+                return None
+            try:
+                record = (await asyncio.wait_for(self.libraries.verify(where[0], [{"id": where[1]}], lang), 10))[0]
+            except Exception:
+                return None
+            if record.get("problem") or not record.get("cite_as"):
+                return None
+            from risale_mcp.kutuphaneler import KUTUPHANELER
+            source = {"id": f"{where[0]}:{where[1]}", "cite_as": record["cite_as"], "library": where[0],
+                      "library_title": KUTUPHANELER[where[0]].title}
+            if record.get("source_name"):
+                source["source_name"] = record["source_name"]
+            if record.get("section"):
+                source["section"] = True
+            return source, None, lang
+        return await asyncio.to_thread(self._local_source, _risale_id(mark), lang)
+
+    def _local_source(self, ident: str, lang: str):
+        """S23.4: Risale'nin işaretinin geçici kaynağı (bölüm ya da cümle; denetimsiz)."""
+        checker = self.checker
+        checker.refresh()
+        if (node := getattr(checker, "nodes", {}).get(ident)) is not None:
+            source = {"id": ident, "cite_as": node.ref, "section": True}
+        else:
+            items = [{"id": ident}]
+            record = (checker.sources(items, language=lang) if lang != "tr" else checker.sources(items))["sources"][0]
+            if record.get("problem") or not record.get("cite_as"):
+                return None
+            source = {"id": ident, "cite_as": record["cite_as"]}
+            if record.get("embedded"):
+                source["embedded"] = record["embedded"]
+        if name := source_name(checker, ident):
+            source["source_name"] = name
+        return source, None, lang
 
     async def _loop(self, tools: list[dict], messages: list[dict], tally: Tally, system: str | None = None,
                     chosen: tuple[str, ...] = (), closed: Closed = Closed()):
@@ -2754,6 +2792,7 @@ class Chat:
             yield "status", {"text": THINKING_LATER if tally.calls else THINKING_FIRST}
             message, began, first = None, time.monotonic(), None
             drafted, scanned = "", 0                 # S23.3: bu turun metni, işaretlerin arandığı yer
+            marks, numbers = {}, {}                  # S23.4: işaret -> geçici numara; kaynak kimliği -> numara
             model, thinking = split_model(tally.model or self.settings.model)      # S23.2: seçilen düşünme
             for attempt in range(STREAM_ATTEMPTS):
                 try:
@@ -2765,12 +2804,20 @@ class Chat:
                                     first = tally.since()
                                 yield "delta", {"text": event.text}
                                 drafted += event.text
-                                for m in STREAM_VERSE.finditer(drafted, scanned):
+                                for m in MARK.finditer(drafted, scanned):
                                     scanned = m.end()
-                                    if (ident := m[1]) not in tally.verses_sent:
-                                        tally.verses_sent.add(ident)
-                                        if shown := await asyncio.to_thread(self._verse, ident, drafted):
-                                            yield "verse", {"id": ident, "markdown": shown}
+                                    if (mark := m[1]) in marks:
+                                        continue
+                                    marks[mark] = 0
+                                    if not (found := await self._provisional(mark, drafted, chosen)):
+                                        continue
+                                    source, verses, lang = found
+                                    # denetimdeki sırayla: doğrulanan işaretler kimliğe göre birleşir (`check`)
+                                    n = marks[mark] = numbers.setdefault(source["id"], len(numbers) + 1)
+                                    yield "source", {**source, "n": n, "mark": mark}
+                                    if verses:
+                                        yield "verse", {"id": mark,
+                                                        "markdown": ayet_isareti.block(verses, n, lang)}
                         message = await stream.get_final_message()
                     break
                 except Exception as error:      # akış ortasında kopan bağlantı: SDK yeniden denemez, tur baştan
@@ -2779,7 +2826,7 @@ class Chat:
                     import logging
                     logging.warning("sohbet: akış koptu (%s), tur yeniden", type(error).__name__)
                     first = None                 # silinen metin sayılmaz
-                    drafted, scanned = "", 0
+                    drafted, scanned, marks, numbers = "", 0, {}, {}
                     yield "clear", {}
                     yield "status", {"text": "Bağlantı yenileniyor…"}
             tally.model_seconds += time.monotonic() - began
@@ -4392,6 +4439,8 @@ def main(argv: list[str] | None = None) -> None:
                     print(f"  ! {data['text']}", flush=True)
                 elif event == "verse":                       # S23.3
                     print(f"  ◇ âyet akışta: {data['id']} ({time.time() - start:.1f} sn)", flush=True)
+                elif event == "source":                      # S23.4
+                    print(f"  ◇ [{data['n']}] {data['cite_as']} ({time.time() - start:.1f} sn)", flush=True)
                 elif event == "error":
                     print("HATA:", data["message"])
                 elif event == "done":

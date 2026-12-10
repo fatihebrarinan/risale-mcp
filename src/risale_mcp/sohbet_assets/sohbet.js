@@ -684,10 +684,10 @@ function splitCite(cite) {              // "Yol › Bölüm › “İlk kelimele
   return i < 0 ? [cite || "Adresi bulunamadı", ""] : [cite.slice(0, i), cite.slice(i + 3)];
 }
 
-function numberSources() {
+function numberSources(turns = cur.turns) {    // S23.4: akışta geçici tur da eklenir
   catalog = [];
   const byKey = new Map();              // birleşmeyenler: kimlik -> parça
-  cur.turns.forEach((t, i) => {
+  turns.forEach((t, i) => {
     for (const src of t.sources || []) {
       const sp = span(src);
       let piece = null;
@@ -2266,13 +2266,41 @@ async function ask(question, resume = null) {
 
   let draft = "";
   let frame = 0;
-  const verses = {};                     // S23.3: akışta gelen âyet blokları (işaret -> numarasız Markdown)
+  const verses = {};                     // S23.3: akışta gelen âyet blokları (işaret -> Markdown)
+  // S23.4: geçici kaynaklar (sunucunun `source` olayları, geçici numarasıyla); `done` gelince kesinleşir
+  const prov = [];
+  const provMarks = {};                  // işaret -> geçici numara
+  let provBox = null, provDirty = false;
+  const showProvisional = () => {
+    provDirty = false;
+    numberSources([...owner.turns, { sources: prov }]);
+    const wrap = el("div", "kaynaklar gecici");
+    wrap.append(el("h4", "", "Kaynaklar"));
+    wrap.append(el("p", "kaynak-adi", "Cevap bitince denetlenip kesinleşir."));
+    wrap.append(sourceList(turnPieces(prov)));
+    if (provBox) provBox.replaceWith(wrap); else answer.after(wrap);
+    provBox = wrap;
+    renderSide();
+  };
+  const dropProvisional = () => {
+    prov.length = 0;
+    for (const k of Object.keys(provMarks)) delete provMarks[k];
+    for (const k of Object.keys(verses)) delete verses[k];
+    if (provBox) { provBox.remove(); provBox = null; }
+    if (owner === cur) { numberSources(); renderSide(); }
+  };
   // Akışta yalnız değişen düğümler yenilenir (morph): bütün cevabı her karede yeniden yazmak alıntıların üzerindeki
   // fare rengini açıp kapatıyordu ve seçimi bozuyordu.
   const paint = () => {
     frame = 0;
     const t = document.createElement("template");
-    t.innerHTML = markdown(withVerses(draft, verses), null);
+    let text = withVerses(draft, verses), refs = null;
+    if (prov.length && owner === cur) {
+      if (provDirty) showProvisional();
+      text = text.replace(/\[\[\s*([^\[\]\s]+?)\s*\]\]/g, (m, id) => (provMarks[id] ? `[${provMarks[id]}]` : m));
+      refs = new Map(prov.map((s) => [s.n, s]));
+    }
+    t.innerHTML = markdown(text, refs);
     morph(answer, t.content);
   };
   // saklanan konuşmanın geçmişini sunucu okur; geçici konuşmada tarayıcı gönderir
@@ -2305,9 +2333,13 @@ async function ask(question, resume = null) {
     } else if (event === "verse") {
       verses[data.id] = data.markdown;
       if (!frame) frame = requestAnimationFrame(paint);
-    } else if (event === "clear") { draft = ""; answer.innerHTML = ""; }
+    } else if (event === "source") {
+      provMarks[data.mark] = data.n;
+      if (!prov.some((s) => s.n === data.n)) { prov.push(data); provDirty = true; }
+      if (!frame) frame = requestAnimationFrame(paint);
+    } else if (event === "clear") { draft = ""; answer.innerHTML = ""; dropProvisional(); }
     else if (event === "restart") {
-      draft = ""; answer.innerHTML = "";
+      draft = ""; answer.innerHTML = ""; dropProvisional();
       status.textContent = data.text; status.hidden = false;
     } else if (event === "done") {
       finished = true;
@@ -2345,6 +2377,7 @@ async function ask(question, resume = null) {
       renderTitle();
     } else if (event === "error") {
       finished = true;
+      dropProvisional();
       status.remove();
       box.append(el("p", "hata", esc(data.message)));
     }

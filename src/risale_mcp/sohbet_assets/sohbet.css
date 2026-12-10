@@ -240,6 +240,7 @@ main > * { max-width: 760px; margin-left: auto; margin-right: auto; }
 
 .kaynaklar { margin-top: 14px; border-top: 1px solid var(--line); padding-top: 8px; font-size: .88rem; }
 .kaynaklar h4 { margin: 0 0 6px; font-size: .88rem; }
+.kaynaklar.gecici { opacity: .8; }                     /* S23.4: akışta, denetimden önce */
 .kaynaklar ol, .yan ol { list-style: none; padding: 0; margin: 0; display: grid; gap: 4px; }
 .kaynak { background: none; border: 0; padding: 2px 0; text-align: left; color: var(--fg); width: 100%; }
 .kaynak:hover .yol-metin { text-decoration: underline; }

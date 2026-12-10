@@ -13,9 +13,10 @@ Böylece model Arapçayı kopyalamaz, meallerin adını karıştırmaz, kaynak g
 birkaç âyeti birlikte tercüme etmişse (`first_ayah`..`last_ayah`) bir kez ve aralığıyla gösterilir. Yalnız sohbetin:
 MCP araçları ve talimatı değişmez.
 
-S23.3 (2026-12-11): âyet cevap bitmeden de görünür. Model işareti yazar yazmaz sunucu âyeti okur ve `verse` olayıyla
-numarasız bloğu gönderir (`block(v, None, lang)`, dil o ana kadarki metinden). Sayfa satırda tek başına duran işaretin
-yerine onu koyar, satır bitince. Numara, Kaynaklar ve son biçim yine denetimden sonra `done` ile gelir.
+S23.3, S23.4 (2026-12-11): âyet cevap bitmeden de görünür. Model işareti yazar yazmaz sunucu âyeti okur, geçici
+numarasıyla `source` ve `verse` olaylarını gönderir (`sohbet.Chat._provisional`; dil o ana kadarki metinden). Sayfa
+satırda tek başına duran işaretin yerine bloğu koyar, satır bitince. Kesin numara, Kaynaklar ve son biçim denetimden
+sonra `done` ile gelir.
 """
 
 from __future__ import annotations
