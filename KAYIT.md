@@ -528,6 +528,26 @@ ve sırası `docs/tefsir-pilot-degerlendirme.md` "Nihai adım listesi"nde.
 
 #### Kimlikli işler (2026-11-09'dan sonra)
 
+**S23.1: cevabın süreleri ölçülür** (2026-12-11, dal `worktree-erisim-plani`, `98c34fc`; yayında değil).
+- **Kod:** `sohbet.Tally` soru başından saniye tutar: kalan metnin ilk parçası (`first_text`, son model turunun ilk
+  `delta`'sı; araç isteyen turun metni `clear` ile silindiği için okuyucunun okumaya başladığı an), model, araç ve
+  denetim süreleri, araçlar paralel çalışsaydı kazanç (`parallel_gain`: turun araç süreleri toplamı eksi en uzunu),
+  birden çok araç isteyen tur (`multi_rounds`). Kullanım satırına altı sütun (`ADDED_COLUMNS`), `sohbet usage` model
+  başına medyanları basar (`timing_report`), `olc` dökümü (`sohbet.timing`) ve satırı süreleri taşır. Gizlilik
+  sayfaları (tr, en): "cevabın süresi ve aşamaları", `POLICY_DATE` 11 Aralık. Test
+  `test_timing_is_measured_and_logged`.
+- **Bugünkü hâlin ölçüsü** (yerelde, `SOHBET_GENEL=1 … olc --set tests/golden/genel_sorular.json --kutuphane
+  tefsir,hadis,klasik --kip otomatik --paralel 6`, `or-flash`, çaba `low`, 26 soru, 0,14 $; döküm
+  `data/interim/golden/20261211-014505-sohbet-or-flash-low-genel_sorular-tefsir+hadis+klasik-otomatik`, worktree'nin
+  `data/`'sı). Medyanlar: toplam 59 sn, **ilk metin 35 sn**, model 55 sn (toplamın %89'u), araç 2,5 sn, denetim
+  0,2 sn, **paralel kazanç 0,1 sn**, 6 tur, 6.100 çıktı tokenı (tur başına ≈760, ≈7 sn). Cevap metni çıktının ≈%37'si
+  (≈5.800 karakter); kalanı turlardaki düşünme ve araç çağrıları. Son tur (cevabın yazılması) ≈22 sn. 26 cevabın
+  hepsinde birden çok araç isteyen tur var, ama araçlar hızlı: paralel çalıştırmanın kazancı yok denecek kadar az.
+  Araç süresi yalnız tefsir ağırlıklı âyet sorularında 20–27 sn (G1–G4; tefsir makinesine uzak çağrı), orada da
+  araçlar ayrı turlarda.
+- **Sonuç:** süre araçlarda değil, model turlarının düşünmesinde ve son turun uzun metninde. Sunucudaki gerçek
+  sayılar yayından sonra `sohbet usage` ile (son 30 günde `or-flash` medyanı 64 sn, %90'ı 85 sn).
+
 **B21 kapandı: biriken geçici dosyaların temizliği** (2026-12-07, kullanıcının isteği; dal `worktree-temizlik`).
 - **Elle temizlik (≈24 GB, kullanıcının onayıyla):** `data/interim/d1-prova/*/` altındaki 22 prova veritabanı
   (≈16,5 GB, `hazirla --db-yenile` kurar), bir arka plan işinin geçici klasörü (3,8 GB: `kisisel-test.db`, B19'un

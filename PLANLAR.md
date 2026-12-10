@@ -139,10 +139,12 @@ Tefsir verisine D5 kuyruğu durunca tek dokunuş (B3, E6): D5 2026-11-30'da bitt
 - S23 **Sohbette hız ve akış** (kullanıcının kararları, 2026-12-11). Sebep: 6 Aralık'tan beri varsayılan DeepSeek
   V4.1 Flash'ta (`or-flash`) cevabın medyanı 64 sn, %90'ı 85 sn, medyan 12 araç çağrısı (Haiku eski talimatla 26 sn,
   7 araç; sunucunun `usage` tablosu, son 30 gün). Model değişmez; araç bütçesi en son, hiçbiri işe yaramazsa denenir.
-  - S23.1 **Ölçmek:** okuyucuya ilk görünen metnin süresi (bugün yalnız toplam süre `usage.seconds` var), model
-    turlarının ve araçların süresi; `usage`'a alan, `sohbet usage` raporu. Önce bugünkü hâl ölçülür.
-  - S23.2 **Aynı turdaki araçlar paralel:** bugün tek tek çalışıyor (`sohbet._loop`). Kazanç modelin bir turda kaç
-    araç istediğine bağlı: önce S23.1 bunu sayar.
+  - S23.1 **Ölçmek** (kod bitti 2026-12-11, `98c34fc`, yayında değil; ayrıntı `KAYIT.md` › S23.1): ilk kalan metin,
+    model, araç, denetim süreleri ve paralel kazanç kullanım satırında, `sohbet usage` raporunda. Yereldeki ölçü (26
+    soru): toplam 59 sn, ilk metin 35 sn, model 55 sn, araç 2,5 sn, **paralel kazanç 0,1 sn**; tur başına ≈760 çıktı
+    tokenı, cevap metni çıktının ≈%37'si. Süre modelin turlardaki düşünmesinde ve son turun uzun metninde.
+  - S23.2 **Aynı turdaki araçlar paralel:** bugün tek tek çalışıyor (`sohbet._loop`). S23.1'e göre kazancı yok
+    denecek kadar az (araçlar hızlı); bırakılması ya da yerine düşünme düzeyi denemesi kullanıcının kararını bekler.
   - S23.3 **Akışta âyet:** model âyeti yazmaz, `[[kuran:8:2]]` işareti koyar; işaret bugün cevap bitene kadar "◦"
     görünür (`sohbet.js` `markdown(draft, null)`), âyet ve Vakıf meali `check()`'ten sonra `done` ile gelir. İşaret
     akışta tamamlanınca âyet bloğu hemen gösterilir (yalnız veritabanı okuması, model yok).
