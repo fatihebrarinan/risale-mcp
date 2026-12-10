@@ -45,6 +45,12 @@ durdurulur** (aynı aboneliği kullanır, Pro kotasını yer). (4) Taslak usulü
 için yaptık." Hattın genellenmesi, kısa sûrelerin usul kararı ve denemeler "Sonra"nın başında; odak şimdilik
 Âyinedâr'da. (1)'in Bakara'sı bitti (2026-11-30), (3)'ün kuyruğu kendisi durdu.
 
+**Yön (kullanıcının kararı, 2026-12-11): öne erişilebilirlik ve tanıtım.** B20'nin ilk iki turunda ciddi hata
+çıkmadı, kullanıcının kendi soruları (fıkıh dahil) iyi cevaplandı. Cevapların geliştirilmesi arka plana alınır, öne
+okuyucuya ulaşmak geçer: kullanıcı sayısı çok az (son 30 günde 27 kullanıcı, soru sormuş 25 hesabın 19'u yalnız bir
+gün geldi). Tanıtımın bir kısmı kullanıcının kardeşinde (Âyinedâr'ın Instagram hesabı, gönderi ve reklam). Model
+DeepSeek kalır (kullanıcının kararı: öbürlerinden çok iyi).
+
 **Kullanımdan öğrenmek bir süreçtir, adım değildir** (kullanıcının kararı, 2026-11-28; eski S13.21): sohbetin
 kullanım kaydına (`sohbet usage`), geri bildirimlerine (`geri-bildirim`), 👎 alan ve doğrulanamayan alıntılı cevaplara
 düzenli bakılır; çıkan düzeltme o an yapılır, onayla gelen sorular altın soru ve okuma seti (`okuma_olc`) adayı olur.
@@ -66,7 +72,7 @@ durur, `KAYIT.md`'deki geçmiş onlarla okunur.
 | **D** | Deneme ve araştırma |
 | **B** | Bakım: kontrol ve küçük açıklar |
 
-Son verilen kimlikler: E10, S22, A6, D18, B21 (yeni iş bir sonrakini alır).
+Son verilen kimlikler: E10, S28, A6, D18, B22 (yeni iş bir sonrakini alır).
 
 ## Sıradaki
 
@@ -77,9 +83,9 @@ Sıra kullanıcının kararıdır. Sıranın ve "Sıradaki"nin tarihli geçmiş 
 süren**. Biten adım buraya yazılmaz ("Son adım", "Önceki adım" yok): "Biten"e tek satır, ayrıntısı `KAYIT.md`'ye.
 Haber ve kararlar ilgili işin maddesine ya da "Bekleyen"e yazılır. `tests/test_planlar.py` denetler. Eski notlar
 `KAYIT.md` › "Sıradaki'nin notları".
-- **Şu an: D18** (fıkıhta kitabın hükmü ve hatırlanan mezhep; DeepSeek'e göre yeniden). Sıra (2026-12-06):
-  D18 → B20 (DeepSeek ile okuma turları; Tur 1–2 bitti, sonrakiler kullanıcı isteyince).
-- **Kullanıcıdan beklenen:** B19'dan: K5.2'nin kararı (şimdilik kalsın,
+- **Şu an: S23** (sohbette hız ve akış: ilk görünen metnin ölçümü, paralel araçlar, akışta âyet). Sıra
+  (2026-12-11): S23 → B22 → S26 → S24 → S13.19.6 → S27 → S25 → S28; S28.1 (brief) sıradan bağımsız, kullanıcı istediğinde.
+- **Kullanıcıdan beklenen:** Âyinedâr'ın Instagram hesabının adresi (B22, S24); S28.1 için brief'in açık maddeleri. B19'dan: K5.2'nin kararı (şimdilik kalsın,
   kullanıcı 2026-12-07: `bukhari/1` kısaltılmış rivayet künyesiz, kapsama eşiği ya da "kısım" kuralı, `KAYIT.md` ›
   B19). OpenRouter hesabının gizlilik ayarlarında girdi ve çıktı kaydının ve "OpenRouter Use of Inputs/Outputs"un kapalı kaldığı (gizlilik sayfası buna dayanır); E9/E10'un Yenilikler taslağı (`yenilikler/2026-12-02-siyer-ve-fikih`); A6'nın okuması (lab.ayinedar.org › Okumalar › `a6-orneklem`: her tefsirden 6 lemma ve
   Elmalılı'dan 12 paragraf); `b3-sinir-kor` okuması artık gerekmiyor (model bölmesi bırakıldı). İki duyuru taslağı okunup yayımlanır (önizleme lab.ayinedar.org › Okumalar › Yazı
@@ -98,7 +104,10 @@ Haber ve kararlar ilgili işin maddesine ya da "Bekleyen"e yazılır. `tests/tes
   Bakara'nın sonunda kendisi durdu, hizmet kapalı: Pro kotasını yemez).
 - **Kendi kendine süren:** yok.
 
-Sıra (kullanıcının kararı, 2026-12-06): B18 → B19 → D18 → DeepSeek ile okuma turları (B18 ve B19 2026-12-07'de bitti,
+Sıra (kullanıcının kararı, 2026-12-11): erişilebilirlik ve tanıtım öne ("Yön"). S23 → B22 → S26 → S24 → S13.19.6 →
+S27 → S25 → S28; ardından B20'nin sonraki turları, E8, S13.20, B12. D18, S13.19.4 ve S13.19.5 "Sonra"ya, modların
+Otomatik'e taşınması da "Sonra"da. Ölçü (S26) paylaşımdan önce: Instagram'ın getirdiği okuyucu ölçülerek karşılansın.
+Önceki (2026-12-06): B18 → B19 → D18 → DeepSeek ile okuma turları (B18 ve B19 2026-12-07'de bitti,
 turlar B20'de, Tur 1–2 bitti). Model değişti, hata profili
 de değişir: önce bilinen kararlar ve veri işleri, sonra turlar onları sınar. D18 Haiku'ya göre yazılmıştı, DeepSeek'le
 önce ölçülür, kısa cevap S13.19.6'ya.
@@ -114,44 +123,90 @@ Tefsir verisine D5 kuyruğu durunca tek dokunuş (B3, E6): D5 2026-11-30'da bitt
 
 | Sıra | Kimlik | İş | Eski adı |
 |---:|---|---|---|
-| 1 | D18 | Fıkıhta kitabın hükmü ve hatırlanan mezhep (DeepSeek'le önce ölçü) | |
-| 2 | B20 | DeepSeek ile okuma turları (B16'nın düzeni, yalnız sohbet yolu; Tur 1–2 yayında 2026-12-07, sonraki turlar kullanıcı isteyince) | |
-| 3 | S13.19.4 | Defter: alıntıyı kişisel deftere kaydetmek | S13 (9) |
-| 4 | S13.19.5 | Okuma platformuyla bağ ("bu bölüm hakkında sor") | S13 (6) |
+| 1 | S23 | Sohbette hız ve akış: ilk görünen metnin ölçümü, paralel araçlar, akışta âyet, geçici Kaynaklar | |
+| 2 | B22 | Sohbette ve sitelerde küçük düzeltmeler (Vakıf meali okunur, Instagram bağlantısı, eski simge ve adlar) | |
+| 3 | S26 | Kullanımı ölçmek: anonim olay sayaçları, geri gelme raporu, "Aradığınızı buldunuz mu?" | |
+| 4 | S24 | Paylaşım menüsü (bağlantı, WhatsApp, Instagram) ve Instagram'dan sohbete yol | |
 | 5 | S13.19.6 | Cevap uzunluğu: kısa ya da ayrıntılı | S13 (9) |
-| 6 | E8 | Külliyatın Arapça tercümesi (İhsan Kasım; risaleoku'nun izni, 2026-11-23): ayrıştırma, bölüm eşlemesi, Sîret-i Zâtiyye mecmua, Arapça arama | |
-| 7 | S13.20 | Arapça ve İngilizce arayüz (E8'in ehil okuyucusu ikisini birlikte sınar) | S13 (10) |
-| 8 | B12 | Anlamsal dizinin bellekteki Python yapılarını sıkıştırmak (sunucunun belleği daralırsa öne alınır) | |
+| 6 | S27 | Kütüphane sayfası: katalogdan bütün eserler, sayılar oraya bağlanır | |
+| 7 | S25 | Ana ekrana ekleme rehberi (cihaza göre adımlar) | |
+| 8 | S28 | Sitelerin baştan yenilenmesi: görsel kimlik ve tasarım (S28.1 brief, sıradan bağımsız) | |
+| 9 | B20 | DeepSeek ile okuma turları (B16'nın düzeni, yalnız sohbet yolu; Tur 1–2 yayında 2026-12-07, sonraki turlar kullanıcı isteyince) | |
+| 10 | E8 | Külliyatın Arapça tercümesi (İhsan Kasım; risaleoku'nun izni, 2026-11-23): ayrıştırma, bölüm eşlemesi, Sîret-i Zâtiyye mecmua, Arapça arama | |
+| 11 | S13.20 | Arapça ve İngilizce arayüz (E8'in ehil okuyucusu ikisini birlikte sınar) | S13 (10) |
+| 12 | B12 | Anlamsal dizinin bellekteki Python yapılarını sıkıştırmak (sunucunun belleği daralırsa öne alınır) | |
 
-- D18 **Fıkıhta kitabın hükmü ve hatırlanan mezhep** (kullanıcının kararları, 2026-12-03; D17'den 2026-12-05'te
-  ayrıldı; 2026-12-06'da yeniden: Haiku'ya ve onun eksiklerine göre yazılmıştı, DeepSeek daha net görünüyor, kısa
-  cevap S13.19.6'ya gitti). Ayrım: **net cevap hüküm değildir.** Model kendi ağzından hüküm vermez, tefsir yapmaz,
-  hadise derece vermez, ama eserin ve kitabın açık cevabını açıkça söyler. Kullanıcının teşhisi (Haiku ile): basit
-  soruda bile "hüküm veremem" deyip âlime ya da müftüye yönlendiriyor ("Hadi Âyinedâr'a soralım" bir tartışmayı
-  bitirmiyor). Not (2026-12-06): yönlendirme yalnız modelin huyu değil, talimatta da var: `sohbet.GENERAL_SHAPE`'in
-  kapsam maddesi hüküm soran soruda "mezhebe ve duruma bağlıdır" deyip müftüye yönlendirmeyi istiyor. D17 setinde
-  fıkıh sorusu yok, orada Haiku bir yerde "kesin hüküm vermek … sınırımın dışında" dedi, DeepSeek'in yönlendirmeleri
-  yerindeydi (hekim, hoca).
-  - (1) **Önce ölçü:** bugünkü talimatla DeepSeek'e fıkıh soruları (`tests/golden/siyer_fikih_sorular.json`, fetva
-    tuzaklı) ve D17 seti. Bakılan: kitabın hükmü başta ve açık mı, yönlendirme yalnız kişiye özel karmaşık durumda mı,
-    kendi hükmü var mı. Yeterliyse talimata yalnız kullanıcının 2026-12-03 kararı girer (aşağıda), yeni kural yığılmaz.
-  - (2) Fıkıhta kişisel soru da kitapların net hükmüyle cevaplanır ("Hanefî mezhebinde bozar [1]"), müftüye
-    yönlendirme yalnız karmaşık, kişiye özel durumlarda (miras hesabı, boşanma gibi) kalır. Sohbetin kuralı kendisinin
-    (`sohbet.GENERAL_SHAPE`'in kapsam maddesi ve `SHAPE`'in "personal or legal rulings"i), ortak blokta değil: klasik
-    eklentisinin 7. maddesi (`server.py`, "their own case" müftüye) ayrıdır, değişmesi ayrı karar.
-  - (3) **Mezhep** kullanıcıya bir kez sorulur ve hatırlanır, o mezhep önce gelir, öbürleri istenirse (modelden
-    bağımsız). Hesapta saklanacaksa saklanan veri değişir: sohbetin ve çatının gizlilik sayfaları da değişir (hesapsız
-    okuyucu için tarayıcıda).
-  - (4) **"Evet ya da hayır de" baskısı** (B20 K1.1, kullanıcının kararı 2026-12-07: hüküm meselesiyle birlikte
-    burada konuşulur). DeepSeek hadiste (TH03, "Hayır — söz uydurma değil.") ve kelâmda (YS08, "'kün' gerçek bir söz
-    mü?" → "Hayır") cevaba hüküm kelimesiyle başladı, fıkıhta (FK07) başlamadı, müftüye yönlendirdi. Kanıt ve öneri
-    `data/interim/b20/gece-20261207/kararlar.md` › K1.1 (öneri: kural yığılmasın, gerekirse hadis ve akideyi birlikte
-    kapsayan tek cümle).
+- S23 **Sohbette hız ve akış** (kullanıcının kararları, 2026-12-11). Sebep: 6 Aralık'tan beri varsayılan DeepSeek
+  V4.1 Flash'ta (`or-flash`) cevabın medyanı 64 sn, %90'ı 85 sn, medyan 12 araç çağrısı (Haiku eski talimatla 26 sn,
+  7 araç; sunucunun `usage` tablosu, son 30 gün). Model değişmez; araç bütçesi en son, hiçbiri işe yaramazsa denenir.
+  - S23.1 **Ölçmek:** okuyucuya ilk görünen metnin süresi (bugün yalnız toplam süre `usage.seconds` var), model
+    turlarının ve araçların süresi; `usage`'a alan, `sohbet usage` raporu. Önce bugünkü hâl ölçülür.
+  - S23.2 **Aynı turdaki araçlar paralel:** bugün tek tek çalışıyor (`sohbet._loop`). Kazanç modelin bir turda kaç
+    araç istediğine bağlı: önce S23.1 bunu sayar.
+  - S23.3 **Akışta âyet:** model âyeti yazmaz, `[[kuran:8:2]]` işareti koyar; işaret bugün cevap bitene kadar "◦"
+    görünür (`sohbet.js` `markdown(draft, null)`), âyet ve Vakıf meali `check()`'ten sonra `done` ile gelir. İşaret
+    akışta tamamlanınca âyet bloğu hemen gösterilir (yalnız veritabanı okuması, model yok).
+  - S23.4 **Geçici Kaynaklar** (S23.1–S23.3'ten sonra): işaretler geldikçe sırayla geçici liste, `done` gelince
+    kesinleşir. Denetim nadiren değiştirir (son 30 günde 235 cevapta 19 işaret düzeltildi, 10 silindi). Bugün model
+    araç çağırınca o ana kadarki metin siliniyor (`clear`), faydası S23.2'den sonra görülür.
+- B22 **Sohbette ve sitelerde küçük düzeltmeler** (kullanıcının kararı, 2026-12-11; tek yayın):
+  - (1) Kaynaklar panelinde Vakıf meali okunur olur: bugün `#metin-govde .meal` `.88rem`, `--muted` renk, yazı
+    tipinde önce Arapça font (`sohbet.css`); metnin boyu ve rengiyle.
+  - (2) Sepya temanın gri metni AA sınırının altında (#7a6a52, 4,45:1): koyulaşır.
+  - (3) Âyinedâr'ın Instagram hesabına bağlantı: çatının ve sohbetin alt bilgisi (adres kullanıcıdan).
+  - (4) connect.'te eski yeşil "Risale MCP" simgesi: risalemcp.com aynı dosyaları sunar ve Claude eklenti simgesini
+    oradan alır, dizin başvuruları sürerken değişmez (yalnız connect.'in favicon'u ayrılabiliyorsa, yoksa "Sonra" ›
+    "Eklentilerin tam taşınması").
+  - (5) Sohbetin yapılandırılmış verisinde (`sohbet_hesap.py` JSON-LD) yayıncı "Nur Hadimleri" → Âyinedâr.
+  - (6) `site/belgeler.html`'deki "53 eser, yaklaşık 131 bin cümle" elle yazılmış: sayı işaretiyle üretilir.
+- S26 **Kullanımı ölçmek** (kullanıcının kararları, 2026-12-11; okuyucunun neden geri gelmediğini anlamak için):
+  - (1) Hesaba bağlı olmayan günlük olay sayaçları (`sayac.py` gibi, çerezsiz): Kaynaklar paneli açılan cevap,
+    kaynak tıklama, "Türkçesi", paylaşım (türüyle), kopyalama, örnek soru, cevap bitmeden sayfayı kapatma.
+  - (2) Geri gelme raporu: yeni veri gerekmez, kullanım kaydından (hesap başına farklı gün sayısı, ilk haftadan sonra
+    dönen oranı); sayaç raporuna.
+  - (3) 👍/👎'nin yerine tek soru: "Aradığınızı buldunuz mu?" (Evet / Kısmen / Hayır), büyük ve okunur; ne sıklıkla
+    sorulacağı uygularken konuşulur (son 30 günde yalnız 2 oy).
+  - (4) Sohbetin ve çatının gizlilik sayfaları sayılanlarla birlikte değişir. E-posta ile geri bildirim istemek yok
+    (kullanıcının kararı, 2026-12-11).
+- S24 **Paylaşım menüsü ve Instagram'dan sohbete yol** (kullanıcının kararları, 2026-12-11):
+  - (1) Bugünkü "Paylaş" düğmesinin paylaşım olduğu belli olmuyor: cevabın altında yeni satırda "Bu cevabı paylaş",
+    açılınca bağlantı oluşturma (kopyala), WhatsApp'ta paylaş, Instagram'da paylaş (öbür yapay zekâ sohbetlerindeki
+    gibi).
+  - (2) Instagram bağlantı paylaşımı almaz: alıntı ve kaynak satırıyla görsel kart (telefonda paylaşım menüsü,
+    bilgisayarda indirme). Alıntı birebir ve kaynaklı; S28.6'nın şablonuyla aynı dil.
+  - (3) Paylaşım sayfasında "Siz de sorun"; soru kutusu dolu açılan bağlantı ve kaynağın işareti (`?k=ig` gibi,
+    çerezsiz sayım, S26).
+  - (4) Instagram ve WhatsApp'ın uygulama içi tarayıcısı: Google ile giriş orada engellenebilir, PWA eklenemez;
+    algılanırsa "tarayıcıda açın" yolu gösterilir (önce denenir).
+- S27 **Kütüphane sayfası** (kullanıcının kararı, 2026-12-11): ayinedar.org'da katalogdan üretilen tek sayfa
+  (`site-uret.py`): her kütüphane, her eser, müellifi, vefatı, dili ve kaynağı. Çatının ve connect.'in sayı kartları
+  ilgili bölüme bağlanır.
+- S25 **Ana ekrana ekleme rehberi** (kullanıcının kararı, 2026-12-11: öneri ama nasıl ekleneceğini göstermeli):
+  ikinci ziyarette küçük öneri; cihaza göre resimli adımlar (Android Chrome'da yükleme düğmesi, iPhone Safari'de
+  Paylaş › Ana Ekrana Ekle, uygulama içi tarayıcıda önce "tarayıcıda aç"); ana ekrandan açılış sayılır (S26).
+- S28 **Sitelerin baştan yenilenmesi: görsel kimlik ve tasarım** (kullanıcının kararları, 2026-12-11). Kullanıcı ve
+  tasarımcı arkadaşı yürütür. Kapsam bütün siteler: ayinedar.org, chat., read., lab., connect.; tasarımcı sıfırdan
+  başlar (bugünkü kemerli ayna ve kitap simgesi, renkler ve dört tema bağlayıcı değil). Brief: Claude Docs
+  "Ayinedar – Logo ve Görsel Kimlik Brief'i". Brief'teki "bir dellal gibi kaynakları tanıtıyor" kalır (kullanıcının
+  kararı: Risale-i Nur'un ve Peygamber Efendimiz'in (asm) dellâllığı ayrı, bu da bir nevi dellâllık); "Kur'ân'ın
+  âyinedârı" denmez kuralı yerinde.
+  - S28.1 **Brief'i netleştirmek** (sıradan bağımsız, kullanıcı istediğinde): açık maddeler: yazı tipi şartları
+    (kendi sunucumuzdan, açık lisans, Türkçe harfler ve harekeli Arapça, Kur'ân'ın Türk hattı), erişilebilirlik
+    (AA kontrastı, temalar), logoda âyet, Besmele ya da Lafzatullah olmaması, yapay zekâyı âlim ya da hoca gibi
+    gösteren unsurlar, Instagram ölçüleri ve alıntı kartı, Arapça ve İngilizce arayüzde ad (S13.20), bütçe, takvim,
+    düzeltme turu ve hakların devri.
+  - S28.2 Tasarımcının çalışması: logo, simge, palet, yazı tipleri (kullanıcı ve tasarımcı).
+  - S28.3 Ortak tasarım sistemi: bugün `site/style.css`, `ayinedar.css`, `sohbet.css` ve `oku-app.html`'nin satır içi
+    stili ayrı; renk ve yazı tipi değişkenleri tek yerde.
+  - S28.4 Sitelere uygulama: çatı, sohbet, connect., read., lab.
+  - S28.5 Simgeler ve paylaşım resimleri: favicon, PWA simgeleri; eklenti ve dizin simgeleri dizin başvuruları
+    sonuçlanınca ("Sonra" › "Eklentilerin tam taşınması").
+  - S28.6 Instagram şablonları: profil simgesi, gönderi (4:5), hikâye (9:16), alıntı kartı (S24 ile ortak).
 - B20 **DeepSeek ile okuma turları** (kullanıcının kararları, 2026-12-06 ve 2026-12-07): B16'nın gece düzeni,
   yalnız sohbet yolu (`sohbet dene`, DeepSeek V4.1 Flash), her turda 5 konuşma × 5 soru. Sorular
   `tests/golden/b20_turlar.json`, dosyalar `data/interim/b20/tur-0N/`, kararlar `data/interim/b20/gece-20261207/kararlar.md`.
   - **Tur 1 ve 2 bitti** (2026-12-07, yayında `61d84a4`; ayrıntı `KAYIT.md` › B20): 50 cevap, yanlış bilgi yok;
-    K2.1 ve K2.2 yapıldı, K1.1 D18'e. Sonraki turlar kullanıcı isteyince, D18'den sonra.
+    K2.1 ve K2.2 yapıldı, K1.1 D18'e. Sonraki turlar kullanıcı isteyince.
   - **Bilinen kusurlar** (B18'den kalanlar, kullanıcının kararı 2026-12-07; K-numaraları
     `data/interim/b16/gece-20261203/kararlar.md`'deki maddeler):
     - (1) Turlarda sınanacak bilinen hatalar (B18.3'ten): K4.2 eklentinin fıkıhta kaynaksız hükmü, K20.2 bağın
@@ -174,8 +229,7 @@ Tefsir verisine D5 kuyruğu durunca tek dokunuş (B3, E6): D5 2026-11-30'da bitt
     bir; bölüm ve sûre sınırında akış sürer, yeni bölümün başlığı ara başlık; ilk görünüm işaretli cümlenin paragrafı
     (Arapçada önünden ve ardından bir parça); panelde üst sınır yok (okuma platformuna bağ S13.19.5). Medine hattı
     S13.20'ye (B9 üzerinden), hadisin devamı E7'ye.
-  - S13.19.4 Defter: alıntıyı kişisel deftere kaydetmek.
-  - S13.19.5 Okuma platformuyla bağ ("bu bölüm hakkında sor").
+  - S13.19.4 ve S13.19.5 "Sonra"da (kullanıcının kararı, 2026-12-11).
   - S13.19.6 Cevap uzunluğu: kısa ya da ayrıntılı. D18'den geldi (2026-12-06): cevabın başında "kısa cevap"
     (soruyu birkaç cümlede, eserin ya da kitabın sözüne dayanarak), geri kalanı ayrıntı, tıklayınca açılır. Her soru
     kısa cevapla açıklanamaz. DeepSeek'in cevapları uzun (D17.5'te medyan 777 kelime, Haiku 347).
@@ -240,6 +294,40 @@ kaynağı (A2'nin ön şartı değil).
 "Sonra" 2026-11-22'de baştan gözden geçirildi (kullanıcının kararı: her iş tek tek; sıraya girenler "Sıradaki"nde,
 fikir olanlar "Fikirler"de, gereği kalmayanlar "Dondurulan"da). Kalanlar:
 
+- **Modların özellikleri Otomatik'te** (kullanıcının kararı, 2026-12-11: mantıklı, üstüne daha çok düşünülecek;
+  aklımızda bulunsun). Kullanıcı modları kullanmıyor, yalnız Otomatik ve Risale-i Nur'dan. Otomatik kural eşleşince
+  aynı modu çalıştırıyor (`yonlendirici.py`); kaybolan, devam sorularında ve kuralın yakalamadığı sorularda (sûre
+  numarasız anılan âyet, "hadis mi" demeden sorulan söz) modların ekleri. Öneri: cevapta âyet ya da hadis geçince
+  "Âyetin geçtiği yerler" ve "Sözün geçtiği yerler" listeleri kendiliğinden, kapalı (veritabanından, model
+  maliyeti yok); âyet bloğunun altında "Tefsirlerde oku", hadisin altında "Rivayetleri gör" düğmeleri o modda
+  sorar; menüde Otomatik, Risale-i Nur'dan ve Konu taraması kalabilir.
+- **S13.19.4 Defter: alıntıyı kişisel deftere kaydetmek** ve **S13.19.5 Okuma platformuyla bağ** ("bu bölüm
+  hakkında sor"; kullanıcının kararı, 2026-12-11: sıradan çıktı).
+- **D18 sıradan çıktı** (kullanıcının kararı, 2026-12-11: kullanıcının fıkıh sorularına cevaplar iyi). Plan aynen:
+  - D18 **Fıkıhta kitabın hükmü ve hatırlanan mezhep** (kullanıcının kararları, 2026-12-03; D17'den 2026-12-05'te
+    ayrıldı; 2026-12-06'da yeniden: Haiku'ya ve onun eksiklerine göre yazılmıştı, DeepSeek daha net görünüyor, kısa
+    cevap S13.19.6'ya gitti). Ayrım: **net cevap hüküm değildir.** Model kendi ağzından hüküm vermez, tefsir yapmaz,
+    hadise derece vermez, ama eserin ve kitabın açık cevabını açıkça söyler. Kullanıcının teşhisi (Haiku ile): basit
+    soruda bile "hüküm veremem" deyip âlime ya da müftüye yönlendiriyor ("Hadi Âyinedâr'a soralım" bir tartışmayı
+    bitirmiyor). Not (2026-12-06): yönlendirme yalnız modelin huyu değil, talimatta da var: `sohbet.GENERAL_SHAPE`'in
+    kapsam maddesi hüküm soran soruda "mezhebe ve duruma bağlıdır" deyip müftüye yönlendirmeyi istiyor. D17 setinde
+    fıkıh sorusu yok, orada Haiku bir yerde "kesin hüküm vermek … sınırımın dışında" dedi, DeepSeek'in yönlendirmeleri
+    yerindeydi (hekim, hoca).
+    - (1) **Önce ölçü:** bugünkü talimatla DeepSeek'e fıkıh soruları (`tests/golden/siyer_fikih_sorular.json`, fetva
+      tuzaklı) ve D17 seti. Bakılan: kitabın hükmü başta ve açık mı, yönlendirme yalnız kişiye özel karmaşık durumda mı,
+      kendi hükmü var mı. Yeterliyse talimata yalnız kullanıcının 2026-12-03 kararı girer (aşağıda), yeni kural yığılmaz.
+    - (2) Fıkıhta kişisel soru da kitapların net hükmüyle cevaplanır ("Hanefî mezhebinde bozar [1]"), müftüye
+      yönlendirme yalnız karmaşık, kişiye özel durumlarda (miras hesabı, boşanma gibi) kalır. Sohbetin kuralı kendisinin
+      (`sohbet.GENERAL_SHAPE`'in kapsam maddesi ve `SHAPE`'in "personal or legal rulings"i), ortak blokta değil: klasik
+      eklentisinin 7. maddesi (`server.py`, "their own case" müftüye) ayrıdır, değişmesi ayrı karar.
+    - (3) **Mezhep** kullanıcıya bir kez sorulur ve hatırlanır, o mezhep önce gelir, öbürleri istenirse (modelden
+      bağımsız). Hesapta saklanacaksa saklanan veri değişir: sohbetin ve çatının gizlilik sayfaları da değişir (hesapsız
+      okuyucu için tarayıcıda).
+    - (4) **"Evet ya da hayır de" baskısı** (B20 K1.1, kullanıcının kararı 2026-12-07: hüküm meselesiyle birlikte
+      burada konuşulur). DeepSeek hadiste (TH03, "Hayır — söz uydurma değil.") ve kelâmda (YS08, "'kün' gerçek bir söz
+      mü?" → "Hayır") cevaba hüküm kelimesiyle başladı, fıkıhta (FK07) başlamadı, müftüye yönlendirdi. Kanıt ve öneri
+      `data/interim/b20/gece-20261207/kararlar.md` › K1.1 (öneri: kural yığılmasın, gerekirse hadis ve akideyi birlikte
+      kapsayan tek cümle).
 - **Ana ciltlerdeki tekrar metinler** (kullanıcının kararı, 2026-12-06: şimdilik kalır; B18.3 K20.1 d'den): aynı metin
   birden çok ana ciltte duruyor ve birbirini bilmiyor (Onaltıncı Mektûb'un Zeyli `mektubat/16/zeyl`,
   `sualar/14/zeyl` ve Tarihçe'deki `…/mektub-16/zeyl`, 107–109 cümle). Mecmualar ana cilde eşleniyor, ana ciltlerin
@@ -355,6 +443,17 @@ Kod, veri ve belgeler yerinde durur; ileride bir heyet çıkarsa altyapı hazır
   damgalı model tercümesi kuralı.
 
 ## Fikirler (konuşuldu, karar yok)
+
+- **Kaynak sahiplerinden bağlantı** (2026-12-11; kullanıcı düşünecek): e-Risale ve risaleoku izin verdi; onlardan
+  "Âyinedâr'a sorun" gibi bir bağlantı istemek hedef kitleye en doğrudan yol olabilir. Dışarıya istek, karar
+  kullanıcının.
+
+- **Dershaneler, hocalar ve kısa videolar** (2026-12-11; aklımızda bulunsun, içerik üretimi ayrıca konuşulacak):
+  ders yapanlara ders planı özelliği, Instagram için 30 saniyelik ekran kaydı videoları (bir soru, cevap ve kaynak).
+
+- **Seçilmiş örnek cevap sayfaları arama motoruna açık** (2026-12-11; kullanıcının kararı: şimdilik gerek yok).
+  Paylaşılan cevaplar bilerek kapalı (`noindex`); seçilmiş, denetlenmiş gerçek cevaplar Google'dan ziyaretçi
+  getirebilir.
 
 - **Sohbette yorumu derinleştirmenin öbür yolları** (S20'den, kullanıcının kararı 2026-11-30: şimdilik gerek yok;
   gerçek kullanımda sığ bir yorum görülürse o örnekle sebebine bakılır): (a) okumanın derinliği: yorum setinde okunan
