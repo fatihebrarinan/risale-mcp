@@ -246,6 +246,11 @@ function saveLocal() {
   try { localStorage.setItem(KEY, JSON.stringify(cur.turns)); } catch { /* dolu ya da kapalı: konuşma yalnız sayfada */ }
 }
 
+// S26 (1): kişisiz olay sayacı (`sayac.EVENTS`): yalnız olayın adı gider, sunucu gün başına sayar
+function track(name) {
+  try { navigator.sendBeacon(`${P}olay`, name); } catch { /* sayılmazsa bir şey olmaz */ }
+}
+
 async function api(path, body) {
   const r = await fetch(`${P}api/${path}`, body === undefined ? { credentials: "same-origin" } : {
     method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" },
@@ -1086,7 +1091,7 @@ function renderTurn(turn) {
     if (turn.model && state.models.length) box.append(el("p", "alt-bilgi model-bilgi", esc(modelLine(turn))));
     if (!turn.example) {
       const fb = feedbackBox(turn);
-      fb.querySelector(".geri-satir").insertBefore(shareButton(turn), fb.querySelector(".geri-durum"));
+      fb.querySelector(".geri-satir").append(shareButton(turn));
       box.append(fb);
     }
   }
@@ -1105,31 +1110,40 @@ function answerText(turn) {          // okuyucunun gördüğü cevap, düz metin
   return text + (lines.length ? `\n\n${HEADINGS[turn.lang] || "Kaynaklar"}\n` + lines.join("\n") : "");
 }
 
-// S13.4: oy tıklanınca gider; not yazmayı bırakınca (ya da kutudan çıkınca) ve onay kutusu değişince aynı kayıt
-// güncellenir (`fid`, sunucunun verdiği numara). Gönder düğmesi yok. Sayfa yenilenince oy görünür, değiştirilemez.
-const THUMB = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10v11M15 5.9 14 10h5.8a2 2 0 0 1 1.9 2.6l-2.3 7'
-  + 'A2 2 0 0 1 17.5 21H4a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1h2.8a2 2 0 0 0 1.8-1.1L12 2a3.1 3.1 0 0 1 3 3.9Z"/></svg>';
+// S13.4: seçim tıklanınca gider; not yazmayı bırakınca (ya da kutudan çıkınca) ve onay kutusu değişince aynı kayıt
+// güncellenir (`fid`, sunucunun verdiği numara). Gönder düğmesi yok. Sayfa yenilenince seçim görünür, değiştirilemez.
 const NOTE_PAUSE = 1500;             // yazmayı bırakınca bu kadar sonra gider (ms)
+
+// S26 (3) (kullanıcının kararları, 2026-12-11): 👍/👎'nin yerine "Aradığınızı buldunuz mu?" (Evet 1, Kısmen 0,
+// Hayır -1), büyük ve okunur. Yalnız konuşmanın son cevabının altında sorulur: yeni soru sorulunca öncekinin altındaki
+// soru kalkar (CSS `.tur:not(:last-child) .bulundu:not(.cevaplandi)`), cevaplanan soru "Teşekkürler" olur ve kalır.
+// Seçince isteğe bağlı not ve "soruyu ve cevabı da gönder" kutusu açılır, yazılanlar kendiliğinden gider.
+const FOUND = [[1, "Evet"], [0, "Kısmen"], [-1, "Hayır"]];
 
 function feedbackBox(turn) {
   const wrap = el("div", "geri");
-  const row = el("div", "geri-satir");
-  const up = el("button", "oy", THUMB); up.type = "button";
-  up.setAttribute("aria-label", "İşime yaradı"); up.title = "İşime yaradı";
-  const down = el("button", "oy asagi", THUMB); down.type = "button";
-  down.setAttribute("aria-label", "İşime yaramadı"); down.title = "İşime yaramadı";
+  const row = el("div", "geri-satir");             // paylaşım düğmesi (renderTurn)
+  const ask = el("div", "bulundu");
+  ask.append(el("span", "bulundu-soru", "Aradığınızı buldunuz mu?"));
+  const buttons = FOUND.map(([v, label]) => {
+    const b = el("button", "bulundu-dugme", label); b.type = "button"; b.dataset.v = v;
+    return b;
+  });
   const status = el("span", "alt-bilgi geri-durum");
   status.setAttribute("aria-live", "polite");
-  row.append(up, down, status);
-  wrap.append(row);
-  const mark = (vote) => {
-    for (const [b, v] of [[up, 1], [down, -1]]) {
-      b.classList.toggle("secili", v === vote); b.setAttribute("aria-pressed", String(v === vote));
+  ask.append(...buttons, status);
+  wrap.append(ask, row);
+  const given = () => turn.feedback === 1 || turn.feedback === 0 || turn.feedback === -1;
+  const mark = () => {
+    for (const b of buttons) {
+      const on = given() && Number(b.dataset.v) === turn.feedback;
+      b.classList.toggle("secili", on); b.setAttribute("aria-pressed", String(on));
     }
+    ask.classList.toggle("cevaplandi", given());
   };
-  if (turn.feedback && !turn.fid) {          // önceki oturumda verilmiş
-    mark(turn.feedback); up.disabled = down.disabled = true;
-    status.textContent = "Geri bildiriminiz alındı. Teşekkürler.";
+  if (given() && !turn.fid) {                // önceki oturumda verilmiş
+    mark(); for (const b of buttons) b.disabled = true;
+    status.textContent = "Teşekkürler.";
     return wrap;
   }
   const owner = cur;
@@ -1150,7 +1164,7 @@ function feedbackBox(turn) {
       status.textContent = now.note || now.share ? "Notunuz alındı. Teşekkürler." : "Teşekkürler.";
     } catch (e) {
       status.textContent = e.message; status.classList.add("hata");
-      if (!turn.fid) { turn.feedback = 0; mark(0); }        // kayıt açılmadı: oya yeniden basılabilsin
+      if (!turn.fid) { turn.feedback = null; mark(); }      // kayıt açılmadı: yeniden seçilebilsin
     }
   };
   const enqueue = () => { clearTimeout(timer); queue = queue.then(send); };   // sırayla: ilk kayıt numarasını alsın
@@ -1158,7 +1172,7 @@ function feedbackBox(turn) {
     if (form) return;
     form = el("div", "geri-form");
     form.innerHTML = `<textarea rows="2" maxlength="1000" aria-label="Not"
-      placeholder="İsterseniz not ekleyin: ne iyiydi, ne eksik ya da yanlıştı? Yazdığınız kendiliğinden gönderilir."></textarea>
+      placeholder="İsterseniz not ekleyin: ne aradınız, ne eksik ya da yanlıştı? Yazdığınız kendiliğinden gönderilir."></textarea>
       <label class="alt-bilgi"><input type="checkbox"> Soruyu ve bu cevabı da gönder (yalnız bu cevap, ekip
       saklanan konuşmalarınızı okumaz, yalnız böyle gönderdiklerinizi okur)</label>`;
     const area = form.querySelector("textarea");
@@ -1166,15 +1180,14 @@ function feedbackBox(turn) {
     area.addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(enqueue, NOTE_PAUSE); });
     area.addEventListener("blur", enqueue);
     form.querySelector("input").addEventListener("change", enqueue);
-    wrap.append(form);
+    ask.after(form);
   };
-  const vote = (v) => {
+  const choose = (v) => {
     if (turn.feedback === v) return;
-    turn.feedback = v; mark(v); openForm(); enqueue();
+    turn.feedback = v; mark(); openForm(); enqueue();
   };
-  if (turn.feedback) { mark(turn.feedback); openForm(); last = JSON.stringify(current()); }   // bu oturumda yeniden çizildi
-  up.addEventListener("click", () => vote(1));
-  down.addEventListener("click", () => vote(-1));
+  if (given()) { mark(); openForm(); last = JSON.stringify(current()); }   // bu oturumda yeniden çizildi
+  for (const b of buttons) b.addEventListener("click", () => choose(Number(b.dataset.v)));
   return wrap;
 }
 
@@ -1248,6 +1261,7 @@ async function createShare() {
     saveLocal();
     showShare();
     shareStatus("Bağlantı hazır. Kopyalayıp istediğiniz yere gönderebilirsiniz.");
+    track("paylasim-baglanti");
     $("paylas-adres").select();
   } catch (e) {
     shareStatus(e.message, true);
@@ -1262,10 +1276,12 @@ $("paylas-kapat").addEventListener("click", () => shareDlg.close());
 shareDlg.addEventListener("click", (ev) => { if (ev.target === shareDlg) shareDlg.close(); });
 $("paylas-kopyala").addEventListener("click", async () => {
   const input = $("paylas-adres");
+  track("paylasim-kopyala");
   try { await navigator.clipboard.writeText(input.value); shareStatus("Bağlantı kopyalandı."); }
   catch { input.select(); shareStatus("Bağlantıyı seçtik, kopyalayabilirsiniz."); }
 });
 $("paylas-sistem").addEventListener("click", () => {
+  track("paylasim-sistem");
   navigator.share({ title: cur.title || "Sohbet", url: $("paylas-adres").value }).catch(() => {});
 });
 $("paylas-kaldir").addEventListener("click", async () => {
@@ -1317,6 +1333,7 @@ async function renderShares() {
 
 // Paylaşılan sayfa: konuşma salt okunur, soldaki panel ve soru kutusu yok; sonda "Siz de sorun" ve "Bildir"
 function startShared() {
+  track("paylasilan-acildi");
   document.body.classList.add("paylasilan");
   panels.left = false;                   // tercih kaydedilmez
   layout();
@@ -1729,7 +1746,7 @@ els.dbody.addEventListener("click", (ev) => {          // A5.4: "Bu âyeti incel
 els.back.addEventListener("click", showList);
 els.open.addEventListener("click", () => {
   const open = !isOpen("right");
-  if (open) showList();
+  if (open) { showList(); track("panel-acildi"); }
   setPanel("right", open);
 });
 els.close.addEventListener("click", () => setPanel("right", false));
@@ -1752,6 +1769,7 @@ resizer($("ayir-yan"), "right");
 // ------------------------------------------------------------ metin penceresi
 
 async function openText(piece, focus) {  // parça; `focus` metindeki atfın kaynağıysa onun cümleleri koyu (S13.6)
+  track("kaynak-acildi");
   const src = focus || piece.first;
   const cite = piece ? pieceCite(piece) : src.cite_as;
   els.dpath.textContent = cite || "Adresi bulunamadı";
@@ -2064,6 +2082,7 @@ async function translateChosen() {
   const button = $("tercume-dugme");
   const list = trTargets().list;
   if (!list.length) { trLabel(); return; }
+  track("turkcesi");
   const lib = list[0].dataset.lib;
   const bar = button.closest(".tercume-cubuk");
   for (const x of bar.querySelectorAll(".hata, .kismi")) x.remove();
@@ -2110,6 +2129,10 @@ async function openPublished(pub) {      // Risale'nin Arapça eserinin yayımla
 }
 
 // Tercümeden kopyalanan söz damgasıyla gider (yapay zekânın sözü müellifin ya da bir mütercimin sanılmasın)
+let copyCounted = 0;                     // S26 (1): kopyalama, art arda olanlar bir kez
+document.addEventListener("copy", () => {
+  if (Date.now() - copyCounted > 5000) { copyCounted = Date.now(); track("kopyalama"); }
+});
 document.addEventListener("copy", (e) => {
   const sel = getSelection();
   if (!sel || sel.isCollapsed || !sel.rangeCount) return;
@@ -2236,6 +2259,9 @@ els.sideText.addEventListener("scroll", lugatClose, { passive: true });
 document.addEventListener("click", (e) => { if (!e.target.closest("#lugat, #metin-govde")) lugatClose(); });
 
 // ------------------------------------------------------------ soru
+
+// S26 (1): cevap yazılırken sayfa kapanırsa sayılır (cevap sunucuda yine biter, B13)
+window.addEventListener("pagehide", () => { if (busy) track("yarida-kapatma"); });
 
 function setBusy(on) {
   busy = on;
@@ -2486,7 +2512,7 @@ function grow() { els.input.style.height = "auto"; els.input.style.height = els.
 els.input.addEventListener("input", grow);
 $("ornekler").addEventListener("click", (ev) => {
   const b = ev.target.closest(".ornek");
-  if (b) { state.mode = b.dataset.mode || state.base; renderModes(); ask(b.dataset.q); }
+  if (b) { track("ornek-soru"); state.mode = b.dataset.mode || state.base; renderModes(); ask(b.dataset.q); }
 });
 $("baska-ornek").addEventListener("click", renderExamples);
 els.fresh.addEventListener("click", newConversation);

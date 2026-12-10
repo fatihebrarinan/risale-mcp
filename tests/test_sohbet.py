@@ -429,10 +429,14 @@ def test_web_routes(library, tmp_path):
     assert web.post("/sohbet/api/geri-bildirim", json={"vote": 1, "note": "iyi", "question": "q", "answer": "a"}).json()["ok"]
     assert web.post("/sohbet/api/geri-bildirim", json={"vote": -1, "share": True, "question": "q", "answer": "a"}).json()["ok"]
     assert web.post("/sohbet/api/geri-bildirim", json={"vote": 5}).status_code == 400
+    # S26 (3): "Kısmen" 0; mantıksal değer ve yazıyla sayı geçmez
+    for bad in (True, "1", None):
+        assert web.post("/sohbet/api/geri-bildirim", json={"vote": bad}).status_code == 400
     rows = store._run("SELECT vote, note, question, answer FROM feedback ORDER BY ts")
     assert [tuple(r) for r in rows] == [(1, "iyi", None, None), (-1, None, "q", "a")]
     # S13.4: oy tıklanınca gider, not ve onay kutusu aynı satırı günceller; kutu kalkınca soru ve cevap silinir
-    fid = web.post("/sohbet/api/geri-bildirim", json={"vote": 1}).json()["id"]
+    fid = web.post("/sohbet/api/geri-bildirim", json={"vote": 0}).json()["id"]
+    assert store._run("SELECT vote FROM feedback WHERE rowid = ?", (fid,))[0][0] == 0
     assert web.post("/sohbet/api/geri-bildirim", json={"id": fid, "vote": -1, "note": "eksik", "share": True,
                                                        "question": "q2", "answer": "a2"}).json()["id"] == fid
     assert tuple(store._run("SELECT vote, note, question FROM feedback WHERE rowid = ?", (fid,))[0]) == (-1, "eksik", "q2")

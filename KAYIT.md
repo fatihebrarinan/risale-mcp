@@ -528,6 +528,27 @@ ve sırası `docs/tefsir-pilot-degerlendirme.md` "Nihai adım listesi"nde.
 
 #### Kimlikli işler (2026-11-09'dan sonra)
 
+**S26: kullanımı ölçmek** (2026-12-11, dal `worktree-erisim-plani`; amaç okuyucunun neden geri gelmediğini anlamak).
+- **(1) Olay sayaçları:** sohbet sayfası olayın adını `navigator.sendBeacon` ile `/olay`'a gönderir (`sohbet.js`
+  `track`), sunucu ziyaret sayacının yolundan sayar (`sayac.EVENTS`, sayfa `olay:<ad>`): gün, ad, toplam, yaklaşık
+  tekil kişi (günlük tuzla, yalnız bellekte). Hesap okunmaz, izin listesi dışındaki ad ve bot sayılmaz. Olaylar:
+  Kaynaklar paneli açıldı, kaynak metni açıldı, "Türkçesi", kopyalama (5 sn'de bir), örnek soru, paylaşım bağlantısı
+  oluşturuldu ve kopyalandı, cihazın paylaş menüsü, paylaşılan sayfa açıldı, cevap yazılırken sayfa kapandı
+  (`pagehide`). "Kaynaklar paneli açılan cevap" yerine panelin ve kaynak metninin açılması sayılır (panel geniş ekranda
+  zaten açık).
+- **(2) Geri gelme:** `sayac.returns`, kullanım kaydından (90 gün): soru soran hesap, birden çok günde soran, ilk
+  sorusundan 7 gün geçmişlerde ilk haftasından sonra yeniden soran, son 7 günde soranlardan eski olan. Hesapsızın
+  kimliği ertesi gün silindiği için ölçülmez (bilerek). Rapor `uv run python -m risale_mcp.sayac`
+  (`scripts/sunucu.sh sohbet-sayac`).
+- **(3) "Aradığınızı buldunuz mu?"** (kullanıcının kararı: yalnız son cevabın altında): Evet 1, Kısmen 0, Hayır -1
+  (`feedback.vote`, `turns.feedback`); büyük düğmeler, seçince not ve "soruyu ve cevabı da gönder" kutusu; yeni soru
+  sorulunca öncekinin altındaki soru kalkar (CSS `.tur:not(:last-child)`), cevaplanan kalır. Eski 👍/👎 kayıtları evet
+  ve hayır sayılır. `sohbet geri-bildirim` ve sayaç raporu cevapları yazar.
+- **(4) Gizlilik:** sohbetin Türkçe ve İngilizce sayfaları (olaylar, yeni soru, silmede kalan cevaplar); çatınınki
+  değişmedi (hizmetlerin kendi politikalarına gönderir, olaylar yalnız sohbette).
+- Testler `test_sayac.py` (olaylar, geri gelme, cevaplar), `test_sohbet.py` (Kısmen 0, geçersiz değerler). Tarayıcıda
+  denendi (yerel): soru yalnız son cevabın altında, "Kısmen" 0 olarak kaydedildi, kaynak açma sayıldı.
+
 **S23.4: geçici Kaynaklar** (2026-12-11, dal `worktree-erisim-plani`).
 - **Kod:** `Chat._loop` turun metninde tamamlanan her `[[…]]` işaretini ilk görünüş sırasıyla geçici numaralar
   (`check`'in sırasıyla: aynı kimlik aynı numara) ve `source` olayı gönderir (`Chat._provisional`: Risale'de bölüm ya

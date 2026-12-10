@@ -249,6 +249,18 @@ main > * { max-width: 760px; margin-left: auto; margin-right: auto; }
 .uyari { color: var(--bad); margin-left: 1.6em; font-size: .82rem; }
 .alt-bilgi { font-size: .78rem; color: var(--muted); margin-top: 6px; }
 .geri { margin-top: 10px; }
+/* S26 (3): "Aradığınızı buldunuz mu?" büyük ve okunur; yalnız son cevabın altında (cevaplanmışsa kalır) */
+.bulundu { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 4px 0 8px; font-size: 1rem; }
+.bulundu-soru { font-weight: 600; margin-right: 4px; }
+.bulundu-dugme { font: inherit; font-size: .98rem; padding: 7px 18px; border: 1px solid var(--line); border-radius: 999px;
+  background: var(--card); color: var(--fg); cursor: pointer; }
+.bulundu-dugme:hover:not(:disabled) { background: var(--soft); }
+.bulundu-dugme.secili { border-color: var(--accent); background: var(--accent-soft); color: var(--fg); font-weight: 600; }
+.bulundu-dugme:disabled { cursor: default; }
+.bulundu-dugme:disabled:not(.secili) { opacity: .45; }
+.bulundu .geri-durum { margin-left: 4px; }
+.tur:not(:last-child) .bulundu:not(.cevaplandi) { display: none; }
+.tur:not(:last-child) .bulundu.cevaplandi .bulundu-dugme:not(.secili) { display: none; }
 .geri-satir { display: flex; align-items: center; gap: 2px; }
 .geri-satir .alt-bilgi { margin: 0 0 0 8px; }
 .geri-durum.hata { color: var(--bad); }

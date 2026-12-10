@@ -180,7 +180,7 @@ CREATE INDEX IF NOT EXISTS usage_ts ON usage(ts);
 CREATE TABLE IF NOT EXISTS feedback (   -- S12.12: cevaba oy (1/-1), S13.4: tıklayınca, not sonra aynı satırda; soru ve cevap yalnız kullanıcı kutuyu işaretlediyse
     ts        REAL NOT NULL,
     email     TEXT,                     -- hesap silinince NULL (not, soru ve cevap da silinir; oy kalır)
-    vote      INTEGER NOT NULL,         -- 1 | -1
+    vote      INTEGER NOT NULL,         -- 1 | -1; S26: "Aradığınızı buldunuz mu?" 1 evet, 0 kısmen, -1 hayır
     note      TEXT,
     question  TEXT,
     answer    TEXT,                     -- okuyucunun gördüğü cevap ve kaynakları, düz metin
@@ -204,7 +204,7 @@ CREATE TABLE IF NOT EXISTS turns (
     markdown  TEXT NOT NULL,            -- okuyucunun gördüğü cevap
     sources   TEXT NOT NULL,            -- Kaynaklar, JSON
     corrected INTEGER NOT NULL DEFAULT 0,
-    feedback  INTEGER,                  -- okuyucunun oyu (1 | -1); geri bildirimin kendisi `feedback` tablosunda
+    feedback  INTEGER,                  -- okuyucunun cevabı (1 | 0 | -1, S26); geri bildirimin kendisi `feedback` tablosunda
     PRIMARY KEY (conversation, n)
 );
 CREATE TABLE IF NOT EXISTS shares (     -- S13.19.1: paylaşım bağlantısının donmuş kopyası (`paylasim.py`)
@@ -1129,7 +1129,7 @@ def build_app(store: Store, mailer, config: Config = Config(), limiter: IpLimite
     p = config.prefix
     limiter = limiter or IpLimiter()
     esc = lambda s: html.escape(str(s), quote=True)
-    from risale_mcp.sayac import Counter, page_path
+    from risale_mcp.sayac import Counter, event_name, page_path
     counter = Counter(store._conn)                         # S17.1: girişsiz sayfalar ve çatı, kişisiz
 
     def count(request: Request, page: str) -> None:
@@ -1280,6 +1280,17 @@ def build_app(store: Store, mailer, config: Config = Config(), limiter: IpLimite
             except Exception:
                 import logging
                 logging.exception("sohbet: sayaç")
+        return Response(status_code=204, headers={"Cache-Control": "no-store"})
+
+    async def event(request: Request):
+        """S26 (1): sohbet sayfasındaki bir olay (`sayac.EVENTS`; `navigator.sendBeacon`), kişisiz sayılır."""
+        name = event_name((await request.body())[:60].decode("utf-8", "replace"))
+        if name:
+            try:
+                counter.hit("olay:" + name, client_ip(request), request.headers.get("user-agent"))
+            except Exception:
+                import logging
+                logging.exception("sohbet: olay sayacı")
         return Response(status_code=204, headers={"Cache-Control": "no-store"})
 
     async def code_js(request: Request):
@@ -1441,6 +1452,7 @@ def build_app(store: Store, mailer, config: Config = Config(), limiter: IpLimite
         Route(p, home), Route(f"{p}giris", login, methods=["GET", "POST"]),
         Route(f"{p}kayit", register, methods=["GET", "POST"]), Route(f"{p}kayit/kod", redeem, methods=["POST"]),
         Route(f"{p}parola", reset_password, methods=["GET", "POST"]), Route(f"{p}sayac", visit, methods=["POST"]),
+        Route(f"{p}olay", event, methods=["POST"]),
         Route(f"{p}kayit/eposta", mail_status), Route(f"{p}kod.js", code_js),
         Route(f"{p}cikis", logout, methods=["POST"]), Route(f"{p}hesap", delete, methods=["GET", "POST"]),
         Route(f"{p}google", google_start), Route(f"{p}google/donus", google_back),

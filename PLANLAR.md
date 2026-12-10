@@ -83,8 +83,8 @@ Sıra kullanıcının kararıdır. Sıranın ve "Sıradaki"nin tarihli geçmiş 
 süren**. Biten adım buraya yazılmaz ("Son adım", "Önceki adım" yok): "Biten"e tek satır, ayrıntısı `KAYIT.md`'ye.
 Haber ve kararlar ilgili işin maddesine ya da "Bekleyen"e yazılır. `tests/test_planlar.py` denetler. Eski notlar
 `KAYIT.md` › "Sıradaki'nin notları".
-- **Şu an: B22** (sohbette ve sitelerde küçük düzeltmeler). Sıra (2026-12-11): B22 → S26 → S24 → S13.19.6 → S27
-  → S25 → S28 (S28.1'in brief konuşması o adımda).
+- **Şu an: S24** (paylaşım menüsü ve Instagram'dan sohbete yol; B22 yalnız Instagram adresini bekler). Sıra
+  (2026-12-11): B22 → S26 (bitti) → S24 → S13.19.6 → S27 → S25 → S28 (S28.1'in brief konuşması o adımda).
 - **Kullanıcıdan beklenen:** S23.2 (`KAYIT.md`): kendi hesabında düşünme penceresiyle denemek (açık, yalnız ilk
   adım, kapalı; yayında), kanaat oluşunca varsayılan kararı. Âyinedâr'ın Instagram hesabının adresi (kullanıcı kardeşinden öğrenecek; B22 (3) yalnız onu bekler, S24 de kullanır). B19'dan: K5.2'nin kararı (şimdilik kalsın,
   kullanıcı 2026-12-07: `bukhari/1` kısaltılmış rivayet künyesiz, kapsama eşiği ya da "kısım" kuralı, `KAYIT.md` ›
@@ -125,16 +125,15 @@ Tefsir verisine D5 kuyruğu durunca tek dokunuş (B3, E6): D5 2026-11-30'da bitt
 | Sıra | Kimlik | İş | Eski adı |
 |---:|---|---|---|
 | 1 | B22 | Sohbette ve sitelerde küçük düzeltmeler (Vakıf meali okunur, Instagram bağlantısı, eski simge ve adlar) | |
-| 2 | S26 | Kullanımı ölçmek: anonim olay sayaçları, geri gelme raporu, "Aradığınızı buldunuz mu?" | |
-| 3 | S24 | Paylaşım menüsü (bağlantı, WhatsApp, Instagram) ve Instagram'dan sohbete yol | |
-| 4 | S13.19.6 | Cevap uzunluğu: kısa ya da ayrıntılı | S13 (9) |
-| 5 | S27 | Kütüphane sayfası: katalogdan bütün eserler, sayılar oraya bağlanır | |
-| 6 | S25 | Ana ekrana ekleme rehberi (cihaza göre adımlar) | |
-| 7 | S28 | Sitelerin baştan yenilenmesi: görsel kimlik ve tasarım (ilk alt adım S28.1: brief'i netleştirmek) | |
-| 8 | B20 | DeepSeek ile okuma turları (B16'nın düzeni, yalnız sohbet yolu; Tur 1–2 yayında 2026-12-07, sonraki turlar kullanıcı isteyince) | |
-| 9 | E8 | Külliyatın Arapça tercümesi (İhsan Kasım; risaleoku'nun izni, 2026-11-23): ayrıştırma, bölüm eşlemesi, Sîret-i Zâtiyye mecmua, Arapça arama | |
-| 10 | S13.20 | Arapça ve İngilizce arayüz (E8'in ehil okuyucusu ikisini birlikte sınar) | S13 (10) |
-| 11 | B12 | Anlamsal dizinin bellekteki Python yapılarını sıkıştırmak (sunucunun belleği daralırsa öne alınır) | |
+| 2 | S24 | Paylaşım menüsü (bağlantı, WhatsApp, Instagram) ve Instagram'dan sohbete yol | |
+| 3 | S13.19.6 | Cevap uzunluğu: kısa ya da ayrıntılı | S13 (9) |
+| 4 | S27 | Kütüphane sayfası: katalogdan bütün eserler, sayılar oraya bağlanır | |
+| 5 | S25 | Ana ekrana ekleme rehberi (cihaza göre adımlar) | |
+| 6 | S28 | Sitelerin baştan yenilenmesi: görsel kimlik ve tasarım (ilk alt adım S28.1: brief'i netleştirmek) | |
+| 7 | B20 | DeepSeek ile okuma turları (B16'nın düzeni, yalnız sohbet yolu; Tur 1–2 yayında 2026-12-07, sonraki turlar kullanıcı isteyince) | |
+| 8 | E8 | Külliyatın Arapça tercümesi (İhsan Kasım; risaleoku'nun izni, 2026-11-23): ayrıştırma, bölüm eşlemesi, Sîret-i Zâtiyye mecmua, Arapça arama | |
+| 9 | S13.20 | Arapça ve İngilizce arayüz (E8'in ehil okuyucusu ikisini birlikte sınar) | S13 (10) |
+| 10 | B12 | Anlamsal dizinin bellekteki Python yapılarını sıkıştırmak (sunucunun belleği daralırsa öne alınır) | |
 
 - B22 **Sohbette ve sitelerde küçük düzeltmeler** (kullanıcının kararı, 2026-12-11; tek yayın, `risale-kod`: Caddy
   de gider). (1), (2), (4), (5), (6) yayında (`a244925`, 2026-12-11; simgeler adresinden denetlendi: connect.
@@ -154,15 +153,6 @@ Tefsir verisine D5 kuyruğu durunca tek dokunuş (B3, E6): D5 2026-11-30'da bitt
   - (6) `site/belgeler.html`'deki "53 eser, yaklaşık 131 bin cümle" elle yazılmış: sayı işaretiyle üretilir.
     **Yapıldı** (İngilizcesi de); `site-uret.py` ayrıca tefsirin eskimiş sayısını düzeltti (834 bin → 830 bin, B18.2'nin
     parça bölücüsünden beri).
-- S26 **Kullanımı ölçmek** (kullanıcının kararları, 2026-12-11; okuyucunun neden geri gelmediğini anlamak için):
-  - (1) Hesaba bağlı olmayan günlük olay sayaçları (`sayac.py` gibi, çerezsiz): Kaynaklar paneli açılan cevap,
-    kaynak tıklama, "Türkçesi", paylaşım (türüyle), kopyalama, örnek soru, cevap bitmeden sayfayı kapatma.
-  - (2) Geri gelme raporu: yeni veri gerekmez, kullanım kaydından (hesap başına farklı gün sayısı, ilk haftadan sonra
-    dönen oranı); sayaç raporuna.
-  - (3) 👍/👎'nin yerine tek soru: "Aradığınızı buldunuz mu?" (Evet / Kısmen / Hayır), büyük ve okunur; ne sıklıkla
-    sorulacağı uygularken konuşulur (son 30 günde yalnız 2 oy).
-  - (4) Sohbetin ve çatının gizlilik sayfaları sayılanlarla birlikte değişir. E-posta ile geri bildirim istemek yok
-    (kullanıcının kararı, 2026-12-11).
 - S24 **Paylaşım menüsü ve Instagram'dan sohbete yol** (kullanıcının kararları, 2026-12-11):
   - (1) Bugünkü "Paylaş" düğmesinin paylaşım olduğu belli olmuyor: cevabın altında yeni satırda "Bu cevabı paylaş",
     açılınca bağlantı oluşturma (kopyala), WhatsApp'ta paylaş, Instagram'da paylaş (öbür yapay zekâ sohbetlerindeki
@@ -553,6 +543,10 @@ Kod, veri ve belgeler yerinde durur; ileride bir heyet çıkarsa altyapı hazır
   Ölçüt: çizelgeyle V3 gizlenen metnin nüktelerinden daha çoğunu yakalıyor mu.
 ## Biten (özet)
 
+- S26 Kullanımı ölçmek (2026-12-11, dalda): sohbette kişisiz olay sayaçları (`sayac.EVENTS`: Kaynaklar paneli, kaynak
+  metni, "Türkçesi", kopyalama, örnek soru, paylaşım, paylaşılan sayfa, cevap bitmeden kapatma), geri gelme raporu
+  (yalnız hesaplılar, kullanım kaydından), 👍/👎'nin yerine "Aradığınızı buldunuz mu?" (Evet, Kısmen, Hayır; kullanıcının
+  kararı: yalnız son cevabın altında), gizlilik sayfaları. Ayrıntı `KAYIT.md` › S26.
 - S23 Sohbette hız ve akış (2026-12-11; S23.1–S23.3 yayında, S23.4 dalda): süreler ölçülür (ilk metin 35 sn, süre modelin düşünmesinde, paralel
   araç kazancı 0,1 sn), düşünme denemesi (kapalıda ilk metin 15 sn; varsayılan kullanıcının denemesinden sonra, kendi
   hesabında pencere), akışta âyet ve geçici Kaynaklar. Ayrıntı `KAYIT.md` › S23.1–S23.4.

@@ -80,7 +80,7 @@ Kullanıcının kararları (2026-11-25, `PLANLAR.md` S12): yalnız Risale, model
     uv run --extra sohbet python -m risale_mcp.sohbet olc [soru…] [--hizli] [--set …] [--kutuphane …] [--kip …]
     uv run --extra sohbet python -m risale_mcp.sohbet ornek [--soru …] [--kutuphane …] [--cikti <dosya>]   # S13.23.6
     uv run --extra sohbet python -m risale_mcp.sohbet paylasim liste | kaldir <kimlik>                    # S13.19.1
-    uv run --extra sohbet python -m risale_mcp.sohbet geri-bildirim                                       # 👍/👎
+    uv run --extra sohbet python -m risale_mcp.sohbet geri-bildirim                    # "Aradığınızı buldunuz mu?"
 """
 
 import argparse
@@ -3595,9 +3595,10 @@ class Job:
 # ---------------------------------------------------------------- web
 
 def feedback_row(body: dict, email: str, model: str) -> dict:
-    """S12.12: geri bildirim satırı. Soru ve cevap yalnız `share` işaretliyse saklanır (konuşma sunucuda tutulmaz)."""
-    vote = int(body.get("vote"))
-    if vote not in (1, -1):
+    """S12.12: geri bildirim satırı. Soru ve cevap yalnız `share` işaretliyse saklanır (konuşma sunucuda tutulmaz).
+    S26 (3): "Aradığınızı buldunuz mu?" 1 evet, 0 kısmen, -1 hayır."""
+    vote = body.get("vote")
+    if isinstance(vote, bool) or not isinstance(vote, int) or vote not in (1, 0, -1):
         raise ValueError("vote")
     note = str(body.get("note") or "").strip()[:MAX_NOTE] or None
     share = body.get("share") is True
@@ -4467,7 +4468,8 @@ def main(argv: list[str] | None = None) -> None:
         from datetime import datetime
         store = Store()
         for r in store._run("SELECT * FROM feedback WHERE ts >= ? ORDER BY ts", (time.time() - args.days * 86400,)):
-            print(f"\n{datetime.fromtimestamp(r['ts']):%Y-%m-%d %H:%M}  {'👍' if r['vote'] > 0 else '👎'}  "
+            answer = {1: "evet", 0: "kısmen", -1: "hayır"}.get(r["vote"], r["vote"])     # S26 (3)
+            print(f"\n{datetime.fromtimestamp(r['ts']):%Y-%m-%d %H:%M}  {answer}  "
                   f"{r['email'] or '(silinmiş hesap)'}  {r['model'] or ''}")
             if r["note"]:
                 print(f"  not: {r['note']}")

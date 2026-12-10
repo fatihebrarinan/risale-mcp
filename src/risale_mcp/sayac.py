@@ -9,8 +9,12 @@ Sayılan yerler:
 - çatının (`ayinedar.org`) sayfaları: `site.js` aynı alan adına küçük bir istek atar (`/sayac`, gövdesi sayfanın yolu),
   Caddy sohbet servisine geçirir; sayfa adı `cati:<yol>`;
 - sohbetin girişsiz sayfaları: açılış (kökteki hesap oluşturma), kayıt, giriş, parola (`sohbet:<ad>`).
+- S26 (kullanıcının kararları, 2026-12-11): sohbet sayfasındaki olaylar (`EVENTS`; sayfa `navigator.sendBeacon` ile
+  `/olay`'a adını gönderir), sayfa adı `olay:<ad>`; aynı kişisiz yol: gün, ad, toplam ve yaklaşık tekil kişi.
 Kod istenen, hesap açılan ve soru soran sayıları zaten veritabanındadır (`daily_codes`, `users`, `usage`); rapor
-onları da yan yana koyar:
+onları da yan yana koyar. S26: olayların tablosu, "Aradığınızı buldunuz mu?" cevapları (`feedback.vote`: 1 evet, 0
+kısmen, -1 hayır) ve geri gelme (`returns`: yalnız hesaplı okuyucular, kullanım kaydından; hesapsızın kimliği ertesi
+gün silindiği için onun geri gelişi ölçülemez, bilerek):
 
     uv run python -m risale_mcp.sayac [--gun 7]      # sunucuda: scripts/sunucu.sh sohbet-sayac
 """
@@ -41,6 +45,12 @@ PATH = re.compile(r"^/[A-Za-z0-9/._-]{0,150}$")
 UPSERT = ("INSERT INTO visits (day, page, views, uniques) VALUES (?, ?, 1, ?) ON CONFLICT(day, page) "
           "DO UPDATE SET views = views + 1, uniques = uniques + excluded.uniques")
 MAX_SEEN = 200_000                            # bellekte bir günde tutulan en çok özet (taşarsa tekil sayılmaz)
+# S26 (1): sayılan olaylar (ad -> rapordaki adı); başka ad sayılmaz
+EVENTS = {"panel-acildi": "Kaynaklar paneli açıldı", "kaynak-acildi": "Kaynak metni açıldı",
+          "turkcesi": "\"Türkçesi\"", "kopyalama": "Kopyalama", "ornek-soru": "Örnek soru",
+          "paylasim-baglanti": "Paylaşım bağlantısı oluşturuldu", "paylasim-kopyala": "Paylaşım bağlantısı kopyalandı",
+          "paylasim-sistem": "Cihazın paylaş menüsü", "paylasilan-acildi": "Paylaşılan sayfa açıldı",
+          "yarida-kapatma": "Cevap bitmeden sayfa kapandı"}
 
 
 def today(now: float | None = None) -> str:
@@ -49,6 +59,12 @@ def today(now: float | None = None) -> str:
 
 def is_bot(agent: str | None) -> bool:
     return not agent or bool(BOT.search(agent))
+
+
+def event_name(raw: str) -> str | None:
+    """S26: sayfanın gönderdiği olay adı; listede yoksa None."""
+    name = (raw or "").strip()[:40]
+    return name if name in EVENTS else None
 
 
 def page_path(raw: str) -> str | None:
@@ -141,7 +157,48 @@ def report(conn: sqlite3.Connection, days: int = 7, now: float | None = None) ->
     if top:
         lines += ["", f"Çatının en çok açılan sayfaları (son {days} gün, tekil/açılış):"]
         lines += [f"- {p[5:]}: {u}/{v}" for p, v, u in top]
+    # S26 (1): sohbet sayfasındaki olaylar, gün başına tekil/toplam
+    shown = dates[-7:]
+    lines += ["", "Sohbetteki olaylar (tekil kişi/toplam, son 7 gün):", "",
+              "| Olay | " + " | ".join(d[5:] for d in shown) + " |", "|" + "---|" * (len(shown) + 1)]
+    for name, label in EVENTS.items():
+        lines.append(f"| {label} | " + " | ".join(cell(d, f"olay:{name}") for d in shown) + " |")
+    lines += ["", answers_line(conn, dates[0]), "", returns(conn, now)]
     return "\n".join(lines)
+
+
+def answers_line(conn: sqlite3.Connection, since_day: str) -> str:
+    """S26 (3): "Aradığınızı buldunuz mu?" cevapları (eski 👍/👎 evet ve hayır sayılır)."""
+    since = datetime.fromisoformat(since_day).replace(tzinfo=TZ).timestamp()
+    got = dict(conn.execute("SELECT vote, COUNT(*) FROM feedback WHERE ts >= ? GROUP BY vote", (since,)).fetchall())
+    return (f"\"Aradığınızı buldunuz mu?\" ({since_day}'den beri): evet {got.get(1, 0)}, kısmen {got.get(0, 0)}, "
+            f"hayır {got.get(-1, 0)}")
+
+
+def returns(conn: sqlite3.Connection, now: float | None = None) -> str:
+    """S26 (2): hesaplı okuyucuların geri gelişi, kullanım kaydından (saklandığı kadar geriye, 90 gün)."""
+    now = time.time() if now is None else now
+    days: dict[str, set] = {}
+    for ts, email in conn.execute("SELECT ts, email FROM usage WHERE outcome = 'done' AND email IS NOT NULL "
+                                  "AND email NOT LIKE 'misafir%'"):
+        days.setdefault(email, set()).add(datetime.fromtimestamp(ts, TZ).date())
+    today_ = datetime.fromtimestamp(now, TZ).date()
+    week = timedelta(days=7)
+
+    def pct(a: int, b: int) -> str:
+        return f"%{round(100 * a / b)}" if b else "-"
+    many = sum(len(d) > 1 for d in days.values())
+    old = [d for d in days.values() if min(d) <= today_ - week]
+    back = sum(any(x >= min(d) + week for x in d) for d in old)
+    recent = [d for d in days.values() if max(d) > today_ - week]
+    again = sum(min(d) <= today_ - week for d in recent)
+    return "\n".join([
+        "Geri gelme (yalnız hesaplı okuyucular, kullanım kaydının saklandığı 90 gün; hesapsızın kimliği ertesi gün "
+        "silinir, geri gelişi ölçülmez):",
+        f"- Soru soran hesap: {len(days)}, birden çok günde soran: {many} ({pct(many, len(days))})",
+        f"- İlk sorusundan en az 7 gün geçmiş hesap: {len(old)}, ilk haftasından sonra yeniden soran: {back} "
+        f"({pct(back, len(old))})",
+        f"- Son 7 günde soran hesap: {len(recent)}, bunlardan ilk sorusu daha eski olan: {again}"])
 
 
 def main() -> None:
