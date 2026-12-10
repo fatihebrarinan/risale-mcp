@@ -543,7 +543,7 @@ Kod, veri ve belgeler yerinde durur; ileride bir heyet çıkarsa altyapı hazır
   Ölçüt: çizelgeyle V3 gizlenen metnin nüktelerinden daha çoğunu yakalıyor mu.
 ## Biten (özet)
 
-- S26 Kullanımı ölçmek (2026-12-11, dalda): sohbette kişisiz olay sayaçları (`sayac.EVENTS`: Kaynaklar paneli, kaynak
+- S26 Kullanımı ölçmek (2026-12-11, yayında de3ebfa): sohbette kişisiz olay sayaçları (`sayac.EVENTS`: Kaynaklar paneli, kaynak
   metni, "Türkçesi", kopyalama, örnek soru, paylaşım, paylaşılan sayfa, cevap bitmeden kapatma), geri gelme raporu
   (yalnız hesaplılar, kullanım kaydından), 👍/👎'nin yerine "Aradığınızı buldunuz mu?" (Evet, Kısmen, Hayır; kullanıcının
   kararı: yalnız son cevabın altında), gizlilik sayfaları. Ayrıntı `KAYIT.md` › S26.
