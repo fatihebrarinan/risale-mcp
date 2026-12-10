@@ -2307,13 +2307,18 @@ class Settings:
     general: bool = False
     # D17.2: hafif ve samimi talimat; D17.4 (kullanıcının kararı, 2026-12-05): varsayılan, eskisi `SOHBET_TALIMAT=bugunku`
     light: bool = True
+    # S23.2 (deneme, 2026-12-11): modelin düşünmesi. `acik` bugünkü (parametre gönderilmez), `kapali` hiçbir turda,
+    # `ilk` yalnız ilk tur (planlama) düşünür. Kapatma `thinking: {"type": "disabled"}` ile: OpenRouter'daki DeepSeek
+    # Flash'ta düşünme bloğunu kaldıran tek parametre bu (yoklama; `reasoning.effort` ve `enabled: false` değiştirmedi).
+    thinking: str = "acik"
 
     @classmethod
     def from_env(cls) -> "Settings":
         return cls(model=os.environ.get("SOHBET_MODEL", MODEL), effort=os.environ.get("SOHBET_EFFORT", EFFORT),
                    model_fix=os.environ.get("SOHBET_MODEL_FIX", "") not in ("", "0"),
                    general=os.environ.get("SOHBET_GENEL", "") not in ("", "0"),
-                   light=os.environ.get("SOHBET_TALIMAT", "hafif") != "bugunku")
+                   light=os.environ.get("SOHBET_TALIMAT", "hafif") != "bugunku",
+                   thinking=os.environ.get("SOHBET_DUSUNME", "acik"))
 
 
 SEARCH_EXCLUDED = frozenset({"hizbul-kuranil-muazzam"})
@@ -2437,11 +2442,15 @@ class Chat:
         return self.clients[model]
 
     def _params(self, tools: list[dict], messages: list[dict], system: str | None = None,
-                model: str | None = None) -> dict:
-        return {"model": model or self.settings.model, "max_tokens": MAX_TOKENS,
-                "system": [{"type": "text", "text": system or self.system, "cache_control": {"type": "ephemeral"}}],
-                "tools": tools, "messages": messages, "cache_control": {"type": "ephemeral"},
-                "output_config": {"effort": self.settings.effort}}
+                model: str | None = None, round_no: int = 0) -> dict:
+        params = {"model": model or self.settings.model, "max_tokens": MAX_TOKENS,
+                  "system": [{"type": "text", "text": system or self.system, "cache_control": {"type": "ephemeral"}}],
+                  "tools": tools, "messages": messages, "cache_control": {"type": "ephemeral"},
+                  "output_config": {"effort": self.settings.effort}}
+        mode = self.settings.thinking
+        if mode == "kapali" or (mode == "ilk" and round_no > 0):       # S23.2
+            params["thinking"] = {"type": "disabled"}
+        return params
 
     async def _call_tool(self, block, chosen: tuple[str, ...] = (), closed: Closed = Closed()) -> dict:
         from mcp.server.mcpserver.exceptions import ToolError
@@ -2732,7 +2741,7 @@ class Chat:
                 try:
                     model = tally.model or self.settings.model
                     async with self.client_for(model).messages.stream(
-                            **self._params(tools, messages, system, model)) as stream:
+                            **self._params(tools, messages, system, model, tally.rounds)) as stream:
                         async for event in stream:
                             if event.type == "text" and event.text:
                                 if first is None:
@@ -4223,7 +4232,8 @@ async def measure(chat: Chat, ids: list[str], question_set: Path | None = None, 
     loaded = golden.load_questions(question_set) if question_set else golden.load_questions()
     questions = [q for q in loaded if q["id"] in ids] if ids else [q for q in loaded if not q.get("profile")]
     tag = (f"-{question_set.stem}" if question_set else "") + (f"-{'+'.join(libraries)}" if libraries else "") \
-        + (f"-{mode}" if mode else "")
+        + (f"-{mode}" if mode else "") \
+        + (f"-dusunme-{chat.settings.thinking}" if chat.settings.thinking != "acik" else "")
     out = golden.RUNS_DIR / f"{datetime.now():%Y%m%d-%H%M%S}-sohbet-{chat.settings.model}-{chat.settings.effort}{tag}"
     out.mkdir(parents=True)
     (out / "model.json").write_text(json.dumps({"model": chat.settings.model, "effort": chat.settings.effort,

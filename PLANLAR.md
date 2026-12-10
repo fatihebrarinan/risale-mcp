@@ -143,8 +143,11 @@ Tefsir verisine D5 kuyruğu durunca tek dokunuş (B3, E6): D5 2026-11-30'da bitt
     model, araç, denetim süreleri ve paralel kazanç kullanım satırında, `sohbet usage` raporunda. Yereldeki ölçü (26
     soru): toplam 59 sn, ilk metin 35 sn, model 55 sn, araç 2,5 sn, **paralel kazanç 0,1 sn**; tur başına ≈760 çıktı
     tokenı, cevap metni çıktının ≈%37'si. Süre modelin turlardaki düşünmesinde ve son turun uzun metninde.
-  - S23.2 **Aynı turdaki araçlar paralel:** bugün tek tek çalışıyor (`sohbet._loop`). S23.1'e göre kazancı yok
-    denecek kadar az (araçlar hızlı); bırakılması ya da yerine düşünme düzeyi denemesi kullanıcının kararını bekler.
+  - S23.2 **Düşünme denemesi** (kullanıcının kararı, 2026-12-11: paralel araçların yerine; S23.1'e göre paralel
+    kazanç 0,1 sn). Model araç turlarında da düşünüyor (OpenRouter'da `effort: low` düşünmeyi kapatmıyor; kapatan
+    `thinking: {"type": "disabled"}`). `SOHBET_DUSUNME`: `acik` (bugünkü, varsayılan), `kapali`, `ilk` (yalnız ilk
+    tur düşünür). Aynı 26 soru iki ayarla, süreler ölçülür, kullanıcı cevapları bugünküyle yan yana okur
+    (lab.ayinedar.org); varsayılan onun kararıyla değişir.
   - S23.3 **Akışta âyet:** model âyeti yazmaz, `[[kuran:8:2]]` işareti koyar; işaret bugün cevap bitene kadar "◦"
     görünür (`sohbet.js` `markdown(draft, null)`), âyet ve Vakıf meali `check()`'ten sonra `done` ile gelir. İşaret
     akışta tamamlanınca âyet bloğu hemen gösterilir (yalnız veritabanı okuması, model yok).

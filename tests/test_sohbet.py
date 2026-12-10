@@ -247,6 +247,19 @@ def test_timing_is_measured_and_logged(library, tmp_path):
 
 
 @needs_db
+def test_thinking_setting(library):
+    """S23.2: `acik` parametre göndermez (bugünkü), `ilk` yalnız ilk turda düşünür, `kapali` hiçbir turda."""
+    def calls(mode):
+        client = FakeClient([reply(tool_block("t1", "list_works", {}), stop="tool_use"), reply(text_block("Cevap."))])
+        run(sohbet.Chat(library, client, settings=sohbet.Settings(thinking=mode)), "soru")
+        return [c.get("thinking") for c in client.calls]
+    off = {"type": "disabled"}
+    assert calls("acik") == [None, None]
+    assert calls("ilk") == [None, off]
+    assert calls("kapali") == [off, off]
+
+
+@needs_db
 def test_problem_after_correction_is_flagged(library):
     wrong = f'> "hiç yanılmaz ve uydurma" [[{C32}]]'
     chat = sohbet.Chat(library, FakeClient([reply(text_block(wrong)), reply(text_block(wrong))]),
