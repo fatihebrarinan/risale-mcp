@@ -136,16 +136,23 @@ Tefsir verisine D5 kuyruğu durunca tek dokunuş (B3, E6): D5 2026-11-30'da bitt
 | 10 | S13.20 | Arapça ve İngilizce arayüz (E8'in ehil okuyucusu ikisini birlikte sınar) | S13 (10) |
 | 11 | B12 | Anlamsal dizinin bellekteki Python yapılarını sıkıştırmak (sunucunun belleği daralırsa öne alınır) | |
 
-- B22 **Sohbette ve sitelerde küçük düzeltmeler** (kullanıcının kararı, 2026-12-11; tek yayın):
+- B22 **Sohbette ve sitelerde küçük düzeltmeler** (kullanıcının kararı, 2026-12-11; tek yayın, `risale-kod`: Caddy
+  de gider). 2026-12-11 dalda yapıldı: (1), (2), (4), (5), (6); (3) adresi bekler.
   - (1) Kaynaklar panelinde Vakıf meali okunur olur: bugün `#metin-govde .meal` `.88rem`, `--muted` renk, yazı
-    tipinde önce Arapça font (`sohbet.css`); metnin boyu ve rengiyle.
-  - (2) Sepya temanın gri metni AA sınırının altında (#7a6a52, 4,45:1): koyulaşır.
+    tipinde önce Arapça font (`sohbet.css`); metnin boyu ve rengiyle. **Yapıldı:** yalnız Vakıf meali (`meal vakif`),
+    Risale'deki nâşir mealleri küçük kalır; tarayıcıda görüldü.
+  - (2) Sepya temanın gri metni AA sınırının altında (#7a6a52, 4,45:1): koyulaşır. **Yapıldı:** #6b5b44, sepyanın
+    bütün zeminlerinde en az 5,04:1 (öbür temalar zaten sınırın üstünde).
   - (3) Âyinedâr'ın Instagram hesabına bağlantı: çatının ve sohbetin alt bilgisi (adres kullanıcıdan).
   - (4) connect.'te eski yeşil "Risale MCP" simgesi: risalemcp.com aynı dosyaları sunar ve Claude eklenti simgesini
     oradan alır, dizin başvuruları sürerken değişmez (yalnız connect.'in favicon'u ayrılabiliyorsa, yoksa "Sonra" ›
-    "Eklentilerin tam taşınması").
-  - (5) Sohbetin yapılandırılmış verisinde (`sohbet_hesap.py` JSON-LD) yayıncı "Nur Hadimleri" → Âyinedâr.
+    "Eklentilerin tam taşınması"). **Yapıldı:** ayrılabiliyor (Caddy: connect.'te `/favicon.ico`, `/icon.png`,
+    `/icon.svg`, `/apple-touch-icon.png` `/var/www/ayinedar`'dan; sayfadaki logo da Âyinedâr'ın olur, ad "Risale-i Nur
+    MCP" kalır, S28'de baştan). risalemcp.com değişmez, eklentilerin simgesi yeşil kalır.
+  - (5) Sohbetin yapılandırılmış verisinde (`sohbet_hesap.py` JSON-LD) yayıncı "Nur Hadimleri" → Âyinedâr. **Yapıldı.**
   - (6) `site/belgeler.html`'deki "53 eser, yaklaşık 131 bin cümle" elle yazılmış: sayı işaretiyle üretilir.
+    **Yapıldı** (İngilizcesi de); `site-uret.py` ayrıca tefsirin eskimiş sayısını düzeltti (834 bin → 830 bin, B18.2'nin
+    parça bölücüsünden beri).
 - S26 **Kullanımı ölçmek** (kullanıcının kararları, 2026-12-11; okuyucunun neden geri gelmediğini anlamak için):
   - (1) Hesaba bağlı olmayan günlük olay sayaçları (`sayac.py` gibi, çerezsiz): Kaynaklar paneli açılan cevap,
     kaynak tıklama, "Türkçesi", paylaşım (türüyle), kopyalama, örnek soru, cevap bitmeden sayfayı kapatma.

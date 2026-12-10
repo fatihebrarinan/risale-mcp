@@ -382,7 +382,7 @@ async function openPlace(button) {
         parts.push(sentenceP(s, s.target ? `<mark>${esc(s.text)}</mark>` : esc(s.text), lib));
         for (const r of s.refs || []) {
           const line = [r.line, r.meal ? `nâşirin meali: ${r.meal}` : ""].filter(Boolean).join(" · ");
-          if (line) parts.push(`<p class="meal">${esc(line)}</p>`);
+          if (line) parts.push(`<p class="${mealClass(line)}">${esc(line)}</p>`);
         }
       }
       if (data.note) parts.push(`<p class="small">${esc(data.note)}</p>`);
@@ -399,7 +399,7 @@ async function openPlace(button) {
       if (data.verse) {
         for (const s of data.verse.sentences || []) {
           parts.push(`<p class="cumle ayet" dir="auto">${esc(s.text)}</p>`);
-          for (const r of s.refs || []) if (r.line) parts.push(`<p class="meal">${esc(r.line)}</p>`);
+          for (const r of s.refs || []) if (r.line) parts.push(`<p class="${mealClass(r.line)}">${esc(r.line)}</p>`);
         }
       }
       if (button.dataset.verse && !SHARED && KIPLER.some((k) => k.id === "ayet")) {
@@ -443,6 +443,10 @@ function withVerses(text, verses) {
     return m && verses[m[1]] ? `\n${verses[m[1]]}\n` : line;
   }).join("\n");
 }
+
+// B22 (1): âyetin Vakıf meali (`ayet_isareti.MEAL`) metnin boyu ve rengiyle okunur; Risale'deki nâşir mealleri küçük
+const VAKIF_MEAL = "Türkiye Diyanet Vakfı meali";
+const mealClass = (line) => (line.startsWith(VAKIF_MEAL) ? "meal vakif" : "meal");
 
 function markdown(text, refs) {
   const lines = text.replace(/\r/g, "").split("\n");
@@ -1825,7 +1829,7 @@ function readingNodes(sentences, lib, strong) {   // cümleler paragraflarında;
     let html = sentenceP(s, mark, lib, ham ? " kuran" : "");
     for (const r of s.refs || []) {    // "Âyet: …" / "Hadis: … (doğrulanmadı)" ve nâşirin meali (S13.7)
       const line = [r.line, r.meal ? `nâşirin meali: ${r.meal}` : ""].filter(Boolean).join(" · ");
-      if (line) html += `<p class="meal">${esc(line)}</p>`;
+      if (line) html += `<p class="${mealClass(line)}">${esc(line)}</p>`;
     }
     if (s.hasiye && s.hasiye.length) html += hasiyeHtml(s.hasiye);
     if (group.childNodes.length) group.append(" ");

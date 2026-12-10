@@ -981,7 +981,7 @@ def seo_head(config: "Config") -> str:
             "operatingSystem": "Web", "inLanguage": "tr", "isAccessibleForFree": True,
             "offers": {"@type": "Offer", "price": "0", "priceCurrency": "TRY"}, "description": DESCRIPTION_GENERAL if general_page() else DESCRIPTION}
     if config.home:
-        data["publisher"] = {"@type": "Organization", "name": "Nur Hadimleri", "url": config.home.rstrip("/") + "/"}
+        data["publisher"] = {"@type": "Organization", "name": "Âyinedâr", "url": config.home.rstrip("/") + "/"}    # B22 (5)
     return (f'<link rel="canonical" href="{html.escape(url)}">'
             f'<script type="application/ld+json">{json.dumps(data, ensure_ascii=False)}</script>')
 

@@ -107,14 +107,23 @@ ayinedar.org {
 # kanonik adres burasıdır (sayfalardaki <link rel="canonical">, Open Graph ve site haritası; scripts/site-uret.py).
 # risalemcp.com dizin başvurularındaki adresler bozulmasın diye kalır; tam taşıma başvurular sonuçlanınca (S14.1 K4).
 # risalemcp.com'un eski adres yönlendirmeleri (/sohbet, /oku, /taslak, yazılar) burada yoktur: o adresler hiç
-# burada olmadı. Favicon ve simgeler aynı dosyalardır (Claude eklenti simgesini yine risalemcp.com kökünden alır).
+# burada olmadı. B22 (4), 2026-12-11: simgeler burada Âyinedâr'ınkidir (/var/www/ayinedar; sekme simgesi ve sayfadaki
+# logo). risalemcp.com eski yeşil simgeyi verir: Claude eklenti simgesini Google'ın servisinden risalemcp.com kökünden
+# alır, dizin başvuruları sürerken değişmez (değişirse eklentilerin simgesi de değişir).
 connect.ayinedar.org {
 	encode gzip
 	header Strict-Transport-Security "max-age=31536000"
 	header X-Content-Type-Options nosniff
 	header Referrer-Policy strict-origin-when-cross-origin
-	root * /var/www/risalemcp
-	file_server
+	@simge path /favicon.ico /icon.png /icon.svg /apple-touch-icon.png
+	handle @simge {
+		root * /var/www/ayinedar
+		file_server
+	}
+	handle {
+		root * /var/www/risalemcp
+		file_server
+	}
 }
 
 # S13.15.5: okuma platformu ve ar-ge masası (2026-11-27'ye kadar risalemcp.com/oku/ ve /taslak/). Dosyalar statik:
