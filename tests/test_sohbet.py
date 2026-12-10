@@ -217,6 +217,36 @@ def test_loop_with_tool_and_correction(library):
 
 
 @needs_db
+def test_timing_is_measured_and_logged(library, tmp_path):
+    """S23.1: ilk kalan metin son turun ilk parçasıdır (araç isteyen turun silinen metni sayılmaz); iki araç isteyen
+    tur paralel kazancı ve çok araçlı turu sayar; süreler kullanım satırına ve rapora gider."""
+    from risale_mcp.sohbet_hesap import Store
+    client = FakeClient([
+        reply(text_block("Bakayım."), tool_block("t1", "get_passage", {"id": C32}),
+              tool_block("t2", "list_works", {}), stop="tool_use"),
+        reply(text_block(f'> "{TEXT_32}" [[{C32}]]')),
+    ])
+    chat = sohbet.Chat(library, client)
+    tally = sohbet.Tally()
+
+    async def go():
+        return [event async for event in chat.ask([], "Dokuzuncu Hakikat ne der?", tally)]
+    events = asyncio.run(go())
+    assert events[-1][0] == "done"
+    timing = tally.timing()
+    assert timing["multi_rounds"] == 1 and timing["parallel_gain"] >= 0
+    assert timing["first_text"] is not None and timing["first_text"] >= timing["tool_seconds"]
+    assert timing["model_seconds"] >= 0 and timing["check_seconds"] >= 0
+    store = Store(tmp_path / "s.db")
+    sohbet.log_usage(store, "a@b.c", "m", tally, 3.0, "done", events[-1][1])
+    sohbet.log_usage(store, "a@b.c", "m", sohbet.Tally(), 5.0, "done", events[-1][1])
+    row = store._run("SELECT first_text, multi_rounds FROM usage ORDER BY seconds")[0]
+    assert row["first_text"] == timing["first_text"] and row["multi_rounds"] == 1
+    lines = sohbet.timing_report(store, 0)
+    assert len(lines) == 1 and "2 cevap" in lines[0] and "ölçülen 2" in lines[0] and "çok araçlı turu olan 1" in lines[0]
+
+
+@needs_db
 def test_problem_after_correction_is_flagged(library):
     wrong = f'> "hiç yanılmaz ve uydurma" [[{C32}]]'
     chat = sohbet.Chat(library, FakeClient([reply(text_block(wrong)), reply(text_block(wrong))]),

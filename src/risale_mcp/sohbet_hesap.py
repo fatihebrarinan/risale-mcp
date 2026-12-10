@@ -236,7 +236,12 @@ CREATE TABLE IF NOT EXISTS translations (   -- S21: kaynağın Arapça cümleler
 """
 # Sonradan eklenen sütunlar: eski veritabanına eklenir (CREATE TABLE IF NOT EXISTS var olan tabloyu değiştirmez).
 ADDED_COLUMNS = {"usage": {**{c: "INTEGER" for c in ("fixed", "dropped", "leaks", "paragraphs", "unmarked")},
-                           "libraries": "TEXT"},     # S13.17: sorunun açık öbür kütüphaneleri ("tefsir,hadis")
+                           "libraries": "TEXT",      # S13.17: sorunun açık öbür kütüphaneleri ("tefsir,hadis")
+                           # S23.1: süreler (sn, `sohbet.Tally.timing`): kalan metnin ilk parçası, model, araç,
+                           # denetim; araçlar paralel çalışsaydı kazanılacak süre, birden çok araç isteyen tur
+                           **{c: "REAL" for c in ("first_text", "model_seconds", "tool_seconds", "check_seconds",
+                                                  "parallel_gain")},
+                           "multi_rounds": "INTEGER"},
                  # S13.1: konuşmaları hesapta sakla (varsayılan açık; kapalıyken konuşma yalnız tarayıcıda)
                  "users": {"keep_history": "INTEGER NOT NULL DEFAULT 1",
                            "tour_seen": "INTEGER NOT NULL DEFAULT 0"},   # S13.23.6: ilk girişteki rehber görüldü
@@ -866,7 +871,7 @@ yerleri bulur.</span></div></li>
 # S12.6: sohbet sayfasının kendi gizlilik politikası ve kullanım şartları (kullanıcının kararı, 2026-11-25: sitenin
 # ana sayfaları eklentilerin dizin başvurularında gösterildi, onlara dokunulmaz; sohbet kendi alan adına taşınınca
 # sayfaları da onunla gider). Metinler `sohbet_assets/`'te; tarih yayında değişir.
-POLICY_DATE = ("6 Aralık 2026", "6 December 2026")
+POLICY_DATE = ("11 Aralık 2026", "11 December 2026")
 DOCS = {   # yol: (dosya, dil, başlık, öbür dildeki yol)
     "gizlilik": ("gizlilik.html", "tr", "Gizlilik", "en/privacy"),
     "sartlar": ("sartlar.html", "tr", "Kullanım şartları", "en/terms"),

@@ -2088,6 +2088,27 @@ class Tally:
     survey_libraries: dict | None = None          # S15.2: taramanın öbür kütüphanelerdeki adayları (modele gitmez)
     libraries: tuple = ()                          # S13.17: bu soruda açık olan öbür kütüphaneler
     model: str = ""                                # D17.6: cevabı yazan model (seçilebilir; boşsa varsayılan)
+    # S23.1: süreler, soru başından (`started`) saniye. `first_text`: kalan metnin (son model turunun) ilk parçası;
+    # araç isteyen turun metni `clear` ile silinir, okuyucunun okumaya başladığı an budur. `parallel_gain`: aynı
+    # turdaki araçlar paralel çalışsaydı kazanılacak süre (turun araç süreleri toplamı eksi en uzunu); `multi_rounds`:
+    # birden çok araç isteyen tur.
+    started: float = field(default_factory=time.monotonic)
+    first_text: float | None = None
+    model_seconds: float = 0.0
+    tool_seconds: float = 0.0
+    check_seconds: float = 0.0
+    parallel_gain: float = 0.0
+    multi_rounds: int = 0
+
+    def since(self) -> float:
+        return time.monotonic() - self.started
+
+    def timing(self) -> dict:
+        """S23.1: kullanım satırına ve ölçüm dökümüne giden süreler (sn, iki hane)."""
+        return {"first_text": None if self.first_text is None else round(self.first_text, 2),
+                "model_seconds": round(self.model_seconds, 2), "tool_seconds": round(self.tool_seconds, 2),
+                "check_seconds": round(self.check_seconds, 2), "parallel_gain": round(self.parallel_gain, 2),
+                "multi_rounds": self.multi_rounds}
 
     def add(self, model: str, usage) -> None:
         self.rounds += 1
@@ -2653,9 +2674,11 @@ class Chat:
                 return
             tally.model_text = text
             yield "status", {"text": CHECKING}
+            began = time.monotonic()
             checked = await asyncio.to_thread(check, self.checker, text, read_ids(tally.calls),
                                               foreign if chosen else None, foreign_seen_ids(tally.calls), question,
                                               foreign_tool if chosen else None, self.settings.light)
+            tally.check_seconds += time.monotonic() - began
             if (self.settings.model_fix and checked.problems and not corrected and tally.rounds < MAX_ROUNDS):
                 corrected = True
                 messages.append({"role": "user", "content": correction(checked.problems)})
@@ -2704,7 +2727,7 @@ class Chat:
                 yield "error", {"message": "Bu soru için okuma sınırına ulaşıldı. Soruyu daraltarak yeniden sorun."}
                 return
             yield "status", {"text": THINKING_LATER if tally.calls else THINKING_FIRST}
-            message = None
+            message, began, first = None, time.monotonic(), None
             for attempt in range(STREAM_ATTEMPTS):
                 try:
                     model = tally.model or self.settings.model
@@ -2712,6 +2735,8 @@ class Chat:
                             **self._params(tools, messages, system, model)) as stream:
                         async for event in stream:
                             if event.type == "text" and event.text:
+                                if first is None:
+                                    first = tally.since()
                                 yield "delta", {"text": event.text}
                         message = await stream.get_final_message()
                     break
@@ -2720,8 +2745,10 @@ class Chat:
                         raise
                     import logging
                     logging.warning("sohbet: akış koptu (%s), tur yeniden", type(error).__name__)
+                    first = None                 # silinen metin sayılmaz
                     yield "clear", {}
                     yield "status", {"text": "Bağlantı yenileniyor…"}
+            tally.model_seconds += time.monotonic() - began
             tally.add(tally.model or self.settings.model, message.usage)
             messages.append({"role": "assistant", "content": message.content})
             uses = [b for b in message.content if b.type == "tool_use"]
@@ -2733,10 +2760,11 @@ class Chat:
                 if not text:
                     yield "error", {"message": "Cevap yazılamadı. Yeniden deneyin."}
                     return
+                tally.first_text = first           # S23.1: kalan metnin ilk parçası (düzeltme turunda yenisi)
                 yield "final", {"text": text}
                 return
             yield "clear", {}
-            results = []
+            results, durations = [], []
             for block in uses:
                 if tally.tools >= MAX_TOOL_CALLS:
                     results.append({"type": "tool_result", "tool_use_id": block.id, "is_error": True,
@@ -2755,13 +2783,19 @@ class Chat:
                     line = status_line(self.library, block.name, block.input or {})
                 tally.steps.append(line)
                 yield "status", {"text": line, "step": True}
+                began = time.monotonic()
                 result = await self._call_tool(block, chosen, closed)
+                durations.append(time.monotonic() - began)
                 if PAGE_ONLY in result:                  # API'ye gitmeyen, sayfanın kullandığı kısım
                     tally.survey_places = result.pop(PAGE_ONLY)
                 if PAGE_LIBRARIES in result:             # S15.2: taramanın öbür kütüphanelerdeki adayları
                     tally.survey_libraries = result.pop(PAGE_LIBRARIES)
                 results.append(result)
                 tally.calls.append((block.name, block.input or {}, result["content"], bool(result.get("is_error"))))
+            tally.tool_seconds += sum(durations)
+            if len(durations) > 1:
+                tally.multi_rounds += 1
+                tally.parallel_gain += sum(durations) - max(durations)
             messages.append({"role": "user", "content": results})
 
 
@@ -3380,10 +3414,54 @@ def log_usage(store: Store, email: str | None, model: str, tally: Tally, seconds
            "sources": len(done["sources"]) if done else None, "problems": done["problems"] if done else None,
            "corrected": int(done["corrected"]) if done else None, "outcome": outcome,
            **{k: checks.get(k) if done else None for k in ("fixed", "dropped", "leaks", "paragraphs", "unmarked")},
-           "libraries": ",".join(tally.libraries) or None}
+           "libraries": ",".join(tally.libraries) or None, **tally.timing()}
     store._run(f"INSERT INTO usage ({', '.join(row)}) VALUES ({', '.join('?' * len(row))})", tuple(row.values()))
     store._run("DELETE FROM usage WHERE ts < ?", (row["ts"] - USAGE_DAYS * 86400,))
 
+
+
+def _secs(value) -> str:
+    return "-" if value is None else f"{value:.0f}"
+
+
+def _median(values: list) -> float | None:
+    values = sorted(v for v in values if v is not None)
+    if not values:
+        return None
+    mid = len(values) // 2
+    return values[mid] if len(values) % 2 else (values[mid - 1] + values[mid]) / 2
+
+
+def _p90(values: list) -> float | None:
+    values = sorted(v for v in values if v is not None)
+    return values[max(0, -(-len(values) * 9 // 10) - 1)] if values else None
+
+
+def timing_report(store: Store, since: float) -> list[str]:
+    """S23.1: biten cevapların süreleri, model başına medyan (sn): toplam (ve %90'ı), tur, araç; süresi ölçülmüş
+    satırlarda okuyucunun ilk metni gördüğü an, model, araç, denetim, araçlar paralel çalışsaydı kazanç ve birden çok
+    araç isteyen turu olan cevap sayısı (S23.1'den önceki satırlarda bu alanlar boş)."""
+    rows = store._run("SELECT model, seconds, first_text, model_seconds, tool_seconds, check_seconds, parallel_gain, "
+                      "multi_rounds, tools, rounds FROM usage WHERE ts >= ? AND outcome = 'done'", (since,))
+    groups: dict[str, list] = {}
+    for r in rows:
+        groups.setdefault(r["model"], []).append(r)
+    lines = []
+    for model, items in sorted(groups.items(), key=lambda kv: -len(kv[1])):
+        timed = [r for r in items if r["model_seconds"] is not None]
+
+        def med(key: str) -> str:
+            return _secs(_median([r[key] for r in timed]))
+        line = (f"süre {model:20} {len(items):4} cevap  toplam {_secs(_median([r['seconds'] for r in items]))} sn "
+                f"(%90 {_secs(_p90([r['seconds'] for r in items]))})  tur {_secs(_median([r['rounds'] for r in items]))}"
+                f"  araç {_secs(_median([r['tools'] for r in items]))}")
+        if timed:
+            line += (f"  | ölçülen {len(timed)}: ilk metin {med('first_text')} sn (%90 "
+                     f"{_secs(_p90([r['first_text'] for r in timed]))}), model {med('model_seconds')}, "
+                     f"araç {med('tool_seconds')}, denetim {med('check_seconds')}, paralel kazanç "
+                     f"{med('parallel_gain')}; çok araçlı turu olan {sum(1 for r in timed if r['multi_rounds'])}")
+        lines.append(line)
+    return lines
 
 # ---------------------------------------------------------------- süren cevap (B13)
 
@@ -4190,7 +4268,8 @@ async def _measure_one(chat: Chat, q: dict, out: Path, mode: str | None, librari
                   "is_error": done is None, "result": answer_text(done) if done else "",
                   "total_cost_usd": tally.cost, "num_turns": tally.rounds,
                   "duration_ms": int((time.time() - start) * 1000), "usage": {"output_tokens": tally.output},
-                  "sohbet": {"corrected": bool(done and done["corrected"]), "problems": done and done["problems"],
+                  "sohbet": {"timing": tally.timing(),
+                             "corrected": bool(done and done["corrected"]), "problems": done and done["problems"],
                              "checks": done and done["checks"], "model_text": tally.model_text,
                              "failure": failure, "input": tally.input, "cache_write": tally.cache_write,
                              "cache_read": tally.cache_read, "libraries": list(tally.libraries),
@@ -4198,7 +4277,10 @@ async def _measure_one(chat: Chat, q: dict, out: Path, mode: str | None, librari
                                          for x in (done["sources"] if done else [])]}})
     (out / f"{q['id']}.jsonl").write_text("\n".join(json.dumps(x, ensure_ascii=False) for x in lines) + "\n",
                                           encoding="utf-8")
-    print(f"  {q['id']}: {time.time() - start:.0f} sn, {tally.tools} araç, {tally.cost:.4f} $"
+    timing = tally.timing()
+    print(f"  {q['id']}: {time.time() - start:.0f} sn (ilk metin {_secs(timing['first_text'])}, model "
+          f"{timing['model_seconds']:.0f}, araç {timing['tool_seconds']:.0f}, denetim {timing['check_seconds']:.0f}, "
+          f"paralel kazanç {timing['parallel_gain']:.0f}), {tally.rounds} tur, {tally.tools} araç, {tally.cost:.4f} $"
           + (" model düzeltti" if done and done["corrected"] else "")
           + (f" sunucu {done['checks']['fixed']} düzeltti" if done and done["checks"]["fixed"] else "")
           + (f" {done['problems']} doğrulanamadı" if done and done["problems"] else "")
@@ -4334,6 +4416,8 @@ def main(argv: list[str] | None = None) -> None:
                   f"araç {r['t'] or 0:.1f}  {r['s'] or 0:.1f} sn  doğrulanamayanlı cevap {r['bad'] or 0}  "
                   f"sunucunun düzelttiği işaret {r['srv'] or 0}, sildiği {r['drop_'] or 0}, düz kimlik {r['leak'] or 0}  "
                   f"işaretsiz paragraf {r['unm'] or 0}/{r['par'] or 0}  model turu {r['fix'] or 0}")
+        for line in timing_report(store, since):
+            print(line)
 
 
 if __name__ == "__main__":
