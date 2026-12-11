@@ -50,6 +50,8 @@ Sonra: scripts/yayin.sh risale-kod --not "<iş>" (önizleme de onunla gider: lab
   son üç yazı.
 - Menü ve alt bilgi: sayfaların `<nav>` ve `<footer>` blokları her seferinde buradan yazılır (`nav_html`, `FOOTER`;
   İngilizcede `nav_en`, `FOOTER_EN`). Öbür dile giden bağlantı sayfanın `hreflang` adresidir.
+- Kütüphane sayfası (S27): `site-ayinedar/kutuphane.html` profillerin veritabanlarından ve katalogdan
+  (`library_page`); sayı kartları onun bölümlerine bağlanır (`#risale`, `#tefsir`, `#hadis`, `#klasik`).
 - Sayılar: sayfalardaki `<!-- sayi:ad -->…<!-- /sayi -->` arası yerel veritabanlarından (`data/dist/`) yazılır
   (`numbers`; İngilizce sayfalarda `ad_en`: "131,000"); veritabanı yoksa olduğu gibi kalır.
 - `sitemap.xml` iki sitede: sayfalar; yazılar yalnız çatınınkinde. Alt klasördeki sayfalar (ör. `scripts/d1-okur.py`'nin
@@ -86,7 +88,7 @@ CHAT = "https://chat.ayinedar.org/"
 IMAGE = "/img/paylasim.png"                # iki sitede de aynı yolda, ayrı resim (çatınınki `--resim` ile değil,
                                            # scripts/paylasim-ayinedar.py ile)
 SHARED = ("style.css", "site.js", "fonts/naskh.woff2")   # site/'tan çatıya kopyalanır
-ASSET_VERSION = 16                      # style.css ve site.js sürümü (sayfalardaki ?v=N ile aynı tutulur)
+ASSET_VERSION = 17                      # style.css ve site.js sürümü (sayfalardaki ?v=N ile aynı tutulur)
 MONTHS = ("Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık")
 STATUSES = ("taslak", "yayinda")
 
@@ -362,10 +364,10 @@ def nav_en(current: str = "", tr: str = "/") -> str:
 
 
 # Çatı (ayinedar.org, S13.15.6): menünün başı sohbet; "Projeler" ana sayfadaki kartlar
-NAV_CATI = [(CHAT, "Sohbet"), ("/#projeler", "Projeler"), ("/yenilikler.html", "Yenilikler"),
-            ("/calismalar.html", "Çalışmalar"), ("/belgeler.html", "Belgeler")]
+NAV_CATI = [(CHAT, "Sohbet"), ("/#projeler", "Projeler"), ("/kutuphane.html", "Kütüphane"),
+            ("/yenilikler.html", "Yenilikler"), ("/calismalar.html", "Çalışmalar"), ("/belgeler.html", "Belgeler")]
 CURRENT_CATI = {"yenilikler.html": "/yenilikler.html", "calismalar.html": "/calismalar.html",
-                "belgeler.html": "/belgeler.html"}
+                "belgeler.html": "/belgeler.html", "kutuphane.html": "/kutuphane.html"}
 INDEPENDENT = "gönüllü ve bağımsız bir hizmettir, herhangi bir yayınevi ya da cemaatin resmî hizmeti değildir"
 FOOTER_CATI = (f"<footer>Âyinedâr: {INDEPENDENT}. Ücretsizdir, reklam yoktur, ziyaretçiler tek tek "
                "izlenmez.<br><a href=\"/gizlilik.html\">Gizlilik</a> · <a href=\"/kullanim-sartlari.html\">Kullanım "
@@ -710,6 +712,160 @@ def numbers() -> dict[str, str]:
     return out
 
 
+# ---------------------------------------------------------------- S27: kütüphane sayfası
+
+# Kullanıcının kararı (2026-12-11): ayinedar.org'da katalogdan üretilen tek sayfa: her kütüphane, her eser, müellifi,
+# vefatı, dili ve kaynağı; çatının ve connect.'in sayı kartları ilgili bölüme bağlanır. Liste sunucularda gerçekten
+# olandır: profillerin kurulmuş veritabanları (`data/dist/`; `works.built`, hadiste `lib_books`), eksik bilgi
+# katalogdan (mezhep, izin etiketi). Vefat yılı tahmin edilmez: OpenITI kimliğinin başındaki hicrî yıldan (kaynağın
+# verisi, `0256Bukhari.Sahih`), Elmalılı'nınki `catalog.tefsir.DIED`'dan; bulunamazsa boş. Veritabanlarından biri yoksa
+# sayfa olduğu gibi kalır.
+LIBRARY_PAGE = CATI / "kutuphane.html"
+LANGS = {"tr": "Türkçe", "ar": "Arapça", "os": "Osmanlıca"}
+RISALE_GROUPS = [("ana-cilt", "Ana ciltler"), ("mecmua", "Mecmualar"), ("eski-said", "Eski Said dönemi eserleri"),
+                 ("hizb", "Hizbler ve dualar"), ("osmanlica", "Osmanlıca ciltler (Envar baskısı)")]
+KLASIK_GROUPS = [("belagat", "Belâgat, dil ve terim"), ("kelam", "Kelâm ve akâid"), ("tasavvuf", "Tasavvuf ve ahlâk"),
+                 ("siyer", "Siyer"), ("fikih", "Fıkıh ve usûl")]
+OPENITI_DIED = re.compile(r"(\d{4})[A-Za-z]+\.[A-Za-z]")
+
+
+def _died(*texts: str | None) -> int | None:
+    for text in texts:
+        if text and (m := OPENITI_DIED.search(text)):
+            return int(m.group(1))
+    return None
+
+
+def _table(head: list[str], rows: list[list[str]]) -> str:
+    th = "".join(f"<th>{h}</th>" for h in head)
+    body = "\n".join("<tr>" + "".join(f"<td>{c}</td>" for c in r) + "</tr>" for r in rows)
+    return (f'<div class="table-wrap"><table class="kutuphane">\n<thead><tr>{th}</tr></thead>\n<tbody>\n{body}\n'
+            "</tbody></table></div>")
+
+
+def library_page() -> str | None:
+    import sqlite3
+    dist = ROOT / "data" / "dist"
+    dbs = {k: dist / k / ("hadis.db" if k == "hadis" else "risale.db") for k in ("genel", "tefsir", "klasik", "hadis")}
+    if not all(db.exists() for db in dbs.values()):
+        return None
+    sys.path.insert(0, str(ROOT / "src"))
+    from risale_mcp.catalog import WORKS
+    from risale_mcp.catalog.permissions import SOURCE_LABELS
+    from risale_mcp.catalog.tefsir import DIED
+    madhhab = {w.slug: w.madhhab for w in WORKS}
+    esc = html.escape
+    count = _about
+
+    def source(permission: str | None) -> str:
+        return esc(SOURCE_LABELS.get(permission or "", permission or ""))
+
+    def works(profile: str) -> list[sqlite3.Row]:
+        c = sqlite3.connect(dbs[profile])
+        c.row_factory = sqlite3.Row
+        return c.execute("SELECT w.*, (SELECT COUNT(*) FROM sentences s WHERE s.work = w.slug) AS n FROM works w "
+                         "WHERE w.built = 1 ORDER BY w.ord").fetchall()
+
+    def died(row: sqlite3.Row) -> str:            # tefsirde katalog önce: sıra ondan (Celâleyn: Mahallî 864)
+        year = DIED.get(row["slug"]) or _died(row["edition"])
+        return str(year) if year else ""
+
+    # Risale-i Nur
+    risale = works("genel")
+    main = [r for r in risale if r["group_name"] != "osmanlica"]
+    parts = []
+    for key, title in RISALE_GROUPS:
+        rows = []
+        for r in (r for r in risale if r["group_name"] == key):
+            note = []
+            if r["authority"] == "baskasi":
+                note.append("Müellifin değildir")
+            if r["translation"]:
+                note.append(f"Tercüme: {esc(r['translator'])}" if r["translator"] else "Tercümedir")
+            elif r["language"] == "ar" and r["authority"] == "muellif" and key == "eski-said":   # Türkçesi de var
+                note.append("Aslı Arapça")
+            if r["compiler"]:
+                note.append(f"Derleyen: {esc(r['compiler'])}")
+            rows.append([esc(r["title"]), LANGS.get(r["language"], r["language"]), ", ".join(note),
+                         source(r["permission"])])
+        if rows:
+            parts.append(f"<h3>{title}</h3>\n" + _table(["Eser", "Dil", "Not", "Kaynak"], rows))
+    risale_html = (f"<p>Bediüzzaman Said Nursî'nin eserleri: {len(main)} eser, yaklaşık {count(sum(r['n'] for r in main))} "
+                   f"cümle, ayrıca {len(risale) - len(main)} Osmanlıca cilt. Sohbette ve Risale-i Nur eklentisinde. "
+                   "Her cümlenin kalıcı bir adresi vardır, cevaplar alıntıyı bu adresle gösterir. Osmanlıca ciltler "
+                   "Türkçe metnin Envar baskısıdır, aramada ayrıca bakılır.</p>\n" + "\n".join(parts))
+
+    # Tefsir
+    tefsir = works("tefsir")
+    rows = [[esc(r["title"]), esc(r["author"] or ""), died(r), LANGS.get(r["language"], r["language"]),
+             source(r["permission"])] for r in sorted(tefsir, key=lambda r: DIED.get(r["slug"], 9999))]
+    tefsir_html = (f"<p>{len(tefsir)} tefsir, müelliflerinin vefat sırasıyla, yaklaşık {count(sum(r['n'] for r in tefsir))} "
+                   "cümle ve parça. Tefsir eklentisinde ve sohbette. Bir âyette tefsirlerin ilgili yeri bu sırayla "
+                   "gelir.</p>\n" + _table(["Eser", "Müellif", "Vefat (hicrî)", "Dil", "Kaynak"], rows))
+
+    # Hadis
+    c = sqlite3.connect(dbs["hadis"])
+    books = c.execute("SELECT key, title, author, source, units FROM lib_books ORDER BY ord").fetchall()
+    rows = []
+    for key, title, author, src, units in books:
+        info = json.loads(src or "{}")
+        year = _died(info.get("file"), info.get("path"))
+        label = "OpenITI" if info.get("site") == "openiti" or str(info.get("name", "")).startswith("OpenITI") else ""
+        shown = str(year or "") + (" (tertip edenin)" if year and "tertip" in (author or "") else "")
+        rows.append([esc(title), esc(author or info.get("author") or ""), shown,
+                     f"{units:,}".replace(",", "."), label])
+    hadis_html = (f"<p>{len(books)} kitap, yaklaşık {count(sum(b[4] for b in books))} rivayet. Hadis eklentisinde ve "
+                  "sohbette. Rivayetlerin dereceleri yalnız kaynağın verdiği, âlimin adıyla gösterilir, yapay zekâ "
+                  "hüküm vermez.</p>\n" + _table(["Kitap", "Müellif", "Vefat (hicrî)", "Rivayet", "Kaynak"], rows))
+
+    # Klasik eserler
+    klasik = works("klasik")
+    parts = []
+    for key, title in KLASIK_GROUPS:
+        group = [r for r in klasik if r["group_name"] == key]
+        if not group:
+            continue
+        fikih = key == "fikih"
+        head = ["Eser", "Müellif", "Vefat (hicrî)"] + (["Mezhep"] if fikih else []) + ["Kaynak"]
+        rows = [[esc(r["title"]), esc(r["author"] or ""), died(r)] + ([esc(madhhab.get(r["slug"]) or "")] if fikih else [])
+                + [source(r["permission"])] for r in group]
+        parts.append(f"<h3>{title}</h3>\n" + _table(head, rows))
+    klasik_html = (f"<p>{len(klasik)} eser, ilimlerine göre. Klasik eserler eklentisinde ve sohbette. Fıkıh "
+                   "kitaplarının cevabı kitabın mezhebiyle verilir, hüküm ya da tercih yapılmaz.</p>\n" + "\n".join(parts))
+
+    c = sqlite3.connect(dbs["genel"])
+    ayat = f'{c.execute("SELECT COUNT(*) FROM quran_ayahs").fetchone()[0]:,}'.replace(",", ".")
+    kuran_html = (f"<p>{ayat} âyet, bütün eklentilerin ve sohbetin ortak adresi. Arapça metin ve Türkiye Diyanet Vakfı "
+                  "meali tanzil.net'ten. Sohbette varsayılan görüntü Türk hattıdır (risaleoku.com'un Kur'ân'ı, "
+                  "Tanzil'le denetlenmiş).</p>")
+
+    body = f"""<h1>Kütüphane</h1>
+<p class="lead">Sohbetin ve eklentilerin okuduğu eserlerin tamamı. Liste kütüphanenin kataloğundan üretilir, eser
+eklenince kendiliğinden güncellenir.</p>
+<p class="small">Bölümler: <a href="#risale">Risale-i Nur</a> · <a href="#kuran">Kur'ân-ı Kerîm</a> ·
+<a href="#tefsir">Tefsir</a> · <a href="#hadis">Hadis</a> · <a href="#klasik">Klasik eserler</a>. Kaynakların
+izinleri ve lisansları <a href="/belgeler.html#kaynaklar">Belgeler</a> sayfasındadır. OpenITI'nin metinleri
+CC BY-NC-SA 4.0 lisanslıdır.</p>
+
+<h2 id="risale">Risale-i Nur Külliyatı</h2>
+{risale_html}
+
+<h2 id="kuran">Kur'ân-ı Kerîm</h2>
+{kuran_html}
+
+<h2 id="tefsir">Tefsir</h2>
+{tefsir_html}
+
+<h2 id="hadis">Hadis</h2>
+{hadis_html}
+
+<h2 id="klasik">Klasik eserler</h2>
+{klasik_html}"""
+    return page("Kütüphane · Âyinedâr", "Âyinedâr'ın sohbetinin ve eklentilerinin okuduğu bütün eserler: Risale-i Nur, "
+                "Kur'ân, tefsir, hadis ve klasik eserler, müellifleri, vefatları, dilleri ve kaynaklarıyla.",
+                "/kutuphane.html", body, current="/kutuphane.html")
+
+
 def fill_numbers(path: Path, values: dict[str, str]) -> bool:
     text = path.read_text(encoding="utf-8")
     def put(m: re.Match) -> str:
@@ -884,6 +1040,10 @@ def build(quiet: bool = False) -> dict[str, list[Post]]:
         if set_noindex(path, post.draft):
             say(f"{'noindex kondu' if post.draft else 'noindex kalktı'}: {path.relative_to(ROOT)}")
 
+    if (library := library_page()) is not None:              # S27
+        if not LIBRARY_PAGE.exists() or LIBRARY_PAGE.read_text(encoding="utf-8") != library:
+            LIBRARY_PAGE.write_text(library, encoding="utf-8")
+            say(f"{LIBRARY_PAGE.relative_to(ROOT)}: kütüphane sayfası yazıldı")
     values = numbers()
     currents = {path: post.kind.index for path, post in addressed.items()}
     for root, cati in ((SITE, False), (CATI, True)):

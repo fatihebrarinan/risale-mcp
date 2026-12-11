@@ -51,6 +51,9 @@ nav .brand img { border-radius: 0; }
 .example details.ek summary { cursor: pointer; color: var(--muted); }
 
 .policy-list td:first-child { font-weight: 600; white-space: nowrap; }
+/* S27: kütüphane sayfası */
+.kutuphane td { vertical-align: top; }
+.kutuphane td:first-child { font-weight: 600; }
 
 @media (max-width: 760px) {
   .stats.four, .stats.five { grid-template-columns: 1fr 1fr; }

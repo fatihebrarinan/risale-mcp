@@ -528,6 +528,23 @@ ve sırası `docs/tefsir-pilot-degerlendirme.md` "Nihai adım listesi"nde.
 
 #### Kimlikli işler (2026-11-09'dan sonra)
 
+**S27: kütüphane sayfası** (2026-12-11, dal `worktree-erisim-plani`; aynı gün E8 "Sonra"ya alındı, S27
+S13.19.6'nın önüne, kullanıcının kararları).
+- `site-ayinedar/kutuphane.html`, `site-uret.py`'nin `library_page`'i her kurulumda üretir. Liste sunucularda olandır:
+  `data/dist/{genel,tefsir,klasik}/risale.db` (`works.built`) ve `hadis/hadis.db` (`lib_books`); mezhep ve izin etiketi
+  katalogdan (`catalog`, `permissions.SOURCE_LABELS`). Veritabanlarından biri yoksa sayfa olduğu gibi kalır.
+- Bölümler: Risale-i Nur (ana ciltler, mecmualar, Eski Said, hizbler, Osmanlıca; dil, not: mütercim, derleyen,
+  "Aslı Arapça" yalnız Türkçesi de olan Eski Said eserinde, "Müellifin değildir"; kaynak), Kur'ân (Tanzil, Vakıf
+  meali, Türk hattı), tefsir (vefat sırasıyla), hadis (rivayet sayısı), klasik (ilim grupları, fıkıhta mezhep).
+  Sayılar: Risale 53 eser ve 16 Osmanlıca cilt, 15 tefsir, 19 hadis kitabı, 26 klasik eser.
+- Vefat yılı tahmin edilmez: OpenITI kimliğinin başındaki hicrî yıl (`0256Bukhari.Sahih`), tefsirde önce
+  `catalog.tefsir.DIED` (sıra ondan; Celâleyn Mahallî'nin 864'ü, OpenITI kimliği Suyûtî'nin), el-İhsân'da yıl tertip
+  eden İbn Balbân'ın, "(tertip edenin)" diye yazılır. Elmalılı 1361 (katalog).
+- Menüde "Kütüphane" (çatının Türkçe sayfaları). Çatının ve connect.'in Türkçe ana sayfasındaki sayı kartları
+  `a.stat` oldu, `/kutuphane.html#risale|tefsir|hadis|klasik`'e gider (connect.'te tam adres). İngilizce sayfaların
+  kartları bağlanmadı: kütüphane sayfasının İngilizcesi yok (S13.20 ile). `ASSET_VERSION` 17.
+- Test: `test_site_uret.py` (vefat yılının okunması, tablo). Tarayıcıda yerelde denendi.
+
 **S24: paylaşım menüsü ve Instagram'dan sohbete yol** (2026-12-11, dal `worktree-erisim-plani`).
 - **(1) Menü:** cevabın altında kendi satırında "Bu cevabı paylaş" (eski küçük "Paylaş" belli olmuyordu). Pencere
   "Paylaş": Bağlantı (oluştur, kopyala, cihazın paylaş menüsü, kaldır; bugünkü gibi), WhatsApp (bağlantı yoksa açılır,

@@ -83,8 +83,9 @@ Sıra kullanıcının kararıdır. Sıranın ve "Sıradaki"nin tarihli geçmiş 
 süren**. Biten adım buraya yazılmaz ("Son adım", "Önceki adım" yok): "Biten"e tek satır, ayrıntısı `KAYIT.md`'ye.
 Haber ve kararlar ilgili işin maddesine ya da "Bekleyen"e yazılır. `tests/test_planlar.py` denetler. Eski notlar
 `KAYIT.md` › "Sıradaki'nin notları".
-- **Şu an: S27** (kütüphane sayfası; B22 yalnız Instagram adresini bekler). Sıra (2026-12-11): B22 → S26 (bitti)
-  → S24 (bitti) → S27 → S13.19.6 → S25 → S28 (S28.1'in brief konuşması o adımda). E8 "Sonra"da.
+- **Şu an: S13.19.6** (cevap uzunluğu: kısa ya da ayrıntılı; B22 yalnız Instagram adresini bekler). Sıra
+  (2026-12-11): B22 → S26 (bitti) → S24 (bitti) → S27 (bitti) → S13.19.6 → S25 → S28 (S28.1'in brief konuşması o
+  adımda). E8 "Sonra"da.
 - **Kullanıcıdan beklenen:** S23.2 (`KAYIT.md`): kendi hesabında düşünme penceresiyle denemek (açık, yalnız ilk
   adım, kapalı; yayında), kanaat oluşunca varsayılan kararı. Âyinedâr'ın Instagram hesabının adresi (kullanıcı kardeşinden öğrenecek; B22 (3) yalnız onu bekler, S24'ün kartı da `CARD.instagram`'a yazar). S24'ü telefonda, Instagram'ın içinde denemek: şerit, "Tarayıcıda açın", Google notu, kartın paylaşılması. B19'dan: K5.2'nin kararı (şimdilik kalsın,
   kullanıcı 2026-12-07: `bukhari/1` kısaltılmış rivayet künyesiz, kapsama eşiği ya da "kısım" kuralı, `KAYIT.md` ›
@@ -126,13 +127,12 @@ Tefsir verisine D5 kuyruğu durunca tek dokunuş (B3, E6): D5 2026-11-30'da bitt
 | Sıra | Kimlik | İş | Eski adı |
 |---:|---|---|---|
 | 1 | B22 | Sohbette ve sitelerde küçük düzeltmeler (Vakıf meali okunur, Instagram bağlantısı, eski simge ve adlar) | |
-| 2 | S27 | Kütüphane sayfası: katalogdan bütün eserler, sayılar oraya bağlanır | |
-| 3 | S13.19.6 | Cevap uzunluğu: kısa ya da ayrıntılı | S13 (9) |
-| 4 | S25 | Ana ekrana ekleme rehberi (cihaza göre adımlar) | |
-| 5 | S28 | Sitelerin baştan yenilenmesi: görsel kimlik ve tasarım (ilk alt adım S28.1: brief'i netleştirmek) | |
-| 6 | B20 | DeepSeek ile okuma turları (B16'nın düzeni, yalnız sohbet yolu; Tur 1–2 yayında 2026-12-07, sonraki turlar kullanıcı isteyince) | |
-| 7 | S13.20 | Arapça ve İngilizce arayüz (E8'in ehil okuyucusu ikisini birlikte sınar) | S13 (10) |
-| 8 | B12 | Anlamsal dizinin bellekteki Python yapılarını sıkıştırmak (sunucunun belleği daralırsa öne alınır) | |
+| 2 | S13.19.6 | Cevap uzunluğu: kısa ya da ayrıntılı | S13 (9) |
+| 3 | S25 | Ana ekrana ekleme rehberi (cihaza göre adımlar) | |
+| 4 | S28 | Sitelerin baştan yenilenmesi: görsel kimlik ve tasarım (ilk alt adım S28.1: brief'i netleştirmek) | |
+| 5 | B20 | DeepSeek ile okuma turları (B16'nın düzeni, yalnız sohbet yolu; Tur 1–2 yayında 2026-12-07, sonraki turlar kullanıcı isteyince) | |
+| 6 | S13.20 | Arapça ve İngilizce arayüz (E8'in ehil okuyucusu ikisini birlikte sınar) | S13 (10) |
+| 7 | B12 | Anlamsal dizinin bellekteki Python yapılarını sıkıştırmak (sunucunun belleği daralırsa öne alınır) | |
 
 - B22 **Sohbette ve sitelerde küçük düzeltmeler** (kullanıcının kararı, 2026-12-11; tek yayın, `risale-kod`: Caddy
   de gider). (1), (2), (4), (5), (6) yayında (`a244925`, 2026-12-11; simgeler adresinden denetlendi: connect.
@@ -152,9 +152,6 @@ Tefsir verisine D5 kuyruğu durunca tek dokunuş (B3, E6): D5 2026-11-30'da bitt
   - (6) `site/belgeler.html`'deki "53 eser, yaklaşık 131 bin cümle" elle yazılmış: sayı işaretiyle üretilir.
     **Yapıldı** (İngilizcesi de); `site-uret.py` ayrıca tefsirin eskimiş sayısını düzeltti (834 bin → 830 bin, B18.2'nin
     parça bölücüsünden beri).
-- S27 **Kütüphane sayfası** (kullanıcının kararı, 2026-12-11): ayinedar.org'da katalogdan üretilen tek sayfa
-  (`site-uret.py`): her kütüphane, her eser, müellifi, vefatı, dili ve kaynağı. Çatının ve connect.'in sayı kartları
-  ilgili bölüme bağlanır.
 - S25 **Ana ekrana ekleme rehberi** (kullanıcının kararı, 2026-12-11: öneri ama nasıl ekleneceğini göstermeli):
   ikinci ziyarette küçük öneri; cihaza göre resimli adımlar (Android Chrome'da yükleme düğmesi, iPhone Safari'de
   Paylaş › Ana Ekrana Ekle, uygulama içi tarayıcıda önce "tarayıcıda aç"); ana ekrandan açılış sayılır (S26).
@@ -533,6 +530,10 @@ Kod, veri ve belgeler yerinde durur; ileride bir heyet çıkarsa altyapı hazır
   Ölçüt: çizelgeyle V3 gizlenen metnin nüktelerinden daha çoğunu yakalıyor mu.
 ## Biten (özet)
 
+- S27 Kütüphane sayfası (2026-12-11, dalda): `ayinedar.org/kutuphane.html`, `site-uret.py` profillerin
+  veritabanlarından ve katalogdan üretir (Risale gruplarıyla, Kur'ân, tefsir vefat sırasıyla, hadis rivayet sayısıyla,
+  klasik ilimlere göre, fıkıhta mezhep); vefat OpenITI kimliğinden; menüde "Kütüphane"; çatının ve connect.'in Türkçe
+  sayı kartları bölümlere bağlanır. Ayrıntı `KAYIT.md` › S27.
 - S24 Paylaşım menüsü ve Instagram'dan sohbete yol (2026-12-11, yayında 9902d28): cevabın altında "Bu cevabı paylaş"; pencerede
   bağlantı, WhatsApp (soru ve `?k=wa`'lı bağlantıyla) ve Instagram alıntı kartı (denetlenmiş birebir söz ve kaynağı,
   tarayıcıda çizilir); paylaşılan sayfada soru kutulu "Siz de sorun"; `?q=` ile dolu soru kutusu, `?k=ig|wa|paylasim`

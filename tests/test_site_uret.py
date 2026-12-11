@@ -55,3 +55,12 @@ def test_canonical_skips_noindex(tmp_path):
     text = '<meta name="robots" content="noindex">\n<meta name="description" content="d">\n<link rel="canonical" href="eski">'
     assert "canonical" not in S.canonical(text, page)
     assert '<link rel="canonical" href="https://connect.ayinedar.org/x.html">' in S.canonical('<meta name="description" content="d">', page)
+
+
+def test_library_death_year_from_openiti_id():
+    """S27: vefat yılı tahmin edilmez, OpenITI kimliğinin başındaki hicrî yıldan okunur; yoksa boş."""
+    assert S._died("0275AH/data/0256Bukhari/0256Bukhari.Sahih/0256Bukhari.Sahih.JK000110-ara1") == 256
+    assert S._died(None, "1162IbnMuammadAbuFidaCajluni/1162IbnMuammadAbuFidaCajluni.KashfKhafa/x") == 1162
+    assert S._died('{"site": "archive_org"}') is None and S._died(None, None) is None
+    out = S._table(["Eser", "Dil"], [["Sözler", "Türkçe"]])
+    assert '<table class="kutuphane">' in out and "<td>Sözler</td><td>Türkçe</td>" in out
