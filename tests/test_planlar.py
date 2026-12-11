@@ -84,3 +84,17 @@ def test_simdi_stays_short():
     assert not re.search(r"(Son|Önceki) adım", block.split("\n- ", 1)[1]), "'Şimdi'de biten adım yazılmaz"
     lines = block.count("\n") + 1
     assert lines <= SIMDI_MAX_LINES, f"'Şimdi' {lines} satır (en çok {SIMDI_MAX_LINES}): biteni 'Biten'e ve KAYIT.md'ye taşı"
+
+
+def test_order_notes_go_to_kayit():
+    """"Şimdi" bloğu ile sıra tablosu arasında serbest metin durmaz: sıranın tarihli notları ve gerekçesi ("Sıra
+    (kullanıcının kararı, …)", "Önceki (…)") `KAYIT.md` › "Sıradaki'nin notları"na yazılır, sıranın kendisi tabloda ve
+    "Şu an"dadır (kullanıcının kararı, 2026-12-11: paragraf tablonun üçüncü kopyası olmuş, "Önceki"ler birikmişti)."""
+    body = sections()["Sıradaki"]
+    start = body.index("- **Şu an")
+    table = body.index("\n| Sıra |", start)
+    loose = [ln for ln in body[start:table].splitlines() if ln.strip() and not ln.startswith(("- ", "  "))]
+    assert not loose, ("'Şimdi' ile sıra tablosu arasında madde dışı metin var; sıra notunu KAYIT.md › \"Sıradaki'nin "
+                       f"notları\"na taşı, kararı ilgili işin maddesine yaz: {loose[:2]}")
+    stray = re.findall(r"^Önceki \(\d{4}-\d{2}-\d{2}.*$", body, flags=re.M)
+    assert not stray, f"'Sıradaki'de eski sıra notu (KAYIT.md › \"Sıradaki'nin notları\"na taşı): {stray[:3]}"
