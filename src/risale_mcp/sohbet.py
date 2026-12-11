@@ -42,6 +42,11 @@ Kullanıcının kararları (2026-11-25, `PLANLAR.md` S12): yalnız Risale, model
   (`CHOOSABLE`, D17.6); S23.2'den beri seçim modelin düşünmesidir (`or-flash+kapali`, `split_model`, `SOHBET_DUSUNME`
   öbür herkes için), seçilen ad tura (`turns.model`) ve kullanım satırına yazılır. `golden` ölçümü aboneliği kullanır, anahtarı alt sürece
   geçirmez.
+- **Kısa cevap** (S13.19.6; şimdilik izinli hesapta, sayfada `Kısa · Ayrıntılı`, seçim `or-flash+kisa`): hız
+  talimattan değil altyapıdan gelir. Konuşmanın ilk serbest sorusunda sayfa modelden önce soruyla anlamca arar ve en
+  yakın yerleri okur (`Chat._prefetch`, `prefetch_reads`; modelin kendi araç turları gibi konuşmaya girer, atıf
+  denetimi okunmuş sayar), düşünme kapalıdır, model en çok `SHORT_TOOL_ROUNDS` tur araç ister, sonra araçlar gitmez ve
+  sayfa notu (`SHORT_DONE`) okumanın bittiğini söyler. Talimatta alıntı, okuma ya da uzunluk sınırı yok.
 - **Hesapsız soru** (S17.2): girişsiz kök adres sohbeti açar; kimlik rastgele çerez `sohbet_misafir` (30 gün),
   `usage.email` o gün `misafir:<özet>`, sonra `misafir` (`forget_guests`). Sınırlar `Limits.guest_*`: tarayıcı başına
   3 soru, bağlantı başına 10 (yalnız bellekte, günlük tuzla: `GuestIps`), hesapsız soruların hepsi günde 2 $ (`.env`
@@ -150,7 +155,18 @@ CACHE_WRITE, CACHE_READ = 1.25, 0.10
 # S23.2 (kullanıcının kararı, 2026-12-11): pencere artık model değil düşünme seçer, varsayılan modelle; seçim
 # `<model>+<ayar>` (`Settings.thinking`, `split_model`), tura ve kullanım satırına bu adla yazılır (`sohbet usage`
 # süreleri ayara göre ayırır). Eski seçenekler: Haiku, DeepSeek Flash, GPT-6 Luna (D17.6, D17.7).
-CHOOSABLE = {MODEL: "Düşünme açık", f"{MODEL}+ilk": "Yalnız ilk adım düşünür", f"{MODEL}+kapali": "Düşünme kapalı"}
+# S13.19.6 (kullanıcının kararları, 2026-12-11): kısa cevap. Amaç hız, kısıt talimatta değil altyapıda: sayfa
+# modelden önce soruyla arar ve en yakın yerleri okur (`Chat._prefetch`, modelin kendi araç turları gibi konuşmaya
+# girer, atıf denetimi onları okunmuş sayar), model en çok `SHORT_TOOL_ROUNDS` tur araç çağırır, sonraki turda araç
+# yolu kapanır (`tool_choice: none`), düşünme kapalıdır. Talimatta alıntı, okuma ya da uzunluk sınırı yok. Seçim
+# `<model>+kisa` (düşünme seçimi gibi, kullanım satırına bu adla yazılır; yeni sütun yok).
+SHORT = "kisa"
+SHORT_TOOL_ROUNDS = 1
+SHORT_RISALE_READS, SHORT_OTHER_READS, SHORT_CONTEXT = 3, 1, 2
+SHORT_DONE = ("[Page note, not the reader's words: the reading for this question is done and the tools are closed. "
+              "Write your answer now from what you have read.]")
+CHOOSABLE = {MODEL: "Düşünme açık", f"{MODEL}+ilk": "Yalnız ilk adım düşünür", f"{MODEL}+kapali": "Düşünme kapalı",
+             f"{MODEL}+{SHORT}": "Kısa cevap"}
 
 
 def split_model(model: str) -> tuple[str, str | None]:
@@ -2451,14 +2467,19 @@ class Chat:
         return self.clients[model]
 
     def _params(self, tools: list[dict], messages: list[dict], system: str | None = None,
-                model: str | None = None, round_no: int = 0, thinking: str | None = None) -> dict:
+                model: str | None = None, round_no: int = 0, thinking: str | None = None,
+                no_tools: bool = False) -> dict:
         params = {"model": model or self.settings.model, "max_tokens": MAX_TOKENS,
                   "system": [{"type": "text", "text": system or self.system, "cache_control": {"type": "ephemeral"}}],
                   "tools": tools, "messages": messages, "cache_control": {"type": "ephemeral"},
                   "output_config": {"effort": self.settings.effort}}
         mode = thinking or self.settings.thinking
-        if mode == "kapali" or (mode == "ilk" and round_no > 0):       # S23.2
+        if mode in ("kapali", SHORT) or (mode == "ilk" and round_no > 0):       # S23.2; S13.19.6: kısa cevap
             params["thinking"] = {"type": "disabled"}
+        if no_tools:
+            # S13.19.6: kısa cevabın araç turları bitti, araçlar gitmez. `tool_choice: none` denendi: DeepSeek Flash
+            # (OpenRouter) araç isteyince sağlayıcı onu düşürüyor, tur boş dönüyordu. Bu turun önbelleği kaçar (≈0,002 $).
+            params.pop("tools")
         return params
 
     async def _call_tool(self, block, chosen: tuple[str, ...] = (), closed: Closed = Closed()) -> dict:
@@ -2673,6 +2694,11 @@ class Chat:
         tools, missing = await self.tools(kip.id, chosen, general, risale_off)
         system = self.system_for(chosen, missing, general, risale_off, groups)
         tally.libraries = chosen
+        # S13.19.6: kısa cevabın ön araması; yalnız konuşmanın ilk sorusunda (devam sorusu tek başına arama olmaz) ve
+        # serbest soruda (âyet, hadis ve tarama kiplerinin kendi dosyaları var)
+        if split_model(tally.model)[1] == SHORT and not history and kip.id in (kipler.DEFAULT, "risale"):
+            async for event in self._prefetch(question, messages, tally, chosen, closed, general):
+                yield event
         loop = asyncio.get_running_loop()
 
         def foreign(kutuphane: str, items: list[dict], lang: str = "tr") -> list[dict]:      # denetim iş parçacığından
@@ -2783,8 +2809,52 @@ class Chat:
             source["source_name"] = name
         return source, None, lang
 
+    def _tool_line(self, block, chosen: tuple[str, ...] = ()) -> str:
+        """Okuyucuya gösterilen adım satırı ("… okunuyor"); `block.name` iç addır."""
+        if owner := self.libraries.owner(block.name, chosen):
+            from risale_mcp.kutuphaneler import status_line as library_status
+            return library_status(owner[0], owner[1], block.input or {})
+        return status_line(self.library, block.name, block.input or {})
+
+    async def _prefetch(self, question: str, messages: list[dict], tally: Tally, chosen: tuple[str, ...] = (),
+                        closed: Closed = Closed(), general: bool = False):
+        """S13.19.6: kısa cevapta sayfa modelden önce soruyla anlamca arar (genel sayfada `search_all`), sonra en yakın
+        yerleri okur (`prefetch_reads`). İki tur, modelin kendi araç turları gibi konuşmaya girer (`tool_use` ve
+        `tool_result`, kimlikler `toolu_sayfa_N`): model onları okumuş bilir, atıf denetimi de okunmuş sayar
+        (`read_ids`). Arama hata verirse okuma yapılmaz, model bugünkü gibi kendisi arar."""
+        from types import SimpleNamespace
+        query = " ".join(question.split())[:500]
+        stage = [("search_all", {"query": query}) if general
+                 else ("semantic_search", {"query": query, "limit": 8})]
+        n = 0
+        for step in range(2):
+            uses = []
+            for name, args in stage:
+                n += 1
+                uses.append(SimpleNamespace(id=f"toolu_sayfa_{n}", name=name, input=args))
+            inner = [SimpleNamespace(id=b.id, name=internal_name(b.name), input=b.input) for b in uses]
+            for b in inner:
+                line = self._tool_line(b, chosen)
+                tally.steps.append(line)
+                yield "status", {"text": line, "step": True}
+            began = time.monotonic()
+            results = list(await asyncio.gather(*(self._call_tool(b, chosen, closed) for b in inner)))
+            tally.tool_seconds += time.monotonic() - began
+            for b, result in zip(inner, results):
+                result.pop(PAGE_ONLY, None)
+                result.pop(PAGE_LIBRARIES, None)
+                tally.tools += 1
+                tally.calls.append((b.name, b.input or {}, result["content"], bool(result.get("is_error"))))
+            messages.append({"role": "assistant", "content": [
+                {"type": "tool_use", "id": b.id, "name": b.name, "input": b.input} for b in uses]})
+            messages.append({"role": "user", "content": results})
+            if step or results[0].get("is_error") or not (stage := prefetch_reads(str(results[0]["content"]),
+                                                                                  general)):
+                return
+
     async def _loop(self, tools: list[dict], messages: list[dict], tally: Tally, system: str | None = None,
                     chosen: tuple[str, ...] = (), closed: Closed = Closed()):
+        tool_rounds = 0                                  # S13.19.6: modelin araç istediği turlar
         while True:
             if tally.rounds >= MAX_ROUNDS:
                 yield "error", {"message": "Bu soru için okuma sınırına ulaşıldı. Soruyu daraltarak yeniden sorun."}
@@ -2794,10 +2864,12 @@ class Chat:
             drafted, scanned = "", 0                 # S23.3: bu turun metni, işaretlerin arandığı yer
             marks, numbers = {}, {}                  # S23.4: işaret -> geçici numara; kaynak kimliği -> numara
             model, thinking = split_model(tally.model or self.settings.model)      # S23.2: seçilen düşünme
+            no_tools = thinking == SHORT and tool_rounds >= SHORT_TOOL_ROUNDS     # S13.19.6
             for attempt in range(STREAM_ATTEMPTS):
                 try:
                     async with self.client_for(model).messages.stream(
-                            **self._params(tools, messages, system, model, tally.rounds, thinking)) as stream:
+                            **self._params(tools, messages, system, model, tally.rounds, thinking,
+                                           no_tools)) as stream:
                         async for event in stream:
                             if event.type == "text" and event.text:
                                 if first is None:
@@ -2839,15 +2911,20 @@ class Chat:
             if message.stop_reason != "tool_use" or not uses:      # end_turn; max_tokens'ta yarım araç çalıştırılmaz
                 text = "".join(b.text for b in message.content if b.type == "text").strip()
                 if not text:
+                    import logging
+                    logging.warning("sohbet: boş cevap (%s, %s)", message.stop_reason,
+                                    [getattr(b, "type", "?") for b in message.content])
                     yield "error", {"message": "Cevap yazılamadı. Yeniden deneyin."}
                     return
-                tally.first_text = first           # S23.1: kalan metnin ilk parçası (düzeltme turunda yenisi)
+                tally.first_text = first          # S23.1: kalan metnin ilk parçası (düzeltme turunda yenisi)
                 yield "final", {"text": text}
                 return
             yield "clear", {}
             results, durations = [], []
+            tool_rounds += 1
             for block in uses:
-                if tally.tools >= MAX_TOOL_CALLS:
+                # S13.19.6: sağlayıcı `tool_choice: none`'ı tanımazsa araç yine çalışmaz, model cevaba döner
+                if tally.tools >= MAX_TOOL_CALLS or no_tools:
                     results.append({"type": "tool_result", "tool_use_id": block.id, "is_error": True,
                                     "content": "The tool limit for this question is reached: answer now with what "
                                                "you have read, and say what you could not check."})
@@ -2856,12 +2933,7 @@ class Chat:
                 if (name := internal_name(block.name)) != block.name:      # S14.4: risale_… -> iç ad
                     from types import SimpleNamespace
                     block = SimpleNamespace(id=block.id, name=name, input=block.input)
-                owner = self.libraries.owner(block.name, chosen)
-                if owner:
-                    from risale_mcp.kutuphaneler import status_line as library_status
-                    line = library_status(owner[0], owner[1], block.input or {})
-                else:
-                    line = status_line(self.library, block.name, block.input or {})
+                line = self._tool_line(block, chosen)
                 tally.steps.append(line)
                 yield "status", {"text": line, "step": True}
                 began = time.monotonic()
@@ -2877,6 +2949,9 @@ class Chat:
             if len(durations) > 1:
                 tally.multi_rounds += 1
                 tally.parallel_gain += sum(durations) - max(durations)
+            if thinking == SHORT and tool_rounds >= SHORT_TOOL_ROUNDS:
+                # S13.19.6: araç yolu kapandı; model bunu bilmeyince bir araç daha istiyor, tur boş dönüyordu
+                results.append({"type": "text", "text": SHORT_DONE})
             messages.append({"role": "user", "content": results})
 
 
@@ -3197,6 +3272,47 @@ def foreign_read_ids(calls: list) -> set[str]:
             out.add(f"{head}:{place}")
     return out
 _RESULT_ID = re.compile(r'"id"\s*:\s*"([^"]+/[cp]\d{3,}(?:/[hs]\d+/c\d{3})?)"')
+
+
+def prefetch_reads(result: str, general: bool = False) -> list[tuple[str, dict]]:
+    """S13.19.6: ön aramanın sonucundan okunacaklar, aramanın sırasıyla (araç adı, girdi; adlar modelin gördüğü
+    adlardır). Risale'den farklı bölümlerden `SHORT_RISALE_READS` yer, öncesi ve sonrasıyla (`SHORT_CONTEXT`);
+    Türkçesi seçilen eserin Arapça paraleli (`-arabi`) aynı söz olduğu için atlanır, Arapça yer ancak Türkçe yetmezse.
+    Öbür kütüphanelerin her birinden `SHORT_OTHER_READS` yer (tefsirin parçası zaten uzun: bağlamsız; hadiste
+    rivayetin kendisi)."""
+    try:
+        data = json.loads(result)
+    except ValueError:
+        return []
+    groups = ([v.get("results") or [] for v in data.values() if isinstance(v, dict)] if general
+              else [data.get("results") or []])
+    out = []
+    for items in groups:
+        ids = [str(x["id"]) for x in items if isinstance(x, dict) and x.get("id")]
+        if not ids:
+            continue
+        lib, _, own = ids[0].partition(":") if ":" in ids[0] else ("risale", "", ids[0])
+        if lib != "risale":
+            for ident in ids[:SHORT_OTHER_READS]:
+                own = ident.partition(":")[2]
+                out.append(("hadis_get_hadith", {"id": own}) if lib == "hadis"
+                           else (f"{lib}_get_passage", {"id": own, "context": 0 if lib == "tefsir" else 1}))
+            continue
+        work = lambda i: i.split("/", 1)[0]                                   # noqa: E731
+        ordered = [i for i in ids if not work(i).endswith("-arabi")] + [i for i in ids if work(i).endswith("-arabi")]
+        picked, nodes = [], set()
+        for ident in ordered:
+            node = ident.rsplit("/", 1)[0]
+            twin = work(ident).removesuffix("-arabi")
+            if node in nodes or (twin != work(ident) and any(work(p) == twin for p in picked)):
+                continue
+            picked.append(ident)
+            nodes.add(node)
+            if len(picked) == SHORT_RISALE_READS:
+                break
+        name = "risale_get_passage" if general else "get_passage"
+        out += [(name, {"id": i, "context": SHORT_CONTEXT}) for i in picked]
+    return out
 
 
 def read_ids(calls: list) -> set[str]:

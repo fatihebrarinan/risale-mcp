@@ -309,6 +309,13 @@ main > * { max-width: 760px; margin-left: auto; margin-right: auto; }
 .model-sec { font: inherit; font-size: .8rem; padding: 3px 6px; border: 1px solid var(--line); border-radius: 8px;
   background: var(--bg); color: var(--fg); }
 .model-sec[hidden] { display: none; }
+/* S13.19.6: Kısa · Ayrıntılı (iki parçalı anahtar, seçili olan belirgin) */
+.uzunluk-sec { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.uzunluk-sec[hidden] { display: none; }
+.uzunluk-sec button { font: inherit; font-size: .8rem; padding: 3px 9px; border: 0; background: var(--bg);
+  color: var(--muted); cursor: pointer; }
+.uzunluk-sec button + button { border-left: 1px solid var(--line); }
+.uzunluk-sec button[aria-checked="true"] { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
 .kutuphane-isaret svg { flex: none; width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.4; }
 .kutuphane-isaret[hidden] { display: none; }
 .kutuphane-isaret #kutuphane-ad { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
