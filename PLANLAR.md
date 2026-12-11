@@ -99,24 +99,6 @@ Haber ve kararlar ilgili işin maddesine ya da "Bekleyen"e yazılır. `tests/tes
   Bakara'nın sonunda kendisi durdu, hizmet kapalı: Pro kotasını yemez).
 - **Kendi kendine süren:** yok.
 
-Sıra (kullanıcının kararı, 2026-12-11): erişilebilirlik ve tanıtım öne ("Yön"). S23 (bitti) → B22 → S26 → S24 →
-S27 → S13.19.6 → S25 → S28; ardından B20'nin sonraki turları, S13.20, B12. Aynı gün: S27 S13.19.6'nın önüne, E8
-"Sonra"ya (kullanıcının kararları; S13.20'nin Arapça kısmı E8'i bekler, İngilizcesi beklemez). D18, S13.19.4 ve S13.19.5 "Sonra"ya, modların
-Otomatik'e taşınması da "Sonra"da. Ölçü (S26) paylaşımdan önce: Instagram'ın getirdiği okuyucu ölçülerek karşılansın.
-Önceki (2026-12-06): B18 → B19 → D18 → DeepSeek ile okuma turları (B18 ve B19 2026-12-07'de bitti,
-turlar B20'de, Tur 1–2 bitti). Model değişti, hata profili
-de değişir: önce bilinen kararlar ve veri işleri, sonra turlar onları sınar. D18 Haiku'ya göre yazılmıştı, DeepSeek'le
-önce ölçülür, kısa cevap S13.19.6'ya.
-Önceki (2026-12-05): D17'den kısa cevap, fıkıh ve mezhep D18'e ayrıldı, hemen ardından.
-Önceki (2026-12-03): D17 başa (okuyucular geri dönmüyor, önce ucuz ve ölçülebilir deneme).
-Önceki (2026-11-30): S21'den sonra S13.19.2 (lügat, bitti) ve S13.19.3 (devamını oku), siyerden (E9)
-önce: erişilebilirlik özellikleri, özellikle İslâmî terimlere yabancı okuyucu için yeni kaynak eklemekten önemli.
-Önceki (2026-11-28 akşam): S13.21 sıradan çıktı, süreçtir ("Yön"); S13.18 ve S14.7 tek yeni iş
-S15 (modlar; bölünmez, içerik bekleyen modlar kendi işlerinde: siyer E9'da, fıkıh E10'da); S13.19 altı parçaya bölündü,
-paylaşım bağlantısı öne alındı; S13.22 taşıma değil kopya, dizin kararlarını beklemez; E10 siyerden hemen sonra.
-Tefsir verisine D5 kuyruğu durunca tek dokunuş (B3, E6): D5 2026-11-30'da bitti, kullanıcının kararıyla (2026-12-01) şimdi, S13.19.3'ten önce.
-Önceki sıraların gerekçesi `KAYIT.md` › "Sıradaki'nin notları"nda.
-
 | Sıra | Kimlik | İş | Eski adı |
 |---:|---|---|---|
 | 1 | B22 | Sohbette ve sitelerde küçük düzeltmeler (Vakıf meali okunur, Instagram bağlantısı, eski simge ve adlar) | |
@@ -124,7 +106,7 @@ Tefsir verisine D5 kuyruğu durunca tek dokunuş (B3, E6): D5 2026-11-30'da bitt
 | 3 | S25 | Ana ekrana ekleme rehberi (cihaza göre adımlar) | |
 | 4 | S28 | Sitelerin baştan yenilenmesi: görsel kimlik ve tasarım (ilk alt adım S28.1: brief'i netleştirmek) | |
 | 5 | B20 | DeepSeek ile okuma turları (B16'nın düzeni, yalnız sohbet yolu; Tur 1–2 yayında 2026-12-07, sonraki turlar kullanıcı isteyince) | |
-| 6 | S13.20 | Arapça ve İngilizce arayüz (E8'in ehil okuyucusu ikisini birlikte sınar) | S13 (10) |
+| 6 | S13.20 | Arapça ve İngilizce arayüz (İngilizcesi E8'i beklemez, Arapçası E8'den sonra) | S13 (10) |
 | 7 | B12 | Anlamsal dizinin bellekteki Python yapılarını sıkıştırmak (sunucunun belleği daralırsa öne alınır) | |
 
 - B22 **Sohbette ve sitelerde küçük düzeltmeler** (kullanıcının kararı, 2026-12-11; tek yayın, `risale-kod`: Caddy
@@ -208,8 +190,8 @@ Tefsir verisine D5 kuyruğu durunca tek dokunuş (B3, E6): D5 2026-11-30'da bitt
   - S13.19.6 Cevap uzunluğu: kısa ya da ayrıntılı. D18'den geldi (2026-12-06): cevabın başında "kısa cevap"
     (soruyu birkaç cümlede, eserin ya da kitabın sözüne dayanarak), geri kalanı ayrıntı, tıklayınca açılır. Her soru
     kısa cevapla açıklanamaz. DeepSeek'in cevapları uzun (D17.5'te medyan 777 kelime, Haiku 347).
-- S13.20 **Arapça ve İngilizce arayüz** (eski S13 (10)): E8'den sonra; E8.6'nın Arapça okuyan ehil denetçisi ikisini
-  birlikte sınar. Kur'ân hattı arayüzün diline bağlanır: Arapça arayüzde varsayılan Medine Mushafı, Türkçede Türk hattı;
+- S13.20 **Arapça ve İngilizce arayüz** (eski S13 (10)): Arapça kısmı E8'den sonra, İngilizcesi E8'i beklemez
+  (kullanıcının kararı, 2026-12-11); E8.6'nın Arapça okuyan ehil denetçisi Arapçayı sınar. Kur'ân hattı arayüzün diline bağlanır: Arapça arayüzde varsayılan Medine Mushafı, Türkçede Türk hattı;
   seçim gerekirse o zaman (sohbetin Kaynaklar paneli ve cevaptaki âyet bloğu; B9'dan, kullanıcının kararı 2026-12-02:
   Türkçe okuyucunun çoğu Türk hattıyla okur, Medine hattına ihtiyacı olan Arapça okuyucu S13.20 ile gelir).
   Kütüphane sayfasının (S27, `ayinedar.org/kutuphane.html`) İngilizcesi de bu işte (kullanıcının kararı,

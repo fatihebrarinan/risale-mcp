@@ -207,6 +207,25 @@ S14 en önde; E9 S14.6'dan sonra, E10 en son.
   Risale, hadis, klasik) kesin değil: kullanıcı cevaplara göre yeniden bakabilir (`sohbet.SEARCH_ALL_ORDER`).
   Sohbette 17 hesap (15'i dışarıdan), 2026-11-28 akşam.
 
+**"Sıradaki"nin sıra notları (2026-11-28 – 2026-12-11)** (2026-12-11'de PLANLAR'dan taşındı, kullanıcının sorusuyla:
+sıra tabloda ve "Şu an"da duruyordu):
+Sıra (kullanıcının kararı, 2026-12-11): erişilebilirlik ve tanıtım öne ("Yön"). S23 (bitti) → B22 → S26 → S24 →
+S27 → S13.19.6 → S25 → S28; ardından B20'nin sonraki turları, S13.20, B12. Aynı gün: S27 S13.19.6'nın önüne, E8
+"Sonra"ya (kullanıcının kararları; S13.20'nin Arapça kısmı E8'i bekler, İngilizcesi beklemez). D18, S13.19.4 ve S13.19.5 "Sonra"ya, modların
+Otomatik'e taşınması da "Sonra"da. Ölçü (S26) paylaşımdan önce: Instagram'ın getirdiği okuyucu ölçülerek karşılansın.
+Önceki (2026-12-06): B18 → B19 → D18 → DeepSeek ile okuma turları (B18 ve B19 2026-12-07'de bitti,
+turlar B20'de, Tur 1–2 bitti). Model değişti, hata profili
+de değişir: önce bilinen kararlar ve veri işleri, sonra turlar onları sınar. D18 Haiku'ya göre yazılmıştı, DeepSeek'le
+önce ölçülür, kısa cevap S13.19.6'ya.
+Önceki (2026-12-05): D17'den kısa cevap, fıkıh ve mezhep D18'e ayrıldı, hemen ardından.
+Önceki (2026-12-03): D17 başa (okuyucular geri dönmüyor, önce ucuz ve ölçülebilir deneme).
+Önceki (2026-11-30): S21'den sonra S13.19.2 (lügat, bitti) ve S13.19.3 (devamını oku), siyerden (E9)
+önce: erişilebilirlik özellikleri, özellikle İslâmî terimlere yabancı okuyucu için yeni kaynak eklemekten önemli.
+Önceki (2026-11-28 akşam): S13.21 sıradan çıktı, süreçtir ("Yön"); S13.18 ve S14.7 tek yeni iş
+S15 (modlar; bölünmez, içerik bekleyen modlar kendi işlerinde: siyer E9'da, fıkıh E10'da); S13.19 altı parçaya bölündü,
+paylaşım bağlantısı öne alındı; S13.22 taşıma değil kopya, dizin kararlarını beklemez; E10 siyerden hemen sonra.
+Tefsir verisine D5 kuyruğu durunca tek dokunuş (B3, E6): D5 2026-11-30'da bitti, kullanıcının kararıyla (2026-12-01) şimdi, S13.19.3'ten önce.
+
 ## Aşamalar ve kimlikli işler
 
 2026-11-09'a kadar CLAUDE.md'deki aşama ve adım listesi, değiştirilmeden taşındı. Dondurulan işlerin maddeleri
