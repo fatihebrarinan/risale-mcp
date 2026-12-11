@@ -241,7 +241,7 @@
   </div>
 </dialog>
 
-<!-- S13.19.1, S24: paylaşım penceresi (sohbet.js `openShare`): bağlantı, WhatsApp, Instagram kartı -->
+<!-- S13.19.1, S24: paylaşım penceresi (sohbet.js `openShare`): bağlantı, WhatsApp -->
 <dialog id="paylas" class="paylas" aria-labelledby="paylas-baslik">
   <div class="dlg-ust">
     <h2 id="paylas-baslik">Paylaş</h2>
@@ -251,7 +251,6 @@
     <div class="paylas-yollar">
       <button type="button" class="paylas-yol" data-yol="baglanti" aria-pressed="true">Bağlantı</button>
       <button type="button" class="paylas-yol" data-yol="whatsapp" aria-pressed="false">WhatsApp</button>
-      <button type="button" class="paylas-yol" data-yol="instagram" aria-pressed="false">Instagram</button>
     </div>
     <fieldset id="paylas-kapsam" hidden>
       <legend>Ne paylaşılsın?</legend>
@@ -275,18 +274,6 @@
       <p class="small">Bağlantı oluşturulur ve WhatsApp, sorunuz ile bağlantıyı taşıyan bir mesajla açılır. Kime
         göndereceğinizi orada seçersiniz, mesajı göndermeden önce değiştirebilirsiniz.</p>
       <p><button type="button" id="paylas-wa" class="dolu">WhatsApp'ta paylaş</button></p>
-    </div>
-    <div id="paylas-instagram" hidden>
-      <p class="small">Instagram bağlantı paylaşımını almaz. Cevaptaki bir alıntıyı kaynağıyla birlikte görsel olarak
-        paylaşabilirsiniz. Kartta yalnız eserden birebir alıntı ve kaynağı durur, yapay zekânın sözü durmaz.</p>
-      <p id="kart-yok" class="small" hidden>Bu cevapta karta konabilecek, denetlenmiş bir alıntı yok.</p>
-      <div id="kart-alan">
-        <div id="kart-secim" class="kart-secim" role="radiogroup" aria-label="Alıntı"></div>
-        <canvas id="kart" class="kart-onizleme" width="1080" height="1350" role="img"
-          aria-label="Alıntı kartının önizlemesi"></canvas>
-        <p class="satir"><button type="button" id="kart-paylas" class="dolu" hidden>Görseli paylaş</button>
-          <button type="button" id="kart-indir" class="ghost">Görseli indir</button></p>
-      </div>
     </div>
     <p id="paylas-durum" class="small" aria-live="polite"></p>
   </div>

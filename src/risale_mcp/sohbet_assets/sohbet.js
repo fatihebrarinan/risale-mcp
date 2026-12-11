@@ -1193,8 +1193,9 @@ function feedbackBox(turn) {
 // ------------------------------------------------------------ paylaşım (S13.19.1, S24)
 
 // Her cevabın altında "Bu cevabı paylaş" (S24 (1), kullanıcının kararı, 2026-12-11: düğmenin paylaşım olduğu belli
-// olsun). Pencerede üç yol: bağlantı (kopyala, cihazın paylaş menüsü), WhatsApp (bağlantı oluşturulur, WhatsApp
-// mesajı hazır açılır) ve Instagram (bağlantı almaz: alıntı kartı, S24 (2)). Bağlantıda konuşmanın bu cevaba kadarki
+// olsun). Pencerede iki yol: bağlantı (kopyala, cihazın paylaş menüsü) ve WhatsApp (bağlantı oluşturulur, WhatsApp
+// mesajı hazır açılır). Instagram'a alıntı kartı (S24 (2)) kullanıcının kararıyla kaldırıldı (2026-12-11, B22 (7));
+// Instagram'dan gelen yine bağlantıyla gelir (`?k=ig`, uygulama içi tarayıcı şeridi). Bağlantıda konuşmanın bu cevaba kadarki
 // kısmı ya da yalnız bu cevap donmuş bir kopya olarak paylaşılır. Saklanan konuşmada sunucu turları kendisi okur;
 // saklanmayanda tarayıcı sunucunun imzaladığı turları geri gönderir. Açılan bağlantı turda durur
 // (`turn.shared[kapsam]`); hesapsızda kaldırma anahtarı da.
@@ -1225,21 +1226,18 @@ function shareStatus(text, bad = false) {
 
 function showShare() {
   const made = shareTurn && shareTurn.shared && shareTurn.shared[shareScope()];
-  const link = shareWay === "baglanti", wa = shareWay === "whatsapp", card = shareWay === "instagram";
+  const link = shareWay === "baglanti", wa = shareWay === "whatsapp";
   for (const b of shareDlg.querySelectorAll(".paylas-yol")) {
     const on = b.dataset.yol === shareWay;
     b.classList.toggle("secili", on); b.setAttribute("aria-pressed", String(on));
   }
-  $("paylas-kapsam").hidden = card || cur.turns.indexOf(shareTurn) <= 0;
-  $("paylas-not").hidden = card;
+  $("paylas-kapsam").hidden = cur.turns.indexOf(shareTurn) <= 0;
   $("paylas-baglanti").hidden = !link;
   $("paylas-whatsapp").hidden = !wa;
-  $("paylas-instagram").hidden = !card;
   $("paylas-sonuc").hidden = !made;
   $("paylas-olustur").hidden = !!made;
   if (made) $("paylas-adres").value = made.url;
   $("paylas-sistem").hidden = !(made && navigator.share);
-  if (card) showCard();
 }
 
 function openShare(turn) {
@@ -1334,165 +1332,6 @@ $("paylas-kaldir").addEventListener("click", async () => {
   } catch (e) {
     shareStatus(e.message, true);
   }
-});
-
-// ------------------------------------------------------------ Instagram alıntı kartı (S24 (2))
-
-// Kullanıcının kararı (2026-12-11): Instagram bağlantı almaz, alıntı ve kaynak satırıyla görsel kart paylaşılır.
-// Kartta yalnız eserden birebir söz ve kaynağı durur, yapay zekânın sözü durmaz. Söz cevabın denetlenmiş
-// Markdown'ından alınır: tek numaralı alıntı bloğu, kaynağı "doğrulanamadı" değil, bölüm atfı değil. Âyette altına
-// Vakıf meali (adıyla) konur. Kart tarayıcıda çizilir (canvas), sunucuya bir şey gitmez; telefonda cihazın paylaş
-// menüsü, olmazsa indirme. Çizim `drawCard`'da tek yerde: S28.6'nın şablonları aynı dili kullanır.
-const CARD = { w: 1080, h: 1350, pad: 96, bg: "#f4ecd8", fg: "#3b2f20", muted: "#6b5b44", line: "#dccfb0",
-  accent: "#7a4b2a", site: "chat.ayinedar.org", instagram: "" };     // Instagram adresi gelince (B22 (3)) yazılır
-const CARD_MAX_WORDS = 120;
-let cardItems = [], cardAt = 0;
-
-function cardQuotes(turn) {
-  const refs = new Map((turn.sources || []).map((s) => [s.n, s]));
-  const lines = (turn.markdown || "").split("\n"), out = [];
-  for (let i = 0; i < lines.length; i++) {
-    if (!/^\s*>/.test(lines[i])) continue;
-    const block = [];
-    while (i < lines.length && /^\s*>/.test(lines[i])) { block.push(lines[i].replace(/^\s*>\s?/, "")); i++; }
-    if (i < lines.length && /^\s*(\[\d+\]\s*)+$/.test(lines[i])) { block.push(lines[i]); i++; }
-    const raw = block.join("\n");
-    const nums = [...new Set((raw.match(/\[(\d+)\]/g) || []).map((x) => Number(x.slice(1, -1))))];
-    if (nums.length !== 1 || /\[\[/.test(raw)) { i--; continue; }
-    const src = refs.get(nums[0]);
-    if (!src || src.unverified || src.problem || src.section || !src.cite_as) { i--; continue; }
-    let text = raw.replace(/\s*\[\d+\]/g, "").replace(/\*\*|\*/g, "").replace(/\\([\\`*_{}[\]()#+\-.!"'])/g, "$1")
-      .replace(/[ \t]+/g, " ").trim();
-    const ends = text.match(/^["“«](.*)["”»]$/s);       // modelin bloğa koyduğu tırnak (kartın kendi tırnağı var)
-    if (ends && !/["“”«»]/.test(ends[1])) text = ends[1].trim();
-    if (!text || text.split(/\s+/).length > CARD_MAX_WORDS) { i--; continue; }
-    let meal = "";
-    if (src.library === "kuran") {                       // âyet bloğunun altındaki satır: "… · Vakıf meali: “…”"
-      const next = lines.slice(i, i + 3).find((x) => x.trim());
-      const m = next && next.match(/meali:\s*(.+)$/);
-      if (m) meal = m[1].replace(/\s*\(\d[^)]*âyetler birlikte tercüme edilmiş\.\)\s*$/, "").trim();
-    }
-    out.push({ text: src.library === "kuran" ? quranText(text) : text, meal, src });   // sayfadaki gibi Türk hattı
-    i--;
-  }
-  return out;
-}
-
-function wrapLines(ctx, text, width) {
-  const out = [];
-  for (const para of text.split(/\n+/)) {
-    let line = "";
-    for (const word of para.split(/\s+/).filter(Boolean)) {
-      const next = line ? `${line} ${word}` : word;
-      if (line && ctx.measureText(next).width > width) { out.push(line); line = word; } else line = next;
-    }
-    if (line) out.push(line);
-  }
-  return out;
-}
-
-const ARABIC_ONLY = /^[؀-ۿݐ-ݿࢠ-ࣿﭐ-﷿ﹰ-﻿\s٠-٩﴾﴿.,:«»"'()-]+$/;
-const LATIN_SERIF = '"Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Noto Serif", serif';
-
-async function drawCard(canvas, item) {
-  const { w, h, pad } = CARD, inner = w - 2 * pad;
-  const quran = item.src.library === "kuran", arabic = ARABIC_ONLY.test(item.text);
-  const qFont = quran ? '"Sohbet Kuran"' : `"Sohbet Naskh", ${LATIN_SERIF}`;
-  try {
-    await Promise.all([document.fonts.load('600 44px "Ayinedar Ad"', "Âyinedâr"),
-      document.fonts.load(`40px ${qFont}`, item.text)]);
-  } catch { /* yedek yazı tipiyle çizilir */ }
-  const ctx = canvas.getContext("2d");
-  ctx.fillStyle = CARD.bg; ctx.fillRect(0, 0, w, h);
-  ctx.strokeStyle = CARD.line; ctx.lineWidth = 3; ctx.strokeRect(40, 40, w - 80, h - 80);
-  ctx.textBaseline = "alphabetic";
-  // alt kısım: kaynak satırları, sonra ad ve adres (aşağıdan yukarı yerleşir)
-  ctx.font = `30px ${LATIN_SERIF}`;
-  const cite = wrapLines(ctx, item.src.cite_as, inner);
-  const name = item.src.source_name || "";
-  const by = [name ? `Kaynak: ${name}` : "", item.meal && !/Vakf/.test(name) ? "Meal: Türkiye Diyanet Vakfı" : ""]
-    .filter(Boolean);
-  const brandY = h - pad - 4;
-  const citeTop = brandY - 96 - (cite.length * 42 + by.length * 36);
-  ctx.fillStyle = CARD.line; ctx.fillRect(pad, citeTop - 44, 120, 3);
-  ctx.textAlign = "left"; ctx.direction = "ltr";
-  let y = citeTop;
-  ctx.fillStyle = CARD.fg; ctx.font = `30px ${LATIN_SERIF}`;
-  for (const l of cite) { ctx.fillText(l, pad, y); y += 42; }
-  ctx.fillStyle = CARD.muted; ctx.font = `26px ${LATIN_SERIF}`;
-  for (const l of by) { ctx.fillText(l, pad, y); y += 36; }
-  ctx.fillStyle = CARD.accent; ctx.font = '600 44px "Ayinedar Ad", ' + LATIN_SERIF;
-  ctx.fillText("Âyinedâr", pad, brandY);
-  ctx.fillStyle = CARD.muted; ctx.font = `28px ${LATIN_SERIF}`; ctx.textAlign = "right";
-  ctx.fillText(CARD.instagram ? `${CARD.site} · ${CARD.instagram}` : CARD.site, w - pad, brandY);
-  // söz: üstteki tırnaktan kaynak çizgisine kadar sığan en büyük boy
-  ctx.fillStyle = CARD.accent; ctx.textAlign = "left"; ctx.direction = "ltr";
-  ctx.font = `140px ${LATIN_SERIF}`; ctx.fillText("“", pad - 8, pad + 110);
-  const top = pad + 150, bottom = citeTop - 90;
-  const layout = (size) => {
-    ctx.font = `${size}px ${qFont}`;
-    const q = wrapLines(ctx, item.text, inner), qLead = Math.round(size * (quran || arabic ? 1.85 : 1.42));
-    let m = [], mSize = Math.max(26, Math.round(size * 0.62)), mLead = Math.round(mSize * 1.42);
-    if (item.meal) { ctx.font = `${mSize}px ${LATIN_SERIF}`; m = wrapLines(ctx, item.meal, inner); }
-    return { size, q, qLead, m, mSize, mLead, height: q.length * qLead + (m.length ? 36 + m.length * mLead : 0) };
-  };
-  let fit = null;
-  for (let size = quran || arabic ? 66 : 60; size >= 26; size -= 2) { fit = layout(size); if (fit.height <= bottom - top) break; }
-  y = top + Math.max(0, (bottom - top - fit.height) / 2) + fit.qLead * 0.8;
-  ctx.fillStyle = CARD.fg; ctx.font = `${fit.size}px ${qFont}`;
-  if (quran || arabic) { ctx.direction = "rtl"; ctx.textAlign = "right"; } else { ctx.direction = "ltr"; ctx.textAlign = "left"; }
-  for (const l of fit.q) { ctx.fillText(l, quran || arabic ? w - pad : pad, y); y += fit.qLead; }
-  if (fit.m.length) {
-    y += 36 - fit.qLead + fit.mLead;
-    ctx.direction = "ltr"; ctx.textAlign = "left"; ctx.fillStyle = CARD.muted; ctx.font = `italic ${fit.mSize}px ${LATIN_SERIF}`;
-    for (const l of fit.m) { ctx.fillText(l, pad, y); y += fit.mLead; }
-  }
-}
-
-function showCard() {
-  cardItems = cardQuotes(shareTurn);
-  const none = !cardItems.length;
-  $("kart-yok").hidden = !none;
-  $("kart-alan").hidden = none;
-  if (none) return;
-  cardAt = Math.min(cardAt, cardItems.length - 1);
-  const pick = $("kart-secim");
-  pick.innerHTML = "";
-  pick.hidden = cardItems.length < 2;
-  cardItems.forEach((it, i) => {
-    const label = el("label", "");
-    const r = el("input", ""); r.type = "radio"; r.name = "kart"; r.checked = i === cardAt;
-    r.addEventListener("change", () => { cardAt = i; drawCard($("kart"), cardItems[cardAt]); });
-    const words = it.text.split(/\s+/);
-    label.append(r, el("span", "", esc(words.slice(0, 9).join(" ") + (words.length > 9 ? "…" : ""))));
-    pick.append(label);
-  });
-  $("kart-paylas").hidden = !(navigator.canShare && navigator.canShare({ files: [new File([""], "a.png", { type: "image/png" })] }));
-  drawCard($("kart"), cardItems[cardAt]);
-}
-
-function cardFile() {
-  return new Promise((ok, fail) => $("kart").toBlob((b) => (b ? ok(new File([b], "ayinedar-alinti.png",
-    { type: "image/png" })) : fail(new Error("Görsel hazırlanamadı."))), "image/png"));
-}
-
-$("kart-paylas").addEventListener("click", async () => {
-  try {
-    const file = await cardFile();
-    track("paylasim-instagram");
-    await navigator.share({ files: [file] });
-    shareStatus("Instagram'ı seçip görseli paylaşabilirsiniz.");
-  } catch (e) { if (e.name !== "AbortError") shareStatus(e.message, true); }
-});
-$("kart-indir").addEventListener("click", async () => {
-  try {
-    const file = await cardFile(), a = document.createElement("a");
-    a.href = URL.createObjectURL(file); a.download = file.name;
-    document.body.append(a); a.click(); a.remove();
-    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-    track("paylasim-instagram");
-    shareStatus("Görsel indirildi. Instagram'da gönderi ya da hikâye olarak paylaşabilirsiniz.");
-  } catch (e) { shareStatus(e.message, true); }
 });
 
 // Ayarlar › Konuşmalar: hesabın açtığı bağlantılar

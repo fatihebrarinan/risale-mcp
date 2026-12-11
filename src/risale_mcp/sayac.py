@@ -51,8 +51,8 @@ EVENTS = {"panel-acildi": "Kaynaklar paneli açıldı", "kaynak-acildi": "Kaynak
           "paylasim-baglanti": "Paylaşım bağlantısı oluşturuldu", "paylasim-kopyala": "Paylaşım bağlantısı kopyalandı",
           "paylasim-sistem": "Cihazın paylaş menüsü", "paylasilan-acildi": "Paylaşılan sayfa açıldı",
           "yarida-kapatma": "Cevap bitmeden sayfa kapandı",
-          # S24: WhatsApp ve Instagram kartı, gelinen yer (`?k=`), uygulama içi tarayıcı
-          "paylasim-whatsapp": "WhatsApp'ta paylaşıldı", "paylasim-instagram": "Instagram kartı paylaşıldı ya da indirildi",
+          # S24: WhatsApp, gelinen yer (`?k=`), uygulama içi tarayıcı (Instagram kartı B22 (7) ile kalktı)
+          "paylasim-whatsapp": "WhatsApp'ta paylaşıldı",
           "gelis-ig": "Instagram'dan geliş", "gelis-wa": "WhatsApp'tan geliş",
           "gelis-paylasim": "Paylaşılan sayfadan \"Siz de sorun\"", "uygulama-ici": "Uygulama içi tarayıcıda açıldı",
           "tarayicida-ac": "\"Tarayıcıda açın\""}

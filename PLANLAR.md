@@ -83,21 +83,14 @@ Sıra kullanıcının kararıdır. Sıranın ve "Sıradaki"nin tarihli geçmiş 
 süren**. Biten adım buraya yazılmaz ("Son adım", "Önceki adım" yok): "Biten"e tek satır, ayrıntısı `KAYIT.md`'ye.
 Haber ve kararlar ilgili işin maddesine ya da "Bekleyen"e yazılır. `tests/test_planlar.py` denetler. Eski notlar
 `KAYIT.md` › "Sıradaki'nin notları".
-- **Şu an: S13.19.6** (cevap uzunluğu: kısa ya da ayrıntılı; B22 yalnız Instagram adresini bekler). Sıra
+- **Şu an: S13.19.6** (cevap uzunluğu: kısa ya da ayrıntılı; B22'nin (3), (7), (8)'i dalda, yayın bekler). Sıra
   (2026-12-11): B22 → S26 (bitti) → S24 (bitti) → S27 (bitti) → S13.19.6 → S25 → S28 (S28.1'in brief konuşması o
   adımda). E8 "Sonra"da.
-- **Kullanıcıdan beklenen:** S23.2 (`KAYIT.md`): kendi hesabında düşünme penceresiyle denemek (açık, yalnız ilk
-  adım, kapalı; yayında), kanaat oluşunca varsayılan kararı. Âyinedâr'ın Instagram hesabının adresi (kullanıcı kardeşinden öğrenecek; B22 (3) yalnız onu bekler, S24'ün kartı da `CARD.instagram`'a yazar). S24'ü telefonda, Instagram'ın içinde denemek: şerit, "Tarayıcıda açın", Google notu, kartın paylaşılması. B19'dan: K5.2'nin kararı (şimdilik kalsın,
-  kullanıcı 2026-12-07: `bukhari/1` kısaltılmış rivayet künyesiz, kapsama eşiği ya da "kısım" kuralı, `KAYIT.md` ›
-  B19). OpenRouter hesabının gizlilik ayarlarında girdi ve çıktı kaydının ve "OpenRouter Use of Inputs/Outputs"un kapalı kaldığı (gizlilik sayfası buna dayanır); E9/E10'un Yenilikler taslağı (`yenilikler/2026-12-02-siyer-ve-fikih`); A6'nın okuması (lab.ayinedar.org › Okumalar › `a6-orneklem`: her tefsirden 6 lemma ve
-  Elmalılı'dan 12 paragraf); `b3-sinir-kor` okuması artık gerekmiyor (model bölmesi bırakıldı). İki duyuru taslağı okunup yayımlanır (önizleme lab.ayinedar.org › Okumalar › Yazı
-  taslakları; `python3 scripts/site-uret.py yayinla yenilikler/<ad> --gonder`): `arapca-metnin-turkcesi`,
-  `eski-kelimelerin-anlami`, `konunun-gectigi-yerler`. "Bekleyen"deki cevaplar gelince haber; dizin metinleri başvurular sonuçlanınca
-  (`docs/e5-dizin-metni-taslagi.md`); okuma platformunun karşılaması (`read.ayinedar.org/#/~hosgeldin`) ve ilk davetler
-  (`scripts/sunucu.sh taslak davet <e-posta>`); E8.6 için
-  Arapça okuyan bir denetçi.
-  Elmalılı ve el-Bahru'l-Muhît'in Yenilikler duyurusu (kullanıcı düzenleyecek; tefsir sayfalarındaki
-  anma önden gidebilir, kullanıcının kararı 2026-12-03).
+- **Kullanıcıdan beklenen:** S23.2 (`KAYIT.md`): düşünme ayarını kendi hesabında denemek (açık, yalnız ilk adım,
+  kapalı; yayında; okuma sayfası yerine, kullanıcının kararı 2026-12-11), kanaat oluşunca varsayılan kararı. Dört
+  Yenilikler taslağı okunup yayımlanır (önizleme lab.ayinedar.org › Okumalar › Yazı taslakları; `python3
+  scripts/site-uret.py yayinla yenilikler/<ad> --gonder`): `arapca-metnin-turkcesi`, `eski-kelimelerin-anlami`,
+  `konunun-gectigi-yerler`, `siyer-ve-fikih` (E9/E10).
 - **Tarihli hatırlatmalar:** ≈2026-12-02 sohbet denemesinin sonu: `sohbet usage` ve `geri-bildirim --days 7`
   (sunucuda `.venv/bin/python -m risale_mcp.sohbet …`; başlangıç kaydı
   `data/interim/sohbet/deneme-baslangic-20261125.md`), kullanımdan öğrenmenin ilk turu ("Yön"). ≈2026-12-04 e-posta
@@ -136,13 +129,23 @@ Tefsir verisine D5 kuyruğu durunca tek dokunuş (B3, E6): D5 2026-11-30'da bitt
 
 - B22 **Sohbette ve sitelerde küçük düzeltmeler** (kullanıcının kararı, 2026-12-11; tek yayın, `risale-kod`: Caddy
   de gider). (1), (2), (4), (5), (6) yayında (`a244925`, 2026-12-11; simgeler adresinden denetlendi: connect.
-  Âyinedâr'ınki, risalemcp.com yeşil); (3) adresi bekler.
+  Âyinedâr'ınki, risalemcp.com yeşil); (3), (7), (8) dalda (`worktree-erisim-plani`), yayın bekler.
   - (1) Kaynaklar panelinde Vakıf meali okunur olur: bugün `#metin-govde .meal` `.88rem`, `--muted` renk, yazı
     tipinde önce Arapça font (`sohbet.css`); metnin boyu ve rengiyle. **Yapıldı:** yalnız Vakıf meali (`meal vakif`),
     Risale'deki nâşir mealleri küçük kalır; tarayıcıda görüldü.
   - (2) Sepya temanın gri metni AA sınırının altında (#7a6a52, 4,45:1): koyulaşır. **Yapıldı:** #6b5b44, sepyanın
     bütün zeminlerinde en az 5,04:1 (öbür temalar zaten sınırın üstünde).
-  - (3) Âyinedâr'ın Instagram hesabına bağlantı: çatının ve sohbetin alt bilgisi (adres kullanıcıdan).
+  - (3) Âyinedâr'ın Instagram hesabına bağlantı: çatının ve sohbetin alt bilgisi (adres kullanıcıdan). **Yapıldı:**
+    hesap `ayinedar.ai` (kullanıcı, 2026-12-11), `https://www.instagram.com/ayinedar.ai/`: çatının Türkçe ve
+    İngilizce alt bilgisi (`site-uret.py` `INSTAGRAM`), sohbetin yardımcı sayfaları (`sohbet_hesap.py`). Yanında
+    eski bir hata düzeldi: `site-uret.py` alt bilgiyi sayfadaki ilk `<footer>` sanıyordu, `isarat-usul/`'de ilk
+    alıntının kaynak satırının yerine yazıyordu (S13.15.6'dan beri). Artık satır başındaki `<footer>`, test var.
+  - (7) Paylaş menüsünden Instagram kartı kalkar (kullanıcının kararı, 2026-12-11: yalnız görsel paylaşmaktan
+    vazgeçildi, kullanıcının Instagram hesabı da yok, uygulama içi deneme yapılamıyor). Instagram'dan bağlantıyla
+    gelme yolu kalır (`?k=ig`, `?q=`, uygulama içi tarayıcı şeridi ve giriş notu). **Yapıldı:** pencerede iki yol
+    (Bağlantı, WhatsApp), kart kodu ve `paylasim-instagram` olayı silindi, gizlilik sayfaları (tr, en) düzeldi.
+  - (8) Telefonda "Aradığınızı buldunuz mu?" bir satıra sığmıyor, "Hayır" alta düşüyordu (kullanıcı, 2026-12-11).
+    **Yapıldı:** 600 pikselin altında soru kendi satırında, üç düğme altında yan yana (`sohbet.css`).
   - (4) connect.'te eski yeşil "Risale MCP" simgesi: risalemcp.com aynı dosyaları sunar ve Claude eklenti simgesini
     oradan alır, dizin başvuruları sürerken değişmez (yalnız connect.'in favicon'u ayrılabiliyorsa, yoksa "Sonra" ›
     "Eklentilerin tam taşınması"). **Yapıldı:** ayrılabiliyor (Caddy: connect.'te `/favicon.ico`, `/icon.png`,
@@ -172,7 +175,8 @@ Tefsir verisine D5 kuyruğu durunca tek dokunuş (B3, E6): D5 2026-11-30'da bitt
   - S28.4 Sitelere uygulama: çatı, sohbet, connect., read., lab.
   - S28.5 Simgeler ve paylaşım resimleri: favicon, PWA simgeleri; eklenti ve dizin simgeleri dizin başvuruları
     sonuçlanınca ("Sonra" › "Eklentilerin tam taşınması").
-  - S28.6 Instagram şablonları: profil simgesi, gönderi (4:5), hikâye (9:16), alıntı kartı (S24 ile ortak).
+  - S28.6 Instagram şablonları: profil simgesi, gönderi (4:5), hikâye (9:16). S24'ün alıntı kartı sohbetten
+    kaldırıldı (B22 (7)), çizimi gerekirse `eab8327`'deki `sohbet.js` (`drawCard`).
 - B20 **DeepSeek ile okuma turları** (kullanıcının kararları, 2026-12-06 ve 2026-12-07): B16'nın gece düzeni,
   yalnız sohbet yolu (`sohbet dene`, DeepSeek V4.1 Flash), her turda 5 konuşma × 5 soru. Sorular
   `tests/golden/b20_turlar.json`, dosyalar `data/interim/b20/tur-0N/`, kararlar `data/interim/b20/gece-20261207/kararlar.md`.
@@ -269,6 +273,9 @@ fikir olanlar "Fikirler"de, gereği kalmayanlar "Dondurulan"da). Kalanlar:
     (kullanıcı arıyor); bulunana kadar bu adım bekler, öbürleri yürür.
   - Sonra (ayrı iş): sitenin, proje talimatının ve dizin metinlerinin Arapçası.
   Model çağrısı yok (Voyage hariç): Pro'da yürür.
+- **Buhârî'nin ilk hadisinin künyesi** (B19'un K5.2'si; kullanıcının kararı, 2026-12-11: "Sonra"ya). `bukhari/1`
+  kısaltılmış rivayet ("إلى الله ورسوله" yok), en yakın üyeyle ortak dizi %47, eşik 0,6, künyesiz kalıyor. Çözüm
+  kapsama eşiği ya da "kısım" kuralı, ikisi de bütün künyeleri etkiler. Ayrıntı `KAYIT.md` › B19.
 - **Modların özellikleri Otomatik'te** (kullanıcının kararı, 2026-12-11: mantıklı, üstüne daha çok düşünülecek;
   aklımızda bulunsun). Kullanıcı modları kullanmıyor, yalnız Otomatik ve Risale-i Nur'dan. Otomatik kural eşleşince
   aynı modu çalıştırıyor (`yonlendirici.py`); kaybolan, devam sorularında ve kuralın yakalamadığı sorularda (sûre
@@ -538,10 +545,10 @@ Kod, veri ve belgeler yerinde durur; ileride bir heyet çıkarsa altyapı hazır
   klasik ilimlere göre, fıkıhta mezhep); vefat OpenITI kimliğinden; menüde "Kütüphane"; çatının ve connect.'in Türkçe
   sayı kartları bölümlere bağlanır. Ayrıntı `KAYIT.md` › S27.
 - S24 Paylaşım menüsü ve Instagram'dan sohbete yol (2026-12-11, yayında 9902d28): cevabın altında "Bu cevabı paylaş"; pencerede
-  bağlantı, WhatsApp (soru ve `?k=wa`'lı bağlantıyla) ve Instagram alıntı kartı (denetlenmiş birebir söz ve kaynağı,
-  tarayıcıda çizilir); paylaşılan sayfada soru kutulu "Siz de sorun"; `?q=` ile dolu soru kutusu, `?k=ig|wa|paylasim`
-  kişisiz sayılır; uygulama içi tarayıcıda "tarayıcıda açın" şeridi ve giriş sayfasında not. Telefonda (Instagram'ın
-  içinde) deneme kullanıcıda. Kartın alt satırına Instagram adresi gelince yazılır (`CARD.instagram`, B22 (3)).
+  bağlantı ve WhatsApp (soru ve `?k=wa`'lı bağlantıyla); Instagram alıntı kartı yazıldı, sonra kaldırıldı (B22 (7));
+  paylaşılan sayfada soru kutulu "Siz de sorun"; `?q=` ile dolu soru kutusu, `?k=ig|wa|paylasim` kişisiz sayılır;
+  uygulama içi tarayıcıda "tarayıcıda açın" şeridi ve giriş sayfasında not (Instagram içinde deneme yapılamadı:
+  kullanıcının hesabı yok).
   Ayrıntı `KAYIT.md` › S24.
 - S26 Kullanımı ölçmek (2026-12-11, yayında de3ebfa): sohbette kişisiz olay sayaçları (`sayac.EVENTS`: Kaynaklar paneli, kaynak
   metni, "Türkçesi", kopyalama, örnek soru, paylaşım, paylaşılan sayfa, cevap bitmeden kapatma), geri gelme raporu
@@ -556,7 +563,7 @@ Kod, veri ve belgeler yerinde durur; ileride bir heyet çıkarsa altyapı hazır
 - B19 Hadis tarafında ertelenenler (2026-12-07, yayında): künyede kalıp zikir, kapsama ve kısa söz
   kuralları (kayıt yenilendi), Tirmizî ve Ebû Dâvûd'un sözü `collector_note`, Feyz ve Keşf'te yalnız lemma
   (şerhte anılan ayrı), numaralı künye, Arapça eserde Türkçenin işareti, API numarası metinle (çözülmeyen 51 → 3),
-  hadis dosyasının Risale kısmı. K5.2 kullanıcının kararını bekler. Ayrıntı `KAYIT.md` › B19 (planı da orada).
+  hadis dosyasının Risale kısmı. K5.2 "Sonra"da. Ayrıntı `KAYIT.md` › B19 (planı da orada).
 - B18 Gece turlarının kararları ve düzeltmeleri (2026-12-03 – 2026-12-07, yayında): gece dalının yayını, veri paketi
   (parça bölücüsü, başlık ağacı, Îcî'nin metni, Elmalılı'nın eşit adayları, mecmuanın kopuk paragrafı; eski
   kimlikler takma adla), 27 karar, Fihrist'in özet satırları. Kalanlar B20'nin bilinen kusurlarında.
@@ -589,7 +596,7 @@ Kod, veri ve belgeler yerinde durur; ileride bir heyet çıkarsa altyapı hazır
 - A6 Tefsirin lemma düzeyi (2026-12-01, yayında; B3 ve E6 içinde): tefsirlerin atıf birimi parça (`p`, baskının
   paragrafı, lemma, söz başları; eski `c` kimlikleri kalıcı eşlemeyle çözülür), kayan âyet birimleri, lemma katmanı ve
   iç araç `get_lemma` (sohbetin âyet dosyasında `by_word`), el-Bahru'l-Muhît ve Elmalılı (archive.org; Arapçası
-  adresle). Ayrıntı `KAYIT.md` › A6; okuması kullanıcıda (`a6-orneklem`).
+  adresle). Ayrıntı `KAYIT.md` › A6; `a6-orneklem` okuması gerekmedi (kullanıcının kararı, 2026-12-11).
 - D16 Bakara'nın maliyet raporu (2026-12-01): ≈2.270 $ eşdeğer, birim başına 14,6 $, maliyeti birim sayısı belirler;
   Kur'ân'ın geri kalanı ≈28–53 bin $ ya da tek Max'la 8–17 ay. Hesap için şimdilik hiçbir yol (kullanıcının kararı).
   Rapor `data/d1/d16-rapor.md`, ayrıntı `KAYIT.md` › D16.

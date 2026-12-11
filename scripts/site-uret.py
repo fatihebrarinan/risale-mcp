@@ -368,10 +368,12 @@ NAV_CATI = [(CHAT, "Sohbet"), ("/#projeler", "Projeler"), ("/kutuphane.html", "K
             ("/yenilikler.html", "Yenilikler"), ("/calismalar.html", "Çalışmalar"), ("/belgeler.html", "Belgeler")]
 CURRENT_CATI = {"yenilikler.html": "/yenilikler.html", "calismalar.html": "/calismalar.html",
                 "belgeler.html": "/belgeler.html", "kutuphane.html": "/kutuphane.html"}
+INSTAGRAM = "https://www.instagram.com/ayinedar.ai/"  # B22 (3): Âyinedâr'ın Instagram hesabı (kullanıcı, 2026-12-11)
 INDEPENDENT = "gönüllü ve bağımsız bir hizmettir, herhangi bir yayınevi ya da cemaatin resmî hizmeti değildir"
 FOOTER_CATI = (f"<footer>Âyinedâr: {INDEPENDENT}. Ücretsizdir, reklam yoktur, ziyaretçiler tek tek "
                "izlenmez.<br><a href=\"/gizlilik.html\">Gizlilik</a> · <a href=\"/kullanim-sartlari.html\">Kullanım "
                "şartları</a> · <a href=\"/belgeler.html\">Belgeler</a> · "
+               f"<a href=\"{INSTAGRAM}\" rel=\"noopener\">Instagram</a> · "
                "<a href=\"mailto:destek@ayinedar.org\">destek@ayinedar.org</a></footer>")
 NAV_CATI_EN = [(CHAT, "Chat"), ("/en/#projects", "Projects"), ("/en/privacy.html", "Privacy")]
 CURRENT_CATI_EN = {"privacy.html": "/en/privacy.html"}
@@ -379,6 +381,7 @@ FOOTER_CATI_EN = ("<footer>Âyinedâr: a volunteer, independent service, not an 
                   "community. Free of charge, with no ads and no tracking of individual visitors.<br>"
                   "<a href=\"/en/privacy.html\">Privacy</a> · <a href=\"/en/terms.html\">Terms of use</a> · "
                   "<a href=\"/yenilikler.html\" lang=\"tr\">News (Turkish)</a> · "
+                  f"<a href=\"{INSTAGRAM}\" rel=\"noopener\">Instagram</a> · "
                   "<a href=\"mailto:destek@ayinedar.org\">destek@ayinedar.org</a></footer>")
 BRAND_CATI = '<a class="brand" href="{home}"><img src="/icon.svg" alt="" width="32" height="32"><span class="ad">Âyinedâr</span></a>'
 
@@ -650,7 +653,8 @@ def frame(path: Path, current: str | None = None) -> bool:
         here = current if current is not None else CURRENT.get(path.name, "")
         nav, footer = nav_html(here, en.group(1) if en else "/en/"), FOOTER
     new = re.sub(r"<nav>.*?</nav>", lambda _: nav, text, count=1, flags=re.S)
-    new = re.sub(r"<footer>.*?</footer>", lambda _: footer, new, count=1, flags=re.S)
+    # sayfanın alt bilgisi satır başındadır; alıntının içindeki kaynak satırı (`<blockquote>…<footer>`, d1-okur) değil
+    new = re.sub(r"^<footer>.*?</footer>", lambda _: footer, new, count=1, flags=re.S | re.M)
     new = cati_head(new, path) if path.is_relative_to(CATI) else canonical(new, path)
     if new != text:
         path.write_text(new, encoding="utf-8")

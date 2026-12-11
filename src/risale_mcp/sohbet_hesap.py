@@ -898,7 +898,7 @@ footer a {{ color: inherit; }}
 <nav><a href="{p}">{back}</a>{other_link}</nav>
 {body}
 <footer>{name} · <a href="{p}">{chat}</a> · <a href="{p}hakkinda">{about}</a> · <a href="{p}{privacy}">{privacy_label}</a> · <a href="{p}{terms}">{terms_label}</a> ·
-<a href="mailto:{support}">{support}</a></footer>
+<a href="https://www.instagram.com/ayinedar.ai/" rel="noopener">Instagram</a> · <a href="mailto:{support}">{support}</a></footer>
 </main></body></html>"""
 
 

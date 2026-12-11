@@ -528,6 +528,30 @@ ve sırası `docs/tefsir-pilot-degerlendirme.md` "Nihai adım listesi"nde.
 
 #### Kimlikli işler (2026-11-09'dan sonra)
 
+**"Kullanıcıdan beklenen"in gözden geçirilmesi ve B22 (3), (7), (8)** (2026-12-11, dal `worktree-erisim-plani`).
+- **Kararlar** (kullanıcı, 2026-12-11): S23.2'nin düşünme ayarını okuma sayfasından değil kendi hesabından dener.
+  OpenRouter hesabında girdi ve çıktı kaydı ve "Use of Inputs/Outputs" kapalı (kullanıcı baktı, gizlilik sayfasının
+  dayanağı yerinde). Dört Yenilikler taslağı kalır, kullanıcı okuyacak. Elmalılı ve el-Bahru'l-Muhît için duyuru
+  gerekmez. `a6-orneklem` ve `b3-sinir-kor` okumaları gerekmez. K5.2 "Sonra"ya. "Bekleyen"in cevapları, dizin
+  metinleri ve okuma platformunun karşılaması ile ilk davetler kullanıcının aklında, "Şimdi"den çıktı. E8.6'nın
+  denetçisi E8'in maddesinde ("Sonra"). Instagram hesabı `ayinedar.ai`. Kullanıcının Instagram hesabı yok, S24'ün
+  uygulama içi denemesi yapılamaz.
+- **(3)** `https://www.instagram.com/ayinedar.ai/` çatının alt bilgisinde (tr, en; `site-uret.py` `INSTAGRAM`) ve
+  sohbetin yardımcı sayfalarında (`sohbet_hesap.py`). Ana sohbet ekranının altında soru kutusu var, oraya konmadı.
+  `site-uret.py` `frame` alt bilgiyi sayfadaki ilk `<footer>` sanıyordu: `isarat-usul/` sayfasında (d1-okur
+  alıntının kaynağını `<blockquote>…<footer>` yazar) ilk alıntının kaynak satırı S13.15.6'dan beri sitenin alt
+  bilgisiydi, sayfanın kendi alt bilgisi boştu. Artık satır başındaki `<footer>` değişir (bütün sayfalarda tek), ilk
+  alıntının kaynağı `d1-okur.place` ile geri yazıldı. Test `test_frame_keeps_quote_footer`.
+- **(7)** Paylaş penceresinde iki yol kaldı (Bağlantı, WhatsApp). Kart kodu (`cardQuotes`, `drawCard`, `CARD`),
+  HTML ve CSS'i, `sayac.EVENTS`'teki `paylasim-instagram` silindi. Gizlilik sayfaları (tr, en) kartı anmaz,
+  "Instagram'dan geliş" sayımı kalır. Kartın çizimi `eab8327`'de (S28.6 için).
+- **(8)** `sohbet.css`: 600 pikselin altında `.bulundu-soru` tam satır, düğmelerin yan dolgusu 16 piksel, boş durum
+  yazısı yer tutmaz. Hesapla: 360 piksellik telefonda içerik ≈328, üç düğme ≈245 piksel (320'de de sığar). Chrome
+  eklentisi bağlı değildi, tarayıcıda görülmedi.
+- Testler: `test_site_uret.py` 8, `test_sayac.py`, `test_sohbet_hesap.py`, `test_sohbet.py` 150 geçti. İki test
+  (`test_unmarked_quran_phrase_goes_to_the_verse`, `test_b16_unmarked_arabic_hadith_wording_is_not_tied_to_a_translators_arabic`)
+  bu dalda değişmeyen `sohbet.py` ile ve yerel veriyle düşüyor, bu işten değil.
+
 **S27: kütüphane sayfası** (2026-12-11, dal `worktree-erisim-plani`; aynı gün E8 "Sonra"ya alındı, S27
 S13.19.6'nın önüne, kullanıcının kararları).
 - `site-ayinedar/kutuphane.html`, `site-uret.py`'nin `library_page`'i her kurulumda üretir. Liste sunucularda olandır:

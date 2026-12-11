@@ -64,3 +64,17 @@ def test_library_death_year_from_openiti_id():
     assert S._died('{"site": "archive_org"}') is None and S._died(None, None) is None
     out = S._table(["Eser", "Dil"], [["Sözler", "Türkçe"]])
     assert '<table class="kutuphane">' in out and "<td>Sözler</td><td>Türkçe</td>" in out
+
+
+def test_frame_keeps_quote_footer(tmp_path, monkeypatch):
+    # B22: alıntının kaynak satırı (`<blockquote>…<footer>`, d1-okur) sitenin alt bilgisi sanılmaz
+    monkeypatch.setattr(S, "CATI", tmp_path)
+    page = tmp_path / "x.html"
+    page.write_text('<meta name="robots" content="noindex">\n<nav></nav>\n'
+                    '<blockquote class="quote"><p>"Söz."</p><footer>Eser › Bölüm</footer></blockquote>\n'
+                    '<footer></footer>\n', encoding="utf-8")
+    assert S.frame(page)
+    text = page.read_text(encoding="utf-8")
+    assert "<footer>Eser › Bölüm</footer></blockquote>" in text
+    assert text.count(S.FOOTER_CATI) == 1 and text.rstrip().endswith(S.FOOTER_CATI)
+    assert "instagram.com/ayinedar.ai" in S.FOOTER_CATI and "instagram.com/ayinedar.ai" in S.FOOTER_CATI_EN

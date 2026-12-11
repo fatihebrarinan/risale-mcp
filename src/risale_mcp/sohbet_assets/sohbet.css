@@ -259,6 +259,14 @@ main > * { max-width: 760px; margin-left: auto; margin-right: auto; }
 .bulundu-dugme:disabled { cursor: default; }
 .bulundu-dugme:disabled:not(.secili) { opacity: .45; }
 .bulundu .geri-durum { margin-left: 4px; }
+.bulundu .geri-durum:empty { display: none; }
+/* B22 (8): telefonda soru ile üç düğme bir satıra sığmıyor, "Hayır" tek başına alta düşüyordu: soru kendi satırında,
+   düğmeler altında yan yana */
+@media (max-width: 599.98px) {
+  .bulundu { gap: 8px 6px; }
+  .bulundu-soru { flex-basis: 100%; margin-right: 0; }
+  .bulundu-dugme { padding: 7px 16px; }
+}
 .tur:not(:last-child) .bulundu:not(.cevaplandi) { display: none; }
 .tur:not(:last-child) .bulundu.cevaplandi .bulundu-dugme:not(.secili) { display: none; }
 .geri-durum.hata { color: var(--bad); }
@@ -485,11 +493,6 @@ a.dugme:hover { filter: brightness(1.08); }
   background: var(--card); color: var(--fg); cursor: pointer; }
 .paylas-yol.secili { border-color: var(--accent); background: var(--accent-soft); font-weight: 600; }
 .paylas-govde [hidden] { display: none !important; }
-.kart-secim { display: grid; gap: 4px; margin: 0 0 10px; font-size: .88rem; }
-.kart-secim label { display: flex; gap: 8px; align-items: flex-start; margin: 0; }
-.kart-secim input { accent-color: var(--accent); margin-top: 3px; }
-.kart-onizleme { display: block; width: min(100%, 300px); height: auto; aspect-ratio: 4 / 5; margin: 0 auto 10px;
-  border: 1px solid var(--line); border-radius: 6px; }
 /* S24 (4): uygulama içi tarayıcı şeridi (paylaşılan sayfada da görünür) */
 .uyari-serit { flex: none; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 14px;
   padding: 7px 16px; font-size: .86rem; background: var(--mark); color: var(--fg); border-bottom: 1px solid var(--line);
