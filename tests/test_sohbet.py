@@ -288,9 +288,19 @@ def short_run(chat, question):
 
 @needs_db
 def test_short_answer(library, monkeypatch):
-    """S13.19.6: kısa cevapta sayfa modelden önce arar ve okur (modelin araç turları gibi; okunan yer atıf denetiminde
-    okunmuş sayılır), düşünme kapalı, model bir tur araç ister, sonraki turda araçlar gitmez ve bunu sayfa notu söyler;
-    devam sorusunda ön arama yok."""
+    """S13.19.6: kısa cevapta okuyucunun isteği sorunun önünde (`SHORT_NOTE`), düşünme kapalı, tur sınırı yok. Ön arama
+    (`SHORT_PREFETCH`, kapalı) açılırsa sayfa modelden önce arar ve okur (modelin araç turları gibi; okunan yer atıf
+    denetiminde okunmuş sayılır); devam sorusunda ön arama yok."""
+    client = FakeClient([reply(text_block("Cevap."))])
+    short_run(sohbet.Chat(library, client), "soru")
+    call = client.calls[0]
+    assert call["thinking"] == {"type": "disabled"} and "tools" in call
+    assert call["messages"][-1]["content"].startswith(sohbet.SHORT_NOTE)
+    client = FakeClient([reply(text_block("Cevap."))])
+    run(sohbet.Chat(library, client), "soru")
+    assert sohbet.SHORT_NOTE not in client.calls[0]["messages"][-1]["content"]
+
+    monkeypatch.setattr(sohbet, "SHORT_PREFETCH", True)
     original = sohbet.Chat._call_tool
 
     async def call_tool(self, block, chosen=(), closed=sohbet.Closed()):
@@ -306,9 +316,7 @@ def test_short_answer(library, monkeypatch):
     first, last = client.calls
     pre = [b for m in first["messages"] if m["role"] == "assistant" for b in m["content"]]
     assert [(b["id"], b["name"]) for b in pre] == [("toolu_sayfa_1", "semantic_search"), ("toolu_sayfa_2", "get_passage")]
-    assert first["thinking"] == last["thinking"] == {"type": "disabled"}
-    assert "tools" in first and "tools" not in last
-    assert last["messages"][-1]["content"][-1] == {"type": "text", "text": sohbet.SHORT_DONE}
+    assert "tools" in first and "tools" in last
     client = FakeClient([reply(text_block("Cevap."))])
     asyncio.run(_collect(sohbet.Chat(library, client).ask([{"q": "ilk", "a": "cevap"}], "devam",
                                                           model=f"{sohbet.MODEL}+{sohbet.SHORT}")))

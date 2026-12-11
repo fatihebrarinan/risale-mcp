@@ -42,11 +42,11 @@ Kullanıcının kararları (2026-11-25, `PLANLAR.md` S12): yalnız Risale, model
   (`CHOOSABLE`, D17.6); S23.2'den beri seçim modelin düşünmesidir (`or-flash+kapali`, `split_model`, `SOHBET_DUSUNME`
   öbür herkes için), seçilen ad tura (`turns.model`) ve kullanım satırına yazılır. `golden` ölçümü aboneliği kullanır, anahtarı alt sürece
   geçirmez.
-- **Kısa cevap** (S13.19.6; şimdilik izinli hesapta, sayfada `Kısa · Ayrıntılı`, seçim `or-flash+kisa`): hız
-  talimattan değil altyapıdan gelir. Konuşmanın ilk serbest sorusunda sayfa modelden önce soruyla anlamca arar ve en
-  yakın yerleri okur (`Chat._prefetch`, `prefetch_reads`; modelin kendi araç turları gibi konuşmaya girer, atıf
-  denetimi okunmuş sayar), düşünme kapalıdır, model en çok `SHORT_TOOL_ROUNDS` tur araç ister, sonra araçlar gitmez ve
-  sayfa notu (`SHORT_DONE`) okumanın bittiğini söyler. Talimatta alıntı, okuma ya da uzunluk sınırı yok.
+- **Kısa cevap** (S13.19.6; şimdilik izinli hesapta, sayfada `Kısa · Ayrıntılı`, seçim `or-flash+kisa`): düşünme
+  kapalı ve sorunun önünde okuyucunun isteği (`SHORT_NOTE`: özü çabuk, her nokta bir kez en iyi tek kaynaktan, yalnız
+  gerekeni oku; sayı yok). Sistem talimatı ve MCP talimatı değişmez. Denenip bırakılanlar: tur sınırı (model eksik
+  malzemeyle ezberden yazıyordu) ve ön arama (`SHORT_PREFETCH`, kapalı: tek başına hız getirmedi); `KAYIT.md` ›
+  S13.19.6.
 - **Hesapsız soru** (S17.2): girişsiz kök adres sohbeti açar; kimlik rastgele çerez `sohbet_misafir` (30 gün),
   `usage.email` o gün `misafir:<özet>`, sonra `misafir` (`forget_guests`). Sınırlar `Limits.guest_*`: tarayıcı başına
   3 soru, bağlantı başına 10 (yalnız bellekte, günlük tuzla: `GuestIps`), hesapsız soruların hepsi günde 2 $ (`.env`
@@ -155,16 +155,19 @@ CACHE_WRITE, CACHE_READ = 1.25, 0.10
 # S23.2 (kullanıcının kararı, 2026-12-11): pencere artık model değil düşünme seçer, varsayılan modelle; seçim
 # `<model>+<ayar>` (`Settings.thinking`, `split_model`), tura ve kullanım satırına bu adla yazılır (`sohbet usage`
 # süreleri ayara göre ayırır). Eski seçenekler: Haiku, DeepSeek Flash, GPT-6 Luna (D17.6, D17.7).
-# S13.19.6 (kullanıcının kararları, 2026-12-11): kısa cevap. Amaç hız, kısıt talimatta değil altyapıda: sayfa
-# modelden önce soruyla arar ve en yakın yerleri okur (`Chat._prefetch`, modelin kendi araç turları gibi konuşmaya
-# girer, atıf denetimi onları okunmuş sayar), model en çok `SHORT_TOOL_ROUNDS` tur araç çağırır, sonraki turda araç
-# yolu kapanır (`tool_choice: none`), düşünme kapalıdır. Talimatta alıntı, okuma ya da uzunluk sınırı yok. Seçim
-# `<model>+kisa` (düşünme seçimi gibi, kullanım satırına bu adla yazılır; yeni sütun yok).
+# S13.19.6 (kullanıcının kararları, 2026-12-11): kısa cevap; amaç hız. Seçim `<model>+kisa` (düşünme seçimi gibi,
+# kullanım satırına bu adla yazılır; yeni sütun yok). Üçüncü sürüm: düşünme kapalı + sorunun önünde okuyucunun isteği
+# (`SHORT_NOTE`, sayısız), tur sınırı yok. Bırakılanlar: (1) tur sınırı (bir tur araç, sonra araçsız): model eksik
+# malzemeyle ezberden yazıyor, kendi hükmünü veriyordu (26 soruda 23'ü bugünkünden kötü); (2) ön arama (sayfa modelden
+# önce soruyla arar ve en yakın yerleri okur, `Chat._prefetch`, `prefetch_reads`; modelin araç turları gibi konuşmaya
+# girer, atıf denetimi okunmuş sayar): tek başına hız getirmedi (68 -> 62,5 sn; model yine kendisi arayıp okuyor),
+# `SHORT_PREFETCH` ile kapalı. Ayrıntı `KAYIT.md` › S13.19.6.
 SHORT = "kisa"
-SHORT_TOOL_ROUNDS = 1
+SHORT_PREFETCH = False
+SHORT_NOTE = ("[Page note, not the reader's words: the reader chose a short answer and wants the heart of it quickly. "
+              "Say each point once, from the one source that says it best, in a quotation or in your own words with "
+              "its mark. Read only what this answer needs. Everything else in your instructions holds.]")
 SHORT_RISALE_READS, SHORT_OTHER_READS, SHORT_CONTEXT = 3, 1, 2
-SHORT_DONE = ("[Page note, not the reader's words: the reading for this question is done and the tools are closed. "
-              "Write your answer now from what you have read.]")
 CHOOSABLE = {MODEL: "Düşünme açık", f"{MODEL}+ilk": "Yalnız ilk adım düşünür", f"{MODEL}+kapali": "Düşünme kapalı",
              f"{MODEL}+{SHORT}": "Kısa cevap"}
 
@@ -2432,7 +2435,7 @@ class Chat:
         return self.system + ("\n" + library_instructions(usable, missing) if chosen else "")
 
     def messages(self, history: list[dict], question: str, mode: str | None = None,
-                 general: bool = False) -> list[dict]:
+                 general: bool = False, short: bool = False) -> list[dict]:
         question = (question or "").strip()
         if not question:
             raise Refusal("Soru boş.")
@@ -2458,6 +2461,8 @@ class Chat:
         # S13.12: kipin talimatı, sistem talimatı önbellekte kalsın; S15.2: genel sayfada kipin genel talimatı
         if instructions := kipler.text(kip, general, self.settings.light):
             question = f"[Page note, not the reader's words. {instructions}]\n\n" + question
+        if short:                 # S13.19.6: okuyucunun kısa cevap seçimi, sorunun önünde (sistem talimatı aynı kalır)
+            question = f"{SHORT_NOTE}\n\n" + question
         return out + [{"role": "user", "content": question}]
 
     def client_for(self, model: str):
@@ -2467,8 +2472,7 @@ class Chat:
         return self.clients[model]
 
     def _params(self, tools: list[dict], messages: list[dict], system: str | None = None,
-                model: str | None = None, round_no: int = 0, thinking: str | None = None,
-                no_tools: bool = False) -> dict:
+                model: str | None = None, round_no: int = 0, thinking: str | None = None) -> dict:
         params = {"model": model or self.settings.model, "max_tokens": MAX_TOKENS,
                   "system": [{"type": "text", "text": system or self.system, "cache_control": {"type": "ephemeral"}}],
                   "tools": tools, "messages": messages, "cache_control": {"type": "ephemeral"},
@@ -2476,10 +2480,6 @@ class Chat:
         mode = thinking or self.settings.thinking
         if mode in ("kapali", SHORT) or (mode == "ilk" and round_no > 0):       # S23.2; S13.19.6: kısa cevap
             params["thinking"] = {"type": "disabled"}
-        if no_tools:
-            # S13.19.6: kısa cevabın araç turları bitti, araçlar gitmez. `tool_choice: none` denendi: DeepSeek Flash
-            # (OpenRouter) araç isteyince sağlayıcı onu düşürüyor, tur boş dönüyordu. Bu turun önbelleği kaçar (≈0,002 $).
-            params.pop("tools")
         return params
 
     async def _call_tool(self, block, chosen: tuple[str, ...] = (), closed: Closed = Closed()) -> dict:
@@ -2690,13 +2690,14 @@ class Chat:
             chosen, groups = tuple(k for k in chosen if k != "klasik"), ()
         risale_off = risale_off and general and bool(chosen)
         closed = Closed(risale_off, closed_works(groups))
-        messages = self.messages(history, question, kip.id, general)
+        messages = self.messages(history, question, kip.id, general, split_model(tally.model)[1] == SHORT)
         tools, missing = await self.tools(kip.id, chosen, general, risale_off)
         system = self.system_for(chosen, missing, general, risale_off, groups)
         tally.libraries = chosen
         # S13.19.6: kısa cevabın ön araması; yalnız konuşmanın ilk sorusunda (devam sorusu tek başına arama olmaz) ve
         # serbest soruda (âyet, hadis ve tarama kiplerinin kendi dosyaları var)
-        if split_model(tally.model)[1] == SHORT and not history and kip.id in (kipler.DEFAULT, "risale"):
+        if (SHORT_PREFETCH and split_model(tally.model)[1] == SHORT and not history
+                and kip.id in (kipler.DEFAULT, "risale")):
             async for event in self._prefetch(question, messages, tally, chosen, closed, general):
                 yield event
         loop = asyncio.get_running_loop()
@@ -2854,7 +2855,6 @@ class Chat:
 
     async def _loop(self, tools: list[dict], messages: list[dict], tally: Tally, system: str | None = None,
                     chosen: tuple[str, ...] = (), closed: Closed = Closed()):
-        tool_rounds = 0                                  # S13.19.6: modelin araç istediği turlar
         while True:
             if tally.rounds >= MAX_ROUNDS:
                 yield "error", {"message": "Bu soru için okuma sınırına ulaşıldı. Soruyu daraltarak yeniden sorun."}
@@ -2864,12 +2864,10 @@ class Chat:
             drafted, scanned = "", 0                 # S23.3: bu turun metni, işaretlerin arandığı yer
             marks, numbers = {}, {}                  # S23.4: işaret -> geçici numara; kaynak kimliği -> numara
             model, thinking = split_model(tally.model or self.settings.model)      # S23.2: seçilen düşünme
-            no_tools = thinking == SHORT and tool_rounds >= SHORT_TOOL_ROUNDS     # S13.19.6
             for attempt in range(STREAM_ATTEMPTS):
                 try:
                     async with self.client_for(model).messages.stream(
-                            **self._params(tools, messages, system, model, tally.rounds, thinking,
-                                           no_tools)) as stream:
+                            **self._params(tools, messages, system, model, tally.rounds, thinking)) as stream:
                         async for event in stream:
                             if event.type == "text" and event.text:
                                 if first is None:
@@ -2921,10 +2919,8 @@ class Chat:
                 return
             yield "clear", {}
             results, durations = [], []
-            tool_rounds += 1
             for block in uses:
-                # S13.19.6: sağlayıcı `tool_choice: none`'ı tanımazsa araç yine çalışmaz, model cevaba döner
-                if tally.tools >= MAX_TOOL_CALLS or no_tools:
+                if tally.tools >= MAX_TOOL_CALLS:
                     results.append({"type": "tool_result", "tool_use_id": block.id, "is_error": True,
                                     "content": "The tool limit for this question is reached: answer now with what "
                                                "you have read, and say what you could not check."})
@@ -2949,9 +2945,6 @@ class Chat:
             if len(durations) > 1:
                 tally.multi_rounds += 1
                 tally.parallel_gain += sum(durations) - max(durations)
-            if thinking == SHORT and tool_rounds >= SHORT_TOOL_ROUNDS:
-                # S13.19.6: araç yolu kapandı; model bunu bilmeyince bir araç daha istiyor, tur boş dönüyordu
-                results.append({"type": "text", "text": SHORT_DONE})
             messages.append({"role": "user", "content": results})
 
 
