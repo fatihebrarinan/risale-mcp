@@ -547,6 +547,36 @@ ve sırası `docs/tefsir-pilot-degerlendirme.md` "Nihai adım listesi"nde.
 
 #### Kimlikli işler (2026-11-09'dan sonra)
 
+**B22: sohbette ve sitelerde küçük düzeltmeler** (2026-12-11; PLANLAR'dan taşındı, hepsi yayında: (1), (2), (4),
+(5), (6) `a244925`, (3), (7), (8) `9c24a38`, `yayin.sh risale-kod`, 97 çağrıda fark yok; canlıda denetlendi).
+  de gider). (1), (2), (4), (5), (6) yayında (`a244925`, 2026-12-11; simgeler adresinden denetlendi: connect.
+  Âyinedâr'ınki, risalemcp.com yeşil); (3), (7), (8) aşağıda.
+  - (1) Kaynaklar panelinde Vakıf meali okunur olur: bugün `#metin-govde .meal` `.88rem`, `--muted` renk, yazı
+    tipinde önce Arapça font (`sohbet.css`); metnin boyu ve rengiyle. **Yapıldı:** yalnız Vakıf meali (`meal vakif`),
+    Risale'deki nâşir mealleri küçük kalır; tarayıcıda görüldü.
+  - (2) Sepya temanın gri metni AA sınırının altında (#7a6a52, 4,45:1): koyulaşır. **Yapıldı:** #6b5b44, sepyanın
+    bütün zeminlerinde en az 5,04:1 (öbür temalar zaten sınırın üstünde).
+  - (3) Âyinedâr'ın Instagram hesabına bağlantı: çatının ve sohbetin alt bilgisi (adres kullanıcıdan). **Yapıldı:**
+    hesap `ayinedar.ai` (kullanıcı, 2026-12-11), `https://www.instagram.com/ayinedar.ai/`: çatının Türkçe ve
+    İngilizce alt bilgisi (`site-uret.py` `INSTAGRAM`), sohbetin yardımcı sayfaları (`sohbet_hesap.py`). Yanında
+    eski bir hata düzeldi: `site-uret.py` alt bilgiyi sayfadaki ilk `<footer>` sanıyordu, `isarat-usul/`'de ilk
+    alıntının kaynak satırının yerine yazıyordu (S13.15.6'dan beri). Artık satır başındaki `<footer>`, test var.
+  - (7) Paylaş menüsünden Instagram kartı kalkar (kullanıcının kararı, 2026-12-11: yalnız görsel paylaşmaktan
+    vazgeçildi, kullanıcının Instagram hesabı da yok, uygulama içi deneme yapılamıyor). Instagram'dan bağlantıyla
+    gelme yolu kalır (`?k=ig`, `?q=`, uygulama içi tarayıcı şeridi ve giriş notu). **Yapıldı:** pencerede iki yol
+    (Bağlantı, WhatsApp), kart kodu ve `paylasim-instagram` olayı silindi, gizlilik sayfaları (tr, en) düzeldi.
+  - (8) Telefonda "Aradığınızı buldunuz mu?" bir satıra sığmıyor, "Hayır" alta düşüyordu (kullanıcı, 2026-12-11).
+    **Yapıldı:** 600 pikselin altında soru kendi satırında, üç düğme altında yan yana (`sohbet.css`).
+  - (4) connect.'te eski yeşil "Risale MCP" simgesi: risalemcp.com aynı dosyaları sunar ve Claude eklenti simgesini
+    oradan alır, dizin başvuruları sürerken değişmez (yalnız connect.'in favicon'u ayrılabiliyorsa, yoksa "Sonra" ›
+    "Eklentilerin tam taşınması"). **Yapıldı:** ayrılabiliyor (Caddy: connect.'te `/favicon.ico`, `/icon.png`,
+    `/icon.svg`, `/apple-touch-icon.png` `/var/www/ayinedar`'dan; sayfadaki logo da Âyinedâr'ın olur, ad "Risale-i Nur
+    MCP" kalır, S28'de baştan). risalemcp.com değişmez, eklentilerin simgesi yeşil kalır.
+  - (5) Sohbetin yapılandırılmış verisinde (`sohbet_hesap.py` JSON-LD) yayıncı "Nur Hadimleri" → Âyinedâr. **Yapıldı.**
+  - (6) `site/belgeler.html`'deki "53 eser, yaklaşık 131 bin cümle" elle yazılmış: sayı işaretiyle üretilir.
+    **Yapıldı** (İngilizcesi de); `site-uret.py` ayrıca tefsirin eskimiş sayısını düzeltti (834 bin → 830 bin, B18.2'nin
+    parça bölücüsünden beri).
+
 **"Kullanıcıdan beklenen"in gözden geçirilmesi ve B22 (3), (7), (8)** (2026-12-11, dal `worktree-erisim-plani`).
 - **Kararlar** (kullanıcı, 2026-12-11): S23.2'nin düşünme ayarını okuma sayfasından değil kendi hesabından dener.
   OpenRouter hesabında girdi ve çıktı kaydı ve "Use of Inputs/Outputs" kapalı (kullanıcı baktı, gizlilik sayfasının

@@ -83,8 +83,8 @@ Sıra kullanıcının kararıdır. Sıranın ve "Sıradaki"nin tarihli geçmiş 
 süren**. Biten adım buraya yazılmaz ("Son adım", "Önceki adım" yok): "Biten"e tek satır, ayrıntısı `KAYIT.md`'ye.
 Haber ve kararlar ilgili işin maddesine ya da "Bekleyen"e yazılır. `tests/test_planlar.py` denetler. Eski notlar
 `KAYIT.md` › "Sıradaki'nin notları".
-- **Şu an: S13.19.6** (cevap uzunluğu: kısa ya da ayrıntılı; B22'nin (3), (7), (8)'i dalda, yayın bekler). Sıra
-  (2026-12-11): B22 → S26 (bitti) → S24 (bitti) → S27 (bitti) → S13.19.6 → S25 → S28 (S28.1'in brief konuşması o
+- **Şu an: S13.19.6** (cevap uzunluğu: kısa ya da ayrıntılı). Sıra
+  (2026-12-11): B22 (bitti) → S26 (bitti) → S24 (bitti) → S27 (bitti) → S13.19.6 → S25 → S28 (S28.1'in brief konuşması o
   adımda). E8 "Sonra"da.
 - **Kullanıcıdan beklenen:** S23.2 (`KAYIT.md`): düşünme ayarını kendi hesabında denemek (açık, yalnız ilk adım,
   kapalı; yayında; okuma sayfası yerine, kullanıcının kararı 2026-12-11), kanaat oluşunca varsayılan kararı. Dört
@@ -101,42 +101,13 @@ Haber ve kararlar ilgili işin maddesine ya da "Bekleyen"e yazılır. `tests/tes
 
 | Sıra | Kimlik | İş | Eski adı |
 |---:|---|---|---|
-| 1 | B22 | Sohbette ve sitelerde küçük düzeltmeler (Vakıf meali okunur, Instagram bağlantısı, eski simge ve adlar) | |
-| 2 | S13.19.6 | Cevap uzunluğu: kısa ya da ayrıntılı | S13 (9) |
-| 3 | S25 | Ana ekrana ekleme rehberi (cihaza göre adımlar) | |
-| 4 | S28 | Sitelerin baştan yenilenmesi: görsel kimlik ve tasarım (ilk alt adım S28.1: brief'i netleştirmek) | |
-| 5 | B20 | DeepSeek ile okuma turları (B16'nın düzeni, yalnız sohbet yolu; Tur 1–2 yayında 2026-12-07, sonraki turlar kullanıcı isteyince) | |
-| 6 | S13.20 | Arapça ve İngilizce arayüz (İngilizcesi E8'i beklemez, Arapçası E8'den sonra) | S13 (10) |
-| 7 | B12 | Anlamsal dizinin bellekteki Python yapılarını sıkıştırmak (sunucunun belleği daralırsa öne alınır) | |
+| 1 | S13.19.6 | Cevap uzunluğu: kısa ya da ayrıntılı | S13 (9) |
+| 2 | S25 | Ana ekrana ekleme rehberi (cihaza göre adımlar) | |
+| 3 | S28 | Sitelerin baştan yenilenmesi: görsel kimlik ve tasarım (ilk alt adım S28.1: brief'i netleştirmek) | |
+| 4 | B20 | DeepSeek ile okuma turları (B16'nın düzeni, yalnız sohbet yolu; Tur 1–2 yayında 2026-12-07, sonraki turlar kullanıcı isteyince) | |
+| 5 | S13.20 | Arapça ve İngilizce arayüz (İngilizcesi E8'i beklemez, Arapçası E8'den sonra) | S13 (10) |
+| 6 | B12 | Anlamsal dizinin bellekteki Python yapılarını sıkıştırmak (sunucunun belleği daralırsa öne alınır) | |
 
-- B22 **Sohbette ve sitelerde küçük düzeltmeler** (kullanıcının kararı, 2026-12-11; tek yayın, `risale-kod`: Caddy
-  de gider). (1), (2), (4), (5), (6) yayında (`a244925`, 2026-12-11; simgeler adresinden denetlendi: connect.
-  Âyinedâr'ınki, risalemcp.com yeşil); (3), (7), (8) dalda (`worktree-erisim-plani`), yayın bekler.
-  - (1) Kaynaklar panelinde Vakıf meali okunur olur: bugün `#metin-govde .meal` `.88rem`, `--muted` renk, yazı
-    tipinde önce Arapça font (`sohbet.css`); metnin boyu ve rengiyle. **Yapıldı:** yalnız Vakıf meali (`meal vakif`),
-    Risale'deki nâşir mealleri küçük kalır; tarayıcıda görüldü.
-  - (2) Sepya temanın gri metni AA sınırının altında (#7a6a52, 4,45:1): koyulaşır. **Yapıldı:** #6b5b44, sepyanın
-    bütün zeminlerinde en az 5,04:1 (öbür temalar zaten sınırın üstünde).
-  - (3) Âyinedâr'ın Instagram hesabına bağlantı: çatının ve sohbetin alt bilgisi (adres kullanıcıdan). **Yapıldı:**
-    hesap `ayinedar.ai` (kullanıcı, 2026-12-11), `https://www.instagram.com/ayinedar.ai/`: çatının Türkçe ve
-    İngilizce alt bilgisi (`site-uret.py` `INSTAGRAM`), sohbetin yardımcı sayfaları (`sohbet_hesap.py`). Yanında
-    eski bir hata düzeldi: `site-uret.py` alt bilgiyi sayfadaki ilk `<footer>` sanıyordu, `isarat-usul/`'de ilk
-    alıntının kaynak satırının yerine yazıyordu (S13.15.6'dan beri). Artık satır başındaki `<footer>`, test var.
-  - (7) Paylaş menüsünden Instagram kartı kalkar (kullanıcının kararı, 2026-12-11: yalnız görsel paylaşmaktan
-    vazgeçildi, kullanıcının Instagram hesabı da yok, uygulama içi deneme yapılamıyor). Instagram'dan bağlantıyla
-    gelme yolu kalır (`?k=ig`, `?q=`, uygulama içi tarayıcı şeridi ve giriş notu). **Yapıldı:** pencerede iki yol
-    (Bağlantı, WhatsApp), kart kodu ve `paylasim-instagram` olayı silindi, gizlilik sayfaları (tr, en) düzeldi.
-  - (8) Telefonda "Aradığınızı buldunuz mu?" bir satıra sığmıyor, "Hayır" alta düşüyordu (kullanıcı, 2026-12-11).
-    **Yapıldı:** 600 pikselin altında soru kendi satırında, üç düğme altında yan yana (`sohbet.css`).
-  - (4) connect.'te eski yeşil "Risale MCP" simgesi: risalemcp.com aynı dosyaları sunar ve Claude eklenti simgesini
-    oradan alır, dizin başvuruları sürerken değişmez (yalnız connect.'in favicon'u ayrılabiliyorsa, yoksa "Sonra" ›
-    "Eklentilerin tam taşınması"). **Yapıldı:** ayrılabiliyor (Caddy: connect.'te `/favicon.ico`, `/icon.png`,
-    `/icon.svg`, `/apple-touch-icon.png` `/var/www/ayinedar`'dan; sayfadaki logo da Âyinedâr'ın olur, ad "Risale-i Nur
-    MCP" kalır, S28'de baştan). risalemcp.com değişmez, eklentilerin simgesi yeşil kalır.
-  - (5) Sohbetin yapılandırılmış verisinde (`sohbet_hesap.py` JSON-LD) yayıncı "Nur Hadimleri" → Âyinedâr. **Yapıldı.**
-  - (6) `site/belgeler.html`'deki "53 eser, yaklaşık 131 bin cümle" elle yazılmış: sayı işaretiyle üretilir.
-    **Yapıldı** (İngilizcesi de); `site-uret.py` ayrıca tefsirin eskimiş sayısını düzeltti (834 bin → 830 bin, B18.2'nin
-    parça bölücüsünden beri).
 - S25 **Ana ekrana ekleme rehberi** (kullanıcının kararı, 2026-12-11: öneri ama nasıl ekleneceğini göstermeli):
   ikinci ziyarette küçük öneri; cihaza göre resimli adımlar (Android Chrome'da yükleme düğmesi, iPhone Safari'de
   Paylaş › Ana Ekrana Ekle, uygulama içi tarayıcıda önce "tarayıcıda aç"); ana ekrandan açılış sayılır (S26).
@@ -522,6 +493,11 @@ Kod, veri ve belgeler yerinde durur; ileride bir heyet çıkarsa altyapı hazır
   Ölçüt: çizelgeyle V3 gizlenen metnin nüktelerinden daha çoğunu yakalıyor mu.
 ## Biten (özet)
 
+- B22 Sohbette ve sitelerde küçük düzeltmeler (2026-12-11, yayında a244925 ve 9c24a38, `risale-kod`): Vakıf meali
+  okunur, sepyanın gri metni AA'nın üstünde, connect.'in simgesi Âyinedâr'ın, JSON-LD'de yayıncı Âyinedâr, sayılar
+  işaretle; Instagram hesabı (`ayinedar.ai`) alt bilgilerde, paylaş menüsünden Instagram kartı kalktı, telefonda
+  "Aradığınızı buldunuz mu?" düğmeleri tek satırda; `isarat-usul/`'de ilk alıntının kaynağı geri geldi. Ayrıntı
+  `KAYIT.md` › B22.
 - S27 Kütüphane sayfası (2026-12-11, yayında fd3f957, `yayin.sh site`): `ayinedar.org/kutuphane.html`, `site-uret.py` profillerin
   veritabanlarından ve katalogdan üretir (Risale gruplarıyla, Kur'ân, tefsir vefat sırasıyla, hadis rivayet sayısıyla,
   klasik ilimlere göre, fıkıhta mezhep); vefat OpenITI kimliğinden; menüde "Kütüphane"; çatının ve connect.'in Türkçe
