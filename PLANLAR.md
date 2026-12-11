@@ -533,7 +533,7 @@ Kod, veri ve belgeler yerinde durur; ileride bir heyet çıkarsa altyapı hazır
   Ölçüt: çizelgeyle V3 gizlenen metnin nüktelerinden daha çoğunu yakalıyor mu.
 ## Biten (özet)
 
-- S27 Kütüphane sayfası (2026-12-11, dalda): `ayinedar.org/kutuphane.html`, `site-uret.py` profillerin
+- S27 Kütüphane sayfası (2026-12-11, yayında fd3f957, `yayin.sh site`): `ayinedar.org/kutuphane.html`, `site-uret.py` profillerin
   veritabanlarından ve katalogdan üretir (Risale gruplarıyla, Kur'ân, tefsir vefat sırasıyla, hadis rivayet sayısıyla,
   klasik ilimlere göre, fıkıhta mezhep); vefat OpenITI kimliğinden; menüde "Kütüphane"; çatının ve connect.'in Türkçe
   sayı kartları bölümlere bağlanır. Ayrıntı `KAYIT.md` › S27.
