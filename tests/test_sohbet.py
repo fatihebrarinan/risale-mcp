@@ -303,6 +303,9 @@ def test_short_answer(library, monkeypatch):
     asyncio.run(_collect(sohbet.Chat(library, client).ask([], "soru",
                                                           model=f"{sohbet.MODEL}+{sohbet.SHORT_THINKING}")))
     assert "thinking" not in client.calls[0] and client.calls[0]["messages"][-1]["content"].startswith(sohbet.SHORT_NOTE)
+    client = FakeClient([reply(tool_block("t1", "list_works", {}), stop="tool_use"), reply(text_block("Cevap."))])
+    asyncio.run(_collect(sohbet.Chat(library, client).ask([], "soru", model=f"{sohbet.MODEL}+{sohbet.SHORT_FIRST}")))
+    assert [c.get("thinking") for c in client.calls] == [None, {"type": "disabled"}]       # yalnız ilk tur düşünür
 
     monkeypatch.setattr(sohbet, "SHORT_PREFETCH", True)
     original = sohbet.Chat._call_tool

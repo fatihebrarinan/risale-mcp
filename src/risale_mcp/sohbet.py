@@ -172,7 +172,8 @@ SHORT_NOTE = ("[Page note, not the reader's words: the reader chose a short answ
               "Everything else in your instructions holds.]")
 # Ölçüm için (seçicide yok): kısa cevabın notu, düşünme açık (`<model>+kisa-dusunen`); düşünmenin payını ayırmak için.
 SHORT_THINKING = "kisa-dusunen"
-SHORT_MODES = (SHORT, SHORT_THINKING)
+SHORT_FIRST = "kisa-ilk"          # ölçüm için: not, düşünme yalnız ilk turda (S23.2'nin `ilk`i gibi)
+SHORT_MODES = (SHORT, SHORT_THINKING, SHORT_FIRST)
 SHORT_RISALE_READS, SHORT_OTHER_READS, SHORT_CONTEXT = 3, 1, 2
 CHOOSABLE = {MODEL: "Düşünme açık", f"{MODEL}+ilk": "Yalnız ilk adım düşünür", f"{MODEL}+kapali": "Düşünme kapalı",
              f"{MODEL}+{SHORT}": "Kısa cevap"}
@@ -2484,7 +2485,7 @@ class Chat:
                   "tools": tools, "messages": messages, "cache_control": {"type": "ephemeral"},
                   "output_config": {"effort": self.settings.effort}}
         mode = thinking or self.settings.thinking
-        if mode in ("kapali", SHORT) or (mode == "ilk" and round_no > 0):       # S23.2; S13.19.6: kısa cevap
+        if mode in ("kapali", SHORT) or (mode in ("ilk", SHORT_FIRST) and round_no > 0):     # S23.2; S13.19.6
             params["thinking"] = {"type": "disabled"}
         return params
 
