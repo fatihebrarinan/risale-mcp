@@ -83,8 +83,8 @@ Sıra kullanıcının kararıdır. Sıranın ve "Sıradaki"nin tarihli geçmiş 
 süren**. Biten adım buraya yazılmaz ("Son adım", "Önceki adım" yok): "Biten"e tek satır, ayrıntısı `KAYIT.md`'ye.
 Haber ve kararlar ilgili işin maddesine ya da "Bekleyen"e yazılır. `tests/test_planlar.py` denetler. Eski notlar
 `KAYIT.md` › "Sıradaki'nin notları".
-- **Şu an: S13.19.6** (cevap uzunluğu: kısa ya da ayrıntılı; B22 yalnız Instagram adresini bekler). Sıra
-  (2026-12-11): B22 → S26 (bitti) → S24 (bitti) → S13.19.6 → S27 → S25 → S28 (S28.1'in brief konuşması o adımda).
+- **Şu an: S27** (kütüphane sayfası; B22 yalnız Instagram adresini bekler). Sıra (2026-12-11): B22 → S26 (bitti)
+  → S24 (bitti) → S27 → S13.19.6 → S25 → S28 (S28.1'in brief konuşması o adımda). E8 "Sonra"da.
 - **Kullanıcıdan beklenen:** S23.2 (`KAYIT.md`): kendi hesabında düşünme penceresiyle denemek (açık, yalnız ilk
   adım, kapalı; yayında), kanaat oluşunca varsayılan kararı. Âyinedâr'ın Instagram hesabının adresi (kullanıcı kardeşinden öğrenecek; B22 (3) yalnız onu bekler, S24'ün kartı da `CARD.instagram`'a yazar). S24'ü telefonda, Instagram'ın içinde denemek: şerit, "Tarayıcıda açın", Google notu, kartın paylaşılması. B19'dan: K5.2'nin kararı (şimdilik kalsın,
   kullanıcı 2026-12-07: `bukhari/1` kısaltılmış rivayet künyesiz, kapsama eşiği ya da "kısım" kuralı, `KAYIT.md` ›
@@ -106,7 +106,8 @@ Haber ve kararlar ilgili işin maddesine ya da "Bekleyen"e yazılır. `tests/tes
 - **Kendi kendine süren:** yok.
 
 Sıra (kullanıcının kararı, 2026-12-11): erişilebilirlik ve tanıtım öne ("Yön"). S23 (bitti) → B22 → S26 → S24 →
-S13.19.6 → S27 → S25 → S28; ardından B20'nin sonraki turları, E8, S13.20, B12. D18, S13.19.4 ve S13.19.5 "Sonra"ya, modların
+S27 → S13.19.6 → S25 → S28; ardından B20'nin sonraki turları, S13.20, B12. Aynı gün: S27 S13.19.6'nın önüne, E8
+"Sonra"ya (kullanıcının kararları; S13.20'nin Arapça kısmı E8'i bekler, İngilizcesi beklemez). D18, S13.19.4 ve S13.19.5 "Sonra"ya, modların
 Otomatik'e taşınması da "Sonra"da. Ölçü (S26) paylaşımdan önce: Instagram'ın getirdiği okuyucu ölçülerek karşılansın.
 Önceki (2026-12-06): B18 → B19 → D18 → DeepSeek ile okuma turları (B18 ve B19 2026-12-07'de bitti,
 turlar B20'de, Tur 1–2 bitti). Model değişti, hata profili
@@ -125,14 +126,13 @@ Tefsir verisine D5 kuyruğu durunca tek dokunuş (B3, E6): D5 2026-11-30'da bitt
 | Sıra | Kimlik | İş | Eski adı |
 |---:|---|---|---|
 | 1 | B22 | Sohbette ve sitelerde küçük düzeltmeler (Vakıf meali okunur, Instagram bağlantısı, eski simge ve adlar) | |
-| 2 | S13.19.6 | Cevap uzunluğu: kısa ya da ayrıntılı | S13 (9) |
-| 3 | S27 | Kütüphane sayfası: katalogdan bütün eserler, sayılar oraya bağlanır | |
+| 2 | S27 | Kütüphane sayfası: katalogdan bütün eserler, sayılar oraya bağlanır | |
+| 3 | S13.19.6 | Cevap uzunluğu: kısa ya da ayrıntılı | S13 (9) |
 | 4 | S25 | Ana ekrana ekleme rehberi (cihaza göre adımlar) | |
 | 5 | S28 | Sitelerin baştan yenilenmesi: görsel kimlik ve tasarım (ilk alt adım S28.1: brief'i netleştirmek) | |
 | 6 | B20 | DeepSeek ile okuma turları (B16'nın düzeni, yalnız sohbet yolu; Tur 1–2 yayında 2026-12-07, sonraki turlar kullanıcı isteyince) | |
-| 7 | E8 | Külliyatın Arapça tercümesi (İhsan Kasım; risaleoku'nun izni, 2026-11-23): ayrıştırma, bölüm eşlemesi, Sîret-i Zâtiyye mecmua, Arapça arama | |
-| 8 | S13.20 | Arapça ve İngilizce arayüz (E8'in ehil okuyucusu ikisini birlikte sınar) | S13 (10) |
-| 9 | B12 | Anlamsal dizinin bellekteki Python yapılarını sıkıştırmak (sunucunun belleği daralırsa öne alınır) | |
+| 7 | S13.20 | Arapça ve İngilizce arayüz (E8'in ehil okuyucusu ikisini birlikte sınar) | S13 (10) |
+| 8 | B12 | Anlamsal dizinin bellekteki Python yapılarını sıkıştırmak (sunucunun belleği daralırsa öne alınır) | |
 
 - B22 **Sohbette ve sitelerde küçük düzeltmeler** (kullanıcının kararı, 2026-12-11; tek yayın, `risale-kod`: Caddy
   de gider). (1), (2), (4), (5), (6) yayında (`a244925`, 2026-12-11; simgeler adresinden denetlendi: connect.
@@ -207,7 +207,37 @@ Tefsir verisine D5 kuyruğu durunca tek dokunuş (B3, E6): D5 2026-11-30'da bitt
   - S13.19.6 Cevap uzunluğu: kısa ya da ayrıntılı. D18'den geldi (2026-12-06): cevabın başında "kısa cevap"
     (soruyu birkaç cümlede, eserin ya da kitabın sözüne dayanarak), geri kalanı ayrıntı, tıklayınca açılır. Her soru
     kısa cevapla açıklanamaz. DeepSeek'in cevapları uzun (D17.5'te medyan 777 kelime, Haiku 347).
-- E8 **Külliyatın Arapça tercümesi** (kullanıcının kararları, 2026-11-23; izin `docs/izinler.md`, geçmişi `KAYIT.md`; Sözler'e e-posta şimdilik
+- S13.20 **Arapça ve İngilizce arayüz** (eski S13 (10)): E8'den sonra; E8.6'nın Arapça okuyan ehil denetçisi ikisini
+  birlikte sınar. Kur'ân hattı arayüzün diline bağlanır: Arapça arayüzde varsayılan Medine Mushafı, Türkçede Türk hattı;
+  seçim gerekirse o zaman (sohbetin Kaynaklar paneli ve cevaptaki âyet bloğu; B9'dan, kullanıcının kararı 2026-12-02:
+  Türkçe okuyucunun çoğu Türk hattıyla okur, Medine hattına ihtiyacı olan Arapça okuyucu S13.20 ile gelir).
+- B12 **Anlamsal dizini sıkıştırmak** (S13.17.1'in yan bulgusu, kullanıcının kararıyla plana girdi, 2026-11-26):
+  `semantic.SemanticIndex` her cümle için kimlik demeti, `VectorStore` anahtar listesi ve sözlüğü tutuyor; tefsirde
+  552 bin cümlede vektörler 269 MB, bu yapılar ≈650 MB (servis 1,3 GB). Kimlikler ve eserler numpy dizileri (ya da
+  veritabanının `seq`'i) olur, anahtar sözlüğü eşlemeden sonra atılır, kurulurken metinler bellekte tutulmaz. Sonuç ve
+  sıra değişmez (`search_eval` ve `tool_snapshot` aynı kalmalı). Bütün profillerde (genel ≈230 MB kazanır); MCP
+  servisleri, sohbet ve D5'in kendi kopyaları da hafifler.
+## Bekleyen (başkasının cevabı)
+
+| Kimlik | İş | Kimde | Eski adı |
+|---|---|---|---|
+| S4.3 | Claude dizini, Risale ("Risale-i Nur Library"): **bir inceleme uzmanında** (portal, 2026-11-30: "Bir inceleme uzmanı listelemenizi kontrol ediyor. Bir şeye ihtiyacımız olursa birincil iletişim kişinize e-posta göndereceğiz."). Geçmiş: 2026-10-29'da gönderildi, 2026-11-16'da silinip yeniden gönderildi (yine kişi incelemesi), 2026-11-23'te ad değişti; directory@ ve mcp-review@'e yazıldı (2026-11-16, 2026-11-22), cevap yok. **Karar (kullanıcı, 2026-11-30): başvuruya dokunulmaz** (silinmez, yeniden gönderilmez, yeni e-posta yok); `risale.risalemcp.com` ile yeniden başvuru yedek yolu bırakıldı. Gerekçe: başvuru kişinin elinde, silmek yeri sıfırlar; kişi incelemesine düşüren içerik ya da addır, adres değil (eski OAuth'tan iz yok, `.well-known/oauth-*` 404, Hadis'teki gibi); okuyucuya plugin ulaştırır (S4.7). Plugin yayına girdikten sonra da uzun beklerse yine dokunmamak öneri, karar o gün. Öbür üçü (Hadis, Tefsir, Klasik) eski adlarıyla yayında, yeni adlar ("Hadith Library", "Tafsir Library", "Classical Islamic Library") incelemede: "Son düzenlemeniz incelemede; onaylanana kadar yayındaki kayıt kalır." Ayrıntı `docs/s4-dizin-basvurulari.md` §2f | Anthropic | M7 |
+| HA4 | Hadis Veritabanı (hadisveritabani.info, Meridyen Derneği): hadisler, onaylı Türkçe tercümeler ve rical bilgileri için izin e-postası gönderildi (2026-12-02; `docs/hadisveritabani-izin-epostasi.md`). Sitenin kullanım koşulları otomatik veri çekmeyi "izinsiz" olarak yasaklıyor: izin gelmeden veri alınmaz, gelince de yol (dosya ya da çekme) cevaba göre. İzin gelirse `docs/izinler.md`, eşleme ve tercüme katmanı (HA4 dondurulandan çıkar) | Meridyen Derneği | |
+| E6.1 | Elmalılı: Türkiye Yazma Eserler Kurumu'na izin e-postası gönderildi (2026-11-23; `docs/yek-izin-epostasi.md`): Hak Dini Kur'an Dili neşrinin (haz. Köksal, Kaya) ticari olmayan kullanımının yazılı teyidi ve dijital dosyası. İzin gelirse `docs/izinler.md`'ye, neşir C adayı olur; gelmezse yedek yol A (archive.org Mürşit metni). Birkaç hafta cevap yoksa telefon (0212 514 46 35, dahili 281–282) | Türkiye Yazma Eserler Kurumu | |
+| S4.7 | Claude dizini: eklenti (plugin) "Risale-i Nur Library" 1.0.1 gönderildi (2026-11-23; depo `fatihebrarinan/risale-library-plugin` `54ebcd6`, yazar "Nur Hadimleri"). **Taramadan geçti (≈2026-11-25), kullanıcı yayın isteği gönderdi (2026-11-30).** Dört bağdaştırıcının adresini taşıdığı için Claude'da Risale'ye dizinden ulaşmanın yolu budur (S4.3). Yayına girince: Claude kurulum sayfalarının (`site/claude.html`, `en/`) başına dizinden plugin kurma yolu (bugünkü "Claude'a ekle" düğmesi ve elle ekleme ikinci yol; arama kelimesini ya da menü yolunu kullanıcı söyler), eklenti sayfaları ve belgeler, Yenilikler yazısı; S15'in kalanı: MCP hazır komutları ve skill'ler kip kaydından (`kipler.py`; incelemeler bitince, yeni sürüm yeniden taranır). Ret gelirse gerekçesine göre düzeltme, yeni sürüm (`version` artar). **Dizinde kabul alana kadar eklenti depoya dokunulmaz** (kullanıcının kararı, 2026-12-06): `packaging/claude-plugin/instructions.md`'de bekleyen değişiklik var (B18.3 K12.1: `cite`'ın `language`'ı ve Kaynaklar başlığı), kabulden sonra `claude-plugin.py build` ile yeni sürüm | Anthropic | |
+| A5.6 | `count_places`'i (iç sayım aracı: kelimenin geçtiği yerler, tefsirde âyete toplanmış) herkese açmak. Bugün yalnız sohbetin iç erişimiyle çağrılır, hiçbir araç listesinde yok (`server.INTERNAL_TOOLS`). Dizin başvuruları sonuçlanınca bakılır: yayımlanmış listelemenin araç listesi değişince yeniden inceleme gerekebilir. Açılırsa model de "bu kavram bu eserde en çok nerede" sorusunu sayfa sayfa aramadan cevaplar (konu taraması skill'i, MCP kullanıcıları); açıklaması İngilizce yazılır, tool_snapshot beklenen farkıyla | Anthropic, OpenAI (dizin kararları) | |
+| S4.1 | OpenAI: **Risale-i Nur Library, Hadith Library ve Tafsir Library kabul edildi ve yayımlandı (2026-11-30); Classical Islamic Library hâlâ incelemede.** Kurulum sayfaları dizinden ekleme yoluyla ve duyuru yayında (2026-11-30). Klasik kabul edilince: `site/chatgpt.html` ve `en/`'deki "henüz listede değil" satırları, eklenti sayfası (`klasik.html`, `en/classical.html`) ve belgeler. Dört başvuru **kullanıcının doğrulanmış kendi adıyla** ("Fatih Ebrar İnan"; site ve paket aynı adla, yayında; organizasyon adı "Risale MCP"). Risale "Risale-i Nur Library" adıyla yeniden gönderildi (2026-11-23); Hadis, Tefsir, Klasik paketleri, alan adı jetonları ve demo videolarıyla Risale'nin sonucu beklenmeden gönderildi (2026-11-23; hakeme notlar `docs/s4-dizin-basvurulari.md` §6–§7). İnceleme ≈1 ay. Klasik için ret gelirse gerekçesine göre düzeltme ve itiraz (e-postayı yanıtlayarak) | OpenAI | M7 |
+
+Kapananlar (2026-11-12): E4 Kızıl İcaz'ın Türkçesi (gerek yok, "Biten"); Diyanet (izin yok, "Biten"); Osmanlıcanın
+kaynağı (A2'nin ön şartı değil).
+
+## Sonra (sırası belli değil; sıraya girince kimlik alır)
+
+"Sonra" 2026-11-22'de baştan gözden geçirildi (kullanıcının kararı: her iş tek tek; sıraya girenler "Sıradaki"nde,
+fikir olanlar "Fikirler"de, gereği kalmayanlar "Dondurulan"da). Kalanlar:
+
+- E8 **Külliyatın Arapça tercümesi** (kullanıcının kararı, 2026-12-11: Sıradaki'nden "Sonra"ya alındı, kimliği
+  kalır; kararları 2026-11-23; izin `docs/izinler.md`, geçmişi `KAYIT.md`; Sözler'e e-posta şimdilik
   gitmez, taslak `docs/e8-arapca-kulliyat-izin-epostasi.md` durur).
   Kaynak risaleoku'nun "كتب عربية" rafı (`data/raw/risaleoku_app/ar_*`, diskte; Türkçe risaleoku ciltleriyle aynı
   biçim: `#` sayfa işareti, `toc`, `footnotes`), İhsan Kasım es-Sâlihî'nin tercümesi, Sözler Neşriyat (Kahire).
@@ -239,35 +269,6 @@ Tefsir verisine D5 kuyruğu durunca tek dokunuş (B3, E6): D5 2026-11-30'da bitt
     (kullanıcı arıyor); bulunana kadar bu adım bekler, öbürleri yürür.
   - Sonra (ayrı iş): sitenin, proje talimatının ve dizin metinlerinin Arapçası.
   Model çağrısı yok (Voyage hariç): Pro'da yürür.
-- S13.20 **Arapça ve İngilizce arayüz** (eski S13 (10)): E8'den sonra; E8.6'nın Arapça okuyan ehil denetçisi ikisini
-  birlikte sınar. Kur'ân hattı arayüzün diline bağlanır: Arapça arayüzde varsayılan Medine Mushafı, Türkçede Türk hattı;
-  seçim gerekirse o zaman (sohbetin Kaynaklar paneli ve cevaptaki âyet bloğu; B9'dan, kullanıcının kararı 2026-12-02:
-  Türkçe okuyucunun çoğu Türk hattıyla okur, Medine hattına ihtiyacı olan Arapça okuyucu S13.20 ile gelir).
-- B12 **Anlamsal dizini sıkıştırmak** (S13.17.1'in yan bulgusu, kullanıcının kararıyla plana girdi, 2026-11-26):
-  `semantic.SemanticIndex` her cümle için kimlik demeti, `VectorStore` anahtar listesi ve sözlüğü tutuyor; tefsirde
-  552 bin cümlede vektörler 269 MB, bu yapılar ≈650 MB (servis 1,3 GB). Kimlikler ve eserler numpy dizileri (ya da
-  veritabanının `seq`'i) olur, anahtar sözlüğü eşlemeden sonra atılır, kurulurken metinler bellekte tutulmaz. Sonuç ve
-  sıra değişmez (`search_eval` ve `tool_snapshot` aynı kalmalı). Bütün profillerde (genel ≈230 MB kazanır); MCP
-  servisleri, sohbet ve D5'in kendi kopyaları da hafifler.
-## Bekleyen (başkasının cevabı)
-
-| Kimlik | İş | Kimde | Eski adı |
-|---|---|---|---|
-| S4.3 | Claude dizini, Risale ("Risale-i Nur Library"): **bir inceleme uzmanında** (portal, 2026-11-30: "Bir inceleme uzmanı listelemenizi kontrol ediyor. Bir şeye ihtiyacımız olursa birincil iletişim kişinize e-posta göndereceğiz."). Geçmiş: 2026-10-29'da gönderildi, 2026-11-16'da silinip yeniden gönderildi (yine kişi incelemesi), 2026-11-23'te ad değişti; directory@ ve mcp-review@'e yazıldı (2026-11-16, 2026-11-22), cevap yok. **Karar (kullanıcı, 2026-11-30): başvuruya dokunulmaz** (silinmez, yeniden gönderilmez, yeni e-posta yok); `risale.risalemcp.com` ile yeniden başvuru yedek yolu bırakıldı. Gerekçe: başvuru kişinin elinde, silmek yeri sıfırlar; kişi incelemesine düşüren içerik ya da addır, adres değil (eski OAuth'tan iz yok, `.well-known/oauth-*` 404, Hadis'teki gibi); okuyucuya plugin ulaştırır (S4.7). Plugin yayına girdikten sonra da uzun beklerse yine dokunmamak öneri, karar o gün. Öbür üçü (Hadis, Tefsir, Klasik) eski adlarıyla yayında, yeni adlar ("Hadith Library", "Tafsir Library", "Classical Islamic Library") incelemede: "Son düzenlemeniz incelemede; onaylanana kadar yayındaki kayıt kalır." Ayrıntı `docs/s4-dizin-basvurulari.md` §2f | Anthropic | M7 |
-| HA4 | Hadis Veritabanı (hadisveritabani.info, Meridyen Derneği): hadisler, onaylı Türkçe tercümeler ve rical bilgileri için izin e-postası gönderildi (2026-12-02; `docs/hadisveritabani-izin-epostasi.md`). Sitenin kullanım koşulları otomatik veri çekmeyi "izinsiz" olarak yasaklıyor: izin gelmeden veri alınmaz, gelince de yol (dosya ya da çekme) cevaba göre. İzin gelirse `docs/izinler.md`, eşleme ve tercüme katmanı (HA4 dondurulandan çıkar) | Meridyen Derneği | |
-| E6.1 | Elmalılı: Türkiye Yazma Eserler Kurumu'na izin e-postası gönderildi (2026-11-23; `docs/yek-izin-epostasi.md`): Hak Dini Kur'an Dili neşrinin (haz. Köksal, Kaya) ticari olmayan kullanımının yazılı teyidi ve dijital dosyası. İzin gelirse `docs/izinler.md`'ye, neşir C adayı olur; gelmezse yedek yol A (archive.org Mürşit metni). Birkaç hafta cevap yoksa telefon (0212 514 46 35, dahili 281–282) | Türkiye Yazma Eserler Kurumu | |
-| S4.7 | Claude dizini: eklenti (plugin) "Risale-i Nur Library" 1.0.1 gönderildi (2026-11-23; depo `fatihebrarinan/risale-library-plugin` `54ebcd6`, yazar "Nur Hadimleri"). **Taramadan geçti (≈2026-11-25), kullanıcı yayın isteği gönderdi (2026-11-30).** Dört bağdaştırıcının adresini taşıdığı için Claude'da Risale'ye dizinden ulaşmanın yolu budur (S4.3). Yayına girince: Claude kurulum sayfalarının (`site/claude.html`, `en/`) başına dizinden plugin kurma yolu (bugünkü "Claude'a ekle" düğmesi ve elle ekleme ikinci yol; arama kelimesini ya da menü yolunu kullanıcı söyler), eklenti sayfaları ve belgeler, Yenilikler yazısı; S15'in kalanı: MCP hazır komutları ve skill'ler kip kaydından (`kipler.py`; incelemeler bitince, yeni sürüm yeniden taranır). Ret gelirse gerekçesine göre düzeltme, yeni sürüm (`version` artar). **Dizinde kabul alana kadar eklenti depoya dokunulmaz** (kullanıcının kararı, 2026-12-06): `packaging/claude-plugin/instructions.md`'de bekleyen değişiklik var (B18.3 K12.1: `cite`'ın `language`'ı ve Kaynaklar başlığı), kabulden sonra `claude-plugin.py build` ile yeni sürüm | Anthropic | |
-| A5.6 | `count_places`'i (iç sayım aracı: kelimenin geçtiği yerler, tefsirde âyete toplanmış) herkese açmak. Bugün yalnız sohbetin iç erişimiyle çağrılır, hiçbir araç listesinde yok (`server.INTERNAL_TOOLS`). Dizin başvuruları sonuçlanınca bakılır: yayımlanmış listelemenin araç listesi değişince yeniden inceleme gerekebilir. Açılırsa model de "bu kavram bu eserde en çok nerede" sorusunu sayfa sayfa aramadan cevaplar (konu taraması skill'i, MCP kullanıcıları); açıklaması İngilizce yazılır, tool_snapshot beklenen farkıyla | Anthropic, OpenAI (dizin kararları) | |
-| S4.1 | OpenAI: **Risale-i Nur Library, Hadith Library ve Tafsir Library kabul edildi ve yayımlandı (2026-11-30); Classical Islamic Library hâlâ incelemede.** Kurulum sayfaları dizinden ekleme yoluyla ve duyuru yayında (2026-11-30). Klasik kabul edilince: `site/chatgpt.html` ve `en/`'deki "henüz listede değil" satırları, eklenti sayfası (`klasik.html`, `en/classical.html`) ve belgeler. Dört başvuru **kullanıcının doğrulanmış kendi adıyla** ("Fatih Ebrar İnan"; site ve paket aynı adla, yayında; organizasyon adı "Risale MCP"). Risale "Risale-i Nur Library" adıyla yeniden gönderildi (2026-11-23); Hadis, Tefsir, Klasik paketleri, alan adı jetonları ve demo videolarıyla Risale'nin sonucu beklenmeden gönderildi (2026-11-23; hakeme notlar `docs/s4-dizin-basvurulari.md` §6–§7). İnceleme ≈1 ay. Klasik için ret gelirse gerekçesine göre düzeltme ve itiraz (e-postayı yanıtlayarak) | OpenAI | M7 |
-
-Kapananlar (2026-11-12): E4 Kızıl İcaz'ın Türkçesi (gerek yok, "Biten"); Diyanet (izin yok, "Biten"); Osmanlıcanın
-kaynağı (A2'nin ön şartı değil).
-
-## Sonra (sırası belli değil; sıraya girince kimlik alır)
-
-"Sonra" 2026-11-22'de baştan gözden geçirildi (kullanıcının kararı: her iş tek tek; sıraya girenler "Sıradaki"nde,
-fikir olanlar "Fikirler"de, gereği kalmayanlar "Dondurulan"da). Kalanlar:
-
 - **Modların özellikleri Otomatik'te** (kullanıcının kararı, 2026-12-11: mantıklı, üstüne daha çok düşünülecek;
   aklımızda bulunsun). Kullanıcı modları kullanmıyor, yalnız Otomatik ve Risale-i Nur'dan. Otomatik kural eşleşince
   aynı modu çalıştırıyor (`yonlendirici.py`); kaybolan, devam sorularında ve kuralın yakalamadığı sorularda (sûre
