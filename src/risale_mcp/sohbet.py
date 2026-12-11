@@ -164,9 +164,15 @@ CACHE_WRITE, CACHE_READ = 1.25, 0.10
 # `SHORT_PREFETCH` ile kapalı. Ayrıntı `KAYIT.md` › S13.19.6.
 SHORT = "kisa"
 SHORT_PREFETCH = False
-SHORT_NOTE = ("[Page note, not the reader's words: the reader chose a short answer and wants the heart of it quickly. "
-              "Say each point once, from the one source that says it best, in a quotation or in your own words with "
-              "its mark. Read only what this answer needs. Everything else in your instructions holds.]")
+# Dördüncü sürüm (kullanıcının kararı, 2026-12-11): notun ilk hâlindeki "the one source that says it best" (ölçüsüz,
+# birden çok görüş isteyen soruyla çatışıyordu), alıntı ve işaret tekrarı ("in a quotation or in your own words with
+# its mark") ve "Read only what this answer needs" (açılmayan arama sonucuna dayanma) çıktı.
+SHORT_NOTE = ("[Page note, not the reader's words: the reader chose a short answer and wants its heart quickly. "
+              "Answer what the question asks and say each point once. Read what you rely on, and only that. "
+              "Everything else in your instructions holds.]")
+# Ölçüm için (seçicide yok): kısa cevabın notu, düşünme açık (`<model>+kisa-dusunen`); düşünmenin payını ayırmak için.
+SHORT_THINKING = "kisa-dusunen"
+SHORT_MODES = (SHORT, SHORT_THINKING)
 SHORT_RISALE_READS, SHORT_OTHER_READS, SHORT_CONTEXT = 3, 1, 2
 CHOOSABLE = {MODEL: "Düşünme açık", f"{MODEL}+ilk": "Yalnız ilk adım düşünür", f"{MODEL}+kapali": "Düşünme kapalı",
              f"{MODEL}+{SHORT}": "Kısa cevap"}
@@ -2690,7 +2696,7 @@ class Chat:
             chosen, groups = tuple(k for k in chosen if k != "klasik"), ()
         risale_off = risale_off and general and bool(chosen)
         closed = Closed(risale_off, closed_works(groups))
-        messages = self.messages(history, question, kip.id, general, split_model(tally.model)[1] == SHORT)
+        messages = self.messages(history, question, kip.id, general, split_model(tally.model)[1] in SHORT_MODES)
         tools, missing = await self.tools(kip.id, chosen, general, risale_off)
         system = self.system_for(chosen, missing, general, risale_off, groups)
         tally.libraries = chosen

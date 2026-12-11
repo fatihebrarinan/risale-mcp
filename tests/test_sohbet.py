@@ -299,6 +299,10 @@ def test_short_answer(library, monkeypatch):
     client = FakeClient([reply(text_block("Cevap."))])
     run(sohbet.Chat(library, client), "soru")
     assert sohbet.SHORT_NOTE not in client.calls[0]["messages"][-1]["content"]
+    client = FakeClient([reply(text_block("Cevap."))])          # ölçüm seçeneği: not var, düşünme açık
+    asyncio.run(_collect(sohbet.Chat(library, client).ask([], "soru",
+                                                          model=f"{sohbet.MODEL}+{sohbet.SHORT_THINKING}")))
+    assert "thinking" not in client.calls[0] and client.calls[0]["messages"][-1]["content"].startswith(sohbet.SHORT_NOTE)
 
     monkeypatch.setattr(sohbet, "SHORT_PREFETCH", True)
     original = sohbet.Chat._call_tool
