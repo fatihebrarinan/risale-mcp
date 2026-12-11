@@ -288,24 +288,17 @@ def short_run(chat, question):
 
 @needs_db
 def test_short_answer(library, monkeypatch):
-    """S13.19.6: kısa cevapta okuyucunun isteği sorunun önünde (`SHORT_NOTE`), düşünme kapalı, tur sınırı yok. Ön arama
+    """S13.19.6: kısa cevapta okuyucunun isteği sorunun önünde (`SHORT_NOTE`), düşünme açık, tur sınırı yok. Ön arama
     (`SHORT_PREFETCH`, kapalı) açılırsa sayfa modelden önce arar ve okur (modelin araç turları gibi; okunan yer atıf
     denetiminde okunmuş sayılır); devam sorusunda ön arama yok."""
     client = FakeClient([reply(text_block("Cevap."))])
     short_run(sohbet.Chat(library, client), "soru")
     call = client.calls[0]
-    assert call["thinking"] == {"type": "disabled"} and "tools" in call
+    assert "thinking" not in call and "tools" in call
     assert call["messages"][-1]["content"].startswith(sohbet.SHORT_NOTE)
     client = FakeClient([reply(text_block("Cevap."))])
     run(sohbet.Chat(library, client), "soru")
     assert sohbet.SHORT_NOTE not in client.calls[0]["messages"][-1]["content"]
-    client = FakeClient([reply(text_block("Cevap."))])          # ölçüm seçeneği: not var, düşünme açık
-    asyncio.run(_collect(sohbet.Chat(library, client).ask([], "soru",
-                                                          model=f"{sohbet.MODEL}+{sohbet.SHORT_THINKING}")))
-    assert "thinking" not in client.calls[0] and client.calls[0]["messages"][-1]["content"].startswith(sohbet.SHORT_NOTE)
-    client = FakeClient([reply(tool_block("t1", "list_works", {}), stop="tool_use"), reply(text_block("Cevap."))])
-    asyncio.run(_collect(sohbet.Chat(library, client).ask([], "soru", model=f"{sohbet.MODEL}+{sohbet.SHORT_FIRST}")))
-    assert [c.get("thinking") for c in client.calls] == [None, {"type": "disabled"}]       # yalnız ilk tur düşünür
 
     monkeypatch.setattr(sohbet, "SHORT_PREFETCH", True)
     original = sohbet.Chat._call_tool

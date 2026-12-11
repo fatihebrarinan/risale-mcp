@@ -547,6 +547,38 @@ ve sırası `docs/tefsir-pilot-degerlendirme.md` "Nihai adım listesi"nde.
 
 #### Kimlikli işler (2026-11-09'dan sonra)
 
+**S13.19.6: kısa cevap** (2026-12-11, dal `worktree-kisa-cevap`; izinli hesapta yayında, kullanıcı deniyor).
+- **Amaç** (kullanıcının kararları): avam için özlü cevap, asıl kazanç belirgin hız, kalite kaybı olmadan; her fikir
+  bir kez. Talimata alıntı, okuma ya da uzunluk sınırı konmaz. Sayfada gönder düğmesinin üstünde `Kısa · Ayrıntılı`
+  (izinli hesapta; seçim `or-flash+kisa`, kullanım satırına bu adla, yeni sütun ve gizlilik değişikliği yok).
+- **Denenenler** (26 genel soru, `--kip otomatik --kutuphane tefsir,hadis,klasik`; dökümler ana
+  `data/interim/golden/20261211-1731…`–`…2012…`, günlükler ve sayım betiği `data/interim/golden/s13196-olcu/`):
+  (1) ön arama + bir tur araç + düşünme kapalı: 28 sn ama bağımsız okumada 26 sorunun 23'ünde bugünkü daha iyi
+  (ezberden tefsir, kendi hükmü: G23 "80 km … sınırın üstünde kalır"); (2) yalnız ön arama: 62,5 sn, kazanç yok;
+  (3) düşünme kapalı + ilk not ("from the one source that says it best… Read only what this answer needs"): 20,5 sn,
+  okumada 18 yeterli, 7 zayıf, 1 başarısız (G4 nüzul sebebini atladı). Kullanıcının teşhisi: "en iyi tek kaynak"
+  ölçüsüz ve çok görüş isteyen soruyla çatışıyor, alıntı ve işaret tekrarı gereksiz. Not sadeleşti: "Answer what the
+  question asks and say each point once. Read what you rely on, and only that."
+- **Son ölçü** (yeni not; hız ve uzunluk 26 soruda, kalite 12 soruda: G1 G2 G3 G4 G7 G9 G10 G15 G18 G22 G23 G24;
+  okuma bağımsız modelle, 3'ü ayrı okuyucu okudu):
+
+  | | Bugünkü | Düşünme kapalı | Düşünme açık | Yalnız ilk tur |
+  |---|---|---|---|---|
+  | Toplam medyan / %90 | 68 / 96 sn | 26 / 44 sn | 38,5 / 53 sn | 29,5 / 45 sn |
+  | İlk metin medyan | 40 sn | 10,5 sn | 22 sn | 10 sn |
+  | Cevap medyan | ≈980 kelime | ≈600 | ≈465 | ≈560 |
+  | Maliyet (26 soru) | 0,14 $ | 0,07 $ | 0,07 $ | 0,06 $ |
+  | İyi / zayıf / başarısız | 10 / 2 / 0 | 7 / 5 / 0 | 9 / 3 / 0 | 5 / 4 / 3 |
+  | Yanlış tercüme ya da okuma | 0 | 5 | 2 | 4 |
+  | Bozuk Türkçe | 1 | 4 | 2 | 7 |
+
+  Kapalı düşünmede "güvercin" (G15, في الحمام أسد), Tirmizî'nin hükmü ters (G4), "28 mil hasımî" (G23); ilk turda
+  düşünmede Beyzâvî'nin sözü Râzî'ye (G1), kredi kartına kendi ağzından hüküm (G24). Hatalar yazma turunda.
+- **Karar** (kullanıcı, 2026-12-11): kısa cevap = yeni not + düşünme açık, izinli hesapta açılır. Ön arama kodu
+  `SHORT_PREFETCH` ile kapalı durur.
+- **Ayrıca bulunan:** atıf denetimi alıntının okunan metinde geçtiğine bakıyor, verilen numaranın o metne ait
+  olduğuna bakmıyor (G1'de Beyzâvî'nin sözü Râzî'nin numarasıyla geçti, "doğrulanamayan 0").
+
 **B22: sohbette ve sitelerde küçük düzeltmeler** (2026-12-11; PLANLAR'dan taşındı, hepsi yayında: (1), (2), (4),
 (5), (6) `a244925`, (3), (7), (8) `9c24a38`, `yayin.sh risale-kod`, 97 çağrıda fark yok; canlıda denetlendi).
   de gider). (1), (2), (4), (5), (6) yayında (`a244925`, 2026-12-11; simgeler adresinden denetlendi: connect.

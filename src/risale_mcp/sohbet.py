@@ -42,11 +42,10 @@ Kullanıcının kararları (2026-11-25, `PLANLAR.md` S12): yalnız Risale, model
   (`CHOOSABLE`, D17.6); S23.2'den beri seçim modelin düşünmesidir (`or-flash+kapali`, `split_model`, `SOHBET_DUSUNME`
   öbür herkes için), seçilen ad tura (`turns.model`) ve kullanım satırına yazılır. `golden` ölçümü aboneliği kullanır, anahtarı alt sürece
   geçirmez.
-- **Kısa cevap** (S13.19.6; şimdilik izinli hesapta, sayfada `Kısa · Ayrıntılı`, seçim `or-flash+kisa`): düşünme
-  kapalı ve sorunun önünde okuyucunun isteği (`SHORT_NOTE`: özü çabuk, her nokta bir kez en iyi tek kaynaktan, yalnız
-  gerekeni oku; sayı yok). Sistem talimatı ve MCP talimatı değişmez. Denenip bırakılanlar: tur sınırı (model eksik
-  malzemeyle ezberden yazıyordu) ve ön arama (`SHORT_PREFETCH`, kapalı: tek başına hız getirmedi); `KAYIT.md` ›
-  S13.19.6.
+- **Kısa cevap** (S13.19.6; şimdilik izinli hesapta, sayfada `Kısa · Ayrıntılı`, seçim `or-flash+kisa`): sorunun
+  önünde okuyucunun isteği (`SHORT_NOTE`: sorunun sorduğunu cevapla, her noktayı bir kez söyle, dayandığını oku, yalnız
+  onu; sayı yok), düşünme açık. Sistem talimatı ve MCP talimatı değişmez. Denenip bırakılanlar: tur sınırı, ön arama
+  (`SHORT_PREFETCH`, kapalı), kapalı ya da yalnız ilk turda düşünme; `KAYIT.md` › S13.19.6.
 - **Hesapsız soru** (S17.2): girişsiz kök adres sohbeti açar; kimlik rastgele çerez `sohbet_misafir` (30 gün),
   `usage.email` o gün `misafir:<özet>`, sonra `misafir` (`forget_guests`). Sınırlar `Limits.guest_*`: tarayıcı başına
   3 soru, bağlantı başına 10 (yalnız bellekte, günlük tuzla: `GuestIps`), hesapsız soruların hepsi günde 2 $ (`.env`
@@ -156,24 +155,20 @@ CACHE_WRITE, CACHE_READ = 1.25, 0.10
 # `<model>+<ayar>` (`Settings.thinking`, `split_model`), tura ve kullanım satırına bu adla yazılır (`sohbet usage`
 # süreleri ayara göre ayırır). Eski seçenekler: Haiku, DeepSeek Flash, GPT-6 Luna (D17.6, D17.7).
 # S13.19.6 (kullanıcının kararları, 2026-12-11): kısa cevap; amaç hız. Seçim `<model>+kisa` (düşünme seçimi gibi,
-# kullanım satırına bu adla yazılır; yeni sütun yok). Üçüncü sürüm: düşünme kapalı + sorunun önünde okuyucunun isteği
-# (`SHORT_NOTE`, sayısız), tur sınırı yok. Bırakılanlar: (1) tur sınırı (bir tur araç, sonra araçsız): model eksik
-# malzemeyle ezberden yazıyor, kendi hükmünü veriyordu (26 soruda 23'ü bugünkünden kötü); (2) ön arama (sayfa modelden
-# önce soruyla arar ve en yakın yerleri okur, `Chat._prefetch`, `prefetch_reads`; modelin araç turları gibi konuşmaya
-# girer, atıf denetimi okunmuş sayar): tek başına hız getirmedi (68 -> 62,5 sn; model yine kendisi arayıp okuyor),
-# `SHORT_PREFETCH` ile kapalı. Ayrıntı `KAYIT.md` › S13.19.6.
+# kullanım satırına bu adla yazılır; yeni sütun yok). Kısa cevap = sorunun önünde okuyucunun isteği (`SHORT_NOTE`,
+# sayısız) + düşünme açık; tur sınırı yok. 26 genel soruda toplam medyan 68 -> 38,5 sn, cevap ≈980 -> ≈465 kelime,
+# 12 soruluk okumada iyi cevap 10'a karşı 9. Bırakılanlar: (1) tur sınırı (bir tur araç, sonra araçsız): model eksik
+# malzemeyle ezberden yazıyor, kendi hükmünü veriyordu; (2) ön arama (sayfa modelden önce soruyla arar ve en yakın
+# yerleri okur, `Chat._prefetch`, `prefetch_reads`; atıf denetimi okunmuş sayar): tek başına hız getirmedi (68 -> 62,5
+# sn), `SHORT_PREFETCH` ile kapalı; (3) kapalı ya da yalnız ilk turda düşünme: daha hızlı (26 ve 29,5 sn) ama yanlış
+# tercüme, yanlış nispet ve bozuk Türkçe arttı. Ayrıntı `KAYIT.md` › S13.19.6.
 SHORT = "kisa"
 SHORT_PREFETCH = False
-# Dördüncü sürüm (kullanıcının kararı, 2026-12-11): notun ilk hâlindeki "the one source that says it best" (ölçüsüz,
-# birden çok görüş isteyen soruyla çatışıyordu), alıntı ve işaret tekrarı ("in a quotation or in your own words with
-# its mark") ve "Read only what this answer needs" (açılmayan arama sonucuna dayanma) çıktı.
+# Notun ilk hâlindeki "the one source that says it best" (ölçüsüz, birden çok görüş isteyen soruyla çatışıyordu),
+# alıntı ve işaret tekrarı ve "Read only what this answer needs" (açılmayan arama sonucuna dayanma) çıktı.
 SHORT_NOTE = ("[Page note, not the reader's words: the reader chose a short answer and wants its heart quickly. "
               "Answer what the question asks and say each point once. Read what you rely on, and only that. "
               "Everything else in your instructions holds.]")
-# Ölçüm için (seçicide yok): kısa cevabın notu, düşünme açık (`<model>+kisa-dusunen`); düşünmenin payını ayırmak için.
-SHORT_THINKING = "kisa-dusunen"
-SHORT_FIRST = "kisa-ilk"          # ölçüm için: not, düşünme yalnız ilk turda (S23.2'nin `ilk`i gibi)
-SHORT_MODES = (SHORT, SHORT_THINKING, SHORT_FIRST)
 SHORT_RISALE_READS, SHORT_OTHER_READS, SHORT_CONTEXT = 3, 1, 2
 CHOOSABLE = {MODEL: "Düşünme açık", f"{MODEL}+ilk": "Yalnız ilk adım düşünür", f"{MODEL}+kapali": "Düşünme kapalı",
              f"{MODEL}+{SHORT}": "Kısa cevap"}
@@ -2485,7 +2480,7 @@ class Chat:
                   "tools": tools, "messages": messages, "cache_control": {"type": "ephemeral"},
                   "output_config": {"effort": self.settings.effort}}
         mode = thinking or self.settings.thinking
-        if mode in ("kapali", SHORT) or (mode in ("ilk", SHORT_FIRST) and round_no > 0):     # S23.2; S13.19.6
+        if mode == "kapali" or (mode == "ilk" and round_no > 0):     # S23.2
             params["thinking"] = {"type": "disabled"}
         return params
 
@@ -2697,7 +2692,7 @@ class Chat:
             chosen, groups = tuple(k for k in chosen if k != "klasik"), ()
         risale_off = risale_off and general and bool(chosen)
         closed = Closed(risale_off, closed_works(groups))
-        messages = self.messages(history, question, kip.id, general, split_model(tally.model)[1] in SHORT_MODES)
+        messages = self.messages(history, question, kip.id, general, split_model(tally.model)[1] == SHORT)
         tools, missing = await self.tools(kip.id, chosen, general, risale_off)
         system = self.system_for(chosen, missing, general, risale_off, groups)
         tally.libraries = chosen
