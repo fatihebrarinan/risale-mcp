@@ -528,6 +528,31 @@ ve sırası `docs/tefsir-pilot-degerlendirme.md` "Nihai adım listesi"nde.
 
 #### Kimlikli işler (2026-11-09'dan sonra)
 
+**S24: paylaşım menüsü ve Instagram'dan sohbete yol** (2026-12-11, dal `worktree-erisim-plani`).
+- **(1) Menü:** cevabın altında kendi satırında "Bu cevabı paylaş" (eski küçük "Paylaş" belli olmuyordu). Pencere
+  "Paylaş": Bağlantı (oluştur, kopyala, cihazın paylaş menüsü, kaldır; bugünkü gibi), WhatsApp (bağlantı yoksa açılır,
+  `wa.me` soru ve `?k=wa`'lı bağlantıyla; pencere tıklama anında açılır, bağlantı sonra yazılır, yoksa tarayıcı
+  engeller), Instagram (kart). Kapsam seçimi (konuşmanın buraya kadarı / yalnız bu cevap) bağlantıda ve WhatsApp'ta.
+- **(2) Kart** (`cardQuotes`, `drawCard`): cevabın denetlenmiş Markdown'ından tek numaralı alıntı bloğu, kaynağı
+  "doğrulanamadı" ya da bölüm atfı değil, en çok 120 kelime; Markdown kaçışları ve modelin bloğa koyduğu dış tırnak
+  atılır. 1080×1350 (4:5), sepya kâğıt, tırnak, söz (sığan en büyük boy), kaynak satırı (`cite_as`), "Kaynak: …"
+  (izinlerin şartı), Âyinedâr ve adres. Âyette Türk hattı (`quranText`) ve altında Vakıf meali. Yapay zekânın sözü
+  karta girmez. Tarayıcıda canvas, sunucuya bir şey gitmez; telefonda paylaş menüsü (`navigator.share` dosyayla),
+  olmazsa indirme. Instagram adresi gelince `CARD.instagram`. S28.6 şablonları aynı çizimi kullanır.
+- **(3) Siz de sorun:** paylaşılan sayfanın sonunda soru kutusu; yazılan soru sessionStorage ile sohbete geçer, kutuda
+  hazır açılır, gönderilmez. `?q=` aynı işi bağlantıyla yapar (Instagram'daki bağlantılar için). `?k=ig|wa|paylasim`
+  geliş olarak kişisiz sayılır (S26 olayları `gelis-*`), işaretler adresten hemen silinir; paylaşılan sayfanın marka
+  bağlantısı da `?k=paylasim`.
+- **(4) Uygulama içi tarayıcı:** User-Agent'ta Instagram, Facebook (FBAN/FBAV/FB_IAB), TikTok, Snapchat, Line,
+  Twitter: sohbet sayfasında şerit (Android'de Chrome'a geçiren `intent:` bağlantısı "Tarayıcıda açın", iPhone'da
+  ⋯ menüsü), kapatılınca o sekmede çıkmaz. Giriş ve kayıt sayfasında Google düğmesinin üstünde not (sunucuda,
+  `sohbet_hesap.in_app`; Google gömülü tarayıcıda girişi "disallowed_useragent" ile reddeder). Gerçek telefonda,
+  Instagram'ın içinde denemek kullanıcıda (planın "önce denenir" şartı).
+- Olaylar `sayac.EVENTS`'e eklendi (WhatsApp, Instagram kartı, gelişler, uygulama içi, "Tarayıcıda açın"); gizlilik
+  sayfaları (Türkçe ve İngilizce) bunları ve kartın yalnız tarayıcıda çizildiğini söyler. Testler: giriş sayfasındaki
+  not. Tarayıcıda denendi (yerel): kart (âyet ve Risale alıntısı), WhatsApp adresi, paylaşılan sayfadan dolu soru
+  kutusu, sayaçlar, sahte Instagram adıyla şerit.
+
 **S26: kullanımı ölçmek** (2026-12-11, dal `worktree-erisim-plani`; amaç okuyucunun neden geri gelmediğini anlamak).
 - **(1) Olay sayaçları:** sohbet sayfası olayın adını `navigator.sendBeacon` ile `/olay`'a gönderir (`sohbet.js`
   `track`), sunucu ziyaret sayacının yolundan sayar (`sayac.EVENTS`, sayfa `olay:<ad>`): gün, ad, toplam, yaklaşık

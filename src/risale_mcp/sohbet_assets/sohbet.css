@@ -261,19 +261,7 @@ main > * { max-width: 760px; margin-left: auto; margin-right: auto; }
 .bulundu .geri-durum { margin-left: 4px; }
 .tur:not(:last-child) .bulundu:not(.cevaplandi) { display: none; }
 .tur:not(:last-child) .bulundu.cevaplandi .bulundu-dugme:not(.secili) { display: none; }
-.geri-satir { display: flex; align-items: center; gap: 2px; }
-.geri-satir .alt-bilgi { margin: 0 0 0 8px; }
 .geri-durum.hata { color: var(--bad); }
-.oy { display: inline-flex; background: none; border: 0; border-radius: 6px; padding: 5px; color: var(--muted);
-  cursor: pointer; }
-.oy svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round;
-  stroke-linejoin: round; }
-.oy.asagi svg { transform: rotate(180deg); }
-.oy:hover:not(:disabled) { background: var(--soft); color: var(--fg); }
-.oy.secili { color: var(--accent); }
-.oy.secili svg { fill: var(--accent-soft); }
-.oy:disabled { cursor: default; }
-.oy:disabled:not(.secili) { opacity: .45; }
 .geri-form { display: grid; gap: 6px; margin-top: 6px; max-width: 560px; }
 .geri-form textarea { font: inherit; font-size: .9rem; padding: 6px 10px; border: 1px solid var(--line); border-radius: 8px;
   background: var(--card); color: var(--fg); resize: vertical; }
@@ -485,8 +473,38 @@ a.dugme:hover { filter: brightness(1.08); }
 #ayar-hesap a.dugme { margin-right: 10px; }
 
 /* S13.19.1: paylaşım bağlantısı */
-.oy.paylas-dugme { gap: 4px; align-items: center; margin-left: 4px; font: inherit; font-size: .8rem; }
-.oy.paylas-dugme span { line-height: 1; }
+/* S24 (1): "Bu cevabı paylaş" kendi satırında, paylaşım olduğu belli */
+.paylas-satir { margin-top: 4px; }
+.paylas-dugme { display: inline-flex; align-items: center; gap: 7px; font: inherit; font-size: .92rem; padding: 6px 14px;
+  border: 1px solid var(--line); border-radius: 999px; background: var(--card); color: var(--fg); cursor: pointer; }
+.paylas-dugme:hover { background: var(--soft); }
+.paylas-dugme svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round;
+  stroke-linejoin: round; }
+.paylas-yollar { display: flex; gap: 6px; margin: 4px 0 12px; }
+.paylas-yol { flex: 1; font: inherit; font-size: .92rem; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px;
+  background: var(--card); color: var(--fg); cursor: pointer; }
+.paylas-yol.secili { border-color: var(--accent); background: var(--accent-soft); font-weight: 600; }
+.paylas-govde [hidden] { display: none !important; }
+.kart-secim { display: grid; gap: 4px; margin: 0 0 10px; font-size: .88rem; }
+.kart-secim label { display: flex; gap: 8px; align-items: flex-start; margin: 0; }
+.kart-secim input { accent-color: var(--accent); margin-top: 3px; }
+.kart-onizleme { display: block; width: min(100%, 300px); height: auto; aspect-ratio: 4 / 5; margin: 0 auto 10px;
+  border: 1px solid var(--line); border-radius: 6px; }
+/* S24 (4): uygulama içi tarayıcı şeridi (paylaşılan sayfada da görünür) */
+.uyari-serit { flex: none; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 14px;
+  padding: 7px 16px; font-size: .86rem; background: var(--mark); color: var(--fg); border-bottom: 1px solid var(--line);
+  text-align: center; line-height: 1.4; }
+.uyari-serit[hidden] { display: none; }
+.uyari-serit button.link { background: none; border: 0; padding: 0; font: inherit; color: var(--accent);
+  text-decoration: underline; cursor: pointer; }
+/* S24 (3): paylaşılan sayfada soru kutusu */
+.paylasim-sor { display: grid; gap: 8px; justify-items: center; margin: 0 auto 14px; max-width: 520px; }
+.paylasim-sor label { font-size: 1.05rem; }
+.paylasim-sor .satir { display: flex; gap: 6px; width: 100%; }
+.paylasim-sor input { flex: 1; min-width: 0; font: inherit; padding: 8px 12px; border: 1px solid var(--line);
+  border-radius: 8px; background: var(--card); color: var(--fg); }
+.paylasim-sor .dolu { border: 0; border-radius: 8px; padding: 8px 16px; background: var(--accent); color: var(--bg);
+  font: inherit; font-weight: 600; cursor: pointer; }
 dialog.paylas { width: min(94vw, 520px); }
 .paylas-govde { padding: 4px 18px 16px; overflow: auto; }
 .paylas-govde fieldset label { display: flex; gap: 8px; align-items: center; margin: 4px 0; }

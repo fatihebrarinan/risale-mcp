@@ -59,6 +59,13 @@
       <span class="misafir-dugmeler"><a class="dugme" href="{{P}}kayit">Hesap oluşturun</a> <a href="{{P}}giris">Giriş</a></span>
     </div>
 
+    <!-- S24 (4): uygulama içi tarayıcı (sohbet.js `inAppBanner`) -->
+    <div id="uygulama-ici" class="uyari-serit" role="status" hidden>
+      <span id="uygulama-ici-yazi"></span>
+      <span class="misafir-dugmeler"><a id="uygulama-ici-ac" class="dugme" hidden>Tarayıcıda açın</a>
+        <button type="button" id="uygulama-ici-kapat" class="link">Kapat</button></span>
+    </div>
+
     <main id="akis">
       <!-- S13.19.1: paylaşılan sayfanın başı ve sonu (sohbet.js `startShared`) -->
       <div id="paylasim-serit" class="paylasim-serit" hidden>
@@ -77,7 +84,12 @@
       </section>
       <div id="konusma"></div>
       <div id="paylasim-alt" class="paylasim-alt" hidden>
-        <p><a class="dugme" href="{{P}}">Siz de sorun</a></p>
+        <!-- S24 (3): soru kutusu; sohbet sorusu kutuda hazır açılır (gönderilmez) -->
+        <form id="paylasim-sor" class="paylasim-sor">
+          <label for="paylasim-soru"><strong>Siz de sorun</strong></label>
+          <span class="satir"><input id="paylasim-soru" maxlength="500" autocomplete="off"
+            placeholder="Sorunuzu yazın…"><button type="submit" class="dolu">Sorun</button></span>
+        </form>
         <p class="small">Bu sayfada uygunsuz bir şey mi var? <button type="button" id="paylasim-bildir"
           class="link">Bildirin</button> <span id="paylasim-bildir-durum" aria-live="polite"></span></p>
       </div>
@@ -229,28 +241,52 @@
   </div>
 </dialog>
 
-<!-- S13.19.1: paylaşım penceresi (sohbet.js `openShare`) -->
+<!-- S13.19.1, S24: paylaşım penceresi (sohbet.js `openShare`): bağlantı, WhatsApp, Instagram kartı -->
 <dialog id="paylas" class="paylas" aria-labelledby="paylas-baslik">
   <div class="dlg-ust">
-    <h2 id="paylas-baslik">Bağlantıyla paylaş</h2>
+    <h2 id="paylas-baslik">Paylaş</h2>
     <button type="button" id="paylas-kapat" class="ikon" aria-label="Kapat">✕</button>
   </div>
   <div class="paylas-govde">
+    <div class="paylas-yollar">
+      <button type="button" class="paylas-yol" data-yol="baglanti" aria-pressed="true">Bağlantı</button>
+      <button type="button" class="paylas-yol" data-yol="whatsapp" aria-pressed="false">WhatsApp</button>
+      <button type="button" class="paylas-yol" data-yol="instagram" aria-pressed="false">Instagram</button>
+    </div>
     <fieldset id="paylas-kapsam" hidden>
       <legend>Ne paylaşılsın?</legend>
       <label><input type="radio" name="kapsam" value="konusma"> Konuşmanın buraya kadarı
         <span class="small" id="paylas-sayi"></span></label>
       <label><input type="radio" name="kapsam" value="cevap"> Yalnız bu cevap</label>
     </fieldset>
-    <p class="small">Bağlantıyı alan herkes soruyu, cevabı ve kaynaklarını görür. Adınız ve e-posta adresiniz
-      görünmez, ama sorunuza yazdığınız kişisel bir bilgi varsa o da görünür. Bağlantı bu anki hâli gösterir,
+    <p id="paylas-not" class="small">Bağlantıyı alan herkes soruyu, cevabı ve kaynaklarını görür. Adınız ve e-posta
+      adresiniz görünmez, ama sorunuza yazdığınız kişisel bir bilgi varsa o da görünür. Bağlantı bu anki hâli gösterir,
       konuşmaya sonra eklenenler girmez. Sayfa arama motorlarına kapalıdır.</p>
-    <p><button type="button" id="paylas-olustur" class="dolu">Bağlantı oluştur</button></p>
-    <div id="paylas-sonuc" class="paylas-sonuc" hidden>
-      <input id="paylas-adres" readonly aria-label="Paylaşım bağlantısı">
-      <p class="satir"><button type="button" id="paylas-kopyala" class="dolu">Kopyala</button>
-        <button type="button" id="paylas-sistem" class="ghost" hidden>Paylaş…</button>
-        <button type="button" id="paylas-kaldir" class="ghost tehlike">Bağlantıyı kaldır</button></p>
+    <div id="paylas-baglanti">
+      <p><button type="button" id="paylas-olustur" class="dolu">Bağlantı oluştur</button></p>
+      <div id="paylas-sonuc" class="paylas-sonuc" hidden>
+        <input id="paylas-adres" readonly aria-label="Paylaşım bağlantısı">
+        <p class="satir"><button type="button" id="paylas-kopyala" class="dolu">Kopyala</button>
+          <button type="button" id="paylas-sistem" class="ghost" hidden>Paylaş…</button>
+          <button type="button" id="paylas-kaldir" class="ghost tehlike">Bağlantıyı kaldır</button></p>
+      </div>
+    </div>
+    <div id="paylas-whatsapp" hidden>
+      <p class="small">Bağlantı oluşturulur ve WhatsApp, sorunuz ile bağlantıyı taşıyan bir mesajla açılır. Kime
+        göndereceğinizi orada seçersiniz, mesajı göndermeden önce değiştirebilirsiniz.</p>
+      <p><button type="button" id="paylas-wa" class="dolu">WhatsApp'ta paylaş</button></p>
+    </div>
+    <div id="paylas-instagram" hidden>
+      <p class="small">Instagram bağlantı paylaşımını almaz. Cevaptaki bir alıntıyı kaynağıyla birlikte görsel olarak
+        paylaşabilirsiniz. Kartta yalnız eserden birebir alıntı ve kaynağı durur, yapay zekânın sözü durmaz.</p>
+      <p id="kart-yok" class="small" hidden>Bu cevapta karta konabilecek, denetlenmiş bir alıntı yok.</p>
+      <div id="kart-alan">
+        <div id="kart-secim" class="kart-secim" role="radiogroup" aria-label="Alıntı"></div>
+        <canvas id="kart" class="kart-onizleme" width="1080" height="1350" role="img"
+          aria-label="Alıntı kartının önizlemesi"></canvas>
+        <p class="satir"><button type="button" id="kart-paylas" class="dolu" hidden>Görseli paylaş</button>
+          <button type="button" id="kart-indir" class="ghost">Görseli indir</button></p>
+      </div>
     </div>
     <p id="paylas-durum" class="small" aria-live="polite"></p>
   </div>

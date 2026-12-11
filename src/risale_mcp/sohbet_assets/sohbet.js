@@ -1091,7 +1091,7 @@ function renderTurn(turn) {
     if (turn.model && state.models.length) box.append(el("p", "alt-bilgi model-bilgi", esc(modelLine(turn))));
     if (!turn.example) {
       const fb = feedbackBox(turn);
-      fb.querySelector(".geri-satir").append(shareButton(turn));
+      fb.append(shareButton(turn));              // S24 (1): kendi satırında
       box.append(fb);
     }
   }
@@ -1122,7 +1122,6 @@ const FOUND = [[1, "Evet"], [0, "Kısmen"], [-1, "Hayır"]];
 
 function feedbackBox(turn) {
   const wrap = el("div", "geri");
-  const row = el("div", "geri-satir");             // paylaşım düğmesi (renderTurn)
   const ask = el("div", "bulundu");
   ask.append(el("span", "bulundu-soru", "Aradığınızı buldunuz mu?"));
   const buttons = FOUND.map(([v, label]) => {
@@ -1132,7 +1131,7 @@ function feedbackBox(turn) {
   const status = el("span", "alt-bilgi geri-durum");
   status.setAttribute("aria-live", "polite");
   ask.append(...buttons, status);
-  wrap.append(ask, row);
+  wrap.append(ask);
   const given = () => turn.feedback === 1 || turn.feedback === 0 || turn.feedback === -1;
   const mark = () => {
     for (const b of buttons) {
@@ -1191,21 +1190,26 @@ function feedbackBox(turn) {
   return wrap;
 }
 
-// ------------------------------------------------------------ paylaşım bağlantısı (S13.19.1)
+// ------------------------------------------------------------ paylaşım (S13.19.1, S24)
 
-// Her cevabın altında "Paylaş": konuşmanın bu cevaba kadarki kısmı ya da yalnız bu cevap donmuş bir kopya olarak
-// paylaşılır. Saklanan konuşmada sunucu turları kendisi okur; saklanmayanda tarayıcı sunucunun imzaladığı turları
-// geri gönderir. Açılan bağlantı turda durur (`turn.shared[kapsam]`); hesapsızda kaldırma anahtarı da.
+// Her cevabın altında "Bu cevabı paylaş" (S24 (1), kullanıcının kararı, 2026-12-11: düğmenin paylaşım olduğu belli
+// olsun). Pencerede üç yol: bağlantı (kopyala, cihazın paylaş menüsü), WhatsApp (bağlantı oluşturulur, WhatsApp
+// mesajı hazır açılır) ve Instagram (bağlantı almaz: alıntı kartı, S24 (2)). Bağlantıda konuşmanın bu cevaba kadarki
+// kısmı ya da yalnız bu cevap donmuş bir kopya olarak paylaşılır. Saklanan konuşmada sunucu turları kendisi okur;
+// saklanmayanda tarayıcı sunucunun imzaladığı turları geri gönderir. Açılan bağlantı turda durur
+// (`turn.shared[kapsam]`); hesapsızda kaldırma anahtarı da.
 const SHARE_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5M5 12v7a2 2 0 0 0 2 '
   + '2h10a2 2 0 0 0 2-2v-7"/></svg>';
 const shareDlg = $("paylas");
-let shareTurn = null;
+let shareTurn = null, shareWay = "baglanti";
 
 function shareButton(turn) {
-  const b = el("button", "oy paylas-dugme", `${SHARE_ICON}<span>Paylaş</span>`);
-  b.type = "button"; b.title = "Bağlantıyla paylaş";
+  const row = el("div", "paylas-satir");
+  const b = el("button", "paylas-dugme", `${SHARE_ICON}<span>Bu cevabı paylaş</span>`);
+  b.type = "button";
   b.addEventListener("click", () => openShare(turn));
-  return b;
+  row.append(b);
+  return row;
 }
 
 function shareScope() {
@@ -1221,16 +1225,26 @@ function shareStatus(text, bad = false) {
 
 function showShare() {
   const made = shareTurn && shareTurn.shared && shareTurn.shared[shareScope()];
+  const link = shareWay === "baglanti", wa = shareWay === "whatsapp", card = shareWay === "instagram";
+  for (const b of shareDlg.querySelectorAll(".paylas-yol")) {
+    const on = b.dataset.yol === shareWay;
+    b.classList.toggle("secili", on); b.setAttribute("aria-pressed", String(on));
+  }
+  $("paylas-kapsam").hidden = card || cur.turns.indexOf(shareTurn) <= 0;
+  $("paylas-not").hidden = card;
+  $("paylas-baglanti").hidden = !link;
+  $("paylas-whatsapp").hidden = !wa;
+  $("paylas-instagram").hidden = !card;
   $("paylas-sonuc").hidden = !made;
   $("paylas-olustur").hidden = !!made;
   if (made) $("paylas-adres").value = made.url;
   $("paylas-sistem").hidden = !(made && navigator.share);
+  if (card) showCard();
 }
 
 function openShare(turn) {
-  shareTurn = turn;
+  shareTurn = turn; shareWay = "baglanti";
   const i = cur.turns.indexOf(turn);
-  $("paylas-kapsam").hidden = i <= 0;
   if (i > 0) {
     $("paylas-sayi").textContent = `${i + 1} soru ve cevabı`;
     shareDlg.querySelector('input[value="konusma"]').checked = true;
@@ -1240,8 +1254,10 @@ function openShare(turn) {
   shareDlg.showModal();
 }
 
+// bağlantıyı açar (yoksa); açılanı ya da null döndürür
 async function createShare() {
   const turn = shareTurn, scope = shareScope(), i = cur.turns.indexOf(turn);
+  if (turn.shared && turn.shared[scope]) return turn.shared[scope];
   let body;
   if (cur.id && Number.isInteger(turn.n)) body = { scope, conversation: cur.id, n: turn.n };
   else {
@@ -1249,28 +1265,50 @@ async function createShare() {
     if (list.some((t) => !t.seal)) {
       shareStatus("Bu cevap paylaşılamıyor: paylaşım özelliğinden önce verilmiş. Soruyu yeniden sorup yeni cevabı "
         + "paylaşabilirsiniz.", true);
-      return;
+      return null;
     }
     body = { scope, turns: list.map((t) => ({ seal: t.seal, sig: t.sig })) };
   }
-  $("paylas-olustur").disabled = true;
+  $("paylas-olustur").disabled = $("paylas-wa").disabled = true;
   shareStatus("Bağlantı hazırlanıyor…");
   try {
     const r = await api("paylas", body);
-    turn.shared = { ...(turn.shared || {}), [scope]: { id: r.id, url: r.url, ...(r.key ? { key: r.key } : {}) } };
+    const made = { id: r.id, url: r.url, ...(r.key ? { key: r.key } : {}) };
+    turn.shared = { ...(turn.shared || {}), [scope]: made };
     saveLocal();
     showShare();
-    shareStatus("Bağlantı hazır. Kopyalayıp istediğiniz yere gönderebilirsiniz.");
+    shareStatus(shareWay === "baglanti" ? "Bağlantı hazır. Kopyalayıp istediğiniz yere gönderebilirsiniz." : "");
     track("paylasim-baglanti");
-    $("paylas-adres").select();
+    if (shareWay === "baglanti") $("paylas-adres").select();
+    return made;
   } catch (e) {
     shareStatus(e.message, true);
+    return null;
   } finally {
-    $("paylas-olustur").disabled = false;
+    $("paylas-olustur").disabled = $("paylas-wa").disabled = false;
   }
 }
 
+// S24 (1): WhatsApp. Pencere tıklama anında açılır (bağlantı hazırlanınca açılanı tarayıcı engeller), mesaj soruyla
+// bağlantıyı taşır; bağlantının sonundaki `k=wa` gelişi kişisiz saydırır (S24 (3)). Göndermeden önce okuyucu
+// mesajı WhatsApp'ta görür ve değiştirebilir.
+async function shareWhatsApp() {
+  const ready = shareTurn.shared && shareTurn.shared[shareScope()];
+  const w = ready ? null : window.open("", "_blank");
+  const made = ready || await createShare();
+  if (!made) { if (w) w.close(); return; }
+  const text = `${shareTurn.q.slice(0, 200)}\n${made.url}${made.url.includes("?") ? "&" : "?"}k=wa`;
+  const url = `https://wa.me/?text=${encodeURIComponent(text)}`;
+  track("paylasim-whatsapp");
+  if (w) { w.opener = null; w.location.href = url; } else window.open(url, "_blank", "noopener");
+  shareStatus("WhatsApp açıldı. Kime göndereceğinizi orada seçersiniz.");
+}
+
 $("paylas-olustur").addEventListener("click", createShare);
+$("paylas-wa").addEventListener("click", shareWhatsApp);
+for (const b of shareDlg.querySelectorAll(".paylas-yol")) {
+  b.addEventListener("click", () => { shareWay = b.dataset.yol; shareStatus(""); showShare(); });
+}
 for (const r of shareDlg.querySelectorAll('input[name="kapsam"]')) r.addEventListener("change", () => { shareStatus(""); showShare(); });
 $("paylas-kapat").addEventListener("click", () => shareDlg.close());
 shareDlg.addEventListener("click", (ev) => { if (ev.target === shareDlg) shareDlg.close(); });
@@ -1296,6 +1334,165 @@ $("paylas-kaldir").addEventListener("click", async () => {
   } catch (e) {
     shareStatus(e.message, true);
   }
+});
+
+// ------------------------------------------------------------ Instagram alıntı kartı (S24 (2))
+
+// Kullanıcının kararı (2026-12-11): Instagram bağlantı almaz, alıntı ve kaynak satırıyla görsel kart paylaşılır.
+// Kartta yalnız eserden birebir söz ve kaynağı durur, yapay zekânın sözü durmaz. Söz cevabın denetlenmiş
+// Markdown'ından alınır: tek numaralı alıntı bloğu, kaynağı "doğrulanamadı" değil, bölüm atfı değil. Âyette altına
+// Vakıf meali (adıyla) konur. Kart tarayıcıda çizilir (canvas), sunucuya bir şey gitmez; telefonda cihazın paylaş
+// menüsü, olmazsa indirme. Çizim `drawCard`'da tek yerde: S28.6'nın şablonları aynı dili kullanır.
+const CARD = { w: 1080, h: 1350, pad: 96, bg: "#f4ecd8", fg: "#3b2f20", muted: "#6b5b44", line: "#dccfb0",
+  accent: "#7a4b2a", site: "chat.ayinedar.org", instagram: "" };     // Instagram adresi gelince (B22 (3)) yazılır
+const CARD_MAX_WORDS = 120;
+let cardItems = [], cardAt = 0;
+
+function cardQuotes(turn) {
+  const refs = new Map((turn.sources || []).map((s) => [s.n, s]));
+  const lines = (turn.markdown || "").split("\n"), out = [];
+  for (let i = 0; i < lines.length; i++) {
+    if (!/^\s*>/.test(lines[i])) continue;
+    const block = [];
+    while (i < lines.length && /^\s*>/.test(lines[i])) { block.push(lines[i].replace(/^\s*>\s?/, "")); i++; }
+    if (i < lines.length && /^\s*(\[\d+\]\s*)+$/.test(lines[i])) { block.push(lines[i]); i++; }
+    const raw = block.join("\n");
+    const nums = [...new Set((raw.match(/\[(\d+)\]/g) || []).map((x) => Number(x.slice(1, -1))))];
+    if (nums.length !== 1 || /\[\[/.test(raw)) { i--; continue; }
+    const src = refs.get(nums[0]);
+    if (!src || src.unverified || src.problem || src.section || !src.cite_as) { i--; continue; }
+    let text = raw.replace(/\s*\[\d+\]/g, "").replace(/\*\*|\*/g, "").replace(/\\([\\`*_{}[\]()#+\-.!"'])/g, "$1")
+      .replace(/[ \t]+/g, " ").trim();
+    const ends = text.match(/^["“«](.*)["”»]$/s);       // modelin bloğa koyduğu tırnak (kartın kendi tırnağı var)
+    if (ends && !/["“”«»]/.test(ends[1])) text = ends[1].trim();
+    if (!text || text.split(/\s+/).length > CARD_MAX_WORDS) { i--; continue; }
+    let meal = "";
+    if (src.library === "kuran") {                       // âyet bloğunun altındaki satır: "… · Vakıf meali: “…”"
+      const next = lines.slice(i, i + 3).find((x) => x.trim());
+      const m = next && next.match(/meali:\s*(.+)$/);
+      if (m) meal = m[1].replace(/\s*\(\d[^)]*âyetler birlikte tercüme edilmiş\.\)\s*$/, "").trim();
+    }
+    out.push({ text: src.library === "kuran" ? quranText(text) : text, meal, src });   // sayfadaki gibi Türk hattı
+    i--;
+  }
+  return out;
+}
+
+function wrapLines(ctx, text, width) {
+  const out = [];
+  for (const para of text.split(/\n+/)) {
+    let line = "";
+    for (const word of para.split(/\s+/).filter(Boolean)) {
+      const next = line ? `${line} ${word}` : word;
+      if (line && ctx.measureText(next).width > width) { out.push(line); line = word; } else line = next;
+    }
+    if (line) out.push(line);
+  }
+  return out;
+}
+
+const ARABIC_ONLY = /^[؀-ۿݐ-ݿࢠ-ࣿﭐ-﷿ﹰ-﻿\s٠-٩﴾﴿.,:«»"'()-]+$/;
+const LATIN_SERIF = '"Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Noto Serif", serif';
+
+async function drawCard(canvas, item) {
+  const { w, h, pad } = CARD, inner = w - 2 * pad;
+  const quran = item.src.library === "kuran", arabic = ARABIC_ONLY.test(item.text);
+  const qFont = quran ? '"Sohbet Kuran"' : `"Sohbet Naskh", ${LATIN_SERIF}`;
+  try {
+    await Promise.all([document.fonts.load('600 44px "Ayinedar Ad"', "Âyinedâr"),
+      document.fonts.load(`40px ${qFont}`, item.text)]);
+  } catch { /* yedek yazı tipiyle çizilir */ }
+  const ctx = canvas.getContext("2d");
+  ctx.fillStyle = CARD.bg; ctx.fillRect(0, 0, w, h);
+  ctx.strokeStyle = CARD.line; ctx.lineWidth = 3; ctx.strokeRect(40, 40, w - 80, h - 80);
+  ctx.textBaseline = "alphabetic";
+  // alt kısım: kaynak satırları, sonra ad ve adres (aşağıdan yukarı yerleşir)
+  ctx.font = `30px ${LATIN_SERIF}`;
+  const cite = wrapLines(ctx, item.src.cite_as, inner);
+  const name = item.src.source_name || "";
+  const by = [name ? `Kaynak: ${name}` : "", item.meal && !/Vakf/.test(name) ? "Meal: Türkiye Diyanet Vakfı" : ""]
+    .filter(Boolean);
+  const brandY = h - pad - 4;
+  const citeTop = brandY - 96 - (cite.length * 42 + by.length * 36);
+  ctx.fillStyle = CARD.line; ctx.fillRect(pad, citeTop - 44, 120, 3);
+  ctx.textAlign = "left"; ctx.direction = "ltr";
+  let y = citeTop;
+  ctx.fillStyle = CARD.fg; ctx.font = `30px ${LATIN_SERIF}`;
+  for (const l of cite) { ctx.fillText(l, pad, y); y += 42; }
+  ctx.fillStyle = CARD.muted; ctx.font = `26px ${LATIN_SERIF}`;
+  for (const l of by) { ctx.fillText(l, pad, y); y += 36; }
+  ctx.fillStyle = CARD.accent; ctx.font = '600 44px "Ayinedar Ad", ' + LATIN_SERIF;
+  ctx.fillText("Âyinedâr", pad, brandY);
+  ctx.fillStyle = CARD.muted; ctx.font = `28px ${LATIN_SERIF}`; ctx.textAlign = "right";
+  ctx.fillText(CARD.instagram ? `${CARD.site} · ${CARD.instagram}` : CARD.site, w - pad, brandY);
+  // söz: üstteki tırnaktan kaynak çizgisine kadar sığan en büyük boy
+  ctx.fillStyle = CARD.accent; ctx.textAlign = "left"; ctx.direction = "ltr";
+  ctx.font = `140px ${LATIN_SERIF}`; ctx.fillText("“", pad - 8, pad + 110);
+  const top = pad + 150, bottom = citeTop - 90;
+  const layout = (size) => {
+    ctx.font = `${size}px ${qFont}`;
+    const q = wrapLines(ctx, item.text, inner), qLead = Math.round(size * (quran || arabic ? 1.85 : 1.42));
+    let m = [], mSize = Math.max(26, Math.round(size * 0.62)), mLead = Math.round(mSize * 1.42);
+    if (item.meal) { ctx.font = `${mSize}px ${LATIN_SERIF}`; m = wrapLines(ctx, item.meal, inner); }
+    return { size, q, qLead, m, mSize, mLead, height: q.length * qLead + (m.length ? 36 + m.length * mLead : 0) };
+  };
+  let fit = null;
+  for (let size = quran || arabic ? 66 : 60; size >= 26; size -= 2) { fit = layout(size); if (fit.height <= bottom - top) break; }
+  y = top + Math.max(0, (bottom - top - fit.height) / 2) + fit.qLead * 0.8;
+  ctx.fillStyle = CARD.fg; ctx.font = `${fit.size}px ${qFont}`;
+  if (quran || arabic) { ctx.direction = "rtl"; ctx.textAlign = "right"; } else { ctx.direction = "ltr"; ctx.textAlign = "left"; }
+  for (const l of fit.q) { ctx.fillText(l, quran || arabic ? w - pad : pad, y); y += fit.qLead; }
+  if (fit.m.length) {
+    y += 36 - fit.qLead + fit.mLead;
+    ctx.direction = "ltr"; ctx.textAlign = "left"; ctx.fillStyle = CARD.muted; ctx.font = `italic ${fit.mSize}px ${LATIN_SERIF}`;
+    for (const l of fit.m) { ctx.fillText(l, pad, y); y += fit.mLead; }
+  }
+}
+
+function showCard() {
+  cardItems = cardQuotes(shareTurn);
+  const none = !cardItems.length;
+  $("kart-yok").hidden = !none;
+  $("kart-alan").hidden = none;
+  if (none) return;
+  cardAt = Math.min(cardAt, cardItems.length - 1);
+  const pick = $("kart-secim");
+  pick.innerHTML = "";
+  pick.hidden = cardItems.length < 2;
+  cardItems.forEach((it, i) => {
+    const label = el("label", "");
+    const r = el("input", ""); r.type = "radio"; r.name = "kart"; r.checked = i === cardAt;
+    r.addEventListener("change", () => { cardAt = i; drawCard($("kart"), cardItems[cardAt]); });
+    const words = it.text.split(/\s+/);
+    label.append(r, el("span", "", esc(words.slice(0, 9).join(" ") + (words.length > 9 ? "…" : ""))));
+    pick.append(label);
+  });
+  $("kart-paylas").hidden = !(navigator.canShare && navigator.canShare({ files: [new File([""], "a.png", { type: "image/png" })] }));
+  drawCard($("kart"), cardItems[cardAt]);
+}
+
+function cardFile() {
+  return new Promise((ok, fail) => $("kart").toBlob((b) => (b ? ok(new File([b], "ayinedar-alinti.png",
+    { type: "image/png" })) : fail(new Error("Görsel hazırlanamadı."))), "image/png"));
+}
+
+$("kart-paylas").addEventListener("click", async () => {
+  try {
+    const file = await cardFile();
+    track("paylasim-instagram");
+    await navigator.share({ files: [file] });
+    shareStatus("Instagram'ı seçip görseli paylaşabilirsiniz.");
+  } catch (e) { if (e.name !== "AbortError") shareStatus(e.message, true); }
+});
+$("kart-indir").addEventListener("click", async () => {
+  try {
+    const file = await cardFile(), a = document.createElement("a");
+    a.href = URL.createObjectURL(file); a.download = file.name;
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    track("paylasim-instagram");
+    shareStatus("Görsel indirildi. Instagram'da gönderi ya da hikâye olarak paylaşabilirsiniz.");
+  } catch (e) { shareStatus(e.message, true); }
 });
 
 // Ayarlar › Konuşmalar: hesabın açtığı bağlantılar
@@ -1345,6 +1542,13 @@ function startShared() {
   $("paylasim-marka").hidden = false;
   $("paylasim-serit").hidden = false;
   $("paylasim-alt").hidden = false;
+  $("paylasim-marka").href = `${P}?k=paylasim`;
+  $("paylasim-sor").addEventListener("submit", (ev) => {        // S24 (3): sohbet açılır, soru kutuda hazır
+    ev.preventDefault();
+    const text = $("paylasim-soru").value.trim().slice(0, PREFILL_MAX);
+    try { if (text) sessionStorage.setItem(PREFILL, text); } catch { /* yok */ }
+    location.href = `${P}?k=paylasim`;
+  });
   $("paylasim-bildir").addEventListener("click", async () => {
     const b = $("paylasim-bildir"), note = $("paylasim-bildir-durum");
     b.disabled = true;
@@ -2718,6 +2922,10 @@ async function start() {
   }
   await resumePending();
   if (busy) return;
+  if (arrival && !els.input.value) {            // S24 (3): dolu açılan soru kutusu, gönderilmez
+    els.input.value = arrival; grow(); els.input.focus();
+    return;
+  }
   if (location.hash === "#tanitim") startTour();
   else if (!state.tourSeen) setTimeout(() => { if (!busy) showTourNotice(); }, 700);   // sayfa yerleşsin, sonra gelsin
 }
@@ -2745,4 +2953,55 @@ if ("serviceWorker" in navigator) navigator.serviceWorker.register(`${P}sw.js`, 
   });
 }
 
+// S24 (3): geliş işareti (`?k=ig|wa|paylasim`, kişisiz sayılır, S26) ve dolu soru kutusu (`?q=…` ya da paylaşılan
+// sayfanın kutusundan sessionStorage; soru gönderilmez, okuyucu "Sor"a basar). İkisi de adresten hemen silinir.
+const ARRIVALS = ["ig", "wa", "paylasim"], PREFILL = "sohbet-dolu-soru", PREFILL_MAX = 500;
+function readArrival() {
+  const q = new URLSearchParams(location.search);
+  if (ARRIVALS.includes(q.get("k"))) track(`gelis-${q.get("k")}`);
+  let text = (q.get("q") || "").trim().slice(0, PREFILL_MAX);
+  try {
+    const kept = sessionStorage.getItem(PREFILL);
+    if (kept) { text = text || kept; sessionStorage.removeItem(PREFILL); }
+  } catch { /* yok */ }
+  if (q.has("k") || q.has("q")) {
+    q.delete("k"); q.delete("q");
+    const rest = q.toString();
+    history.replaceState(null, "", location.pathname + (rest ? `?${rest}` : "") + location.hash);
+  }
+  return text;
+}
+
+// S24 (4): Instagram, Facebook gibi uygulamaların kendi içindeki tarayıcı. Google orada girişe izin vermez, ana
+// ekrana eklenemez: şerit tarayıcıda açmanın yolunu söyler (Android'de Chrome'a geçiren bağlantı, iPhone'da menü).
+// Kapatılırsa o sekmede yeniden çıkmaz. Giriş sayfası aynı notu sunucuda yazar (`sohbet_hesap.in_app`).
+const IN_APP = /Instagram|FBAN|FBAV|FB_IAB|FBIOS|Snapchat|TikTok|musical_ly|BytedanceWebview|\bLine\/|Twitter/i;
+function inAppBanner() {
+  const ua = navigator.userAgent;
+  if (!IN_APP.test(ua)) return;
+  try { if (sessionStorage.getItem("uygulama-ici-kapali")) return; } catch { /* yok */ }
+  track("uygulama-ici");
+  const where = /Instagram/i.test(ua) ? "Instagram'ın" : /FBAN|FBAV|FB_IAB|FBIOS/.test(ua) ? "Facebook'un"
+    : "bir uygulamanın";
+  const android = /Android/i.test(ua);
+  $("uygulama-ici-yazi").textContent = `Bu sayfa ${where} içinde açıldı. Google ile giriş ve ana ekrana ekleme burada `
+    + (android ? "çalışmayabilir. Sayfayı tarayıcıda açabilirsiniz." : "çalışmayabilir. Sağ üstteki \u22ef menüsünden "
+    + "\u201cTarayıcıda aç\u201d ya da \u201cSafari'de aç\u201d deyin.");
+  const open = $("uygulama-ici-ac");
+  if (android) {
+    const here = location.href.replace(/^https?:\/\//, "");
+    open.href = `intent://${here}#Intent;scheme=https;package=com.android.chrome;`
+      + `S.browser_fallback_url=${encodeURIComponent(location.href)};end`;
+    open.hidden = false;
+    open.addEventListener("click", () => track("tarayicida-ac"));
+  }
+  $("uygulama-ici-kapat").addEventListener("click", () => {
+    $("uygulama-ici").hidden = true;
+    try { sessionStorage.setItem("uygulama-ici-kapali", "1"); } catch { /* yok */ }
+  });
+  $("uygulama-ici").hidden = false;
+}
+
+const arrival = readArrival();
+inAppBanner();
 if (SHARED) startShared(); else start();

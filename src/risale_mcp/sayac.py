@@ -50,7 +50,12 @@ EVENTS = {"panel-acildi": "Kaynaklar paneli açıldı", "kaynak-acildi": "Kaynak
           "turkcesi": "\"Türkçesi\"", "kopyalama": "Kopyalama", "ornek-soru": "Örnek soru",
           "paylasim-baglanti": "Paylaşım bağlantısı oluşturuldu", "paylasim-kopyala": "Paylaşım bağlantısı kopyalandı",
           "paylasim-sistem": "Cihazın paylaş menüsü", "paylasilan-acildi": "Paylaşılan sayfa açıldı",
-          "yarida-kapatma": "Cevap bitmeden sayfa kapandı"}
+          "yarida-kapatma": "Cevap bitmeden sayfa kapandı",
+          # S24: WhatsApp ve Instagram kartı, gelinen yer (`?k=`), uygulama içi tarayıcı
+          "paylasim-whatsapp": "WhatsApp'ta paylaşıldı", "paylasim-instagram": "Instagram kartı paylaşıldı ya da indirildi",
+          "gelis-ig": "Instagram'dan geliş", "gelis-wa": "WhatsApp'tan geliş",
+          "gelis-paylasim": "Paylaşılan sayfadan \"Siz de sorun\"", "uygulama-ici": "Uygulama içi tarayıcıda açıldı",
+          "tarayicida-ac": "\"Tarayıcıda açın\""}
 
 
 def today(now: float | None = None) -> str:

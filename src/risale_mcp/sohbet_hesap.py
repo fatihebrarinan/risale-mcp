@@ -749,6 +749,7 @@ input[readonly] { color: var(--muted); } .small { font-size: .82rem; }
 a.google { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 14px 0 0; padding: 10px;
   border: 1px solid #747775; border-radius: 8px; background: #fff; color: #1f1f1f; font-weight: 600; text-decoration: none; }
 a.google:hover { background: #f2f2f2; }
+.uyari { margin: 14px 0 0; padding: 8px 12px; border-radius: 8px; background: #fff1c2; color: #3b2f20; font-size: .86rem; line-height: 1.45; }
 .ya-da { display: flex; align-items: center; gap: 10px; margin: 14px 0 0; font-size: .82rem; }
 .ya-da::before, .ya-da::after { content: ""; flex: 1; border-top: 1px solid var(--line); }
 
@@ -1071,6 +1072,18 @@ belirlersiniz.</p>
 </form>
 <p class="gecis">Parolanızı hatırladınız mı? <a href="{p}giris">Giriş yapın</a></p>"""
 
+# S24 (4): uygulamaların kendi içindeki tarayıcı (Instagram, Facebook…): Google orada girişi reddeder
+# ("disallowed_useragent"). Algılanırsa Google düğmesinin üstünde not; sohbet sayfasında aynısını `sohbet.js` yapar.
+IN_APP = re.compile(r"Instagram|FBAN|FBAV|FB_IAB|FBIOS|Snapchat|TikTok|musical_ly|BytedanceWebview|\bLine/|Twitter", re.I)
+IN_APP_NOTE = ('<p class="uyari">Bu sayfayı bir uygulamanın (Instagram, Facebook…) içinde açtınız. Google bu '
+               'pencerelerde girişe izin vermeyebilir. E-postayla girebilir ya da sayfayı tarayıcıda açabilirsiniz: '
+               'sağ üstteki menüden \u201cTarayıcıda aç\u201d.</p>')
+
+
+def in_app(agent: str | None) -> bool:
+    return bool(agent and IN_APP.search(agent))
+
+
 # S18: Google düğmesi (Google'ın marka kılavuzundaki "G" ve "Google ile devam et"); betik yok, düz bağlantı
 GOOGLE_BUTTON = """<a class="google" href="{p}google{query}"><svg viewBox="0 0 48 48" width="18" height="18" aria-hidden="true">\
 <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>\
@@ -1174,11 +1187,12 @@ def build_app(store: Store, mailer, config: Config = Config(), limiter: IpLimite
     def user(request: Request) -> str | None:
         return store.check(request.cookies.get(COOKIE))
 
-    def google_button(next_: str = "") -> str:
+    def google_button(next_: str = "", request: Request | None = None) -> str:
         if not config.google:
             return ""
         query = "?" + urlencode({"next": next_}) if next_ and next_ != p else ""
-        return GOOGLE_BUTTON.format(p=p, query=esc(query))
+        note = IN_APP_NOTE if request is not None and in_app(request.headers.get("user-agent")) else ""
+        return note + GOOGLE_BUTTON.format(p=p, query=esc(query))
 
     def register_intro() -> str:
         return REGISTER_INTRO_GOOGLE if config.google else REGISTER_INTRO
@@ -1210,7 +1224,7 @@ def build_app(store: Store, mailer, config: Config = Config(), limiter: IpLimite
 
         def fail(text: str, status: int = 400):
             response = shell("Giriş", LOGIN.format(p=p, name=esc(config.name), email="", next=esc(p), message=err(text),
-                                                   google=google_button()), status, intro=True)
+                                                   google=google_button(request=request)), status, intro=True)
             response.delete_cookie(GOOGLE_COOKIE, path=p)
             return response
 
@@ -1303,7 +1317,7 @@ def build_app(store: Store, mailer, config: Config = Config(), limiter: IpLimite
             count(request, "sohbet:acilis")
             if home_page and getattr(home_page, "guests", False):    # S17.2: hesap açmadan doğrudan sohbet
                 return home_page(request, None)
-            return shell("Hesap", REGISTER.format(p=p, message="", email="", google=google_button(),
+            return shell("Hesap", REGISTER.format(p=p, message="", email="", google=google_button(request=request),
                                                   intro=register_intro()), intro=True)
         if home_page:
             return home_page(request, email)
@@ -1317,56 +1331,60 @@ def build_app(store: Store, mailer, config: Config = Config(), limiter: IpLimite
             msg = '<p class="ok">Oturum kapatıldı.</p>' if request.query_params.get("cikis") else ""
             next_ = safe_next(request.query_params.get("next"))
             return shell("Giriş", LOGIN.format(p=p, name=esc(config.name), message=msg, email="", next=esc(next_),
-                                               google=google_button(next_)), intro=True)
+                                               google=google_button(next_, request)), intro=True)
         form = await request.form()
         email, password = str(form.get("email", ""))[:200], str(form.get("password", ""))
         ok, error = store.login(email, password)
         if not ok:
             next_ = safe_next(str(form.get("next", "")))
             return shell("Giriş", LOGIN.format(p=p, name=esc(config.name), message=err(error), email=esc(email),
-                                               next=esc(next_), google=google_button(next_)), 401, intro=True)
+                                               next=esc(next_), google=google_button(next_, request)), 401, intro=True)
         return signed_in(RedirectResponse(safe_next(str(form.get("next", ""))), status_code=303), email, request)
 
-    def entry_page(reset: bool, message: str = "", email: str = "", status: int = 200) -> HTMLResponse:
+    def entry_page(reset: bool, message: str = "", email: str = "", status: int = 200,
+                   request: Request | None = None) -> HTMLResponse:
         if reset:
             return shell("Parola", RESET.format(p=p, message=message, email=esc(email)), status, intro=True)
-        return shell("Hesap", REGISTER.format(p=p, message=message, email=esc(email), google=google_button(),
+        return shell("Hesap", REGISTER.format(p=p, message=message, email=esc(email), google=google_button(request=request),
                                               intro=register_intro()), status,
                      intro=True)
 
     async def send_code(request: Request, reset: bool):
         """S16.3: kayıt (`reset` yanlış) ve parola yenileme aynı gönderimi kullanır; kapıları ayrıdır."""
+        def entry(*args, **kwargs) -> HTMLResponse:          # S24 (4): Google notu isteğin tarayıcısına göre
+            return entry_page(*args, request=request, **kwargs)
+
         if request.method == "GET":
             count(request, "sohbet:parola" if reset else "sohbet:kayit")
-            return entry_page(reset)
+            return entry(reset)
         form = await request.form()
         email = norm_email(str(form.get("email", ""))[:200])
         if not EMAIL.match(email):
-            return entry_page(reset, err("Geçerli bir e-posta adresi yazın."), email, 400)
+            return entry(reset, err("Geçerli bir e-posta adresi yazın."), email, 400)
         exists = store.exists(email)
         if exists and not reset:                         # S16.3: kayıtlı adrese kayıt kodu gitmez
-            return entry_page(False, f'<p class="err">Bu hesap zaten kayıtlı, lütfen <a href="{p}giris">giriş '
+            return entry(False, f'<p class="err">Bu hesap zaten kayıtlı, lütfen <a href="{p}giris">giriş '
                                      f'yapın</a>. Parolanızı unuttuysanız <a href="{p}parola">yenileyin</a>.</p>',
                               email, 409)
         if reset and not exists:
-            return entry_page(True, f'<p class="err">Bu adresle kayıtlı bir hesap yok. <a href="{p}kayit">Hesap '
+            return entry(True, f'<p class="err">Bu adresle kayıtlı bir hesap yok. <a href="{p}kayit">Hesap '
                                     f'oluşturun</a>.</p>', email, 404)
         if not limiter.allow(client_ip(request)):
-            return entry_page(reset, err("Bu bağlantıdan çok kod istendi. Bir saat sonra yeniden deneyin."), email, 429)
+            return entry(reset, err("Bu bağlantıdan çok kod istendi. Bir saat sonra yeniden deneyin."), email, 429)
         sent_at = time.time()
         try:
             code, existing = store.new_code(email, config.daily_codes, now=sent_at)
         except TooSoon as e:                             # kod zaten gönderilmiş: kod sayfası açık kalsın
             return code_page(email, err(str(e)), 429, reset=reset)
         except Refused as e:
-            return entry_page(reset, err(str(e)), email, 429)
+            return entry(reset, err(str(e)), email, 429)
         subject, text = code_message(config, code, existing)
         try:
             mail_id = await asyncio.to_thread(mailer.send, email, subject, text) or ""   # olay döngüsünü tıkamasın
         except Exception:                                # servis hatası: kullanıcıya sade ileti, ayrıntı günlükte
             import logging
             logging.exception("sohbet: doğrulama e-postası gönderilemedi")
-            return entry_page(reset, err("E-posta şu an gönderilemedi. Biraz sonra yeniden deneyin."), email, 502)
+            return entry(reset, err("E-posta şu an gönderilemedi. Biraz sonra yeniden deneyin."), email, 502)
         return code_page(email, mail_id=mail_id, sent_at=sent_at, reset=reset)
 
     async def register(request: Request):

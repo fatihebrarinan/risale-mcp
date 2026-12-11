@@ -378,6 +378,12 @@ def test_google_button_only_when_configured(client, google):
     for page in ("/sohbet/giris", "/sohbet/kayit"):
         text = c.get(page).text
         assert 'href="/sohbet/google"' in text and "Google ile devam et" in text and "accounts.google" not in text
+        assert "uygulamanın" not in text
+    # S24 (4): Instagram'ın içindeki tarayıcıda Google düğmesinin üstünde not (düğme kalır)
+    insta = "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/131 Mobile Instagram 350.0.0"
+    for page in ("/sohbet/giris", "/sohbet/kayit"):
+        text = c.get(page, headers={"user-agent": insta}).text
+        assert "uygulamanın (Instagram, Facebook…) içinde" in text and "Google ile devam et" in text
 
 
 def test_google_creates_account_and_signs_in(google, store):
