@@ -532,7 +532,7 @@ Kod, veri ve belgeler yerinde durur; ileride bir heyet çıkarsa altyapı hazır
   Ölçüt: çizelgeyle V3 gizlenen metnin nüktelerinden daha çoğunu yakalıyor mu.
 ## Biten (özet)
 
-- S24 Paylaşım menüsü ve Instagram'dan sohbete yol (2026-12-11, dalda): cevabın altında "Bu cevabı paylaş"; pencerede
+- S24 Paylaşım menüsü ve Instagram'dan sohbete yol (2026-12-11, yayında 9902d28): cevabın altında "Bu cevabı paylaş"; pencerede
   bağlantı, WhatsApp (soru ve `?k=wa`'lı bağlantıyla) ve Instagram alıntı kartı (denetlenmiş birebir söz ve kaynağı,
   tarayıcıda çizilir); paylaşılan sayfada soru kutulu "Siz de sorun"; `?q=` ile dolu soru kutusu, `?k=ig|wa|paylasim`
   kişisiz sayılır; uygulama içi tarayıcıda "tarayıcıda açın" şeridi ve giriş sayfasında not. Telefonda (Instagram'ın
