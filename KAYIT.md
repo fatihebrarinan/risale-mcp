@@ -576,6 +576,12 @@ ve sırası `docs/tefsir-pilot-degerlendirme.md` "Nihai adım listesi"nde.
   düşünmede Beyzâvî'nin sözü Râzî'ye (G1), kredi kartına kendi ağzından hüküm (G24). Hatalar yazma turunda.
 - **Karar** (kullanıcı, 2026-12-11): kısa cevap = yeni not + düşünme açık, izinli hesapta açılır. Ön arama kodu
   `SHORT_PREFETCH` ile kapalı durur.
+- **Bugünkü cevap, düşünme açık ve kapalı** (2026-12-11, kısa not yok, tek okuyucu, koşular adsız; döküm
+  `data/interim/golden/20261211-223945-…+kapali…`): toplam medyan 68 → 49 sn, ilk metin 40 → 19 sn, tur 6 → 7, cevap
+  ≈980 → ≈1.050 kelime. 12 soruda iyi/zayıf/başarısız 9/2/1 → 6/5/1; okunmayana dayanma ve yanlış nispet 5 → 7,
+  yanlış okuma 3 → 6, bozuk Türkçe 2 → 6, eksik öz 3 → 6 (G2'de rivayet Hz. Âişe'ye kendiliğinden bağlandı). Sonuç:
+  okuma hataları nottan değil kapalı düşünmeden; düşünme açık kalır. İki koşuda da G24 başarısız (kredi kartına
+  kendi ağzından hüküm): düşünmeden bağımsız, ayrı iş.
 - **Ayrıca bulunan:** atıf denetimi alıntının okunan metinde geçtiğine bakıyor, verilen numaranın o metne ait
   olduğuna bakmıyor (G1'de Beyzâvî'nin sözü Râzî'nin numarasıyla geçti, "doğrulanamayan 0").
 
