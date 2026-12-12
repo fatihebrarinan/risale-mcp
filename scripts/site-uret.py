@@ -60,6 +60,7 @@ Sonra: scripts/yayin.sh risale-kod --not "<iş>" (önizleme de onunla gider: lab
 - Dışarıya istek yok kuralı sürer: "WhatsApp'ta paylaş" yalnız tıklanınca açılan bir bağlantıdır.
 """
 
+import functools
 import hashlib
 import html
 import json
@@ -311,6 +312,12 @@ def _items(lines: list[str], marker: str) -> list[str]:
 
 # ---- sayfa iskeleti -------------------------------------------------------------------------------------------
 
+@functools.cache
+def cati_image_version() -> str:
+    """S28.5: çatının paylaşım resmi adresinde içeriğinin özetiyle (sosyal ağlar resmi adresine göre önbellekte tutar)."""
+    return "?v=" + hashlib.sha256((CATI / IMAGE.lstrip("/")).read_bytes()).hexdigest()[:10]
+
+
 def og_block(title: str, description: str, path: str, lang: str = "tr", kind: str = "website",
              cati: bool = False) -> str:
     base = CATI_BASE if cati else BASE
@@ -322,7 +329,7 @@ def og_block(title: str, description: str, path: str, lang: str = "tr", kind: st
         alt = ("Risale-i Nur MCP: Risale-i Nur, Hadis, Tefsir ve Klasik Eserler eklentileri" if lang == "tr"
                else "Risale-i Nur MCP: the Risale-i Nur, hadith, tafsir and classical works connectors")
     tags = [("og:type", kind), ("og:site_name", "Âyinedâr" if cati else "Risale-i Nur MCP"), ("og:title", title),
-            ("og:description", description), ("og:url", base + path), ("og:image", base + IMAGE),
+            ("og:description", description), ("og:url", base + path), ("og:image", base + IMAGE + (cati_image_version() if cati else "")),
             ("og:image:width", "1200"), ("og:image:height", "630"), ("og:image:alt", alt),
             ("og:locale", "tr_TR" if lang == "tr" else "en_US")]
     lines = [f'<meta property="{k}" content="{html.escape(v)}">' for k, v in tags]
@@ -419,7 +426,7 @@ def nav_html(current: str = "", en: str = "/en/") -> str:
 HEAD_CATI = """<link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<meta name="theme-color" content="#1d4d3c">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f9f8f4"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#141411">
 <link rel="stylesheet" href="/style.css?v={v}">
 <link rel="stylesheet" href="/ayinedar.css?v={v}">"""
 
@@ -628,7 +635,7 @@ def cati_head(text: str, path: Path) -> str:
     Başka betiğin ürettiği sayfa da (isarat-usul) böyle düzelir."""
     text = text.replace(OLD_ICONS, '<link rel="icon" href="/icon.svg" type="image/svg+xml">\n'
                                    '<link rel="apple-touch-icon" href="/apple-touch-icon.png">\n'
-                                   '<meta name="theme-color" content="#1d4d3c">')
+                                   '<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f9f8f4"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#141411">')
     text = re.sub(r"(<title>.*?) · Risale-i Nur MCP</title>", r"\1 · Âyinedâr</title>", text, count=1)
     if "/ayinedar.css" not in text:
         text = re.sub(r'(<link rel="stylesheet" href="/style.css\?v=\d+">)',

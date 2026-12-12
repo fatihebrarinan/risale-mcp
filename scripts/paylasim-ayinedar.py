@@ -2,7 +2,8 @@
 
     uv run --no-project --with playwright python scripts/paylasim-ayinedar.py [sohbet] [cati]
 
-Şablonlar `scripts/paylasim-*.html`; simge ve ad yazısı `site-ayinedar/`'dan.
+Şablonlar `scripts/paylasim-*.html`; simge ve yazı tipleri ortak tasarımdan (`tasarim/`, S28.5). Brave yoksa
+Playwright'ın kendi Chromium'u (`python -m playwright install chromium-headless-shell`).
 """
 import asyncio
 import sys
@@ -17,7 +18,8 @@ CARDS = {"sohbet": (ROOT / "scripts/paylasim-sohbet.html", ROOT / "src/risale_mc
 
 async def main(names: list[str]) -> None:
     async with async_playwright() as pw:
-        browser = await pw.chromium.launch(executable_path="/usr/bin/brave-browser")
+        brave = Path("/usr/bin/brave-browser")
+        browser = await pw.chromium.launch(executable_path=str(brave) if brave.exists() else None)
         page = await browser.new_page(viewport={"width": 1200, "height": 630})
         for name in names:
             source, out = CARDS[name]

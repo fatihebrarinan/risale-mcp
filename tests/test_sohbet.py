@@ -484,6 +484,11 @@ def test_web_routes(library, tmp_path):
     assert font.status_code == 200 and font.headers["content-type"] == "font/woff2"
     assert web.get("/sohbet/static/tasarim/ayinedar.css").headers["content-type"].startswith("text/css")
     assert "static/tasarim/ayinedar.css" in page.text
+    # S28.5: simgelerin ve paylaşım resminin adresi sürümlü (bir yıl önbellekte kalırlar)
+    v = sohbet.sohbet_hesap.image_version()
+    assert "static/icon-kucuk.svg?v=" in page.text
+    assert web.get(f"/sohbet/static/paylasim.jpg?v={v}").headers["content-type"] == "image/jpeg"
+    assert web.get(f"/sohbet/static/favicon.ico?v={v}").headers["content-type"] == "image/x-icon"
     assert web.get("/sohbet/static/../sohbet.py").status_code == 404
     for bad in ("%2e%2e/sohbet.py", "fonts/%2e%2e/%2e%2e/sohbet.css", "fonts%2f..%2f..%2fsohbet.css", "ornek.html", "fonts"):
         assert web.get(f"/sohbet/static/tasarim/{bad}").status_code == 404, bad

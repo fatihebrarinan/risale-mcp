@@ -35,7 +35,7 @@ def test_font_files_present():
 
 def test_logos_transparent():
     """Logo zemine bağlı değil: zemin renginde çizgi ya da maske yok, kapak yazıları evenodd delik."""
-    names = {p.name for p in (OUT / "simge").glob("*.svg")}
+    names = {p.name for p in (OUT / "simge").glob("*.svg")} - set(tasarim.icons())   # zeminli simgeler ayrı denetlenir
     for kind in ("simge", "simge-16px", "yatay", "alt-alta"):
         for theme in ("acik", "koyu"):
             assert f"{kind}-{theme}.svg" in names
@@ -44,6 +44,20 @@ def test_logos_transparent():
         assert "BG" not in svg and "<mask" not in svg and "<text" not in svg and "<rect" not in svg, name
         if not name.startswith("simge-16px"):
             assert 'fill-rule="evenodd"' in svg, name
+
+
+def test_icons_in_sync():
+    """S28.5: sekme ve uygulama simgeleri simge dosyalarından üretilir (`tasarim simgeler`); sekme simgesi zeminsiz,
+    temaya göre açık ya da koyu, öbürleri kum zeminli; çatı ve sohbet aynı sekme simgesini taşır."""
+    icons = tasarim.icons()
+    for name, text in icons.items():
+        assert (OUT / "simge" / name).read_text(encoding="utf-8") == text, f"{name} eski: python -m risale_mcp.tasarim simgeler"
+    assert "<rect" not in icons["sekme.svg"] and "prefers-color-scheme:dark" in icons["sekme.svg"]
+    kum = tasarim.PALETTE["acik"]["soft"]
+    assert all(f'fill="{kum}"' in t for n, t in icons.items() if n != "sekme.svg")
+    root = OUT.parent
+    for copy in ("site-ayinedar/icon.svg", "site-ayinedar/icon-kucuk.svg", "src/risale_mcp/sohbet_assets/icon-kucuk.svg"):
+        assert (root / copy).read_text(encoding="utf-8") == icons["sekme.svg"], f"{copy} eski: scripts/ikon-ayinedar.sh"
 
 
 def test_arabic_font_renamed_and_kasra_mapped():

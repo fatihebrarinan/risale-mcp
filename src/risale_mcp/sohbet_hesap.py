@@ -905,16 +905,33 @@ footer a {{ color: inherit; }}
 
 # S13.15.4 (3): PWA. Ana ekrana eklenen uygulama; servis çalışanı yalnız sayfa açılışlarına karışır, bağlantı yoksa
 # "çevrimdışısınız" sayfasını gösterir. Soru, cevap, metin ve API önbelleğe alınmaz (eski bir cevap güncel görünmesin).
-THEME = "#1d4d3c"
+# S28.5: tarayıcı çubuğu sayfanın zemini (açık ve koyu); telefona eklenen uygulamanın rengi açık zemin
+THEME = "#f9f8f4"
+# S28.5: simgeler ve paylaşım resmi bir yıl önbellekte kalır (`sohbet.asset`): adresleri içeriklerinin özetini taşır,
+# resim değişince adres de değişir.
+IMAGES = ("favicon.ico", "icon-kucuk.svg", "apple-touch-icon.png", "icon-192.png", "icon-512.png", "icon-maskable-512.png",
+          "paylasim.jpg")
+
+
+@functools.cache
+def image_version() -> str:
+    h = hashlib.sha256()
+    for name in IMAGES:
+        h.update((ASSETS / name).read_bytes())
+    return h.hexdigest()[:10]
+
+
+THEME_META = ('<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f9f8f4">'
+              '<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#141411">')
 SW_VERSION = "1"
 
 
 def manifest(config: "Config") -> dict:
     p = config.prefix
-    icon = lambda name, size, purpose="any": {"src": f"{p}static/{name}", "sizes": f"{size}x{size}",
+    icon = lambda name, size, purpose="any": {"src": f"{p}static/{name}?v={image_version()}", "sizes": f"{size}x{size}",
                                               "type": "image/png", "purpose": purpose}
     return {"name": f"{config.name} · Sohbet", "short_name": config.name, "id": p, "start_url": p, "scope": p,
-            "display": "standalone", "lang": "tr", "dir": "ltr", "background_color": "#fbfaf7", "theme_color": THEME,
+            "display": "standalone", "lang": "tr", "dir": "ltr", "background_color": THEME, "theme_color": THEME,
             "description": (DESCRIPTION_GENERAL if general_page()
                             else "Sorularınızı Bediüzzaman Said Nursî'nin eserlerinden, kaynağıyla cevaplayan yapay zekâ."),
             "icons": [icon("icon-192.png", 192), icon("icon-512.png", 512),
@@ -1000,7 +1017,7 @@ def head_links(config: "Config") -> str:
     ortak tasarımın stilinde, `tasarim_link`).
     Paylaşım kartı (Open Graph) bağlantı WhatsApp gibi yerlerde paylaşılınca görünür; resim tam adresle verilir."""
     p, title = html.escape(config.prefix), html.escape(f"{config.name} · Sohbet")
-    card = html.escape(f"{config.site}{config.prefix}static/paylasim.jpg")
+    card = html.escape(f"{config.site}{config.prefix}static/paylasim.jpg?v={image_version()}")
     description = DESCRIPTION_GENERAL if general_page() else DESCRIPTION
     return (f'<meta name="description" content="{html.escape(description)}">'
             f'<meta property="og:type" content="website"><meta property="og:locale" content="tr_TR">'
@@ -1008,10 +1025,10 @@ def head_links(config: "Config") -> str:
             f'<meta property="og:description" content="{html.escape(description)}">'
             f'<meta property="og:image" content="{card}"><meta property="og:image:width" content="1200">'
             f'<meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">'
-            f'<link rel="manifest" href="{p}manifest.webmanifest"><meta name="theme-color" content="{THEME}">'
-            f'<link rel="icon" href="{p}static/favicon.ico" sizes="any">'
-            f'<link rel="icon" href="{p}static/icon-kucuk.svg" type="image/svg+xml">'
-            f'<link rel="apple-touch-icon" href="{p}static/apple-touch-icon.png">')
+            f'<link rel="manifest" href="{p}manifest.webmanifest">{THEME_META}'
+            f'<link rel="icon" href="{p}static/favicon.ico?v={image_version()}" sizes="any">'
+            f'<link rel="icon" href="{p}static/icon-kucuk.svg?v={image_version()}" type="image/svg+xml">'
+            f'<link rel="apple-touch-icon" href="{p}static/apple-touch-icon.png?v={image_version()}">')
 
 
 @functools.cache

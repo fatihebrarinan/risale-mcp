@@ -21,12 +21,17 @@ değiştirilmeden). Bu modül tek kaynaktır; `tasarim/` klasörü buradan üret
 - **Logo:** `tasarim/simge/` saydam zeminli SVG'ler (S28.2'nin çizimi, `data/interim/ayinedar-logo/saydam/`):
   kapak yazıları kitapların içinde gerçek deliktir (evenodd), ad Fraunces'ten çizgiye çevrilmiştir; yazı tipi
   gerekmez, her zeminde ve her SVG okuyucusunda aynı görünür.
+- **Simgeler** (S28.5, kullanıcının kararları 2026-12-12): sekmede zeminsiz simge, tarayıcının temasına göre açık ya da
+  koyu sürümüyle (`simge/sekme.svg`, 16 piksel çizimi); SVG simgeyi tanımayanlar (ICO) ve telefona eklenen uygulama
+  (Apple, PWA) kum zeminli kare (`*-kum*.svg`, zemin `--ay-soft`). Bunları `icons()` simge dosyalarından üretir
+  (`python -m risale_mcp.tasarim simgeler`); PNG ve ICO'yu `scripts/ikon-ayinedar.sh` çizer.
 """
 from __future__ import annotations
 
 import argparse
 import hashlib
 import io
+import re
 import sys
 import urllib.request
 from pathlib import Path
@@ -387,6 +392,49 @@ def _rename(font, family: str) -> None:
             raise SystemExit(f"ayrılmış ad kaldı: name {rec.nameID} {rec.toUnicode()!r}")
 
 
+# --- simgeler (S28.5) ---------------------------------------------------------------------------------------------
+
+def _inner(name: str, suffix: str = "") -> str:
+    """Simge dosyasının içi (dış <svg> olmadan); aynı belgeye iki sürüm girerse kimlikler `suffix` ile ayrılır."""
+    text = (OUT / "simge" / f"{name}.svg").read_text(encoding="utf-8").strip()
+    text = re.sub(r"^<svg[^>]*>|</svg>$", "", text)
+    if suffix:
+        text = re.sub(r'(id="|url\(#)(\w+)', lambda m: m.group(1) + m.group(2) + suffix, text)
+    return text
+
+
+def _svg(body: str) -> str:
+    return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100">{body}</svg>\n'
+
+
+def _place(inner: str, scale: float) -> str:
+    off = 50 - 50 * scale
+    return f'<g transform="translate({off:.2f} {off:.2f}) scale({scale})">{inner}</g>'
+
+
+def icons() -> dict[str, str]:
+    """`tasarim/simge/` altına yazılan simgeler (ad → SVG metni; saf işlev, test dosyalarla karşılaştırır)."""
+    kum = PALETTE["acik"]["soft"]
+
+    def tile(src: str, scale: float, rx: int) -> str:
+        return _svg(f'<rect width="100" height="100" rx="{rx}" fill="{kum}"/>' + _place(_inner(src), scale))
+    tema = ("<style>.k{display:none}@media (prefers-color-scheme:dark){.a{display:none}.k{display:inline}}</style>"
+            f'<g class="a">{_place(_inner("simge-16px-acik"), .96)}</g>'
+            f'<g class="k">{_place(_inner("simge-16px-koyu", "k"), .96)}</g>')
+    return {"sekme.svg": _svg(tema),                                        # sekme: zeminsiz, temaya göre
+            "sekme-kum.svg": tile("simge-acik", .86, 18),                   # ICO 32–256 piksel
+            "sekme-kum-16px.svg": tile("simge-16px-acik", .90, 18),         # ICO 16 piksel
+            "uygulama-kum.svg": tile("simge-acik", .74, 0),                 # Apple (köşeleri kendisi yuvarlar)
+            "uygulama-kum-yuvarlak.svg": tile("simge-acik", .74, 22),       # PWA "any", icon.png
+            "uygulama-kum-maskable.svg": tile("simge-acik", .62, 0)}        # PWA "maskable": güvenli alan
+
+
+def write_icons() -> None:
+    for name, text in icons().items():
+        (OUT / "simge" / name).write_text(text, encoding="utf-8")
+    print(f"{len(icons())} simge yazıldı: tasarim/simge/")
+
+
 def build() -> None:
     from fontTools import subset
     from fontTools.ttLib import TTFont
@@ -432,16 +480,19 @@ def build() -> None:
     (OUT / "ayinedar.css").write_text(css(), encoding="utf-8")
     (OUT / "ornek.html").write_text(sample_page(), encoding="utf-8")
     print("ayinedar.css ve ornek.html yazıldı")
+    write_icons()
 
 
 def main(argv: list[str] | None = None) -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("komut", choices=["indir", "uret", "kontrast"])
+    ap.add_argument("komut", choices=["indir", "uret", "simgeler", "kontrast"])
     a = ap.parse_args(argv)
     if a.komut == "indir":
         download()
     elif a.komut == "uret":
         build()
+    elif a.komut == "simgeler":
+        write_icons()
     else:
         for theme, pal in PALETTE.items():
             for fg, bg in CONTRAST_PAIRS:

@@ -3787,7 +3787,7 @@ def _kipler_public(general: bool = False) -> list[dict]:
 def _asset_version() -> str:
     import hashlib
     h = hashlib.sha256()
-    for name in ("sohbet.js", "sohbet.css", "ornek-konusma.json", "ornek-konusma-genel.json"):
+    for name in ("sohbet.js", "sohbet.css", "ornek-konusma.json", "ornek-konusma-genel.json", *sohbet_hesap.IMAGES):
         h.update((ASSETS / name).read_bytes())
     for path in sorted((ASSETS / "tasarim").rglob("*")):     # S28.4: ortak tasarımın kopyası (scripts/site-uret.py)
         if path.is_file():

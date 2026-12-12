@@ -265,7 +265,9 @@ def test_security_headers_404_and_card(client):
     csp = r.headers["content-security-policy"]
     assert "script-src 'self'" in csp and "frame-ancestors 'none'" in csp and "unsafe-eval" not in csp
     assert r.headers["x-content-type-options"] == "nosniff" and r.headers["x-frame-options"] == "DENY"
-    assert 'property="og:image" content="https://risalemcp.com/sohbet/static/paylasim.jpg"' in r.text
+    # S28.5: resmin adresi içeriğinin özetini taşır (bir yıl önbellekte kalır, resim değişince adres de değişir)
+    card = f"/sohbet/static/paylasim.jpg?v={sh.image_version()}"
+    assert f'property="og:image" content="https://risalemcp.com{card}"' in r.text
     missing = client.get("/sohbet/olmayan-sayfa")
     assert missing.status_code == 404 and "Sayfa bulunamadı" in missing.text and "content-security-policy" in missing.headers
     api = client.get("/sohbet/api/olmayan")
