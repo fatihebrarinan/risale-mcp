@@ -83,8 +83,8 @@ Sıra kullanıcının kararıdır. Sıranın ve "Sıradaki"nin tarihli geçmiş 
 süren**. Biten adım buraya yazılmaz ("Son adım", "Önceki adım" yok): "Biten"e tek satır, ayrıntısı `KAYIT.md`'ye.
 Haber ve kararlar ilgili işin maddesine ya da "Bekleyen"e yazılır. `tests/test_planlar.py` denetler. Eski notlar
 `KAYIT.md` › "Sıradaki'nin notları".
-- **Şu an: S28.5** (yapıldı, kullanıcının bakmasını bekliyor; S28.4 ve S28.5'in master'a alınması ve yayını
-  kullanıcının onayını bekliyor). Sıra (2026-12-11):
+- **Şu an: S28.7** (S28.4, S28.5, S28.6 bitti ve yayında, 2026-12-12; S28.7 kullanıcının tasarım isteklerini
+  bekliyor). Sıra (2026-12-11):
   B22 (bitti) → S26 (bitti) → S24 (bitti) → S27 (bitti) → S13.19.6 (bitti) → S25 (2026-12-12 kalktı, "Dondurulan") →
   S28. E8 "Sonra"da.
 - **Kullanıcıdan beklenen:** Dört Yenilikler taslağı okunup yayımlanır (önizleme lab.ayinedar.org › Okumalar › Yazı taslakları; `python3
@@ -137,13 +137,13 @@ Haber ve kararlar ilgili işin maddesine ya da "Bekleyen"e yazılır. `tests/tes
     ve masa yapıldı** (yerelde): `oku-app.html`, `oku-usul.html`, masa şablonu ve D5 sayfalarının stili temel
     renklerde `--ay-*`, yazı tipleri ortak (`oku-veri.py` `tasarim/`'ı platforma kopyalar, masa `oku/tasarim/`'den
     alır); işlev renkleri (yapay zekâ mor, kaynak mavi, vurgu sarı) S28.7'ye kaldı. Girişin (`site_auth.py`) renkleri
-    paletten, yazı tipi sistemin (giriş sayfası girişin arkasındaki dosyaları yükleyemez). Kalan: master'a alma,
-    `yayin.sh site`, `sohbet`, platform ve masa yeniden kurulup `taslak` (önce `yayin.sh durum`).
+    paletten, yazı tipi sistemin (giriş sayfası girişin arkasındaki dosyaları yükleyemez). **Yayında** (2026-12-12:
+    `site`, `risale-kod`, `taslak`; platform, masa, giriş ve deneyler elle kurulup gönderildi).
   - S28.5 Simgeler ve paylaşım resimleri: favicon, PWA simgeleri; eklenti ve dizin simgeleri dizin başvuruları
     sonuçlanınca ("Sonra" › "Eklentilerin tam taşınması"). **Yapıldı** (2026-12-12, kullanıcının seçimleri: sekmede
     zeminsiz simge, ICO ve uygulama simgeleri kum zeminli, paylaşım kartı koyu zeytin, tarayıcı çubuğu sayfanın zemini;
     `4363bf7`, ayrıntı `KAYIT.md`). Çatıda ve sohbette, read. ve lab. simgeyi çatıdan alır. connect.'e dokunulmadı.
-    Kalan: kullanıcının bakması, master'a alma, `yayin.sh site`, `sohbet`.
+    **Yayında** (2026-12-12, `0c0430f`; sohbetin genel sayfası baş satırlarını iki kez yazıyordu, düzeldi).
   - S28.6 Instagram profil resmi (kullanıcının kararı, 2026-12-12: logo yeter, şablonlar "Sonra"ya). **Yapıldı**:
     `packaging/sosyal/profil-1080.png`, kum zeminli kare, çizim daire kırpmasının içinde (`tasarim.icons()`
     `profil-kum.svg`, `scripts/ikon-ayinedar.sh`). Kalan: kullanıcı hesaba yükler.

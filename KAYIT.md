@@ -548,6 +548,15 @@ ve sırası `docs/tefsir-pilot-degerlendirme.md` "Nihai adım listesi"nde.
 
 #### Kimlikli işler (2026-11-09'dan sonra)
 
+**S28.4–S28.6 yayında** (2026-12-12; kullanıcı: "mastera al ve yayınla"). Dal `worktree-s25-kapanis` master'a
+ileri sarıldı (`e4f3a42`). `yayin.sh site`, sonra `sohbet` durdu: sohbet dışında çalışan kod değişmişti
+(`local_only.py`, `site_auth.py`, `tasarim.py`), `risale-kod` ile gitti, araç çıktısında 97 çağrıda fark yok.
+`yayin.sh taslak` (bu akışla ilk gönderim). Platform `oku-veri.py --gonder`, masa şablonu (`d1-masa.py`, yalnız
+`ayet.html`), giriş (`masa-giris.py --gonder`) ve deneyler defteri `taslak-gonder.sh` ile. Canlıda simgeler ve kart
+depodakilerle bayt bayt aynı. Yayından sonra görüldü: sohbetin genel sayfası manifest, `theme-color` ve simge
+satırlarını hem şablondan hem `head_links`'ten iki kez yazıyordu (öncesi de öyleydi, S28.5'te iki ayrı sürümlü
+adres olunca simge iki kez inebilirdi). `head_links(icons=False)` ile düzeldi, `0c0430f`, `sohbet` ile gönderildi.
+
 **S28.6: Instagram profil resmi** (2026-12-12; kullanıcının kararı: "profil resmini yap, şablonları Sonra'ya al",
 çünkü logo yeter, gönderi ve hikâye şablonları ancak düzenli paylaşım yapılırsa gerekir). `packaging/sosyal/profil-1080.png`:
 uygulama simgesiyle aynı kum zeminli kare (`tasarim.icons()` › `profil-kum.svg`, ölçek 0.74). Logonun en uzak ucu
