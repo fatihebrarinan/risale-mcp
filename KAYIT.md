@@ -561,9 +561,16 @@ pano; çizimler ve betikler `data/interim/ayinedar-logo/s28-16px/tur*/`).
 - **Seçilen:** 9. tur "Ortalı, tek parıltı" (`tur9/out/tek-parilti-*.svg`): kapaklarda ortalı iki satır, noktada
   ince çerçeve ve tek küçük parıltı (ayna). 16 piksel sade hâli: sekiz darbe ve dolu nokta, yazı ve ayna yok. Renk
   geçici (lâcivert).
+- **Onuncu tur ve son seçim** (kullanıcının fikirleri): ortadaki ayna paletten bağımsız, her zaman gümüş (çerçeve
+  `#7c8694`, sır `#f4f6f9` → `#c9d0d9` → `#9aa4b1`, parıltı beyaz; 16 pikselde çerçeve `#6f7987`, cam `#b4bcc7`),
+  logonun değişmez parçası. Kitap sayısı on yerine yedi: yedi kat semâ, Fâtiha'nın yedi âyeti (es-seb'u'l-mesânî);
+  on iki gibi bir mezhebi çağrıştırabilecek sayılardan kaçınıldı. Yedi kitap seyrek durduğu için darbeler biraz
+  kalınlaştı ve uzadı, ayna büyüdü. Seçilen `tur10/out/yedi-*.svg` (ortak çizim `tur10/ortak.py`).
 - **Palet, ilk tur:** beş yön (tezhip: lâcivert ve altın, zümrüt ve altın, mürekkep ve ahar, İznik: firuze ve
   mercan, ayna: gece mavisi ve gümüş), her biri açık ve koyu; bütün metin çiftleri 4,5:1'in üstünde (açık temada
-  altın `#86640f`'e koyulaştırıldı). Betik `palet/palet.py`.
+  altın `#86640f`'e koyulaştırıldı). Betik `palet/palet.py`. Kullanıcı "mürekkep ve ahar"ı beğendi. İkinci tur (`palet2/palet2.py`) onun
+  ailesi: ilk turdaki hâl, beyaz kâğıt, sepya, mürekkep ve lâcivert, mürekkep ve zer, sürh ve zer birlikte, mürekkep ve
+  zümrüt. Ana renk (simge) ile bağlantı rengi ayrıldı. Metin ve bağlantı çiftleri hepsinde 4,5:1'in üstünde.
 
 **S28.1: brief'in netleşmesi** (2026-12-12, kullanıcının kararları; brief Claude Docs "Ayinedar – Logo ve Görsel
 Kimlik Brief'i", `claude.ai/artifact/LqwnjN42YEwt6MR4xo9bkB`, 80. sürüm).
