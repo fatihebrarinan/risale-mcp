@@ -571,6 +571,20 @@ pano; çizimler ve betikler `data/interim/ayinedar-logo/s28-16px/tur*/`).
   altın `#86640f`'e koyulaştırıldı). Betik `palet/palet.py`. Kullanıcı "mürekkep ve ahar"ı beğendi. İkinci tur (`palet2/palet2.py`) onun
   ailesi: ilk turdaki hâl, beyaz kâğıt, sepya, mürekkep ve lâcivert, mürekkep ve zer, sürh ve zer birlikte, mürekkep ve
   zümrüt. Ana renk (simge) ile bağlantı rengi ayrıldı. Metin ve bağlantı çiftleri hepsinde 4,5:1'in üstünde.
+  Hiçbiri tam oturmadı. Üçüncü tur (`palet3/`): modern zemin, geleneksel boya ve vakitler (seher, petrol ve safran,
+  gül kurusu, zeytin ve kil, kalemkâr, kandil). Dördüncü tur (`palet4/`): sade, nötr zemin ve tek ana renk, ayrı vurgu
+  yok. **Seçilen: Kum ve zeytin** (açık: zemin `#f9f8f4`, kart `#ffffff`, çizgi `#e6e3da`, metin `#1d1d18`, ikincil
+  `#5f5e55`, ana renk `#4b5a2a`, işaret zemini `#edf0e0`; koyu: `#141411`, `#1c1c18`, `#2f2f29`, `#eeeee8`, `#a3a397`,
+  `#b8c58a`, `#2d3320`). Simge kitapları ana renkte, ayna gümüş.
+- **Örnek alıntı düzeltmesi:** palet panolarındaki örnek cevapta eserlerde olmayan bir alıntı ("Sabır, imanın
+  anahtarıdır…") bir kaynağa bağlanmıştı (yer tutucu, doğrulanmamış). Birinci Söz'ün gerçek cümlesiyle değiştirildi,
+  açıklama paragrafı nötr örnek metin oldu. Ders: tasarım örneklerinde de alıntı kütüphaneden alınır.
+- **Yazı tipleri, ilk tur** (`yazi/ciz.py`, `yazi/tuval.py`; yazı tipleri google/fonts deposundan, hepsi OFL; örnekler
+  Pillow ve raqm ile gerçek şekillendirmeyle çizildi): ad yazısı on aday (Literata, Fraunces, Cormorant Garamond,
+  Marcellus, Newsreader, EB Garamond, Young Serif, Cinzel, Lora, Gelasio), cevap metni sekiz (Literata, Newsreader,
+  Source Serif 4, EB Garamond, Lora, Noto Serif, Spectral, Gelasio), arayüz altı (Inter, Public Sans, Figtree, Source
+  Sans 3, IBM Plex Sans, Noto Sans). Arapça: Noto Naskh (bugünkü) ve Scheherazade New çeker esreyi doğru koyuyor,
+  Amiri kopuk ve yanlış yerde çiziyor (elendi).
 
 **S28.1: brief'in netleşmesi** (2026-12-12, kullanıcının kararları; brief Claude Docs "Ayinedar – Logo ve Görsel
 Kimlik Brief'i", `claude.ai/artifact/LqwnjN42YEwt6MR4xo9bkB`, 80. sürüm).

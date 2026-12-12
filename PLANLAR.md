@@ -83,7 +83,7 @@ Sıra kullanıcının kararıdır. Sıranın ve "Sıradaki"nin tarihli geçmiş 
 süren**. Biten adım buraya yazılmaz ("Son adım", "Önceki adım" yok): "Biten"e tek satır, ayrıntısı `KAYIT.md`'ye.
 Haber ve kararlar ilgili işin maddesine ya da "Bekleyen"e yazılır. `tests/test_planlar.py` denetler. Eski notlar
 `KAYIT.md` › "Sıradaki'nin notları".
-- **Şu an: S28.2** (simge seçildi: yedi kitap, gümüş ayna; palet ikinci turda, mürekkep ve ahar ailesinden yedi palet tuvalde, kullanıcının seçimi bekleniyor). Sıra (2026-12-11):
+- **Şu an: S28.2** (simge ve palet seçildi: yedi kitap ve gümüş ayna, Kum ve zeytin; yazı tiplerinin ilk turu tuvalde, kullanıcının seçimi bekleniyor). Sıra (2026-12-11):
   B22 (bitti) → S26 (bitti) → S24 (bitti) → S27 (bitti) → S13.19.6 (bitti) → S25 (2026-12-12 kalktı, "Dondurulan") →
   S28. E8 "Sonra"da.
 - **Kullanıcıdan beklenen:** Dört Yenilikler taslağı okunup yayımlanır (önizleme lab.ayinedar.org › Okumalar › Yazı taslakları; `python3
@@ -115,8 +115,9 @@ Haber ve kararlar ilgili işin maddesine ya da "Bekleyen"e yazılır. `tests/tes
   - S28.2 **Logo, simge, palet, yazı tipleri:** Claude SVG'yi elle çizer (resim üreten model yok), kullanıcı seçer.
     Tuval `claude.ai/artifact/MgCyXb3jcwEfNsCRBPcsRT`, çizimler ve betikler `data/interim/ayinedar-logo/s28-16px/`.
     **Simge seçildi** (2026-12-12, on turdan sonra): "kalem güneşi ve nokta", yedi kitap, kapaklarda ortalı iki satır
-    yazı, ortada paletten bağımsız gümüş ayna (`tur10/`, `yedi`; ayrıntı `KAYIT.md` › S28.2). Palet: ilk turdan
-    "mürekkep ve ahar" beğenildi, ikinci tur onun ailesinden yedi palet (`palet2/`). Sonra yazı tipleri ve yatay logo.
+    yazı, ortada paletten bağımsız gümüş ayna (`tur10/`, `yedi`; ayrıntı `KAYIT.md` › S28.2). **Palet seçildi:** dört
+    turdan sonra "Kum ve zeytin" (`palet4/`). Yazı tipleri üç rolde (ad, cevap metni, arayüz), ilk tur tuvalde (`yazi/`).
+    Sonra yatay logo.
   - S28.3 Ortak tasarım sistemi: bugün `site/style.css`, `ayinedar.css`, `sohbet.css` ve `oku-app.html`'nin satır içi
     stili ayrı; renk ve yazı tipi değişkenleri tek yerde.
   - S28.4 Sitelere uygulama: çatı, sohbet, connect., read., lab.
