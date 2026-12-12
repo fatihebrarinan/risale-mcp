@@ -7,6 +7,7 @@
 #   icon.png (256), icon-192.png, icon-512.png   PWA "any" (uygulama-kum-yuvarlak.svg)
 #   icon-maskable-512.png      PWA "maskable", çizim güvenli alanda (uygulama-kum-maskable.svg)
 #   apple-touch-icon.png (180) Apple, kare; köşeleri telefon yuvarlar (uygulama-kum.svg)
+#   packaging/sosyal/profil-1080.png   sosyal ağ profili (Instagram, S28.6): daireye kırpılır (profil-kum.svg)
 # Çatıya (site-ayinedar/; read. ve lab. de simgeyi oradan alır) ve sohbetin kopyalarına yazar. Eklentilerin simgeleri
 # ayrıdır (scripts/ikon.sh; connect. ve risalemcp.com, dizin başvurularına bağlı). Sonra: scripts/yayin.sh site, sohbet
 #
@@ -39,6 +40,8 @@ svg "$src/uygulama-kum-yuvarlak.svg" icon-192.png 192
 svg "$src/uygulama-kum-yuvarlak.svg" icon-512.png 512
 svg "$src/uygulama-kum-maskable.svg" icon-maskable-512.png 512
 svg "$src/uygulama-kum.svg" apple-touch-icon.png 180
+mkdir -p ../packaging/sosyal
+svg "$src/profil-kum.svg" ../packaging/sosyal/profil-1080.png 1080
 # S13.15.4: sohbetin kendi kopyaları (servis kendi dosyalarından verir)
 cp favicon.ico icon-kucuk.svg apple-touch-icon.png icon-192.png icon-512.png icon-maskable-512.png ../src/risale_mcp/sohbet_assets/
-file favicon.ico icon.png icon-192.png icon-512.png icon-maskable-512.png apple-touch-icon.png
+file ../packaging/sosyal/profil-1080.png favicon.ico icon.png icon-192.png icon-512.png icon-maskable-512.png apple-touch-icon.png

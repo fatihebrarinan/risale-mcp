@@ -144,8 +144,9 @@ Haber ve kararlar ilgili işin maddesine ya da "Bekleyen"e yazılır. `tests/tes
     zeminsiz simge, ICO ve uygulama simgeleri kum zeminli, paylaşım kartı koyu zeytin, tarayıcı çubuğu sayfanın zemini;
     `4363bf7`, ayrıntı `KAYIT.md`). Çatıda ve sohbette, read. ve lab. simgeyi çatıdan alır. connect.'e dokunulmadı.
     Kalan: kullanıcının bakması, master'a alma, `yayin.sh site`, `sohbet`.
-  - S28.6 Instagram şablonları: profil simgesi, gönderi (4:5), hikâye (9:16). S24'ün alıntı kartı sohbetten
-    kaldırıldı (B22 (7)), çizimi gerekirse `eab8327`'deki `sohbet.js` (`drawCard`).
+  - S28.6 Instagram profil resmi (kullanıcının kararı, 2026-12-12: logo yeter, şablonlar "Sonra"ya). **Yapıldı**:
+    `packaging/sosyal/profil-1080.png`, kum zeminli kare, çizim daire kırpmasının içinde (`tasarim.icons()`
+    `profil-kum.svg`, `scripts/ikon-ayinedar.sh`). Kalan: kullanıcı hesaba yükler.
   - S28.7 Sitelerin tasarımında değişiklikler (kullanıcının isteği, 2026-12-12): logo, tema ve yazı tipleri
     uygulandıktan sonra (S28.4'ün ardından); sohbetin ek temaları (sepya, zümrüt) da burada konuşulur. Yeni
     konuşmanın karşılama figürü de burada (S28.4'te ayna figürlerinin yerine simge kondu, kullanıcı: "şimdilik uygun").
@@ -199,6 +200,11 @@ kaynağı (A2'nin ön şartı değil).
 
 "Sonra" 2026-11-22'de baştan gözden geçirildi (kullanıcının kararı: her iş tek tek; sıraya girenler "Sıradaki"nde,
 fikir olanlar "Fikirler"de, gereği kalmayanlar "Dondurulan"da). Kalanlar:
+
+- **Instagram gönderi (4:5) ve hikâye (9:16) şablonları** (S28.6'dan, kullanıcının kararı 2026-12-12): hesaptan
+  düzenli paylaşım yapılmaya karar verilirse (Yenilikler yazısı, sohbetten bir cevap). Renk ve yazı tipleri
+  `tasarim/`'den, düzen paylaşım kartlarındaki gibi (`scripts/paylasim-*.html`). S24'ün alıntı kartı sohbetten
+  kaldırıldı (B22 (7)), çizimi gerekirse `eab8327`'deki `sohbet.js` (`drawCard`).
 
 - E8 **Külliyatın Arapça tercümesi** (kullanıcının kararı, 2026-12-11: Sıradaki'nden "Sonra"ya alındı, kimliği
   kalır; kararları 2026-11-23; izin `docs/izinler.md`, geçmişi `KAYIT.md`; Sözler'e e-posta şimdilik

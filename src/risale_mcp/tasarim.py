@@ -24,7 +24,8 @@ değiştirilmeden). Bu modül tek kaynaktır; `tasarim/` klasörü buradan üret
 - **Simgeler** (S28.5, kullanıcının kararları 2026-12-12): sekmede zeminsiz simge, tarayıcının temasına göre açık ya da
   koyu sürümüyle (`simge/sekme.svg`, 16 piksel çizimi); SVG simgeyi tanımayanlar (ICO) ve telefona eklenen uygulama
   (Apple, PWA) kum zeminli kare (`*-kum*.svg`, zemin `--ay-soft`). Bunları `icons()` simge dosyalarından üretir
-  (`python -m risale_mcp.tasarim simgeler`); PNG ve ICO'yu `scripts/ikon-ayinedar.sh` çizer.
+  (`python -m risale_mcp.tasarim simgeler`); PNG ve ICO'yu `scripts/ikon-ayinedar.sh` çizer. Sosyal ağların profil
+  resmi (S28.6) aynı kum zeminli kare, çizim daire kırpmasının içinde kalır (`packaging/sosyal/`).
 """
 from __future__ import annotations
 
@@ -426,7 +427,8 @@ def icons() -> dict[str, str]:
             "sekme-kum-16px.svg": tile("simge-16px-acik", .90, 18),         # ICO 16 piksel
             "uygulama-kum.svg": tile("simge-acik", .74, 0),                 # Apple (köşeleri kendisi yuvarlar)
             "uygulama-kum-yuvarlak.svg": tile("simge-acik", .74, 22),       # PWA "any", icon.png
-            "uygulama-kum-maskable.svg": tile("simge-acik", .62, 0)}        # PWA "maskable": güvenli alan
+            "uygulama-kum-maskable.svg": tile("simge-acik", .62, 0),        # PWA "maskable": güvenli alan
+            "profil-kum.svg": tile("simge-acik", .74, 0)}                   # sosyal ağ profili (S28.6): daireye kırpılır
 
 
 def write_icons() -> None:
