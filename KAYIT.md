@@ -584,7 +584,10 @@ pano; çizimler ve betikler `data/interim/ayinedar-logo/s28-16px/tur*/`).
   Marcellus, Newsreader, EB Garamond, Young Serif, Cinzel, Lora, Gelasio), cevap metni sekiz (Literata, Newsreader,
   Source Serif 4, EB Garamond, Lora, Noto Serif, Spectral, Gelasio), arayüz altı (Inter, Public Sans, Figtree, Source
   Sans 3, IBM Plex Sans, Noto Sans). Arapça: Noto Naskh (bugünkü) ve Scheherazade New çeker esreyi doğru koyuyor,
-  Amiri kopuk ve yanlış yerde çiziyor (elendi).
+  Amiri kopuk ve yanlış yerde çiziyor (elendi). Arayüz adayları ayrıca ayinedar.org ana sayfasının gerçek metni ve düzeniyle
+  çizildi (`site/ciz.py`; açık tema tam sayfa, koyu tema giriş). **Seçilen** (kullanıcının kararı): ad yazısı
+  **Fraunces**, cevap metni **Literata** (bugün yalnız adda, cevaba geçer), arayüz ve site **Inter**. Arapça bugünkü
+  Noto Naskh, Kur'ân Türk hattı olduğu gibi kalır.
 
 **S28.1: brief'in netleşmesi** (2026-12-12, kullanıcının kararları; brief Claude Docs "Ayinedar – Logo ve Görsel
 Kimlik Brief'i", `claude.ai/artifact/LqwnjN42YEwt6MR4xo9bkB`, 80. sürüm).
