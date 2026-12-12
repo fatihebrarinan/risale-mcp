@@ -83,8 +83,9 @@ Sıra kullanıcının kararıdır. Sıranın ve "Sıradaki"nin tarihli geçmiş 
 süren**. Biten adım buraya yazılmaz ("Son adım", "Önceki adım" yok): "Biten"e tek satır, ayrıntısı `KAYIT.md`'ye.
 Haber ve kararlar ilgili işin maddesine ya da "Bekleyen"e yazılır. `tests/test_planlar.py` denetler. Eski notlar
 `KAYIT.md` › "Sıradaki'nin notları".
-- **Şu an: S28.1** (brief'i netleştirmek). Sıra (2026-12-11): B22 (bitti) → S26 (bitti) → S24 (bitti) → S27 (bitti)
-  → S13.19.6 (bitti) → S25 (2026-12-12 kalktı, "Dondurulan") → S28. E8 "Sonra"da.
+- **Şu an: S28.2** (logo ve simge; ilk tur 16 pikselde altı yön, kullanıcının seçimi bekleniyor). Sıra (2026-12-11):
+  B22 (bitti) → S26 (bitti) → S24 (bitti) → S27 (bitti) → S13.19.6 (bitti) → S25 (2026-12-12 kalktı, "Dondurulan") →
+  S28. E8 "Sonra"da.
 - **Kullanıcıdan beklenen:** Dört Yenilikler taslağı okunup yayımlanır (önizleme lab.ayinedar.org › Okumalar › Yazı taslakları; `python3
   scripts/site-uret.py yayinla yenilikler/<ad> --gonder`): `arapca-metnin-turkcesi`, `eski-kelimelerin-anlami`,
   `konunun-gectigi-yerler`, `siyer-ve-fikih` (E9/E10).
@@ -103,18 +104,17 @@ Haber ve kararlar ilgili işin maddesine ya da "Bekleyen"e yazılır. `tests/tes
 | 3 | S13.20 | Arapça ve İngilizce arayüz (İngilizcesi E8'i beklemez, Arapçası E8'den sonra) | S13 (10) |
 | 4 | B12 | Anlamsal dizinin bellekteki Python yapılarını sıkıştırmak (sunucunun belleği daralırsa öne alınır) | |
 
-- S28 **Sitelerin baştan yenilenmesi: görsel kimlik ve tasarım** (kullanıcının kararları, 2026-12-11). Kullanıcı ve
-  tasarımcı arkadaşı yürütür. Kapsam bütün siteler: ayinedar.org, chat., read., lab., connect.; tasarımcı sıfırdan
-  başlar (bugünkü kemerli ayna ve kitap simgesi, renkler ve dört tema bağlayıcı değil). Brief: Claude Docs
+- S28 **Sitelerin baştan yenilenmesi: görsel kimlik ve tasarım** (kullanıcının kararları, 2026-12-11 ve 12). Kullanıcı ve
+  Claude yürütür (2026-12-12: tasarımcı arkadaş yoğun, büyük ihtimalle katılamayacak). Kapsam bütün siteler:
+  ayinedar.org, chat., read., lab., connect. Logo yeni yönlerden sıfırdan çizilir (bugünkü kemerli ayna ve kitap
+  simgesi, renkler ve dört tema bağlayıcı değil). Brief: Claude Docs
   "Ayinedar – Logo ve Görsel Kimlik Brief'i". Brief'teki "bir dellal gibi kaynakları tanıtıyor" kalır (kullanıcının
   kararı: Risale-i Nur'un ve Peygamber Efendimiz'in (asm) dellâllığı ayrı, bu da bir nevi dellâllık); "Kur'ân'ın
   âyinedârı" denmez kuralı yerinde.
-  - S28.1 **Brief'i netleştirmek** (kullanıcının kararı, 2026-12-11: o adıma gelince konuşulur): açık maddeler: yazı tipi şartları
-    (kendi sunucumuzdan, açık lisans, Türkçe harfler ve harekeli Arapça, Kur'ân'ın Türk hattı), erişilebilirlik
-    (AA kontrastı, temalar), logoda âyet, Besmele ya da Lafzatullah olmaması, yapay zekâyı âlim ya da hoca gibi
-    gösteren unsurlar, Instagram ölçüleri ve alıntı kartı, Arapça ve İngilizce arayüzde ad (S13.20), bütçe, takvim,
-    düzeltme turu ve hakların devri.
-  - S28.2 Tasarımcının çalışması: logo, simge, palet, yazı tipleri (kullanıcı ve tasarımcı).
+  - S28.1 **Brief'i netleştirmek** (bitti, 2026-12-12; kararlar brief'te ve `KAYIT.md` › S28.1).
+  - S28.2 **Logo, simge, palet, yazı tipleri:** Claude SVG'yi elle çizer (resim üreten model yok), kullanıcı seçer.
+    İlk tur yalnız 16 piksel, renksiz, altı yön (tuval `claude.ai/artifact/MgCyXb3jcwEfNsCRBPcsRT`, çizimler
+    `data/interim/ayinedar-logo/s28-16px/`). Seçilen yön büyür, sonra palet (açık ve koyu, AA) ve yazı tipleri.
   - S28.3 Ortak tasarım sistemi: bugün `site/style.css`, `ayinedar.css`, `sohbet.css` ve `oku-app.html`'nin satır içi
     stili ayrı; renk ve yazı tipi değişkenleri tek yerde.
   - S28.4 Sitelere uygulama: çatı, sohbet, connect., read., lab.

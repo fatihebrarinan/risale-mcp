@@ -548,6 +548,22 @@ ve sırası `docs/tefsir-pilot-degerlendirme.md` "Nihai adım listesi"nde.
 
 #### Kimlikli işler (2026-11-09'dan sonra)
 
+**S28.1: brief'in netleşmesi** (2026-12-12, kullanıcının kararları; brief Claude Docs "Ayinedar – Logo ve Görsel
+Kimlik Brief'i", `claude.ai/artifact/LqwnjN42YEwt6MR4xo9bkB`, 80. sürüm).
+- **Tasarımcı:** arkadaş yoğun, büyük ihtimalle katılamayacak. İşi kullanıcı ve Claude yürütür, brief kendi
+  şartnamemiz olur. Bütçe, takvim, düzeltme turu ve hakların devri düştü (logo kodla elle çizilir).
+- **Kaçınılacaklara eklendi:** logoda âyet, Besmele ya da Lafzatullah, yapay zekâyı âlim ya da hoca gibi gösteren
+  unsur (sarık, kürsü, cübbeli figür).
+- **Yazı tipleri:** açık lisans (OFL), kendi sunucumuzdan, Türkçenin â î û'su, Arapçada hareke ve çeker esre,
+  Kur'ân'ın Türk hattı yazı tipi kalır. Kullanıcı çok sevdiği dışarıdan bir yazı tipi bulursa onu isteyebilir
+  (lisansına bakılır).
+- **Temalar:** şimdilik yalnız açık ve koyu, ikisinde de AA (4,5:1). Öbür temalar sonra bugünkü gibi eklenir.
+- **Sosyal medya:** Instagram (`ayinedar.ai`), profil 320×320, gönderi 1080×1350.
+- **Ad:** her dilde sabit, Arapça ve İngilizce arayüzde de Âyinedâr (S13.20).
+- **Logo:** yeni yönlerden sıfırdan. İlk tur yalnız 16 piksel, renksiz: kitap ve aksi (sağ sayfa sol sayfanın aksi),
+  A ve aksi, karşılıklı tırnaklar, yarısı aksi sekiz köşeli yıldız, şapkalı â, kitaptan yükselen ışık. Tuval
+  `claude.ai/artifact/MgCyXb3jcwEfNsCRBPcsRT`, çizimler ve betik `data/interim/ayinedar-logo/s28-16px/`.
+
 **S13.19.6: cevabın uzunluğu** (2026-12-11–12; bitti ve yayında: izinli hesapta `9646c4d`, herkese `65e1e23`,
 seçicinin kalkışı `2b7a418`, hepsi `yayin.sh sohbet`).
 - **Amaç** (kullanıcının kararları): avam için özlü cevap, asıl kazanç belirgin hız, kalite kaybı olmadan; her fikir
