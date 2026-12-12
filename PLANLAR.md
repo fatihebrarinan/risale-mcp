@@ -83,9 +83,8 @@ Sıra kullanıcının kararıdır. Sıranın ve "Sıradaki"nin tarihli geçmiş 
 süren**. Biten adım buraya yazılmaz ("Son adım", "Önceki adım" yok): "Biten"e tek satır, ayrıntısı `KAYIT.md`'ye.
 Haber ve kararlar ilgili işin maddesine ya da "Bekleyen"e yazılır. `tests/test_planlar.py` denetler. Eski notlar
 `KAYIT.md` › "Sıradaki'nin notları".
-- **Şu an: S13.19.6** (cevap uzunluğu; özlü cevap herkesin varsayılanı, 2026-12-12; sıradaki konuşma ayrıntılı
-  cevabın hızı). Sıra
-  (2026-12-11): B22 (bitti) → S26 (bitti) → S24 (bitti) → S27 (bitti) → S13.19.6 → S25 → S28 (S28.1'in brief konuşması o
+- **Şu an: S25** (ana ekrana ekleme rehberi). Sıra
+  (2026-12-11): B22 (bitti) → S26 (bitti) → S24 (bitti) → S27 (bitti) → S13.19.6 (bitti) → S25 → S28 (S28.1'in brief konuşması o
   adımda). E8 "Sonra"da.
 - **Kullanıcıdan beklenen:** Dört Yenilikler taslağı okunup yayımlanır (önizleme lab.ayinedar.org › Okumalar › Yazı taslakları; `python3
   scripts/site-uret.py yayinla yenilikler/<ad> --gonder`): `arapca-metnin-turkcesi`, `eski-kelimelerin-anlami`,
@@ -100,12 +99,11 @@ Haber ve kararlar ilgili işin maddesine ya da "Bekleyen"e yazılır. `tests/tes
 
 | Sıra | Kimlik | İş | Eski adı |
 |---:|---|---|---|
-| 1 | S13.19.6 | Cevap uzunluğu: kısa ya da ayrıntılı | S13 (9) |
-| 2 | S25 | Ana ekrana ekleme rehberi (cihaza göre adımlar) | |
-| 3 | S28 | Sitelerin baştan yenilenmesi: görsel kimlik ve tasarım (ilk alt adım S28.1: brief'i netleştirmek) | |
-| 4 | B20 | DeepSeek ile okuma turları (B16'nın düzeni, yalnız sohbet yolu; Tur 1–2 yayında 2026-12-07, sonraki turlar kullanıcı isteyince) | |
-| 5 | S13.20 | Arapça ve İngilizce arayüz (İngilizcesi E8'i beklemez, Arapçası E8'den sonra) | S13 (10) |
-| 6 | B12 | Anlamsal dizinin bellekteki Python yapılarını sıkıştırmak (sunucunun belleği daralırsa öne alınır) | |
+| 1 | S25 | Ana ekrana ekleme rehberi (cihaza göre adımlar) | |
+| 2 | S28 | Sitelerin baştan yenilenmesi: görsel kimlik ve tasarım (ilk alt adım S28.1: brief'i netleştirmek) | |
+| 3 | B20 | DeepSeek ile okuma turları (B16'nın düzeni, yalnız sohbet yolu; Tur 1–2 yayında 2026-12-07, sonraki turlar kullanıcı isteyince) | |
+| 4 | S13.20 | Arapça ve İngilizce arayüz (İngilizcesi E8'i beklemez, Arapçası E8'den sonra) | S13 (10) |
+| 5 | B12 | Anlamsal dizinin bellekteki Python yapılarını sıkıştırmak (sunucunun belleği daralırsa öne alınır) | |
 
 - S25 **Ana ekrana ekleme rehberi** (kullanıcının kararı, 2026-12-11: öneri ama nasıl ekleneceğini göstermeli):
   ikinci ziyarette küçük öneri; cihaza göre resimli adımlar (Android Chrome'da yükleme düğmesi, iPhone Safari'de
@@ -148,22 +146,6 @@ Haber ve kararlar ilgili işin maddesine ya da "Bekleyen"e yazılır. `tests/tes
     - (4) B19 bitince turlar onun düzeltmelerini sınar, özellikle hadis soruları (B19.2 Tirmizî'nin hükmü bir
       cevapta ters okunmuştu, B19.5 hadis dosyasının Risale kısmı). B19 ayrı iş olarak kalır (kullanıcının kararı,
       2026-12-07).
-- S13.19 **Okuma ve paylaşma** (eski S13 (5), (6), (7), (9); kullanıcının kararı, 2026-11-28 akşam: parçalar sırada
-  ayrı durur):
-  - S13.19.3 Kaynağı okumak: "devamını oku" ve âyet görünümü. Kararlar (kullanıcı, 2026-12-02): panelde "↑ Öncesi" ve
-    "Devamı ↓"; bir basışta okuma payı Türkçe eserde ≈300, Arapçada ≈150 kelime, pay dolunca paragraf sonunda durulur
-    (paragraf payın iki katını aşarsa cümle sonunda), cümle ve parça bölünmez; âyette en çok 5 âyet, 80 kelime, en az
-    bir; bölüm ve sûre sınırında akış sürer, yeni bölümün başlığı ara başlık; ilk görünüm işaretli cümlenin paragrafı
-    (Arapçada önünden ve ardından bir parça); panelde üst sınır yok (okuma platformuna bağ S13.19.5). Medine hattı
-    S13.20'ye (B9 üzerinden), hadisin devamı E7'ye.
-  - S13.19.4 ve S13.19.5 "Sonra"da (kullanıcının kararı, 2026-12-11).
-  - S13.19.6 Cevap uzunluğu: kısa ya da ayrıntılı. D18'den geldi (2026-12-06): cevabın başında "kısa cevap"
-    (soruyu birkaç cümlede, eserin ya da kitabın sözüne dayanarak), geri kalanı ayrıntı, tıklayınca açılır. Her soru
-    kısa cevapla açıklanamaz. DeepSeek'in cevapları uzun (D17.5'te medyan 777 kelime, Haiku 347).
-    2026-12-11 (kullanıcının kararı): kısa cevap okuyucunun seçimi (`Kısa · Ayrıntılı`, önce izinli hesapta); sorunun
-    önünde sayısız bir not, düşünme açık (toplam 68 → 38,5 sn, cevap yarıya; ölçü `KAYIT.md` › S13.19.6). Okuma
-    hataları kapalı düşünmeden geliyor, düşünme açık kalır. 2026-12-12 (kullanıcının kararı): özlü cevap herkesin
-    varsayılanı, ayrıntılı cevap seçilir (`Özlü · Ayrıntılı`; "kısa" denmez). Sıradaki: ayrıntılı cevabın hızı.
 - S13.20 **Arapça ve İngilizce arayüz** (eski S13 (10)): Arapça kısmı E8'den sonra, İngilizcesi E8'i beklemez
   (kullanıcının kararı, 2026-12-11); E8.6'nın Arapça okuyan ehil denetçisi Arapçayı sınar. Kur'ân hattı arayüzün diline bağlanır: Arapça arayüzde varsayılan Medine Mushafı, Türkçede Türk hattı;
   seçim gerekirse o zaman (sohbetin Kaynaklar paneli ve cevaptaki âyet bloğu; B9'dan, kullanıcının kararı 2026-12-02:
@@ -502,6 +484,11 @@ Kod, veri ve belgeler yerinde durur; ileride bir heyet çıkarsa altyapı hazır
   Ölçüt: çizelgeyle V3 gizlenen metnin nüktelerinden daha çoğunu yakalıyor mu.
 ## Biten (özet)
 
+- S13.19.6 Cevabın uzunluğu (2026-12-12, yayında 65e1e23 ve 2b7a418, `sohbet`): sayfada herkese `Özlü · Ayrıntılı`,
+  varsayılan özlü ("kısa" denmez); özlü cevap sorunun önünde sayısız bir not ve açık düşünme (26 genel soruda 68 →
+  38,5 sn, cevap yarıya, 12 soruda iyi cevap 10'a karşı 9). Tur sınırı, ön arama ve kapalı düşünme denendi, bırakıldı
+  (kapalı düşünmede okuma hataları iki kat). D17.6 ve S23.2'nin hesap seçicisi kalktı, hız için barındırıcı
+  "Fikirler"de. Ayrıntı `KAYIT.md` › S13.19.6.
 - B22 Sohbette ve sitelerde küçük düzeltmeler (2026-12-11, yayında a244925 ve 9c24a38, `risale-kod`): Vakıf meali
   okunur, sepyanın gri metni AA'nın üstünde, connect.'in simgesi Âyinedâr'ın, JSON-LD'de yayıncı Âyinedâr, sayılar
   işaretle; Instagram hesabı (`ayinedar.ai`) alt bilgilerde, paylaş menüsünden Instagram kartı kalktı, telefonda

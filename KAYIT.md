@@ -547,7 +547,8 @@ ve sırası `docs/tefsir-pilot-degerlendirme.md` "Nihai adım listesi"nde.
 
 #### Kimlikli işler (2026-11-09'dan sonra)
 
-**S13.19.6: kısa cevap** (2026-12-11, dal `worktree-kisa-cevap`; izinli hesapta yayında, kullanıcı deniyor).
+**S13.19.6: cevabın uzunluğu** (2026-12-11–12; bitti ve yayında: izinli hesapta `9646c4d`, herkese `65e1e23`,
+seçicinin kalkışı `2b7a418`, hepsi `yayin.sh sohbet`).
 - **Amaç** (kullanıcının kararları): avam için özlü cevap, asıl kazanç belirgin hız, kalite kaybı olmadan; her fikir
   bir kez. Talimata alıntı, okuma ya da uzunluk sınırı konmaz. Sayfada gönder düğmesinin üstünde `Kısa · Ayrıntılı`
   (izinli hesapta; seçim `or-flash+kisa`, kullanım satırına bu adla, yeni sütun ve gizlilik değişikliği yok).
@@ -589,6 +590,27 @@ ve sırası `docs/tefsir-pilot-degerlendirme.md` "Nihai adım listesi"nde.
   özlü mü ayrıntılı mı olduğu, seçim tarayıcıda hatırlanır.
 - **Ayrıca bulunan:** atıf denetimi alıntının okunan metinde geçtiğine bakıyor, verilen numaranın o metne ait
   olduğuna bakmıyor (G1'de Beyzâvî'nin sözü Râzî'nin numarasıyla geçti, "doğrulanamayan 0").
+
+- **Kapanış** (kullanıcının kararı, 2026-12-12): S13.19.6 bitti. Ayrıntılı cevabın hızı için barındırıcı değiştirmek
+  `PLANLAR.md` › "Fikirler"de. "Sıradaki"deki S13.19 bloğunun son hâli (değiştirilmeden; S13.19.3 bitti,
+  S13.19.4 ve S13.19.5 "Sonra"da):
+
+  - S13.19 **Okuma ve paylaşma** (eski S13 (5), (6), (7), (9); kullanıcının kararı, 2026-11-28 akşam: parçalar sırada
+    ayrı durur):
+    - S13.19.3 Kaynağı okumak: "devamını oku" ve âyet görünümü. Kararlar (kullanıcı, 2026-12-02): panelde "↑ Öncesi" ve
+      "Devamı ↓"; bir basışta okuma payı Türkçe eserde ≈300, Arapçada ≈150 kelime, pay dolunca paragraf sonunda durulur
+      (paragraf payın iki katını aşarsa cümle sonunda), cümle ve parça bölünmez; âyette en çok 5 âyet, 80 kelime, en az
+      bir; bölüm ve sûre sınırında akış sürer, yeni bölümün başlığı ara başlık; ilk görünüm işaretli cümlenin paragrafı
+      (Arapçada önünden ve ardından bir parça); panelde üst sınır yok (okuma platformuna bağ S13.19.5). Medine hattı
+      S13.20'ye (B9 üzerinden), hadisin devamı E7'ye.
+    - S13.19.4 ve S13.19.5 "Sonra"da (kullanıcının kararı, 2026-12-11).
+    - S13.19.6 Cevap uzunluğu: kısa ya da ayrıntılı. D18'den geldi (2026-12-06): cevabın başında "kısa cevap"
+      (soruyu birkaç cümlede, eserin ya da kitabın sözüne dayanarak), geri kalanı ayrıntı, tıklayınca açılır. Her soru
+      kısa cevapla açıklanamaz. DeepSeek'in cevapları uzun (D17.5'te medyan 777 kelime, Haiku 347).
+      2026-12-11 (kullanıcının kararı): kısa cevap okuyucunun seçimi (`Kısa · Ayrıntılı`, önce izinli hesapta); sorunun
+      önünde sayısız bir not, düşünme açık (toplam 68 → 38,5 sn, cevap yarıya; ölçü `KAYIT.md` › S13.19.6). Okuma
+      hataları kapalı düşünmeden geliyor, düşünme açık kalır. 2026-12-12 (kullanıcının kararı): özlü cevap herkesin
+      varsayılanı, ayrıntılı cevap seçilir (`Özlü · Ayrıntılı`; "kısa" denmez). Sıradaki: ayrıntılı cevabın hızı.
 
 **B22: sohbette ve sitelerde küçük düzeltmeler** (2026-12-11; PLANLAR'dan taşındı, hepsi yayında: (1), (2), (4),
 (5), (6) `a244925`, (3), (7), (8) `9c24a38`, `yayin.sh risale-kod`, 97 çağrıda fark yok; canlıda denetlendi).
