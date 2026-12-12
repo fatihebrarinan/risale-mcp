@@ -594,7 +594,11 @@ pano; çizimler ve betikler `data/interim/ayinedar-logo/s28-16px/tur*/`).
   büyük boy çizimi düz harfli, ad metin renginde, alt alta. Fraunces'in seçilen örneği küçük metin boyu çizimindeydi
   (opsz 9, wght 400); tarayıcı büyük başlıkta opsz'yi boya göre seçer (daha dar ve keskin, eğik "n"), bu yüzden sitede
   `font-variation-settings` ile sabitlenecek. Eğik harfler (WONK) yalnız büyük boy çiziminde çıkıyor: opsz 9'da WONK 0
-  ile 1 aynı görseli verdi.
+  ile 1 aynı görseli verdi. **Seçilen** (kullanıcının kararı): seçtiği hâl (opsz 9, wght 400, SOFT 0), simgenin solunda, ad
+  yüksekliği simgenin 0,56'sı. S28.2 bitti.
+- **Seçilenler bir arada:** `data/interim/ayinedar-logo/secilen/` (simgenin büyük ve 16 piksellik SVG'leri açık ve
+  koyu zeminde, yatay ve alt alta logo, `secimler.json`: palet, yazı tipleri ve ayarları). Simgedeki kapak yazıları
+  zemin renginde çizgi: SVG zemine bağlı, saydam zeminli sürüm S28.5'te maskeyle yapılır.
 
 **S28.1: brief'in netleşmesi** (2026-12-12, kullanıcının kararları; brief Claude Docs "Ayinedar – Logo ve Görsel
 Kimlik Brief'i", `claude.ai/artifact/LqwnjN42YEwt6MR4xo9bkB`, 80. sürüm).

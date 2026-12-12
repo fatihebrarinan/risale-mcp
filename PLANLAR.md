@@ -83,7 +83,7 @@ Sıra kullanıcının kararıdır. Sıranın ve "Sıradaki"nin tarihli geçmiş 
 süren**. Biten adım buraya yazılmaz ("Son adım", "Önceki adım" yok): "Biten"e tek satır, ayrıntısı `KAYIT.md`'ye.
 Haber ve kararlar ilgili işin maddesine ya da "Bekleyen"e yazılır. `tests/test_planlar.py` denetler. Eski notlar
 `KAYIT.md` › "Sıradaki'nin notları".
-- **Şu an: S28.2** (simge, palet ve yazı tipleri seçildi: yedi kitap ve gümüş ayna, Kum ve zeytin, Fraunces · Literata · Inter, Arapça Scheherazade New; yatay logonun ilk turu tuvalde, kullanıcının seçimi bekleniyor). Sıra (2026-12-11):
+- **Şu an: S28.3** (S28.2 bitti: simge, palet, yazı tipleri ve yatay logo seçildi; sıradaki ortak tasarım sistemi, kullanıcının onayı bekleniyor). Sıra (2026-12-11):
   B22 (bitti) → S26 (bitti) → S24 (bitti) → S27 (bitti) → S13.19.6 (bitti) → S25 (2026-12-12 kalktı, "Dondurulan") →
   S28. E8 "Sonra"da.
 - **Kullanıcıdan beklenen:** Dört Yenilikler taslağı okunup yayımlanır (önizleme lab.ayinedar.org › Okumalar › Yazı taslakları; `python3
@@ -112,12 +112,13 @@ Haber ve kararlar ilgili işin maddesine ya da "Bekleyen"e yazılır. `tests/tes
   kararı: Risale-i Nur'un ve Peygamber Efendimiz'in (asm) dellâllığı ayrı, bu da bir nevi dellâllık); "Kur'ân'ın
   âyinedârı" denmez kuralı yerinde.
   - S28.1 **Brief'i netleştirmek** (bitti, 2026-12-12; kararlar brief'te ve `KAYIT.md` › S28.1).
-  - S28.2 **Logo, simge, palet, yazı tipleri:** Claude SVG'yi elle çizer (resim üreten model yok), kullanıcı seçer.
+  - S28.2 **Logo, simge, palet, yazı tipleri** (bitti, 2026-12-12; seçilenler `secilen/`): Claude SVG'yi elle çizer (resim üreten model yok), kullanıcı seçer.
     Tuval `claude.ai/artifact/MgCyXb3jcwEfNsCRBPcsRT`, çizimler ve betikler `data/interim/ayinedar-logo/s28-16px/`.
     **Simge seçildi** (2026-12-12, on turdan sonra): "kalem güneşi ve nokta", yedi kitap, kapaklarda ortalı iki satır
     yazı, ortada paletten bağımsız gümüş ayna (`tur10/`, `yedi`; ayrıntı `KAYIT.md` › S28.2). **Palet seçildi:** dört
     turdan sonra "Kum ve zeytin" (`palet4/`). **Yazı tipleri seçildi:** ad Fraunces, cevap metni Literata, arayüz ve
-    site Inter, Arapça Scheherazade New (`yazi/`, `site/`). Yatay logo ilk tur tuvalde (`yatay/`).
+    site Inter, Arapça Scheherazade New (`yazi/`, `site/`). **Yatay logo seçildi:** Fraunces küçük metin boyu çizimi
+    (`yatay/`, `secilen`).
   - S28.3 Ortak tasarım sistemi: bugün `site/style.css`, `ayinedar.css`, `sohbet.css` ve `oku-app.html`'nin satır içi
     stili ayrı; renk ve yazı tipi değişkenleri tek yerde.
   - S28.4 Sitelere uygulama: çatı, sohbet, connect., read., lab.
