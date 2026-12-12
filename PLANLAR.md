@@ -83,7 +83,7 @@ Sıra kullanıcının kararıdır. Sıranın ve "Sıradaki"nin tarihli geçmiş 
 süren**. Biten adım buraya yazılmaz ("Son adım", "Önceki adım" yok): "Biten"e tek satır, ayrıntısı `KAYIT.md`'ye.
 Haber ve kararlar ilgili işin maddesine ya da "Bekleyen"e yazılır. `tests/test_planlar.py` denetler. Eski notlar
 `KAYIT.md` › "Sıradaki'nin notları".
-- **Şu an: S28.2** (logo ve simge; ilk tur 16 pikselde altı yön, kullanıcının seçimi bekleniyor). Sıra (2026-12-11):
+- **Şu an: S28.2** (simge seçildi; renk paletinin ilk turu tuvalde, beş yön, kullanıcının seçimi bekleniyor). Sıra (2026-12-11):
   B22 (bitti) → S26 (bitti) → S24 (bitti) → S27 (bitti) → S13.19.6 (bitti) → S25 (2026-12-12 kalktı, "Dondurulan") →
   S28. E8 "Sonra"da.
 - **Kullanıcıdan beklenen:** Dört Yenilikler taslağı okunup yayımlanır (önizleme lab.ayinedar.org › Okumalar › Yazı taslakları; `python3
@@ -113,8 +113,10 @@ Haber ve kararlar ilgili işin maddesine ya da "Bekleyen"e yazılır. `tests/tes
   âyinedârı" denmez kuralı yerinde.
   - S28.1 **Brief'i netleştirmek** (bitti, 2026-12-12; kararlar brief'te ve `KAYIT.md` › S28.1).
   - S28.2 **Logo, simge, palet, yazı tipleri:** Claude SVG'yi elle çizer (resim üreten model yok), kullanıcı seçer.
-    İlk tur yalnız 16 piksel, renksiz, altı yön (tuval `claude.ai/artifact/MgCyXb3jcwEfNsCRBPcsRT`, çizimler
-    `data/interim/ayinedar-logo/s28-16px/`). Seçilen yön büyür, sonra palet (açık ve koyu, AA) ve yazı tipleri.
+    Tuval `claude.ai/artifact/MgCyXb3jcwEfNsCRBPcsRT`, çizimler ve betikler `data/interim/ayinedar-logo/s28-16px/`.
+    **Simge seçildi** (2026-12-12, dokuz turdan sonra): "kalem güneşi ve nokta", kapaklarda ortalı iki satır yazı,
+    noktada çerçeve ve tek parıltıyla ayna (`tur9/`, `tek-parilti`; ayrıntı `KAYIT.md` › S28.2). Sırada palet (ilk tur
+    tuvalde, beş yön, açık ve koyu, AA), sonra yazı tipleri ve yatay logo.
   - S28.3 Ortak tasarım sistemi: bugün `site/style.css`, `ayinedar.css`, `sohbet.css` ve `oku-app.html`'nin satır içi
     stili ayrı; renk ve yazı tipi değişkenleri tek yerde.
   - S28.4 Sitelere uygulama: çatı, sohbet, connect., read., lab.

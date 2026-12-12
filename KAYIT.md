@@ -548,6 +548,23 @@ ve sırası `docs/tefsir-pilot-degerlendirme.md` "Nihai adım listesi"nde.
 
 #### Kimlikli işler (2026-11-09'dan sonra)
 
+**S28.2: simge** (2026-12-12, kullanıcının seçimi; tuval `claude.ai/artifact/MgCyXb3jcwEfNsCRBPcsRT`, her tur bir
+pano; çizimler ve betikler `data/interim/ayinedar-logo/s28-16px/tur*/`).
+- **Turlar:** (1) 16 pikselde altı yön, (2) on vektör yön, (3) hikâyeli yönler (hat, ebru, âyine-kârî), (4) desenli
+  âyine-kârî, (5) tek renk, Claude'un işareti gibi merkezden yayılan ama geleneksel (kullanıcının isteği). Kullanıcı
+  5. turdan "kalem güneşi ve nokta"yı seçti: ortada hattat noktası, çevresinde kamış kalemin sabit açısıyla çekilmiş,
+  açıya göre kalınlığı değişen on darbe.
+- **Darbeleri kitaba benzetmek:** 6. tur (mıklepli cilt, sırt bantları) ve 7. tur (tek kitabın kendi ekseninde
+  dönüşünün kareleri) tutmadı: sadelik gitti, kullanıcı mıklebi sevmedi. 8. turda 5. turun çizimi aynen kaldı,
+  kapaklara zemin renginde kısa yazı satırları kondu. Satırlar boya dik çizilince yamuk durdu (kalemin kesiği kitabı
+  eğik dörtgen yapıyor); 9. turda satırlar her kitabın üst kenarına paralel, kesiği çok yatık kitaplara yazı yok.
+- **Seçilen:** 9. tur "Ortalı, tek parıltı" (`tur9/out/tek-parilti-*.svg`): kapaklarda ortalı iki satır, noktada
+  ince çerçeve ve tek küçük parıltı (ayna). 16 piksel sade hâli: sekiz darbe ve dolu nokta, yazı ve ayna yok. Renk
+  geçici (lâcivert).
+- **Palet, ilk tur:** beş yön (tezhip: lâcivert ve altın, zümrüt ve altın, mürekkep ve ahar, İznik: firuze ve
+  mercan, ayna: gece mavisi ve gümüş), her biri açık ve koyu; bütün metin çiftleri 4,5:1'in üstünde (açık temada
+  altın `#86640f`'e koyulaştırıldı). Betik `palet/palet.py`.
+
 **S28.1: brief'in netleşmesi** (2026-12-12, kullanıcının kararları; brief Claude Docs "Ayinedar – Logo ve Görsel
 Kimlik Brief'i", `claude.ai/artifact/LqwnjN42YEwt6MR4xo9bkB`, 80. sürüm).
 - **Tasarımcı:** arkadaş yoğun, büyük ihtimalle katılamayacak. İşi kullanıcı ve Claude yürütür, brief kendi
