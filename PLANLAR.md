@@ -83,7 +83,7 @@ Sıra kullanıcının kararıdır. Sıranın ve "Sıradaki"nin tarihli geçmiş 
 süren**. Biten adım buraya yazılmaz ("Son adım", "Önceki adım" yok): "Biten"e tek satır, ayrıntısı `KAYIT.md`'ye.
 Haber ve kararlar ilgili işin maddesine ya da "Bekleyen"e yazılır. `tests/test_planlar.py` denetler. Eski notlar
 `KAYIT.md` › "Sıradaki'nin notları".
-- **Şu an: S28.3** (ortak tasarım sisteminin ilk sürümü `tasarim/`, inceleme sayfası `claude.ai/artifact/DaYBXAiWMRw2RSuzuQWtJn`; kullanıcının bakması ve sohbetin sepya ve zümrüt temaları için kararı bekleniyor). Sıra (2026-12-11):
+- **Şu an: S28.4** (S28.3 bitti, kullanıcı onayladı; sitelere yalnız logo, renkler ve yazı tipleri uygulanıyor, düzen değişmez). Sıra (2026-12-11):
   B22 (bitti) → S26 (bitti) → S24 (bitti) → S27 (bitti) → S13.19.6 (bitti) → S25 (2026-12-12 kalktı, "Dondurulan") →
   S28. E8 "Sonra"da.
 - **Kullanıcıdan beklenen:** Dört Yenilikler taslağı okunup yayımlanır (önizleme lab.ayinedar.org › Okumalar › Yazı taslakları; `python3
@@ -122,12 +122,17 @@ Haber ve kararlar ilgili işin maddesine ya da "Bekleyen"e yazılır. `tests/tes
   - S28.3 Ortak tasarım sistemi: bugün `site/style.css`, `ayinedar.css`, `sohbet.css` ve `oku-app.html`'nin satır içi
     stili ayrı; renk ve yazı tipi değişkenleri tek yerde. **İlk sürüm (2026-12-12):** `src/risale_mcp/tasarim.py` tek
     kaynak, `tasarim/` (ayinedar.css, küçültülmüş yazı tipleri, saydam logo SVG'leri, ornek.html), `tests/test_tasarim.py`.
-    Saydam logo yapıldı (kullanıcı "önemli" dedi; S28.5'in favicon ve paylaşım resimleri bu SVG'lerden).
-  - S28.4 Sitelere uygulama: çatı, sohbet, connect., read., lab.
+    Saydam logo yapıldı (kullanıcı "önemli" dedi; S28.5'in favicon ve paylaşım resimleri bu SVG'lerden). **Bitti**
+    (2026-12-12, kullanıcı inceleme sayfasını onayladı).
+  - S28.4 Sitelere uygulama: çatı, sohbet, connect., read., lab. **Yalnız logo, renkler (açık ve koyu) ve yazı
+    tipleri** (kullanıcının kararı, 2026-12-12): düzen ve tasarım değişikliği S28.7'de. Sohbetin sepya ve zümrüt
+    temaları sonra (kullanıcı: "temaları sonra yaparız, şu anda temellere odaklanalım"), S28.4'te oldukları gibi kalır.
   - S28.5 Simgeler ve paylaşım resimleri: favicon, PWA simgeleri; eklenti ve dizin simgeleri dizin başvuruları
     sonuçlanınca ("Sonra" › "Eklentilerin tam taşınması").
   - S28.6 Instagram şablonları: profil simgesi, gönderi (4:5), hikâye (9:16). S24'ün alıntı kartı sohbetten
     kaldırıldı (B22 (7)), çizimi gerekirse `eab8327`'deki `sohbet.js` (`drawCard`).
+  - S28.7 Sitelerin tasarımında değişiklikler (kullanıcının isteği, 2026-12-12): logo, tema ve yazı tipleri
+    uygulandıktan sonra (S28.4'ün ardından); sohbetin ek temaları (sepya, zümrüt) da burada konuşulur.
 - B20 **DeepSeek ile okuma turları** (kullanıcının kararları, 2026-12-06 ve 2026-12-07): B16'nın gece düzeni,
   yalnız sohbet yolu (`sohbet dene`, DeepSeek V4.1 Flash), her turda 5 konuşma × 5 soru. Sorular
   `tests/golden/b20_turlar.json`, dosyalar `data/interim/b20/tur-0N/`, kararlar `data/interim/b20/gece-20261207/kararlar.md`.
