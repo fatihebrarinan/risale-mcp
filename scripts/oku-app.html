@@ -4,24 +4,23 @@
 <link rel="icon" href="/favicon.ico" sizes="32x32"><link rel="icon" href="/icon-kucuk.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <!-- S7.3 okuma platformu ve ar-ge masasının birim görünümü: tek uygulama (scripts/oku-veri.py kurar). MASA kipinde
      bütün taslaklar, yan yana, kapı, eleştirmen, nisbet ve notların hayatı da görünür. -->
+<link rel="stylesheet" href="__TASARIM__tasarim/ayinedar.css?v=__TV__">
 <style>
-@font-face { font-family: "Naskh"; src: url("__FONT__?v=2") format("truetype"); font-display: swap; }
-/* B9: Kur'ân metni (Türk hattı, Diyanet'in kodlaması) Noto Naskh'ta olmayan işaretler taşır: SIL'in Scheherazade New'u */
-@font-face { font-family: "Kuran"; src: url("fonts/kuran.woff2?v=1") format("woff2"); font-display: swap; }
-:root { --bg: #fbfaf7; --fg: #1d1d1b; --muted: #6b6a66; --line: #dcd8cf; --card: #fff; --soft: #f3f1ec;
-  --accent: #1f5c3f; --ai: #5a4a8a; --ai-soft: #eeebf7; --bad: #a3271f; --src: #1f4f7a; --src-soft: #e3eef8;
-  --warn-soft: #fdf0dc; --q: #f6f2e8; --tag: #b45309; --nm: #fcf3c8; --nm2: #f5e18e; --nm3: #efcf52; }
+/* S28.4: temel renkler ve yazı tipleri ortak tasarımdan (tasarim/ayinedar.css, oku-veri.py kopyalar; açık ve koyu tema
+   data-theme ya da sistemin tercihi). Arayüz Inter, taslağın Türkçesi Literata, Arapça Scheherazade New'den türetilen
+   yazı tipi (çeker esre düzeltmesiyle, Kur'ân işaretleri de var), Kur'ân metni B9'un yazı tipi. İşlev renkleri (yapay
+   zekâ mor, kaynak mavi, not sarı) şimdilik aynı (S28.7). */
+:root { --bg: var(--ay-bg); --fg: var(--ay-text); --muted: var(--ay-muted); --line: var(--ay-line); --card: var(--ay-card);
+  --soft: var(--ay-soft); --accent: var(--ay-primary); --bad: var(--ay-bad); --warn-soft: var(--ay-warn-bg); --q: var(--ay-soft);
+  --ai: #5a4a8a; --ai-soft: #eeebf7; --src: #1f4f7a; --src-soft: #e3eef8;
+  --tag: #b45309; --nm: #fcf3c8; --nm2: #f5e18e; --nm3: #efcf52; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
-  --bg: #161614; --fg: #e8e6e1; --muted: #9c9a94; --line: #34332f; --card: #1f1e1b; --soft: #26251f;
-  --accent: #7cc49d; --ai: #b9a8ee; --ai-soft: #2a2540; --bad: #f08a80; --src: #8cc0ef; --src-soft: #18293a;
-  --warn-soft: #3a2a14; --q: #24221c; --tag: #f0a35a; --nm: rgba(240,200,60,.16); --nm2: rgba(240,200,60,.30);
-  --nm3: rgba(240,200,60,.50); } }
-:root[data-theme="dark"] { --bg: #161614; --fg: #e8e6e1; --muted: #9c9a94; --line: #34332f; --card: #1f1e1b;
-  --soft: #26251f; --accent: #7cc49d; --ai: #b9a8ee; --ai-soft: #2a2540; --bad: #f08a80; --src: #8cc0ef;
-  --src-soft: #18293a; --warn-soft: #3a2a14; --q: #24221c; --tag: #f0a35a; --nm: rgba(240,200,60,.16);
-  --nm2: rgba(240,200,60,.30); --nm3: rgba(240,200,60,.50); }
+  --ai: #b9a8ee; --ai-soft: #2a2540; --src: #8cc0ef; --src-soft: #18293a;
+  --tag: #f0a35a; --nm: rgba(240,200,60,.16); --nm2: rgba(240,200,60,.30); --nm3: rgba(240,200,60,.50); } }
+:root[data-theme="dark"] { --ai: #b9a8ee; --ai-soft: #2a2540; --src: #8cc0ef; --src-soft: #18293a;
+  --tag: #f0a35a; --nm: rgba(240,200,60,.16); --nm2: rgba(240,200,60,.30); --nm3: rgba(240,200,60,.50); }
 * { box-sizing: border-box; }
-body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.65 system-ui, "Noto Sans", "Naskh", sans-serif; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.65 var(--ay-font-arayuz); }
 a { color: var(--src); }
 header { position: sticky; top: 0; z-index: 5; background: var(--bg); border-bottom: 1px solid var(--line);
   display: flex; align-items: center; gap: 10px; padding: 8px 16px; }
@@ -58,10 +57,10 @@ body.nopanel aside#panel { display: none; }
 h1 { font-size: 1.2rem; margin: 8px 0; } h2 { font-size: 1.05rem; margin: 26px 0 8px; color: var(--accent); }
 h3 { font-size: .95rem; margin: 18px 0 6px; }
 .muted { color: var(--muted); } .small { font-size: .82rem; }
-.ar { font-family: "Naskh", "Noto Naskh Arabic", "Amiri", serif; direction: rtl; text-align: right; font-size: 1.3rem;
+.ar { font-family: var(--ay-font-arapca); direction: rtl; text-align: right; font-size: 1.3rem;
   line-height: 2.1; margin: 8px 0 2px; }
-.ar.kuran { font-family: "Kuran", "Naskh", serif; font-size: 1.45rem; line-height: 2.3; }
-.tr { font-family: "Noto Serif", "Naskh", "DejaVu Serif", Georgia, serif; margin: 2px 0; }   /* Türkçe içindeki Arapça Naskh ile (Kur'ân işaretleri) */
+.ar.kuran { font-family: var(--ay-font-kuran); font-size: 1.45rem; line-height: 2.3; }
+.tr { font-family: var(--ay-font-metin); margin: 2px 0; }   /* Türkçe içindeki Arapça, Arapça yazı tipiyle (Kur'ân işaretleri) */
 .stamp { background: var(--warn-soft); border-radius: 8px; padding: 6px 12px; font-size: .85rem; margin: 8px 0 14px; }
 .tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin: 14px 0 10px; overflow-x: auto; }
 .tabs a { padding: 6px 10px; color: var(--muted); text-decoration: none; border-bottom: 2px solid transparent; white-space: nowrap; }
@@ -85,7 +84,7 @@ mark.nm { background: var(--nm); color: inherit; border-radius: 2px; cursor: poi
 mark.nm mark.nm { background: var(--nm2); }
 mark.nm.flash, mark.nm mark.nm.flash { background: var(--nm3); }
 .nicon { cursor: pointer; user-select: none; -webkit-user-select: none; color: var(--tag); font-size: .78em;
-  vertical-align: super; padding: 0 3px; white-space: nowrap; font-family: system-ui, sans-serif; }
+  vertical-align: super; padding: 0 3px; white-space: nowrap; font-family: var(--ay-font-arayuz); }
 .nicon.on { color: var(--accent); }
 .notes .note.orphan .lost { color: var(--tag); }
 .note .na a, .note .na button { margin-right: 10px; }
@@ -106,7 +105,7 @@ mark { background: var(--warn-soft); color: inherit; }
 .trbtn { font: inherit; font-size: .88rem; padding: 3px 10px; border-radius: 6px; border: 1px solid var(--ai); background: transparent; color: var(--ai); cursor: pointer; }
 .trbtn:disabled { opacity: .6; cursor: progress; }
 .trhide { font-size: .85rem; color: var(--ai); text-decoration: underline; cursor: pointer; }
-.trbar .hata { color: #a3271f; flex-basis: 100%; margin: 0; }
+.trbar .hata { color: var(--bad); flex-basis: 100%; margin: 0; }
 .trx { border-left: 3px solid var(--ai); padding: 2px 0 2px 10px; margin: -4px 0 12px; font-size: .95rem; }
 span.cm[data-tr] { background: color-mix(in srgb, var(--ai) 8%, transparent); }
 .srcbox { background: var(--src-soft); border-radius: 8px; padding: 6px 10px; margin: 4px 0; font-size: .88rem; overflow-wrap: anywhere; }

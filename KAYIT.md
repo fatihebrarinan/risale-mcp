@@ -548,6 +548,33 @@ ve sırası `docs/tefsir-pilot-degerlendirme.md` "Nihai adım listesi"nde.
 
 #### Kimlikli işler (2026-11-09'dan sonra)
 
+**S28.4: ortak tasarım sitelere** (2026-12-12; kullanıcının kararı: yalnız logo, renkler ve yazı tipleri, düzen
+S28.7'de).
+- **Dağıtım:** `tasarim/` tek kaynaktır; `scripts/site-uret.py` onu `site/tasarim/`, `site-ayinedar/tasarim/` ve
+  `sohbet_assets/tasarim/`'e, `scripts/oku-veri.py` platformun `tasarim/`'ine kopyalar (`tests/test_tasarim.py`
+  kopyaların eşliğini denetler). Sohbet onu `static/tasarim/<yol>` ile sunar (yol kopyanın dışına çıkamaz, yalnız css,
+  woff2, svg, txt; önbellek bir gün, stil `?v=` ile).
+- **Temalar:** ortak stil `data-theme` (siteler, platform) ve `data-tema`'yı (sohbet) tanır; sohbetin sepyası açık,
+  zümrüdü koyu sayılır (logonun sürümü ve `--ay-*` ona göre), iki temanın kendi renkleri değişmedi. Logonun açık ve
+  koyu sürümü `.ay-acik` / `.ay-koyu` sınıflarıyla.
+- **Yerler:** çatı ve connect. (`style.css` eski değişken adlarını `--ay-*`'a bağlar, gövde Inter, örnek cevaplar
+  Literata, Arapça ortak yazı tipi, menüde ve çatının ana sayfasında yeni simge); sohbet (`sohbet.css`, giriş ve
+  tanıtım sayfası `SHELL_STYLE`: tanıtımın zemini koyu zeytin, belge sayfaları); okuma platformu, usul sayfası, masa
+  şablonu ve D5 sayfalarının ortak stili; davetli girişin renkleri paletten.
+- **Arapçanın boyu:** sohbet Arapçayı ve Kur'ân metnini eskiden %125 büyük çiziyordu (`size-adjust`); yeni yazı tipiyle
+  %20 küçük çıktı (ekran görüntüsünde görüldü). Aynı dosyalar sohbete özgü adla (`Sohbet Arapca`, `Sohbet Kuran`) yine
+  %125 büyük tanımlandı; boy eskisiyle aynı, çeker esre doğru (büyütülmüş görüntüyle bakıldı). Platform ve masa
+  Naskh'ı büyütmeden kullanıyordu, orada boy aynı kaldı.
+- **Kalanlar:** sekme simgeleri, `theme-color`, PWA simgeleri ve paylaşım resimleri S28.5'te; connect.'in simgesi
+  bağlayıcı simgesi olduğu için dizin başvurularından sonra. Platformun işlev renkleri (yapay zekâ mor, kaynak mavi,
+  vurgu sarı) ve sohbetin sepya ve zümrüdü S28.7'de. Artık kullanılmayan dosyalar yerinde (sitelerin `naskh.woff2`,
+  `amiri-hadis.woff2`, `literata-ad.woff2`; sohbetin `naskh.woff2`, `literata-ad.woff2`, `ayna-*.svg`, `icon-kucuk.svg`
+  sekme simgesi olarak sürüyor; platformun `fonts/naskh.ttf`): paylaşım resmi betikleri bir kısmını kullanıyor,
+  S28.5'te temizlenir.
+- **Denetim:** her yer açık ve koyu temada, masaüstünde ve telefonda önce ve sonra yan yana görüntülendi (Playwright'ın
+  başsız Chromium'u, `~/.cache/ms-playwright`; sohbet süreç içinde model çağrısı olmadan kuruldu, platform ve masa ana
+  kopyanın kurulu verisiyle geçici klasörde). Testler: 1137 geçti, 2 kalan hata master'da da var (ham veri ister).
+
 **S28.3: ortak tasarım sistemi, ilk sürüm** (2026-12-12; inceleme `claude.ai/artifact/DaYBXAiWMRw2RSuzuQWtJn`).
 - **Tarama:** dört yerde dört renk takımı (`site/style.css` connect. ve çatıda bayt bayt aynı; `sohbet.css` dört tema;
   `sohbet_hesap.py`'de Python içinde ikinci bir takım ve ayrı bir altın; `oku-app.html` ve `d1-masa-sablon.html` satır

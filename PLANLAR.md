@@ -83,7 +83,8 @@ Sıra kullanıcının kararıdır. Sıranın ve "Sıradaki"nin tarihli geçmiş 
 süren**. Biten adım buraya yazılmaz ("Son adım", "Önceki adım" yok): "Biten"e tek satır, ayrıntısı `KAYIT.md`'ye.
 Haber ve kararlar ilgili işin maddesine ya da "Bekleyen"e yazılır. `tests/test_planlar.py` denetler. Eski notlar
 `KAYIT.md` › "Sıradaki'nin notları".
-- **Şu an: S28.4** (S28.3 bitti, kullanıcı onayladı; sitelere yalnız logo, renkler ve yazı tipleri uygulanıyor, düzen değişmez). Sıra (2026-12-11):
+- **Şu an: S28.4** (dört yere de uygulandı, yerelde; kullanıcının bakması, master'a alma ve yayın bekliyor). Sıra
+  (2026-12-11):
   B22 (bitti) → S26 (bitti) → S24 (bitti) → S27 (bitti) → S13.19.6 (bitti) → S25 (2026-12-12 kalktı, "Dondurulan") →
   S28. E8 "Sonra"da.
 - **Kullanıcıdan beklenen:** Dört Yenilikler taslağı okunup yayımlanır (önizleme lab.ayinedar.org › Okumalar › Yazı taslakları; `python3
@@ -132,8 +133,12 @@ Haber ve kararlar ilgili işin maddesine ya da "Bekleyen"e yazılır. `tests/tes
     sitenin `/tasarim/`'ine kopyalar. connect.'in simgesi ve iki sitenin sekme simgeleri S28.5'e kaldı (connect.'inki
     bağlayıcı simgesi). **Sohbet yapıldı** (yerelde): `sohbet.css` açık ve koyu `--ay-*`'a bağlı, sepya ve zümrüt
     kendi renkleriyle (ortak stil sepyayı açık, zümrüdü koyu sayar), giriş, tanıtım ve belge sayfaları da; Arapça ve
-    Kur'ân metni eski boyunda (%125); yeni konuşmanın ayna figürlerinin (S13.23.4) yerinde simge. Sırada okuma
-    platformu ve masa.
+    Kur'ân metni eski boyunda (%125); yeni konuşmanın ayna figürlerinin (S13.23.4) yerinde simge. **Okuma platformu
+    ve masa yapıldı** (yerelde): `oku-app.html`, `oku-usul.html`, masa şablonu ve D5 sayfalarının stili temel
+    renklerde `--ay-*`, yazı tipleri ortak (`oku-veri.py` `tasarim/`'ı platforma kopyalar, masa `oku/tasarim/`'den
+    alır); işlev renkleri (yapay zekâ mor, kaynak mavi, vurgu sarı) S28.7'ye kaldı. Girişin (`site_auth.py`) renkleri
+    paletten, yazı tipi sistemin (giriş sayfası girişin arkasındaki dosyaları yükleyemez). Kalan: master'a alma,
+    `yayin.sh site`, `sohbet`, platform ve masa yeniden kurulup `taslak` (önce `yayin.sh durum`).
   - S28.5 Simgeler ve paylaşım resimleri: favicon, PWA simgeleri; eklenti ve dizin simgeleri dizin başvuruları
     sonuçlanınca ("Sonra" › "Eklentilerin tam taşınması").
   - S28.6 Instagram şablonları: profil simgesi, gönderi (4:5), hikâye (9:16). S24'ün alıntı kartı sohbetten

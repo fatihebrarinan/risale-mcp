@@ -2,28 +2,26 @@
 <html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>Âyet Masası · Âyinedâr</title>
+<link rel="stylesheet" href="oku/tasarim/ayinedar.css">
 <style>
-@font-face { font-family: "Naskh"; src: url("oku/fonts/naskh.ttf?v=2") format("truetype"); font-display: swap; }
-@font-face { font-family: "Kuran"; src: url("oku/fonts/kuran.woff2?v=1") format("woff2"); font-display: swap; }   /* B9: Kur'ân metni (Türk hattı) */
-:root { --bg: #fbfaf7; --fg: #1d1d1b; --muted: #6b6a66; --line: #dcd8cf; --card: #ffffff; --soft: #f3f1ec;
-        --accent: #1f5c3f; --accent-soft: #e2efe7; --ai: #5a4a8a; --ai-soft: #eeebf7; --hl: #fbe38a; --hl-fg: #1d1d1b;
-        --rel: #fdf6d8; --bad: #a3271f; --warn: #8a4b00; --warn-soft: #fdf0dc; --src: #1f4f7a; --src-soft: #e3eef8; }
+/* S28.4: temel renkler ve yazı tipleri ortak tasarımdan (oku/tasarim/ayinedar.css, oku-veri.py kopyalar); işlev
+   renkleri (yapay zekâ mor, kaynak mavi, vurgu sarı) şimdilik aynı (S28.7). */
+:root { --bg: var(--ay-bg); --fg: var(--ay-text); --muted: var(--ay-muted); --line: var(--ay-line); --card: var(--ay-card);
+  --soft: var(--ay-soft); --accent: var(--ay-primary); --bad: var(--ay-bad); --warn-soft: var(--ay-warn-bg);
+  --accent-soft: var(--ay-mark); --warn: var(--ay-warn); --q: var(--ay-soft);
+  --ai: #5a4a8a; --ai-soft: #eeebf7; --src: #1f4f7a; --src-soft: #e3eef8; --hl: #fbe38a; --hl-fg: #1d1d1b; --rel: #fdf6d8; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
-  --bg: #161614; --fg: #e8e6e1; --muted: #9c9a94; --line: #34332f; --card: #1f1e1b; --soft: #26251f;
-  --accent: #7cc49d; --accent-soft: #1c3127; --ai: #b9a8ee; --ai-soft: #2a2540; --hl: #7a6312; --hl-fg: #fff6d6;
-  --rel: #2d2915; --bad: #f08a80; --warn: #f0b46a; --warn-soft: #3a2a14; --src: #8cc0ef; --src-soft: #18293a; } }
-:root[data-theme="dark"] { --bg: #161614; --fg: #e8e6e1; --muted: #9c9a94; --line: #34332f; --card: #1f1e1b; --soft: #26251f;
-  --accent: #7cc49d; --accent-soft: #1c3127; --ai: #b9a8ee; --ai-soft: #2a2540; --hl: #7a6312; --hl-fg: #fff6d6;
-  --rel: #2d2915; --bad: #f08a80; --warn: #f0b46a; --warn-soft: #3a2a14; --src: #8cc0ef; --src-soft: #18293a; }
+  --ai: #b9a8ee; --ai-soft: #2a2540; --src: #8cc0ef; --src-soft: #18293a; --hl: #7a6312; --hl-fg: #fff6d6; --rel: #2d2915; } }
+:root[data-theme="dark"] { --ai: #b9a8ee; --ai-soft: #2a2540; --src: #8cc0ef; --src-soft: #18293a; --hl: #7a6312; --hl-fg: #fff6d6; --rel: #2d2915; }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
-body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.6 system-ui, "Noto Sans", "Naskh", sans-serif; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.6 var(--ay-font-arayuz); }
 button, select, input, textarea { font: inherit; font-size: .85rem; color: var(--fg); }
-.ar, .arw { font-family: "Naskh", "Noto Naskh Arabic", "Amiri", "Scheherazade New", serif; }
+.ar, .arw { font-family: var(--ay-font-arapca); }
 .ar { direction: rtl; text-align: right; font-size: 1.22rem; line-height: 2; }
-.arw.kuran { font-family: "Kuran", "Naskh", serif; }
+.arw.kuran { font-family: var(--ay-font-kuran); }
 .arw { font-size: 1.1em; }
-.serif { font-family: "Noto Serif", "Naskh", "DejaVu Serif", Georgia, serif; }
+.serif { font-family: var(--ay-font-metin); }
 .muted { color: var(--muted); }
 .small { font-size: .8rem; }
 
@@ -55,14 +53,14 @@ body.sel .hint { display: none; }
 .verses { display: flex; flex-direction: column; gap: 4px; align-items: center; }
 .verse { display: flex; flex-wrap: wrap; direction: rtl; justify-content: center; align-items: flex-start; gap: 4px 6px; }
 .chip { position: relative; border: 1px solid transparent; background: none; border-radius: 10px; cursor: pointer;
-        padding: 0 8px 14px; font-family: "Kuran", "Naskh", "Scheherazade New", "Noto Naskh Arabic", serif;
+        padding: 0 8px 14px; font-family: var(--ay-font-kuran);
         font-size: 2.1rem; line-height: 1.9; color: var(--fg); }
 .chip:hover { border-color: var(--line); background: var(--soft); }
-.chip .n { position: absolute; bottom: 2px; left: 50%; transform: translateX(-50%); font: 600 .68rem/1 system-ui, sans-serif;
+.chip .n { position: absolute; bottom: 2px; left: 50%; transform: translateX(-50%); font: 600 .68rem/1 var(--ay-font-arayuz);
            color: var(--accent); background: var(--accent-soft); border-radius: 999px; padding: 2px 6px; direction: ltr; }
 .chip[aria-pressed=true] .n { background: var(--accent); color: var(--bg); }
 .chip .n.zero { color: var(--muted); background: none; }
-.vno { font-family: "Amiri", serif; font-size: 1.6rem; color: var(--muted); align-self: center; padding: 0 4px 14px; }
+.vno { font-family: var(--ay-font-arapca); font-size: 1.6rem; color: var(--muted); align-self: center; padding: 0 4px 14px; }
 .meal { font-size: .88rem; color: var(--muted); text-align: center; margin: 0 0 6px; }
 .meal i { font-size: .75rem; }
 .hint { text-align: center; font-size: .82rem; color: var(--muted); margin: 6px 0 0; }
@@ -190,7 +188,7 @@ details > summary { cursor: pointer; }
 .izah { margin-top: 6px; padding: 6px 8px; border-left: 3px solid var(--line); font-size: .95em; line-height: 1.5; }
 mark.fq { background: var(--hl); color: var(--hl-fg); }
 .mk { font-size: .7rem; padding: 0 4px; border-radius: 3px; white-space: nowrap; direction: ltr; unicode-bidi: isolate;
-      cursor: pointer; color: var(--src); background: var(--src-soft); font-family: system-ui, sans-serif; }
+      cursor: pointer; color: var(--src); background: var(--src-soft); font-family: var(--ay-font-arayuz); }
 .mk.own { color: var(--warn); background: var(--warn-soft); }
 .idx { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0; }
 .idx button { border: 1px solid var(--line); background: var(--card); border-radius: 999px; padding: 0 8px; cursor: pointer; font-size: .78rem; }

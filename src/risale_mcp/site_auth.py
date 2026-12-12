@@ -354,9 +354,7 @@ SHELL = """<!doctype html><html lang="tr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer"><title>{title} · Âyinedâr</title>
 <link rel="icon" href="/favicon.ico" sizes="32x32"><link rel="icon" href="/icon-kucuk.svg" type="image/svg+xml"><style>
-:root {{ --bg: #fbfaf7; --fg: #1d1d1b; --muted: #6b6a66; --line: #dcd8cf; --card: #fff; --accent: #1f5c3f; --bad: #a3271f; }}
-@media (prefers-color-scheme: dark) {{ :root {{ --bg: #161614; --fg: #e8e6e1; --muted: #9c9a94; --line: #34332f;
-  --card: #1f1e1b; --accent: #7cc49d; --bad: #f08a80; }} }}
+__RENKLER__
 body {{ margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.6 system-ui, sans-serif; }}
 main {{ max-width: 380px; margin: 12vh auto; padding: 0 16px; }}
 h1 {{ font-size: 1.2rem; margin: 0 0 4px; }} p {{ color: var(--muted); font-size: .9rem; }}
@@ -364,13 +362,28 @@ form {{ background: var(--card); border: 1px solid var(--line); border-radius: 1
 label {{ display: block; font-size: .85rem; margin: 0 0 10px; }}
 input {{ display: block; width: 100%; box-sizing: border-box; margin-top: 4px; padding: 7px 9px; font: inherit;
   border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--fg); }}
-button {{ width: 100%; padding: 8px; font: inherit; border: 0; border-radius: 6px; background: var(--accent); color: var(--bg); cursor: pointer; }}
+button {{ width: 100%; padding: 8px; font: inherit; border: 0; border-radius: 6px; background: var(--accent); color: var(--on-accent); cursor: pointer; }}
 .err {{ color: var(--bad); font-size: .88rem; }} .ok {{ color: var(--accent); font-size: .88rem; }}
 a {{ color: inherit; }} input[readonly] {{ color: var(--muted); }}
 </style></head><body><main>
 {body}
 <p><a href="{cati}">Âyinedâr</a> · <a href="{privacy}">Gizlilik</a></p>
 </main></body></html>"""
+
+
+def _colors() -> str:
+    """S28.4: giriş sayfasının renkleri ortak paletten (tasarim.py). Sayfa girişten önce açıldığı için ortak stili ve
+    yazı tiplerini (girişin arkasındaki dosyalar) yükleyemez: renkler satır içinde, yazı tipi sistemin."""
+    from risale_mcp.tasarim import PALETTE
+
+    def block(pal: dict) -> str:
+        return (f"--bg: {pal['bg']}; --fg: {pal['text']}; --muted: {pal['muted']}; --line: {pal['line']}; "
+                f"--card: {pal['card']}; --accent: {pal['primary']}; --on-accent: {pal['on-primary']}; --bad: {pal['bad']};")
+    return (f":root {{{{ {block(PALETTE['acik'])} }}}}\n"
+            f"@media (prefers-color-scheme: dark) {{{{ :root {{{{ {block(PALETTE['koyu'])} }}}} }}}}")
+
+
+SHELL = SHELL.replace("__RENKLER__", _colors())
 
 LOGIN = """<h1>Davetli bölüm</h1>
 <p>Bu bölüm yalnız davet edilen kişilere açıktır. Hesabınız yoksa ya da parolanızı unuttuysanız site yöneticisinden

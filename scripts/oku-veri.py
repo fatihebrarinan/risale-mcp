@@ -59,6 +59,21 @@ OUT = ROOT / "data" / "interim" / "oku"
 OUT_MASA = ROOT / "data" / "interim" / "oku-masa"
 APP = ROOT / "scripts" / "oku-app.html"
 USUL = ROOT / "scripts" / "oku-usul.html"
+TASARIM = ROOT / "tasarim"      # S28.4: ortak tasarım (renkler, yazı tipleri); platformun tasarim/'ine kopyalanır
+
+
+def tasarim_kopyala(dest: Path) -> str:
+    """Ortak tasarımın dosyalarını `dest/tasarim/`'e kopyalar (inceleme sayfası hariç); stilin sürümünü döndürür
+    (sayfalarda `?v=`). Masa da aynı kopyayı `oku/tasarim/`'den kullanır."""
+    import hashlib
+    for src in sorted(TASARIM.rglob("*")):
+        if src.is_dir() or src.name == "ornek.html":
+            continue
+        out = dest / "tasarim" / src.relative_to(TASARIM)
+        if not out.exists() or out.read_bytes() != src.read_bytes():
+            out.parent.mkdir(parents=True, exist_ok=True)
+            out.write_bytes(src.read_bytes())
+    return hashlib.sha256((TASARIM / "ayinedar.css").read_bytes()).hexdigest()[:10]
 TERCUME = P.KEEP / "tercume" / "kaynaklar.json"
 ISARAT = _load("isarat_esleme", "isarat-esleme.py")
 ALINTI = _load("alinti", "alinti.py")        # S7f: alıntının kaynaktaki cümlesi ve İşârât'ta Abdülmecid tercümesi
@@ -504,8 +519,9 @@ def build(only: str | None = None) -> list[str]:
         encoding="utf-8")
     (OUT / "indir" / "bakara.txt").write_text("\n\n".join(plain(x) for x in whole), encoding="utf-8")
     app = APP.read_text(encoding="utf-8")
+    version = tasarim_kopyala(OUT)
     for path, conf in ((OUT / "index.html", {"__MASA__": "false", "__TITLE__": "Kur'ân Taslakları · Âyinedâr",
-                                               "__FONT__": "fonts/naskh.ttf", "__USUL__": "usul.html",
+                                               "__TASARIM__": "", "__TV__": version, "__USUL__": "usul.html",
                                                "__EXTRA__": ' <a class="hbtn" href="/cikis">Çıkış</a>'}),):
         # masanın birim görünümü eski âyet masasıdır (d1-masa.py; S7b, kullanıcının kararı 2026-11-21)
         page = app
