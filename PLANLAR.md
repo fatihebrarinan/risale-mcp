@@ -83,7 +83,7 @@ Sıra kullanıcının kararıdır. Sıranın ve "Sıradaki"nin tarihli geçmiş 
 süren**. Biten adım buraya yazılmaz ("Son adım", "Önceki adım" yok): "Biten"e tek satır, ayrıntısı `KAYIT.md`'ye.
 Haber ve kararlar ilgili işin maddesine ya da "Bekleyen"e yazılır. `tests/test_planlar.py` denetler. Eski notlar
 `KAYIT.md` › "Sıradaki'nin notları".
-- **Şu an: S28.3** (S28.2 bitti: simge, palet, yazı tipleri ve yatay logo seçildi; sıradaki ortak tasarım sistemi, kullanıcının onayı bekleniyor). Sıra (2026-12-11):
+- **Şu an: S28.3** (ortak tasarım sisteminin ilk sürümü `tasarim/`, inceleme sayfası `claude.ai/artifact/DaYBXAiWMRw2RSuzuQWtJn`; kullanıcının bakması ve sohbetin sepya ve zümrüt temaları için kararı bekleniyor). Sıra (2026-12-11):
   B22 (bitti) → S26 (bitti) → S24 (bitti) → S27 (bitti) → S13.19.6 (bitti) → S25 (2026-12-12 kalktı, "Dondurulan") →
   S28. E8 "Sonra"da.
 - **Kullanıcıdan beklenen:** Dört Yenilikler taslağı okunup yayımlanır (önizleme lab.ayinedar.org › Okumalar › Yazı taslakları; `python3
@@ -120,7 +120,9 @@ Haber ve kararlar ilgili işin maddesine ya da "Bekleyen"e yazılır. `tests/tes
     site Inter, Arapça Scheherazade New (`yazi/`, `site/`). **Yatay logo seçildi:** Fraunces küçük metin boyu çizimi
     (`yatay/`, `secilen`).
   - S28.3 Ortak tasarım sistemi: bugün `site/style.css`, `ayinedar.css`, `sohbet.css` ve `oku-app.html`'nin satır içi
-    stili ayrı; renk ve yazı tipi değişkenleri tek yerde.
+    stili ayrı; renk ve yazı tipi değişkenleri tek yerde. **İlk sürüm (2026-12-12):** `src/risale_mcp/tasarim.py` tek
+    kaynak, `tasarim/` (ayinedar.css, küçültülmüş yazı tipleri, saydam logo SVG'leri, ornek.html), `tests/test_tasarim.py`.
+    Saydam logo yapıldı (kullanıcı "önemli" dedi; S28.5'in favicon ve paylaşım resimleri bu SVG'lerden).
   - S28.4 Sitelere uygulama: çatı, sohbet, connect., read., lab.
   - S28.5 Simgeler ve paylaşım resimleri: favicon, PWA simgeleri; eklenti ve dizin simgeleri dizin başvuruları
     sonuçlanınca ("Sonra" › "Eklentilerin tam taşınması").

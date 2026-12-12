@@ -1,0 +1,440 @@
+"""Âyinedâr'ın ortak tasarım sistemi (S28.3): renkler, yazı tipleri, logo dosyaları tek yerde.
+
+Kararlar S28.2'de (`KAYIT.md` › S28.2): palet "Kum ve zeytin" (açık ve koyu), ad yazısı Fraunces, cevap metni
+Literata, arayüz ve site Inter, Arapça Scheherazade New, Kur'ân bugünkü `kuran.woff2` (Scheherazade New,
+değiştirilmeden). Bu modül tek kaynaktır; `tasarim/` klasörü buradan üretilir, elle düzenlenmez:
+
+    uv run --with fonttools --with brotli python -m risale_mcp.tasarim indir   # kaynak yazı tipleri (bir kez)
+    uv run --with fonttools --with brotli python -m risale_mcp.tasarim uret    # tasarim/ayinedar.css ve fonts/
+
+- **Renkler** `PALETTE`'tedir; CSS değişkenleri `--ay-<ad>`. Metin ve bağlantı çiftleri en az 4,5:1 (`CONTRAST_PAIRS`,
+  `tests/test_tasarim.py` denetler). Simgenin aynası paletten bağımsız gümüştür (`SILVER`).
+- **Tema seçimi:** varsayılan sistemin tercihi; `data-tema="acik|koyu"` (sohbet) ve `data-theme="light|dark"`
+  (connect., okuma platformu) aynı işi görür, siteler S28.4'te tek adda birleşir.
+- **Yazı tipleri** kaynaktan (google/fonts, sabit commit `FONTS_COMMIT`, sha256 denetimli) `data/raw/fonts/`'a
+  indirilir, Türkçe Latin ya da Arapça harflere küçültülüp woff2 olarak `tasarim/fonts/`'a yazılır. Ad yazısı
+  Fraunces'in seçilen ayarında sabit örnektir (opsz 9, wght 400): tarayıcı büyük boyda opsz'yi kendisi seçerdi.
+- **Arapça:** Risale metinleri çeker esreyi U+06EA ile yazar (`scripts/naskh-turk.py`, B9); yazı tipinin cmap'inde
+  U+06EA, U+0656'nın glifine bağlanır, metin değişmez. Scheherazade New'in lisansı "Scheherazade" ve "SIL" adlarını
+  ayırır (OFL, Reserved Font Name): değiştirilen sürüm bu adları taşımaz, "Ayinedar Arapca" adıyla çıkar; telif ve
+  lisans, marka, üretici ve tasarımcı satırları kalır. Kur'ân'ın yazı tipi değiştirilmediği için adı da değişmez.
+- **Logo:** `tasarim/simge/` saydam zeminli SVG'ler (S28.2'nin çizimi, `data/interim/ayinedar-logo/saydam/`):
+  kapak yazıları kitapların içinde gerçek deliktir (evenodd), ad Fraunces'ten çizgiye çevrilmiştir; yazı tipi
+  gerekmez, her zeminde ve her SVG okuyucusunda aynı görünür.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import io
+import sys
+import urllib.request
+from pathlib import Path
+
+from risale_mcp.paths import DATA_DIR
+
+ROOT = Path(__file__).resolve().parents[2]
+OUT = ROOT / "tasarim"
+RAW = DATA_DIR / "raw" / "fonts"
+KURAN = ROOT / "src" / "risale_mcp" / "sohbet_assets" / "kuran.woff2"
+
+# --- renkler ------------------------------------------------------------------------------------------------------
+
+PALETTE: dict[str, dict[str, str]] = {
+    "acik": {
+        "bg": "#f9f8f4",        # sayfa zemini (kum)
+        "card": "#ffffff",      # kart, cevap
+        "soft": "#f1efe8",      # panel, kod, ikincil zemin
+        "line": "#e6e3da",      # çizgi, kenar
+        "text": "#1d1d18",      # metin
+        "muted": "#5f5e55",     # ikincil metin
+        "primary": "#4b5a2a",   # ana renk (zeytin): simge, bağlantı, düğme
+        "on-primary": "#f9f8f4",
+        "mark": "#edf0e0",      # işaret ve seçili zemin
+        "bad": "#a3271f", "bad-bg": "#fbe9e6",
+        "warn": "#7a5400", "warn-bg": "#f8efd9",
+    },
+    "koyu": {
+        "bg": "#141411",
+        "card": "#1c1c18",
+        "soft": "#23231e",
+        "line": "#2f2f29",
+        "text": "#eeeee8",
+        "muted": "#a3a397",
+        "primary": "#b8c58a",
+        "on-primary": "#141411",
+        "mark": "#2d3320",
+        "bad": "#f08a80", "bad-bg": "#3a201c",
+        "warn": "#e0b866", "warn-bg": "#352b18",
+    },
+}
+SILVER = {"frame": "#7c8694", "glass_hi": "#f4f6f9", "glass_mid": "#c9d0d9", "glass_lo": "#9aa4b1", "glint": "#ffffff"}
+
+# (ön plan, zemin): okunacak her çift en az 4,5:1
+CONTRAST_PAIRS = [("text", "bg"), ("text", "card"), ("text", "soft"), ("text", "mark"),
+                  ("muted", "bg"), ("muted", "card"), ("muted", "soft"),
+                  ("primary", "bg"), ("primary", "card"), ("primary", "mark"), ("on-primary", "primary"),
+                  ("bad", "bg"), ("bad", "bad-bg"), ("warn", "bg"), ("warn", "warn-bg")]
+
+
+def _lum(hex_: str) -> float:
+    def ch(v: int) -> float:
+        c = v / 255
+        return c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4
+    r, g, b = (int(hex_[i:i + 2], 16) for i in (1, 3, 5))
+    return 0.2126 * ch(r) + 0.7152 * ch(g) + 0.0722 * ch(b)
+
+
+def contrast(a: str, b: str) -> float:
+    la, lb = sorted((_lum(a), _lum(b)), reverse=True)
+    return (la + 0.05) / (lb + 0.05)
+
+
+# --- yazı tipleri -------------------------------------------------------------------------------------------------
+
+FONTS_COMMIT = "97b86ff6f36da243cc5de16185f9e82eebec2970"     # google/fonts, 2026-12-11
+SOURCES = {   # yerel yol: (depodaki yol, sha256)
+    "fraunces/Fraunces[SOFT,WONK,opsz,wght].ttf": "177ff6c0f14e5550a3c624247cd1189611d4eb65d000b14944c63d967958abbb",
+    "fraunces/OFL.txt": "bdf4c22802eaf804f998195871c6b8938aac2ac14b2d78a8bd66a6f1eced833b",
+    "literata/Literata[opsz,wght].ttf": "b41138c9373112f32abb589cc22e8674b06ed4048b0c513be922bdd26f274440",
+    "literata/Literata-Italic[opsz,wght].ttf": "d483dfaeba9cbf4ce71d32a52ee65df82f7e35b15fff8d1011cdb242d1fcd465",
+    "literata/OFL.txt": "8742963604cd89dc81437811a850018fc03b2bfad686d7422c8235967c87614e",
+    "inter/Inter[opsz,wght].ttf": "29160a80ff49ddcab2c97711247e08b1fab27a484a329ce8b813d820dc559031",
+    "inter/OFL.txt": "5b9321a4298cfeb6b34354164a1c3afc3db114569984c502b9b35d988fd58c57",
+    "scheherazadenew/ScheherazadeNew-Regular.ttf": "794bac8dc9e83d1d620bc471ea694f5f31d0965ce8006490a79dfc51a2d283b3",
+    "scheherazadenew/ScheherazadeNew-Bold.ttf": "91363517a63dbc7448b5814226d33d845b26b32a461cd159ea0b3f23c7effd2d",
+    "scheherazadenew/OFL.txt": "5b9fd21ce2377fc542debebd9edfe1c48f2d3525e78a2a8abdba4a0ec3280163",
+}
+
+LATIN = ("U+0000-00FF, U+0100-017F, U+0131, U+0152-0153, U+02BB-02BF, U+02C6, U+02DA, U+02DC, U+0300-036F, "
+         "U+1E00-1EFF, U+2000-206F, U+20AC, U+2122, U+2190-2199, U+2212, U+2215, U+FEFF, U+FFFD")
+ARABIC = "U+0600-06FF, U+0750-077F, U+0870-089F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF, U+200C-200F, U+25CC"
+KURAN_RANGE = ARABIC + ", U+10EC0-10EFF"
+
+# çıktı dosyası: (kaynak, sabitlenen eksenler, eksen aralıkları, harfler, CSS ailesi, ağırlık, eğik)
+FONTS = [
+    ("ayinedar-ad.woff2", "fraunces/Fraunces[SOFT,WONK,opsz,wght].ttf",
+     {"opsz": 9, "wght": 400, "SOFT": 0, "WONK": 0}, LATIN, "Ayinedar Ad", "400", "normal"),
+    ("ayinedar-metin.woff2", "literata/Literata[opsz,wght].ttf",
+     {"wght": (400, 700), "opsz": (12, 36)}, LATIN, "Ayinedar Metin", "400 700", "normal"),
+    ("ayinedar-metin-italik.woff2", "literata/Literata-Italic[opsz,wght].ttf",
+     {"wght": (400, 700), "opsz": (12, 36)}, LATIN, "Ayinedar Metin", "400 700", "italic"),
+    ("ayinedar-arayuz.woff2", "inter/Inter[opsz,wght].ttf",
+     {"wght": (400, 700)}, LATIN, "Ayinedar Arayuz", "400 700", "normal"),
+    ("ayinedar-arapca.woff2", "scheherazadenew/ScheherazadeNew-Regular.ttf",
+     {}, ARABIC, "Ayinedar Arapca", "400", "normal"),
+    ("ayinedar-arapca-kalin.woff2", "scheherazadenew/ScheherazadeNew-Bold.ttf",
+     {}, ARABIC, "Ayinedar Arapca", "700", "normal"),
+]
+CEKER_ESRE = {0x06EA: 0x0656}
+RESERVED = ("Scheherazade", "SIL")
+
+STACKS = {
+    "ad": '"Ayinedar Ad", Georgia, serif',
+    "metin": '"Ayinedar Metin", "Ayinedar Arapca", Georgia, "Iowan Old Style", serif',
+    "arayuz": '"Ayinedar Arayuz", "Ayinedar Arapca", system-ui, -apple-system, "Segoe UI", sans-serif',
+    "arapca": '"Ayinedar Arapca", "Noto Naskh Arabic", serif',
+    "kuran": '"Ayinedar Kuran", "Ayinedar Arapca", serif',
+}
+SIZES = {   # rem; cevap metni ve arayüzün temel boyları, satır aralıkları
+    "metin-boy": "1.0625rem", "metin-satir": "1.7",
+    "arayuz-boy": "1rem", "arayuz-satir": "1.5",
+    "arapca-boy": "1.3em", "arapca-satir": "1.9",
+    "kose": "10px", "kose-kucuk": "6px",
+}
+
+
+def css() -> str:
+    """tasarim/ayinedar.css'in metni (saf işlev: test aynı metni üretip dosyayla karşılaştırır)."""
+    out = ["/* Âyinedâr ortak tasarım değişkenleri. Üretildi: python -m risale_mcp.tasarim uret (elle düzenlenmez).",
+           "   Yazı tipleri OFL 1.1: fonts/OFL-*.txt. Ayinedar Arapca, Scheherazade New'den (SIL) türetilmiştir. */", ""]
+    for fname, _src, _ax, rng, fam, wght, style in FONTS:
+        out.append(f'@font-face {{ font-family: "{fam}"; src: url("fonts/{fname}") format("woff2"); '
+                   f"font-weight: {wght}; font-style: {style}; font-display: swap; unicode-range: {rng}; }}")
+    out.append('@font-face { font-family: "Ayinedar Kuran"; src: url("fonts/kuran.woff2") format("woff2"); '
+               f"font-weight: 400; font-display: swap; unicode-range: {KURAN_RANGE}; }}")
+    out.append("")
+
+    def block(sel: str, theme: str, extra: str = "") -> list[str]:
+        body = [f"  --ay-{k}: {v};" for k, v in PALETTE[theme].items()]
+        body.append(f"  color-scheme: {'light' if theme == 'acik' else 'dark'};")
+        return [f"{sel} {{", *([extra] if extra else []), *body, "}"]
+
+    common = [f"  --ay-font-{k}: {v};" for k, v in STACKS.items()]
+    common += [f"  --ay-{k}: {v};" for k, v in SIZES.items()]
+    common += [f"  --ay-silver-{k.replace('_', '-')}: {v};" for k, v in SILVER.items()]
+    out += [":root {", *common, "}"]
+    out += block(':root, :root[data-tema="acik"], :root[data-theme="light"]', "acik")
+    out += ["@media (prefers-color-scheme: dark) {"]
+    out += ["  " + line for line in block(':root:not([data-tema="acik"]):not([data-theme="light"])', "koyu")]
+    out += ["}"]
+    out += block(':root[data-tema="koyu"], :root[data-theme="dark"]', "koyu")
+    return "\n".join(out) + "\n"
+
+
+# --- inceleme sayfası --------------------------------------------------------------------------------------------
+
+# Örnek metinler veritabanından alındı (2026-12-12), değiştirilmeden: alıntı kuralı tasarım örneklerinde de geçerli.
+SAMPLE = {
+    "tr": ("sozler/1/c007", "Sen bir asker olduğun için, askerlik temsîlâtıyla, sekiz hikâyecikler ile birkaç hakikati "
+           "nefsimle beraber dinle.", "Sözler › Birinci Söz › “Sen bir asker olduğun…” · Kaynak: e-Risale"),
+    "ar": ("sozler/1/c004", "وَالصَّلٰوةُ وَالسَّلَامُ عَلٰى سَيِّدِنَا مُحَمَّدٍ وَعَلٰى اٰلِهِ وَصَحْبِهِ اَجْمَع۪ينَ"),
+    "ar2": ("sozler/1/c002", "وَبِهِ نَسْتَع۪ينُ"),
+    "ayet": ("Fâtiha Sûresi, 1:2", "اَلْحَمْدُ لِلّٰهِ رَبِّ الْعَالَمٖينَۙ",
+             "Hamd (övme ve övülme), alemlerin Rabbi Allah'a mahsustur."),
+}
+
+
+def sample_page() -> str:
+    """tasarim/ornek.html: değişkenler, yazı tipleri, logo ve temel parçalar gerçek tarayıcıda."""
+    def swatch(theme: str) -> str:
+        pal = PALETTE[theme]
+        cells = "".join(
+            f'<div class="sw"><span style="background:{v}"></span><b>--ay-{k}</b><code>{v}</code></div>'
+            for k, v in pal.items())
+        rows = "".join(f"<tr><td>{fg} / {bg}</td><td>{contrast(pal[fg], pal[bg]):.2f}</td></tr>"
+                       for fg, bg in CONTRAST_PAIRS)
+        name = "Açık" if theme == "acik" else "Koyu"
+        return (f'<div class="tema-kart" style="background:{pal["bg"]};color:{pal["text"]};border-color:{pal["line"]}">'
+                f'<h3>{name}</h3><div class="sws">{cells}</div>'
+                f'<details><summary>Kontrast</summary><table>{rows}</table></details></div>')
+    logos = "".join(
+        f'<div class="zemin {z}"><img src="simge/{f}" alt="{a}" style="height:{h}px"></div>'
+        for f, a, h, z in [
+            ("yatay-acik.svg", "Yatay logo, açık", 64, "z-acik"), ("yatay-koyu.svg", "Yatay logo, koyu", 64, "z-koyu"),
+            ("simge-acik.svg", "Simge, açık", 96, "z-dama"), ("simge-koyu.svg", "Simge, koyu", 96, "z-kirmizi"),
+            ("alt-alta-acik.svg", "Alt alta, açık", 140, "z-acik"), ("alt-alta-koyu.svg", "Alt alta, koyu", 140, "z-koyu"),
+            ("simge-16px-acik.svg", "16 piksel, açık", 16, "z-acik"), ("simge-16px-koyu.svg", "16 piksel, koyu", 16, "z-koyu")])
+    tr_id, tr, tr_src = SAMPLE["tr"]
+    ay_ref, ay, ay_meal = SAMPLE["ayet"]
+    return f"""<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Âyinedâr tasarım sistemi</title>
+<link rel="stylesheet" href="ayinedar.css">
+<style>
+body {{ margin: 0; background: var(--ay-bg); color: var(--ay-text); font-family: var(--ay-font-arayuz);
+  font-size: var(--ay-arayuz-boy); line-height: var(--ay-arayuz-satir); }}
+main {{ max-width: 1040px; margin: 0 auto; padding: 24px 24px 80px; }}
+header {{ display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 0 24px;
+  border-bottom: 1px solid var(--ay-line); }}
+header img {{ height: 40px; display: block; }}
+.koyu-logo {{ display: none; }}
+:root[data-tema="koyu"] .acik-logo {{ display: none; }} :root[data-tema="koyu"] .koyu-logo {{ display: block; }}
+@media (prefers-color-scheme: dark) {{ :root:not([data-tema="acik"]) .acik-logo {{ display: none; }}
+  :root:not([data-tema="acik"]) .koyu-logo {{ display: block; }} }}
+h1 {{ font-family: var(--ay-font-ad); font-weight: 400; font-size: 2.6rem; color: var(--ay-primary); margin: 32px 0 4px; }}
+h2 {{ font-size: 1.4rem; font-weight: 650; margin: 48px 0 12px; }}
+h3 {{ font-size: 1.05rem; font-weight: 600; margin: 0 0 12px; }}
+p.not {{ color: var(--ay-muted); margin: 0 0 16px; max-width: 760px; }}
+a {{ color: var(--ay-primary); text-underline-offset: 3px; }}
+.secim {{ display: inline-flex; border: 1px solid var(--ay-line); border-radius: 999px; overflow: hidden; }}
+.secim button {{ font: inherit; font-size: .9rem; border: 0; background: transparent; color: var(--ay-text);
+  padding: 6px 14px; cursor: pointer; }}
+.secim button[aria-pressed="true"] {{ background: var(--ay-primary); color: var(--ay-on-primary); }}
+.temalar {{ display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }}
+.tema-kart {{ border: 1px solid; border-radius: var(--ay-kose); padding: 16px; font-size: .85rem; }}
+.sws {{ display: grid; grid-template-columns: 1fr 1fr; gap: 6px 12px; }}
+.sw {{ display: grid; grid-template-columns: 28px 1fr auto; align-items: center; gap: 8px; }}
+.sw span {{ width: 28px; height: 28px; border-radius: 6px; border: 1px solid rgba(127,127,127,.35); }}
+.sw b {{ font-weight: 500; }} .sw code {{ opacity: .75; }}
+details {{ margin-top: 12px; }} table {{ border-collapse: collapse; margin-top: 6px; }}
+td {{ padding: 2px 12px 2px 0; }}
+.rol {{ border: 1px solid var(--ay-line); border-radius: var(--ay-kose); background: var(--ay-card); padding: 20px 24px;
+  margin-bottom: 16px; }}
+.rol .etiket {{ font-size: .8rem; color: var(--ay-muted); margin-bottom: 8px; }}
+.ad {{ font-family: var(--ay-font-ad); font-size: 3.4rem; color: var(--ay-primary); line-height: 1.1; }}
+.cevap {{ font-family: var(--ay-font-metin); font-size: var(--ay-metin-boy); line-height: var(--ay-metin-satir); }}
+.cevap blockquote {{ margin: 16px 0; padding: 4px 0 4px 18px; border-left: 3px solid var(--ay-primary); }}
+.cevap sup {{ font-family: var(--ay-font-arayuz); color: var(--ay-primary); font-size: .7em; font-weight: 600; }}
+.cevap .kaynaklar {{ font-family: var(--ay-font-arayuz); font-size: .85rem; color: var(--ay-muted);
+  border-top: 1px solid var(--ay-line); padding-top: 10px; margin-top: 16px; }}
+.ar {{ font-family: var(--ay-font-arapca); font-size: var(--ay-arapca-boy); line-height: var(--ay-arapca-satir);
+  direction: rtl; text-align: right; }}
+.kuran {{ font-family: var(--ay-font-kuran); font-size: 1.6rem; line-height: 2; direction: rtl; text-align: right; }}
+.meal {{ font-size: .85rem; color: var(--ay-muted); }}
+.dugmeler {{ display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }}
+.btn {{ font: inherit; font-weight: 600; border-radius: var(--ay-kose); padding: 10px 18px; cursor: pointer;
+  border: 1px solid transparent; }}
+.btn.ana {{ background: var(--ay-primary); color: var(--ay-on-primary); }}
+.btn.ikinci {{ background: transparent; color: var(--ay-text); border-color: var(--ay-line); }}
+input {{ font: inherit; padding: 10px 14px; border-radius: var(--ay-kose); border: 1px solid var(--ay-line);
+  background: var(--ay-card); color: var(--ay-text); min-width: 260px; }}
+.hap {{ font-size: .8rem; padding: 3px 10px; border-radius: 999px; background: var(--ay-mark); color: var(--ay-text); }}
+.uyari {{ border-radius: var(--ay-kose-kucuk); padding: 10px 14px; margin-top: 12px; }}
+.uyari.kotu {{ background: var(--ay-bad-bg); color: var(--ay-bad); }}
+.uyari.dikkat {{ background: var(--ay-warn-bg); color: var(--ay-warn); }}
+.isaret {{ background: var(--ay-mark); padding: 0 3px; border-radius: 3px; }}
+.panel {{ background: var(--ay-soft); border-radius: var(--ay-kose-kucuk); padding: 12px 14px; margin-top: 12px; }}
+.logolar {{ display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }}
+.zemin {{ border-radius: var(--ay-kose); padding: 20px; display: flex; align-items: center; justify-content: center;
+  min-height: 90px; }}
+.z-acik {{ background: #f9f8f4; }} .z-koyu {{ background: #141411; }} .z-kirmizi {{ background: #b03a2e; }}
+.z-dama {{ background: repeating-conic-gradient(#cfcfcf 0 25%, #ffffff 0 50%) 0 0 / 16px 16px; }}
+@media (max-width: 720px) {{ .temalar, .logolar, .sws {{ grid-template-columns: 1fr; }} }}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <img class="acik-logo" src="simge/yatay-acik.svg" alt="Âyinedâr">
+  <img class="koyu-logo" src="simge/yatay-koyu.svg" alt="Âyinedâr">
+  <div class="secim" role="group" aria-label="Tema">
+    <button data-t="" aria-pressed="true">Sistem</button><button data-t="acik">Açık</button><button data-t="koyu">Koyu</button>
+  </div>
+</header>
+<h1>Tasarım sistemi</h1>
+<p class="not">Bütün sitelerin ortak renkleri, yazı tipleri ve logo dosyaları. Bu sayfa doğrudan
+<code>tasarim/ayinedar.css</code>'i ve küçültülmüş yazı tiplerini kullanır. Yukarıdan tema değiştirilebilir.</p>
+
+<h2>Renkler</h2>
+<p class="not">Kum ve zeytin. Okunan her renk çifti en az 4,5:1 kontrastta. Simgenin aynası paletten bağımsız gümüş.</p>
+<div class="temalar">{swatch("acik")}{swatch("koyu")}</div>
+
+<h2>Yazı tipleri</h2>
+<div class="rol"><div class="etiket">Ad · Fraunces (küçük metin boyu çizimi, normal kalınlık) · --ay-font-ad</div>
+  <div class="ad">Âyinedâr</div></div>
+<div class="rol cevap"><div class="etiket" style="font-family:var(--ay-font-arayuz)">Cevap metni · Literata · --ay-font-metin</div>
+  <p>Bu paragraf cevap metninin yazı tipini gösterir. Yapay zekânın açıklaması bu harflerle yazılır, eserlerden yapılan
+  alıntı ise altında ayrı bir blokta durur. <em>Eğik</em> ve <strong>kalın</strong> harfler de bu ailedendir.</p>
+  <blockquote><div class="ar">{SAMPLE["ar2"][1]}</div>“{tr}” <sup>[1]</sup></blockquote>
+  <div class="kaynaklar">Kaynaklar<br>[1] {tr_src}</div></div>
+<div class="rol"><div class="etiket">Arapça · Scheherazade New'den türetilen "Ayinedar Arapca" (çeker esre düzeltmesiyle) · --ay-font-arapca</div>
+  <div class="ar">{SAMPLE["ar"][1]}</div>
+  <div class="ar" style="font-weight:700">{SAMPLE["ar2"][1]}</div>
+  <div class="meal">Sözler › Birinci Söz, 4. ve 2. cümleler. İkinci satır kalın.</div></div>
+<div class="rol"><div class="etiket">Kur'ân · Türk hattı, Scheherazade New (değiştirilmeden) · --ay-font-kuran</div>
+  <div class="kuran">{ay}</div>
+  <div class="meal">{ay_ref} · Türkiye Diyanet Vakfı meali: “{ay_meal}”</div></div>
+<div class="rol"><div class="etiket">Arayüz ve site · Inter · --ay-font-arayuz</div>
+  <div class="dugmeler"><button class="btn ana">Sohbete başlayın</button><button class="btn ikinci">Nasıl çalışır?</button>
+  <input placeholder="Bir soru yazın…" aria-label="Örnek giriş"><span class="hap">Özlü · Ayrıntılı</span></div>
+  <p>Metindeki <span class="isaret">işaretli söz</span> ve <a href="#">bir bağlantı</a>.</p>
+  <div class="panel">İkincil zemin (--ay-soft): panel, kod, yan bilgi.</div>
+  <div class="uyari kotu">Bir hata iletisi (--ay-bad).</div>
+  <div class="uyari dikkat">Bir uyarı (--ay-warn).</div></div>
+
+<h2>Logo</h2>
+<p class="not">Saydam zeminli SVG'ler (<code>tasarim/simge/</code>). Kapak yazıları kitapların içinde gerçek delik:
+damalı ve kırmızı zeminde yazılardan zemin görünür. Ad yazısı çizgiye çevrildi, yazı tipi gerektirmez.</p>
+<div class="logolar">{logos}</div>
+</main>
+<script>
+const root = document.documentElement;
+document.querySelectorAll(".secim button").forEach(b => b.addEventListener("click", () => {{
+  if (b.dataset.t) root.dataset.tema = b.dataset.t; else delete root.dataset.tema;
+  document.querySelectorAll(".secim button").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+}}));
+</script>
+</body>
+</html>
+"""
+
+
+# --- üretim -------------------------------------------------------------------------------------------------------
+
+def _sha(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def download() -> None:
+    base = RAW / FONTS_COMMIT
+    for rel, sha in SOURCES.items():
+        dst = base / rel
+        if dst.exists() and _sha(dst) == sha:
+            continue
+        url = (f"https://raw.githubusercontent.com/google/fonts/{FONTS_COMMIT}/ofl/"
+               + rel.replace("[", "%5B").replace("]", "%5D"))
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        with urllib.request.urlopen(url, timeout=60) as r:
+            dst.write_bytes(r.read())
+        if _sha(dst) != sha:
+            dst.unlink()
+            sys.exit(f"sha256 tutmadı: {rel}")
+        print("indirildi", rel)
+
+
+def _rename(font, family: str) -> None:
+    """Değiştirilmiş sürümden ayrılmış adları çıkarır (OFL madde 3)."""
+    style = font["name"].getDebugName(2) or "Regular"
+    names = {1: family, 2: style, 3: f"{family.replace(' ', '')}-{style};{FONTS_COMMIT[:7]}",
+             4: f"{family} {style}", 6: f"{family.replace(' ', '')}-{style}", 16: family, 17: style}
+    table = font["name"]
+    for rec in list(table.names):
+        if rec.nameID in names or rec.nameID in (18, 21, 22, 25):
+            table.removeNames(nameID=rec.nameID)
+    for nid, val in names.items():
+        table.setName(val, nid, 3, 1, 0x409)
+        table.setName(val, nid, 1, 0, 0)
+    # ayrılmış ad yazı tipinin adı olarak geçmez; telif, marka, üretici, tasarımcı ve lisans satırları atıftır, kalır
+    name_ids = {1, 2, 3, 4, 6, 16, 17, 18, 21, 22, 25}
+    for rec in table.names:
+        if rec.nameID in name_ids and any(r in rec.toUnicode() for r in RESERVED):
+            raise SystemExit(f"ayrılmış ad kaldı: name {rec.nameID} {rec.toUnicode()!r}")
+
+
+def build() -> None:
+    from fontTools import subset
+    from fontTools.ttLib import TTFont
+    from fontTools.varLib import instancer
+
+    base = RAW / FONTS_COMMIT
+    for rel, sha in SOURCES.items():
+        if not (base / rel).exists() or _sha(base / rel) != sha:
+            sys.exit(f"kaynak yok ya da değişmiş: {rel} (önce: indir)")
+    fonts = OUT / "fonts"
+    fonts.mkdir(parents=True, exist_ok=True)
+    for fname, src, axes, rng, family, _w, _s in FONTS:
+        font = TTFont(base / src)
+        if "fvar" in font:
+            font = instancer.instantiateVariableFont(font, axes)
+            buf = io.BytesIO()                            # kısılmış gvar'ı yeniden okut (fontTools tembel yükleme)
+            font.save(buf)
+            buf.seek(0)
+            font = TTFont(buf)
+        if src.startswith("scheherazadenew/"):
+            for t in font["cmap"].tables:
+                if t.isUnicode():
+                    for a, b in CEKER_ESRE.items():
+                        if b in t.cmap:
+                            t.cmap[a] = t.cmap[b]
+            _rename(font, family)
+        opts = subset.Options()
+        opts.flavor = "woff2"
+        opts.layout_features = ["*"]
+        opts.name_IDs = ["*"]
+        opts.name_languages = ["*"]
+        opts.notdef_outline = True
+        opts.unicodes = subset.parse_unicodes(rng.replace("U+", "").replace(" ", ""))
+        sub = subset.Subsetter(opts)
+        sub.populate(unicodes=opts.unicodes)
+        sub.subset(font)
+        font.flavor = "woff2"
+        font.save(fonts / fname)
+        print(f"{fname}: {(fonts / fname).stat().st_size // 1024} KB")
+    (fonts / "kuran.woff2").write_bytes(KURAN.read_bytes())
+    for lic in ("fraunces", "literata", "inter", "scheherazadenew"):
+        (fonts / f"OFL-{lic}.txt").write_bytes((base / lic / "OFL.txt").read_bytes())
+    (OUT / "ayinedar.css").write_text(css(), encoding="utf-8")
+    (OUT / "ornek.html").write_text(sample_page(), encoding="utf-8")
+    print("ayinedar.css ve ornek.html yazıldı")
+
+
+def main(argv: list[str] | None = None) -> None:
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("komut", choices=["indir", "uret", "kontrast"])
+    a = ap.parse_args(argv)
+    if a.komut == "indir":
+        download()
+    elif a.komut == "uret":
+        build()
+    else:
+        for theme, pal in PALETTE.items():
+            for fg, bg in CONTRAST_PAIRS:
+                print(f"{theme:5} {fg:>10} / {bg:<8} {contrast(pal[fg], pal[bg]):5.2f}")
+
+
+if __name__ == "__main__":
+    main()

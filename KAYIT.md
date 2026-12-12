@@ -548,6 +548,32 @@ ve sırası `docs/tefsir-pilot-degerlendirme.md` "Nihai adım listesi"nde.
 
 #### Kimlikli işler (2026-11-09'dan sonra)
 
+**S28.3: ortak tasarım sistemi, ilk sürüm** (2026-12-12; inceleme `claude.ai/artifact/DaYBXAiWMRw2RSuzuQWtJn`).
+- **Tarama:** dört yerde dört renk takımı (`site/style.css` connect. ve çatıda bayt bayt aynı; `sohbet.css` dört tema;
+  `sohbet_hesap.py`'de Python içinde ikinci bir takım ve ayrı bir altın; `oku-app.html` ve `d1-masa-sablon.html` satır
+  içi), iki tema seçici (`data-theme`, `data-tema`), elle kopyalanmış yazı tipleri, iki ayrı Naskh dosyası.
+- **Yapılan:** `src/risale_mcp/tasarim.py` tek kaynak (palet, kontrast çiftleri, yazı tipi tanımları, CSS ve inceleme
+  sayfası üretimi). `tasarim/ayinedar.css` (`--ay-*` değişkenleri, açık ve koyu, iki seçici de geçerli),
+  `tasarim/fonts/` (google/fonts `97b86ff`'ten sha256 denetimli indirildi, Türkçe Latin ve Arapçaya küçültüldü: ad
+  24 KB, metin 109 ve 110 KB, arayüz 110 KB, Arapça 91 ve 103 KB, Kur'ân olduğu gibi 122 KB; sayfa `unicode-range`
+  ile yalnız kullandığını indirir), `tasarim/simge/`, `tasarim/ornek.html`. Ad yazısı Fraunces'in seçilen ayarında
+  sabit örnek (opsz 9, wght 400): tarayıcının boya göre opsz seçmesi kalkar. Literata'nın opsz ekseni 12–36'ya
+  kısıldı (151 → 109 KB). Siteler henüz değişmedi (S28.4).
+- **Saydam logo** (kullanıcı "önemli" dedi): kapak yazıları zemin renginde çizgiydi. İlk deneme maskeydi, cairosvg
+  uygulamadı (favicon araçları ve tasarım programları da atlayabilir). Çözüm: her kitap tek yol, kapak yazıları
+  yuvarlak uçlu delik olarak `fill-rule="evenodd"` ile oyuldu. Kendi zemininde eski çizimle fark 2 kenar pikseli.
+  Yatay ve alt alta logoda ad Fraunces'ten harfbuzz ile şekillendirilip çizgiye çevrildi (yazı tipi gerekmez).
+  Betik `data/interim/ayinedar-logo/s28-16px/saydam/`.
+- **Arapça yazı tipi düzeltmesi:** yazı tipi turunda "Noto Naskh ve Scheherazade New çeker esreyi doğru koyuyor"
+  denmişti, yanlıştı: Risale metinleri çeker esreyi U+06EA ile yazar, değiştirilmemiş iki yazı tipi de onu küçük
+  halka çizer, sitede doğru görünmesi B9'un cmap düzeltmesinden. Büyük boyda üçü düzeltmeyle karşılaştırıldı
+  (`s28-16px/arapca/`): Noto derli toplu, Scheherazade iri ve açık, Amiri'de çeker esre harften uzak. Kullanıcının
+  seçimi (Scheherazade New) aynı düzeltmeyle uygulandı.
+- **Lisans:** Scheherazade New'in OFL'i "Scheherazade" ve "SIL" adlarını ayırır (Reserved Font Name). Cmap
+  düzeltmesi yazı tipini değiştirdiği için çıktı "Ayinedar Arapca" adıyla (name 1, 3, 4, 6, 16, 17), telif, marka,
+  üretici ve lisans satırları atıf olarak kalır. Graphite tablosu (Silt) küçültmede düştü, tarayıcılar kullanmaz.
+  Kur'ân'ın `kuran.woff2`'si değiştirilmediği için adı da değişmedi. Fraunces, Literata, Inter'de ayrılmış ad yok.
+
 **S28.2: simge** (2026-12-12, kullanıcının seçimi; tuval `claude.ai/artifact/MgCyXb3jcwEfNsCRBPcsRT`, her tur bir
 pano; çizimler ve betikler `data/interim/ayinedar-logo/s28-16px/tur*/`).
 - **Turlar:** (1) 16 pikselde altı yön, (2) on vektör yön, (3) hikâyeli yönler (hat, ebru, âyine-kârî), (4) desenli

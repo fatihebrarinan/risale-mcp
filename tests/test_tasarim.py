@@ -1,0 +1,58 @@
+"""Ortak tasarım sistemi (S28.3): palet kontrastı, üretilen dosyaların modülle eşliği, logo ve yazı tipi dosyaları."""
+import pytest
+
+from risale_mcp import tasarim
+
+OUT = tasarim.OUT
+
+
+@pytest.mark.parametrize("theme", sorted(tasarim.PALETTE))
+def test_contrast(theme):
+    pal = tasarim.PALETTE[theme]
+    low = [(fg, bg, round(tasarim.contrast(pal[fg], pal[bg]), 2)) for fg, bg in tasarim.CONTRAST_PAIRS
+           if tasarim.contrast(pal[fg], pal[bg]) < 4.5]
+    assert not low
+
+
+def test_themes_have_same_tokens():
+    assert set(tasarim.PALETTE["acik"]) == set(tasarim.PALETTE["koyu"])
+
+
+def test_generated_files_in_sync():
+    """tasarim/ elle düzenlenmez: dosyalar modülün ürettiğiyle aynı olmalı (değişince: python -m risale_mcp.tasarim uret)."""
+    assert (OUT / "ayinedar.css").read_text(encoding="utf-8") == tasarim.css()
+    assert (OUT / "ornek.html").read_text(encoding="utf-8") == tasarim.sample_page()
+
+
+def test_font_files_present():
+    for fname, *_ in tasarim.FONTS:
+        assert (OUT / "fonts" / fname).stat().st_size > 10_000, fname
+        assert f'url("fonts/{fname}")' in tasarim.css()
+    assert (OUT / "fonts" / "kuran.woff2").read_bytes() == tasarim.KURAN.read_bytes()
+    for lic in ("fraunces", "literata", "inter", "scheherazadenew"):
+        assert "SIL OPEN FONT LICENSE" in (OUT / "fonts" / f"OFL-{lic}.txt").read_text(encoding="utf-8").upper()
+
+
+def test_logos_transparent():
+    """Logo zemine bağlı değil: zemin renginde çizgi ya da maske yok, kapak yazıları evenodd delik."""
+    names = {p.name for p in (OUT / "simge").glob("*.svg")}
+    for kind in ("simge", "simge-16px", "yatay", "alt-alta"):
+        for theme in ("acik", "koyu"):
+            assert f"{kind}-{theme}.svg" in names
+    for name in names:
+        svg = (OUT / "simge" / name).read_text(encoding="utf-8")
+        assert "BG" not in svg and "<mask" not in svg and "<text" not in svg and "<rect" not in svg, name
+        if not name.startswith("simge-16px"):
+            assert 'fill-rule="evenodd"' in svg, name
+
+
+def test_arabic_font_renamed_and_kasra_mapped():
+    ttlib = pytest.importorskip("fontTools.ttLib")
+    pytest.importorskip("brotli")
+    for fname in ("ayinedar-arapca.woff2", "ayinedar-arapca-kalin.woff2"):
+        font = ttlib.TTFont(OUT / "fonts" / fname)
+        cmap = font.getBestCmap()
+        assert cmap[0x06EA] == cmap[0x0656]
+        for rec in font["name"].names:
+            if rec.nameID in (1, 3, 4, 6, 16, 17):
+                assert not any(r in rec.toUnicode() for r in tasarim.RESERVED), (fname, rec.nameID)

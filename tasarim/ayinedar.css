@@ -1,0 +1,81 @@
+/* Âyinedâr ortak tasarım değişkenleri. Üretildi: python -m risale_mcp.tasarim uret (elle düzenlenmez).
+   Yazı tipleri OFL 1.1: fonts/OFL-*.txt. Ayinedar Arapca, Scheherazade New'den (SIL) türetilmiştir. */
+
+@font-face { font-family: "Ayinedar Ad"; src: url("fonts/ayinedar-ad.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; unicode-range: U+0000-00FF, U+0100-017F, U+0131, U+0152-0153, U+02BB-02BF, U+02C6, U+02DA, U+02DC, U+0300-036F, U+1E00-1EFF, U+2000-206F, U+20AC, U+2122, U+2190-2199, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Ayinedar Metin"; src: url("fonts/ayinedar-metin.woff2") format("woff2"); font-weight: 400 700; font-style: normal; font-display: swap; unicode-range: U+0000-00FF, U+0100-017F, U+0131, U+0152-0153, U+02BB-02BF, U+02C6, U+02DA, U+02DC, U+0300-036F, U+1E00-1EFF, U+2000-206F, U+20AC, U+2122, U+2190-2199, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Ayinedar Metin"; src: url("fonts/ayinedar-metin-italik.woff2") format("woff2"); font-weight: 400 700; font-style: italic; font-display: swap; unicode-range: U+0000-00FF, U+0100-017F, U+0131, U+0152-0153, U+02BB-02BF, U+02C6, U+02DA, U+02DC, U+0300-036F, U+1E00-1EFF, U+2000-206F, U+20AC, U+2122, U+2190-2199, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Ayinedar Arayuz"; src: url("fonts/ayinedar-arayuz.woff2") format("woff2"); font-weight: 400 700; font-style: normal; font-display: swap; unicode-range: U+0000-00FF, U+0100-017F, U+0131, U+0152-0153, U+02BB-02BF, U+02C6, U+02DA, U+02DC, U+0300-036F, U+1E00-1EFF, U+2000-206F, U+20AC, U+2122, U+2190-2199, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Ayinedar Arapca"; src: url("fonts/ayinedar-arapca.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; unicode-range: U+0600-06FF, U+0750-077F, U+0870-089F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF, U+200C-200F, U+25CC; }
+@font-face { font-family: "Ayinedar Arapca"; src: url("fonts/ayinedar-arapca-kalin.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; unicode-range: U+0600-06FF, U+0750-077F, U+0870-089F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF, U+200C-200F, U+25CC; }
+@font-face { font-family: "Ayinedar Kuran"; src: url("fonts/kuran.woff2") format("woff2"); font-weight: 400; font-display: swap; unicode-range: U+0600-06FF, U+0750-077F, U+0870-089F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF, U+200C-200F, U+25CC, U+10EC0-10EFF; }
+
+:root {
+  --ay-font-ad: "Ayinedar Ad", Georgia, serif;
+  --ay-font-metin: "Ayinedar Metin", "Ayinedar Arapca", Georgia, "Iowan Old Style", serif;
+  --ay-font-arayuz: "Ayinedar Arayuz", "Ayinedar Arapca", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --ay-font-arapca: "Ayinedar Arapca", "Noto Naskh Arabic", serif;
+  --ay-font-kuran: "Ayinedar Kuran", "Ayinedar Arapca", serif;
+  --ay-metin-boy: 1.0625rem;
+  --ay-metin-satir: 1.7;
+  --ay-arayuz-boy: 1rem;
+  --ay-arayuz-satir: 1.5;
+  --ay-arapca-boy: 1.3em;
+  --ay-arapca-satir: 1.9;
+  --ay-kose: 10px;
+  --ay-kose-kucuk: 6px;
+  --ay-silver-frame: #7c8694;
+  --ay-silver-glass-hi: #f4f6f9;
+  --ay-silver-glass-mid: #c9d0d9;
+  --ay-silver-glass-lo: #9aa4b1;
+  --ay-silver-glint: #ffffff;
+}
+:root, :root[data-tema="acik"], :root[data-theme="light"] {
+  --ay-bg: #f9f8f4;
+  --ay-card: #ffffff;
+  --ay-soft: #f1efe8;
+  --ay-line: #e6e3da;
+  --ay-text: #1d1d18;
+  --ay-muted: #5f5e55;
+  --ay-primary: #4b5a2a;
+  --ay-on-primary: #f9f8f4;
+  --ay-mark: #edf0e0;
+  --ay-bad: #a3271f;
+  --ay-bad-bg: #fbe9e6;
+  --ay-warn: #7a5400;
+  --ay-warn-bg: #f8efd9;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-tema="acik"]):not([data-theme="light"]) {
+    --ay-bg: #141411;
+    --ay-card: #1c1c18;
+    --ay-soft: #23231e;
+    --ay-line: #2f2f29;
+    --ay-text: #eeeee8;
+    --ay-muted: #a3a397;
+    --ay-primary: #b8c58a;
+    --ay-on-primary: #141411;
+    --ay-mark: #2d3320;
+    --ay-bad: #f08a80;
+    --ay-bad-bg: #3a201c;
+    --ay-warn: #e0b866;
+    --ay-warn-bg: #352b18;
+    color-scheme: dark;
+  }
+}
+:root[data-tema="koyu"], :root[data-theme="dark"] {
+  --ay-bg: #141411;
+  --ay-card: #1c1c18;
+  --ay-soft: #23231e;
+  --ay-line: #2f2f29;
+  --ay-text: #eeeee8;
+  --ay-muted: #a3a397;
+  --ay-primary: #b8c58a;
+  --ay-on-primary: #141411;
+  --ay-mark: #2d3320;
+  --ay-bad: #f08a80;
+  --ay-bad-bg: #3a201c;
+  --ay-warn: #e0b866;
+  --ay-warn-bg: #352b18;
+  color-scheme: dark;
+}

@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Âyinedâr tasarım sistemi</title>
+<link rel="stylesheet" href="ayinedar.css">
+<style>
+body { margin: 0; background: var(--ay-bg); color: var(--ay-text); font-family: var(--ay-font-arayuz);
+  font-size: var(--ay-arayuz-boy); line-height: var(--ay-arayuz-satir); }
+main { max-width: 1040px; margin: 0 auto; padding: 24px 24px 80px; }
+header { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 0 24px;
+  border-bottom: 1px solid var(--ay-line); }
+header img { height: 40px; display: block; }
+.koyu-logo { display: none; }
+:root[data-tema="koyu"] .acik-logo { display: none; } :root[data-tema="koyu"] .koyu-logo { display: block; }
+@media (prefers-color-scheme: dark) { :root:not([data-tema="acik"]) .acik-logo { display: none; }
+  :root:not([data-tema="acik"]) .koyu-logo { display: block; } }
+h1 { font-family: var(--ay-font-ad); font-weight: 400; font-size: 2.6rem; color: var(--ay-primary); margin: 32px 0 4px; }
+h2 { font-size: 1.4rem; font-weight: 650; margin: 48px 0 12px; }
+h3 { font-size: 1.05rem; font-weight: 600; margin: 0 0 12px; }
+p.not { color: var(--ay-muted); margin: 0 0 16px; max-width: 760px; }
+a { color: var(--ay-primary); text-underline-offset: 3px; }
+.secim { display: inline-flex; border: 1px solid var(--ay-line); border-radius: 999px; overflow: hidden; }
+.secim button { font: inherit; font-size: .9rem; border: 0; background: transparent; color: var(--ay-text);
+  padding: 6px 14px; cursor: pointer; }
+.secim button[aria-pressed="true"] { background: var(--ay-primary); color: var(--ay-on-primary); }
+.temalar { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.tema-kart { border: 1px solid; border-radius: var(--ay-kose); padding: 16px; font-size: .85rem; }
+.sws { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 12px; }
+.sw { display: grid; grid-template-columns: 28px 1fr auto; align-items: center; gap: 8px; }
+.sw span { width: 28px; height: 28px; border-radius: 6px; border: 1px solid rgba(127,127,127,.35); }
+.sw b { font-weight: 500; } .sw code { opacity: .75; }
+details { margin-top: 12px; } table { border-collapse: collapse; margin-top: 6px; }
+td { padding: 2px 12px 2px 0; }
+.rol { border: 1px solid var(--ay-line); border-radius: var(--ay-kose); background: var(--ay-card); padding: 20px 24px;
+  margin-bottom: 16px; }
+.rol .etiket { font-size: .8rem; color: var(--ay-muted); margin-bottom: 8px; }
+.ad { font-family: var(--ay-font-ad); font-size: 3.4rem; color: var(--ay-primary); line-height: 1.1; }
+.cevap { font-family: var(--ay-font-metin); font-size: var(--ay-metin-boy); line-height: var(--ay-metin-satir); }
+.cevap blockquote { margin: 16px 0; padding: 4px 0 4px 18px; border-left: 3px solid var(--ay-primary); }
+.cevap sup { font-family: var(--ay-font-arayuz); color: var(--ay-primary); font-size: .7em; font-weight: 600; }
+.cevap .kaynaklar { font-family: var(--ay-font-arayuz); font-size: .85rem; color: var(--ay-muted);
+  border-top: 1px solid var(--ay-line); padding-top: 10px; margin-top: 16px; }
+.ar { font-family: var(--ay-font-arapca); font-size: var(--ay-arapca-boy); line-height: var(--ay-arapca-satir);
+  direction: rtl; text-align: right; }
+.kuran { font-family: var(--ay-font-kuran); font-size: 1.6rem; line-height: 2; direction: rtl; text-align: right; }
+.meal { font-size: .85rem; color: var(--ay-muted); }
+.dugmeler { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.btn { font: inherit; font-weight: 600; border-radius: var(--ay-kose); padding: 10px 18px; cursor: pointer;
+  border: 1px solid transparent; }
+.btn.ana { background: var(--ay-primary); color: var(--ay-on-primary); }
+.btn.ikinci { background: transparent; color: var(--ay-text); border-color: var(--ay-line); }
+input { font: inherit; padding: 10px 14px; border-radius: var(--ay-kose); border: 1px solid var(--ay-line);
+  background: var(--ay-card); color: var(--ay-text); min-width: 260px; }
+.hap { font-size: .8rem; padding: 3px 10px; border-radius: 999px; background: var(--ay-mark); color: var(--ay-text); }
+.uyari { border-radius: var(--ay-kose-kucuk); padding: 10px 14px; margin-top: 12px; }
+.uyari.kotu { background: var(--ay-bad-bg); color: var(--ay-bad); }
+.uyari.dikkat { background: var(--ay-warn-bg); color: var(--ay-warn); }
+.isaret { background: var(--ay-mark); padding: 0 3px; border-radius: 3px; }
+.panel { background: var(--ay-soft); border-radius: var(--ay-kose-kucuk); padding: 12px 14px; margin-top: 12px; }
+.logolar { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.zemin { border-radius: var(--ay-kose); padding: 20px; display: flex; align-items: center; justify-content: center;
+  min-height: 90px; }
+.z-acik { background: #f9f8f4; } .z-koyu { background: #141411; } .z-kirmizi { background: #b03a2e; }
+.z-dama { background: repeating-conic-gradient(#cfcfcf 0 25%, #ffffff 0 50%) 0 0 / 16px 16px; }
+@media (max-width: 720px) { .temalar, .logolar, .sws { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<main>
+<header>
+  <img class="acik-logo" src="simge/yatay-acik.svg" alt="Âyinedâr">
+  <img class="koyu-logo" src="simge/yatay-koyu.svg" alt="Âyinedâr">
+  <div class="secim" role="group" aria-label="Tema">
+    <button data-t="" aria-pressed="true">Sistem</button><button data-t="acik">Açık</button><button data-t="koyu">Koyu</button>
+  </div>
+</header>
+<h1>Tasarım sistemi</h1>
+<p class="not">Bütün sitelerin ortak renkleri, yazı tipleri ve logo dosyaları. Bu sayfa doğrudan
+<code>tasarim/ayinedar.css</code>'i ve küçültülmüş yazı tiplerini kullanır. Yukarıdan tema değiştirilebilir.</p>
+
+<h2>Renkler</h2>
+<p class="not">Kum ve zeytin. Okunan her renk çifti en az 4,5:1 kontrastta. Simgenin aynası paletten bağımsız gümüş.</p>
+<div class="temalar"><div class="tema-kart" style="background:#f9f8f4;color:#1d1d18;border-color:#e6e3da"><h3>Açık</h3><div class="sws"><div class="sw"><span style="background:#f9f8f4"></span><b>--ay-bg</b><code>#f9f8f4</code></div><div class="sw"><span style="background:#ffffff"></span><b>--ay-card</b><code>#ffffff</code></div><div class="sw"><span style="background:#f1efe8"></span><b>--ay-soft</b><code>#f1efe8</code></div><div class="sw"><span style="background:#e6e3da"></span><b>--ay-line</b><code>#e6e3da</code></div><div class="sw"><span style="background:#1d1d18"></span><b>--ay-text</b><code>#1d1d18</code></div><div class="sw"><span style="background:#5f5e55"></span><b>--ay-muted</b><code>#5f5e55</code></div><div class="sw"><span style="background:#4b5a2a"></span><b>--ay-primary</b><code>#4b5a2a</code></div><div class="sw"><span style="background:#f9f8f4"></span><b>--ay-on-primary</b><code>#f9f8f4</code></div><div class="sw"><span style="background:#edf0e0"></span><b>--ay-mark</b><code>#edf0e0</code></div><div class="sw"><span style="background:#a3271f"></span><b>--ay-bad</b><code>#a3271f</code></div><div class="sw"><span style="background:#fbe9e6"></span><b>--ay-bad-bg</b><code>#fbe9e6</code></div><div class="sw"><span style="background:#7a5400"></span><b>--ay-warn</b><code>#7a5400</code></div><div class="sw"><span style="background:#f8efd9"></span><b>--ay-warn-bg</b><code>#f8efd9</code></div></div><details><summary>Kontrast</summary><table><tr><td>text / bg</td><td>15.92</td></tr><tr><td>text / card</td><td>16.92</td></tr><tr><td>text / soft</td><td>14.71</td></tr><tr><td>text / mark</td><td>14.62</td></tr><tr><td>muted / bg</td><td>6.14</td></tr><tr><td>muted / card</td><td>6.52</td></tr><tr><td>muted / soft</td><td>5.67</td></tr><tr><td>primary / bg</td><td>7.07</td></tr><tr><td>primary / card</td><td>7.51</td></tr><tr><td>primary / mark</td><td>6.49</td></tr><tr><td>on-primary / primary</td><td>7.07</td></tr><tr><td>bad / bg</td><td>6.89</td></tr><tr><td>bad / bad-bg</td><td>6.24</td></tr><tr><td>warn / bg</td><td>6.38</td></tr><tr><td>warn / warn-bg</td><td>5.92</td></tr></table></details></div><div class="tema-kart" style="background:#141411;color:#eeeee8;border-color:#2f2f29"><h3>Koyu</h3><div class="sws"><div class="sw"><span style="background:#141411"></span><b>--ay-bg</b><code>#141411</code></div><div class="sw"><span style="background:#1c1c18"></span><b>--ay-card</b><code>#1c1c18</code></div><div class="sw"><span style="background:#23231e"></span><b>--ay-soft</b><code>#23231e</code></div><div class="sw"><span style="background:#2f2f29"></span><b>--ay-line</b><code>#2f2f29</code></div><div class="sw"><span style="background:#eeeee8"></span><b>--ay-text</b><code>#eeeee8</code></div><div class="sw"><span style="background:#a3a397"></span><b>--ay-muted</b><code>#a3a397</code></div><div class="sw"><span style="background:#b8c58a"></span><b>--ay-primary</b><code>#b8c58a</code></div><div class="sw"><span style="background:#141411"></span><b>--ay-on-primary</b><code>#141411</code></div><div class="sw"><span style="background:#2d3320"></span><b>--ay-mark</b><code>#2d3320</code></div><div class="sw"><span style="background:#f08a80"></span><b>--ay-bad</b><code>#f08a80</code></div><div class="sw"><span style="background:#3a201c"></span><b>--ay-bad-bg</b><code>#3a201c</code></div><div class="sw"><span style="background:#e0b866"></span><b>--ay-warn</b><code>#e0b866</code></div><div class="sw"><span style="background:#352b18"></span><b>--ay-warn-bg</b><code>#352b18</code></div></div><details><summary>Kontrast</summary><table><tr><td>text / bg</td><td>15.85</td></tr><tr><td>text / card</td><td>14.67</td></tr><tr><td>text / soft</td><td>13.55</td></tr><tr><td>text / mark</td><td>11.23</td></tr><tr><td>muted / bg</td><td>7.24</td></tr><tr><td>muted / card</td><td>6.71</td></tr><tr><td>muted / soft</td><td>6.19</td></tr><tr><td>primary / bg</td><td>10.01</td></tr><tr><td>primary / card</td><td>9.27</td></tr><tr><td>primary / mark</td><td>7.09</td></tr><tr><td>on-primary / primary</td><td>10.01</td></tr><tr><td>bad / bg</td><td>7.60</td></tr><tr><td>bad / bad-bg</td><td>6.17</td></tr><tr><td>warn / bg</td><td>9.86</td></tr><tr><td>warn / warn-bg</td><td>7.43</td></tr></table></details></div></div>
+
+<h2>Yazı tipleri</h2>
+<div class="rol"><div class="etiket">Ad · Fraunces (küçük metin boyu çizimi, normal kalınlık) · --ay-font-ad</div>
+  <div class="ad">Âyinedâr</div></div>
+<div class="rol cevap"><div class="etiket" style="font-family:var(--ay-font-arayuz)">Cevap metni · Literata · --ay-font-metin</div>
+  <p>Bu paragraf cevap metninin yazı tipini gösterir. Yapay zekânın açıklaması bu harflerle yazılır, eserlerden yapılan
+  alıntı ise altında ayrı bir blokta durur. <em>Eğik</em> ve <strong>kalın</strong> harfler de bu ailedendir.</p>
+  <blockquote><div class="ar">وَبِهِ نَسْتَع۪ينُ</div>“Sen bir asker olduğun için, askerlik temsîlâtıyla, sekiz hikâyecikler ile birkaç hakikati nefsimle beraber dinle.” <sup>[1]</sup></blockquote>
+  <div class="kaynaklar">Kaynaklar<br>[1] Sözler › Birinci Söz › “Sen bir asker olduğun…” · Kaynak: e-Risale</div></div>
+<div class="rol"><div class="etiket">Arapça · Scheherazade New'den türetilen "Ayinedar Arapca" (çeker esre düzeltmesiyle) · --ay-font-arapca</div>
+  <div class="ar">وَالصَّلٰوةُ وَالسَّلَامُ عَلٰى سَيِّدِنَا مُحَمَّدٍ وَعَلٰى اٰلِهِ وَصَحْبِهِ اَجْمَع۪ينَ</div>
+  <div class="ar" style="font-weight:700">وَبِهِ نَسْتَع۪ينُ</div>
+  <div class="meal">Sözler › Birinci Söz, 4. ve 2. cümleler. İkinci satır kalın.</div></div>
+<div class="rol"><div class="etiket">Kur'ân · Türk hattı, Scheherazade New (değiştirilmeden) · --ay-font-kuran</div>
+  <div class="kuran">اَلْحَمْدُ لِلّٰهِ رَبِّ الْعَالَمٖينَۙ</div>
+  <div class="meal">Fâtiha Sûresi, 1:2 · Türkiye Diyanet Vakfı meali: “Hamd (övme ve övülme), alemlerin Rabbi Allah'a mahsustur.”</div></div>
+<div class="rol"><div class="etiket">Arayüz ve site · Inter · --ay-font-arayuz</div>
+  <div class="dugmeler"><button class="btn ana">Sohbete başlayın</button><button class="btn ikinci">Nasıl çalışır?</button>
+  <input placeholder="Bir soru yazın…" aria-label="Örnek giriş"><span class="hap">Özlü · Ayrıntılı</span></div>
+  <p>Metindeki <span class="isaret">işaretli söz</span> ve <a href="#">bir bağlantı</a>.</p>
+  <div class="panel">İkincil zemin (--ay-soft): panel, kod, yan bilgi.</div>
+  <div class="uyari kotu">Bir hata iletisi (--ay-bad).</div>
+  <div class="uyari dikkat">Bir uyarı (--ay-warn).</div></div>
+
+<h2>Logo</h2>
+<p class="not">Saydam zeminli SVG'ler (<code>tasarim/simge/</code>). Kapak yazıları kitapların içinde gerçek delik:
+damalı ve kırmızı zeminde yazılardan zemin görünür. Ad yazısı çizgiye çevrildi, yazı tipi gerektirmez.</p>
+<div class="logolar"><div class="zemin z-acik"><img src="simge/yatay-acik.svg" alt="Yatay logo, açık" style="height:64px"></div><div class="zemin z-koyu"><img src="simge/yatay-koyu.svg" alt="Yatay logo, koyu" style="height:64px"></div><div class="zemin z-dama"><img src="simge/simge-acik.svg" alt="Simge, açık" style="height:96px"></div><div class="zemin z-kirmizi"><img src="simge/simge-koyu.svg" alt="Simge, koyu" style="height:96px"></div><div class="zemin z-acik"><img src="simge/alt-alta-acik.svg" alt="Alt alta, açık" style="height:140px"></div><div class="zemin z-koyu"><img src="simge/alt-alta-koyu.svg" alt="Alt alta, koyu" style="height:140px"></div><div class="zemin z-acik"><img src="simge/simge-16px-acik.svg" alt="16 piksel, açık" style="height:16px"></div><div class="zemin z-koyu"><img src="simge/simge-16px-koyu.svg" alt="16 piksel, koyu" style="height:16px"></div></div>
+</main>
+<script>
+const root = document.documentElement;
+document.querySelectorAll(".secim button").forEach(b => b.addEventListener("click", () => {
+  if (b.dataset.t) root.dataset.tema = b.dataset.t; else delete root.dataset.tema;
+  document.querySelectorAll(".secim button").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+}));
+</script>
+</body>
+</html>
