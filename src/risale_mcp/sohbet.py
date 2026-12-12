@@ -3772,8 +3772,8 @@ def page(config: Config, email: str, libraries: list[dict] | None = None, genera
         return out
     if guest:
         title = (sohbet_hesap.SEO_TITLE_GENERAL if general else sohbet_hesap.SEO_TITLE).format(name=config.name)
-        # açıklama, paylaşım kartı, kanonik adres; yazı tipi tanımı (satır içi stil, CSP'ye takılır) sohbet.css'te var
-        meta = re.sub(r"<style>.*?</style>", "", sohbet_hesap.head_links(config), flags=re.S)
+        # açıklama, paylaşım kartı, kanonik adres (ortak tasarımın stilini sohbet.html kendisi yükler)
+        meta = sohbet_hesap.head_links(config)
         out = (out.replace('<meta name="robots" content="noindex">', meta + sohbet_hesap.seo_head(config), 1)
                .replace(f"<title>Sohbet · {_html.escape(config.name)}</title>", f"<title>{_html.escape(title)}</title>", 1))
     return out
@@ -3787,10 +3787,26 @@ def _kipler_public(general: bool = False) -> list[dict]:
 def _asset_version() -> str:
     import hashlib
     h = hashlib.sha256()
-    for name in ("sohbet.js", "sohbet.css", "ornek-konusma.json", "ornek-konusma-genel.json",
-                 *(f"ayna-{x}.svg" for x in "abcd")):
+    for name in ("sohbet.js", "sohbet.css", "ornek-konusma.json", "ornek-konusma-genel.json"):
         h.update((ASSETS / name).read_bytes())
+    for path in sorted((ASSETS / "tasarim").rglob("*")):     # S28.4: ortak tasarımın kopyası (scripts/site-uret.py)
+        if path.is_file():
+            h.update(path.read_bytes())
     return h.hexdigest()[:10]
+
+
+# S28.4: ortak tasarımın dosyaları (renkler, yazı tipleri, logo); sohbet.css'ten önce yüklenir. Yazı tipleri ve
+# logo ayinedar.css'ten ve sayfadan sürümsüz istenir: önbellekte bir gün kalır.
+TASARIM_MEDIA = {".css": "text/css", ".woff2": "font/woff2", ".svg": "image/svg+xml", ".txt": "text/plain; charset=utf-8"}
+
+
+def tasarim_file(rel: str) -> Path | None:
+    """`static/tasarim/<rel>` isteğinin dosyası; kopyanın dışına çıkan ya da tanınmayan istek için None."""
+    root = (ASSETS / "tasarim").resolve()
+    path = (root / rel).resolve()
+    if not path.is_relative_to(root) or not path.is_file() or path.suffix not in TASARIM_MEDIA:
+        return None
+    return path
 
 
 CSP = ("default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self'; "
@@ -3879,6 +3895,12 @@ def routes(chat: Chat, store: Store, config: Config, limits: Limits = Limits()):
         if not media:
             return JSONResponse({"error": "yok"}, status_code=404)
         return FileResponse(ASSETS / name, media_type=media, headers={"Cache-Control": "public, max-age=31536000"})
+
+    async def tasarim_asset(request: Request):
+        path = tasarim_file(request.path_params["path"])
+        if not path:
+            return JSONResponse({"error": "yok"}, status_code=404)
+        return FileResponse(path, media_type=TASARIM_MEDIA[path.suffix], headers={"Cache-Control": "public, max-age=86400"})
 
     async def text(request: Request):
         # S13.19.1: paylaşılan sayfayı açan herkes (hesapsız, çerezsiz) o sayfanın kaynaklarını okur
@@ -4301,6 +4323,7 @@ def routes(chat: Chat, store: Store, config: Config, limits: Limits = Limits()):
                   Route(f"{p}okuma/api/tercume", translate_reader, methods=["POST"]),
                   Route(f"{p}okuma/api/tercume/hazir", ready_reader, methods=["POST"]),
                   Route(f"{p}api/geri-bildirim", feedback, methods=["POST"]), Route(f"{p}static/{{name}}", asset),
+                  Route(f"{p}static/tasarim/{{path:path}}", tasarim_asset),
                   Route(f"{p}api/durum", status), Route(f"{p}api/ayarlar", settings, methods=["POST"]),
                   Route(f"{p}api/konusmalar", listing), Route(f"{p}api/konusma", conversation),
                   Route(f"{p}api/konusma/ad", rename, methods=["POST"]),

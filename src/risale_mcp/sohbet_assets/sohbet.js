@@ -1423,10 +1423,9 @@ function setHash(id) {
   if (location.hash !== want) history.replaceState(null, "", want || location.pathname + location.search);
 }
 
-// S13.23.4 (kullanıcının fikri ve kararları, 2026-11-27): yeni konuşma sayfasında ayna figürü (A, B renkli; C, D
-// çizgi, rengini temadan alır) ve karşılama sözü her yeni konuşmada rastgele; sayfa açıkken kendiliğinden değişmez.
-// Sözler yapay zekâya vasıf yüklemez, eserlerden söz aktarmaz; zamana bağlı olanlar o saatte ve günde havuza katılır.
-const FIGURES = ["a", "b", "c", "d"];
+// S13.23.4 (kullanıcının fikri ve kararları, 2026-11-27): yeni konuşma sayfasında karşılama sözü her yeni konuşmada
+// rastgele; sayfa açıkken kendiliğinden değişmez. Sözler yapay zekâya vasıf yüklemez, eserlerden söz aktarmaz; zamana
+// bağlı olanlar o saatte ve günde havuza katılır. Üstündeki ayna figürlerinin yerini S28.4'te simge aldı (sohbet.html).
 const GREETINGS = ["Ne sormak istersiniz?", "Bugün hangi meseleye bakalım?", "Aklınızdaki soru nedir?",
   "Kütüphane açık, ne arıyorsunuz?", "Hangi bahsi okumak istersiniz?", "Bir âyet, bir hadis, bir mesele…",
   "Merak ettiğiniz bir mesele mi var?", "Hangi risaleden başlayalım?"];
@@ -1437,17 +1436,14 @@ function greetings(now = new Date()) {
   if (now.getDay() === 5) pool.push("Hayırlı Cumalar, ne sormak istersiniz?");
   return pool;
 }
-const welcomeLast = { figure: null, text: null };
+const welcomeLast = { text: null };
 const pickOther = (list, last) => {
   const choices = list.length > 1 ? list.filter((x) => x !== last) : list;
   return choices[Math.floor(Math.random() * choices.length)];
 };
 function renderWelcome() {
-  const figure = pickOther(FIGURES, welcomeLast.figure), text = pickOther(greetings(), welcomeLast.text);
-  Object.assign(welcomeLast, { figure, text });
-  const box = $("ayna");
-  box.className = `ayna ayna-${figure}`;
-  box.style.setProperty("--ayna", `url("${P}static/ayna-${figure}.svg?v=${document.body.dataset.v}")`);
+  const text = pickOther(greetings(), welcomeLast.text);
+  welcomeLast.text = text;
   $("karsilama").textContent = text;
 }
 

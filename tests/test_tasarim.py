@@ -59,10 +59,11 @@ def test_arabic_font_renamed_and_kasra_mapped():
 
 
 def test_site_copies_in_sync():
-    """İki site /tasarim/'i kaynaktan alır (site-uret.py kopyalar): kopyalar kaynakla aynı (S28.4)."""
+    """İki site /tasarim/'i, sohbet static/tasarim/'i kaynaktan alır (site-uret.py kopyalar): kopyalar kaynakla aynı
+    (S28.4)."""
     root = OUT.parent
     sources = [p for p in OUT.rglob("*") if p.is_file() and p.name != "ornek.html"]
-    for site in ("site", "site-ayinedar"):
+    for site in ("site", "site-ayinedar", "src/risale_mcp/sohbet_assets"):
         for src in sources:
             dst = root / site / "tasarim" / src.relative_to(OUT)
             assert dst.read_bytes() == src.read_bytes(), f"{dst} eski: python3 scripts/site-uret.py"

@@ -61,6 +61,7 @@ politikasına sohbetin verisi girmez (eklentilerinkidir); saklanan değişirse b
 
 import argparse
 import asyncio
+import functools
 import hashlib
 import html
 import json
@@ -705,7 +706,7 @@ CODE_JS = """(() => {
 
 SHELL = """<!doctype html><html lang="tr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">{robots}
-<meta name="referrer" content="no-referrer"><title>{title}</title>{head}{seo}<style>{style}</style></head>
+<meta name="referrer" content="no-referrer"><title>{title}</title>{head}{tasarim}{seo}<style>{style}</style></head>
 <body class="{kind}"><div class="sayfa">
 {hero}<main><div class="kart">
 {body}
@@ -718,13 +719,15 @@ _STAR = ("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64
          "%3Crect x='18' y='18' width='28' height='28' transform='rotate(45 32 32)'/%3E"
          "%3Ccircle cx='32' cy='32' r='5'/%3E%3Cpath d='M0 32h8M56 32h8M32 0v8M32 56v8'/%3E%3C/g%3E%3C/svg%3E")
 
+# S28.4: renkler ve yazı tipleri ortak tasarımdan (static/tasarim/ayinedar.css, `tasarim_link`); tanıtım her iki temada
+# koyu zeytin zemin, vurgusu koyu temanın birincil rengi.
 SHELL_STYLE = """
-:root { --bg: #fbfaf7; --fg: #1d1d1b; --muted: #6b6a66; --line: #dcd8cf; --card: #fff; --accent: #1f5c3f; --bad: #a3271f;
-  --hero: #17402d; --hero2: #0f2c1f; --gold: #d9b45a; --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; }
-@media (prefers-color-scheme: dark) { :root { --bg: #161614; --fg: #e8e6e1; --muted: #9c9a94; --line: #34332f;
-  --card: #1f1e1b; --accent: #7cc49d; --bad: #f08a80; --hero: #12301f; --hero2: #0a1d13; } }
+:root { --bg: var(--ay-bg); --fg: var(--ay-text); --muted: var(--ay-muted); --line: var(--ay-line); --card: var(--ay-card);
+  --accent: var(--ay-primary); --bad: var(--ay-bad); --hero: #2d3320; --hero2: #161812; --gold: #b8c58a;
+  --serif: var(--ay-font-metin); }
+@media (prefers-color-scheme: dark) { :root { --hero: #242a19; --hero2: #10120c; } }
 * { box-sizing: border-box; }
-body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.6 system-ui, sans-serif; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.6 var(--ay-font-arayuz); }
 a { color: inherit; }
 .sayfa { min-height: 100dvh; display: flex; }
 main { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 32px 18px; }
@@ -737,7 +740,7 @@ input { display: block; width: 100%; margin-top: 4px; padding: 10px 12px; font: 
 input:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
 input.code { font-size: 1.4rem; letter-spacing: .3em; text-align: center; }
 button { width: 100%; padding: 10px; font: inherit; font-weight: 600; border: 0; border-radius: 8px; background: var(--accent);
-  color: var(--bg); cursor: pointer; }
+  color: var(--ay-on-primary); cursor: pointer; }
 button:hover { filter: brightness(1.08); }
 button.link { background: none; color: var(--fg); text-decoration: underline; padding: 0; width: auto; font-weight: 400; }
 form.yalin { border: 0; padding: 0; background: none; }
@@ -749,47 +752,47 @@ input[readonly] { color: var(--muted); } .small { font-size: .82rem; }
 a.google { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 14px 0 0; padding: 10px;
   border: 1px solid #747775; border-radius: 8px; background: #fff; color: #1f1f1f; font-weight: 600; text-decoration: none; }
 a.google:hover { background: #f2f2f2; }
-.uyari { margin: 14px 0 0; padding: 8px 12px; border-radius: 8px; background: #fff1c2; color: #3b2f20; font-size: .86rem; line-height: 1.45; }
+.uyari { margin: 14px 0 0; padding: 8px 12px; border-radius: 8px; background: var(--ay-warn-bg); color: var(--ay-warn); font-size: .86rem; line-height: 1.45; }
 .ya-da { display: flex; align-items: center; gap: 10px; margin: 14px 0 0; font-size: .82rem; }
 .ya-da::before, .ya-da::after { content: ""; flex: 1; border-top: 1px solid var(--line); }
 
 /* tanıtım */
-.tanitim { position: relative; overflow: hidden; flex: 0 0 52%; color: #f3efe4; padding: 56px 56px 40px;
+.tanitim { position: relative; overflow: hidden; flex: 0 0 52%; color: #eeeee8; padding: 56px 56px 40px;
   display: flex; flex-direction: column; justify-content: center;
-  background: radial-gradient(120% 90% at 15% 10%, #24603f 0%, var(--hero) 45%, var(--hero2) 100%); }
+  background: radial-gradient(120% 90% at 15% 10%, #4b5a2a 0%, var(--hero) 45%, var(--hero2) 100%); }
 .tanitim::before { content: ""; position: absolute; inset: -64px; background-image: url("STAR"); background-size: 64px 64px;
   opacity: .07; animation: kay 90s linear infinite; pointer-events: none; }
 .tanitim::after { content: ""; position: absolute; width: 520px; height: 520px; right: -180px; bottom: -220px; border-radius: 50%;
-  background: radial-gradient(circle, rgba(217, 180, 90, .22), transparent 65%); pointer-events: none; }
+  background: radial-gradient(circle, rgba(184, 197, 138, .18), transparent 65%); pointer-events: none; }
 @keyframes kay { to { transform: translate(64px, 64px); } }
 @media (prefers-reduced-motion: reduce) { .tanitim::before { animation: none; } }
 .tanitim > * { position: relative; z-index: 1; max-width: 560px; }
 .ust-yazi { font-size: .8rem; letter-spacing: .12em; text-transform: uppercase; color: var(--gold); margin: 0 0 18px;
   font-weight: 600; }
-.ust-yazi .ad { font-family: "Ayinedar Ad", var(--serif); font-weight: 500; font-size: 1.35rem; letter-spacing: .01em;
+.ust-yazi .ad { font-family: var(--ay-font-ad); font-weight: 400; font-size: 1.4rem; letter-spacing: .01em;
   text-transform: none; vertical-align: -1px; }
 .tanitim h2 { font-family: var(--serif); font-weight: 600; font-size: clamp(1.9rem, 3.2vw, 2.7rem); line-height: 1.18;
-  margin: 0 0 16px; color: #fbf8ef; }
-.tanitim .giris-yazi { color: #d7dfd6; font-size: 1.05rem; line-height: 1.65; margin: 0 0 28px; }
+  margin: 0 0 16px; color: #f9f8f4; }
+.tanitim .giris-yazi { color: #d8d8cf; font-size: 1.05rem; line-height: 1.65; margin: 0 0 28px; }
 .ozellikler { list-style: none; padding: 0; margin: 0 0 30px; display: grid; gap: 16px; }
 .ozellikler li { display: flex; gap: 14px; align-items: flex-start; }
 .ozellikler svg { flex: none; width: 34px; height: 34px; padding: 7px; border-radius: 9px; background: rgba(255, 255, 255, .08);
   stroke: var(--gold); fill: none; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
-.ozellikler strong { display: block; color: #fbf8ef; font-size: .98rem; }
-.ozellikler span { color: #c3ccc2; font-size: .9rem; }
+.ozellikler strong { display: block; color: #f9f8f4; font-size: .98rem; }
+.ozellikler span { color: #c4c4b8; font-size: .9rem; }
 .ornek { background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .12); border-radius: 14px;
   padding: 16px 18px; backdrop-filter: blur(2px); }
 .ornek .soru { display: inline-block; background: rgba(255, 255, 255, .12); border-radius: 10px 10px 2px 10px;
-  padding: 5px 12px; font-size: .9rem; color: #fbf8ef; margin: 0 0 10px; }
+  padding: 5px 12px; font-size: .9rem; color: #f9f8f4; margin: 0 0 10px; }
 .ornek blockquote { margin: 0; padding: 4px 0 4px 14px; border-left: 3px solid var(--gold); font-family: var(--serif);
-  font-size: 1.1rem; color: #fbf8ef; }
-.ornek sup { color: var(--gold); font-family: system-ui, sans-serif; font-size: .7em; margin-left: 3px; }
-.ornek .kaynak { margin: 10px 0 0; font-size: .8rem; color: #b7c2b6; }
+  font-size: 1.1rem; color: #f9f8f4; }
+.ornek sup { color: var(--gold); font-family: var(--ay-font-arayuz); font-size: .7em; margin-left: 3px; }
+.ornek .kaynak { margin: 10px 0 0; font-size: .8rem; color: #b0b0a4; }
 .ornek blockquote[dir="rtl"] { border-left: 0; border-right: 3px solid var(--gold); padding: 4px 14px 4px 0;
-  font-family: "Sohbet Naskh", serif; font-size: 1.3rem; line-height: 1.9; text-align: right; }
-.ornek .tercume { margin: 8px 0 0; font-size: .88rem; color: #d7dfd6; }
-.ornek .etiket { float: right; font-size: .7rem; letter-spacing: .08em; text-transform: uppercase; color: #9fb09f; }
-.uyari-not { font-size: .8rem; color: #a9b6a8; margin: 22px 0 0; }
+  font-family: var(--ay-font-arapca); font-size: 1.3rem; line-height: 1.9; text-align: right; }
+.ornek .tercume { margin: 8px 0 0; font-size: .88rem; color: #d8d8cf; }
+.ornek .etiket { float: right; font-size: .7rem; letter-spacing: .08em; text-transform: uppercase; color: #a3a397; }
+.uyari-not { font-size: .8rem; color: #a3a397; margin: 22px 0 0; }
 .uyari-not a { color: var(--gold); }
 @media (max-width: 899.98px) {
   .sayfa { flex-direction: column; }
@@ -882,11 +885,9 @@ DOCS = {   # yol: (dosya, dil, başlık, öbür dildeki yol)
 }
 DOC_SHELL = """<!doctype html><html lang="{lang}"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="no-referrer">
-<title>{title} · {name}</title>{head}<style>
-:root {{ --bg: #fbfaf7; --fg: #1d1d1b; --muted: #6b6a66; --line: #dcd8cf; --accent: #1f5c3f; }}
-@media (prefers-color-scheme: dark) {{ :root {{ --bg: #161614; --fg: #e8e6e1; --muted: #9c9a94; --line: #34332f;
-  --accent: #7cc49d; }} }}
-body {{ margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.65 system-ui, sans-serif; }}
+<title>{title} · {name}</title>{head}{tasarim}<style>
+:root {{ --bg: var(--ay-bg); --fg: var(--ay-text); --muted: var(--ay-muted); --line: var(--ay-line); --accent: var(--ay-primary); }}
+body {{ margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.65 var(--ay-font-arayuz); }}
 main {{ max-width: 720px; margin: 0 auto; padding: 24px 18px 48px; }}
 nav {{ display: flex; justify-content: space-between; gap: 12px; font-size: .9rem; margin-bottom: 18px; }}
 h1 {{ font-size: 1.5rem; margin: 0 0 4px; }} h2 {{ font-size: 1.08rem; margin: 1.6em 0 .3em; }}
@@ -995,7 +996,8 @@ def sitemap_xml(config: "Config") -> str:
 
 
 def head_links(config: "Config") -> str:
-    """S13.15.4: simgeler, ad yazısının yazı tipi ve paylaşım kartı (sohbet sayfası simgeleri `sohbet.html`'de taşır).
+    """S13.15.4: simgeler ve paylaşım kartı (sohbet sayfası simgeleri `sohbet.html`'de taşır; yazı tipleri S28.4'ten beri
+    ortak tasarımın stilinde, `tasarim_link`).
     Paylaşım kartı (Open Graph) bağlantı WhatsApp gibi yerlerde paylaşılınca görünür; resim tam adresle verilir."""
     p, title = html.escape(config.prefix), html.escape(f"{config.name} · Sohbet")
     card = html.escape(f"{config.site}{config.prefix}static/paylasim.jpg")
@@ -1009,11 +1011,17 @@ def head_links(config: "Config") -> str:
             f'<link rel="manifest" href="{p}manifest.webmanifest"><meta name="theme-color" content="{THEME}">'
             f'<link rel="icon" href="{p}static/favicon.ico" sizes="any">'
             f'<link rel="icon" href="{p}static/icon-kucuk.svg" type="image/svg+xml">'
-            f'<link rel="apple-touch-icon" href="{p}static/apple-touch-icon.png">'
-            f'<style>@font-face {{ font-family: "Ayinedar Ad"; src: url("{p}static/literata-ad.woff2") format("woff2"); '
-            f'font-display: swap; }} @font-face {{ font-family: "Sohbet Naskh"; src: url("{p}static/naskh.woff2?v=2") '
-            f'format("woff2"); font-display: swap; unicode-range: U+0600-06FF, U+0750-077F, U+FB50-FDFF, U+FE70-FEFF; }}'
-            f'</style>')
+            f'<link rel="apple-touch-icon" href="{p}static/apple-touch-icon.png">')
+
+
+@functools.cache
+def _tasarim_version() -> str:
+    return hashlib.sha256((ASSETS / "tasarim" / "ayinedar.css").read_bytes()).hexdigest()[:10]
+
+
+def tasarim_link(config: "Config") -> str:
+    """S28.4: ortak tasarımın stili (renkler, yazı tipleri; sohbet sayfası sohbet.html'de kendisi yükler)."""
+    return f'<link rel="stylesheet" href="{html.escape(config.prefix)}static/tasarim/ayinedar.css?v={_tasarim_version()}">'
 
 
 def doc_page(path: str, config: "Config") -> str:
@@ -1029,6 +1037,7 @@ def doc_page(path: str, config: "Config") -> str:
     return DOC_SHELL.format(lang=lang, title=html.escape(title), name=html.escape(config.name), p=html.escape(config.prefix),
                             support=html.escape(config.support),
                             head=head_links(config) + f'<link rel="canonical" href="{html.escape(config.site + config.prefix + path)}">',
+                            tasarim=tasarim_link(config),
                             body=body, back="← Sohbete dön" if tr else "← Back to the chat",
                             other_link=(f'<a href="{html.escape(config.prefix)}{other}" hreflang="{"en" if tr else "tr"}">'
                                         f'{"English" if tr else "Türkçe"}</a>' if other else ""),
@@ -1158,6 +1167,7 @@ def build_app(store: Store, mailer, config: Config = Config(), limiter: IpLimite
     def shell(title: str, body: str, status: int = 200, intro: bool = False) -> HTMLResponse:
         full = (SEO_TITLE_GENERAL if general_page() else SEO_TITLE).format(name=config.name) if intro else f"{title} · {config.name}"
         return HTMLResponse(SHELL.format(title=esc(full), name=esc(config.name), body=body, p=p, head=head_links(config),
+                                         tasarim=tasarim_link(config),
                                          robots="" if intro else '<meta name="robots" content="noindex">',
                                          seo=seo_head(config) if intro else "",
                                          home=esc(config.home), home_host=esc(config.home.split("://", 1)[-1]),

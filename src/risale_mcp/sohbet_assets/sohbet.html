@@ -11,6 +11,7 @@
 <link rel="icon" href="{{P}}static/favicon.ico" sizes="any">
 <link rel="icon" href="{{P}}static/icon-kucuk.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="{{P}}static/apple-touch-icon.png">
+<link rel="stylesheet" href="{{P}}static/tasarim/ayinedar.css?v={{V}}">
 <link rel="stylesheet" href="{{P}}static/sohbet.css?v={{V}}">
 </head>
 <body data-prefix="{{P}}" data-v="{{V}}" data-genel="{{GENEL}}" data-misafir="{{MISAFIR}}">
@@ -19,7 +20,7 @@
   <!-- S13.1: solda konuşmalar (masaüstünde açılıp kapanır, telefonda soldan çekmece) -->
   <aside id="sol" class="sol" aria-label="Konuşmalar">
     <div class="sol-ust">
-      <a class="marka" href="{{HOME}}/" title="Ana sayfa: {{HOME_HOST}}"><img src="{{P}}static/icon-kucuk.svg" alt="" width="22" height="22"><strong>{{NAME}}</strong> <span>Sohbet</span></a>
+      <a class="marka" href="{{HOME}}/" title="Ana sayfa: {{HOME_HOST}}"><img class="ay-acik" src="{{P}}static/tasarim/simge/simge-acik.svg" alt="" width="22" height="22"><img class="ay-koyu" src="{{P}}static/tasarim/simge/simge-koyu.svg" alt="" width="22" height="22"><strong>{{NAME}}</strong> <span>Sohbet</span></a>
       <button type="button" id="sol-kapat" class="ikon" aria-label="Konuşmalar panelini kapat" title="Paneli kapat">
         <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="3.5" width="15" height="13" rx="2"/><path d="M7.5 3.5v13"/></svg>
       </button>
@@ -46,8 +47,8 @@
         title="Konuşmalar">
         <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="3.5" width="15" height="13" rx="2"/><path d="M7.5 3.5v13"/></svg>
       </button>
-      <a id="paylasim-marka" class="marka paylasim-marka" href="{{P}}" title="Siz de sorun" hidden><img
-        src="{{P}}static/icon-kucuk.svg" alt="" width="22" height="22"><strong>{{NAME}}</strong> <span>Sohbet</span></a>
+      <a id="paylasim-marka" class="marka paylasim-marka" href="{{P}}" title="Siz de sorun" hidden>
+        <img class="ay-acik" src="{{P}}static/tasarim/simge/simge-acik.svg" alt="" width="22" height="22"><img class="ay-koyu" src="{{P}}static/tasarim/simge/simge-koyu.svg" alt="" width="22" height="22"><strong>{{NAME}}</strong> <span>Sohbet</span></a>
       <h1 id="baslik" class="baslik">Yeni konuşma</h1>
       <button type="button" id="yan-ac" class="ghost" aria-controls="yan" aria-expanded="false">Kaynaklar<span
         id="yan-sayi" class="sayi" hidden></span></button>
@@ -74,8 +75,10 @@
           bağlamıyla okursunuz. Tefsir ve fetva değildir, müellife mal edilmez.</p>
       </div>
       <section id="bos" class="bos">
-        <!-- S13.23.4: ayna figürü ve karşılama sözü her yeni konuşmada rastgele (sohbet.js `renderWelcome`) -->
-        <div id="ayna" class="ayna" aria-hidden="true"></div>
+        <!-- S28.4: simge (S13.23.4'ün ayna figürlerinin yerine); karşılama sözü her yeni konuşmada rastgele (sohbet.js `renderWelcome`) -->
+        <div class="ayna" aria-hidden="true"><img class="ay-acik" src="{{P}}static/tasarim/simge/simge-acik.svg" alt=""
+          width="120" height="120"><img class="ay-koyu" src="{{P}}static/tasarim/simge/simge-koyu.svg" alt="" width="120"
+          height="120"></div>
         <h2 id="karsilama">Ne sormak istersiniz?</h2>
         <div id="ornekler" class="ornekler"></div>
         <button type="button" id="baska-ornek" class="baska-ornek">

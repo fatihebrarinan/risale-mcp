@@ -1,30 +1,28 @@
-/* Arapça (S13.8): sistem yazı tipleri Risale'nin kesre işaretini (U+06EA, "الْوَك۪يلُ") taşımıyor; işaretin harfi
-   boş kalıyor ya da kutu oluyor. Sitenin Noto Naskh'ı yalnız Arapça harflerde kullanılır (unicode-range). */
-/* S13.15.4: ad yazısı (Literata 500, yalnız Türkçe Latin harfleri; scripts/literata-alt.py) */
-@font-face { font-family: "Ayinedar Ad"; src: url("literata-ad.woff2") format("woff2"); font-display: swap; }
-@font-face { font-family: "Sohbet Naskh"; src: url("naskh.woff2?v=2") format("woff2"); font-display: swap; size-adjust: 125%;
-  unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF; }
-/* B9: Kur'ân metni (Türk hattı, Diyanet'in kodlaması: ط ز ص ق قف ع, sekte, kasr, medd) Noto Naskh'ta olmayan işaretler
-   taşır; SIL'in Scheherazade New'u (OFL, değiştirilmeden) çizer. Yalnız .kuran'da (âyet bloğu, paneldeki âyetler). */
-@font-face { font-family: "Sohbet Kuran"; src: url("kuran.woff2?v=1") format("woff2"); font-display: swap; size-adjust: 125%;
-  unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF, U+10EC0-10EFF; }
+/* S28.4: renkler, yazı tipleri ve simge ortak tasarım sisteminden (static/tasarim/ayinedar.css, sayfada bundan önce
+   yüklenir; kaynağı src/risale_mcp/tasarim.py). Açık ve koyu tema --ay-* değerlerine bağlı; koyuya geçişi ayinedar.css
+   yapar (sistemin tercihi ya da html[data-tema]; sepya açık, zümrüt koyu sayılır, kendi renkleri aşağıda). Arayüz Inter,
+   cevap ve kaynağın metni Literata, ad yazısı Fraunces, Arapça Scheherazade New'den türetilen yazı tipi (çeker esre
+   düzeltmesiyle; S13.8 ve B9'un Naskh'ının yerine), Kur'ân metni B9'un yazı tipi (Türk hattının işaretleri). */
+/* Sohbet Arapçayı ve Kur'ân metnini eskisi gibi (S13.8, B9) %125 büyük çizer: aynı dosyalar, sohbete özgü adla. Türkçe
+   metnin içindeki Arapça da (yazı tipi yığınlarında ikinci sırada) bu boyla görünür. */
+@font-face { font-family: "Sohbet Arapca"; src: url("tasarim/fonts/ayinedar-arapca.woff2") format("woff2"); font-weight: 400;
+  font-display: swap; size-adjust: 125%; unicode-range: U+0600-06FF, U+0750-077F, U+0870-089F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF, U+200C-200F, U+25CC; }
+@font-face { font-family: "Sohbet Arapca"; src: url("tasarim/fonts/ayinedar-arapca-kalin.woff2") format("woff2"); font-weight: 700;
+  font-display: swap; size-adjust: 125%; unicode-range: U+0600-06FF, U+0750-077F, U+0870-089F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF, U+200C-200F, U+25CC; }
+@font-face { font-family: "Sohbet Kuran"; src: url("tasarim/fonts/kuran.woff2") format("woff2"); font-display: swap; size-adjust: 125%;
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-089F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF, U+200C-200F, U+25CC, U+10EC0-10EFF; }
 :root {
-  --bg: #fbfaf7; --fg: #1d1d1b; --muted: #6b6a66; --line: #dcd8cf; --card: #fff; --soft: #f1efe9; --panel: #f4f2ec;
-  --accent: #1f5c3f; --accent-soft: #e3efe7; --bad: #a3271f; --mark: #fff1c2;
-  --serif: "Sohbet Naskh", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  --arayuz: "Ayinedar Arayuz", "Sohbet Arapca", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --arapca: "Sohbet Arapca", "Noto Naskh Arabic", serif;
+  --kuran: "Sohbet Kuran", "Sohbet Arapca", serif;
+  --bg: var(--ay-bg); --fg: var(--ay-text); --muted: var(--ay-muted); --line: var(--ay-line); --card: var(--ay-card);
+  --soft: var(--ay-soft); --panel: color-mix(in srgb, var(--ay-bg) 55%, var(--ay-soft));
+  --accent: var(--ay-primary); --accent-soft: var(--ay-mark); --bad: var(--ay-bad);
+  --mark: color-mix(in srgb, var(--ay-primary) 22%, var(--ay-card));   /* kaynağın metninde alıntılanan yer */
+  --serif: "Ayinedar Metin", "Sohbet Arapca", Georgia, "Iowan Old Style", serif;
   --cevap: 1.06rem;                    /* cevapların yazı boyutu (Ayarlar › Görünüm) */
   --sol-w: 272px; --yan-w: 380px;      /* panel genişlikleri (sürüklenerek değişir) */
-  color-scheme: light;
 }
-/* tema: sistemin tercihi, ya da Ayarlar › Görünüm'de seçilen (html[data-tema]) */
-@media (prefers-color-scheme: dark) {
-  :root:not([data-tema="acik"]) { --bg: #161614; --fg: #e8e6e1; --muted: #9c9a94; --line: #34332f; --card: #1f1e1b;
-    --soft: #2a2925; --panel: #1b1a18; --accent: #7cc49d; --accent-soft: #22352a; --bad: #f08a80; --mark: #4a3f1c;
-    color-scheme: dark; }
-}
-:root[data-tema="koyu"] { --bg: #161614; --fg: #e8e6e1; --muted: #9c9a94; --line: #34332f; --card: #1f1e1b;
-  --soft: #2a2925; --panel: #1b1a18; --accent: #7cc49d; --accent-soft: #22352a; --bad: #f08a80; --mark: #4a3f1c;
-  color-scheme: dark; }
 /* S13.23.4: sepya (kâğıt) ve zümrüt (simgenin yeşili ve altını) */
 :root[data-tema="sepya"] { --bg: #f4ecd8; --fg: #3b2f20; --muted: #6b5b44; --line: #dccfb0; --card: #fbf5e6;
   --soft: #ece1c7; --panel: #efe5cd; --accent: #7a4b2a; --accent-soft: #ead9b8; --bad: #a3271f; --mark: #f6dd8f;
@@ -38,7 +36,7 @@
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 html, body { height: 100%; }
-body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.6 "Sohbet Naskh", system-ui, sans-serif; overflow: hidden; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.6 var(--arayuz); overflow: hidden; }
 a { color: inherit; }
 button { font: inherit; cursor: pointer; }
 button:disabled { cursor: default; }
@@ -101,7 +99,7 @@ body.suruklenir .sol, body.suruklenir .yan, body.suruklenir main { pointer-event
 .marka { color: inherit; text-decoration: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .marka span { color: var(--muted); margin-left: 3px; }
 .marka img { width: 22px; height: 22px; border-radius: 5px; vertical-align: -5px; margin-right: 7px; }
-.marka strong { font-family: "Ayinedar Ad", Georgia, serif; font-weight: 500; font-size: 1.08rem; }
+.marka strong { font-family: var(--ay-font-ad); font-weight: 400; font-size: 1.12rem; }
 .yeni-dugme { margin: 4px 10px 8px; display: flex; align-items: center; gap: 8px; padding: 7px 12px; border-radius: 8px;
   border: 1px solid var(--line); background: var(--card); color: var(--fg); text-align: left; }
 .yeni-dugme:hover { border-color: var(--accent); }
@@ -152,11 +150,9 @@ main > * { max-width: 760px; margin-left: auto; margin-right: auto; }
 /* yeni konuşma (S13.3): ortada sade başlık, altında küçük örnek kartlar; her kart bir yeteneği gösterir */
 .bos { min-height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center;
   text-align: center; padding: 3vh 0 4vh; }
-/* S13.23.4: ayna figürü; A ve B kendi renkleriyle, C ve D (çizgi) maskeyle temanın vurgu renginde */
-.ayna { width: clamp(96px, 16vh, 150px); aspect-ratio: 240 / 310; margin-bottom: 12px; background: var(--ayna) center / contain no-repeat;
-  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, .18)); }
-.ayna-c, .ayna-d { background: var(--accent); -webkit-mask: var(--ayna) center / contain no-repeat;
-  mask: var(--ayna) center / contain no-repeat; filter: none; opacity: .9; }
+/* S28.4: yeni konuşmanın üstünde simge (açık ve koyu sürümü .ay-acik / .ay-koyu ile) */
+.ayna { width: clamp(80px, 14vh, 128px); aspect-ratio: 1; margin-bottom: 14px; }
+.ayna img { display: block; width: 100%; height: 100%; }
 .bos h2 { font-family: var(--serif); font-weight: 600; font-size: clamp(1.5rem, 3vw, 1.9rem); margin: 0 0 22px; }
 .ornekler { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; width: 100%; max-width: 680px;
   text-align: left; align-content: start; }   /* B15.4: yüksekliği sohbet.js `reserveExamples` ayırır */
@@ -215,7 +211,7 @@ main > * { max-width: 760px; margin-left: auto; margin-right: auto; }
 .soru-balon { font-size: calc(var(--cevap) * .94); margin: 0 0 12px auto; max-width: 85%; width: fit-content; background: var(--accent-soft);
   border-radius: 12px 12px 2px 12px; padding: 8px 14px; white-space: pre-wrap; }
 .cevap { font-family: var(--serif); font-size: var(--cevap); line-height: 1.7; }
-.cevap h1, .cevap h2, .cevap h3, .cevap h4 { font-family: "Sohbet Naskh", system-ui, sans-serif; font-size: 1.02rem; margin: 1.2em 0 .4em; }
+.cevap h1, .cevap h2, .cevap h3, .cevap h4 { font-family: var(--arayuz); font-size: 1.02rem; margin: 1.2em 0 .4em; }
 .cevap p { margin: .6em 0; }
 .cevap blockquote { margin: .8em 0; padding: .5em 1em; border-left: 3px solid var(--accent); background: var(--card);
   border-radius: 0 6px 6px 0; cursor: pointer; }
@@ -224,12 +220,12 @@ main > * { max-width: 760px; margin-left: auto; margin-right: auto; }
 .cevap ul, .cevap ol { padding-left: 1.4em; }
 .cevap code { font-size: .9em; background: var(--soft); padding: 0 3px; border-radius: 3px; }
 .cevap hr { border: 0; border-top: 1px solid var(--line); margin: 1.2em 0; }
-.ref { font-family: "Sohbet Naskh", system-ui, sans-serif; font-size: .78em; vertical-align: super; line-height: 1; color: var(--accent);
+.ref { font-family: var(--arayuz); font-size: .78em; vertical-align: super; line-height: 1; color: var(--accent);
   text-decoration: none; padding: 2px 3px; margin: -2px -1px; cursor: pointer; background: none; border: 0; }
 .ref:hover { text-decoration: underline; }
 .ref.kotu { color: var(--bad); }
 .isaret { color: var(--muted); font-size: .75em; vertical-align: super; }
-[dir="rtl"], .ar { font-family: "Sohbet Naskh", "Amiri", "Scheherazade New", "Noto Naskh Arabic", var(--serif);   /* B9: önce bizim Naskh (çeker esre) */ font-size: 1.15em; }
+[dir="rtl"], .ar { font-family: var(--arapca);   /* B9: çeker esre yazı tipinde düzeltildi (tasarim.py) */ font-size: 1.15em; }
 
 .durum { font-size: .86rem; color: var(--muted); margin: 6px 0; display: flex; gap: 8px; align-items: center; }
 .durum::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--accent);
@@ -366,7 +362,7 @@ main > * { max-width: 760px; margin-left: auto; margin-right: auto; }
 .metin-araclar { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .9rem; }
 .metin-araclar:empty { display: none; }
 .metin-araclar .tercume-cubuk, .metin-araclar .lugat-cubuk { margin: 0; padding: 0; border: 0; background: none; }
-#metin-govde .metin-ipucu { margin: 0 0 .3rem; font-family: "Sohbet Naskh", system-ui, sans-serif; font-size: .85rem;
+#metin-govde .metin-ipucu { margin: 0 0 .3rem; font-family: var(--arayuz); font-size: .85rem;
   color: var(--muted); line-height: 1.4; }
 .tercume-cubuk .tercume-dugme.bekler { border-style: dashed; color: var(--muted); border-color: var(--line); cursor: default; }
 #metin-govde { padding: 4px 0 16px; font-family: var(--serif); font-size: calc(var(--cevap) * .98); line-height: 1.75; }
@@ -378,7 +374,7 @@ main > * { max-width: 760px; margin-left: auto; margin-right: auto; }
 #metin-govde .paragraf > .meal, #metin-govde .paragraf > .hasiye, #metin-govde .paragraf > .tercume { margin-top: .3em; }
 #metin-govde .ara-baslik { margin: 1.2em 0 .3em; font-family: var(--serif); font-size: .95rem; color: var(--fg); }
 #metin-govde .devam-dugme { display: block; width: 100%; margin: 6px 0; padding: 5px 10px; border: 1px dashed var(--line);
-  border-radius: 6px; background: none; color: var(--muted); font: inherit; font-family: system-ui, sans-serif;
+  border-radius: 6px; background: none; color: var(--muted); font: inherit; font-family: var(--arayuz);
   font-size: .85rem; cursor: pointer; }
 #metin-govde .devam-dugme:hover { background: var(--soft); color: inherit; }
 #metin-govde .devam-dugme:disabled { cursor: default; opacity: .7; }
@@ -390,7 +386,7 @@ main > * { max-width: 760px; margin-left: auto; margin-right: auto; }
 .yan .kaynak-grup h3 { position: sticky; top: -10px; z-index: 1; background: var(--card); margin: 0 -14px 4px;
   padding: 10px 14px 6px; border-bottom: 1px solid var(--line); }
 .kaynak-listesi > .kaynak-adi { margin: 4px 0 0; }
-#metin-govde .meal { font-family: "Sohbet Naskh", system-ui, sans-serif; font-size: .88rem; color: var(--muted); margin: 0 0 .5em 1em; }
+#metin-govde .meal { font-family: var(--arayuz); font-size: .88rem; color: var(--muted); margin: 0 0 .5em 1em; }
 #metin-govde .meal.vakif { font-family: var(--serif); font-size: 1em; color: var(--fg); margin-left: 0; }   /* B22 (1) */
 #metin-govde .hasiye { font-size: .92rem; border-left: 2px solid var(--line); padding-left: 10px; margin: .4em 0 .4em 1em; }
 
@@ -569,4 +565,4 @@ body.paylasilan .misafir-serit { display: none !important; }
 #lugat .lugat-kaynak { font-size: .8rem; color: var(--muted); border-top: 1px solid var(--line); padding-top: .35rem; }
 #lugat .lugat-kapat { float: right; border: 0; background: none; font-size: 1.1rem; line-height: 1; padding: 0 .2rem;
   color: var(--muted); cursor: pointer; }
-.kuran, .kuran [dir="rtl"], .kuran .ar { font-family: "Sohbet Kuran", "Sohbet Naskh", var(--serif); line-height: 2.1; }   /* B9 */
+.kuran, .kuran [dir="rtl"], .kuran .ar { font-family: var(--kuran); line-height: 2.1; }   /* B9 */

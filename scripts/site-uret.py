@@ -89,6 +89,7 @@ IMAGE = "/img/paylasim.png"                # iki sitede de aynı yolda, ayrı re
                                            # scripts/paylasim-ayinedar.py ile)
 SHARED = ("style.css", "site.js", "fonts/naskh.woff2")   # site/'tan çatıya kopyalanır
 TASARIM = ROOT / "tasarim"                # S28.4: ortak tasarım (risale_mcp.tasarim üretir); iki sitenin /tasarim/'ine
+SOHBET_ASSETS = ROOT / "src" / "risale_mcp" / "sohbet_assets"   # sohbet de aynı kopyayı sunar (static/tasarim/)
 ASSET_VERSION = 18                      # style.css ve site.js sürümü (sayfalardaki ?v=N ile aynı tutulur)
 MONTHS = ("Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık")
 STATUSES = ("taslak", "yayinda")
@@ -993,7 +994,7 @@ def build(quiet: bool = False) -> dict[str, list[Post]]:
     for src in sorted(TASARIM.rglob("*")):               # ortak tasarım: renkler, yazı tipleri, logo (S28.4)
         if src.is_dir() or src.name == "ornek.html":
             continue
-        for site in (SITE, CATI):
+        for site in (SITE, CATI, SOHBET_ASSETS):
             dst = site / "tasarim" / src.relative_to(TASARIM)
             if not dst.exists() or dst.read_bytes() != src.read_bytes():
                 dst.parent.mkdir(parents=True, exist_ok=True)

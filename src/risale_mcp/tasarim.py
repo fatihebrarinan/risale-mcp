@@ -144,6 +144,12 @@ SIZES = {   # rem; cevap metni ve arayüzün temel boyları, satır aralıkları
 }
 
 
+# Temayı seçen öznitelikler: sitelerde data-theme, sohbette data-tema. Sohbetin ek temalarından sepya açık, zümrüt koyu
+# zemine dayanır (logonun sürümü ve --ay-* değerleri ona göre; kendi renkleri sohbet.css'te).
+LIGHT = ('[data-tema="acik"]', '[data-theme="light"]', '[data-tema="sepya"]')
+DARK = ('[data-tema="koyu"]', '[data-theme="dark"]', '[data-tema="zumrut"]')
+
+
 def css() -> str:
     """tasarim/ayinedar.css'in metni (saf işlev: test aynı metni üretip dosyayla karşılaştırır)."""
     out = ["/* Âyinedâr ortak tasarım değişkenleri. Üretildi: python -m risale_mcp.tasarim uret (elle düzenlenmez).",
@@ -164,19 +170,21 @@ def css() -> str:
     common += [f"  --ay-{k}: {v};" for k, v in SIZES.items()]
     common += [f"  --ay-silver-{k.replace('_', '-')}: {v};" for k, v in SILVER.items()]
     out += [":root {", *common, "}"]
-    out += block(':root, :root[data-tema="acik"], :root[data-theme="light"]', "acik")
+    light = ", ".join(f":root{a}" for a in LIGHT)
+    dark = ", ".join(f":root{a}" for a in DARK)
+    out += block(f":root, {light}", "acik")
     out += ["@media (prefers-color-scheme: dark) {"]
-    out += ["  " + line for line in block(':root:not([data-tema="acik"]):not([data-theme="light"])', "koyu")]
+    out += ["  " + line for line in block(":root" + "".join(f":not({a})" for a in LIGHT), "koyu")]
     out += ["}"]
-    out += block(':root[data-tema="koyu"], :root[data-theme="dark"]', "koyu")
+    out += block(dark, "koyu")
     # temaya göre görünen öğe (ör. logonun açık ve koyu sürümü): class="ay-acik" ya da "ay-koyu"
     out += ["", "/* Temaya göre görünen öğe: açık temada .ay-acik, koyu temada .ay-koyu. */",
             "@media not all and (prefers-color-scheme: dark) {",
-            '  :root:not([data-tema="koyu"]):not([data-theme="dark"]) .ay-koyu { display: none !important; }', "}",
+            "  :root" + "".join(f":not({a})" for a in DARK) + " .ay-koyu { display: none !important; }", "}",
             "@media (prefers-color-scheme: dark) {",
-            '  :root:not([data-tema="acik"]):not([data-theme="light"]) .ay-acik { display: none !important; }', "}",
-            ':root[data-tema="acik"] .ay-koyu, :root[data-theme="light"] .ay-koyu { display: none !important; }',
-            ':root[data-tema="koyu"] .ay-acik, :root[data-theme="dark"] .ay-acik { display: none !important; }']
+            "  :root" + "".join(f":not({a})" for a in LIGHT) + " .ay-acik { display: none !important; }", "}",
+            ", ".join(f":root{a} .ay-koyu" for a in LIGHT) + " { display: none !important; }",
+            ", ".join(f":root{a} .ay-acik" for a in DARK) + " { display: none !important; }"]
     return "\n".join(out) + "\n"
 
 

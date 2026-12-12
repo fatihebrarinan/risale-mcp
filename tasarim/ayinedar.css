@@ -29,7 +29,7 @@
   --ay-silver-glass-lo: #9aa4b1;
   --ay-silver-glint: #ffffff;
 }
-:root, :root[data-tema="acik"], :root[data-theme="light"] {
+:root, :root[data-tema="acik"], :root[data-theme="light"], :root[data-tema="sepya"] {
   --ay-bg: #f9f8f4;
   --ay-card: #ffffff;
   --ay-soft: #f1efe8;
@@ -46,7 +46,7 @@
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-tema="acik"]):not([data-theme="light"]) {
+  :root:not([data-tema="acik"]):not([data-theme="light"]):not([data-tema="sepya"]) {
     --ay-bg: #141411;
     --ay-card: #1c1c18;
     --ay-soft: #23231e;
@@ -63,7 +63,7 @@
     color-scheme: dark;
   }
 }
-:root[data-tema="koyu"], :root[data-theme="dark"] {
+:root[data-tema="koyu"], :root[data-theme="dark"], :root[data-tema="zumrut"] {
   --ay-bg: #141411;
   --ay-card: #1c1c18;
   --ay-soft: #23231e;
@@ -82,10 +82,10 @@
 
 /* Temaya göre görünen öğe: açık temada .ay-acik, koyu temada .ay-koyu. */
 @media not all and (prefers-color-scheme: dark) {
-  :root:not([data-tema="koyu"]):not([data-theme="dark"]) .ay-koyu { display: none !important; }
+  :root:not([data-tema="koyu"]):not([data-theme="dark"]):not([data-tema="zumrut"]) .ay-koyu { display: none !important; }
 }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-tema="acik"]):not([data-theme="light"]) .ay-acik { display: none !important; }
+  :root:not([data-tema="acik"]):not([data-theme="light"]):not([data-tema="sepya"]) .ay-acik { display: none !important; }
 }
-:root[data-tema="acik"] .ay-koyu, :root[data-theme="light"] .ay-koyu { display: none !important; }
-:root[data-tema="koyu"] .ay-acik, :root[data-theme="dark"] .ay-acik { display: none !important; }
+:root[data-tema="acik"] .ay-koyu, :root[data-theme="light"] .ay-koyu, :root[data-tema="sepya"] .ay-koyu { display: none !important; }
+:root[data-tema="koyu"] .ay-acik, :root[data-theme="dark"] .ay-acik, :root[data-tema="zumrut"] .ay-acik { display: none !important; }

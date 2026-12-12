@@ -479,9 +479,14 @@ def test_web_routes(library, tmp_path):
     page = web.get("/sohbet/")
     assert page.status_code == 200 and "soru-formu" in page.text and "script-src 'self'" in page.headers["content-security-policy"]
     assert web.get("/sohbet/static/sohbet.js").status_code == 200
-    font = web.get("/sohbet/static/naskh.woff2")     # S13.8: Arapçanın yazı tipi (kesre işareti U+06EA)
+    # S13.8, S28.4: Arapçanın yazı tipi (kesre işareti U+06EA) ortak tasarımın kopyasından
+    font = web.get("/sohbet/static/tasarim/fonts/ayinedar-arapca.woff2")
     assert font.status_code == 200 and font.headers["content-type"] == "font/woff2"
+    assert web.get("/sohbet/static/tasarim/ayinedar.css").headers["content-type"].startswith("text/css")
+    assert "static/tasarim/ayinedar.css" in page.text
     assert web.get("/sohbet/static/../sohbet.py").status_code == 404
+    for bad in ("%2e%2e/sohbet.py", "fonts/%2e%2e/%2e%2e/sohbet.css", "fonts%2f..%2f..%2fsohbet.css", "ornek.html", "fonts"):
+        assert web.get(f"/sohbet/static/tasarim/{bad}").status_code == 404, bad
     # servis yeni açılmış, henüz soru yok: atıf dizini kurulmadan da kaynağın metni açılır (2026-11-25 hatası)
     assert web.get("/sohbet/api/metin", params={"id": C32}).status_code == 200
     assert web.get("/sohbet/api/metin", params={"id": "sozler/31"}).status_code == 200
