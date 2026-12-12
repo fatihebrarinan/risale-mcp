@@ -1012,9 +1012,9 @@ def sitemap_xml(config: "Config") -> str:
             f"{urls}\n</urlset>\n")
 
 
-def head_links(config: "Config") -> str:
-    """S13.15.4: simgeler ve paylaşım kartı (sohbet sayfası simgeleri `sohbet.html`'de taşır; yazı tipleri S28.4'ten beri
-    ortak tasarımın stilinde, `tasarim_link`).
+def head_links(config: "Config", icons: bool = True) -> str:
+    """S13.15.4: simgeler ve paylaşım kartı (sohbet sayfası manifesti, rengi ve simgeleri `sohbet.html`'de taşır,
+    `icons=False` ile yalnız kartı alır; yazı tipleri S28.4'ten beri ortak tasarımın stilinde, `tasarim_link`).
     Paylaşım kartı (Open Graph) bağlantı WhatsApp gibi yerlerde paylaşılınca görünür; resim tam adresle verilir."""
     p, title = html.escape(config.prefix), html.escape(f"{config.name} · Sohbet")
     card = html.escape(f"{config.site}{config.prefix}static/paylasim.jpg?v={image_version()}")
@@ -1025,10 +1025,11 @@ def head_links(config: "Config") -> str:
             f'<meta property="og:description" content="{html.escape(description)}">'
             f'<meta property="og:image" content="{card}"><meta property="og:image:width" content="1200">'
             f'<meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">'
-            f'<link rel="manifest" href="{p}manifest.webmanifest">{THEME_META}'
-            f'<link rel="icon" href="{p}static/favicon.ico?v={image_version()}" sizes="any">'
-            f'<link rel="icon" href="{p}static/icon-kucuk.svg?v={image_version()}" type="image/svg+xml">'
-            f'<link rel="apple-touch-icon" href="{p}static/apple-touch-icon.png?v={image_version()}">')
+            + (f'<link rel="manifest" href="{p}manifest.webmanifest">{THEME_META}'
+               f'<link rel="icon" href="{p}static/favicon.ico?v={image_version()}" sizes="any">'
+               f'<link rel="icon" href="{p}static/icon-kucuk.svg?v={image_version()}" type="image/svg+xml">'
+               f'<link rel="apple-touch-icon" href="{p}static/apple-touch-icon.png?v={image_version()}">'
+               if icons else ""))
 
 
 @functools.cache

@@ -3773,7 +3773,7 @@ def page(config: Config, email: str, libraries: list[dict] | None = None, genera
     if guest:
         title = (sohbet_hesap.SEO_TITLE_GENERAL if general else sohbet_hesap.SEO_TITLE).format(name=config.name)
         # açıklama, paylaşım kartı, kanonik adres (ortak tasarımın stilini sohbet.html kendisi yükler)
-        meta = sohbet_hesap.head_links(config)
+        meta = sohbet_hesap.head_links(config, icons=False)     # manifest, renk ve simgeler sohbet.html'de
         out = (out.replace('<meta name="robots" content="noindex">', meta + sohbet_hesap.seo_head(config), 1)
                .replace(f"<title>Sohbet · {_html.escape(config.name)}</title>", f"<title>{_html.escape(title)}</title>", 1))
     return out
