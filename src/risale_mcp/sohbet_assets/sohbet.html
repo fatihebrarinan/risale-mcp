@@ -106,10 +106,12 @@
         </div>
         <!-- D17.6: yalnız izinli hesapta görünür (sunucu da denetler) -->
         <select id="model-sec" class="model-sec" aria-label="Düşünme" title="Modelin düşünmesi (S23.2 denemesi)" hidden></select>
-        <!-- S13.19.6: cevabın uzunluğu; şimdilik yalnız izinli hesapta (seçim `<model>+kisa`) -->
+        <!-- S13.19.6: cevabın uzunluğu; herkesin seçimi, varsayılan özlü (istekte `length`) -->
         <div id="uzunluk" class="uzunluk-sec" role="radiogroup" aria-label="Cevabın uzunluğu" hidden>
-          <button type="button" role="radio" data-uzunluk="kisa">Kısa</button>
-          <button type="button" role="radio" data-uzunluk="ayrintili">Ayrıntılı</button>
+          <button type="button" role="radio" data-uzunluk="ozlu"
+            title="Sorunun özü, daha çabuk gelir">Özlü</button>
+          <button type="button" role="radio" data-uzunluk="ayrintili"
+            title="Daha çok kaynak okur, yaklaşık bir dakika sürer">Ayrıntılı</button>
         </div>
         <button type="button" id="kutuphaneler" class="kutuphane-isaret" data-kutuphaneler="{{KUTUPHANELER}}"
           title="Cevabın dayandığı kütüphaneler; Ayarlar › Kütüphaneler'den seçilir" hidden>

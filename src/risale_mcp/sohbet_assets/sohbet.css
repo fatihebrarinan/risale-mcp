@@ -310,7 +310,9 @@ main > * { max-width: 760px; margin-left: auto; margin-right: auto; }
   background: var(--bg); color: var(--fg); }
 .model-sec[hidden] { display: none; }
 /* S13.19.6: Kısa · Ayrıntılı (iki parçalı anahtar, seçili olan belirgin) */
-.uzunluk-sec { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.uzunluk-sec { display: inline-flex; flex: none; margin-left: auto; border: 1px solid var(--line); border-radius: 8px;
+  overflow: hidden; }
+.uzunluk-sec:not([hidden]) + .kutuphane-isaret { margin-left: 0; }
 .uzunluk-sec[hidden] { display: none; }
 .uzunluk-sec button { font: inherit; font-size: .8rem; padding: 3px 9px; border: 0; background: var(--bg);
   color: var(--muted); cursor: pointer; }

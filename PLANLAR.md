@@ -83,11 +83,11 @@ Sıra kullanıcının kararıdır. Sıranın ve "Sıradaki"nin tarihli geçmiş 
 süren**. Biten adım buraya yazılmaz ("Son adım", "Önceki adım" yok): "Biten"e tek satır, ayrıntısı `KAYIT.md`'ye.
 Haber ve kararlar ilgili işin maddesine ya da "Bekleyen"e yazılır. `tests/test_planlar.py` denetler. Eski notlar
 `KAYIT.md` › "Sıradaki'nin notları".
-- **Şu an: S13.19.6** (cevap uzunluğu: kısa ya da ayrıntılı; kısa cevap izinli hesapta yayında, sıradaki adım
-  bugünkü cevabın düşünme açık ve kapalı okuma karşılaştırması). Sıra
+- **Şu an: S13.19.6** (cevap uzunluğu; özlü cevap herkesin varsayılanı, 2026-12-12; sıradaki konuşma ayrıntılı
+  cevabın hızı). Sıra
   (2026-12-11): B22 (bitti) → S26 (bitti) → S24 (bitti) → S27 (bitti) → S13.19.6 → S25 → S28 (S28.1'in brief konuşması o
   adımda). E8 "Sonra"da.
-- **Kullanıcıdan beklenen:** S13.19.6: `Kısa · Ayrıntılı`'yı kendi sohbetlerinde denemek. S23.2 (`KAYIT.md`): düşünme ayarını kendi hesabında denemek (açık, yalnız ilk adım,
+- **Kullanıcıdan beklenen:** S23.2 (`KAYIT.md`): düşünme ayarını kendi hesabında denemek (açık, yalnız ilk adım,
   kapalı; yayında; okuma sayfası yerine, kullanıcının kararı 2026-12-11), kanaat oluşunca varsayılan kararı. Dört
   Yenilikler taslağı okunup yayımlanır (önizleme lab.ayinedar.org › Okumalar › Yazı taslakları; `python3
   scripts/site-uret.py yayinla yenilikler/<ad> --gonder`): `arapca-metnin-turkcesi`, `eski-kelimelerin-anlami`,
@@ -163,8 +163,9 @@ Haber ve kararlar ilgili işin maddesine ya da "Bekleyen"e yazılır. `tests/tes
     (soruyu birkaç cümlede, eserin ya da kitabın sözüne dayanarak), geri kalanı ayrıntı, tıklayınca açılır. Her soru
     kısa cevapla açıklanamaz. DeepSeek'in cevapları uzun (D17.5'te medyan 777 kelime, Haiku 347).
     2026-12-11 (kullanıcının kararı): kısa cevap okuyucunun seçimi (`Kısa · Ayrıntılı`, önce izinli hesapta); sorunun
-    önünde sayısız bir not, düşünme açık (toplam 68 → 38,5 sn, cevap yarıya; ölçü `KAYIT.md` › S13.19.6). Sıradaki:
-    bugünkü cevabın düşünme açık ve kapalı okuması, okuma hatalarının kapalı düşünmeden gelip gelmediğini ayırmak için.
+    önünde sayısız bir not, düşünme açık (toplam 68 → 38,5 sn, cevap yarıya; ölçü `KAYIT.md` › S13.19.6). Okuma
+    hataları kapalı düşünmeden geliyor, düşünme açık kalır. 2026-12-12 (kullanıcının kararı): özlü cevap herkesin
+    varsayılanı, ayrıntılı cevap seçilir (`Özlü · Ayrıntılı`; "kısa" denmez). Sıradaki: ayrıntılı cevabın hızı.
 - S13.20 **Arapça ve İngilizce arayüz** (eski S13 (10)): Arapça kısmı E8'den sonra, İngilizcesi E8'i beklemez
   (kullanıcının kararı, 2026-12-11); E8.6'nın Arapça okuyan ehil denetçisi Arapçayı sınar. Kur'ân hattı arayüzün diline bağlanır: Arapça arayüzde varsayılan Medine Mushafı, Türkçede Türk hattı;
   seçim gerekirse o zaman (sohbetin Kaynaklar paneli ve cevaptaki âyet bloğu; B9'dan, kullanıcının kararı 2026-12-02:

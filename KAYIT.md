@@ -582,6 +582,11 @@ ve sırası `docs/tefsir-pilot-degerlendirme.md` "Nihai adım listesi"nde.
   yanlış okuma 3 → 6, bozuk Türkçe 2 → 6, eksik öz 3 → 6 (G2'de rivayet Hz. Âişe'ye kendiliğinden bağlandı). Sonuç:
   okuma hataları nottan değil kapalı düşünmeden; düşünme açık kalır. İki koşuda da G24 başarısız (kredi kartına
   kendi ağzından hüküm): düşünmeden bağımsız, ayrı iş.
+- **Herkese açıldı** (kullanıcının kararı, 2026-12-12, kendi hesabında denedikten sonra): özlü cevap herkesin
+  varsayılanı, bugünkü cevap seçilir. Ad "kısa" değil: okuyucu kapsamı dar sanıp ayrıntılıya geçer ve bir dakika
+  bekler. Sayfada `Özlü · Ayrıntılı` (hesapsız okuyucuda da), istekte `length: ayrintili`; gelmezse özlü
+  (`sohbet.answer_model`). İzinli hesabın düşünme seçicisi yalnız ayrıntılıda. Gizlilik sayfaları: kayıtta cevabın
+  özlü mü ayrıntılı mı olduğu, seçim tarayıcıda hatırlanır.
 - **Ayrıca bulunan:** atıf denetimi alıntının okunan metinde geçtiğine bakıyor, verilen numaranın o metne ait
   olduğuna bakmıyor (G1'de Beyzâvî'nin sözü Râzî'nin numarasıyla geçti, "doğrulanamayan 0").
 

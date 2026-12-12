@@ -42,7 +42,9 @@ Kullanıcının kararları (2026-11-25, `PLANLAR.md` S12): yalnız Risale, model
   (`CHOOSABLE`, D17.6); S23.2'den beri seçim modelin düşünmesidir (`or-flash+kapali`, `split_model`, `SOHBET_DUSUNME`
   öbür herkes için), seçilen ad tura (`turns.model`) ve kullanım satırına yazılır. `golden` ölçümü aboneliği kullanır, anahtarı alt sürece
   geçirmez.
-- **Kısa cevap** (S13.19.6; şimdilik izinli hesapta, sayfada `Kısa · Ayrıntılı`, seçim `or-flash+kisa`): sorunun
+- **Cevabın uzunluğu** (S13.19.6; kullanıcının kararı, 2026-12-12: herkesin seçimi, varsayılan özlü): sayfada
+  `Özlü · Ayrıntılı`, istekte `length` (`ayrintili` gelmezse özlü cevap: `<model>+kisa`, kullanım satırına bu adla).
+  Ayrıntılı cevap bugünkü cevaptır, izinli hesabın düşünme seçimi yalnız onda. Özlü cevap: sorunun
   önünde okuyucunun isteği (`SHORT_NOTE`: sorunun sorduğunu cevapla, her noktayı bir kez söyle, dayandığını oku, yalnız
   onu; sayı yok), düşünme açık. Sistem talimatı ve MCP talimatı değişmez. Denenip bırakılanlar: tur sınırı, ön arama
   (`SHORT_PREFETCH`, kapalı), kapalı ya da yalnız ilk turda düşünme; `KAYIT.md` › S13.19.6.
@@ -154,8 +156,8 @@ CACHE_WRITE, CACHE_READ = 1.25, 0.10
 # S23.2 (kullanıcının kararı, 2026-12-11): pencere artık model değil düşünme seçer, varsayılan modelle; seçim
 # `<model>+<ayar>` (`Settings.thinking`, `split_model`), tura ve kullanım satırına bu adla yazılır (`sohbet usage`
 # süreleri ayara göre ayırır). Eski seçenekler: Haiku, DeepSeek Flash, GPT-6 Luna (D17.6, D17.7).
-# S13.19.6 (kullanıcının kararları, 2026-12-11): kısa cevap; amaç hız. Seçim `<model>+kisa` (düşünme seçimi gibi,
-# kullanım satırına bu adla yazılır; yeni sütun yok). Kısa cevap = sorunun önünde okuyucunun isteği (`SHORT_NOTE`,
+# S13.19.6 (kullanıcının kararları, 2026-12-11): kısa (sayfada "özlü") cevap; amaç hız. Adı `<model>+kisa` (düşünme
+# seçimi gibi, kullanım satırına bu adla yazılır; yeni sütun yok). Kısa cevap = sorunun önünde okuyucunun isteği (`SHORT_NOTE`,
 # sayısız) + düşünme açık; tur sınırı yok. 26 genel soruda toplam medyan 68 -> 38,5 sn, cevap ≈980 -> ≈465 kelime,
 # 12 soruluk okumada iyi cevap 10'a karşı 9. Bırakılanlar: (1) tur sınırı (bir tur araç, sonra araçsız): model eksik
 # malzemeyle ezberden yazıyor, kendi hükmünü veriyordu; (2) ön arama (sayfa modelden önce soruyla arar ve en yakın
@@ -170,8 +172,17 @@ SHORT_NOTE = ("[Page note, not the reader's words: the reader chose a short answ
               "Answer what the question asks and say each point once. Read what you rely on, and only that. "
               "Everything else in your instructions holds.]")
 SHORT_RISALE_READS, SHORT_OTHER_READS, SHORT_CONTEXT = 3, 1, 2
-CHOOSABLE = {MODEL: "Düşünme açık", f"{MODEL}+ilk": "Yalnız ilk adım düşünür", f"{MODEL}+kapali": "Düşünme kapalı",
-             f"{MODEL}+{SHORT}": "Kısa cevap"}
+# Kullanıcının kararı (2026-12-12): özlü cevap herkesin varsayılanı, ayrıntılı cevap seçilir (istekte `length`); adı
+# "kısa" değil (okuyucu kapsamı dar sanıp beklemeyi seçmesin).
+DETAILED = "ayrintili"
+
+
+def answer_model(model: str, detailed: bool) -> str:
+    """S13.19.6: okuyucunun uzunluk seçimine göre cevabın modeli; özlü cevap `<model>+kisa` (düşünme açık)."""
+    return model if detailed else f"{split_model(model)[0]}+{SHORT}"
+
+
+CHOOSABLE = {MODEL: "Düşünme açık", f"{MODEL}+ilk": "Yalnız ilk adım düşünür", f"{MODEL}+kapali": "Düşünme kapalı"}
 
 
 def split_model(model: str) -> tuple[str, str | None]:
@@ -4013,6 +4024,8 @@ def routes(chat: Chat, store: Store, config: Config, limits: Limits = Limits()):
             model = body.get("model") or None                       # D17.6: yalnız izinli hesap seçer
             if model is not None and model not in {m["id"] for m in limits.models(email)}:
                 return JSONResponse({"error": "Bu model seçilemez."}, status_code=403, headers=headers)
+            detailed = body.get("length") == DETAILED               # S13.19.6: varsayılan özlü cevap
+            model = model if detailed and model else answer_model(chat.settings.model, detailed)
             conversation = None if visitor else body.get("conversation")
             if conversation is not None:
                 conversation = str(conversation)[:64]

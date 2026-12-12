@@ -36,7 +36,7 @@ function focusInput() { if (finePointer.matches) els.input.focus(); }
 // S15.3: `base` okuyucunun kalıcı seçimi (Otomatik ya da "Risale-i Nur'dan"), `mode` bu sorunun kipi: öbür kipler
 // tek soru sürer, sonra `base`'e dönülür (kullanıcının kararı, 2026-11-30)
 const state = { keep: true, questions: null, remaining: null, conversations: [], mode: "otomatik", base: "otomatik",
-  models: [], model: null };
+  models: [], model: null, short: true };
 // S17.2: hesapsız okuyucu: konuşma yalnız tarayıcıda, rehber tarayıcıda, ayarlarda hesap yerine kayıt ve giriş
 const GUEST = document.body.dataset.misafir === "1";
 const GUEST_TOUR = "sohbet:rehber-goruldu";
@@ -2381,7 +2381,8 @@ async function ask(question, resume = null) {
     : state.keep ? { question: turn.q } : { question: turn.q, history: owner.turns.map((t) => ({ q: t.q, a: t.a, r: t.r })) };
   body.mode = turn.mode;
   body.libraries = turn.libraries;
-  if (state.models.length) body.model = turn.model || chosenModel();     // D17.6: yalnız izinli hesapta; S13.19.6
+  if (!state.short) body.length = DETAILED;                            // S13.19.6: gelmezse özlü cevap
+  if (state.models.length && !state.short) body.model = turn.model || state.model;   // D17.6: yalnız izinli hesapta
   if (state.base === RISALE_ONLY && turn.mode !== RISALE_ONLY) body.risale = true;    // S15.3
   if (!resume && turn.risale_off) body.risale_off = true;                              // B15.6
   if (!resume && state.closedGroups.length && turn.libraries.includes("klasik")) body.closed_groups = [...state.closedGroups];   // B15.7
@@ -2709,41 +2710,41 @@ const MODEL_KEY = "sohbet_model";
 
 function modelLine(turn) {
   const m = state.models.find((x) => x.id === turn.model);
-  const parts = [m ? m.label : turn.model];
+  const parts = [m ? m.label : String(turn.model).endsWith("+kisa") ? "Özlü cevap" : turn.model];
   if (typeof turn.seconds === "number") parts.push(`${Math.round(turn.seconds)} sn`);
   if (typeof turn.cost === "number") parts.push(`${turn.cost.toFixed(4).replace(".", ",")} $`);
   return parts.join(" · ");
 }
 
-// S13.19.6: kısa cevap seçimi `<model>+kisa`; sunucu seçeneği verirse anahtar görünür, düşünme seçicisinde yer almaz
-// (kısa cevapta düşünme zaten kapalı). Seçim tarayıcıda hatırlanır, varsayılan kısa.
-const SHORT_SUFFIX = "+kisa", LENGTH_KEY = "sohbet_uzunluk";
-const shortModel = () => state.models.find((m) => m.id.endsWith(SHORT_SUFFIX));
-function chosenModel() {
-  const s = shortModel();
-  return s && state.short ? s.id : state.model;
+// S13.19.6 (kullanıcının kararı, 2026-12-12): cevabın uzunluğu herkesin seçimi, varsayılan özlü (sunucu `length`
+// gelmezse özlü cevap verir); "Ayrıntılı" bugünkü cevaptır. Seçim tarayıcıda hatırlanır. İzinli hesabın düşünme
+// seçicisi yalnız ayrıntılı cevapta görünür (özlü cevap hep düşünür).
+const LENGTH_KEY = "sohbet_uzunluk", DETAILED = "ayrintili";
+
+function renderLength() {
+  const box = $("uzunluk");
+  box.hidden = false;
+  for (const b of box.querySelectorAll("button")) {
+    b.setAttribute("aria-checked", String((b.dataset.uzunluk === DETAILED) !== state.short));
+    b.onclick = () => {
+      state.short = b.dataset.uzunluk !== DETAILED;
+      try { localStorage.setItem(LENGTH_KEY, state.short ? "ozlu" : DETAILED); } catch { /* yalnız bu sayfada */ }
+      renderLength();
+      renderModelChoice();
+    };
+  }
 }
 
 function renderModelChoice() {
-  const sel = $("model-sec"), length = $("uzunluk");
-  if (!state.models.length) { sel.hidden = true; length.hidden = true; return; }
-  const thinking = state.models.filter((m) => !m.id.endsWith(SHORT_SUFFIX));
-  sel.innerHTML = thinking.map((m) => `<option value="${esc(m.id)}">${esc(m.label)}</option>`).join("");
+  const sel = $("model-sec");
+  if (!state.models.length) { sel.hidden = true; return; }
+  sel.innerHTML = state.models.map((m) => `<option value="${esc(m.id)}">${esc(m.label)}</option>`).join("");
   sel.value = state.model;
-  sel.hidden = Boolean(shortModel() && state.short);
+  sel.hidden = state.short;
   sel.onchange = () => {
     state.model = sel.value;
     try { localStorage.setItem(MODEL_KEY, state.model); } catch { /* yalnız bu sayfada */ }
   };
-  length.hidden = !shortModel();
-  for (const b of length.querySelectorAll("button")) {
-    b.setAttribute("aria-checked", String((b.dataset.uzunluk === "kisa") === state.short));
-    b.onclick = () => {
-      state.short = b.dataset.uzunluk === "kisa";
-      try { localStorage.setItem(LENGTH_KEY, state.short ? "kisa" : "ayrintili"); } catch { /* yalnız bu sayfada */ }
-      renderModelChoice();
-    };
-  }
 }
 
 // ------------------------------------------------------------ açılış
@@ -2754,6 +2755,8 @@ async function start() {
   renderExamples();
   renderModes();
   renderLibraries();
+  try { state.short = localStorage.getItem(LENGTH_KEY) !== DETAILED; } catch { state.short = true; }
+  renderLength();
   try {
     const s = await api("durum");
     Object.assign(state, { keep: s.keep, questions: s.questions, remaining: s.remaining, tourSeen: s.tour !== false });
@@ -2761,8 +2764,7 @@ async function start() {
       let saved = null;
       try { saved = localStorage.getItem(MODEL_KEY); } catch { /* yok */ }
       state.models = s.models;
-      state.model = s.models.some((m) => m.id === saved && !saved.endsWith(SHORT_SUFFIX)) ? saved : s.model;
-      try { state.short = localStorage.getItem(LENGTH_KEY) !== "ayrintili"; } catch { state.short = true; }
+      state.model = s.models.some((m) => m.id === saved) ? saved : s.model;
       renderModelChoice();
     }
     if (s.guest) {

@@ -1955,11 +1955,10 @@ def test_model_choice(library, tmp_path, monkeypatch):
     web.cookies.set("sohbet_oturum", store.open_session("a@b.co"))
     status = web.get("/sohbet/api/durum").json()
     chosen = f"{sohbet.MODEL}+kapali"
-    assert [m["id"] for m in status["models"]] == [sohbet.MODEL, f"{sohbet.MODEL}+ilk", chosen,
-                                                   f"{sohbet.MODEL}+{sohbet.SHORT}"]     # S13.19.6
+    assert [m["id"] for m in status["models"]] == [sohbet.MODEL, f"{sohbet.MODEL}+ilk", chosen]
     assert status["model"] == sohbet.MODEL
     assert web.post("/sohbet/api/sor", json={"question": "q", "model": "gpt-6-luna"}).status_code == 403
-    r = web.post("/sohbet/api/sor", json={"question": "Dokuzuncu Hakikat?", "model": chosen})
+    r = web.post("/sohbet/api/sor", json={"question": "Dokuzuncu Hakikat?", "model": chosen, "length": "ayrintili"})
     assert f'"model": "{chosen}"' in r.text and '"seconds": ' in r.text
     assert [c["model"] for c in client.calls] == [sohbet.MODEL] * 2
     assert all(c.get("thinking") == {"type": "disabled"} for c in client.calls)
@@ -1972,6 +1971,35 @@ def test_model_choice(library, tmp_path, monkeypatch):
     assert other.post("/sohbet/api/sor", json={"question": "q", "model": chosen}).status_code == 403
     assert other.post("/sohbet/api/sor", json={"question": "q", "model": sohbet.MODEL}).status_code == 403
     assert sohbet.split_model(chosen) == (sohbet.MODEL, "kapali") and sohbet.split_model("x") == ("x", None)
+
+
+@needs_db
+def test_answer_length(library, tmp_path, monkeypatch):
+    """S13.19.6 (kullanıcının kararı, 2026-12-12): uzunluk herkesin seçimi; `length` gelmezse özlü cevap (`+kisa`,
+    not sorunun önünde, düşünme açık), `ayrintili` bugünkü cevap. İzinli hesabın düşünme seçimi yalnız ayrıntılıda."""
+    from starlette.testclient import TestClient
+    from risale_mcp.sohbet_hesap import Config, LogMailer, Store
+    monkeypatch.setenv("OPENROUTER_API_KEY", "x")
+    store = Store(tmp_path / "s.db")
+    for email in ("a@b.co", "c@d.co"):
+        code, _ = store.new_code(email, 10)
+        store.redeem(email, code, "uzun-bir-parola")
+    client = FakeClient([reply(text_block("Cevap."))] * 3)
+    app = sohbet.build(sohbet.Chat(library, client, Config()), store, LogMailer(tmp_path / "e.log"), Config(),
+                       sohbet.Limits(choosers=frozenset({"a@b.co"})))
+    other = TestClient(app, base_url="https://testserver")
+    other.cookies.set("sohbet_oturum", store.open_session("c@d.co"))
+    other.post("/sohbet/api/sor", json={"question": "q"})
+    other.post("/sohbet/api/sor", json={"question": "q", "length": "ayrintili"})
+    chooser = TestClient(app, base_url="https://testserver")
+    chooser.cookies.set("sohbet_oturum", store.open_session("a@b.co"))
+    chooser.post("/sohbet/api/sor", json={"question": "q", "model": f"{sohbet.MODEL}+kapali"})   # özlü: seçim yok
+    assert [r["model"] for r in store._run("SELECT model FROM usage ORDER BY rowid")] == [
+        f"{sohbet.MODEL}+{sohbet.SHORT}", sohbet.MODEL, f"{sohbet.MODEL}+{sohbet.SHORT}"]
+    first, second, third = client.calls
+    assert first["messages"][-1]["content"].startswith(sohbet.SHORT_NOTE) and "thinking" not in first
+    assert sohbet.SHORT_NOTE not in second["messages"][-1]["content"]
+    assert "thinking" not in third
 
 
 @needs_db
