@@ -550,6 +550,8 @@ ve sırası `docs/tefsir-pilot-degerlendirme.md` "Nihai adım listesi"nde.
 
 **S28.4: ortak tasarım sitelere** (2026-12-12; kullanıcının kararı: yalnız logo, renkler ve yazı tipleri, düzen
 S28.7'de).
+- **Onay** (2026-12-12): kullanıcı önce ve sonra görüntülerini inceledi (`claude.ai/artifact/MxpWqGASHwoZ13bkeKmbJ3`),
+  "güzel olmuş". Karşılama figürü şimdilik simge kalır, S28.7'de ele alınır. Arapçanın sohbetteki boyu (%125) uygun.
 - **Dağıtım:** `tasarim/` tek kaynaktır; `scripts/site-uret.py` onu `site/tasarim/`, `site-ayinedar/tasarim/` ve
   `sohbet_assets/tasarim/`'e, `scripts/oku-veri.py` platformun `tasarim/`'ine kopyalar (`tests/test_tasarim.py`
   kopyaların eşliğini denetler). Sohbet onu `static/tasarim/<yol>` ile sunar (yol kopyanın dışına çıkamaz, yalnız css,
