@@ -1,12 +1,8 @@
 /* Âyinedâr çatısı (ayinedar.org, S13.15.6): site/style.css'in üstüne (o dosya site-uret.py ile kopyalanır).
-   Ad yazısı Literata 500 (OFL; yalnız Türkçe Latin harfleri, scripts/literata-alt.py), kendi sunucumuzdan.
-   Renkler logodan: zemin #1d4d3c, cam #2b6a53, çerçeve #e8c766, kapak #b8322a. */
-@font-face { font-family: "Ayinedar Ad"; src: url("/literata-ad.woff2") format("woff2"); font-display: swap; }
-:root { --gold: #e8c766; --deep: #1d4d3c; }
-@media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) { --gold: #9a7a1c; } }
-:root[data-theme="light"] { --gold: #9a7a1c; }
+   Renkler ve yazı tipleri ortak tasarım sisteminden (S28.4, /tasarim/ayinedar.css): ad Fraunces, sayfa Inter. */
+:root { --gold: var(--ay-primary); --deep: var(--ay-primary); }   /* eski logonun altını yerine ana renk */
 
-nav .brand .ad, .cati-hero h1, .cati-ad { font-family: "Ayinedar Ad", "Iowan Old Style", "Palatino Linotype", Georgia, serif; font-weight: 500; }
+nav .brand .ad, .cati-hero h1, .cati-ad { font-family: var(--ay-font-ad); font-weight: 400; }
 nav .brand { font-size: 1.15rem; letter-spacing: .01em; }
 nav .brand img { border-radius: 0; }
 
@@ -61,6 +57,6 @@ nav .brand img { border-radius: 0; }
   .stats.four, .stats.five, .features, .projects { width: auto; left: auto; transform: none; }
 }
 
-/* S14.5: örnek cevaptaki Arapça alıntılar sağdan sola, sitenin Naskh'ıyla */
+/* S14.5: örnek cevaptaki Arapça alıntılar sağdan sola, ortak Arapça yazı tipiyle */
 .example .answer blockquote[dir="rtl"] { border-left: 0; border-right: 3px solid var(--accent); padding: 2px 12px 2px 0;
-  text-align: right; font-family: "Naskh Site", "Noto Naskh Arabic", "Amiri", serif; font-size: 1.25rem; line-height: 1.9; }
+  text-align: right; font-family: var(--ay-font-arapca); font-size: 1.25rem; line-height: 1.9; }

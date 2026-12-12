@@ -88,7 +88,8 @@ CHAT = "https://chat.ayinedar.org/"
 IMAGE = "/img/paylasim.png"                # iki sitede de aynı yolda, ayrı resim (çatınınki `--resim` ile değil,
                                            # scripts/paylasim-ayinedar.py ile)
 SHARED = ("style.css", "site.js", "fonts/naskh.woff2")   # site/'tan çatıya kopyalanır
-ASSET_VERSION = 17                      # style.css ve site.js sürümü (sayfalardaki ?v=N ile aynı tutulur)
+TASARIM = ROOT / "tasarim"                # S28.4: ortak tasarım (risale_mcp.tasarim üretir); iki sitenin /tasarim/'ine
+ASSET_VERSION = 18                      # style.css ve site.js sürümü (sayfalardaki ?v=N ile aynı tutulur)
 MONTHS = ("Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık")
 STATUSES = ("taslak", "yayinda")
 
@@ -383,7 +384,7 @@ FOOTER_CATI_EN = ("<footer>Âyinedâr: a volunteer, independent service, not an 
                   "<a href=\"/yenilikler.html\" lang=\"tr\">News (Turkish)</a> · "
                   f"<a href=\"{INSTAGRAM}\" rel=\"noopener\">Instagram</a> · "
                   "<a href=\"mailto:destek@ayinedar.org\">destek@ayinedar.org</a></footer>")
-BRAND_CATI = '<a class="brand" href="{home}"><img src="/icon.svg" alt="" width="32" height="32"><span class="ad">Âyinedâr</span></a>'
+BRAND_CATI = ('<a class="brand" href="{home}"><img class="ay-acik" src="/tasarim/simge/simge-acik.svg" alt="" width="32" height="32"><img class="ay-koyu" src="/tasarim/simge/simge-koyu.svg" alt="" width="32" height="32"><span class="ad">Âyinedâr</span></a>')
 
 
 def nav_cati(current: str = "", other: str = "/en/", en: bool = False) -> str:
@@ -989,6 +990,15 @@ def build(quiet: bool = False) -> dict[str, list[Post]]:
     NAV_HIDDEN.clear()
     NAV_HIDDEN.update(k.index for key, k in KINDS.items() if not published[key])
     _old_posts(say)
+    for src in sorted(TASARIM.rglob("*")):               # ortak tasarım: renkler, yazı tipleri, logo (S28.4)
+        if src.is_dir() or src.name == "ornek.html":
+            continue
+        for site in (SITE, CATI):
+            dst = site / "tasarim" / src.relative_to(TASARIM)
+            if not dst.exists() or dst.read_bytes() != src.read_bytes():
+                dst.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(src, dst)
+                say(f"kopyalandı: tasarim/{src.relative_to(TASARIM)} → {site.relative_to(ROOT)}/")
     for rel in SHARED:                                    # çatının ortak stil, betik ve yazı tipi: site/'tan
         (CATI / rel).parent.mkdir(parents=True, exist_ok=True)
         if not (CATI / rel).exists() or (CATI / rel).read_bytes() != (SITE / rel).read_bytes():

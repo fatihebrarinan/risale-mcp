@@ -127,6 +127,10 @@ Haber ve kararlar ilgili işin maddesine ya da "Bekleyen"e yazılır. `tests/tes
   - S28.4 Sitelere uygulama: çatı, sohbet, connect., read., lab. **Yalnız logo, renkler (açık ve koyu) ve yazı
     tipleri** (kullanıcının kararı, 2026-12-12): düzen ve tasarım değişikliği S28.7'de. Sohbetin sepya ve zümrüt
     temaları sonra (kullanıcı: "temaları sonra yaparız, şu anda temellere odaklanalım"), S28.4'te oldukları gibi kalır.
+    **Çatı ve connect. yapıldı** (yerelde, yayımlanmadı): `style.css` renkleri `--ay-*`'a bağlı, gövde Inter, örnek
+    cevaplar Literata, Arapça ortak yazı tipiyle, menü ve ana sayfada yeni simge; `site-uret.py` `tasarim/`'ı iki
+    sitenin `/tasarim/`'ine kopyalar. connect.'in simgesi ve iki sitenin sekme simgeleri S28.5'e kaldı (connect.'inki
+    bağlayıcı simgesi). Sırada sohbet, sonra okuma platformu ve masa.
   - S28.5 Simgeler ve paylaşım resimleri: favicon, PWA simgeleri; eklenti ve dizin simgeleri dizin başvuruları
     sonuçlanınca ("Sonra" › "Eklentilerin tam taşınması").
   - S28.6 Instagram şablonları: profil simgesi, gönderi (4:5), hikâye (9:16). S24'ün alıntı kartı sohbetten

@@ -9,7 +9,7 @@ değiştirilmeden). Bu modül tek kaynaktır; `tasarim/` klasörü buradan üret
 
 - **Renkler** `PALETTE`'tedir; CSS değişkenleri `--ay-<ad>`. Metin ve bağlantı çiftleri en az 4,5:1 (`CONTRAST_PAIRS`,
   `tests/test_tasarim.py` denetler). Simgenin aynası paletten bağımsız gümüştür (`SILVER`).
-- **Tema seçimi:** varsayılan sistemin tercihi; `data-tema="acik|koyu"` (sohbet) ve `data-theme="light|dark"`
+- **Tema seçimi:** varsayılan sistemin tercihi (temaya göre görünen öğe: `.ay-acik`, `.ay-koyu`); `data-tema="acik|koyu"` (sohbet) ve `data-theme="light|dark"`
   (connect., okuma platformu) aynı işi görür, siteler S28.4'te tek adda birleşir.
 - **Yazı tipleri** kaynaktan (google/fonts, sabit commit `FONTS_COMMIT`, sha256 denetimli) `data/raw/fonts/`'a
   indirilir, Türkçe Latin ya da Arapça harflere küçültülüp woff2 olarak `tasarim/fonts/`'a yazılır. Ad yazısı
@@ -169,6 +169,14 @@ def css() -> str:
     out += ["  " + line for line in block(':root:not([data-tema="acik"]):not([data-theme="light"])', "koyu")]
     out += ["}"]
     out += block(':root[data-tema="koyu"], :root[data-theme="dark"]', "koyu")
+    # temaya göre görünen öğe (ör. logonun açık ve koyu sürümü): class="ay-acik" ya da "ay-koyu"
+    out += ["", "/* Temaya göre görünen öğe: açık temada .ay-acik, koyu temada .ay-koyu. */",
+            "@media not all and (prefers-color-scheme: dark) {",
+            '  :root:not([data-tema="koyu"]):not([data-theme="dark"]) .ay-koyu { display: none !important; }', "}",
+            "@media (prefers-color-scheme: dark) {",
+            '  :root:not([data-tema="acik"]):not([data-theme="light"]) .ay-acik { display: none !important; }', "}",
+            ':root[data-tema="acik"] .ay-koyu, :root[data-theme="light"] .ay-koyu { display: none !important; }',
+            ':root[data-tema="koyu"] .ay-acik, :root[data-theme="dark"] .ay-acik { display: none !important; }']
     return "\n".join(out) + "\n"
 
 
@@ -221,10 +229,6 @@ main {{ max-width: 1040px; margin: 0 auto; padding: 24px 24px 80px; }}
 header {{ display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 0 24px;
   border-bottom: 1px solid var(--ay-line); }}
 header img {{ height: 40px; display: block; }}
-.koyu-logo {{ display: none; }}
-:root[data-tema="koyu"] .acik-logo {{ display: none; }} :root[data-tema="koyu"] .koyu-logo {{ display: block; }}
-@media (prefers-color-scheme: dark) {{ :root:not([data-tema="acik"]) .acik-logo {{ display: none; }}
-  :root:not([data-tema="acik"]) .koyu-logo {{ display: block; }} }}
 h1 {{ font-family: var(--ay-font-ad); font-weight: 400; font-size: 2.6rem; color: var(--ay-primary); margin: 32px 0 4px; }}
 h2 {{ font-size: 1.4rem; font-weight: 650; margin: 48px 0 12px; }}
 h3 {{ font-size: 1.05rem; font-weight: 600; margin: 0 0 12px; }}
@@ -279,8 +283,8 @@ input {{ font: inherit; padding: 10px 14px; border-radius: var(--ay-kose); borde
 <body>
 <main>
 <header>
-  <img class="acik-logo" src="simge/yatay-acik.svg" alt="Âyinedâr">
-  <img class="koyu-logo" src="simge/yatay-koyu.svg" alt="Âyinedâr">
+  <img class="ay-acik" src="simge/yatay-acik.svg" alt="Âyinedâr">
+  <img class="ay-koyu" src="simge/yatay-koyu.svg" alt="Âyinedâr">
   <div class="secim" role="group" aria-label="Tema">
     <button data-t="" aria-pressed="true">Sistem</button><button data-t="acik">Açık</button><button data-t="koyu">Koyu</button>
   </div>
@@ -387,13 +391,13 @@ def build() -> None:
     fonts = OUT / "fonts"
     fonts.mkdir(parents=True, exist_ok=True)
     for fname, src, axes, rng, family, _w, _s in FONTS:
-        font = TTFont(base / src)
+        font = TTFont(base / src, recalcTimestamp=False)   # aynı girdi aynı dosyayı verir
         if "fvar" in font:
             font = instancer.instantiateVariableFont(font, axes)
             buf = io.BytesIO()                            # kısılmış gvar'ı yeniden okut (fontTools tembel yükleme)
             font.save(buf)
             buf.seek(0)
-            font = TTFont(buf)
+            font = TTFont(buf, recalcTimestamp=False)
         if src.startswith("scheherazadenew/"):
             for t in font["cmap"].tables:
                 if t.isUnicode():

@@ -79,3 +79,13 @@
   --ay-warn-bg: #352b18;
   color-scheme: dark;
 }
+
+/* Temaya göre görünen öğe: açık temada .ay-acik, koyu temada .ay-koyu. */
+@media not all and (prefers-color-scheme: dark) {
+  :root:not([data-tema="koyu"]):not([data-theme="dark"]) .ay-koyu { display: none !important; }
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-tema="acik"]):not([data-theme="light"]) .ay-acik { display: none !important; }
+}
+:root[data-tema="acik"] .ay-koyu, :root[data-theme="light"] .ay-koyu { display: none !important; }
+:root[data-tema="koyu"] .ay-acik, :root[data-theme="dark"] .ay-acik { display: none !important; }

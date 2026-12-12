@@ -1,26 +1,13 @@
-/* Görünüm tarayıcının ayarına uyar; menüdeki düğme öbürünü seçer (site.js, localStorage) */
+/* Renkler ve yazı tipleri ortak tasarım sisteminden (S28.4): /tasarim/ayinedar.css, kaynağı src/risale_mcp/tasarim.py.
+   Görünüm tarayıcının ayarına uyar, menüdeki düğme öbürünü seçer (site.js, localStorage, data-theme). */
+@import url("/tasarim/ayinedar.css?v=18");
 :root {
-  color-scheme: dark;
-  --bg: #141917; --fg: #e8ece9; --muted: #a3ada7; --accent: #7cc59d;
-  --card: #1c2320; --line: #2c3530; --code: #222a26;
-  --ok: #7cc59d; --bad: #f09a7a; --okbg: #1d3328; --badbg: #3a241c;
-}
-@media (prefers-color-scheme: light) {
-  :root:not([data-theme="dark"]) {
-    color-scheme: light;
-    --bg: #fbfaf7; --fg: #1f2a24; --muted: #5b6660; --accent: #1f5c3f;
-    --card: #ffffff; --line: #e3e0d8; --code: #f1efe9;
-    --ok: #1f7a4d; --bad: #b3401f; --okbg: #e3f2e9; --badbg: #fbe7df;
-  }
-}
-:root[data-theme="light"] {
-  color-scheme: light;
-  --bg: #fbfaf7; --fg: #1f2a24; --muted: #5b6660; --accent: #1f5c3f;
-  --card: #ffffff; --line: #e3e0d8; --code: #f1efe9;
-  --ok: #1f7a4d; --bad: #b3401f; --okbg: #e3f2e9; --badbg: #fbe7df;
+  --bg: var(--ay-bg); --fg: var(--ay-text); --muted: var(--ay-muted); --accent: var(--ay-primary);
+  --card: var(--ay-card); --line: var(--ay-line); --code: var(--ay-soft);
+  --ok: var(--ay-primary); --bad: var(--ay-bad); --okbg: var(--ay-mark); --badbg: var(--ay-bad-bg);
 }
 * { box-sizing: border-box; }
-body { margin: 0; background: var(--bg); color: var(--fg); font: 17px/1.65 system-ui, -apple-system, "Segoe UI", sans-serif; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 17px/1.65 var(--ay-font-arayuz); }
 main { max-width: 720px; margin: 0 auto; padding: 32px 16px 64px; }
 nav { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 18px; padding-bottom: 16px; margin-bottom: 24px; border-bottom: 1px solid var(--line); }
 nav .brand { display: flex; align-items: center; gap: 10px; font-weight: 600; color: var(--fg); text-decoration: none; margin-right: auto; }
@@ -106,12 +93,12 @@ ol.steps-list li { margin: 8px 0; }
 }
 .tool-steps li.narr { color: var(--fg); font-size: 0.93rem; padding: 6px 0; }
 .tool-steps li.narr::before { content: none; }
-.answer ol.sources { padding-left: 2em; font-size: 0.88rem; }
+.answer { font-family: var(--ay-font-metin); }   /* yapay zekânın cevabı: cevap metninin yazı tipi (S28.4) */
+.answer ol.sources { padding-left: 2em; font-size: 0.88rem; font-family: var(--ay-font-arayuz); }
 .answer ol.sources li::marker { content: "[" counter(list-item) "] "; }
 .cmp.playing .tool-steps li.narr.run::before { content: none; }
 /* Amiri'nin (SIL Open Font License) yalnızca sayfadaki hadisin harflerini taşıyan alt kümesi; site dışarıdan bir şey yüklemez */
-@font-face { font-family: "Amiri Hadis"; src: url("/fonts/amiri-hadis.woff2") format("woff2"); font-display: swap; }
-.ar { font-family: "Amiri Hadis", "Amiri", "Scheherazade New", serif; font-size: 1.15em; }
+.ar { font-family: var(--ay-font-arapca); font-size: 1.15em; }
 h4 { font-size: 1rem; margin: 20px 0 4px; }
 #claude h3 { font-size: 1.1rem; margin-top: 28px; }
 
@@ -163,8 +150,8 @@ a.stat:hover, a.stat:focus-visible { border-color: var(--accent); }
 .example .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--ok); }
 .example .answer h4 { font-size: 0.98rem; margin: 14px 0 4px; color: var(--accent); }
 .example blockquote.ok { border-left-color: var(--ok); background: var(--okbg); border-radius: 0 8px 8px 0; padding: 4px 10px 4px 12px; }
-.example blockquote.ok::after { content: "✓ metinde var"; display: inline-block; margin: 2px 0 4px; padding: 0 6px; border-radius: 6px; font: 600 0.72rem system-ui, sans-serif; background: var(--ok); color: var(--card); }
-.example blockquote.ar { font-family: "Noto Naskh Arabic", "Amiri", "Scheherazade New", "Geeza Pro", serif; font-size: 1.12em; border-left: 0; border-right: 3px solid var(--ok); border-radius: 8px 0 0 8px; }
+.example blockquote.ok::after { content: "✓ metinde var"; display: inline-block; margin: 2px 0 4px; padding: 0 6px; border-radius: 6px; font: 600 0.72rem var(--ay-font-arayuz); background: var(--ok); color: var(--card); }
+.example blockquote.ar { font-family: var(--ay-font-arapca); font-size: 1.12em; border-left: 0; border-right: 3px solid var(--ok); border-radius: 8px 0 0 8px; }
 .example .answer ol.sources ul { padding-left: 1.1em; color: var(--muted); }
 .audience .try { margin-top: auto; }
 ul.checks { list-style: none; padding: 0; }
@@ -192,8 +179,7 @@ footer br + a { margin-top: 4px; }
 .reader .note p { margin: 8px 0; }
 
 /* S9 Çalışmalar: uzun yazılar. Noto Naskh Arabic (SIL Open Font License 1.1) kendi sitemizden; dışarıdan yüklenmez */
-@font-face { font-family: "Naskh Site"; src: url("/fonts/naskh.woff2") format("woff2"); font-display: swap; }
-.study [lang="ar"], .reader [lang="ar"], .reader p.ar { font-family: "Naskh Site", "Noto Naskh Arabic", "Amiri", "Scheherazade New", serif; }
+.study [lang="ar"], .reader [lang="ar"], .reader p.ar { font-family: var(--ay-font-arapca); }
 .study span[lang="ar"] { font-size: 1.12em; }
 .study p[dir="rtl"], .study blockquote[dir="rtl"] { text-align: right; font-size: 1.25rem; line-height: 2; }
 .post.study blockquote[dir="rtl"] { border-left: 0; border-right: 3px solid var(--accent); padding: 4px 14px 4px 0; }
@@ -205,4 +191,4 @@ footer br + a { margin-top: 4px; }
 .toc { margin: 16px 0 24px; }
 .toc ol { margin: 4px 0; padding-left: 22px; }
 .toc p { margin: 0; }
-.preview-banner { border-left-color: #b8860b; }
+.preview-banner { border-left-color: var(--ay-warn); }

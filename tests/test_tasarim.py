@@ -56,3 +56,14 @@ def test_arabic_font_renamed_and_kasra_mapped():
         for rec in font["name"].names:
             if rec.nameID in (1, 3, 4, 6, 16, 17):
                 assert not any(r in rec.toUnicode() for r in tasarim.RESERVED), (fname, rec.nameID)
+
+
+def test_site_copies_in_sync():
+    """İki site /tasarim/'i kaynaktan alır (site-uret.py kopyalar): kopyalar kaynakla aynı (S28.4)."""
+    root = OUT.parent
+    sources = [p for p in OUT.rglob("*") if p.is_file() and p.name != "ornek.html"]
+    for site in ("site", "site-ayinedar"):
+        for src in sources:
+            dst = root / site / "tasarim" / src.relative_to(OUT)
+            assert dst.read_bytes() == src.read_bytes(), f"{dst} eski: python3 scripts/site-uret.py"
+    assert '@import url("/tasarim/ayinedar.css' in (root / "site" / "style.css").read_text(encoding="utf-8")
