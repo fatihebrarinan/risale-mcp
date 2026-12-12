@@ -83,7 +83,7 @@ Sıra kullanıcının kararıdır. Sıranın ve "Sıradaki"nin tarihli geçmiş 
 süren**. Biten adım buraya yazılmaz ("Son adım", "Önceki adım" yok): "Biten"e tek satır, ayrıntısı `KAYIT.md`'ye.
 Haber ve kararlar ilgili işin maddesine ya da "Bekleyen"e yazılır. `tests/test_planlar.py` denetler. Eski notlar
 `KAYIT.md` › "Sıradaki'nin notları".
-- **Şu an: S28.2** (simge, palet ve yazı tipleri seçildi: yedi kitap ve gümüş ayna, Kum ve zeytin, Fraunces · Literata · Inter; yatay logonun ilk turu). Sıra (2026-12-11):
+- **Şu an: S28.2** (simge, palet ve yazı tipleri seçildi: yedi kitap ve gümüş ayna, Kum ve zeytin, Fraunces · Literata · Inter, Arapça Scheherazade New; yatay logonun ilk turu tuvalde, kullanıcının seçimi bekleniyor). Sıra (2026-12-11):
   B22 (bitti) → S26 (bitti) → S24 (bitti) → S27 (bitti) → S13.19.6 (bitti) → S25 (2026-12-12 kalktı, "Dondurulan") →
   S28. E8 "Sonra"da.
 - **Kullanıcıdan beklenen:** Dört Yenilikler taslağı okunup yayımlanır (önizleme lab.ayinedar.org › Okumalar › Yazı taslakları; `python3
@@ -117,7 +117,7 @@ Haber ve kararlar ilgili işin maddesine ya da "Bekleyen"e yazılır. `tests/tes
     **Simge seçildi** (2026-12-12, on turdan sonra): "kalem güneşi ve nokta", yedi kitap, kapaklarda ortalı iki satır
     yazı, ortada paletten bağımsız gümüş ayna (`tur10/`, `yedi`; ayrıntı `KAYIT.md` › S28.2). **Palet seçildi:** dört
     turdan sonra "Kum ve zeytin" (`palet4/`). **Yazı tipleri seçildi:** ad Fraunces, cevap metni Literata, arayüz ve
-    site Inter (`yazi/`, `site/`). Sırada yatay logo.
+    site Inter, Arapça Scheherazade New (`yazi/`, `site/`). Yatay logo ilk tur tuvalde (`yatay/`).
   - S28.3 Ortak tasarım sistemi: bugün `site/style.css`, `ayinedar.css`, `sohbet.css` ve `oku-app.html`'nin satır içi
     stili ayrı; renk ve yazı tipi değişkenleri tek yerde.
   - S28.4 Sitelere uygulama: çatı, sohbet, connect., read., lab.

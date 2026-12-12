@@ -586,8 +586,15 @@ pano; çizimler ve betikler `data/interim/ayinedar-logo/s28-16px/tur*/`).
   Sans 3, IBM Plex Sans, Noto Sans). Arapça: Noto Naskh (bugünkü) ve Scheherazade New çeker esreyi doğru koyuyor,
   Amiri kopuk ve yanlış yerde çiziyor (elendi). Arayüz adayları ayrıca ayinedar.org ana sayfasının gerçek metni ve düzeniyle
   çizildi (`site/ciz.py`; açık tema tam sayfa, koyu tema giriş). **Seçilen** (kullanıcının kararı): ad yazısı
-  **Fraunces**, cevap metni **Literata** (bugün yalnız adda, cevaba geçer), arayüz ve site **Inter**. Arapça bugünkü
-  Noto Naskh, Kur'ân Türk hattı olduğu gibi kalır.
+  **Fraunces**, cevap metni **Literata** (bugün yalnız adda, cevaba geçer), arayüz ve site **Inter**, Arapça
+  **Scheherazade New** (bugünkü Noto Naskh'ın yerine; çeker esreyi doğru koyan iki adaydan biri). Kur'ân Türk hattı
+  olduğu gibi kalır. Uygulamada: sohbetin "Sohbet Naskh" alt kümesi (B9 çeker esre düzeltmesi) Scheherazade New ile
+  yeniden denenir.
+- **Yatay logo, ilk tur** (`yatay/ciz.py`): seçilen hâl, tarayıcının kendiliğinden vereceği hâl, yarı kalın, yumuşak,
+  büyük boy çizimi düz harfli, ad metin renginde, alt alta. Fraunces'in seçilen örneği küçük metin boyu çizimindeydi
+  (opsz 9, wght 400); tarayıcı büyük başlıkta opsz'yi boya göre seçer (daha dar ve keskin, eğik "n"), bu yüzden sitede
+  `font-variation-settings` ile sabitlenecek. Eğik harfler (WONK) yalnız büyük boy çiziminde çıkıyor: opsz 9'da WONK 0
+  ile 1 aynı görseli verdi.
 
 **S28.1: brief'in netleşmesi** (2026-12-12, kullanıcının kararları; brief Claude Docs "Ayinedar – Logo ve Görsel
 Kimlik Brief'i", `claude.ai/artifact/LqwnjN42YEwt6MR4xo9bkB`, 80. sürüm).
