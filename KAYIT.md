@@ -734,6 +734,10 @@ S13.19.6'nın önüne, kullanıcının kararları).
   onayıyla `risale-kod` ile gitti (`ee7d455`, 2026-12-11; 97 çağrıda fark yok). S23.1, S23.2 ve B19.6 da onunla.
 
 **S23.2: düşünme denemesi** (2026-12-11, dal `worktree-erisim-plani`, `e89495b`; kullanıcının okumasını bekler).
+- **Kapanış** (kullanıcının kararı, 2026-12-12): düşünme açık kalır (kapalıda okuma hataları iki kat, `KAYIT.md` ›
+  S13.19.6). Kullanıcının hesabındaki seçici ve D17.6'nın izinli hesap mekanizması (`SOHBET_MODEL_SECEN`,
+  `CHOOSABLE`, `Limits.choosers`, cevabın altındaki model, süre ve maliyet satırı) kalktı: her hesap aynı ayarla
+  sorar, istekteki `model` yok sayılır. Ölçümdeki ayarlı ad (`SOHBET_MODEL=or-flash+kapali`) sürer.
 - **Yoklama:** OpenRouter'ın Anthropic uyumlu adresinde DeepSeek Flash her turda düşünme bloğu üretiyor; bugünkü
   `output_config.effort: low` onu kapatmıyor, `reasoning.effort: none|minimal` ve `reasoning.enabled: false` da
   değiştirmiyor; kapatan tek parametre `thinking: {"type": "disabled"}`.

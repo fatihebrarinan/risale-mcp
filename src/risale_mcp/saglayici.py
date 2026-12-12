@@ -23,10 +23,8 @@ değişmez. Sağlayıcı modelin adından seçilir (`SOHBET_MODEL`):
 **Okuyucunun sorusu yalnız gizlilik sayfalarının saydığı sağlayıcıya gider** (`sohbet.SERVE_PROVIDERS`: Anthropic ve
 OpenRouter; D17.8, kullanıcının kararı 2026-12-06: sohbetin varsayılanı `or-flash`). Başka sağlayıcı varsayılan
 olursa sohbetin ve çatının gizlilik sayfaları değişmelidir (CLAUDE.md); DeepSeek'in kendisi veriyi Çin'de saklar.
-Öbür sağlayıcılar iki yerde kullanılır: yerel ölçüm (`sohbet dene`, `olc`, `sor`; `SOHBET_MODEL`) ve D17.6'da izinli
-hesabın kendi seçimi (`SOHBET_MODEL_SECEN`, `sohbet.CHOOSABLE`; kullanıcının kararı, 2026-12-05: yalnız kendi
-hesabı, modelleri kendi kullanımıyla karşılaştırmak için). İzin soru ucunda denetlenir, öbür hesapların isteğindeki
-model reddedilir. Arapçanın Türkçesi (`tercume.py`) her zaman varsayılan istemcidedir.
+Öbür sağlayıcılar yalnız yerel ölçümde kullanılır (`sohbet dene`, `olc`, `sor`; `SOHBET_MODEL`); izinli hesabın
+sayfadaki seçimi (D17.6) kalktı (kullanıcının kararı, 2026-12-12). Arapçanın Türkçesi (`tercume.py`) her zaman varsayılan istemcidedir.
 
 Fiyatlar `sohbet.PRICES`'tadır (sağlayıcıların sayfalarından, 2026-12-05); DeepSeek'in yoğun saatinde iki katı.
 """

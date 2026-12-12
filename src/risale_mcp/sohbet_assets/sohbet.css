@@ -306,10 +306,7 @@ main > * { max-width: 760px; margin-left: auto; margin-right: auto; }
   padding: 3px 8px; border: 0; border-radius: 8px; background: none; color: var(--muted); cursor: pointer;
   text-align: right; min-width: 0; }
 .kutuphane-isaret:hover { color: var(--fg); background: var(--soft); }
-.model-sec { font: inherit; font-size: .8rem; padding: 3px 6px; border: 1px solid var(--line); border-radius: 8px;
-  background: var(--bg); color: var(--fg); }
-.model-sec[hidden] { display: none; }
-/* S13.19.6: Kısa · Ayrıntılı (iki parçalı anahtar, seçili olan belirgin) */
+/* S13.19.6: Özlü · Ayrıntılı (iki parçalı anahtar, seçili olan belirgin) */
 .uzunluk-sec { display: inline-flex; flex: none; margin-left: auto; border: 1px solid var(--line); border-radius: 8px;
   overflow: hidden; }
 .uzunluk-sec:not([hidden]) + .kutuphane-isaret { margin-left: 0; }

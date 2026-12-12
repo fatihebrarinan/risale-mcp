@@ -87,9 +87,7 @@ Haber ve kararlar ilgili işin maddesine ya da "Bekleyen"e yazılır. `tests/tes
   cevabın hızı). Sıra
   (2026-12-11): B22 (bitti) → S26 (bitti) → S24 (bitti) → S27 (bitti) → S13.19.6 → S25 → S28 (S28.1'in brief konuşması o
   adımda). E8 "Sonra"da.
-- **Kullanıcıdan beklenen:** S23.2 (`KAYIT.md`): düşünme ayarını kendi hesabında denemek (açık, yalnız ilk adım,
-  kapalı; yayında; okuma sayfası yerine, kullanıcının kararı 2026-12-11), kanaat oluşunca varsayılan kararı. Dört
-  Yenilikler taslağı okunup yayımlanır (önizleme lab.ayinedar.org › Okumalar › Yazı taslakları; `python3
+- **Kullanıcıdan beklenen:** Dört Yenilikler taslağı okunup yayımlanır (önizleme lab.ayinedar.org › Okumalar › Yazı taslakları; `python3
   scripts/site-uret.py yayinla yenilikler/<ad> --gonder`): `arapca-metnin-turkcesi`, `eski-kelimelerin-anlami`,
   `konunun-gectigi-yerler`, `siyer-ve-fikih` (E9/E10).
 - **Tarihli hatırlatmalar:** ≈2026-12-02 sohbet denemesinin sonu: `sohbet usage` ve `geri-bildirim --days 7`
@@ -384,6 +382,12 @@ Kod, veri ve belgeler yerinde durur; ileride bir heyet çıkarsa altyapı hazır
 
 ## Fikirler (konuşuldu, karar yok)
 
+- **Hız için barındırıcı değiştirmek** (2026-12-12; kullanıcının kararı: fikirlerde dursun): ayrıntılı cevap ≈68 sn,
+  sürenin %89'u model. Aynı model (DeepSeek V4.1 Flash) OpenRouter'da başka barındırıcılarda daha hızlı olabilir;
+  şart ABD ve metni saklamamak. Model ve talimat aynı kalır, kalite değişmez. Önce turun süresi "başlamayı bekleme"
+  ve "yazma hızı" diye ayrılıp barındırıcılar aynı sorularla karşılaştırılır. Barındırıcı değişirse gizlilik
+  sayfaları değişir (`saglayici.py`).
+
 - **Kaynak sahiplerinden bağlantı** (2026-12-11; kullanıcı düşünecek): e-Risale ve risaleoku izin verdi; onlardan
   "Âyinedâr'a sorun" gibi bir bağlantı istemek hedef kitleye en doğrudan yol olabilir. Dışarıya istek, karar
   kullanıcının.
@@ -518,8 +522,8 @@ Kod, veri ve belgeler yerinde durur; ileride bir heyet çıkarsa altyapı hazır
   (yalnız hesaplılar, kullanım kaydından), 👍/👎'nin yerine "Aradığınızı buldunuz mu?" (Evet, Kısmen, Hayır; kullanıcının
   kararı: yalnız son cevabın altında), gizlilik sayfaları. Ayrıntı `KAYIT.md` › S26.
 - S23 Sohbette hız ve akış (2026-12-11; S23.1–S23.3 yayında, S23.4 dalda): süreler ölçülür (ilk metin 35 sn, süre modelin düşünmesinde, paralel
-  araç kazancı 0,1 sn), düşünme denemesi (kapalıda ilk metin 15 sn; varsayılan kullanıcının denemesinden sonra, kendi
-  hesabında pencere), akışta âyet ve geçici Kaynaklar. Ayrıntı `KAYIT.md` › S23.1–S23.4.
+  araç kazancı 0,1 sn), düşünme denemesi (kapalıda ilk metin 15 sn ama okuma hataları iki kat; düşünme açık kalır,
+  kullanıcının hesabındaki seçici 2026-12-12'de kalktı), akışta âyet ve geçici Kaynaklar. Ayrıntı `KAYIT.md` › S23.1–S23.4.
 - B21 Biriken geçici dosyaların temizliği (2026-12-07): ≈24 GB silindi (prova veritabanları, eski kopyalar, birleşmiş
   worktree ve dallar, eski araç kayıtları), önlem `scripts/temizlik.py` ve `yayin.sh durum`'daki satır. Ayrıntı
   `KAYIT.md` › B21.
