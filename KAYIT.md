@@ -548,6 +548,32 @@ ve sırası `docs/tefsir-pilot-degerlendirme.md` "Nihai adım listesi"nde.
 
 #### Kimlikli işler (2026-11-09'dan sonra)
 
+**S28.5: simgeler, paylaşım kartları, tarayıcı çubuğu** (2026-12-12; seçenekler bir karşılaştırma sayfasında
+gösterildi, kullanıcı seçti: "simge zeminsiz olsun. desteklemeyenler için C olsun. Paylaşım kartı koyu zeytin.
+tarayıcı çubuğu önerin olsun.")
+
+- **Simgeler tek kaynaktan:** `tasarim.icons()` simge dosyalarından altı SVG üretir (`python -m risale_mcp.tasarim
+  simgeler`, `uret` de yazar). Sekme simgesi (`sekme.svg`) zeminsizdir, 16 piksel çizimiyle, içindeki
+  `prefers-color-scheme` ile açık ya da koyu sürüm gösterir (Chrome, Firefox, Edge). SVG simgeyi tanımayanlar için
+  `favicon.ico` (16 piksel sade çizim, 32–256 asıl çizim) ve telefona eklenen uygulamanın simgeleri (Apple 180, PWA
+  192 ve 512, maskable 512) kum zeminli (`--ay-soft` #f1efe8, seçenek C): saydam yer iPhone'da siyaha boyanır.
+  PNG ve ICO'yu `scripts/ikon-ayinedar.sh` çizer (cairosvg; ICO'yu PNG'li yazar), çatıya ve sohbetin kopyalarına.
+  Eski `icon-maskable.svg` silindi.
+- **Paylaşım kartları** koyu zeytin (zeytin → koyu zeytin ışıması, ad Fraunces, simgenin koyu sürümü, Inter);
+  yazılar aynı, iki karttaki noktalı virgül virgül oldu. `paylasim-ayinedar.py` Brave yoksa Playwright'ın
+  Chromium'unu kullanır.
+- **Tarayıcı çubuğu:** `theme-color` sayfanın zemini, açıkta #f9f8f4, koyuda #141411 (iki `media`'lı satır); eski
+  koyu yeşil #1d4d3c çatının 23 sayfasından, sohbetten ve `site-uret.py`'den kalktı. Sohbetin manifesti
+  `theme_color` ve `background_color` #f9f8f4.
+- **Önbellek:** sohbetin simgeleri ve kartı bir yıl önbellekte kaldığı için adresleri içeriklerinin özetini taşır
+  (`sohbet_hesap.image_version`, manifest, paylaşım sayfaları); sayfanın `?v`'si de bunları sayar. Çatının kartı
+  `?v=<özet>` ile (`site-uret.cati_image_version`; sosyal ağlar resmi adresine göre tutar).
+- **Dokunulmayan:** connect. ve risalemcp.com'un simgesi ve kartı (eklenti simgesi kök alan adından alınıyor, dizin
+  başvurularına bağlı). read. ve lab. simgeyi Caddy ile çatıdan alır, ayrıca bir şey gerekmez.
+- **Denetim:** `test_icons_in_sync` (üretilen SVG'ler ve çatı ile sohbetteki kopyalar), `test_web_routes` (sürümlü
+  adresler resmi verir); bütün testler 1138 geçti, 2 hata master'da da var (ham veri ister). Kartlar, uygulama
+  simgeleri, ICO'nun 16 ve 32 pikseli ve sekme simgesi açık ve koyu temada Playwright'la çizilip bakıldı.
+
 **S28.4: ortak tasarım sitelere** (2026-12-12; kullanıcının kararı: yalnız logo, renkler ve yazı tipleri, düzen
 S28.7'de).
 - **Onay** (2026-12-12): kullanıcı önce ve sonra görüntülerini inceledi (`claude.ai/artifact/MxpWqGASHwoZ13bkeKmbJ3`),
