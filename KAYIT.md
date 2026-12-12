@@ -548,6 +548,12 @@ ve sırası `docs/tefsir-pilot-degerlendirme.md` "Nihai adım listesi"nde.
 
 #### Kimlikli işler (2026-11-09'dan sonra)
 
+**S28.6: Instagram profil resmi** (2026-12-12; kullanıcının kararı: "profil resmini yap, şablonları Sonra'ya al",
+çünkü logo yeter, gönderi ve hikâye şablonları ancak düzenli paylaşım yapılırsa gerekir). `packaging/sosyal/profil-1080.png`:
+uygulama simgesiyle aynı kum zeminli kare (`tasarim.icons()` › `profil-kum.svg`, ölçek 0.74). Logonun en uzak ucu
+merkezden ≈52 birim, kırpılan daire 50: çizim dairenin içinde boşlukla kalır. Daireye kırpılıp beyaz ve siyah
+zeminde 320, 110, 56 ve 32 pikselde bakıldı. PNG sitelere gitmez, `scripts/ikon-ayinedar.sh` üretir.
+
 **S28.5: simgeler, paylaşım kartları, tarayıcı çubuğu** (2026-12-12; seçenekler bir karşılaştırma sayfasında
 gösterildi, kullanıcı seçti: "simge zeminsiz olsun. desteklemeyenler için C olsun. Paylaşım kartı koyu zeytin.
 tarayıcı çubuğu önerin olsun.")
