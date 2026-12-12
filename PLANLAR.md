@@ -83,9 +83,8 @@ Sıra kullanıcının kararıdır. Sıranın ve "Sıradaki"nin tarihli geçmiş 
 süren**. Biten adım buraya yazılmaz ("Son adım", "Önceki adım" yok): "Biten"e tek satır, ayrıntısı `KAYIT.md`'ye.
 Haber ve kararlar ilgili işin maddesine ya da "Bekleyen"e yazılır. `tests/test_planlar.py` denetler. Eski notlar
 `KAYIT.md` › "Sıradaki'nin notları".
-- **Şu an: S25** (ana ekrana ekleme rehberi). Sıra
-  (2026-12-11): B22 (bitti) → S26 (bitti) → S24 (bitti) → S27 (bitti) → S13.19.6 (bitti) → S25 → S28 (S28.1'in brief konuşması o
-  adımda). E8 "Sonra"da.
+- **Şu an: S28.1** (brief'i netleştirmek). Sıra (2026-12-11): B22 (bitti) → S26 (bitti) → S24 (bitti) → S27 (bitti)
+  → S13.19.6 (bitti) → S25 (2026-12-12 kalktı, "Dondurulan") → S28. E8 "Sonra"da.
 - **Kullanıcıdan beklenen:** Dört Yenilikler taslağı okunup yayımlanır (önizleme lab.ayinedar.org › Okumalar › Yazı taslakları; `python3
   scripts/site-uret.py yayinla yenilikler/<ad> --gonder`): `arapca-metnin-turkcesi`, `eski-kelimelerin-anlami`,
   `konunun-gectigi-yerler`, `siyer-ve-fikih` (E9/E10).
@@ -99,15 +98,11 @@ Haber ve kararlar ilgili işin maddesine ya da "Bekleyen"e yazılır. `tests/tes
 
 | Sıra | Kimlik | İş | Eski adı |
 |---:|---|---|---|
-| 1 | S25 | Ana ekrana ekleme rehberi (cihaza göre adımlar) | |
-| 2 | S28 | Sitelerin baştan yenilenmesi: görsel kimlik ve tasarım (ilk alt adım S28.1: brief'i netleştirmek) | |
-| 3 | B20 | DeepSeek ile okuma turları (B16'nın düzeni, yalnız sohbet yolu; Tur 1–2 yayında 2026-12-07, sonraki turlar kullanıcı isteyince) | |
-| 4 | S13.20 | Arapça ve İngilizce arayüz (İngilizcesi E8'i beklemez, Arapçası E8'den sonra) | S13 (10) |
-| 5 | B12 | Anlamsal dizinin bellekteki Python yapılarını sıkıştırmak (sunucunun belleği daralırsa öne alınır) | |
+| 1 | S28 | Sitelerin baştan yenilenmesi: görsel kimlik ve tasarım (ilk alt adım S28.1: brief'i netleştirmek) | |
+| 2 | B20 | DeepSeek ile okuma turları (B16'nın düzeni, yalnız sohbet yolu; Tur 1–2 yayında 2026-12-07, sonraki turlar kullanıcı isteyince) | |
+| 3 | S13.20 | Arapça ve İngilizce arayüz (İngilizcesi E8'i beklemez, Arapçası E8'den sonra) | S13 (10) |
+| 4 | B12 | Anlamsal dizinin bellekteki Python yapılarını sıkıştırmak (sunucunun belleği daralırsa öne alınır) | |
 
-- S25 **Ana ekrana ekleme rehberi** (kullanıcının kararı, 2026-12-11: öneri ama nasıl ekleneceğini göstermeli):
-  ikinci ziyarette küçük öneri; cihaza göre resimli adımlar (Android Chrome'da yükleme düğmesi, iPhone Safari'de
-  Paylaş › Ana Ekrana Ekle, uygulama içi tarayıcıda önce "tarayıcıda aç"); ana ekrandan açılış sayılır (S26).
 - S28 **Sitelerin baştan yenilenmesi: görsel kimlik ve tasarım** (kullanıcının kararları, 2026-12-11). Kullanıcı ve
   tasarımcı arkadaşı yürütür. Kapsam bütün siteler: ayinedar.org, chat., read., lab., connect.; tasarımcı sıfırdan
   başlar (bugünkü kemerli ayna ve kitap simgesi, renkler ve dört tema bağlayıcı değil). Brief: Claude Docs
@@ -315,6 +310,14 @@ fikir olanlar "Fikirler"de, gereği kalmayanlar "Dondurulan"da). Kalanlar:
 ## Dondurulan
 
 Kod, veri ve belgeler yerinde durur; ileride bir heyet çıkarsa altyapı hazır olur.
+
+2026-12-12 (kullanıcının kararı):
+- **S25 Ana ekrana ekleme rehberi** (ikinci ziyarette öneri, cihaza göre resimli adımlar, ana ekrandan açılışın
+  sayılması): özü sohbette zaten var. Ayarlar › Görünüm'deki kutu Android'de tarayıcının ekleme penceresini açar,
+  iPhone'da Paylaş › Ana Ekrana Ekle yolunu söyler, ana ekrandan açılınca gizlenir (S13.15.4). Uygulama içi
+  tarayıcıda "tarayıcıda açın" şeridi S24'le geldi. Kendiliğinden çıkan öneri tanıtım bildirimi ve şeridin yanında
+  bir pencere daha olurdu, resimli adımlar tarayıcılar değiştikçe eskir ve S28 görselleri baştan ele alacak. Ana
+  ekrandan açılış sayacı da eklenmedi.
 
 2026-11-24 (kullanıcının kararı, birkaç kişiyle konuştuktan sonra):
 - **A1 Kaynakçada doğrudan bağlantı** (Aşama 20; e-Risale'nin 2026-10-30 görüşmesindeki önerisi): kaynakçadaki her

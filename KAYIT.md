@@ -210,7 +210,8 @@ S14 en önde; E9 S14.6'dan sonra, E10 en son.
 **"Sıradaki"nin sıra notları (2026-11-28 – 2026-12-11)** (2026-12-11'de PLANLAR'dan taşındı, kullanıcının sorusuyla:
 sıra tabloda ve "Şu an"da duruyordu):
 Sıra (kullanıcının kararı, 2026-12-11): erişilebilirlik ve tanıtım öne ("Yön"). S23 (bitti) → B22 → S26 → S24 →
-S27 → S13.19.6 → S25 → S28; ardından B20'nin sonraki turları, S13.20, B12. Aynı gün: S27 S13.19.6'nın önüne, E8
+S27 → S13.19.6 → S25 → S28; ardından B20'nin sonraki turları, S13.20, B12. S25 2026-12-12'de kalktı
+(kullanıcının kararı: özü sohbette var, sayaç da eklenmedi; gerekçesi `PLANLAR.md` › "Dondurulan"), sıra S28'e geçti. Aynı gün: S27 S13.19.6'nın önüne, E8
 "Sonra"ya (kullanıcının kararları; S13.20'nin Arapça kısmı E8'i bekler, İngilizcesi beklemez). D18, S13.19.4 ve S13.19.5 "Sonra"ya, modların
 Otomatik'e taşınması da "Sonra"da. Ölçü (S26) paylaşımdan önce: Instagram'ın getirdiği okuyucu ölçülerek karşılansın.
 Önceki (2026-12-06): B18 → B19 → D18 → DeepSeek ile okuma turları (B18 ve B19 2026-12-07'de bitti,
