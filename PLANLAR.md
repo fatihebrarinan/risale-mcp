@@ -83,8 +83,8 @@ Sıra kullanıcının kararıdır. Sıranın ve "Sıradaki"nin tarihli geçmiş 
 süren**. Biten adım buraya yazılmaz ("Son adım", "Önceki adım" yok): "Biten"e tek satır, ayrıntısı `KAYIT.md`'ye.
 Haber ve kararlar ilgili işin maddesine ya da "Bekleyen"e yazılır. `tests/test_planlar.py` denetler. Eski notlar
 `KAYIT.md` › "Sıradaki'nin notları".
-- **Şu an: S28.7** (S28.4, S28.5, S28.6 bitti ve yayında, 2026-12-12; S28.7'nin ana sayfa taslakları kullanıcının
-  seçimini bekliyor). Sıra (2026-12-11):
+- **Şu an: S28.7** (S28.4, S28.5, S28.6 bitti ve yayında, 2026-12-12; S28.7'de kil vurgulu palet ve ana sayfa
+  taslakları kullanıcının kararını bekliyor). Sıra (2026-12-11):
   B22 (bitti) → S26 (bitti) → S24 (bitti) → S27 (bitti) → S13.19.6 (bitti) → S25 (2026-12-12 kalktı, "Dondurulan") →
   S28. E8 "Sonra"da.
 - **Kullanıcıdan beklenen:** Dört Yenilikler taslağı okunup yayımlanır (önizleme lab.ayinedar.org › Okumalar › Yazı taslakları; `python3
@@ -155,8 +155,12 @@ Haber ve kararlar ilgili işin maddesine ya da "Bekleyen"e yazılır. `tests/tes
     ve telefonda açılır, geniş ızgara, tutarlı kartlar, ürün görüntüsü, sütunlu alt bilgi, tekrarsız ve savunmasız
     dil, örnek cevap sabit çerçevede "Cevabın tamamı" ile (kısaltılmadan). Sıra: önce çatının ana sayfası için
     taslaklar, seçilince alt sayfalar ve connect., en son sohbetin temaları ve işlev renkleri. İlk taslaklar (A kum
-    ve zeytin, B koyu zeytin ve altın, C kütüphane renkleri): `claude.ai/artifact/1VqYnPeCbxvTbEcXukw1b4`,
-    kullanıcının seçimini bekliyor.
+    ve zeytin, B koyu zeytin ve altın, C kütüphane renkleri): `claude.ai/artifact/1VqYnPeCbxvTbEcXukw1b4`.
+    Kullanıcı önce paleti sordu (2026-12-13): az renk kalır, canlılık koyu ve açık alanlardan, ikinci ana renk yok,
+    tek vurgu kil (altın uyarı rengiyle çakışır), hata kırmızısı kilden ayrılır, projeler aynı paletle. Kil panosu
+    (açık kil `#a84c29`, koyu `#e48e66`, zemini `#f8ece4`/`#3a2a1e`, yeni hata `#9b1c31`/`#f08a9a`):
+    `claude.ai/artifact/WHYGnvk9ZFNJFgNBYT1JpR`, kullanıcının kararını bekliyor. Kullanıcının kararı: vurgunun bütün
+    sitelere yayılması ve kütüphanelere renk verilmesi tasarım adımı bittikten sonra.
 - B20 **DeepSeek ile okuma turları** (kullanıcının kararları, 2026-12-06 ve 2026-12-07): B16'nın gece düzeni,
   yalnız sohbet yolu (`sohbet dene`, DeepSeek V4.1 Flash), her turda 5 konuşma × 5 soru. Sorular
   `tests/golden/b20_turlar.json`, dosyalar `data/interim/b20/tur-0N/`, kararlar `data/interim/b20/gece-20261207/kararlar.md`.
