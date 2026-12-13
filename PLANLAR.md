@@ -91,16 +91,15 @@ Haber ve kararlar ilgili işin maddesine ya da "Bekleyen"e yazılır. `tests/tes
 
 | Sıra | Kimlik | İş | Eski adı |
 |---:|---|---|---|
-| 1 | S13.20 | Arapça ve İngilizce arayüz (İngilizcesi E8'i beklemez, Arapçası E8'den sonra) | S13 (10) |
+| 1 | S13.20 | İngilizce arayüz (sohbet ve kütüphane sayfası; Arapçası E8'in yanında ayrı iş) | S13 (10) |
 | 2 | B12 | Anlamsal dizinin bellekteki Python yapılarını sıkıştırmak (sunucunun belleği daralırsa öne alınır) | |
 
-- S13.20 **Arapça ve İngilizce arayüz** (eski S13 (10)): Arapça kısmı E8'den sonra, İngilizcesi E8'i beklemez
-  (kullanıcının kararı, 2026-12-11); E8.6'nın Arapça okuyan ehil denetçisi Arapçayı sınar. Kur'ân hattı arayüzün diline bağlanır: Arapça arayüzde varsayılan Medine Mushafı, Türkçede Türk hattı;
-  seçim gerekirse o zaman (sohbetin Kaynaklar paneli ve cevaptaki âyet bloğu; B9'dan, kullanıcının kararı 2026-12-02:
-  Türkçe okuyucunun çoğu Türk hattıyla okur, Medine hattına ihtiyacı olan Arapça okuyucu S13.20 ile gelir).
-  Kütüphane sayfasının (S27, `ayinedar.org/kutuphane.html`) İngilizcesi de bu işte (kullanıcının kararı,
-  2026-12-11): `site-uret.py` `library_page`'in `en/library.html` karşılığı, çatının ve connect.'in İngilizce sayı
-  kartları onun bölümlerine bağlanır, İngilizce menüye girer.
+- S13.20 **İngilizce arayüz** (eski S13 (10); kullanıcının kararı, 2026-12-13: yalnız İngilizce, Arapçası E8'in
+  yanında ayrı iş). Sitelerin öbür sayfaları İngilizce, eksik kalan sohbet: sayfanın bütün metinleri, hesap ve
+  e-posta, hata iletileri İngilizce okuyucuya İngilizce. İçerik İngilizce olmaz (alıntı Türkçe asıldan, yanında
+  modelin damgalı tercümesi). Kütüphane sayfasının (S27, `ayinedar.org/kutuphane.html`) İngilizcesi de bu işte
+  (kullanıcının kararı, 2026-12-11): `site-uret.py` `library_page`'in `en/library.html` karşılığı, çatının ve
+  connect.'in İngilizce sayı kartları onun bölümlerine bağlanır, İngilizce menüye girer.
 - B12 **Anlamsal dizini sıkıştırmak** (S13.17.1'in yan bulgusu, kullanıcının kararıyla plana girdi, 2026-11-26):
   `semantic.SemanticIndex` her cümle için kimlik demeti, `VectorStore` anahtar listesi ve sözlüğü tutuyor; tefsirde
   552 bin cümlede vektörler 269 MB, bu yapılar ≈650 MB (servis 1,3 GB). Kimlikler ve eserler numpy dizileri (ya da
@@ -160,7 +159,11 @@ fikir olanlar "Fikirler"de, gereği kalmayanlar "Dondurulan"da). Kalanlar:
     risaleoku (soruda verilen söz). Deploy'da beklenen fark.
   - E8.6 Ölçüm: 20–30 Arapça örnek soru ve birkaç uçtan uca deneme; **Arapça okuyan ehil bir denetçi gerekir**
     (kullanıcı arıyor); bulunana kadar bu adım bekler, öbürleri yürür.
-  - Sonra (ayrı iş): sitenin, proje talimatının ve dizin metinlerinin Arapçası.
+  - Sonra (ayrı iş): sitenin, proje talimatının ve dizin metinlerinin Arapçası. Sohbetin Arapça arayüzü de burada
+    (S13.20'den ayrıldı, kullanıcının kararı 2026-12-13): sağdan sola düzen, E8.6'nın Arapça okuyan ehil denetçisi
+    sınar. Kur'ân hattı arayüzün diline bağlanır: Arapça arayüzde varsayılan Medine Mushafı, Türkçede Türk hattı;
+    seçim gerekirse o zaman (sohbetin Kaynaklar paneli ve cevaptaki âyet bloğu; B9'dan, kullanıcının kararı
+    2026-12-02: Türkçe okuyucunun çoğu Türk hattıyla okur, Medine hattına ihtiyacı olan Arapça okuyucu bununla gelir).
   Model çağrısı yok (Voyage hariç): Pro'da yürür.
 - **İbn Kesîr'in Sîre'sinde cümle sanılan 13 başlık** (B20'den, K13.2 ve K9.3 b; kullanıcının kararı 2026-12-13:
   turlardan bağımsız veri hatası). `sire-ibn-kesir/56`'da önceki paragrafın cümlesi başlık olmuş, Hudeybiye'nin 380
