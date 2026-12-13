@@ -81,6 +81,7 @@
           height="120"></div>
         <h2 id="karsilama">Kaynaklara ne sormak istersiniz?</h2>
         <p id="karsilama-alt" class="karsilama-alt"></p>
+        <div id="bos-kutu" class="bos-kutu"></div>   <!-- S28.8: geniş ekranda soru kutusu karşılamada burada (sohbet.js `placeComposer`) -->
         <div id="ornekler" class="ornekler"></div>
         <button type="button" id="baska-ornek" class="baska-ornek">
           <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M16 10a6 6 0 1 1-1.8-4.3M16 3.5v3.2h-3.2"/></svg>
@@ -102,7 +103,7 @@
     <footer class="alt">
       <!-- S28.8: tek parça soru kutusu; seçenekler (mod, uzunluk, kütüphaneler) ve gönder düğmesi kutunun içinde.
            Telefonda seçenekler tek düğmenin ardında (sohbet.js `renderOptionsLabel`). -->
-      <form id="soru-formu" class="soru-kutu" autocomplete="off">
+      <div id="alt-kutu"><form id="soru-formu" class="soru-kutu" autocomplete="off">
         <textarea id="soru" rows="1" maxlength="2000" placeholder="Sorunuzu yazın…" aria-label="Soru"></textarea>
         <div class="kutu-alt">
           <button type="button" id="secenek-ac" class="secenek-ac" aria-expanded="false" aria-controls="secenekler"
@@ -130,7 +131,7 @@
           </div>
           <button type="submit" id="gonder" aria-label="Sor" title="Sor"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 16V4M5 9l5-5 5 5"/></svg></button>
         </div>
-      </form>
+      </form></div>
       <p class="small not"><span>Tefsir ve fetva değildir, müellife mal edilmez.</span><span id="hak" class="hak"
         hidden></span></p>
     </footer>

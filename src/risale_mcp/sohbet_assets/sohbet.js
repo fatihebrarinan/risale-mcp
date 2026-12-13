@@ -204,6 +204,20 @@ function toggleOptions(open) {
   $("secenek-ac").setAttribute("aria-expanded", String(on));
 }
 $("secenek-ac").addEventListener("click", () => toggleOptions());
+
+// S28.8 (onaylanan taslak): geniş ekranda yeni konuşmanın soru kutusu başlığın altında, ekranın ortasında; konuşma
+// başlayınca alta iner. Telefonda hep altta. Kutu taşınır, kopyalanmaz (dinleyiciler ve yazılan soru yerinde kalır).
+const wideWelcome = window.matchMedia("(min-width: 600px)");
+function placeComposer() {
+  const home = !els.empty.hidden && wideWelcome.matches ? $("bos-kutu") : $("alt-kutu");
+  if (els.form.parentElement === home) return;
+  const typing = document.activeElement === els.input;
+  home.append(els.form);
+  document.body.classList.toggle("kutu-ortada", home.id === "bos-kutu");
+  if (typing) els.input.focus({ preventScroll: true });
+}
+new MutationObserver(placeComposer).observe(els.empty, { attributes: true, attributeFilter: ["hidden"] });
+wideWelcome.addEventListener("change", placeComposer);
 function chooseMode(id) {
   state.mode = id;
   if (id === "otomatik" || id === RISALE_ONLY) {      // S15.3: kalıcı seçimler; öbürleri tek soru
@@ -2753,6 +2767,7 @@ function renderLength() {
 
 async function start() {
   layout();
+  placeComposer();
   renderWelcome();
   renderExamples();
   renderModes();

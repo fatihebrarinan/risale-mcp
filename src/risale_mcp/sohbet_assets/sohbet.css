@@ -157,7 +157,7 @@ main > * { max-width: 760px; margin-left: auto; margin-right: auto; }
 .bos h2 { font-family: var(--ay-font-ad); font-weight: 400; font-size: clamp(1.7rem, 3.4vw, 2.4rem); line-height: 1.12;
   letter-spacing: -.01em; margin: 0 0 10px; }
 .karsilama-alt { margin: 0 0 26px; max-width: 34em; color: var(--muted); font-size: 1rem; line-height: 1.5; }
-.ornekler { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; width: 100%; max-width: 680px;
+.ornekler { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; width: 100%; max-width: 720px;
   text-align: left; align-content: start; }   /* B15.4: yüksekliği sohbet.js `reserveExamples` ayırır */
 /* S28.8: örnek kart sorunun kendisidir (türü yazılmaz) */
 .ornek { display: flex; flex-direction: column; background: none; border: 1px solid var(--line);
@@ -292,6 +292,15 @@ main > * { max-width: 760px; margin-left: auto; margin-right: auto; }
 .kutu-alt { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .secici-satir { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; }
 .secenek-ac { display: none; }
+/* S28.8: karşılamada kutu başlığın altında; seçenek listesi aşağı açılır, altta yalnız uyarı satırı kalır */
+.bos-kutu { width: 100%; max-width: 720px; margin: 0 0 22px; text-align: left; }
+.bos-kutu:empty { display: none; }
+.bos-kutu .soru-kutu { max-width: none; }
+.bos-kutu #soru { min-height: 3.2em; }
+.bos-kutu .kip-liste { bottom: auto; top: calc(100% + 6px); }
+.bos-kutu .kip-dugme .ok { transform: rotate(180deg); }
+.bos-kutu .kip-dugme[aria-expanded="true"] .ok { transform: none; }
+body.kutu-ortada .alt { padding-top: 4px; }
 .kip-secici { position: relative; }
 .kip-secici[hidden] { display: none; }
 .kip-dugme { font: inherit; font-size: .84rem; display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px 4px 12px;

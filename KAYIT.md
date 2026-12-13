@@ -563,7 +563,8 @@ yayında değil).
   listesi, sol alt): üst şerit kalktı, hesapsız okuyucuya öneri sol panelin altında tek kart, sol alt "Ayarlar".
   Hesapsız hak dolunca sunucunun iletisi cevabın yerinde, "Hesap oluşturun" ve "Giriş" ile (kullanıcının kararı;
   hak sayısı yine söylenmez). Soru kutusu tek parça: mod, Özlü/Ayrıntılı, kütüphaneler ve yuvarlak gönder düğmesi
-  kutunun içinde; telefonda seçenekler tek düğmenin ardında ("Otomatik · Özlü"). Kaynaklar paneli ve düğmesi
+  kutunun içinde; telefonda seçenekler tek düğmenin ardında ("Otomatik · Özlü"). Geniş ekranda yeni konuşmada kutu başlığın altında,
+  ortada (taslaktaki gibi; kullanıcı yerel kopyada fark etti), konuşma başlayınca alta iner (`placeComposer`). Kaynaklar paneli ve düğmesi
   konuşmada kaynak olunca görünür (yeni konuşmada boş panel durmaz, okuyucunun tercihi değişmez). Karşılama başlığı
   sabit "Kaynaklara ne sormak istersiniz?" (S13.23.4'ün değişen sözlerinin yerine), altında sayfanın kütüphaneleri,
   dört örnek ve türü yazılmıyor. Kaynaklar panelinde her kaynak bir kart (rakam rozeti, ilk kelimeler, sönük künye).
