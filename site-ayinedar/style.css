@@ -396,3 +396,4 @@ table.adlar th { font-weight: 600; color: var(--muted); }
 /* S28.9: karşılaştırma Risale-i Nur eklentisinin sayfasında, sütunun içinde */
 .plugin-page .cmp { width: auto; left: auto; transform: none; }
 .ekle-yollar h3 { margin-top: 0; }
+.example .answer h5 { font-size: 0.92rem; margin: 10px 0 2px; color: var(--muted); text-transform: none; }
