@@ -548,6 +548,32 @@ ve sırası `docs/tefsir-pilot-degerlendirme.md` "Nihai adım listesi"nde.
 
 #### Kimlikli işler (2026-11-09'dan sonra)
 
+**S28.8: ana sayfanın düzeltmeleri ve sohbetin yeni görünümü** (2026-12-13; dal `worktree-s28-8-ad`, henüz
+yayında değil).
+- **Ana sayfa** (`53aab76`, kullanıcının on maddesi): sekmede saydam simge (Chromium `sizes="any"` ICO'yu seçiyordu,
+  `32x32` ile SVG gelir), örnek sohbetin üstündeki kütüphane etiketleri ve altındaki not kalktı, örnek sohbetler
+  kendiliğinden yazılmaz, okuyucu kaydırdıkça açılır (`animation-timeline: view()`), "Ücretsiz ve reklamsız" satırı
+  kalktı, "Nasıl çalışır"ın üçüncü maddesi "Metinden cevap verir", logoda ayna durur ve kitaplar onun çevresinde
+  perspektifi bozmadan döner (her kare kitabın çizimi `site-uret.py`'nin `book_path`'iyle aynı formülle yeniden
+  hesaplanır, 0. karede dosyayla bayt bayt aynı), Fraunces'in kuyruklu "j"si yerine başlıklarda Literata'nın "j"si,
+  proje kartlarında anlamlı çizimler (sohbet, iki asistana giden dört eklenti, okuyucu notlu taslak) ve üç ayrı renk,
+  güvence maddeleri kısaldı. connect.'in adı "Âyinedâr · Eklentiler" (`d356a4c`).
+- **Sohbet** (`ae842be`; taslak panosu `claude.ai/artifact/7eHFvz2saftR6s9ocpC6h7`, kullanıcı "gayet başarılı" dedi):
+  amaç daha profesyonel görünüm, örnek alınan ürün yok. Hesap durumu sayfada üç kez söyleniyordu (üst şerit, geçmiş
+  listesi, sol alt): üst şerit kalktı, hesapsız okuyucuya öneri sol panelin altında tek kart, sol alt "Ayarlar".
+  Hesapsız hak dolunca sunucunun iletisi cevabın yerinde, "Hesap oluşturun" ve "Giriş" ile (kullanıcının kararı;
+  hak sayısı yine söylenmez). Soru kutusu tek parça: mod, Özlü/Ayrıntılı, kütüphaneler ve yuvarlak gönder düğmesi
+  kutunun içinde; telefonda seçenekler tek düğmenin ardında ("Otomatik · Özlü"). Kaynaklar paneli ve düğmesi
+  konuşmada kaynak olunca görünür (yeni konuşmada boş panel durmaz, okuyucunun tercihi değişmez). Karşılama başlığı
+  sabit "Kaynaklara ne sormak istersiniz?" (S13.23.4'ün değişen sözlerinin yerine), altında sayfanın kütüphaneleri,
+  dört örnek ve türü yazılmıyor. Kaynaklar panelinde her kaynak bir kart (rakam rozeti, ilk kelimeler, sönük künye).
+  Arapça alıntı bloğu `dir="rtl"`, çizgisi sağda. Rehber önerisi açılışta değil, ilk cevabın altında (açılışta
+  başlığı ve paneli örtüyordu); rehber bitince okuyucu kendi konuşmasına döner (geçici konuşma kaybolmaz). Temalar
+  yerinde (sepya, zümrüt), seçicide renk örnekleri. İşlev renklerinde A (paletin içinde: kaynak zeytin, yapay zekâ
+  sönük, vurgu açık zeytin; okuma platformunun mor/mavi/sarısı sohbete girmedi). Sekme simgesi `32x32`. Öneri metni
+  "altı adımda" (rehber altı adım). Başsız Brave'de dört tema ve telefon denendi, hata ve yana taşma yok.
+  `scripts/sohbet-arayuz-dene.py`'nin hesapsız okuyucu bölümü yeni düzene göre güncellendi.
+
 **S28.7: sitelerin yeni tasarımı yayında** (2026-12-13; kullanıcı her adımın önizlemesine "uygun" dedi, sonra
 "mastera al ve yayınla"). Dal `worktree-s28-7-site`, üç adım:
 - **Çerçeve ve alt sayfalar** (`700b2b0`): `site-uret.py`'nin `arrange()`'i her sayfayı tek iskelete getirir: üst bölüm
