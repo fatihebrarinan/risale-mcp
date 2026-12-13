@@ -160,13 +160,14 @@ def head(config, share: dict) -> str:
     """Paylaşılan sayfanın başlığı ve paylaşım kartı (Open Graph); arama motorlarına kapalı kalır."""
     import html
     from risale_mcp import sohbet_hesap        # paylaşım resminin sürümü (S28.5)
+    from risale_mcp import dil
     first = share["turns"][0]
     title = html.escape(share["title"])
     description = html.escape(summary(share["turns"][-1]["markdown"]) or first["q"])
     card = html.escape(f"{config.site}{config.prefix}static/paylasim.jpg?v={sohbet_hesap.image_version()}")
     url = html.escape(f"{config.site}{config.prefix}p/{share['id']}")
     return (f'<meta name="description" content="{description}">'
-            f'<meta property="og:type" content="article"><meta property="og:locale" content="tr_TR">'
+            f'<meta property="og:type" content="article"><meta property="og:locale" content="{dil.locale()}">'
             f'<meta property="og:site_name" content="{html.escape(config.name)}"><meta property="og:title" content="{title}">'
             f'<meta property="og:description" content="{description}"><meta property="og:url" content="{url}">'
             f'<meta property="og:image" content="{card}"><meta property="og:image:width" content="1200">'

@@ -143,6 +143,9 @@ async def verse_file(library, libraries, sura: str, ayah: int, hadis_open: bool,
 
 PLACES_NOTE = ("Tefsirler müelliflerinin vefat sırasıyla, Risale'nin yerleri âyetin geçtiği cümle sayısıyla. Sıra "
                "okumaya yardımdır, hüküm değildir. Bu konuşmada okunan yerler işaretli.")
+PLACES_NOTE_EN = ("The tafsirs in the order of their authors' death, the Risale's places by the number of sentences "
+                  "quoting the verse. The order is an aid to reading, not a judgement. The places read in this "
+                  "conversation are marked.")
 
 
 def verse_places(page: dict | None, sources: list[dict], read: set[str]) -> str:
@@ -151,20 +154,23 @@ def verse_places(page: dict | None, sources: list[dict], read: set[str]) -> str:
     değildir). Okunan ve anılan yer `read` işaretiyle kalır. `page`: dosyanın `_page`'i; `read`: okunan yerler
     (Risale'nin kimlikleri öneksiz, öbür kütüphaneninkiler `tefsir:` önekli)."""
     from risale_mcp import yerler
+    from risale_mcp.dil import L
     if not isinstance(page, dict) or not page:
         return ""
     used = yerler.used_fn(sources, read)
     tefsir = [{"id": "tefsir:" + w["unit"], "ref": f"{w['author']}, {w['title']}",
-               "why": [f"{w['words']:,} kelime".replace(",", ".")] if w.get("words") else [],
+               "why": [L(f"{w['words']:,} kelime".replace(",", "."), f"{w['words']:,} words")] if w.get("words") else [],
                "read": used("tefsir:" + w["unit"])}
               for w in page.get("tefsir", []) if w.get("unit")]
-    risale = [{"id": p.get("first") or p["section"], "ref": p["ref"], "why": [f"{p['sentences']} cümlede"],
+    risale = [{"id": p.get("first") or p["section"], "ref": p["ref"], "why": [L(f"{p['sentences']} cümlede", f"in {p['sentences']} sentences")],
                "read": used(p["section"])}
               for p in page.get("risale", [])]
-    parts = [f"Tefsirlerde {len(tefsir)} birim"] if tefsir else []
+    parts = [L(f"Tefsirlerde {len(tefsir)} birim", f"{len(tefsir)} units in the tafsirs")] if tefsir else []
     if risale:
-        parts.append(f"Risale-i Nur'da {len(risale)} yer")
-    lists = [{"lib": "tefsir", "title": "Tefsirlerde, bu âyeti işleyen birimler", "kind": "passage", "rows": tefsir},
-             {"lib": "risale", "title": "Risale-i Nur'da, âyetin alıntılandığı yerler", "kind": "passage",
-              "rows": risale}]
-    return yerler.file_block("Âyetin geçtiği yerler: " + " · ".join(parts), PLACES_NOTE, "Âyetin geçtiği yer", lists)
+        parts.append(L(f"Risale-i Nur'da {len(risale)} yer", f"{len(risale)} places in the Risale-i Nur"))
+    lists = [{"lib": "tefsir", "title": L("Tefsirlerde, bu âyeti işleyen birimler", "In the tafsirs, the units treating "
+                                          "this verse"), "kind": "passage", "rows": tefsir},
+             {"lib": "risale", "title": L("Risale-i Nur'da, âyetin alıntılandığı yerler", "In the Risale-i Nur, the "
+                                          "places quoting the verse"), "kind": "passage", "rows": risale}]
+    return yerler.file_block(L("Âyetin geçtiği yerler: ", "Places of the verse: ") + " · ".join(parts),
+                             L(PLACES_NOTE, PLACES_NOTE_EN), L("Âyetin geçtiği yer", "A place of the verse"), lists)

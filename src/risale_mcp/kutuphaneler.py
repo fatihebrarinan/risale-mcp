@@ -642,9 +642,28 @@ def _work_label(kutuphane: str, ident: str) -> str:
     return work.title if work else str(ident or "")
 
 
+# S13.20: İngilizce sayfanın durum satırları
+READING_EN = {
+    "tefsir": {"find_ayah": "Searching the tafsirs for the verse {ayah}", "read_section": "Reading {section}",
+               "get_passage": "Reading {id}", "search": "Searching the tafsirs for “{query}”",
+               "semantic_search": "Searching the tafsirs for places close in meaning to “{query}”"},
+    "hadis": {"get_hadith": "Reading {id} in the hadith collection",
+              "search_hadith": "Searching the hadith collections for “{query}”",
+              "semantic_search": "Searching the hadith collections for reports close in meaning to “{query}”",
+              "find_by_citation": "Searching the hadith collections for the reference “{citation}”",
+              "read_chapter": "Reading a chapter in a hadith collection",
+              "get_parallels": "Looking at reports with shared wording"},
+    "klasik": {"read_section": "Reading {section}", "get_passage": "Reading {id}",
+               "search": "Searching the classical works for “{query}”",
+               "semantic_search": "Searching the classical works for places close in meaning to “{query}”",
+               "list_works": "Looking at the list of classical works"},
+}
+
+
 def status_line(kutuphane: str, name: str, args: dict) -> str:
+    from risale_mcp import dil
     k = KUTUPHANELER[kutuphane]
-    pattern = k.reading.get(name)
+    pattern = (READING_EN.get(kutuphane, {}) if dil.en() else k.reading).get(name)
     if pattern:
         values = {key: " ".join(str(args.get(key) or "").split())[:60] for key in ("query", "section", "id",
                                                                                      "citation")}
@@ -657,4 +676,4 @@ def status_line(kutuphane: str, name: str, args: dict) -> str:
             return pattern.format(**values)
         except (KeyError, IndexError):
             pass
-    return f"{k.title} kütüphanesine bakılıyor"
+    return f"Looking at the {LIBRARY_EN[kutuphane][0]} library" if dil.en() else f"{k.title} kütüphanesine bakılıyor"

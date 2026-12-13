@@ -48,6 +48,16 @@
     {"q": "80 km uzağa gidiyorum, namazımı kısaltayım mı?", "mode": null},
     {"q": "Yusuf 12 yaşında ne yaptı?", "mode": null},
     {"q": "Keşfü'l-Hafâ 2:29'da ne yazıyor?", "mode": null},
-    {"q": "Zeyd (ra), rivâyet‑i sahîha ile – itirafına binâen – izzetli zevcesini tatlîk etmiş. Bu kısım nerede geçiyor? Burada farklı tabakalardan kasıt nedir? Bunu uzun uzun anlatır mısın, çünkü burada geçen ifadeleri tam olarak anlayamadım ve bir dersimde bunu talebelere anlatmam gerekiyor; özellikle hikmet-i âmme ve maslahat-ı umumiye ne demek, onları da açıklarsan çok sevinirim. Bir de bu bahsin geçtiği başka yer var mı?", "mode": null}
+    {"q": "Zeyd (ra), rivâyet‑i sahîha ile – itirafına binâen – izzetli zevcesini tatlîk etmiş. Bu kısım nerede geçiyor? Burada farklı tabakalardan kasıt nedir? Bunu uzun uzun anlatır mısın, çünkü burada geçen ifadeleri tam olarak anlayamadım ve bir dersimde bunu talebelere anlatmam gerekiyor; özellikle hikmet-i âmme ve maslahat-ı umumiye ne demek, onları da açıklarsan çok sevinirim. Bir de bu bahsin geçtiği başka yer var mı?", "mode": null},
+    {"q": "Is \"Paradise lies at the feet of mothers\" a hadith?", "mode": "hadis"},
+    {"q": "In which books is the hadith \"Actions are judged by intentions\" found?", "mode": "hadis"},
+    {"q": "Where does the hadith about an hour of reflection appear in the Risale, and what is its source?", "mode": "hadis"},
+    {"q": "Where is the Verse of the Throne (Ayat al-Kursi) mentioned in the Risale?", "mode": "ayet"},
+    {"q": "What do the commentators say about 2:255?", "mode": "ayet"},
+    {"q": "Which treatises deal with sincerity (ikhlas)?", "mode": "tarama"},
+    {"q": "Where in the Risale-i Nur is compassion discussed, and how?", "mode": "tarama", "risale": true},
+    {"q": "How can divine determining and free will be reconciled?", "mode": null},
+    {"q": "Can you summarise the Ninth Truth of the Tenth Word?", "mode": null},
+    {"q": "What does the Risale say to someone who finds life meaningless?", "mode": null}
   ]
 }

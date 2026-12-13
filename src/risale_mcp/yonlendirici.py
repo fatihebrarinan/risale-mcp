@@ -15,6 +15,9 @@ Kullanıcının kararları (2026-11-30, `PLANLAR.md` S15):
   sonra Otomatik kip seçmez, soru serbesttir (`sohbet.Chat.ask`); kurallar yalnız yeni soruyu gördüğü için "Bu hadis…"
   diyen devam sorusu hadis çalışmasını baştan açıyordu.
 
+- **İngilizce sorular** (S13.20): her kuralın yanında dar bir İngilizce kalıbı ("Is … a hadith?", "2:255 verse",
+  "Ayat al-Kursi", "Where in the Risale … discussed", "Which treatises deal with …"); ölçü setinde `en` sorular.
+
 Kurallar `normalize.search_words` biçiminde çalışır (şapka, çengel, ı=i yok sayılır; kesme kalkar, ek kelimeye
 bitişir: "Nur'da" → "nurda").
 
@@ -49,6 +52,13 @@ HADIS_RULES = (
                                 rf"zayif\w*|mevzu\w*|uydurma\w*|derece\w*|kacinci|kimden|kim\s+rivayet\w*|"
                                 rf"senedi\w*|ravi\w*)")),
     ("kacinci-hadis", re.compile(r"\b(kacinci|numarali|nolu)\s+(hadis|rivayet)")),
+    # S13.20: İngilizce ("Is … a hadith?", "the source of the hadith …", "Is this hadith sound?")
+    ("en-hadith-mi", re.compile(r"\b(is|was)\b.*\b(a|really\s+a|an\s+authentic|a\s+sound)\s+hadith$")),
+    ("en-hadith-kaynak", re.compile(r"\bhadith\w*\s+(\w+\s+){0,16}(source\w*|sound|authentic\w*|weak|fabricated|grade\w*|"
+                                    r"chain\w*|narrat\w*|which\s+(book|collection)\w*|where\s+(is|does|do|in)\b|"
+                                    r"found\s+in)")),
+    ("en-kaynak-hadith", re.compile(r"\b(source\w*|grade\w*|authenticity|which\s+(book|collection)\w*)\s+(\w+\s+){0,4}"
+                                    r"hadith\w*")),
     ("hadis-nerelerde", re.compile(rf"\b{_HADIS}\s+(\w+\s+){{0,4}}nerelerde\b")),
     ("rivayet-kaynak", re.compile(r"\brivayet\w*\s+(\w+\s+){0,3}(hangi\s+kitap\w*|kaynag\w*|sahih\w*\s+m[iu]\w*|"
                                   r"nerede\s+gec\w*)")),
@@ -85,8 +95,10 @@ COMMON = {"nur", "insan", "nas", "fil", "cin", "hac", "asr", "rum", "kalem", "ka
           "kehf", "zariyat", "kevser", "nasr", "tevbe", "secde", "furkan", "maun", "fatiha", "ihlas", "felak", "zilzal",
           "nebe", "fussilet", "sura", "zuhruf", "duhan", "ahkaf", "kaf", "necm", "rahman", "vakia", "haşr", "hasr",
           "mumin", "muminun", "enam", "araf", "enfal", "ankebut", "ahzab", "sebe", "fatir", "yasin", "saffat", "zumer"}
-_VERSE_WORD = re.compile(r"\b(ayet\w*|sure\w*|tefsir\w*|meal\w*|mufessir\w*|kuran\w*)\b")
-_NAMED = (("ayetel-kursi", re.compile(r"\bayet\w*\s?(el|ul)?\s?kursi\w*")),
+_VERSE_WORD = re.compile(r"\b(ayet\w*|sure\w*|tefsir\w*|meal\w*|mufessir\w*|kuran\w*|"
+                         r"verse\w*|surah?|tafsir\w*|quran\w*|commentator\w*|exege\w*)\b")
+_NAMED = (("ayetel-kursi", re.compile(r"\b(ayet\w*\s?(el|ul)?\s?kursi\w*|ayat\w*\s?(al|el|ul)?\s?kursi\w*|"
+                                      r"verse\s+of\s+the\s+throne|throne\s+verse)")),
           ("amenerrasulu", re.compile(r"\bamener\s?rasul\w*")))
 _ADDRESS = re.compile(r"(?<![\d:/])\b(\d{1,3})\s*[:/]\s*(\d{1,3})\b(?![\d:/])")
 
@@ -121,6 +133,12 @@ SURVEY_RULES = (
     ("gectigi-yerler", re.compile(r"\b(gectigi|anlatildigi|islendigi|bahsedildigi|zikredildigi|bahsettigi|"
                                   r"anlattigi|ele\s+alindigi)\s+(butun\s+|diger\s+)?yer\w*")),
     ("konu-taramasi", re.compile(r"\bkonu\s+taramasi\w*")),
+    # S13.20: İngilizce ("Where in the Risale-i Nur is compassion discussed?", "Which treatises deal with …")
+    ("en-where-discussed", re.compile(r"\bwhere\b\s+(\w+\s+){0,10}(discussed|treated|mentioned|explained|dealt\s+with|"
+                                      r"written\s+about)\b")),
+    ("en-which-works", re.compile(r"\bwhich\s+(treatise|work|book|section|place|letter|word|flash|ray)s\s+"
+                                  r"(\w+\s+){0,2}(discuss|treat|deal|mention|explain|speak|talk)\w*")),
+    ("en-all-places", re.compile(r"\b(all\s+the\s+places|topic\s+survey)\b")),
 )
 _RISALE = re.compile(r"\b(risale\w*|bediuzzaman\w*|ustad\w*|said\s+nursi\w*|nursi\w*|kulliyat\w*|sozler\w*|"
                      r"mektubat\w*|lemalar\w*|sualar\w*|lahika\w*|isaratul\w*|mesnevi\w*|tarihce\w*)")

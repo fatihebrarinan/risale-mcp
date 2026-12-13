@@ -196,7 +196,7 @@ def test_loop_with_tool_and_correction(library):
     kinds = [e for e, _ in events]
     assert kinds[-1] == "done" and "restart" in kinds and "clear" in kinds
     assert any(e == "status" and d.get("step") and d["text"].startswith("Sözler › Onuncu Söz") and d["text"].endswith(" okunuyor") for e, d in events)
-    assert ("status", {"text": sohbet.CHECKING}) in events and ("status", {"text": sohbet.THINKING_FIRST}) in events
+    assert ("status", {"text": sohbet.CHECKING[0]}) in events and ("status", {"text": sohbet.THINKING_FIRST[0]}) in events
     done = events[-1][1]
     assert done["corrected"] is True and done["problems"] == 0
     answer, _, scope = done["markdown"].partition("\n\n:::ek ")

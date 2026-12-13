@@ -284,12 +284,26 @@ async def other_libraries(libraries, chosen: tuple[str, ...], topic: str, arabic
 
 TITLES = {"tefsir": "Tefsirlerde", "hadis": "Hadis kitaplarında", "klasik": "Klasik eserlerde"}
 UNITS = {"tefsir": "cümle", "hadis": "rivayet", "klasik": "cümle"}
+TITLES_EN = {"tefsir": "In the tafsirs", "hadis": "In the hadith collections", "klasik": "In the classical works"}
+UNITS_EN = {"tefsir": "sentences", "hadis": "reports", "klasik": "sentences"}
+
+
+def title_of(k: str) -> str:
+    """Okuyucuya giden başlık, sayfanın dilinde (S13.20)."""
+    from risale_mcp.dil import L
+    return L(TITLES[k], TITLES_EN[k])
+
+
+def unit_of(k: str) -> str:
+    from risale_mcp.dil import L
+    return L(UNITS[k], UNITS_EN[k])
 COUNT_WORKS = 5             # sayı satırında adıyla anılan en çok eser
 
 
 def number(n: int) -> str:
     """Türkçe binlik ayırıcıyla: 2340 -> "2.340"."""
-    return f"{n:,}".replace(",", ".")
+    from risale_mcp.dil import en
+    return f"{n:,}" if en() else f"{n:,}".replace(",", ".")
 
 
 def work_label(kutuphane: str, slug: str, labels: dict | None = None) -> str:
@@ -321,7 +335,7 @@ def other_library_lines(page: dict | None, mentioned) -> list[str]:
                 if not any(mentioned(i) for i in r.get("units") or [r.get("id")])]
         if rows:
             refs = [f"{r['ref']} ({r['works']} tefsir)" if k == "tefsir" else r["ref"] or r.get("id") for r in rows]
-            lines.append(f"- **{TITLES[k]}:** " + " · ".join(refs[:10]) + (" …" if len(rows) > 10 else ""))
+            lines.append(f"- **{title_of(k)}:** " + " · ".join(refs[:10]) + (" …" if len(rows) > 10 else ""))
     return lines
 
 

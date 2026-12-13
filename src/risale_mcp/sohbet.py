@@ -102,6 +102,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import AsyncIterator
 
+from risale_mcp.dil import L
 from risale_mcp import ayet_isareti, cite_dili, paylasim, sohbet_hesap, tercume
 from risale_mcp.library import MAX_CITED as MAX_RANGE   # bir işaretin en çok cümlesi
 from risale_mcp.normalize import search_words
@@ -489,6 +490,16 @@ GENERAL_SHAPE = (
 )
 
 
+PAGE_LANGUAGE = "is answered in the page's language, Turkish."
+
+
+def page_language(system: str) -> str:
+    """S13.20: İngilizce sayfada dili belli olmayan soru İngilizce cevaplanır (talimatın tek cümlesi değişir; iki
+    hâl de sabit kalır, önbellek bozulmaz)."""
+    from risale_mcp import dil
+    return system.replace(PAGE_LANGUAGE, "is answered in the page's language, English.") if dil.en() else system
+
+
 def instructions(name: str, lugat: bool = True, general: bool = False, light: bool = False) -> str:
     """Sohbetin talimatı (S12.10): kendi girişi, akışı ve cevap biçimi; kaynağa bağlılığın kuralları ve müellifin sözü
     olmayan katmanlar Risale talimatının ortak bloklarından (`server`), kopyasız. `general` (S14.4): genel sayfanın
@@ -685,7 +696,8 @@ def check(checker, text: str, read: frozenset[str] | set[str] = frozenset(), for
             text = _prefix_marks(checker, text, foreign_read)  # B16 Tur 7
         text = _foreign_quote_fixes(text)                      # S14.4
     text, unmarked = unmarked_quotes(checker, text, read,
-                                     UNMARKED_NOTE_LIBRARIES if foreign is not None else UNMARKED_NOTE, question,
+                                     L(UNMARKED_NOTE_LIBRARIES, UNMARKED_NOTE_LIBRARIES_EN) if foreign is not None
+                                     else L(UNMARKED_NOTE, UNMARKED_NOTE_EN), question,
                                      own_prose)
     leaks = list(dict.fromkeys(m.group().strip() for m in BARE_ID.finditer(MARK.sub(" ", text))))
     problems = [{"id": leak, "problem": "An id or sentence number written in the prose: the reader must not see ids. "
@@ -1161,6 +1173,7 @@ def _covers(checker, outer: str, inner: str) -> bool:
 # K4.1 (B18, 2026-12-06): sayfa doğru aktarılmış meali alıntı saymaz (S13.11), ama okuyucu tırnaktaki sözü
 # müellifinki sanıyordu (HD08: "Bediüzzaman şu sözün sahibi olarak anar: 'Allahım! …'"); kaynakça satırı söyler.
 PUBLISHER_MEAL_LABEL = "tırnaktaki söz nâşirin meali"
+PUBLISHER_MEAL_LABEL_EN = "the words in quotation marks are the publisher's translation"
 
 
 def _meal_quote(checker, ident: str, quote: str) -> bool:
@@ -1527,10 +1540,12 @@ OWN_HEADING = re.compile(r"^\s*(?:(?:(#{1,6})\s+|\*\*)\s*(?:Yorum|Benim yorumum|
                          r"|(?:Yorum|Benim yorumum|Interpretation|My interpretation)\s*:)", re.I)
 HEADING_LINE = re.compile(r"^\s*(?:(#{1,6})\s+\S|\*\*[^*\n]+\*\*:?\s*$)")
 UNMARKED_NOTE = " (⚠ eserlerde bu sözlerle bulunamadı)"
+UNMARKED_NOTE_EN = " (⚠ not found in the works in these words)"
 # S13.17 (kullanıcının kararı, 2026-11-26): öbür kütüphaneler açıkken tırnaklı söz çoğu zaman Arapça kaynağın modelce
 # tercümesidir; "eserlerde" yanıltıyordu
 # S19.6 (2026-11-30): "Risale'de" genel sayfada Kur'ân meali için de çıkıyordu (G2); söz yalnız işaretsizdir
 UNMARKED_NOTE_LIBRARIES = " (⚠ kaynağı gösterilmemiş söz, tercüme ya da özet olabilir)"
+UNMARKED_NOTE_LIBRARIES_EN = " (⚠ words without a source shown; may be a translation or a summary)"
 # S13.17: modelin kendi tercümesinin satırı ("Yapay zekâ tercümesi: …"): alıntı değildir, denetlenmez
 TRANSLATION_LABEL = r"(?:Yapay zek[âa] tercümesi|AI translation|Translation \(AI\))(?:\s*\([^()\n]{0,40}\))?"
 TRANSLATION_LINE = re.compile(rf"^\s*(?:[*_]{{1,2}})?{TRANSLATION_LABEL}(?:[*_]{{1,2}})?\s*:", re.I)
@@ -2186,42 +2201,42 @@ def status_line(library, name: str, args: dict) -> str:
     try:
         match name:
             case "semantic_search":
-                return f"“{_short(args.get('query'))}” anlamına yakın yerler aranıyor"
+                return L(f"“{_short(args.get('query'))}” anlamına yakın yerler aranıyor", f"Searching for places close in meaning to “{_short(args.get('query'))}”")
             case "search":
-                return f"“{_short(args.get('query'))}” geçen cümleler aranıyor"
+                return L(f"“{_short(args.get('query'))}” geçen cümleler aranıyor", f"Searching for sentences with “{_short(args.get('query'))}”")
             case "read_section":
-                return f"{where(args.get('section', ''))} okunuyor"
+                return L(f"{where(args.get('section', ''))} okunuyor", f"Reading {where(args.get('section', ''))}")
             case "get_outline":
-                return f"{where(args.get('section', ''))} bölümlerine bakılıyor"
+                return L(f"{where(args.get('section', ''))} bölümlerine bakılıyor", f"Looking at the sections of {where(args.get('section', ''))}")
             case "get_passage":
                 ident = str(args.get("id", "")).split("..")[0]
-                return f"{where(ident.rsplit('/', 1)[0])} okunuyor"
+                return L(f"{where(ident.rsplit('/', 1)[0])} okunuyor", f"Reading {where(ident.rsplit('/', 1)[0])}")
             case "find_sentence":
-                return f"“{_short(args.get('incipit'))}” cümlesinin yeri aranıyor"
+                return L(f"“{_short(args.get('incipit'))}” cümlesinin yeri aranıyor", f"Looking for the sentence “{_short(args.get('incipit'))}”")
             case "find_ayah":
-                return f"{_sura(args)} âyetinin eserlerde geçtiği yerler aranıyor" if args.get("ayah") else \
-                    f"{_sura(args)} Sûresi'nin eserlerde geçtiği yerler aranıyor"
+                return L(f"{_sura(args)} âyetinin eserlerde geçtiği yerler aranıyor", f"Searching the works for the verse {_sura(args)}") \
+                    if args.get("ayah") else L(f"{_sura(args)} Sûresi'nin eserlerde geçtiği yerler aranıyor", f"Searching the works for Sura {_sura(args)}")
             case "get_ayah":
-                return f"Kur'ân'dan {_sura(args)} okunuyor"
+                return L(f"Kur'ân'dan {_sura(args)} okunuyor", f"Reading {_sura(args)} in the Qur'an")
             case "find_hadith":
-                return "Hadisin eserlerdeki yerleri ve kaynakları aranıyor"
+                return L("Hadisin eserlerdeki yerleri ve kaynakları aranıyor", "Searching for the hadith's places in the works and its sources")
             case "get_hadith":
-                return "Rivayet kaynağında okunuyor"
+                return L("Rivayet kaynağında okunuyor", "Reading the report in its source")
             case "lookup_word":
-                return f"Lügatte bakılıyor: {_short(', '.join(map(str, args.get('words') or [])))}"
+                return L("Lügatte bakılıyor: ", "Looking up in the dictionary: ") + _short(", ".join(map(str, args.get("words") or [])))
             case "list_works":
-                return "Eserlerin listesine bakılıyor"
+                return L("Eserlerin listesine bakılıyor", "Looking at the list of works")
             case "verse_file":
-                return f"{_sura(args)} âyetinin Risale'deki ve tefsirlerdeki yerleri toplanıyor"
+                return L(f"{_sura(args)} âyetinin Risale'deki ve tefsirlerdeki yerleri toplanıyor", f"Gathering the places of the verse {_sura(args)} in the Risale and the tafsirs")
             case "survey":
-                return f"“{_short(args.get('topic'))}” konusunun eserlerdeki yerleri toplanıyor"
+                return L(f"“{_short(args.get('topic'))}” konusunun eserlerdeki yerleri toplanıyor", f"Gathering the places in the works on “{_short(args.get('topic'))}”")
             case "hadith_file":
-                return f"“{_short(args.get('saying') or args.get('arabic'))}” hadis kitaplarında aranıyor"
+                return L(f"“{_short(args.get('saying') or args.get('arabic'))}” hadis kitaplarında aranıyor", f"Searching the hadith collections for “{_short(args.get('saying') or args.get('arabic'))}”")
             case "search_all":
-                return f"Bütün kütüphanelerde “{_short(args.get('query'))}” anlamına yakın yerler aranıyor"
+                return L(f"Bütün kütüphanelerde “{_short(args.get('query'))}” anlamına yakın yerler aranıyor", f"Searching all libraries for places close in meaning to “{_short(args.get('query'))}”")
     except Exception:
         pass
-    return "Eserlere bakılıyor"
+    return L("Eserlere bakılıyor", "Looking at the works")
 
 
 SEARCH_ALL_RISALE, SEARCH_ALL_OTHER, SEARCH_ALL_TEXT = 5, 5, 260     # S14.4: search_all'ın sonuç sayıları (S14.8: eşit)
@@ -2314,9 +2329,9 @@ def wrong_library_hint(tool: str, args: dict, open_libraries=("tefsir", "hadis",
                 f"Call {lib}_{name} with {key}='{fixed}'.")
     return ""
 
-THINKING_FIRST = "Soru inceleniyor…"
-THINKING_LATER = "Okunanlar değerlendiriliyor…"
-CHECKING = "Alıntılar eserlerle denetleniyor, Kaynaklar hazırlanıyor…"
+THINKING_FIRST = ("Soru inceleniyor…", "Studying the question…")
+THINKING_LATER = ("Okunanlar değerlendiriliyor…", "Weighing what was read…")
+CHECKING = ("Alıntılar eserlerle denetleniyor, Kaynaklar hazırlanıyor…", "Checking the quotations against the works, preparing the sources…")
 
 
 # ---------------------------------------------------------------- sohbet
@@ -2440,19 +2455,21 @@ class Chat:
         usable = tuple(k for k in chosen if k not in missing)
         if general:
             block = library_instructions(usable, missing, general=True, risale=not risale_off, groups=groups)
-            return prefixed_text(self.system_general + "\n" + block
-                                 + ("" if risale_off else "\n\n" + self.risale_general))
-        return self.system + ("\n" + library_instructions(usable, missing) if chosen else "")
+            return page_language(prefixed_text(self.system_general + "\n" + block
+                                               + ("" if risale_off else "\n\n" + self.risale_general)))
+        return page_language(self.system + ("\n" + library_instructions(usable, missing) if chosen else ""))
 
     def messages(self, history: list[dict], question: str, mode: str | None = None,
                  general: bool = False, short: bool = False) -> list[dict]:
         question = (question or "").strip()
         if not question:
-            raise Refusal("Soru boş.")
+            raise Refusal(L("Soru boş.", "The question is empty."))
         if len(question) > MAX_QUESTION:
-            raise Refusal(f"Soru çok uzun (en çok {MAX_QUESTION} karakter).")
+            raise Refusal(L(f"Soru çok uzun (en çok {MAX_QUESTION} karakter).",
+                            f"The question is too long (at most {MAX_QUESTION} characters)."))
         if len(history) >= MAX_TURNS:
-            raise Refusal(f"Bu konuşma {MAX_TURNS} soruya ulaştı, yeni bir konuşma başlatın.")
+            raise Refusal(L(f"Bu konuşma {MAX_TURNS} soruya ulaştı, yeni bir konuşma başlatın.",
+                            f"This conversation has reached {MAX_TURNS} questions. Please start a new one."))
         out, size, notes = [], 0, []
         for turn in history:
             q, a = str(turn.get("q", "")).strip(), str(turn.get("a", "")).strip()
@@ -2462,7 +2479,7 @@ class Chat:
             out += [{"role": "user", "content": q}, {"role": "assistant", "content": a}]
             notes.append(reads_note(len(notes) + 1, turn.get("r"), self.library))
         if size > MAX_HISTORY:
-            raise Refusal("Bu konuşma çok uzadı, yeni bir konuşma başlatın.")
+            raise Refusal(L("Bu konuşma çok uzadı, yeni bir konuşma başlatın.", "This conversation has grown too long. Please start a new one."))
         if notes:     # S13.4 (c): model önceki cevaplarının neye dayandığını görsün (sayfa notu, sorunun önünde)
             question = ("[Page note, not the reader's words: the tools you called for your earlier answers.\n"
                         + "\n".join(notes) + "]\n\n" + question)
@@ -2728,7 +2745,7 @@ class Chat:
             if text is None:
                 return
             tally.model_text = text
-            yield "status", {"text": CHECKING}
+            yield "status", {"text": L(*CHECKING)}
             began = time.monotonic()
             checked = await asyncio.to_thread(check, self.checker, text, read_ids(tally.calls),
                                               foreign if chosen else None, foreign_seen_ids(tally.calls), question,
@@ -2867,9 +2884,9 @@ class Chat:
                     chosen: tuple[str, ...] = (), closed: Closed = Closed()):
         while True:
             if tally.rounds >= MAX_ROUNDS:
-                yield "error", {"message": "Bu soru için okuma sınırına ulaşıldı. Soruyu daraltarak yeniden sorun."}
+                yield "error", {"message": L("Bu soru için okuma sınırına ulaşıldı. Soruyu daraltarak yeniden sorun.", "The reading limit for this question was reached. Ask a narrower question.")}
                 return
-            yield "status", {"text": THINKING_LATER if tally.calls else THINKING_FIRST}
+            yield "status", {"text": L(*(THINKING_LATER if tally.calls else THINKING_FIRST))}
             message, began, first = None, time.monotonic(), None
             drafted, scanned = "", 0                 # S23.3: bu turun metni, işaretlerin arandığı yer
             marks, numbers = {}, {}                  # S23.4: işaret -> geçici numara; kaynak kimliği -> numara
@@ -2914,7 +2931,7 @@ class Chat:
             messages.append({"role": "assistant", "content": message.content})
             uses = [b for b in message.content if b.type == "tool_use"]
             if message.stop_reason == "refusal":
-                yield "error", {"message": "Bu soruya cevap verilemedi."}
+                yield "error", {"message": L("Bu soruya cevap verilemedi.", "This question could not be answered.")}
                 return
             if message.stop_reason != "tool_use" or not uses:      # end_turn; max_tokens'ta yarım araç çalıştırılmaz
                 text = "".join(b.text for b in message.content if b.type == "text").strip()
@@ -2922,7 +2939,7 @@ class Chat:
                     import logging
                     logging.warning("sohbet: boş cevap (%s, %s)", message.stop_reason,
                                     [getattr(b, "type", "?") for b in message.content])
-                    yield "error", {"message": "Cevap yazılamadı. Yeniden deneyin."}
+                    yield "error", {"message": L("Cevap yazılamadı. Yeniden deneyin.", "The answer could not be written. Please try again.")}
                     return
                 tally.first_text = first          # S23.1: kalan metnin ilk parçası (düzeltme turunda yenisi)
                 yield "final", {"text": text}
@@ -2960,6 +2977,8 @@ class Chat:
 
 OTHER_PLACES = 15           # konu taramasının sonundaki aday listesinde en çok yer (A5.3'ten beri modelin geçmişine)
 OTHER_PLACES_TITLE = "**Konunun geçtiği öbür yerler** (sayfanın aramasından adaylar, okunmadı, sırası hüküm değildir)"
+OTHER_PLACES_TITLE_EN = ("**Other places where the topic is treated** (candidates from the page's search, not read; "
+                         "their order is not a judgement)")
 PAGE_ONLY = "_page"         # yerel aracın sonucunda API'ye gitmeyen kısım (S13.13)
 PAGE_LIBRARIES = "_page_libraries"     # S15.2: taramanın öbür kütüphanelerdeki adayları (API'ye gitmez)
 
@@ -3041,14 +3060,15 @@ def other_places(calls: list, sources: list[dict], earlier: set[str] = frozenset
     from risale_mcp.tarama_kutuphaneler import other_library_lines
     lines = [f"- {c['ref']}{_also(c)}" for c in rows[:OTHER_PLACES]]
     if more := other_library_lines(libraries, mentioned):
-        lines = ([f"- **Risale-i Nur'da:** " + " · ".join(c["ref"] + _also(c) for c in rows[:OTHER_PLACES])]
+        lines = (["- **" + L("Risale-i Nur'da", "In the Risale-i Nur") + ":** " + " · ".join(c["ref"] + _also(c) for c in rows[:OTHER_PLACES])]
                  if rows else []) + more
     if not lines:
         return ""
-    return OTHER_PLACES_TITLE + "\n\n" + "\n".join(lines)
+    return L(OTHER_PLACES_TITLE, OTHER_PLACES_TITLE_EN) + "\n\n" + "\n".join(lines)
 
 
 SCOPE_TITLE = "Bu cevabın dayandığı okumalar"
+SCOPE_TITLE_EN = "The reading this answer rests on"
 SCOPE_ITEMS = 8             # kapsam notunun her satırında en çok yer
 
 
@@ -3135,19 +3155,25 @@ def scope_note(calls: list, sources: list[dict], history: list[dict] | None = No
                 unread.append(ref)
     lines = []
     if partial:
-        lines.append("- **Kısmen okunanlar:** " + " · ".join(f"{ref} ({n}/{of} cümle)" for ref, n, of in partial[:SCOPE_ITEMS]))
+        lines.append(L("- **Kısmen okunanlar:** ", "- **Partly read:** ")
+                     + " · ".join(f"{ref} ({n}/{of} {L('cümle', 'sentences')})" for ref, n, of in partial[:SCOPE_ITEMS]))
     if pending:
-        lines.append("- **Metnin gönderdiği, bu konuşmada okunmayan yerler:** "
-                     + " · ".join(f"{ref}" + (f" (gönderen: {src})" if src else "") for ref, src in pending[:SCOPE_ITEMS]))
+        lines.append(L("- **Metnin gönderdiği, bu konuşmada okunmayan yerler:** ",
+                       "- **Places the text refers to, not read in this conversation:** ")
+                     + " · ".join(f"{ref}" + (f" ({L('gönderen', 'referred from')}: {src})" if src else "")
+                                  for ref, src in pending[:SCOPE_ITEMS]))
     if unread:
-        lines.append("- **Okunmadan, yalnız arama sonucundan dayanılanlar:** " + " · ".join(unread[:SCOPE_ITEMS]))
+        lines.append(L("- **Okunmadan, yalnız arama sonucundan dayanılanlar:** ",
+                       "- **Relied on from search results only, without reading:** ") + " · ".join(unread[:SCOPE_ITEMS]))
     full = [pages[s]["ref"] for s in pages if s in whole]
     if full:
-        lines.append("- **Okunanlar:** " + "; ".join(full[:SCOPE_ITEMS]) + (" …" if len(full) > SCOPE_ITEMS else ""))
-    flags = [f"{len(partial)} yer kısmen okundu" if partial else "", f"{len(pending)} gönderme okunmadı" if pending else "",
-             f"{len(unread)} yer okunmadan" if unread else ""]
-    summary = ", ".join(f for f in flags if f) or "dayanılan yerler okundu"
-    return f":::ek {SCOPE_TITLE}: {summary}\n" + "\n".join(lines) + "\n:::"
+        lines.append(L("- **Okunanlar:** ", "- **Read:** ") + "; ".join(full[:SCOPE_ITEMS])
+                     + (" …" if len(full) > SCOPE_ITEMS else ""))
+    flags = [L(f"{len(partial)} yer kısmen okundu", f"{len(partial)} places partly read") if partial else "",
+             L(f"{len(pending)} gönderme okunmadı", f"{len(pending)} references not read") if pending else "",
+             L(f"{len(unread)} yer okunmadan", f"{len(unread)} places not read") if unread else ""]
+    summary = ", ".join(f for f in flags if f) or L("dayanılan yerler okundu", "the places relied on were read")
+    return f":::ek {L(SCOPE_TITLE, SCOPE_TITLE_EN)}: {summary}\n" + "\n".join(lines) + "\n:::"
 
 
 def _place_ref(library, node_id: str) -> str:
@@ -3395,17 +3421,19 @@ def refusal(store: Store, email: str, limits: Limits, now: float | None = None) 
     """Soru sorulamıyorsa okuyucuya gösterilecek ileti."""
     today, month = spent(store, now)
     if month >= limits.monthly:
-        return "Bu ayın sohbet bütçesi doldu, sayfa gelecek ayın başında yeniden açılır."
+        return L("Bu ayın sohbet bütçesi doldu, sayfa gelecek ayın başında yeniden açılır.", "This month's chat budget is used up. The page opens again at the start of next month.")
     if today >= limits.daily:
-        return "Bugünlük sohbet bütçesi doldu, yarın yeniden sorabilirsiniz."
+        return L("Bugünlük sohbet bütçesi doldu, yarın yeniden sorabilirsiniz.", "Today's chat budget is used up. You can ask again tomorrow.")
     if limits.counted(email) and asked_today(store, email, now) >= limits.questions:
-        return f"Bugünlük soru hakkınız ({limits.questions}) doldu, yarın yeniden sorabilirsiniz."
+        return L(f"Bugünlük soru hakkınız ({limits.questions}) doldu, yarın yeniden sorabilirsiniz.",
+                 f"Your questions for today ({limits.questions}) are used up. You can ask again tomorrow.")
     return None
 
 
 GUEST = "misafir:"           # S17.2: hesapsız sorunun `usage.email`'i (o gün için rastgele çerezin özeti, sonra yalnız "misafir")
 # Hak sayısı okuyucuya söylenmez (kullanıcının kararı, 2026-11-29): sınıra varınca hesap açmaya çağrılır
 GUEST_DONE = "Hesap açmadan bugün sorabileceğiniz sorular doldu. Hesap açarak hemen sormaya devam edebilirsiniz."
+GUEST_DONE_EN = "The questions you can ask today without an account are used up. Open an account to keep asking now."
 
 
 def guest_spent(store: Store, now: float | None = None) -> float:
@@ -3418,11 +3446,13 @@ def guest_refusal(store: Store, key: str, limits: Limits, ip_asked: int, now: fl
     """S17.2: hesapsız soru sorulamıyorsa ileti (hesap açmaya çağırır)."""
     if message := refusal(store, key, Limits(questions=limits.guest_questions, daily=limits.daily,
                                              monthly=limits.monthly), now):
-        return message if "soru hakkınız" not in message else GUEST_DONE
+        per_question = message.startswith(("Bugünlük soru hakkınız", "Your questions for today"))
+        return L(GUEST_DONE, GUEST_DONE_EN) if per_question else message
     if ip_asked >= limits.guest_ip:
-        return GUEST_DONE
+        return L(GUEST_DONE, GUEST_DONE_EN)
     if guest_spent(store, now) >= limits.guest_daily:
-        return ("Bugün hesap açmadan sorulan sorular için ayrılan pay doldu. Hesap açarak hemen sorabilirsiniz.")
+        return L("Bugün hesap açmadan sorulan sorular için ayrılan pay doldu. Hesap açarak hemen sorabilirsiniz.",
+                 "Today's share for questions without an account is used up. Open an account to ask now.")
     return None
 
 
@@ -3654,7 +3684,9 @@ def timing_report(store: Store, since: float) -> list[str]:
 # ---------------------------------------------------------------- süren cevap (B13)
 
 JOB_KEEP = 3600
-INTERRUPTED = ("Cevap yarıda kaldı: sohbet servisi yeniden başladı. Hakkınız düşmedi, soruyu yeniden sorabilirsiniz.")               # biten ama sayfaya ulaşmamış cevabın bellekte bekleme süresi, sn
+INTERRUPTED = ("Cevap yarıda kaldı: sohbet servisi yeniden başladı. Hakkınız düşmedi, soruyu yeniden sorabilirsiniz.")
+INTERRUPTED_EN = ("The answer was cut off: the chat service restarted. This question was not counted, you can ask "
+                  "it again.")               # biten ama sayfaya ulaşmamış cevabın bellekte bekleme süresi, sn
 
 
 class Job:
@@ -3849,7 +3881,8 @@ def routes(chat: Chat, store: Store, config: Config, limits: Limits = Limits()):
     shares = paylasim.Shares(store)
     guest_made: dict[tuple[str, str], int] = {}      # S13.19.1: hesapsızın günlük bağlantı sayısı (yalnız bellekte)
     reported: set[tuple[str, str]] = set()           # aynı bağlantıdan aynı bildirim bir kez (yalnız bellekte)
-    signed_out = {"error": "Oturumunuz kapanmış; yeniden giriş yapın."}
+    def signed_out() -> dict:
+        return {"error": L("Oturumunuz kapanmış; yeniden giriş yapın.", "You have been signed out. Please sign in again.")}
 
     def user(request: Request) -> str | None:
         return store.check(request.cookies.get(COOKIE))
@@ -3917,24 +3950,24 @@ def routes(chat: Chat, store: Store, config: Config, limits: Limits = Limits()):
                  **{f"ayna-{x}.svg": "image/svg+xml" for x in "abcd"},
                  **{x: "application/json" for x in EXAMPLE_FILES}}.get(name)
         if not media or not (ASSETS / name).exists():
-            return JSONResponse({"error": "yok"}, status_code=404)
+            return JSONResponse({"error": L("yok", "not found")}, status_code=404)
         return FileResponse(ASSETS / name, media_type=media, headers={"Cache-Control": "public, max-age=31536000"})
 
     async def tasarim_asset(request: Request):
         path = tasarim_file(request.path_params["path"])
         if not path:
-            return JSONResponse({"error": "yok"}, status_code=404)
+            return JSONResponse({"error": L("yok", "not found")}, status_code=404)
         return FileResponse(path, media_type=TASARIM_MEDIA[path.suffix], headers={"Cache-Control": "public, max-age=86400"})
 
     async def text(request: Request):
         # S13.19.1: paylaşılan sayfayı açan herkes (hesapsız, çerezsiz) o sayfanın kaynaklarını okur
         if not actor(request) and not shares.exists(request.query_params.get("paylasim", "")[:32]):
-            return JSONResponse({"error": "oturum yok"}, status_code=401, headers=headers)
+            return JSONResponse({"error": L("oturum yok", "not signed in")}, status_code=401, headers=headers)
         ident = request.query_params.get("id", "")[:300]
         # S13.19.3: "devamını oku": `id` panelde görünen ilk (once) ya da son (sonra) cümle
         direction = {"sonra": "after", "once": "before"}.get(request.query_params.get("yon", ""), "")
         if request.query_params.get("yon") and not direction:
-            return JSONResponse({"error": "geçersiz istek"}, status_code=400, headers=headers)
+            return JSONResponse({"error": L("geçersiz istek", "invalid request")}, status_code=400, headers=headers)
         try:
             from risale_mcp.kutuphaneler import split_id
             where, local = split_id(ident)
@@ -3952,7 +3985,7 @@ def routes(chat: Chat, store: Store, config: Config, limits: Limits = Limits()):
                 if not direction and (pub := tercume.published(chat.checker, local)):   # S21: yayımlanmış Türkçesi
                     passage["published"] = pub
         except Exception:
-            return JSONResponse({"error": "Bu adreste metin bulunamadı."}, status_code=404, headers=headers)
+            return JSONResponse({"error": L("Bu adreste metin bulunamadı.", "No text was found at this address.")}, status_code=404, headers=headers)
         if request.query_params.get("tr") == "1" and not ayet_isareti.is_mark(ident):
             # S21: okuyucu Türkçeyi açtıysa önbellekteki tercümeler metinle gelir (hak düşmez)
             passage["translations"] = translator.ready(where or "risale", passage.get("sentences") or [])
@@ -3976,7 +4009,7 @@ def routes(chat: Chat, store: Store, config: Config, limits: Limits = Limits()):
     async def translate(request: Request, who: str | None):
         body = await json_body(request)
         if body is None or not isinstance(body.get("ids"), list):
-            return reply({"error": "geçersiz istek"}, 400)
+            return reply({"error": L("geçersiz istek", "invalid request")}, 400)
         try:
             out = await translator.translate(who, str(body.get("lib") or ""), body["ids"][:tercume.MAX_SENTENCES + 1],
                                              limits, limits.unlimited)
@@ -3988,7 +4021,7 @@ def routes(chat: Chat, store: Store, config: Config, limits: Limits = Limits()):
         """S21: Kaynaklar panelinde seçilen Arapça cümlelerin tercümesi (hesap ve hesapsız)."""
         who = actor(request)
         if not who:
-            return reply({"error": "Tercüme için sohbet sayfasını açın."}, 401)
+            return reply({"error": L("Tercüme için sohbet sayfasını açın.", "Open the chat page to translate.")}, 401)
         return await translate(request, who)
 
     def reader(request: Request) -> str | None:
@@ -4000,26 +4033,26 @@ def routes(chat: Chat, store: Store, config: Config, limits: Limits = Limits()):
     async def ready_reader(request: Request):
         """S21: platformda açılan tefsir biriminin önbellekteki tercümeleri (metnin özetiyle; tarayıcı karşılaştırır)."""
         if not reader(request):
-            return reply({"error": "Oturumunuz kapanmış, yeniden giriş yapın."}, 401)
+            return reply({"error": L("Oturumunuz kapanmış, yeniden giriş yapın.", "You have been signed out. Please sign in again.")}, 401)
         body = await json_body(request)
         if body is None or not isinstance(body.get("ids"), list) or body.get("lib") not in tercume.LIBRARIES:
-            return reply({"error": "geçersiz istek"}, 400)
+            return reply({"error": L("geçersiz istek", "invalid request")}, 400)
         found = await asyncio.to_thread(translator.stored, body["lib"], body["ids"])
         return reply({"translations": {i: {"hash": h, "text": tercume.shown(t)} for i, (h, t) in found.items()},
-                      "label": tercume.LABEL})
+                      "label": tercume.label()})
 
     async def translate_reader(request: Request):
         """S21.3: okuma platformundan (read.ayinedar.org/api/tercume, Caddy buraya geçirir); oturum girişin
         çereziyle denetlenir (`site_auth`), hesabın adı değil özeti kaydedilir."""
         email = reader(request)
         if not email:
-            return reply({"error": "Oturumunuz kapanmış, yeniden giriş yapın."}, 401)
+            return reply({"error": L("Oturumunuz kapanmış, yeniden giriş yapın.", "You have been signed out. Please sign in again.")}, 401)
         return await translate(request, tercume.reader_key(email))
 
     async def places(request: Request):
         """A5.4: "Konunun geçtiği yerler" listesinde dokunulan satırın paneli (konkordans; `yerler.concordance`)."""
         if not actor(request) and not shares.exists(request.query_params.get("paylasim", "")[:32]):
-            return JSONResponse({"error": "oturum yok"}, status_code=401, headers=headers)
+            return JSONResponse({"error": L("oturum yok", "not signed in")}, status_code=401, headers=headers)
         q = request.query_params
         split = lambda name, n: [x for x in q.get(name, "")[:2000].split(",") if x][:n]
         try:
@@ -4027,7 +4060,7 @@ def routes(chat: Chat, store: Store, config: Config, limits: Limits = Limits()):
             out = await yerler.concordance(chat, q.get("lib", ""), split("id", 13), q.get("q", "")[:500],
                                            split("closest", 2), q.get("verse", "")[:12])
         except Exception:
-            return JSONResponse({"error": "Bu yerin cümleleri getirilemedi."}, status_code=404, headers=headers)
+            return JSONResponse({"error": L("Bu yerin cümleleri getirilemedi.", "The sentences of this place could not be loaded.")}, status_code=404, headers=headers)
         rows = [s for g in out.get("groups") or [] for s in g.get("sentences") or []] + list(out.get("closest") or [])
         if q.get("tr") == "1":                                   # S21: önbellekteki tercümeler
             out["translations"] = translator.ready(q.get("lib", ""), rows)
@@ -4038,10 +4071,10 @@ def routes(chat: Chat, store: Store, config: Config, limits: Limits = Limits()):
     async def ask(request: Request):
         email = actor(request)
         if not email:
-            return reply(signed_out, 401)
+            return reply(signed_out(), 401)
         visitor = email.startswith(GUEST)
         if not request.headers.get("content-type", "").startswith("application/json"):
-            return JSONResponse({"error": "geçersiz istek"}, status_code=415, headers=headers)
+            return JSONResponse({"error": L("geçersiz istek", "invalid request")}, status_code=415, headers=headers)
         try:
             body = await request.json()
             question = str(body.get("question", ""))
@@ -4058,17 +4091,17 @@ def routes(chat: Chat, store: Store, config: Config, limits: Limits = Limits()):
                 conversation = str(conversation)[:64]
                 history = convs.turns(email, conversation)      # saklanan konuşmanın geçmişi sunucudan
                 if history is None:
-                    return reply({"error": "Bu konuşma bulunamadı, yeni bir konuşma başlatın."}, 404)
+                    return reply({"error": L("Bu konuşma bulunamadı, yeni bir konuşma başlatın.", "This conversation was not found. Please start a new one.")}, 404)
                 keep = True
             else:
                 keep = False if visitor else convs.keeps(email)
                 history = [] if keep else [t for t in body.get("history", []) if isinstance(t, dict)][:MAX_TURNS + 1]
         except Exception:
-            return JSONResponse({"error": "geçersiz istek"}, status_code=400, headers=headers)
+            return JSONResponse({"error": L("geçersiz istek", "invalid request")}, status_code=400, headers=headers)
         for key in [k for k, j in jobs.items() if j.finished and j.ended < time.time() - JOB_KEEP]:
             del jobs[key]
         if (job := jobs.get(email)) and not job.finished:
-            return JSONResponse({"error": "Önceki sorunuzun cevabı sürüyor."}, status_code=429, headers=headers)
+            return JSONResponse({"error": L("Önceki sorunuzun cevabı sürüyor.", "The answer to your previous question is still being written.")}, status_code=429, headers=headers)
         if visitor:
             if message := guest_refusal(store, email, limits, guest_ips.asked(client_ip(request))):
                 return JSONResponse({"error": message, "signup": True}, status_code=429, headers=headers)
@@ -4106,13 +4139,13 @@ def routes(chat: Chat, store: Store, config: Config, limits: Limits = Limits()):
             outcome = "refused"
             job.push("error", {"message": str(e)})
         except asyncio.CancelledError:                 # servis kapanıyor: cevap yarıda kaldı, hak düşmez
-            job.push("error", {"message": INTERRUPTED})
+            job.push("error", {"message": L(INTERRUPTED, INTERRUPTED_EN)})
             raise
         except Exception:
             import logging
             logging.exception("sohbet: cevap yazılamadı")
             outcome = "error"
-            job.push("error", {"message": "Bir hata oldu, biraz sonra yeniden deneyin. Hakkınız düşmedi."})
+            job.push("error", {"message": L("Bir hata oldu, biraz sonra yeniden deneyin. Hakkınız düşmedi.", "Something went wrong. Please try again shortly. This question was not counted.")})
         finally:
             job.finish()
             if outcome != "refused":
@@ -4139,7 +4172,7 @@ def routes(chat: Chat, store: Store, config: Config, limits: Limits = Limits()):
         aldığı olay sayısı. İş yoksa 204; varsa önce `job` olayı (soru, kip, konuşma), sonra kalan olaylar."""
         email = actor(request)
         if not email:
-            return reply(signed_out, 401)
+            return reply(signed_out(), 401)
         job = jobs.get(email)
         if job is None or (job.finished and job.ended < time.time() - JOB_KEEP):
             return Response(status_code=204, headers=headers)
@@ -4154,26 +4187,26 @@ def routes(chat: Chat, store: Store, config: Config, limits: Limits = Limits()):
     async def feedback(request: Request):
         email = actor(request)
         if not email:
-            return reply(signed_out, 401)
+            return reply(signed_out(), 401)
         try:
             body = await request.json()
             row = feedback_row(body, email, chat.settings.model)
         except (ValueError, TypeError, AttributeError):
-            return JSONResponse({"error": "geçersiz istek"}, status_code=400, headers=headers)
+            return JSONResponse({"error": L("geçersiz istek", "invalid request")}, status_code=400, headers=headers)
         # S13.4: oy tıklanınca gider (Gönder düğmesi yok); not, onay kutusu ve oyun değişmesi aynı satırı günceller
         ident = body.get("id")
         if ident is not None:
             if not isinstance(ident, int) or isinstance(ident, bool):
-                return JSONResponse({"error": "geçersiz istek"}, status_code=400, headers=headers)
+                return JSONResponse({"error": L("geçersiz istek", "invalid request")}, status_code=400, headers=headers)
             if not store._run("UPDATE feedback SET vote = ?, note = ?, question = ?, answer = ? WHERE rowid = ? AND "
                               "email = ? RETURNING rowid", (row["vote"], row["note"], row["question"], row["answer"],
                                                              ident, email)):
-                return JSONResponse({"error": "Bu geri bildirim bulunamadı."}, status_code=404, headers=headers)
+                return JSONResponse({"error": L("Bu geri bildirim bulunamadı.", "This feedback was not found.")}, status_code=404, headers=headers)
         else:
             today = store._run("SELECT COUNT(*) FROM feedback WHERE email = ? AND ts >= ?",
                                (email, time.time() - 86400))[0][0]
             if today >= FEEDBACK_PER_DAY:
-                return JSONResponse({"error": "Bugün için yeterince geri bildirim gönderdiniz, teşekkürler."},
+                return JSONResponse({"error": L("Bugün için yeterince geri bildirim gönderdiniz, teşekkürler.", "You have sent enough feedback for today. Thank you.")},
                                     status_code=429, headers=headers)
             ident = store._run(f"INSERT INTO feedback ({', '.join(row)}) VALUES ({', '.join('?' * len(row))}) "
                                "RETURNING rowid", tuple(row.values()))[0][0]
@@ -4187,7 +4220,7 @@ def routes(chat: Chat, store: Store, config: Config, limits: Limits = Limits()):
     async def status(request: Request):
         email = actor(request)
         if not email:
-            return reply(signed_out, 401)
+            return reply(signed_out(), 401)
         if email.startswith(GUEST):                     # S17.2: hesapsız: saklama yok, rehber tarayıcıda
             return reply({"guest": True, "keep": False, "questions": None, "remaining": None})
         return reply({"email": email, "keep": convs.keeps(email), "tour": convs.tour_seen(email),
@@ -4196,10 +4229,10 @@ def routes(chat: Chat, store: Store, config: Config, limits: Limits = Limits()):
     async def settings(request: Request):
         email = user(request)
         if not email:
-            return reply(signed_out, 401)
+            return reply(signed_out(), 401)
         body = await json_body(request)
         if body is None or not (isinstance(body.get("keep"), bool) or body.get("tour_seen") is True):
-            return reply({"error": "geçersiz istek"}, 400)
+            return reply({"error": L("geçersiz istek", "invalid request")}, 400)
         if body.get("tour_seen") is True:                 # S13.23.6: rehber görüldü (bir daha kendiliğinden açılmaz)
             convs.set_tour_seen(email)
         if isinstance(body.get("keep"), bool):
@@ -4209,16 +4242,16 @@ def routes(chat: Chat, store: Store, config: Config, limits: Limits = Limits()):
     async def listing(request: Request):
         email = user(request)
         if not email:
-            return reply(signed_out, 401)
+            return reply(signed_out(), 401)
         return reply({"conversations": convs.listing(email)})
 
     async def conversation(request: Request):
         email = user(request)
         if not email:
-            return reply(signed_out, 401)
+            return reply(signed_out(), 401)
         found = convs.get(email, request.query_params.get("id", "")[:64])
         if found is None:
-            return reply({"error": "Bu konuşma bulunamadı."}, 404)
+            return reply({"error": L("Bu konuşma bulunamadı.", "This conversation was not found.")}, 404)
         for turn in found["turns"]:
             del turn["a"], turn["r"]                       # modelin ham metni ve araç kaydı sayfaya gerekmez
         return reply(found)
@@ -4226,19 +4259,19 @@ def routes(chat: Chat, store: Store, config: Config, limits: Limits = Limits()):
     async def rename(request: Request):
         email = user(request)
         if not email:
-            return reply(signed_out, 401)
+            return reply(signed_out(), 401)
         body = await json_body(request)
         if body is None or not convs.rename(email, str(body.get("id", ""))[:64], str(body.get("title", ""))):
-            return reply({"error": "Ad değiştirilemedi."}, 400)
+            return reply({"error": L("Ad değiştirilemedi.", "The name could not be changed.")}, 400)
         return reply({"ok": True})
 
     async def remove(request: Request):
         email = user(request)
         if not email:
-            return reply(signed_out, 401)
+            return reply(signed_out(), 401)
         body = await json_body(request)
         if body is None or not (body.get("all") is True or isinstance(body.get("id"), str)):
-            return reply({"error": "geçersiz istek"}, 400)
+            return reply({"error": L("geçersiz istek", "invalid request")}, 400)
         count = convs.delete(email, None if body.get("all") is True else body["id"][:64])
         return reply({"ok": True, "deleted": count})
 
@@ -4262,10 +4295,10 @@ def routes(chat: Chat, store: Store, config: Config, limits: Limits = Limits()):
         (`turns`: [{seal, sig}], ilk sorudan paylaşılan cevaba kadar). `scope`: `konusma` ya da `cevap`."""
         email = actor(request)
         if not email:
-            return reply(signed_out, 401)
+            return reply(signed_out(), 401)
         body = await json_body(request)
         if body is None or body.get("scope") not in ("konusma", "cevap"):
-            return reply({"error": "geçersiz istek"}, 400)
+            return reply({"error": L("geçersiz istek", "invalid request")}, 400)
         visitor = email.startswith(GUEST)
         conversation = None
         if not visitor and isinstance(body.get("conversation"), str) and isinstance(body.get("n"), int):
@@ -4273,26 +4306,28 @@ def routes(chat: Chat, store: Store, config: Config, limits: Limits = Limits()):
             found = convs.turns(email, conversation)
             upto = [t for t in found or [] if t["n"] <= body["n"]]
             if not upto or upto[-1]["n"] != body["n"]:
-                return reply({"error": "Bu cevap bulunamadı."}, 404)
+                return reply({"error": L("Bu cevap bulunamadı.", "This answer was not found.")}, 404)
             picked = [paylasim.turn_of(t["q"], t, t["ts"]) for t in upto]
         else:
             items = body.get("turns")
             if not isinstance(items, list) or not 1 <= len(items) <= MAX_TURNS + 1:
-                return reply({"error": "geçersiz istek"}, 400)
+                return reply({"error": L("geçersiz istek", "invalid request")}, 400)
             picked = [paylasim.opened(store, x) for x in items]
             if any(t is None for t in picked):
-                return reply({"error": "Bu cevap paylaşılamıyor: paylaşım özelliğinden önce verilmiş ya da sayfada "
-                                       "değişmiş bir cevap. Soruyu yeniden sorup yeni cevabı paylaşabilirsiniz."}, 400)
+                return reply({"error": L("Bu cevap paylaşılamıyor: paylaşım özelliğinden önce verilmiş ya da sayfada "
+                                         "değişmiş bir cevap. Soruyu yeniden sorup yeni cevabı paylaşabilirsiniz.",
+                                         "This answer cannot be shared: it was given before sharing existed or has "
+                                         "changed on the page. Ask the question again to share the new answer.")}, 400)
         if body["scope"] == "cevap":
             picked = picked[-1:]
         day = time.strftime("%Y-%m-%d")
         made = guest_made.get((day, email), 0) if visitor else shares.made_today(email)
         if made >= paylasim.PER_DAY:
-            return reply({"error": "Bugün için yeterince bağlantı açtınız, yarın yeniden deneyin."}, 429)
+            return reply({"error": L("Bugün için yeterince bağlantı açtınız, yarın yeniden deneyin.", "You have opened enough links for today. Please try again tomorrow.")}, 429)
         try:
             result = shares.create(picked, title_of(picked[0]["q"]), None if visitor else email, conversation)
         except ValueError:
-            return reply({"error": "Bu konuşma paylaşmak için çok uzun, yalnız bu cevabı paylaşın."}, 400)
+            return reply({"error": L("Bu konuşma paylaşmak için çok uzun, yalnız bu cevabı paylaşın.", "This conversation is too long to share. Share only this answer.")}, 400)
         if visitor:
             for key in [k for k in guest_made if k[0] != day]:
                 del guest_made[key]
@@ -4303,17 +4338,17 @@ def routes(chat: Chat, store: Store, config: Config, limits: Limits = Limits()):
         """Sahibi (hesap) ya da kaldırma anahtarını tutan tarayıcı kaldırır."""
         body = await json_body(request)
         if body is None or not isinstance(body.get("id"), str):
-            return reply({"error": "geçersiz istek"}, 400)
+            return reply({"error": L("geçersiz istek", "invalid request")}, 400)
         ident, email = body["id"][:32], user(request)
         key = body.get("key") if isinstance(body.get("key"), str) else None
         if not ((email and shares.delete(ident, owner=email)) or (key and shares.delete(ident, key=key[:64]))):
-            return reply({"error": "Bu bağlantı bulunamadı ya da sizin değil."}, 404)
+            return reply({"error": L("Bu bağlantı bulunamadı ya da sizin değil.", "This link was not found or is not yours.")}, 404)
         return reply({"ok": True})
 
     async def share_listing(request: Request):
         email = user(request)
         if not email:
-            return reply(signed_out, 401)
+            return reply(signed_out(), 401)
         return reply({"shares": [{**s, "url": share_url(s["id"])} for s in shares.listing(email)]})
 
     async def report(request: Request):
@@ -4321,7 +4356,7 @@ def routes(chat: Chat, store: Store, config: Config, limits: Limits = Limits()):
         saklanmaz)."""
         body = await json_body(request)
         if body is None or not isinstance(body.get("id"), str):
-            return reply({"error": "geçersiz istek"}, 400)
+            return reply({"error": L("geçersiz istek", "invalid request")}, 400)
         ident = body["id"][:32]
         import hashlib
         who = (hashlib.sha256((client_ip(request) + time.strftime("%Y-%m-%d")).encode()).hexdigest()[:16], ident)
@@ -4329,7 +4364,7 @@ def routes(chat: Chat, store: Store, config: Config, limits: Limits = Limits()):
             return reply({"ok": True})
         count = shares.report(ident)
         if count is None:
-            return reply({"error": "Bu bağlantı bulunamadı."}, 404)
+            return reply({"error": L("Bu bağlantı bulunamadı.", "This link was not found.")}, 404)
         if len(reported) > 10000:
             reported.clear()
         reported.add(who)
@@ -4434,7 +4469,7 @@ def answer_text(done: dict) -> str:
     lines = [done["markdown"].rstrip(), "", cite_dili.heading(done.get("lang"))]
     for s in done["sources"]:
         lines.append(f"[{s['n']}] {s.get('cite_as') or 'Adresi bulunamadı'}" + (" ⚠ doğrulanamadı" if s.get("unverified") else "")
-                     + (f" ({PUBLISHER_MEAL_LABEL})" if s.get("publisher_meal") else ""))
+                     + (f" ({L(PUBLISHER_MEAL_LABEL, PUBLISHER_MEAL_LABEL_EN)})" if s.get("publisher_meal") else ""))
         lines += [f"  - {e['line']}" for e in s.get("embedded", ())]
     return "\n".join(lines) if done["sources"] else done["markdown"]
 

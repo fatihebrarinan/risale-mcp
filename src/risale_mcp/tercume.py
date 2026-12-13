@@ -19,6 +19,8 @@ Kullanıcının kararları (2026-11-30, `PLANLAR.md` S21):
   çevrilen cümle). Hesap, hesapsız (düşük; kullanıcının kararı) ve okuma platformu ayrı (`TranslationLimits`);
   maliyet sohbetin günlük ve aylık bütçesine, hesapsızınki hesapsızların payına girer. Kişi başına aynı anda tek istek.
 
+- **İngilizce sayfa** (S13.20): tercüme İngilizceye yapılır (`SYSTEM_EN`), önbellekte ayrı istem sürümüyle
+  (`version()`: "t1-en"), damgası "AI translation". Okuma platformu Türkçedir.
 - **Model** `SOHBET_TERCUME_MODEL` (varsayılan `MODEL`, Haiku, düşük çaba). Düğme ne çevireceğini söyler; "Türkçesini
   gizle" kapatır.
 - **Okuma platformu:** isteği `read.`/`lab.ayinedar.org/api/tercume[/hazir]` → Caddy → sohbet servisinin
@@ -56,6 +58,20 @@ EFFORT = "low"
 LIBRARIES = ("risale", "tefsir", "hadis", "klasik")
 LABEL = "Yapay zekâ tercümesi"
 NOTE = "Yapay zekâ tercümesidir, yayımlanmış bir tercüme değildir. Müellife ve mütercimlere mal edilmez."
+# S13.20: İngilizce sayfada tercüme İngilizceye yapılır; önbellekte ayrı istem sürümüyle (`version()`) durur
+LABEL_EN = "AI translation"
+NOTE_EN = "This is an AI translation, not a published one. It is not to be attributed to the author or the translators."
+
+
+def version() -> str:
+    """Önbelleğin istem sürümü, sayfanın diliyle: Türkçe "t1", İngilizce "t1-en"."""
+    from risale_mcp import dil
+    return PROMPT_VERSION + ("-en" if dil.en() else "")
+
+
+def label() -> str:
+    from risale_mcp.dil import L
+    return L(LABEL, LABEL_EN)
 OUTCOME = "tercume"
 ID = re.compile(r"^[a-z0-9][a-z0-9_.:/-]{0,200}(#isnad|#note)?$")
 
@@ -80,6 +96,11 @@ def shown(text: str) -> str:
 
 def digest(text: str) -> str:
     return hashlib.sha1(text.encode("utf-8")).hexdigest()[:12]
+
+
+def _L(tr: str, en: str) -> str:
+    from risale_mcp.dil import L
+    return L(tr, en)
 
 
 class TranslationError(Exception):
@@ -116,6 +137,30 @@ uncertain part. Never add text that is not there.
 Answer with the translations only, each on its own line starting with the sentence's number in square brackets, \
 in order: "[1] …", "[2] …". Write nothing else."""
 
+SYSTEM_EN = """\
+You translate passages of classical Arabic works into English for readers who do not know Arabic: works of Qur'anic \
+exegesis, hadith collections, kalam, legal theory, rhetoric, Sufism and the Prophet's life, and the works Bediüzzaman \
+Said Nursî wrote in Arabic. The reader sees your translation under each Arabic sentence, labelled as an AI \
+translation, next to the original.
+
+- Translate every numbered sentence completely and faithfully, in order: do not summarize, skip, comment or explain. \
+Translate only the numbered sentences; the context around them is there only to help you understand them.
+- Write plain, correct, present-day English that a careful reader can follow, keeping the course of the argument \
+(conditions, objections and answers: "If it is said …", "The answer: …").
+- Where English needs a word the Arabic leaves implicit, add it in square brackets [ ].
+- Qur'anic verses and hadiths quoted in a sentence: translate them in their place, in quotation marks, and only \
+as far as the text quotes them: never complete a verse or a hadith from memory.
+- Names in a usual English transliteration (Ibn 'Abbas, Abu Hurayra, al-Tabari); honorifics in their usual English \
+form (peace be upon him, may God be pleased with him). Chains of narrators plainly: "… told us, from …".
+- Terms of the sciences in transliteration where English scholarship keeps them (tawhid, ikhlas, isti'ara, qiyas, \
+'illa), with a short gloss in parentheses only where a reader would otherwise not understand.
+- If a sentence is cut off, garbled or its reading uncertain, translate what is there and put "(?)" after the \
+uncertain part. Never add text that is not there.
+- Do not use semicolons.
+
+Answer with the translations only, each on its own line starting with the sentence's number in square brackets, \
+in order: "[1] …", "[2] …". Write nothing else."""
+
 NUMBERED = re.compile(r"^\s*\[(\d+)\]\s*", re.M)
 
 
@@ -141,11 +186,12 @@ def prompt(where: str, before: list[str], chosen: list[str], after: list[str]) -
     return "\n".join(lines).strip()
 
 
-async def call_model(client, model: str, where: str, before: list[str], chosen: list[str], after: list[str]):
+async def call_model(client, model: str, where: str, before: list[str], chosen: list[str], after: list[str],
+                     english: bool = False):
     """Tek model çağrısı: (tercümeler, usage). Cevap numaralı satırlardır ("[1] …"); her numara bir kez ve sayı tam
     olmalı, yoksa `TranslationError` (cümleler kaymasın). Zorunlu araç çağrısı kullanılmaz: Sonnet 5.5 desteklemiyor."""
     response = await client.messages.create(
-        model=model, max_tokens=MAX_TOKENS, system=SYSTEM, output_config={"effort": EFFORT},
+        model=model, max_tokens=MAX_TOKENS, system=SYSTEM_EN if english else SYSTEM, output_config={"effort": EFFORT},
         messages=[{"role": "user", "content": prompt(where, before, chosen, after)}])
     text = "".join(getattr(b, "text", "") for b in response.content if getattr(b, "type", None) == "text")
     marks = list(NUMBERED.finditer(text))
@@ -154,10 +200,12 @@ async def call_model(client, model: str, where: str, before: list[str], chosen: 
         n = int(m.group(1))
         body = text[m.end():marks[i + 1].start() if i + 1 < len(marks) else len(text)].strip()
         if n in got or not 1 <= n <= len(chosen) or not body:
-            raise TranslationError("Tercüme tamamlanamadı, biraz sonra yeniden deneyin.")
+            raise TranslationError(_L("Tercüme tamamlanamadı, biraz sonra yeniden deneyin.",
+                                      "The translation could not be completed. Please try again shortly."))
         got[n] = " ".join(body.split())
     if len(got) != len(chosen):
-        raise TranslationError("Tercüme tamamlanamadı, biraz sonra yeniden deneyin.")
+        raise TranslationError(_L("Tercüme tamamlanamadı, biraz sonra yeniden deneyin.",
+                                  "The translation could not be completed. Please try again shortly."))
     return [got[i] for i in range(1, len(chosen) + 1)], response.usage
 
 
@@ -182,7 +230,7 @@ async def _passage(chat, lib: str, ident: str, context: int) -> dict:
     if lib == "risale":
         return await asyncio.to_thread(chat.library.passage, ident, context)
     if lib not in chat.libraries.available():
-        raise TranslationError("Bu kütüphane şu an açık değil.")
+        raise TranslationError(_L("Bu kütüphane şu an açık değil.", "This library is not open now."))
     body, error = await chat.libraries.call(lib, "get_passage", {"id": ident, "context": context})
     if error:
         raise LookupError(ident)
@@ -196,7 +244,7 @@ async def source(chat, lib: str, ids: list[str]) -> dict:
     if lib == "hadis":
         base = ids[0].split("#", 1)[0]
         if any(i.split("#", 1)[0] != base for i in ids):
-            raise TranslationError("Seçim tek rivayette olmalı.")
+            raise TranslationError(_L("Seçim tek rivayette olmalı.", "The selection must be within one report."))
         return await chat.libraries.text("hadis", base)
     if (ident := _run(ids)) is not None:
         passage = await _passage(chat, lib, ident, 2)
@@ -275,17 +323,18 @@ def refusal(store, who: str, need: int, limits: TranslationLimits, budget, unlim
     from risale_mcp.sohbet import guest_spent, spent
     today, month = spent(store, now)
     if month >= budget.monthly or today >= budget.daily:
-        return "Bugünlük tercüme yapılamıyor, yarın yeniden deneyin."
+        return _L("Bugünlük tercüme yapılamıyor, yarın yeniden deneyin.", "No more translations can be made today. Please try again tomorrow.")
     guest = who.startswith(GUEST_PREFIX)
     if guest and guest_spent(store, now) >= budget.guest_daily:
-        return "Hesap açmadan bugün yapılabilecek tercümeler doldu. Hesap açarak devam edebilirsiniz."
+        return _L("Hesap açmadan bugün yapılabilecek tercümeler doldu. Hesap açarak devam edebilirsiniz.", "The translations you can have today without an account are used up. Open an account to continue.")
     allowed = allowance(who, limits, unlimited)
     if allowed is not None and translated_today(store, who, now) + need > allowed:
         if guest:
-            return "Hesap açmadan bugün yapılabilecek tercümeler doldu. Hesap açarak devam edebilirsiniz."
+            return _L("Hesap açmadan bugün yapılabilecek tercümeler doldu. Hesap açarak devam edebilirsiniz.", "The translations you can have today without an account are used up. Open an account to continue.")
         left = max(0, allowed - translated_today(store, who, now))
-        return ("Bugünlük tercüme hakkınız doldu, yarın yeniden deneyebilirsiniz." if not left else
-                f"Bugün {left} cümle daha çevirebilirsiniz, daha kısa bir yer seçin.")
+        return (_L("Bugünlük tercüme hakkınız doldu, yarın yeniden deneyebilirsiniz.", "Your translations for today are used up. You can try again tomorrow.") if not left else
+                _L(f"Bugün {left} cümle daha çevirebilirsiniz, daha kısa bir yer seçin.",
+                   f"You can translate {left} more sentences today. Choose a shorter passage."))
     return None
 
 
@@ -303,7 +352,7 @@ class Translator:
         out = {}
         for s in rows:
             hit = self.store._run("SELECT text FROM translations WHERE lib = ? AND id = ? AND hash = ? AND version = ? "
-                                  "AND model = ?", (lib, s["id"], digest(s["text"]), PROMPT_VERSION, self.model))
+                                  "AND model = ?", (lib, s["id"], digest(s["text"]), version(), self.model))
             if hit:
                 out[s["id"]] = hit[0][0]
         return out
@@ -317,7 +366,7 @@ class Translator:
             chunk = ids[k:k + 500]
             for row in self.store._run(
                     f"SELECT id, hash, text, ts FROM translations WHERE lib = ? AND version = ? AND model = ? "
-                    f"AND id IN ({','.join('?' * len(chunk))})", (lib, PROMPT_VERSION, self.model, *chunk)):
+                    f"AND id IN ({','.join('?' * len(chunk))})", (lib, version(), self.model, *chunk)):
                 if row[0] not in out or row[3] > out[row[0]][2]:
                     out[row[0]] = (row[1], row[2], row[3])
         return {i: (h, t) for i, (h, t, _) in out.items()}
@@ -334,24 +383,25 @@ class Translator:
     async def translate(self, who: str, lib: str, ids: list[str], budget, unlimited=frozenset()) -> dict:
         """Okuyucunun seçtiği cümlelerin tercümesi: {translations: [{id, text}], label, note, published?}."""
         if lib not in LIBRARIES:
-            raise TranslationError("Bilinmeyen kütüphane.")
+            raise TranslationError(_L("Bilinmeyen kütüphane.", "Unknown library."))
         ids = [i for i in ids if isinstance(i, str)]
         if not ids or len(ids) > MAX_SENTENCES or not all(ID.match(i) for i in ids):
-            raise TranslationError(f"Bir seferde en çok {MAX_SENTENCES} cümle çevrilir.")
+            raise TranslationError(_L(f"Bir seferde en çok {MAX_SENTENCES} cümle çevrilir.",
+                                      f"At most {MAX_SENTENCES} sentences are translated at once."))
         try:
             passage = await source(self.chat, lib, ids)
         except TranslationError:
             raise
         except Exception as e:
-            raise TranslationError("Bu yerin metni bulunamadı.") from e
+            raise TranslationError(_L("Bu yerin metni bulunamadı.", "The text of this place was not found.")) from e
         sentences = passage["sentences"]
         order = [s["id"] for s in sentences]
         if not all(i in order for i in ids):
-            raise TranslationError("Seçilen cümleler bu yerde bulunamadı.")
+            raise TranslationError(_L("Seçilen cümleler bu yerde bulunamadı.", "The selected sentences were not found in this place."))
         wanted = set(ids)
         chosen = [s for s in sentences if s["id"] in wanted and arabic(s["text"])]
         if not chosen:
-            raise TranslationError("Seçilen yerde Arapça cümle yok.")
+            raise TranslationError(_L("Seçilen yerde Arapça cümle yok.", "There is no Arabic sentence in the selection."))
         lo, hi = order.index(chosen[0]["id"]), order.index(chosen[-1]["id"])
         if passage.get("scattered"):
             lo, hi = 0, len(sentences) - 1          # dağınık seçimde bağlam yok
@@ -368,20 +418,20 @@ class Translator:
         partial = len(keep) < len(chosen)
         chosen = keep
         if len(chosen) == 1 and chosen[0]["id"] not in hits and len(chosen[0]["text"]) > MAX_ONE:
-            raise TranslationError("Bu cümle bir seferde çevrilemeyecek kadar uzun.")
+            raise TranslationError(_L("Bu cümle bir seferde çevrilemeyecek kadar uzun.", "This sentence is too long to translate at once."))
         fresh = [s for s in chosen if s["id"] not in hits]
         if fresh:
             if message := refusal(self.store, who, len(fresh), self.limits, budget, unlimited):
                 raise TranslationError(message, limit=True, signup=who.startswith(GUEST_PREFIX))
             if who in self.busy:
-                raise TranslationError("Önceki tercüme sürüyor.")
+                raise TranslationError(_L("Önceki tercüme sürüyor.", "The previous translation is still running."))
             self.busy.add(who)
             try:
                 await self._fresh(who, lib, passage, sentences, lo, hi, fresh, hits)
             finally:
                 self.busy.discard(who)
         out = {"translations": [{"id": s["id"], "text": shown(hits[s["id"]])} for s in chosen],
-               "label": LABEL, "note": NOTE, "section_ref": passage.get("section_ref"), "partial": partial}
+               "label": label(), "note": _L(NOTE, NOTE_EN), "section_ref": passage.get("section_ref"), "partial": partial}
         if lib == "risale" and (pub := published(self.chat.checker, chosen[0]["id"])):
             out["published"] = pub
         return out
@@ -392,21 +442,21 @@ class Translator:
         try:
             texts, usage = await call_model(self.chat.client_for(self.model), self.model, passage.get("section_ref") or "",
                                             [s["text"] for s in sentences[:lo]], [s["text"] for s in fresh],
-                                            [s["text"] for s in sentences[hi + 1:]])
+                                            [s["text"] for s in sentences[hi + 1:]], english=version().endswith("-en"))
             tally.add(self.model, usage)
             now = time.time()
             for s, text in zip(fresh, texts):
                 hits[s["id"]] = text
                 self.store._run("INSERT OR REPLACE INTO translations (lib, id, hash, version, model, text, ts) "
                                 "VALUES (?, ?, ?, ?, ?, ?, ?)",
-                                (lib, s["id"], digest(s["text"]), PROMPT_VERSION, self.model, text, now))
+                                (lib, s["id"], digest(s["text"]), version(), self.model, text, now))
             outcome = OUTCOME
         except TranslationError:
             raise
         except Exception as e:
             import logging
             logging.warning("tercume: %s: %s", type(e).__name__, e)
-            raise TranslationError("Tercüme şu an yapılamadı, biraz sonra yeniden deneyin.") from e
+            raise TranslationError(_L("Tercüme şu an yapılamadı, biraz sonra yeniden deneyin.", "The translation could not be made now. Please try again shortly.")) from e
         finally:
             row = {"ts": time.time(), "email": who, "model": self.model, "rounds": tally.rounds, "tools": 0,
                    "input": tally.input, "output": tally.output, "cache_write": tally.cache_write,

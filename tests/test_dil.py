@@ -105,3 +105,23 @@ def test_chat_page_in_english():
     finally:
         dil.LANG.reset(token)
     assert kipler.public(True)[0]["title"] == "Otomatik"
+
+
+def test_server_texts_follow_page_language():
+    from risale_mcp import kutuphaneler, sohbet, tercume, yerler
+    system = "x " + sohbet.PAGE_LANGUAGE
+    page = {"listing": [{"id": "sozler/10", "ref": "Sözler › Onuncu Söz", "why": ["named", "words"], "words": 1200}],
+            "count": {"sentences": 2340, "places": 12}, "terms": ["haşir"], "query": "haşir"}
+    assert sohbet.status_line(None, "list_works", {}) == "Eserlerin listesine bakılıyor"
+    assert sohbet.page_language(system) == system and tercume.version() == tercume.PROMPT_VERSION
+    token = dil.LANG.set("en")
+    try:
+        assert sohbet.status_line(None, "list_works", {}) == "Looking at the list of works"
+        assert kutuphaneler.status_line("hadis", "search_hadith", {"query": "niyet"}).startswith("Searching the hadith")
+        assert sohbet.page_language(system).endswith("the page's language, English.")
+        assert tercume.version() == tercume.PROMPT_VERSION + "-en" and tercume.label() == "AI translation"
+        block = yerler.block(page, None, lambda _: False)
+        assert "Places where the topic is treated" in block and "words in 1,200 sentences" in block
+        assert sohbet.L(*sohbet.CHECKING).startswith("Checking")
+    finally:
+        dil.LANG.reset(token)

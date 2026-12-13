@@ -21,29 +21,39 @@ import json
 import re
 
 from risale_mcp import normalize
+from risale_mcp.dil import L, en
 from risale_mcp.search import _PROCLITICS, has_arabic
 
 LIBRARY_ORDER = ("tefsir", "hadis", "klasik")
 WHY_RISALE = {"named": "adıyla", "heading": "başlıkta", "meaning": "anlamca yakın"}
+WHY_RISALE_EN = {"named": "by name", "heading": "in a heading", "meaning": "close in meaning"}
 NOTE = ("Sıra okumaya yardımdır, hüküm değildir. Kelime sayıları kelimeye göredir, aynı harflerle yazılan başka "
         "kelimeler de girmiş olabilir. Bu konuşmada okunan yerler işaretli.")
+NOTE_EN = ("The order is an aid to reading, not a judgement. Word counts go by the word: other words spelled with the "
+           "same letters may be included. The places read in this conversation are marked.")
 PLACE_WORD = {"tefsir": "âyet", "hadis": "rivayet", "klasik": "bölüm"}
+PLACE_WORD_EN = {"tefsir": "verses", "hadis": "reports", "klasik": "sections"}
+# S13.20: İngilizce sayfada listelerin başlıkları
+LIST_TITLES = {"tefsir": ("Tefsirlerde, âyetler", "In the tafsirs, verses"),
+               "hadis": ("Hadis kitaplarında, rivayetler", "In the hadith collections, reports"),
+               "klasik": ("Klasik eserlerde, bölümler", "In the classical works, sections")}
 _TOKEN = re.compile(r"\w+")
 
 
 def _number(n: int) -> str:
-    return f"{n:,}".replace(",", ".")
+    return f"{n:,}" if en() else f"{n:,}".replace(",", ".")
 
 
 def _why_words(n: int) -> str:
-    return f"{_number(n)} cümlede kelime"
+    return L(f"{_number(n)} cümlede kelime", f"words in {_number(n)} sentences")
 
 
 def risale_list(page: dict, count: dict | None, terms: list[str], read) -> dict | None:
     """Taramanın dosyasından (`listing`) Risale'nin listesi."""
     rows = []
     for c in page.get("listing") or []:
-        why = [WHY_RISALE[w] if w != "words" else _why_words(c.get("words") or 0) for w in c.get("why") or []]
+        why = [L(WHY_RISALE[w], WHY_RISALE_EN[w]) if w != "words" else _why_words(c.get("words") or 0)
+               for w in c.get("why") or []]
         works = []
         for x in c.get("also_in") or []:
             work = x["ref"].split(" › ")[0]
@@ -51,7 +61,7 @@ def risale_list(page: dict, count: dict | None, terms: list[str], read) -> dict 
                 works.append(work)
         row = {"id": c["id"], "ref": c["ref"], "why": why, "read": bool(read(c["id"]))}
         if works:
-            row["also"] = f"{', '.join(works)}'ta da"
+            row["also"] = L(f"{', '.join(works)}'ta da", f"also in {', '.join(works)}")
         if c.get("closest"):
             row["closest"] = c["closest"]
         rows.append(row)
@@ -60,29 +70,31 @@ def risale_list(page: dict, count: dict | None, terms: list[str], read) -> dict 
     count = count or {}
     summary = []
     if terms:
-        summary.append("kelimeler: " + ", ".join(terms))
+        summary.append(L("kelimeler: ", "words: ") + ", ".join(terms))
     if count.get("sentences"):
-        summary.append(f"kelimeler {_number(count['sentences'])} cümlede, {_number(count.get('places', 0))} yerde geçiyor")
-    return {"lib": "risale", "title": "Risale-i Nur'da", "summary": " · ".join(summary), "query": page.get("query"),
+        summary.append(L(f"kelimeler {_number(count['sentences'])} cümlede, {_number(count.get('places', 0))} yerde geçiyor",
+                         f"the words occur in {_number(count['sentences'])} sentences, "
+                         f"{_number(count.get('places', 0))} places"))
+    return {"lib": "risale", "title": L("Risale-i Nur'da", "In the Risale-i Nur"), "summary": " · ".join(summary), "query": page.get("query"),
             "kind": "place", "rows": rows, "total": max(page.get("listing_total") or 0, len(rows))}
 
 
 def library_list(k: str, part: dict, read) -> dict | None:
     """Öbür kütüphanenin listesi (`tarama_kutuphaneler`'in `_all`'ı)."""
-    from risale_mcp.tarama_kutuphaneler import TITLES, UNITS, by_work_line
+    from risale_mcp.tarama_kutuphaneler import by_work_line, title_of, unit_of
     rows = []
     for r in part.get("rows") or []:
         why = []
         if k == "tefsir":
-            why.append(f"{r.get('works', 0)} tefsir")
+            why.append(L(f"{r.get('works', 0)} tefsir", f"{r.get('works', 0)} tafsirs"))
             if r.get("sentences"):
                 why.append(_why_words(r["sentences"]))
             if "phrase" in (r.get("why") or []):
-                why.append("ifadeyle")
+                why.append(L("ifadeyle", "by the phrase"))
         elif k == "klasik" and r.get("sentences"):
             why.append(_why_words(r["sentences"]))
         if "meaning" in (r.get("why") or []):
-            why.append("anlamca yakın")
+            why.append(L("anlamca yakın", "close in meaning"))
         ids = [f"tefsir:{u}" for u in r.get("units") or []] or [r.get("id")]   # tefsirin birimleri öneksiz gelir
         row = {"ref": r.get("ref") or r.get("id"), "why": why, "read": any(read(i) for i in ids if i)}
         if k == "tefsir":
@@ -95,13 +107,12 @@ def library_list(k: str, part: dict, read) -> dict | None:
     summary = []                         # Arapça kelimeler ayrı alanda (`words`): sayfa onları ayrı yön kutusunda gösterir
     if part.get("total"):
         detail = by_work_line(k, part.get("by_work") or {}, part.get("labels"))
-        summary.append(f"{_number(part['total'])} {UNITS[k]}" + (f" ({detail})" if detail else ""))
-    title = {"tefsir": "Tefsirlerde, âyetler", "hadis": "Hadis kitaplarında, rivayetler",
-             "klasik": "Klasik eserlerde, bölümler"}[k]
+        summary.append(f"{_number(part['total'])} {unit_of(k)}" + (f" ({detail})" if detail else ""))
+    title = L(*LIST_TITLES[k])
     return {"lib": k, "title": title, "summary": " · ".join(summary), "words": part.get("words") or [],
             "query": part.get("query"),
             "kind": "verse" if k == "tefsir" else "report" if k == "hadis" else "place", "rows": rows,
-            "total": max(part.get("places_total") or 0, len(rows)), "label": TITLES[k]}
+            "total": max(part.get("places_total") or 0, len(rows)), "label": title_of(k)}
 
 
 def block(page: dict | None, libraries: dict | None, read) -> str:
@@ -114,10 +125,10 @@ def block(page: dict | None, libraries: dict | None, read) -> str:
         return ""
     parts = []
     for x in lists:
-        word = PLACE_WORD.get(x["lib"], "yer")
+        word = L(PLACE_WORD.get(x["lib"], "yer"), PLACE_WORD_EN.get(x["lib"], "places"))
         parts.append(f"{x.get('label', x['title']).split(',')[0]} {_number(x['total'])} {word}")
-    title = "Konunun geçtiği yerler: " + " · ".join(parts)
-    data = {"v": 1, "title": title, "note": NOTE, "lists": lists}
+    title = L("Konunun geçtiği yerler: ", "Places where the topic is treated: ") + " · ".join(parts)
+    data = {"v": 1, "title": title, "note": L(NOTE, NOTE_EN), "lists": lists}
     return ":::yerler\n" + json.dumps(data, ensure_ascii=False, separators=(",", ":")) + "\n:::"
 
 
