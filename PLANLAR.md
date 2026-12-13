@@ -83,12 +83,10 @@ Sıra kullanıcının kararıdır. Sıranın ve "Sıradaki"nin tarihli geçmiş 
 süren**. Biten adım buraya yazılmaz ("Son adım", "Önceki adım" yok): "Biten"e tek satır, ayrıntısı `KAYIT.md`'ye.
 Haber ve kararlar ilgili işin maddesine ya da "Bekleyen"e yazılır. `tests/test_planlar.py` denetler. Eski notlar
 `KAYIT.md` › "Sıradaki'nin notları".
-- **Şu an: S28.10** (S28'in son adımı: dört eklentinin iki dizinde de listede olduğunu duyuran Yenilikler yazısı
-  taslakta, kullanıcı okuyacak). S28.4–S28.9 yayında (2026-12-12 ve 13). Sıra (2026-12-11):
-  B22 (bitti) → S26 (bitti) → S24 (bitti) → S27 (bitti) → S13.19.6 (bitti) → S25 (2026-12-12 kalktı, "Dondurulan") →
-  S28. E8 "Sonra"da.
-- **Kullanıcıdan beklenen:** S28.10'un Yenilikler yazısı (`yenilikler/2026-12-13-claude-ve-chatgpt-listesi`) okunup
-  yayımlanır (`python3 scripts/site-uret.py yayinla yenilikler/<ad> --gonder`).
+- **Şu an:** S28 bitti (2026-12-13, son adım S28.10 yayında `39a2b91`). Sıradaki B20 (sonraki turlar kullanıcı
+  isteyince). Sıra (2026-12-11): B22 (bitti) → S26 (bitti) → S24 (bitti) → S27 (bitti) → S13.19.6 (bitti) → S25
+  (2026-12-12 kalktı, "Dondurulan") → S28 (bitti). E8 "Sonra"da.
+- **Kullanıcıdan beklenen:** Instagram profil resmi hesaba yüklenir (`packaging/sosyal/profil-1080.png`, S28.6).
 - **Tarihli hatırlatmalar:** ≈2026-12-02 sohbet denemesinin sonu: `sohbet usage` ve `geri-bildirim --days 7`
   (sunucuda `.venv/bin/python -m risale_mcp.sohbet …`; başlangıç kaydı
   `data/interim/sohbet/deneme-baslangic-20261125.md`), kullanımdan öğrenmenin ilk turu ("Yön"). ≈2026-12-04 e-posta
@@ -99,106 +97,10 @@ Haber ve kararlar ilgili işin maddesine ya da "Bekleyen"e yazılır. `tests/tes
 
 | Sıra | Kimlik | İş | Eski adı |
 |---:|---|---|---|
-| 1 | S28 | Sitelerin baştan yenilenmesi: görsel kimlik ve tasarım (ilk alt adım S28.1: brief'i netleştirmek) | |
-| 2 | B20 | DeepSeek ile okuma turları (B16'nın düzeni, yalnız sohbet yolu; Tur 1–2 yayında 2026-12-07, sonraki turlar kullanıcı isteyince) | |
-| 3 | S13.20 | Arapça ve İngilizce arayüz (İngilizcesi E8'i beklemez, Arapçası E8'den sonra) | S13 (10) |
-| 4 | B12 | Anlamsal dizinin bellekteki Python yapılarını sıkıştırmak (sunucunun belleği daralırsa öne alınır) | |
+| 1 | B20 | DeepSeek ile okuma turları (B16'nın düzeni, yalnız sohbet yolu; Tur 1–2 yayında 2026-12-07, sonraki turlar kullanıcı isteyince) | |
+| 2 | S13.20 | Arapça ve İngilizce arayüz (İngilizcesi E8'i beklemez, Arapçası E8'den sonra) | S13 (10) |
+| 3 | B12 | Anlamsal dizinin bellekteki Python yapılarını sıkıştırmak (sunucunun belleği daralırsa öne alınır) | |
 
-- S28 **Sitelerin baştan yenilenmesi: görsel kimlik ve tasarım** (kullanıcının kararları, 2026-12-11 ve 12). Kullanıcı ve
-  Claude yürütür (2026-12-12: tasarımcı arkadaş yoğun, büyük ihtimalle katılamayacak). Kapsam bütün siteler:
-  ayinedar.org, chat., read., lab., connect. Logo yeni yönlerden sıfırdan çizilir (bugünkü kemerli ayna ve kitap
-  simgesi, renkler ve dört tema bağlayıcı değil). Brief: Claude Docs
-  "Ayinedar – Logo ve Görsel Kimlik Brief'i". Brief'teki "bir dellal gibi kaynakları tanıtıyor" kalır (kullanıcının
-  kararı: Risale-i Nur'un ve Peygamber Efendimiz'in (asm) dellâllığı ayrı, bu da bir nevi dellâllık); "Kur'ân'ın
-  âyinedârı" denmez kuralı yerinde.
-  - S28.1 **Brief'i netleştirmek** (bitti, 2026-12-12; kararlar brief'te ve `KAYIT.md` › S28.1).
-  - S28.2 **Logo, simge, palet, yazı tipleri** (bitti, 2026-12-12; seçilenler `secilen/`): Claude SVG'yi elle çizer (resim üreten model yok), kullanıcı seçer.
-    Tuval `claude.ai/artifact/MgCyXb3jcwEfNsCRBPcsRT`, çizimler ve betikler `data/interim/ayinedar-logo/s28-16px/`.
-    **Simge seçildi** (2026-12-12, on turdan sonra): "kalem güneşi ve nokta", yedi kitap, kapaklarda ortalı iki satır
-    yazı, ortada paletten bağımsız gümüş ayna (`tur10/`, `yedi`; ayrıntı `KAYIT.md` › S28.2). **Palet seçildi:** dört
-    turdan sonra "Kum ve zeytin" (`palet4/`). **Yazı tipleri seçildi:** ad Fraunces, cevap metni Literata, arayüz ve
-    site Inter, Arapça Scheherazade New (`yazi/`, `site/`). **Yatay logo seçildi:** Fraunces küçük metin boyu çizimi
-    (`yatay/`, `secilen`).
-  - S28.3 Ortak tasarım sistemi: bugün `site/style.css`, `ayinedar.css`, `sohbet.css` ve `oku-app.html`'nin satır içi
-    stili ayrı; renk ve yazı tipi değişkenleri tek yerde. **İlk sürüm (2026-12-12):** `src/risale_mcp/tasarim.py` tek
-    kaynak, `tasarim/` (ayinedar.css, küçültülmüş yazı tipleri, saydam logo SVG'leri, ornek.html), `tests/test_tasarim.py`.
-    Saydam logo yapıldı (kullanıcı "önemli" dedi; S28.5'in favicon ve paylaşım resimleri bu SVG'lerden). **Bitti**
-    (2026-12-12, kullanıcı inceleme sayfasını onayladı).
-  - S28.4 Sitelere uygulama (**bitti**, 2026-12-12, kullanıcı onayladı): çatı, sohbet, connect., read., lab. **Yalnız logo, renkler (açık ve koyu) ve yazı
-    tipleri** (kullanıcının kararı, 2026-12-12): düzen ve tasarım değişikliği S28.7'de. Sohbetin sepya ve zümrüt
-    temaları sonra (kullanıcı: "temaları sonra yaparız, şu anda temellere odaklanalım"), S28.4'te oldukları gibi kalır.
-    **Çatı ve connect. yapıldı** (yerelde, yayımlanmadı): `style.css` renkleri `--ay-*`'a bağlı, gövde Inter, örnek
-    cevaplar Literata, Arapça ortak yazı tipiyle, menü ve ana sayfada yeni simge; `site-uret.py` `tasarim/`'ı iki
-    sitenin `/tasarim/`'ine kopyalar. connect.'in simgesi ve iki sitenin sekme simgeleri S28.5'e kaldı (connect.'inki
-    bağlayıcı simgesi). **Sohbet yapıldı** (yerelde): `sohbet.css` açık ve koyu `--ay-*`'a bağlı, sepya ve zümrüt
-    kendi renkleriyle (ortak stil sepyayı açık, zümrüdü koyu sayar), giriş, tanıtım ve belge sayfaları da; Arapça ve
-    Kur'ân metni eski boyunda (%125); yeni konuşmanın ayna figürlerinin (S13.23.4) yerinde simge. **Okuma platformu
-    ve masa yapıldı** (yerelde): `oku-app.html`, `oku-usul.html`, masa şablonu ve D5 sayfalarının stili temel
-    renklerde `--ay-*`, yazı tipleri ortak (`oku-veri.py` `tasarim/`'ı platforma kopyalar, masa `oku/tasarim/`'den
-    alır); işlev renkleri (yapay zekâ mor, kaynak mavi, vurgu sarı) S28.7'ye kaldı. Girişin (`site_auth.py`) renkleri
-    paletten, yazı tipi sistemin (giriş sayfası girişin arkasındaki dosyaları yükleyemez). **Yayında** (2026-12-12:
-    `site`, `risale-kod`, `taslak`; platform, masa, giriş ve deneyler elle kurulup gönderildi).
-  - S28.5 Simgeler ve paylaşım resimleri: favicon, PWA simgeleri; eklenti ve dizin simgeleri dizin başvuruları
-    sonuçlanınca ("Sonra" › "Eklentilerin tam taşınması"). **Yapıldı** (2026-12-12, kullanıcının seçimleri: sekmede
-    zeminsiz simge, ICO ve uygulama simgeleri kum zeminli, paylaşım kartı koyu zeytin, tarayıcı çubuğu sayfanın zemini;
-    `4363bf7`, ayrıntı `KAYIT.md`). Çatıda ve sohbette, read. ve lab. simgeyi çatıdan alır. connect.'e dokunulmadı.
-    **Yayında** (2026-12-12, `0c0430f`; sohbetin genel sayfası baş satırlarını iki kez yazıyordu, düzeldi).
-  - S28.6 Instagram profil resmi (kullanıcının kararı, 2026-12-12: logo yeter, şablonlar "Sonra"ya). **Yapıldı**:
-    `packaging/sosyal/profil-1080.png`, kum zeminli kare, çizim daire kırpmasının içinde (`tasarim.icons()`
-    `profil-kum.svg`, `scripts/ikon-ayinedar.sh`). Kalan: kullanıcı hesaba yükler.
-  - S28.7 Sitelerin tasarımında değişiklikler (kullanıcının isteği, 2026-12-12): logo, tema ve yazı tipleri
-    uygulandıktan sonra (S28.4'ün ardından); sohbetin ek temaları (sepya, zümrüt) da burada konuşulur. Yeni
-    konuşmanın karşılama figürü de burada (S28.4'te ayna figürlerinin yerine simge kondu, kullanıcı: "şimdilik uygun").
-    Kullanıcının istekleri (2026-12-13): daha profesyonel görünüm. Baş bölümde ad ve logo yerine tanıtım ve ürünün
-    kendisi, ölçülü hareket, daha kısa sayfa, paletin renkleri daha çok. Önerilenlerin hepsi kabul: menü tek satır
-    ve telefonda açılır, geniş ızgara, tutarlı kartlar, ürün görüntüsü, sütunlu alt bilgi, tekrarsız ve savunmasız
-    dil, örnek cevap sabit çerçevede "Cevabın tamamı" ile (kısaltılmadan). Sıra: önce çatının ana sayfası için
-    taslaklar, seçilince alt sayfalar ve connect., en son sohbetin temaları ve işlev renkleri. İlk taslaklar (A kum
-    ve zeytin, B koyu zeytin ve altın, C kütüphane renkleri): `claude.ai/artifact/1VqYnPeCbxvTbEcXukw1b4`.
-    Kullanıcı önce paleti sordu (2026-12-13): az renk kalır, canlılık koyu ve açık alanlardan, ikinci ana renk yok,
-    tek vurgu kil (altın uyarı rengiyle çakışır), hata kırmızısı kilden ayrılır, projeler aynı paletle. Kil panosu
-    (açık kil `#a84c29`, koyu `#e48e66`, zemini `#f8ece4`/`#3a2a1e`, yeni hata `#9b1c31`/`#f08a9a`):
-    `claude.ai/artifact/WHYGnvk9ZFNJFgNBYT1JpR`. Kullanıcı kili sevmedi (2026-12-13): palet bugünkü gibi kalır, yeni
-    renk yok. Kütüphanelere renk verme işi tasarım adımından sonra. Aynı panoya bugünkü paletle üç yeni yön kondu
-    (D yayın: ortalı başlık, kartsız, çizgili ve numaralı bölümler; E gece: koyu zeytin sayfa, kâğıt pencere, tek kum
-    bandı; F simge ve tur: canlanan logo, sekmeli ürün turu; A karşılaştırma için kaldı, B ve C kalktı). Kullanıcının
-    istekleriyle G (A'nın düzeni) ve H (D'nin düzeni): F'nin canlanan logosu Nasıl çalışır'da solda, sonra yavaşça
-    döner, sağda kısa metin; baş bölümde E'nin hafif yeşil parıltısı; Nasıl çalışır ve Neye güvenebilirsiniz bandı
-    koyu temada koyu yeşil, açık temada açık yeşil. Kullanıcı G'yi seçti (2026-12-13, ufak değişiklikler sonra
-    konuşulacak). Alt sayfa taslakları G'nin çerçevesiyle, her sayfa türünden bir örnek, içerik bugünkü sayfalardan
-    olduğu gibi: `claude.ai/artifact/Y9xNqWMc8nxuzdumC4hd98`; connect.'in menüdeki adı ("Âyinedâr · Eklentiler")
-    öneri. Kullanıcı düzeni onayladı, connect.'in adı "Âyinedâr · Eklentiler" (2026-12-13). **Uygulandı ve yayında**
-    (2026-12-13, üç adım, her birinde kullanıcı önizlemeyi onayladı; ayrıntı `KAYIT.md` › S28.7): iki sitenin çerçevesi
-    ve alt sayfaları, ayinedar.org ana sayfası (G), connect. ana sayfası. Kalanlar: kütüphanelere renk, sohbetin
-    temaları (sepya, zümrüt) ve işlev renkleri, karşılama figürü (G'nin küçük değişiklikleri S28.8'e ayrıldı).
-    connect.'in sekme başlıkları, `og:site_name` ve paylaşım kartı da "Âyinedâr · Eklentiler" oldu (kullanıcının
-    kararı, 2026-12-13; İngilizcede "Âyinedâr · Connectors"; ayrıntı `KAYIT.md` › S28.7).
-  - S28.8 **G'nin küçük değişiklikleri ve sohbetin yeni görünümü** (kullanıcının kararları, 2026-12-13: "biraz
-    uzayabilir, S28.8 olarak ele alalım"). Ana sayfanın on maddesi yapıldı (dalda `53aab76`; saydam sekme simgesi,
-    kaydırdıkça ilerleyen örnek sohbet, aynanın çevresinde dönen kitaplar, başlıklarda Literata'nın "j"si, anlamlı
-    çizimli üç renkli proje kartları, kısa güvence maddeleri), sohbetle birlikte yayımlanacak. Sohbet: amaç daha
-    profesyonel görünüm. Onaylanan yön: tek parça soru kutusu (seçenekler içinde), üst bant kalkar (hesap önerisi sol
-    panelin altında; hesapsız hak dolunca cevabın altındaki iletinin yanında "Hesap oluşturun"), Kaynaklar paneli cevap
-    gelince açılır, tanıtım turu ilk cevaptan sonra, sabit tek başlık ve kategorisiz dört örnek, kaynaklar kart,
-    telefonda tek satır üst çubuk. Temalar (sepya, zümrüt) ve işlev renkleri de bu adımda. Örnek alınan ürün yok.
-    Taslak panosu: `claude.ai/artifact/7eHFvz2saftR6s9ocpC6h7`; kullanıcı "gayet başarılı" dedi, temalar kaldı,
-    işlev renklerinde A (paletin içinde, yeni renk yok). Sohbet uygulandı (dalda `ae842be`; ayrıntı `KAYIT.md` ›
-    S28.8). **Yayında** (2026-12-13, `bfa275a`; kullanıcı "uygun, mastera al ve yayınla"). Diğer sayfaların küçük
-    değişikliklerini kullanıcı sonra söyleyecek.
-  - S28.9 **Eklentiler sitesi** (kullanıcının dokuz maddesi, 2026-12-13): Claude'da ve ChatGPT'de dört eklenti de
-    dizinde (Claude eklentisi, plugin, henüz değil; S4.7), kurulum sayfaları, eklenti sayfaları ve belgeler dizinden
-    ekleme yoluyla, elle ekleme adımları kalktı. Girişin yeni metni (kullanıcı onayladı), tek "Yapay zekânıza ekleyin"
-    düğmesi, "Gemini yakında" kalktı, menülerde çatı ile eklentiler arası bağlantı, ayinedar.org girişinde ikincil
-    bağlantı, sekme simgesi saydam. Yeni örnek dört eklentiyle (claude -p, Opus 5.5, canlı eklentiler ve proje
-    talimatı; kullanıcının önerisi), karşılaştırma Risale-i Nur sayfasına taşındı. **Yayında** (2026-12-13, `8fc447d`;
-    kullanıcı "mastera al ve yayınla"). Ayrıntı `KAYIT.md` › S28.9.
-  - S28.10 **Kapanış** (kullanıcının kararları, 2026-12-13): kütüphanelere renk verilmez, öbür sayfaların küçük
-    değişiklikleri bitti (diğer sitelerde değişecek bir şey yok), read. ve lab.'a arayüz değişikliği yapılmaz. Son iş
-    dört eklentinin Claude'un ve ChatGPT'nin listesinde olduğunu duyuran kısa Yenilikler yazısı (taslakta). Okunmayı
-    bekleyen dört eski taslak (`arapca-metnin-turkcesi`, `eski-kelimelerin-anlami`, `konunun-gectigi-yerler`,
-    `siyer-ve-fikih`) yayımlanmayacak (kullanıcının kararı), silindi. Gerekirse git geçmişinden geri alınır. S28'den
-    geriye yalnız başka işlere bağlı olanlar kalır: "Eklentilerin tam taşınması" (S4.7'yi bekler), Instagram profil
-    resminin hesaba yüklenmesi (kullanıcıda), Instagram şablonları ("Sonra").
 - B20 **DeepSeek ile okuma turları** (kullanıcının kararları, 2026-12-06 ve 2026-12-07): B16'nın gece düzeni,
   yalnız sohbet yolu (`sohbet dene`, DeepSeek V4.1 Flash), her turda 5 konuşma × 5 soru. Sorular
   `tests/golden/b20_turlar.json`, dosyalar `data/interim/b20/tur-0N/`, kararlar `data/interim/b20/gece-20261207/kararlar.md`.
@@ -568,6 +470,9 @@ Kod, veri ve belgeler yerinde durur; ileride bir heyet çıkarsa altyapı hazır
   Ölçüt: çizelgeyle V3 gizlenen metnin nüktelerinden daha çoğunu yakalıyor mu.
 ## Biten (özet)
 
+- S28 Sitelerin baştan yenilenmesi (2026-12-13, kullanıcının kararıyla kapandı): logo, palet, yazı tipleri, ortak tasarım
+  sistemi, simgeler, iki sitenin ve sohbetin yeni görünümü, eklentiler sitesi, son olarak dizin duyurusu. Kalan ve
+  başka işe bağlı olanlar maddesinde (S28.10). Ayrıntı `KAYIT.md` › S28.1–S28.10.
 - S4.1 ve S4.3 Dizinler (kullanıcı bildirdi, 2026-12-13): OpenAI'de Classical Islamic Library de kabul edildi, Claude'da
   Risale-i Nur Library kabul edildi; dört eklenti iki dizinde de listede. Ayrıntı `docs/s4-dizin-basvurulari.md`.
 - S13.19.6 Cevabın uzunluğu (2026-12-12, yayında 65e1e23 ve 2b7a418, `sohbet`): sayfada herkese `Özlü · Ayrıntılı`,
