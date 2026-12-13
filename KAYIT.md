@@ -1402,6 +1402,48 @@ Ad uydurulmaz, karşılığı bulunmayan ad aslıyla kalır. Ayrıntı `ingilizc
   yayında beklenen fark çıkmamalı.
 - Denetim: testlerin tamamı 1179 geçti (yeni `tests/test_ingilizce_adlar.py`).
 
+**S13.20: İngilizce sayfada Risale'nin Türkçesi de çevrilir** (2026-12-14; kullanıcının isteği: "sohbet edilen dil
+türkçe değilse risale-i nur alıntılarına da diğer kaynaklara olduğu gibi yapay zeka tercümesi eklensin").
+- Cevabın içinde bu zaten oluyor: Türkçe olmayan cevapta Türkçe alıntının ardından "AI translation:" satırı talimatta
+  (S13.20 taraması, yayında `b617919`). Yerelde iki İngilizce soruda bütün Türkçe alıntılar tercümeli geldi.
+- Eksik Kaynaklar panelindeydi. "Translate" yalnız Arapça cümlelerde çıkıyordu. Şimdi İngilizce sayfada panelin her
+  cümlesi çevrilebilir (`tercume.translatable`): Risale'nin Türkçesi, Elmalılı. Seçimde Türkçe cümle varsa istem
+  `SYSTEM_EN_TURKISH`: Risale'nin dili, içindeki Arapça yerinde ve yalnız alıntılandığı kadar, yayımlanmış tercüme
+  ezberden yazılmaz. Önbellek, damga, günlük hak ve not aynı. Türkçe sayfa değişmedi (yalnız Arapça).
+- Rehberin İngilizce adımı ve iki gizlilik sayfası: İngilizce sayfada Türkçe cümlelerin metni de çeviri için
+  Anthropic'e gider.
+- `tercume cevir … --dil en` terminalden İngilizce tercüme. Sözler › Onbirinci Pencere'nin 4 cümlesi Haiku ile
+  1,7 sn, ≈0,0002 $.
+- Denetim: testlerin tamamı 1180 geçti.
+
+**S13.20: sitelerde de dil tarayıcıdan** (2026-12-14; kullanıcının isteği: "bu dili tarayıcıdan alma işini bütün
+sayfaların yapmasını istiyorum"). Ayrıntı `scripts/site-uret.py` › `lang_redirect`.
+- Siteler statik olduğu için seçim sayfanın başında yapılıyor. İngilizce karşılığı olan Türkçe sayfaya
+  (`connect.ayinedar.org`/`risalemcp.com`'un 11 sayfası, çatının ana sayfası, kütüphane, gizlilik, şartlar) temanın
+  satırının ardına bir satır yazılıyor. Okuyucu dil seçmediyse ve tarayıcının ilk dili Türkçe değilse `hreflang`
+  karşılığına gidiyor, adresin sorgusu ve `#` kısmı korunuyor. İngilizce sayfalar yönlendirmiyor (sohbetteki gibi
+  `/en/` her zaman İngilizce). Botlar yönlendirilmiyor.
+- Karşılığı olmayan sayfa yönlendirmiyor: Yenilikler, Çalışmalar, çatının belgeleri ve 404 (bunların `hreflang`'ı
+  yalnız İngilizce ana sayfayı gösteriyordu, okuyucu içeriği kaybederdi). Okuma platformu ve masa yalnız Türkçe.
+- TR/EN düğmesi seçimi `localStorage.dil`'e yazıyor (`site.js`). Sohbetin seçimi ayrı (kendi çerezi).
+  `ASSET_VERSION` 22. Dört gizlilik sayfasına bir cümle: dil tarayıcının ayarından, düğmenin seçimi yalnız tarayıcıda.
+- Denetim: satır `node`'da dokuz durumla denendi (Türkçe, Almanca, İngilizce, dil bilgisi yok, iki seçim, Googlebot).
+  `tests/test_site_uret.py` hangi sayfaların satır taşıdığını kilitliyor.
+
+**S13.20: sohbetle sitelerin dil seçimi ortak** (2026-12-14; kullanıcının kararı: "birleştir"). Ayrıntı `dil.py`
+başında.
+- Seçim tek bir `dil` çerezinde, `ayinedar.org` altında alan adının tamamında (`Domain=ayinedar.org; Path=/`).
+  Sohbetin Ayarlar › Dil'i ve sitelerin TR/EN düğmesi ona yazar, sitelerin başındaki satır onu okur. "Tarayıcıya
+  göre" her yerde siler. Örnek: yurt dışındaki Türk okuyucu ana sayfada "TR"ye basınca sohbet de Türkçe açılır.
+- Sohbetin eski, yalnız kendine ait çerezi her yazışta siliniyor. Çerezi olan okuyucunun sayfa yanıtında çerez ortak
+  biçimde yeniden yazılıyor (aynı adlı iki çerez kalmasın, tarayıcının hangisini önce göndereceği belli değil).
+- `risalemcp.com` ayrı alan adı: orada çerez yalnız o sitenin. Yerel geliştirmede sohbetin çerezi eskisi gibi.
+- Gizlilik sayfaları: sitelerin "çerez yok" cümleleri "çerez yalnız dil seçimi için" oldu (çatının ve eklenti
+  tanıtımının ikişer sayfası, açıklama ve Open Graph dahil). Sohbetin iki sayfası çerezin ortak olduğunu söylüyor.
+  `ASSET_VERSION` 23.
+- Denetim: testlerin tamamı 1181 geçti (yeni `test_language_cookie_shared_with_ayinedar_sites`). Sitenin satırı
+  `node`'da yedi çerez durumuyla denendi.
+
 **B20 kapandı** (2026-12-13, kullanıcının kararı: önceki turlarla sunucu tarafındaki hatalar çok azaldı). Tur 1–2'de
 50 cevapta yanlış bilgi çıkmamıştı, "Yön" (2026-12-11) cevapların geliştirilmesini arka plana almıştı. Yeni tur
 gerekirse açılır. Turlardan bağımsız iki veri hatası "Sonra"ya ayrı madde oldu (İbn Kesîr'in Sîre'sindeki 13 başlık,

@@ -92,7 +92,7 @@ IMAGE = "/img/paylasim.png"                # iki sitede de aynı yolda, ayrı re
 SHARED = ("style.css", "site.js", "fonts/naskh.woff2")   # site/'tan çatıya kopyalanır
 TASARIM = ROOT / "tasarim"                # S28.4: ortak tasarım (risale_mcp.tasarim üretir); iki sitenin /tasarim/'ine
 SOHBET_ASSETS = ROOT / "src" / "risale_mcp" / "sohbet_assets"   # sohbet de aynı kopyayı sunar (static/tasarim/)
-ASSET_VERSION = 21                      # style.css ve site.js sürümü (sayfalardaki ?v=N ile aynı tutulur)
+ASSET_VERSION = 23                      # style.css ve site.js sürümü (sayfalardaki ?v=N ile aynı tutulur)
 MONTHS = ("Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık")
 STATUSES = ("taslak", "yayinda")
 
@@ -768,6 +768,33 @@ CONNECT_ICONS = ('<link rel="icon" href="/favicon.ico" sizes="32x32">\n'
                  '<link rel="apple-touch-icon" href="/icon.png">')
 
 
+# S13.20 (kullanıcının isteği, 2026-12-14: "dili tarayıcıdan alma işini bütün sayfaların yapmasını istiyorum"): sohbet
+# gibi. Türkçe sayfanın öbür dildeki karşılığı (`hreflang="en"`) varsa başında küçük bir satır: okuyucu dil seçmediyse
+# ve tarayıcının ilk dili Türkçe değilse İngilizce karşılığa gider. Seçim sohbetle ortak `dil` çerezindedir
+# (kullanıcının kararı, 2026-12-14; `ayinedar.org` altında alan adının tamamında; TR/EN düğmesi `site.js`'te yazar,
+# sohbetin Ayarlar › Dil'i de; ayrıntı `src/risale_mcp/dil.py` başında). İngilizce sayfalar yönlendirmez (`/en/` adresi her zaman İngilizce, sohbetteki gibi). Botlar yönlendirilmez
+# (`dil.BOT` ile aynı). Karşılığı olmayan sayfa (Yenilikler, Çalışmalar) Türkçe kalır.
+LANG_BOT = "bot|crawl|spider|slurp|facebookexternalhit|embedly|preview|lighthouse"
+LANG_SCRIPT = re.compile(r'<script data-dil>.*?</script>\n?', re.S)
+THEME_SCRIPT = re.compile(r'<script>try\{var t=localStorage\.getItem\("theme"\).*?</script>\n?', re.S)
+
+
+def lang_redirect(text: str, en_href: str | None) -> str:
+    """Türkçe sayfanın başındaki dil satırı (temanın satırının ardında); karşılığı yoksa satır kalkar."""
+    text = LANG_SCRIPT.sub("", text)
+    if not en_href:
+        return text
+    line = ('<script data-dil>try{var d=(document.cookie.match(/(?:^|;\\s*)dil=(tr|en)(?:;|$)/)||[])[1],'
+            'l=(navigator.languages&&navigator.languages[0])'
+            '||navigator.language||"";if(d!=="tr"&&(d==="en"||l&&!/^tr\\b/i.test(l))&&!/' + LANG_BOT
+            + '/i.test(navigator.userAgent))location.replace(' + json.dumps(en_href)
+            + '+location.search+location.hash)}catch(e){}</script>\n')
+    m = THEME_SCRIPT.search(text)
+    if m:
+        return text[:m.end()] + ("" if m.group().endswith("\n") else "\n") + line + text[m.end():]
+    return text.replace("</head>", line + "</head>", 1)
+
+
 def connect_head(text: str) -> str:
     return text.replace('<link rel="icon" href="/favicon.ico" sizes="any">\n' + OLD_ICONS, CONNECT_ICONS)
 
@@ -894,6 +921,11 @@ def frame(path: Path, current: str | None = None) -> bool:
                   extra=("plugin-page",) if path.name in PLUGIN_PAGES and not path.is_relative_to(CATI) else ())
     new = re.sub(r"(/(?:style|ayinedar)\.css|/site\.js)\?v=\d+", lambda m: f"{m.group(1)}?v={ASSET_VERSION}", new)
     new = cati_head(new, path) if path.is_relative_to(CATI) else canonical(connect_head(new), path)
+    en_alt = re.search(r'<link rel="alternate" hreflang="en" href="([^"]+)">', new) if lang == "tr" else None
+    # karşılığı olmayan sayfanın (çatının belgeleri, 404) `hreflang`'ı İngilizce ana sayfadır: oraya yönlendirilmez
+    if en_alt and path.name != "index.html" and re.fullmatch(r"(?:https://ayinedar\.org)?/en/", en_alt.group(1)):
+        en_alt = None
+    new = lang_redirect(new, en_alt.group(1) if en_alt else None)
     if new != text:
         path.write_text(new, encoding="utf-8")
     return new != text

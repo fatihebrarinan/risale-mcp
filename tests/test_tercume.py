@@ -148,3 +148,33 @@ def test_stored_and_ready(tmp_path):
 
 def test_no_semicolons_for_readers():
     assert tercume.shown("durmaktadır; çünkü tasdik ; tektir") == "durmaktadır, çünkü tasdik, tektir"
+
+
+TR = "Ey nefsim! Bu dünyada misafirsin, bir gün gideceksin."
+
+
+def test_turkish_sentences_only_on_english_page(tmp_path):
+    """S13.20: İngilizce sayfada Türkçe cümle de çevrilir (Türkçe kaynak istemiyle); Türkçe sayfada yalnız Arapça."""
+    from risale_mcp import dil
+    saved = AR[1]
+    AR[1] = TR
+    token = dil.LANG.set("tr")
+    try:
+        assert not tercume.translatable(TR) and tercume.translatable(AR[0]) and not tercume.translatable(" ")
+        t = translator(tmp_path)
+        with pytest.raises(tercume.TranslationError):
+            run(t.translate("a@b.c", "klasik", IDS[1:2], Limits()))
+        assert t.ready("klasik", [{"id": IDS[1], "text": TR}]) == {}
+        dil.LANG.set("en")
+        assert tercume.translatable(TR) and tercume.version() == "t1-en"
+        out = run(t.translate("a@b.c", "klasik", IDS[0:2], Limits()))
+        assert [x["id"] for x in out["translations"]] == IDS[0:2] and out["label"] == tercume.LABEL_EN
+        call = t.chat.client_for("claude-haiku-5-5").calls[-1]
+        assert call["system"] == tercume.SYSTEM_EN_TURKISH
+        assert t.ready("klasik", [{"id": IDS[1], "text": TR}]) == {IDS[1]: "tercüme 2"}
+        run(t.translate("a@b.c", "klasik", IDS[2:3], Limits()))            # yalnız Arapça seçim: Arapça istemi
+        assert t.chat.client_for("claude-haiku-5-5").calls[-1]["system"] == tercume.SYSTEM_EN
+    finally:
+        dil.LANG.reset(token)
+        AR[1] = saved
+    assert tercume.system(False, [TR]) == tercume.SYSTEM

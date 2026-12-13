@@ -2178,7 +2178,8 @@ function isArabic(text) {
 }
 
 function sentenceP(s, inner, lib, extra = "") {   // panelin cümlesi: kimliği ve kütüphanesiyle (tercüme bunları gönderir)
-  const tr = s.id && lib && lib !== "kuran" && isArabic(s.text || "") ? ` data-id="${esc(s.id)}" data-lib="${esc(lib)}"` : "";
+  // S13.20: İngilizce sayfada Türkçe cümle de (Risale, Elmalılı) çevrilir; Türkçe sayfada yalnız Arapça
+  const tr = s.id && lib && lib !== "kuran" && (s.text || "").trim() && (EN || isArabic(s.text || "")) ? ` data-id="${esc(s.id)}" data-lib="${esc(lib)}"` : "";
   const sid = s.id && !String(s.id).includes("#") ? ` data-sid="${esc(s.id)}"` : "";    // "devamını oku"nun çapası
   const quran = lib === "kuran" ? " kuran" : "";                                      // B9: Kur'ân'ın yazı tipi
   return `<p class="cumle${extra}${quran}" dir="auto"${tr}${sid}>${inner}</p>`;
@@ -2769,9 +2770,9 @@ const TOUR = [
     text: L("Kaynaklar panelinde alıntının geçtiği bölüm açılır: üstte eserdeki yeri, alıntılanan cümleler koyu yazılı. Önünü ve ardını buradan okuyabilirsiniz. Eski bir kelimeye dokununca lügattaki anlamı çıkar.",
       "The Sources panel opens the section the quotation comes from: its place in the work at the top, the quoted sentences in bold. You can read what comes before and after here.") },
   // S21: Arapça kaynağın Türkçesi (kullanıcının kararı, 2026-11-30: rehbere girsin)
-  { target: () => els.side, title: L("Arapça metnin Türkçesi", "Translating the Arabic"),
+  { target: () => els.side, title: L("Arapça metnin Türkçesi", "Translating the sources"),
     text: L("Kaynak Arapçaysa (tefsirler, hadis kitapları, klasik eserler) panelin üstünde “Türkçesi” düğmesi çıkar. Metinden bir yer seçerseniz yalnız orası çevrilir. Bir kez çevirtince Türkçe açık kalır, “Türkçesini gizle” ile kapanır. Tercümeyi yapay zekâ yapar, yayımlanmış bir tercüme değildir, her cümlenin altında öyle yazılıdır.",
-      "If the source is Arabic (tafsirs, hadith collections, classical works), a “Translate” button appears at the top of the panel. If you select a passage, only that is translated. Once you have asked for a translation it stays on; “Hide the translation” turns it off. The translation is made by AI, not a published translation, and says so under every sentence."),
+      "A “Translate” button appears at the top of the panel for every source: the Turkish of the Risale-i Nur and the Arabic of the tafsirs, hadith collections and classical works. If you select a passage, only that is translated. Once you have asked for a translation it stays on; “Hide the translation” turns it off. The translation is made by AI, not a published translation, and says so under every sentence."),
     after: () => { showList(); if (!docked.right.matches) closeDrawers(); } },
   { target: () => $("kip-dugme"), title: L("Mod", "Mode"),
     text: GENEL ? L("Mod kendiliğinden seçilir: âyet sorusu âyet çalışmasıyla, hadis sorusu hadis çalışmasıyla, “nerelerde geçer” sorusu konu taramasıyla cevaplanır. İsterseniz buradan kendiniz seçersiniz. “Risale-i Nur'dan” seçilirse cevaplar siz kapatana kadar yalnız Risale-i Nur'dan gelir.",

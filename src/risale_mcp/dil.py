@@ -14,6 +14,13 @@ kalır. Giriş, kayıt, kod sayfaları ve kod e-postası da bu dille açılır. 
 `{önek}en/`'e gönderilir (`home`); Türkçeye dönüş `?dil=tr` ile. Sayfa yanıtları `Vary: Accept-Language, Cookie`
 taşır. Çerez yalnız dil seçimini taşır, tarayıcının dili saklanmaz (gizlilik sayfaları söyler).
 
+Ortak seçim (kullanıcının kararı, 2026-12-14): `ayinedar.org` altında çerez alan adının tamamındadır
+(`Domain=ayinedar.org; Path=/`), sitelerin TR/EN düğmesi de aynı çereze yazar ve sayfaların başındaki satır onu okur
+(`scripts/site-uret.py` `lang_redirect`, `site/site.js`): bir yerde seçilen dil her yerde geçer, "Tarayıcıya göre"
+her yerde siler. Eskiden yalnız sohbete yazılan çerez (alan adsız, `Path={önek}`) her yazışta silinir. Çerezi olan
+okuyucunun sayfa yanıtında çerez ortak biçimde yeniden yazılır (aynı adlı iki çerez kalmasın: tarayıcı ikisini de
+gönderir, hangisinin önce geleceği belli değildir). Öbür adreslerde (yerel geliştirme) çerez eskisi gibi yalnız sohbetin.
+
 Metin seçimi: Python'da `L("Türkçe", "English")`; şablonlarda (`sohbet.html`, hesap sayfalarının kalıpları)
 `⟦Türkçe|English⟧` işareti, `resolve()` sayfanın diline göre çözer (`{{…}}` değil: `.format` kalıplarındaki CSS ve JS
 süslü parantezleriyle karışır). JS'te `L("…", "…")` (`sohbet.js` başında).
@@ -38,6 +45,7 @@ COOKIE_DAYS = 365
 LANG: ContextVar[str] = ContextVar("dil", default="tr")
 CHOSEN: ContextVar[str | None] = ContextVar("dil_secimi", default=None)   # çerezdeki seçim; None: tarayıcıya göre
 AUTO = "oto"
+SHARED_DOMAIN = "ayinedar.org"            # dil seçimi bu alan adının bütün sayfalarında ortak
 BOT = re.compile(r"bot|crawl|spider|slurp|facebookexternalhit|embedly|preview|lighthouse", re.I)
 MARK = re.compile(r"⟦([^⟦⟧|]*)\|([^⟦⟧]*)⟧")
 
@@ -140,6 +148,29 @@ def detect(scope, prefix: str = "/") -> tuple[str, str | None, str | None]:
     return cookie or auto, None, cookie
 
 
+def _host(headers: list[tuple[bytes, bytes]]) -> str:
+    for k, v in headers:
+        if k == b"host":
+            return v.decode("latin-1").split(":")[0].strip().lower()
+    return ""
+
+
+def shared(headers: list[tuple[bytes, bytes]]) -> bool:
+    host = _host(headers)
+    return host == SHARED_DOMAIN or host.endswith("." + SHARED_DOMAIN)
+
+
+def set_cookies(value: str | None, prefix: str, https: bool, common: bool) -> list[str]:
+    """Dil çerezinin `Set-Cookie` satırları: `value` None ise silinir. Ortak adreste çerez alan adının tamamına yazılır
+    ve sohbetin eski, alan adsız çerezi silinir."""
+    secure = "; Secure" if https else ""
+    age = 0 if value is None else COOKIE_DAYS * 86400
+    if not common:
+        return [f"{COOKIE}={value or ''}; Max-Age={age}; Path={prefix}; SameSite=Lax{secure}"]
+    return [f"{COOKIE}=; Max-Age=0; Path={prefix}; SameSite=Lax{secure}",
+            f"{COOKIE}={value or ''}; Max-Age={age}; Domain={SHARED_DOMAIN}; Path=/; SameSite=Lax{secure}"]
+
+
 class LangMiddleware:
     """Saf ASGI (SSE cevap akışını tamponlamaz): dili bağlama koyar, gerekirse çerezi yazar."""
 
@@ -152,22 +183,25 @@ class LangMiddleware:
             return await self.app(scope, receive, send)
         lang, store, chosen = detect(scope, self.prefix)
         token, token_chosen = LANG.set(lang), CHOSEN.set(chosen)
+        request = scope.get("headers") or []
+        https = any(k == b"x-forwarded-proto" and v == b"https" for k, v in request) or scope.get("scheme") == "https"
+        common = shared(request)
         extra = []
         if store is not None:
-            https = any(k == b"x-forwarded-proto" and v == b"https" for k, v in scope.get("headers") or []) \
-                or scope.get("scheme") == "https"
-            age = 0 if store == AUTO else COOKIE_DAYS * 86400
-            cookie = (f"{COOKIE}={'' if store == AUTO else store}; Max-Age={age}; Path={self.prefix}; SameSite=Lax"
-                      + ("; Secure" if https else ""))
-            extra.append((b"set-cookie", cookie.encode()))
+            extra = set_cookies(None if store == AUTO else store, self.prefix, https, common)
+        elif common and chosen is not None:
+            # çerezi olan okuyucu: sayfa yanıtında ortak biçimde yeniden yazılır (eski, yalnız sohbete ait çerez gider)
+            extra = None
 
         async def send_with_headers(message):
             if message["type"] == "http.response.start":
                 headers = list(message.get("headers", []))
                 html = any(k.lower() == b"content-type" and v.startswith(b"text/html") for k, v in headers)
                 vary = [(b"vary", b"Accept-Language, Cookie")] if html else []     # sayfa dile göre değişir
-                if extra or vary:
-                    message = {**message, "headers": [*headers, *extra, *vary]}
+                cookies = extra if extra is not None else (set_cookies(chosen, self.prefix, https, common) if html else [])
+                new = [(b"set-cookie", c.encode()) for c in cookies]
+                if new or vary:
+                    message = {**message, "headers": [*headers, *new, *vary]}
             await send(message)
 
         try:

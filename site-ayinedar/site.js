@@ -15,6 +15,20 @@
 }
 
 // Görünüm: tarayıcının ayarına uyar; düğme öbürünü seçer ve hatırlanır (sayfa başındaki satır, çizimden önce uygular).
+// S13.20: TR/EN düğmesi seçimi `dil` çerezine yazar; Türkçe sayfanın başındaki satır (`site-uret.py`
+// `lang_redirect`) artık tarayıcının diline bakmaz. Seçilmemişse dil tarayıcıdan gelir (temadaki gibi). ayinedar.org
+// altında çerez alan adının tamamındadır: sohbetle ortak (sohbetin Ayarlar › Dil'i aynı çereze yazar, `dil.py`).
+const SHARED_DOMAIN = "ayinedar.org";
+try { localStorage.removeItem("dil"); } catch (e) { /* yok */ }      // ilk sürüm seçimi burada tutuyordu
+for (const link of document.querySelectorAll("a[hreflang]:not([rel])")) {
+  link.addEventListener("click", () => {
+    const host = location.hostname;
+    const common = host === SHARED_DOMAIN || host.endsWith("." + SHARED_DOMAIN);
+    document.cookie = `dil=${link.getAttribute("hreflang")}; Max-Age=31536000; Path=/; SameSite=Lax`
+      + (common ? `; Domain=${SHARED_DOMAIN}` : "") + (location.protocol === "https:" ? "; Secure" : "");
+  });
+}
+
 for (const button of document.querySelectorAll("[data-theme-toggle]")) {
   button.addEventListener("click", () => {
     const root = document.documentElement;

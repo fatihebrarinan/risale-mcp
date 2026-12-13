@@ -227,3 +227,41 @@ def test_js_source_names_match_python():
     for tr, en in ((a.SOURCE_TURK, a.SOURCE_TURK_EN), (a.SOURCE_MEDINE, a.SOURCE_MEDINE_EN)):
         assert f'"{tr}": "{en}"' in js
     assert f'L("{a.TITLE}", "{a.TITLE_EN}")' in js
+
+
+def _cookies_for(host: str, path: str = "/", cookie: str | None = None, accept: str = "tr", html: bool = True):
+    """Ara katmandan geçen bir isteğin `Set-Cookie` satırları."""
+    import asyncio
+    sent = []
+
+    async def app(scope, receive, send):
+        kind = b"text/html; charset=utf-8" if html else b"application/json"
+        await send({"type": "http.response.start", "status": 200, "headers": [(b"content-type", kind)]})
+        await send({"type": "http.response.body", "body": b""})
+
+    async def send(message):
+        sent.append(message)
+
+    headers = [(b"host", host.encode()), (b"accept-language", accept.encode()), (b"x-forwarded-proto", b"https")]
+    if cookie:
+        headers.append((b"cookie", cookie.encode()))
+    path, _, query = path.partition("?")
+    scope = {"type": "http", "path": path, "query_string": query.encode(), "headers": headers}
+    asyncio.run(dil.LangMiddleware(app, "/")(scope, None, send))
+    return [v.decode() for k, v in sent[0]["headers"] if k == b"set-cookie"]
+
+
+def test_language_cookie_shared_with_ayinedar_sites():
+    """S13.20 (2026-12-14): ayinedar.org altında dil çerezi alan adının tamamında, sitelerle ortak; eski, yalnız sohbete
+    ait çerez her yazışta silinir; yerelde çerez eskisi gibi."""
+    chosen = _cookies_for("chat.ayinedar.org", "/?dil=en")
+    assert chosen == ["dil=; Max-Age=0; Path=/; SameSite=Lax; Secure",
+                      "dil=en; Max-Age=31536000; Domain=ayinedar.org; Path=/; SameSite=Lax; Secure"]
+    auto = _cookies_for("chat.ayinedar.org", "/?dil=oto", cookie="dil=en")
+    assert "dil=; Max-Age=0; Domain=ayinedar.org; Path=/; SameSite=Lax; Secure" in auto
+    moved = _cookies_for("chat.ayinedar.org", "/", cookie="dil=tr", accept="de")       # eski çerez ortak biçime taşınır
+    assert moved[-1].startswith("dil=tr; Max-Age=31536000; Domain=ayinedar.org")
+    assert _cookies_for("chat.ayinedar.org", "/api/x", cookie="dil=tr", html=False) == []
+    assert _cookies_for("chat.ayinedar.org", "/") == []                                 # seçim yoksa çerez yok
+    assert _cookies_for("127.0.0.1", "/?dil=en") == ["dil=en; Max-Age=31536000; Path=/; SameSite=Lax; Secure"]
+    assert not dil.shared([(b"host", b"ayinedar.org.evil.com")]) and dil.shared([(b"host", b"ayinedar.org:443")])
