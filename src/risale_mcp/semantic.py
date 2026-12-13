@@ -24,6 +24,7 @@ from risale_mcp import embeddings
 POOL = 300           # bölüm puanına katılan en yakın cümle sayısı
 PER_SECTION = 5      # bir bölüme puan verebilecek en çok cümle
 SECTIONS = 5         # sonuçta gösterilen bölüm sayısı
+_IN_CHUNK = 900      # bir `IN (…)` sorgusunda en çok kimlik
 
 
 class SemanticUnavailable(RuntimeError):
@@ -51,28 +52,56 @@ def _query_vector(model_name: str, query: str) -> np.ndarray:
 
 
 class SemanticIndex:
-    """Bir veritabanı bağlantısı için vektör deposu ile cümleler arasındaki eşleme."""
+    """Bir veritabanı bağlantısı için vektör deposu ile cümleler arasındaki eşleme.
+
+    Bellek (B12, 2026-12-14): cümle başına yalnız numpy dizileri durur: veritabanındaki `seq`'i, vektörün satırı ve
+    eserin numarası. Cümle ve bölüm kimlikleri yalnız sonuçta gösterilecek cümleler için, kurulduğu bağlantıdan okunur
+    (`seq` o veritabanında geçerlidir; veritabanı yenilenince `Library` dizini de yeniler). Anahtarlar metin bellekte
+    biriktirilmeden çıkarılır (`embeddings.sentence_keys`), anahtar → satır eşlemesi numpy ile yapılır ve atılır.
+    Tefsirde dizinin tuttuğu bellek ≈1,6 GB'tan ≈0,5 GB'a indi (vektörler 405 MB); sonuç ve sıra aynıdır
+    (`tool_snapshot`, `search_eval` ve eski dizinle yan yana karşılaştırma)."""
 
     def __init__(self, conn: sqlite3.Connection, model_name: str = embeddings.SEARCH_MODEL,
                  directory: Path | None = None) -> None:
         self.model = embeddings.MODELS[model_name]
         variant = "context" if self.model.contextual else "sentence"
-        self.store = embeddings.VectorStore(self.model.name, variant, directory)
+        self.store = embeddings.VectorStore(self.model.name, variant, directory, lookup=False)
         if not self.store.keys:
             raise SemanticUnavailable(f"no vectors for {self.model.name}")
-        rows, self.sentences = [], []
+        self.conn = conn
+        keys = np.array(self.store.keys, dtype="S")
+        self.store.keys = []                         # yalnız eşlemede gerekir
+        order = np.argsort(keys, kind="stable")
+        keys = keys[order]
+        seqs, rows, works = [], [], []
+        self.work_names: list[str] = []
+        code: dict[str, int] = {}
         self.unindexed = 0
-        for unit in embeddings.units(conn, variant):
-            row = self.store.index.get(unit.key)
-            if row is None:
-                self.unindexed += len(unit.sentences)
-                continue
-            for sentence in unit.sentences:
-                rows.append(row)
-                self.sentences.append(sentence)
-        self.rows = np.array(rows)
-        work_of = {n: w for n, w in conn.execute("SELECT id, work FROM nodes")}
-        self.works = np.array([work_of[node] for _, node in self.sentences])
+        batch: list[tuple[int, str, str]] = []
+
+        def resolve() -> None:
+            wanted = np.array([key for _, _, key in batch], dtype="S")
+            # aynı anahtar iki kez varsa sonuncusu (eski sözlük `{k: i}` gibi)
+            at = np.searchsorted(keys, wanted, side="right") - 1
+            found = (at >= 0) & (keys[np.maximum(at, 0)] == wanted)
+            self.unindexed += int(len(batch) - found.sum())
+            for (seq, work, _), ok in zip(batch, found):
+                if ok:
+                    seqs.append(seq)
+                    works.append(code.setdefault(work, len(code)))
+            rows.append(order[at[found]].astype(np.int32))
+            batch.clear()
+
+        for item in embeddings.sentence_keys(conn, variant):
+            batch.append(item)
+            if len(batch) >= embeddings.KEY_CHUNK:
+                resolve()
+        if batch:
+            resolve()
+        self.work_names = list(code)
+        self.seqs = np.array(seqs, dtype=np.int64)    # artan sırada (kitap sırası)
+        self.rows = np.concatenate(rows) if rows else np.zeros(0, dtype=np.int32)
+        self.works = np.array(works, dtype=np.uint16)
         self.parent = {n: (p, d) for n, p, d in conn.execute("SELECT id, parent_id, depth FROM nodes")}
 
     def search(self, query: str, works: set[str] | None = None, limit: int = 10,
@@ -80,17 +109,44 @@ class SemanticIndex:
         """En yakın cümleler (`offset`ten itibaren `limit` tane) ve konunun yoğunlaştığı bölümler. `extra`: `works`
         dışından da aranacak cümle kimlikleri (mecmuanın ana ciltteki cümleleri)."""
         scores = self.store.scores(self.query_vector(query))[self.rows]
-        candidates = np.flatnonzero(np.isin(self.works, list(works))) if works else np.arange(len(scores))
+        if works:
+            codes = [i for i, w in enumerate(self.work_names) if w in works]
+            candidates = np.flatnonzero(np.isin(self.works, codes))
+        else:
+            candidates = np.arange(len(scores))
         if works and extra:
-            if not hasattr(self, "_position"):
-                self._position = {sentence: i for i, (sentence, _) in enumerate(self.sentences)}
-            more = [self._position[s] for s in extra if s in self._position]
-            candidates = np.union1d(candidates, np.array(more, dtype=candidates.dtype))
+            more = self._positions(list(extra))
+            candidates = np.union1d(candidates, more.astype(candidates.dtype))
         wanted = min(len(candidates), max(offset + limit, POOL))
         top = candidates[np.argpartition(-scores[candidates], wanted - 1)[:wanted]] if wanted else candidates[:0]
         top = top[np.argsort(-scores[top])]
-        hits = [Hit(*self.sentences[i], str(self.works[i]), float(scores[i])) for i in top]
+        ids = self._ids(self.seqs[top].tolist())
+        hits = [Hit(*ids[seq], self.work_names[w], float(score))
+                for seq, w, score in zip(self.seqs[top].tolist(), self.works[top].tolist(), scores[top])]
         return hits[offset:offset + limit], self._sections(hits[:POOL])
+
+    def _ids(self, seqs: list[int]) -> dict[int, tuple[str, str]]:
+        """`seq` → (cümle, bölüm), kurulduğu veritabanından."""
+        out = {}
+        for i in range(0, len(seqs), _IN_CHUNK):
+            chunk = seqs[i:i + _IN_CHUNK]
+            for r in self.conn.execute(f"SELECT seq, id, node_id FROM sentences WHERE seq IN ({','.join('?' * len(chunk))})",
+                                       chunk):
+                out[r[0]] = (r[1], r[2])
+        return out
+
+    def _positions(self, sentence_ids: list[str]) -> np.ndarray:
+        """Dizinde olan cümlelerin sırası (dizinde olmayanlar atlanır)."""
+        found = []
+        for i in range(0, len(sentence_ids), _IN_CHUNK):
+            chunk = sentence_ids[i:i + _IN_CHUNK]
+            found += [r[0] for r in self.conn.execute(
+                f"SELECT seq FROM sentences WHERE id IN ({','.join('?' * len(chunk))})", chunk)]
+        seqs = np.array(found, dtype=np.int64)
+        at = np.searchsorted(self.seqs, seqs)
+        ok = at < len(self.seqs)
+        ok[ok] = self.seqs[at[ok]] == seqs[ok]
+        return at[ok]
 
     def query_vector(self, query: str) -> np.ndarray:
         return _query_vector(self.model.name, query)

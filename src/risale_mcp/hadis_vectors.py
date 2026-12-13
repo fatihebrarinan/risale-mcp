@@ -66,8 +66,9 @@ def units(conn: sqlite3.Connection) -> tuple[list[list[Unit]], Counter]:
     return docs, how
 
 
-def store() -> VectorStore:
-    return VectorStore(SEARCH_MODEL, VARIANT, PROFILES["hadis"].vectors, dtype=np.int8)
+def store(lookup: bool = True) -> VectorStore:
+    """`lookup=False`: sunucu yalnız okur, anahtar sözlüğü kurulmaz (B12)."""
+    return VectorStore(SEARCH_MODEL, VARIANT, PROFILES["hadis"].vectors, dtype=np.int8, lookup=lookup)
 
 
 def build(max_tokens: int | None = None) -> None:
