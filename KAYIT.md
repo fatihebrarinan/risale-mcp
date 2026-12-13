@@ -1430,6 +1430,22 @@ sayfaların yapmasını istiyorum"). Ayrıntı `scripts/site-uret.py` › `lang_
 - Denetim: satır `node`'da dokuz durumla denendi (Türkçe, Almanca, İngilizce, dil bilgisi yok, iki seçim, Googlebot).
   `tests/test_site_uret.py` hangi sayfaların satır taşıdığını kilitliyor.
 
+**S13.20: İngilizce örnek konuşma yeniden, kapsam notu İngilizce, araç kaydında İngilizce `cite`** (2026-12-14;
+kullanıcının isteği).
+- Örnek: `ornek-konusma-genel-en.json` aynı soru ve ayarlarla yeniden alındı (`SOHBET_GENEL=1 sohbet ornek --dil en
+  --soru "How does a person strengthen their faith?" --kutuphane tefsir,hadis,klasik`). Eskisinin Kaynaklar'ı İngilizce
+  adlardan önceki biçimdeydi ("Enfâl Sûresi, 8:2"). Üç deneme yapıldı:
+  - İlki, kapsam notunun ("The reading this answer rests on") yollarının Türkçe kaldığını gösterdi. Bu ek kodundu,
+    düzeltildi (`scope_note` İngilizce sayfada `checker.localize` ile).
+  - İkincisini komut reddetti (2 doğrulanmamış alıntı).
+  - Üçüncüsü yerinde: DeepSeek, 14 araç, 66 sn, denetimde düşen ya da doğrulanmamış alıntı yok. Gerçek cevaptır,
+    düzeltilmedi.
+- Araç çıktısı kaydı: dört profilin setine `cite_en` (`language: "en"`) eklendi. Risale'de Vahide adlı bölümler,
+  âyet ve hadis satırı taşıyan cümle ve İngilizce adı olmayan Mesnevî-i Nuriye var. Hadis, tefsir ve klasikte
+  İngilizce eser adları var. Son yayın kayıtlarıyla karşılaştırınca dört profilde de tek fark yeni çağrı ("yalnız
+  sonrakinde"). Tefsir ve klasikte bölüm adları Arapça kalıyor, bu bilinen durum kayda geçti.
+- Denetim: testlerin tamamı 1183 geçti (yeni `test_scope_note_paths_in_english`).
+
 **S13.20: sohbetle sitelerin dil seçimi ortak** (2026-12-14; kullanıcının kararı: "birleştir"). Ayrıntı `dil.py`
 başında.
 - Seçim tek bir `dil` çerezinde, `ayinedar.org` altında alan adının tamamında (`Domain=ayinedar.org; Path=/`).
