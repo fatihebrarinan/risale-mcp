@@ -218,3 +218,12 @@ def test_manifest_language_from_address_without_cookie(client):
     r = client.get("/manifest.webmanifest?l=en", headers={"Accept-Language": "tr"})
     assert r.json()["start_url"] == "/en/" and "set-cookie" not in r.headers
     assert client.get("/manifest.webmanifest", headers={"Accept-Language": "de"}).json()["start_url"] == "/"
+
+
+def test_js_source_names_match_python():
+    """Eski konuşmanın Kur'ân kaynak satırı sayfanın dilinde (sohbet.js `SOURCE_NAMES` = `ayet_isareti.SOURCE_*`)."""
+    from risale_mcp import ayet_isareti as a, sohbet
+    js = (sohbet.ASSETS / "sohbet.js").read_text(encoding="utf-8")
+    for tr, en in ((a.SOURCE_TURK, a.SOURCE_TURK_EN), (a.SOURCE_MEDINE, a.SOURCE_MEDINE_EN)):
+        assert f'"{tr}": "{en}"' in js
+    assert f'L("{a.TITLE}", "{a.TITLE_EN}")' in js

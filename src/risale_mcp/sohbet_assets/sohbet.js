@@ -67,6 +67,20 @@ const libTitle = (id) => (KUTUPHANELER.find((k) => k.id === id) || {}).title || 
 // S16.2 (kullanıcının kararı, 2026-11-29): dar yerde kısa adlar (soru etiketi, seçici satırı)
 const SHORT = EN ? { tefsir: "Tafsir", hadis: "Hadith", klasik: "Classical" } : { tefsir: "Tefsir", hadis: "Hadis", klasik: "Klasik" };
 const libShort = (id) => SHORT[id] || libTitle(id);
+// S13.20: kaynakla saklanan kütüphane adı ve Kur'ân'ın kaynak satırı cevap anındaki dildedir; eski konuşma da sayfanın
+// dilinde görünsün (kütüphane adı listeden, Kur'ân'ınki `ayet_isareti.TITLE`/`TITLE_EN`, kaynak satırı SOURCE_*)
+const QURAN_TITLE = L("Kur'ân-ı Kerîm", "The Qur'an");
+const SOURCE_NAMES = {
+  "Türk hattı: risaleoku.com · meal: Türkiye Diyanet Vakfı (Tanzil)": "Turkish script: risaleoku.com · translation: Türkiye Diyanet Vakfı (Tanzil)",
+  "Tanzil (Medine Mushafı) · meal: Türkiye Diyanet Vakfı": "Tanzil (Medina Mushaf) · translation: Türkiye Diyanet Vakfı",
+};
+const sourceName = (name) => {
+  if (!name) return name;
+  if (EN) return SOURCE_NAMES[name] || name;
+  return Object.keys(SOURCE_NAMES).find((k) => SOURCE_NAMES[k] === name) || name;
+};
+const libName = (src) => (src.library === "kuran" ? QURAN_TITLE
+  : KUTUPHANELER.some((k) => k.id === src.library) ? libTitle(src.library) : src.library_title || libTitle(src.library));
 const DEFAULT_LIBS = () => (GENEL ? KUTUPHANELER.map((k) => k.id) : []);
 const sameSet = (a, b) => a.length === b.length && a.every((x) => b.includes(x));
 // Varsayılandan farklı seçimin kısa adı ("Risale · Hadis"); varsayılansa boş. B15.6: Risale kapalıysa adı yok
@@ -733,7 +747,7 @@ function span(src) {                    // birleşebilen kaynakta {node, start, 
 }
 
 function libHeader(src) {               // S13.17: künyesi tek parça olan kaynakta (hadis) başlık kütüphanenin adı
-  return src.library && !(src.cite_as || "").includes(" › ") ? (src.library_title || libTitle(src.library))
+  return src.library && !(src.cite_as || "").includes(" › ") ? libName(src)
     : splitCite(src.cite_as)[0];
 }
 
@@ -810,7 +824,7 @@ function sourceList(pieces) {           // bölüm başlıklarıyla gruplu; grup
     if (!groups.has(p.header)) groups.set(p.header, []);
     groups.get(p.header).push(p);
   }
-  const names = new Set(pieces.map((p) => p.first.source_name).filter(Boolean));
+  const names = new Set(pieces.map((p) => sourceName(p.first.source_name)).filter(Boolean));
   for (const [header, items] of groups) {
     const group = el("section", "kaynak-grup");
     group.append(el("h3", "", esc(header)));
@@ -823,7 +837,7 @@ function sourceList(pieces) {           // bölüm başlıklarıyla gruplu; grup
       b.type = "button";
       b.dataset.g = p.g;
       const label = pieceLabel(p) || L("Bölümün tamamı", "The whole section");
-      const meta = [names.size > 1 && s.source_name ? `${L("Kaynak", "Source")}: ${esc(s.source_name)}` : "",
+      const meta = [names.size > 1 && s.source_name ? `${L("Kaynak", "Source")}: ${esc(sourceName(s.source_name))}` : "",
         p.members.some((m) => m.publisher_meal) ? MEAL_NOTE : "",      // K4.1 (B18)
         cur.turns.length > 1 ? turnNote(p.turns) : ""].filter(Boolean).join(" · ");
       b.innerHTML = `<span class="no">${p.g}</span><span class="yol-metin">${esc(label)}</span>`
@@ -1243,7 +1257,7 @@ function answerText(turn) {          // okuyucunun gördüğü cevap, düz metin
   const local = new Map((turn.sources || []).map((s) => [s.n, s]));     // sayfadaki numaralarla (S13.5)
   const text = turn.markdown.replace(/\[(\d+)\]/g, (m, n) => (local.has(Number(n)) ? `[${num(local.get(Number(n)))}]` : m));
   const lines = turnPieces(turn.sources).map((p) => `[${p.g}] ${pieceCite(p)}`        // parçalarıyla (S13.6)
-    + (p.first.source_name ? ` (${p.first.source_name})` : "") + (p.members.some((m) => m.problem) ? L(" ⚠ doğrulanamadı", " ⚠ not verified") : "")
+    + (p.first.source_name ? ` (${sourceName(p.first.source_name)})` : "") + (p.members.some((m) => m.problem) ? L(" ⚠ doğrulanamadı", " ⚠ not verified") : "")
     + (p.members.some((m) => m.publisher_meal) ? ` (${MEAL_NOTE})` : ""));
   return text + (lines.length ? `\n\n${HEADINGS[turn.lang] || L("Kaynaklar", "Sources")}\n` + lines.join("\n") : "");
 }
@@ -1949,7 +1963,7 @@ async function openText(piece, focus) {  // parça; `focus` metindeki atfın kay
   const src = focus || piece.first;
   const cite = piece ? pieceCite(piece) : src.cite_as;
   els.dpath.textContent = cite || L("Adresi bulunamadı", "Address not found");
-  els.dsource.textContent = src.source_name ? `${L("Kaynak", "Source")}: ${src.source_name}` : "";
+  els.dsource.textContent = src.source_name ? `${L("Kaynak", "Source")}: ${sourceName(src.source_name)}` : "";
   els.dbody.innerHTML = `<p class="small">${L("Yükleniyor…", "Loading…")}</p>`; els.dtools.replaceChildren();
   els.sideList.hidden = true;
   els.sideText.hidden = false;
