@@ -548,6 +548,13 @@ ve sırası `docs/tefsir-pilot-degerlendirme.md` "Nihai adım listesi"nde.
 
 #### Kimlikli işler (2026-11-09'dan sonra)
 
+**S28.10: S28'in kapanışı** (2026-12-13). Kullanıcının kararları: kütüphanelere renk verilmez, öbür sayfaların
+küçük değişiklikleri bitti, read. ve lab.'a arayüz değişikliği yapılmaz. Dört eklentinin iki dizinde de listede
+olduğunu duyuran Yenilikler yazısı taslakta (`docs/yenilikler/2026-12-13-claude-ve-chatgpt-listesi.md`, örnek soru
+S28.9'un örneğiyle aynı, eklentilerle denenmiş). Okunmayı bekleyen dört eski taslak (A4'ün lügat yazısı
+`eski-kelimelerin-anlami`, `arapca-metnin-turkcesi`, `konunun-gectigi-yerler`, `siyer-ve-fikih`) kullanıcının kararıyla
+yayımlanmayacak, silindi (geri almak için bu adımın commit'inden önceki sürüm).
+
 **S28.9: eklentiler sitesi** (2026-12-13; kullanıcının dokuz maddesi; yayında `8fc447d`, `yayin.sh site`, canlı dosyalar
 depodakiyle aynı).
 - **Dizin kurulumu:** dört eklenti Claude'da ("Risale-i Nur Library", "Risale MCP Hadis", "Risale MCP Tefsir", "Risale
