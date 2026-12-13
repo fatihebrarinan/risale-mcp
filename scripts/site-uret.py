@@ -86,6 +86,7 @@ BASE = "https://connect.ayinedar.org"     # S13.22: eklenti sayfalarının kanon
 OLD_BASE = "https://risalemcp.com"        # aynı dosyalar burada da; RSS guid'leri bu adresle kalır
 CATI_BASE = "https://ayinedar.org"
 CHAT = "https://chat.ayinedar.org/"
+CHAT_EN = CHAT + "en/"          # S13.20: sohbetin İngilizce sayfası
 CONNECT_NAME = {"tr": "Âyinedâr · Eklentiler", "en": "Âyinedâr · Connectors"}   # connect.'in adı (S28.8, kullanıcı)
 IMAGE = "/img/paylasim.png"                # iki sitede de aynı yolda, ayrı resim: scripts/paylasim-ayinedar.py
 SHARED = ("style.css", "site.js", "fonts/naskh.woff2")   # site/'tan çatıya kopyalanır
@@ -420,7 +421,7 @@ FOOTER_EN = footer("/en/", "The connectors of Âyinedâr: a volunteer, independe
                     ("/en/classical.html", "Classical Works")]),
     ("Setup", [("/en/claude.html", "Claude"), ("/en/chatgpt.html", "ChatGPT"), ("/en/docs.html", "Documentation"),
                ("/en/contribute.html", "Report a mistake")]),
-    ("Âyinedâr", [(CATI_BASE + "/en/", "ayinedar.org"), (CHAT, "Chat"),
+    ("Âyinedâr", [(CATI_BASE + "/en/", "ayinedar.org"), (CHAT_EN, "Chat"),
                   (CATI_BASE + "/yenilikler.html", "News (Turkish)")]),
     ("Contact", [("mailto:destek@risalemcp.com", "destek@risalemcp.com"), ("/en/privacy.html", "Privacy"),
                  ("/en/terms.html", "Terms of use")]),
@@ -445,12 +446,14 @@ FOOTER_CATI = footer("/", f"Âyinedâr: {INDEPENDENT}. Ücretsizdir, reklam yokt
     ("İletişim", [(INSTAGRAM, "Instagram"), ("mailto:destek@ayinedar.org", "destek@ayinedar.org"),
                   ("/gizlilik.html", "Gizlilik"), ("/kullanim-sartlari.html", "Kullanım şartları")]),
 ])
-NAV_CATI_EN = [(CHAT, "Chat"), (CONNECT + "/en/", "Connectors"), ("/en/#projects", "Projects"), ("/en/privacy.html", "Privacy")]
-CURRENT_CATI_EN = {"privacy.html": "/en/privacy.html"}
+NAV_CATI_EN = [(CHAT_EN, "Chat"), (CONNECT + "/en/", "Connectors"), ("/en/#projects", "Projects"),
+               ("/en/library.html", "Library"), ("/en/privacy.html", "Privacy")]
+CURRENT_CATI_EN = {"privacy.html": "/en/privacy.html", "library.html": "/en/library.html"}
 FOOTER_CATI_EN = footer("/en/", "Âyinedâr: a volunteer, independent service, not an official service of any publisher "
                         "or community. Free of charge, with no ads and no tracking of individual visitors.", [
-    ("Projects", [(CHAT, "Chat"), (CONNECT + "/en/", "Connectors")]),
-    ("Site", [("/yenilikler.html", "News (Turkish)"), ("/en/privacy.html", "Privacy"), ("/en/terms.html", "Terms of use")]),
+    ("Projects", [(CHAT_EN, "Chat"), (CONNECT + "/en/", "Connectors")]),
+    ("Site", [("/yenilikler.html", "News (Turkish)"), ("/en/library.html", "Library"), ("/en/privacy.html", "Privacy"),
+              ("/en/terms.html", "Terms of use")]),
     ("Contact", [(INSTAGRAM, "Instagram"), ("mailto:destek@ayinedar.org", "destek@ayinedar.org")]),
 ])
 
@@ -467,9 +470,9 @@ def nav_html(current: str = "", en: str = "/en/") -> str:
 
 
 # "Bu sayfada" yan sütunu olan elle yazılmış sayfalar; geniş içerikli sayfalar (tablolar)
-SIDE_PAGES = {"belgeler.html", "gizlilik.html", "kullanim-sartlari.html", "kutuphane.html", "docs.html",
+SIDE_PAGES = {"belgeler.html", "gizlilik.html", "kullanim-sartlari.html", "kutuphane.html", "library.html", "docs.html",
               "privacy.html", "terms.html"}
-WIDE_PAGES = {"kutuphane.html"}
+WIDE_PAGES = {"kutuphane.html", "library.html"}
 PLUGIN_PAGES = {"risale.html", "hadis.html", "tefsir.html", "klasik.html", "hadith.html", "tafsir.html",
                 "classical.html"}
 
@@ -549,18 +552,23 @@ HEAD_CATI = """<link rel="icon" href="/favicon.ico" sizes="32x32">
 
 def page(title: str, description: str, path: str, body: str, kind: str = "website", current: str = "",
          extra_head: str = "", robots: str = "", feed: Kind | None = None, side: str | None = None,
-         wide: bool = False, extra: tuple[str, ...] = ()) -> str:
-    """Çatının sayfası (yazılar, dizinler, önizleme). Önizlemede kanonik adres yok."""
+         wide: bool = False, extra: tuple[str, ...] = (), en: bool = False, other: str | None = None) -> str:
+    """Çatının sayfası (yazılar, dizinler, önizleme). Önizlemede kanonik adres yok. `en`: İngilizce sayfa (S13.20),
+    `other`: öbür dildeki karşılığı (dil düğmesi ve hreflang)."""
     feed = feed or KINDS["yenilikler"]
     robots_tag = f'\n<meta name="robots" content="{robots}">' if robots else ""
     canonical = "" if robots else f'\n<link rel="canonical" href="{CATI_BASE}{path}">'
+    if other and not robots:
+        tr_path, en_path = (other, path) if en else (path, other)
+        canonical += (f'\n<link rel="alternate" hreflang="tr" href="{CATI_BASE}{tr_path}">'
+                      f'\n<link rel="alternate" hreflang="en" href="{CATI_BASE}{en_path}">')
     return arrange(f"""<!doctype html>
-<html lang="tr">
+<html lang="{'en' if en else 'tr'}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{html.escape(title)}</title>
-{og_block(title, description, path, kind=kind, cati=True)}
+{og_block(title, description, path, lang="en" if en else "tr", kind=kind, cati=True)}
 <meta name="description" content="{html.escape(description)}">{robots_tag}{canonical}
 {HEAD_CATI.format(v=ASSET_VERSION)}
 {extra_head}
@@ -573,7 +581,8 @@ def page(title: str, description: str, path: str, body: str, kind: str = "websit
 </main>
 </body>
 </html>
-""", nav_cati(current), FOOTER_CATI, side=side, wide=wide, add_ids=False, min_side=4, extra=extra)
+""", nav_cati(current, CATI_BASE + other if other else ("/" if en else "/en/"), en=en), FOOTER_CATI_EN if en else FOOTER_CATI, side=side,
+                   wide=wide, add_ids=False, min_side=4, extra=extra)
 
 
 def _share_card(post: Post) -> str:
@@ -959,6 +968,15 @@ RISALE_GROUPS = [("ana-cilt", "Ana ciltler"), ("mecmua", "Mecmualar"), ("eski-sa
                  ("hizb", "Hizbler ve dualar"), ("osmanlica", "Osmanlıca ciltler (Envar baskısı)")]
 KLASIK_GROUPS = [("belagat", "Belâgat, dil ve terim"), ("kelam", "Kelâm ve akâid"), ("tasavvuf", "Tasavvuf ve ahlâk"),
                  ("siyer", "Siyer"), ("fikih", "Fıkıh ve usûl")]
+LIBRARY_PAGE_EN = CATI / "en" / "library.html"
+LANGS_EN = {"tr": "Turkish", "ar": "Arabic", "os": "Ottoman Turkish"}
+RISALE_GROUPS_EN = [("ana-cilt", "Main volumes"), ("mecmua", "Compilations (mecmua)"),
+                    ("eski-said", "Works of the Old Said period"), ("hizb", "Hizbs and prayers"),
+                    ("osmanlica", "Volumes in Ottoman script (Envar edition)")]
+KLASIK_GROUPS_EN = [("belagat", "Rhetoric, language and terms"), ("kelam", "Theology and creed"),
+                    ("tasavvuf", "Sufism and ethics"), ("siyer", "The Prophet's life (siyar)"),
+                    ("fikih", "Law and its principles")]
+MADHHAB_EN = {"Hanefî": "Hanafi", "Şâfiî": "Shafi'i", "Mâlikî": "Maliki", "Hanbelî": "Hanbali"}
 OPENITI_DIED = re.compile(r"(\d{4})[A-Za-z]+\.[A-Za-z]")
 
 
@@ -976,7 +994,9 @@ def _table(head: list[str], rows: list[list[str]]) -> str:
             "</tbody></table></div>")
 
 
-def library_page() -> str | None:
+def library_page(en: bool = False) -> str | None:
+    """Kütüphane sayfası; `en` (S13.20): aynı tablolar İngilizce başlıklarla (`en/library.html`). Eser ve kişi adları
+    kütüphanedeki gibi kalır."""
     import sqlite3
     dist = ROOT / "data" / "dist"
     dbs = {k: dist / k / ("hadis.db" if k == "hadis" else "risale.db") for k in ("genel", "tefsir", "klasik", "hadis")}
@@ -988,7 +1008,17 @@ def library_page() -> str | None:
     from risale_mcp.catalog.tefsir import DIED
     madhhab = {w.slug: w.madhhab for w in WORKS}
     esc = html.escape
-    count = _about
+
+    def T(tr: str, english: str) -> str:
+        return english if en else tr
+
+    def count(n: int) -> str:
+        return (f"{n:,}" if n < 20000 else f"{round(n / 1000) * 1000:,}") if en else _about(n)
+
+    def number(n: int) -> str:
+        return f"{n:,}" if en else f"{n:,}".replace(",", ".")
+
+    langs = LANGS_EN if en else LANGS
 
     def source(permission: str | None) -> str:
         return esc(SOURCE_LABELS.get(permission or "", permission or ""))
@@ -1007,34 +1037,48 @@ def library_page() -> str | None:
     risale = works("genel")
     main = [r for r in risale if r["group_name"] != "osmanlica"]
     parts = []
-    for key, title in RISALE_GROUPS:
+    for key, title in (RISALE_GROUPS_EN if en else RISALE_GROUPS):
         rows = []
         for r in (r for r in risale if r["group_name"] == key):
             note = []
             if r["authority"] == "baskasi":
-                note.append("Müellifin değildir")
+                note.append(T("Müellifin değildir", "Not the author's"))
             if r["translation"]:
-                note.append(f"Tercüme: {esc(r['translator'])}" if r["translator"] else "Tercümedir")
+                note.append(f"{T('Tercüme', 'Translation')}: {esc(r['translator'])}" if r["translator"]
+                            else T("Tercümedir", "A translation"))
             elif r["language"] == "ar" and r["authority"] == "muellif" and key == "eski-said":   # Türkçesi de var
-                note.append("Aslı Arapça")
+                note.append(T("Aslı Arapça", "Written in Arabic"))
             if r["compiler"]:
-                note.append(f"Derleyen: {esc(r['compiler'])}")
-            rows.append([esc(r["title"]), LANGS.get(r["language"], r["language"]), ", ".join(note),
+                note.append(f"{T('Derleyen', 'Compiled by')}: {esc(r['compiler'])}")
+            rows.append([esc(r["title"]), langs.get(r["language"], r["language"]), ", ".join(note),
                          source(r["permission"])])
         if rows:
-            parts.append(f"<h3>{title}</h3>\n" + _table(["Eser", "Dil", "Not", "Kaynak"], rows))
-    risale_html = (f"<p>Bediüzzaman Said Nursî'nin eserleri: {len(main)} eser, yaklaşık {count(sum(r['n'] for r in main))} "
-                   f"cümle, ayrıca {len(risale) - len(main)} Osmanlıca cilt. Sohbette ve Risale-i Nur eklentisinde. "
-                   "Her cümlenin kalıcı bir adresi vardır, cevaplar alıntıyı bu adresle gösterir. Osmanlıca ciltler "
-                   "Türkçe metnin Envar baskısıdır, aramada ayrıca bakılır.</p>\n" + "\n".join(parts))
+            parts.append(f"<h3>{title}</h3>\n" + _table([T("Eser", "Work"), T("Dil", "Language"), T("Not", "Note"),
+                                                          T("Kaynak", "Source")], rows))
+    n_main, n_os, n_sent = len(main), len(risale) - len(main), count(sum(r["n"] for r in main))
+    risale_html = (T(f"<p>Bediüzzaman Said Nursî'nin eserleri: {n_main} eser, yaklaşık {n_sent} cümle, ayrıca {n_os} "
+                     "Osmanlıca cilt. Sohbette ve Risale-i Nur eklentisinde. Her cümlenin kalıcı bir adresi vardır, "
+                     "cevaplar alıntıyı bu adresle gösterir. Osmanlıca ciltler Türkçe metnin Envar baskısıdır, aramada "
+                     "ayrıca bakılır.</p>",
+                     f"<p>The works of Bediüzzaman Said Nursî: {n_main} works, about {n_sent} sentences, and {n_os} "
+                     "volumes in Ottoman script. In the chat and in the Risale-i Nur connector. Every sentence has a "
+                     "permanent address, and answers show each quotation with it. The Ottoman volumes are the Envar "
+                     "edition of the Turkish text and are searched separately. The texts are in their original "
+                     "Turkish (and Arabic): answers quote them as they are and explain them in English.</p>")
+                   + "\n" + "\n".join(parts))
 
     # Tefsir
     tefsir = works("tefsir")
-    rows = [[esc(r["title"]), esc(r["author"] or ""), died(r), LANGS.get(r["language"], r["language"]),
+    rows = [[esc(r["title"]), esc(r["author"] or ""), died(r), langs.get(r["language"], r["language"]),
              source(r["permission"])] for r in sorted(tefsir, key=lambda r: DIED.get(r["slug"], 9999))]
-    tefsir_html = (f"<p>{len(tefsir)} tefsir, müelliflerinin vefat sırasıyla, yaklaşık {count(sum(r['n'] for r in tefsir))} "
-                   "cümle ve parça. Tefsir eklentisinde ve sohbette. Bir âyette tefsirlerin ilgili yeri bu sırayla "
-                   "gelir.</p>\n" + _table(["Eser", "Müellif", "Vefat (hicrî)", "Dil", "Kaynak"], rows))
+    n, sent = len(tefsir), count(sum(r["n"] for r in tefsir))
+    tefsir_html = (T(f"<p>{n} tefsir, müelliflerinin vefat sırasıyla, yaklaşık {sent} cümle ve parça. Tefsir "
+                     "eklentisinde ve sohbette. Bir âyette tefsirlerin ilgili yeri bu sırayla gelir.</p>",
+                     f"<p>{n} works of tafsir, in the order of their authors' death, about {sent} sentences and "
+                     "parts. In the Tafsir connector and in the chat. For a verse, the tafsirs' places come in this "
+                     "order.</p>")
+                   + "\n" + _table([T("Eser", "Work"), T("Müellif", "Author"), T("Vefat (hicrî)", "Died (AH)"),
+                                     T("Dil", "Language"), T("Kaynak", "Source")], rows))
 
     # Hadis
     c = sqlite3.connect(dbs["hadis"])
@@ -1044,33 +1088,75 @@ def library_page() -> str | None:
         info = json.loads(src or "{}")
         year = _died(info.get("file"), info.get("path"))
         label = "OpenITI" if info.get("site") == "openiti" or str(info.get("name", "")).startswith("OpenITI") else ""
-        shown = str(year or "") + (" (tertip edenin)" if year and "tertip" in (author or "") else "")
-        rows.append([esc(title), esc(author or info.get("author") or ""), shown,
-                     f"{units:,}".replace(",", "."), label])
-    hadis_html = (f"<p>{len(books)} kitap, yaklaşık {count(sum(b[4] for b in books))} rivayet. Hadis eklentisinde ve "
-                  "sohbette. Rivayetlerin dereceleri yalnız kaynağın verdiği, âlimin adıyla gösterilir, yapay zekâ "
-                  "hüküm vermez.</p>\n" + _table(["Kitap", "Müellif", "Vefat (hicrî)", "Rivayet", "Kaynak"], rows))
+        shown = str(year or "") + (T(" (tertip edenin)", " (the arranger's)") if year and "tertip" in (author or "")
+                                   else "")
+        rows.append([esc(title), esc(author or info.get("author") or ""), shown, number(units), label])
+    n, reports = len(books), count(sum(b[4] for b in books))
+    hadis_html = (T(f"<p>{n} kitap, yaklaşık {reports} rivayet. Hadis eklentisinde ve sohbette. Rivayetlerin dereceleri "
+                    "yalnız kaynağın verdiği, âlimin adıyla gösterilir, yapay zekâ hüküm vermez.</p>",
+                    f"<p>{n} books, about {reports} reports. In the Hadith connector and in the chat. Grades are shown "
+                    "only as the source gives them, with the scholar's name. The AI does not rule on a report.</p>")
+                  + "\n" + _table([T("Kitap", "Book"), T("Müellif", "Author"), T("Vefat (hicrî)", "Died (AH)"),
+                                    T("Rivayet", "Reports"), T("Kaynak", "Source")], rows))
 
     # Klasik eserler
     klasik = works("klasik")
     parts = []
-    for key, title in KLASIK_GROUPS:
+    for key, title in (KLASIK_GROUPS_EN if en else KLASIK_GROUPS):
         group = [r for r in klasik if r["group_name"] == key]
         if not group:
             continue
         fikih = key == "fikih"
-        head = ["Eser", "Müellif", "Vefat (hicrî)"] + (["Mezhep"] if fikih else []) + ["Kaynak"]
-        rows = [[esc(r["title"]), esc(r["author"] or ""), died(r)] + ([esc(madhhab.get(r["slug"]) or "")] if fikih else [])
+        head = ([T("Eser", "Work"), T("Müellif", "Author"), T("Vefat (hicrî)", "Died (AH)")]
+                + ([T("Mezhep", "School")] if fikih else []) + [T("Kaynak", "Source")])
+        rows = [[esc(r["title"]), esc(r["author"] or ""), died(r)]
+                + ([esc(MADHHAB_EN.get(m, m) if en and (m := madhhab.get(r["slug"]) or "") else
+                        madhhab.get(r["slug"]) or "")] if fikih else [])
                 + [source(r["permission"])] for r in group]
         parts.append(f"<h3>{title}</h3>\n" + _table(head, rows))
-    klasik_html = (f"<p>{len(klasik)} eser, ilimlerine göre. Klasik eserler eklentisinde ve sohbette. Fıkıh "
-                   "kitaplarının cevabı kitabın mezhebiyle verilir, hüküm ya da tercih yapılmaz.</p>\n" + "\n".join(parts))
+    klasik_html = (T(f"<p>{len(klasik)} eser, ilimlerine göre. Klasik eserler eklentisinde ve sohbette. Fıkıh "
+                     "kitaplarının cevabı kitabın mezhebiyle verilir, hüküm ya da tercih yapılmaz.</p>",
+                     f"<p>{len(klasik)} works, by field. In the Classical Works connector and in the chat. An answer "
+                     "from a law book is given with the book's school, without a ruling or a preference.</p>")
+                   + "\n" + "\n".join(parts))
 
     c = sqlite3.connect(dbs["genel"])
-    ayat = f'{c.execute("SELECT COUNT(*) FROM quran_ayahs").fetchone()[0]:,}'.replace(",", ".")
-    kuran_html = (f"<p>{ayat} âyet, bütün eklentilerin ve sohbetin ortak adresi. Arapça metin ve Türkiye Diyanet Vakfı "
-                  "meali tanzil.net'ten. Sohbette varsayılan görüntü Türk hattıdır (risaleoku.com'un Kur'ân'ı, "
-                  "Tanzil'le denetlenmiş).</p>")
+    ayat = number(c.execute("SELECT COUNT(*) FROM quran_ayahs").fetchone()[0])
+    kuran_html = T(f"<p>{ayat} âyet, bütün eklentilerin ve sohbetin ortak adresi. Arapça metin ve Türkiye Diyanet Vakfı "
+                   "meali tanzil.net'ten. Sohbette varsayılan görüntü Türk hattıdır (risaleoku.com'un Kur'ân'ı, "
+                   "Tanzil'le denetlenmiş).</p>",
+                   f"<p>{ayat} verses, the common address of all the connectors and the chat. The Arabic text and the "
+                   "Türkiye Diyanet Vakfı translation (Turkish) are from tanzil.net. The chat shows the Turkish script "
+                   "by default (risaleoku.com's Qur'an, checked against Tanzil). There is no English translation of the "
+                   "Qur'an in the library yet.</p>")
+
+    if en:
+        body = f"""<h1>Library</h1>
+<p class="lead">All the works the chat and the connectors read. The list is generated from the library's catalogue
+and updates itself when a work is added.</p>
+<p class="small">Sections: <a href="#risale">Risale-i Nur</a> · <a href="#kuran">The Qur'an</a> ·
+<a href="#tefsir">Tafsir</a> · <a href="#hadis">Hadith</a> · <a href="#klasik">Classical works</a>. The permissions
+and licences of the sources are on the <a href="/belgeler.html#kaynaklar" lang="tr">Belgeler</a> page (in Turkish).
+OpenITI's texts are licensed CC BY-NC-SA 4.0.</p>
+
+<h2 id="risale">The Risale-i Nur Collection</h2>
+{risale_html}
+
+<h2 id="kuran">The Qur'an</h2>
+{kuran_html}
+
+<h2 id="tefsir">Tafsir</h2>
+{tefsir_html}
+
+<h2 id="hadis">Hadith</h2>
+{hadis_html}
+
+<h2 id="klasik">Classical works</h2>
+{klasik_html}"""
+        return page("Library · Âyinedâr", "All the works Âyinedâr's chat and connectors read: the Risale-i Nur, the "
+                    "Qur'an, tafsir, hadith and classical works, with their authors, dates, languages and sources.",
+                    "/en/library.html", body, current="/en/library.html", side="On this page", wide=True, en=True,
+                    other="/kutuphane.html")
 
     body = f"""<h1>Kütüphane</h1>
 <p class="lead">Sohbetin ve eklentilerin okuduğu eserlerin tamamı. Liste kütüphanenin kataloğundan üretilir, eser
@@ -1096,7 +1182,8 @@ CC BY-NC-SA 4.0 lisanslıdır.</p>
 {klasik_html}"""
     return page("Kütüphane · Âyinedâr", "Âyinedâr'ın sohbetinin ve eklentilerinin okuduğu bütün eserler: Risale-i Nur, "
                 "Kur'ân, tefsir, hadis ve klasik eserler, müellifleri, vefatları, dilleri ve kaynaklarıyla.",
-                "/kutuphane.html", body, current="/kutuphane.html", side="Bu sayfada", wide=True)
+                "/kutuphane.html", body, current="/kutuphane.html", side="Bu sayfada", wide=True,
+                other="/en/library.html")
 
 
 def fill_numbers(path: Path, values: dict[str, str]) -> bool:
@@ -1270,10 +1357,11 @@ def build(quiet: bool = False) -> dict[str, list[Post]]:
         if set_noindex(path, post.draft):
             say(f"{'noindex kondu' if post.draft else 'noindex kalktı'}: {path.relative_to(ROOT)}")
 
-    if (library := library_page()) is not None:              # S27
-        if not LIBRARY_PAGE.exists() or LIBRARY_PAGE.read_text(encoding="utf-8") != library:
-            LIBRARY_PAGE.write_text(library, encoding="utf-8")
-            say(f"{LIBRARY_PAGE.relative_to(ROOT)}: kütüphane sayfası yazıldı")
+    for path, en in ((LIBRARY_PAGE, False), (LIBRARY_PAGE_EN, True)):          # S27, S13.20
+        if (library := library_page(en)) is not None:
+            if not path.exists() or path.read_text(encoding="utf-8") != library:
+                path.write_text(library, encoding="utf-8")
+                say(f"{path.relative_to(ROOT)}: kütüphane sayfası yazıldı")
     values = numbers()
     currents = {path: post.kind.index for path, post in addressed.items()}
     for root, cati in ((SITE, False), (CATI, True)):

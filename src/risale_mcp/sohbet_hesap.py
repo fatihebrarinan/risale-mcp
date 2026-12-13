@@ -909,13 +909,14 @@ not know the word the text uses.</span>⟧</div></li>
 # S12.6: sohbet sayfasının kendi gizlilik politikası ve kullanım şartları (kullanıcının kararı, 2026-11-25: sitenin
 # ana sayfaları eklentilerin dizin başvurularında gösterildi, onlara dokunulmaz; sohbet kendi alan adına taşınınca
 # sayfaları da onunla gider). Metinler `sohbet_assets/`'te; tarih yayında değişir.
-POLICY_DATE = ("12 Aralık 2026", "12 December 2026")
+POLICY_DATE = ("13 Aralık 2026", "13 December 2026")
 DOCS = {   # yol: (dosya, dil, başlık, öbür dildeki yol)
     "gizlilik": ("gizlilik.html", "tr", "Gizlilik", "en/privacy"),
     "sartlar": ("sartlar.html", "tr", "Kullanım şartları", "en/terms"),
     "en/privacy": ("en-privacy.html", "en", "Privacy", "gizlilik"),
     "en/terms": ("en-terms.html", "en", "Terms of use", "sartlar"),
-    "hakkinda": ("hakkinda.html", "tr", "Hakkında", None),    # S13.15.4 (4); İngilizcesi S13.20 ile
+    "hakkinda": ("hakkinda.html", "tr", "Hakkında", "en/about"),    # S13.15.4 (4)
+    "en/about": ("en-about.html", "en", "About", "hakkinda"),        # S13.20
 }
 DOC_SHELL = """<!doctype html><html lang="{lang}"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="no-referrer">
@@ -930,9 +931,9 @@ blockquote {{ margin: 1em 0; padding: 2px 0 2px 16px; border-left: 3px solid var
 footer {{ margin-top: 40px; border-top: 1px solid var(--line); padding-top: 12px; font-size: .85rem; color: var(--muted); }}
 footer a {{ color: inherit; }}
 </style></head><body><main>
-<nav><a href="{p}">{back}</a>{other_link}</nav>
+<nav><a href="{p}{chat_path}">{back}</a>{other_link}</nav>
 {body}
-<footer>{name} · <a href="{p}">{chat}</a> · <a href="{p}hakkinda">{about}</a> · <a href="{p}{privacy}">{privacy_label}</a> · <a href="{p}{terms}">{terms_label}</a> ·
+<footer>{name} · <a href="{p}{chat_path}">{chat}</a> · <a href="{p}{about_path}">{about}</a> · <a href="{p}{privacy}">{privacy_label}</a> · <a href="{p}{terms}">{terms_label}</a> ·
 <a href="https://www.instagram.com/ayinedar.ai/" rel="noopener">Instagram</a> · <a href="mailto:{support}">{support}</a></footer>
 </main></body></html>"""
 
@@ -1002,6 +1003,12 @@ OFFLINE = """⟦<h1>Bağlantı yok</h1>
 HOW_GENERAL = ("<h2>Cevap nasıl kurulur?</h2>\n<p>Önce soruyla ilgili âyet ve hadis, sonra onları açıklayan eserler gelir. "
                "Her eserin sözü kendi sahibine aittir, birbirine karıştırılmaz. Cevabı yalnız Risale-i Nur'dan almak "
                "isterseniz soru kutusunun üstündeki menüden “Risale-i Nur'dan” modunu seçin.</p>\n\n")
+
+
+HOW_GENERAL_EN = ("<h2>How is an answer built?</h2>\n<p>First come the verses and hadiths on the question, then the works "
+                  "that explain them. Each work's words belong to its own author and are not mixed with another's. If "
+                  "you want the answer from the Risale-i Nur alone, choose the “From the Risale-i Nur” mode in the "
+                  "menu above the question box.</p>\n\n")
 
 
 def general_page() -> bool:
@@ -1094,7 +1101,7 @@ def doc_page(path: str, config: "Config") -> str:
             .replace("{{HOST}}", html.escape(host)).replace("{{DATE}}", POLICY_DATE[0])
             .replace("{{DATE_EN}}", POLICY_DATE[1]).replace("{{NAME}}", html.escape(config.name))
             .replace("{{SUPPORT}}", html.escape(config.support))
-            .replace("{{GENEL_BOLUM}}", HOW_GENERAL if general_page() else ""))
+            .replace("{{GENEL_BOLUM}}", (HOW_GENERAL if lang == "tr" else HOW_GENERAL_EN) if general_page() else ""))
     tr = lang == "tr"
     return DOC_SHELL.format(lang=lang, title=html.escape(title), name=html.escape(config.name), p=html.escape(config.prefix),
                             support=html.escape(config.support),
@@ -1103,7 +1110,8 @@ def doc_page(path: str, config: "Config") -> str:
                             body=body, back="← Sohbete dön" if tr else "← Back to the chat",
                             other_link=(f'<a href="{html.escape(config.prefix)}{other}" hreflang="{"en" if tr else "tr"}">'
                                         f'{"English" if tr else "Türkçe"}</a>' if other else ""),
-                            about="Hakkında" if tr else "About (Turkish)",
+                            about="Hakkında" if tr else "About", about_path="hakkinda" if tr else "en/about",
+                            chat_path="" if tr else "en/",
                             chat="Sohbet" if tr else "Chat", privacy="gizlilik" if tr else "en/privacy",
                             terms="sartlar" if tr else "en/terms", privacy_label="Gizlilik" if tr else "Privacy",
                             terms_label="Kullanım şartları" if tr else "Terms of use")

@@ -125,3 +125,11 @@ def test_server_texts_follow_page_language():
         assert sohbet.L(*sohbet.CHECKING).startswith("Checking")
     finally:
         dil.LANG.reset(token)
+
+
+def test_english_about_page():
+    from risale_mcp import sohbet_hesap
+    page = sohbet_hesap.doc_page("en/about", Config())
+    assert '<html lang="en">' in page and 'href="/sohbet/hakkinda" hreflang="tr"' in page
+    assert 'href="/sohbet/en/about">About</a>' in page and "{{" not in page
+    assert 'hreflang="en">English</a>' in sohbet_hesap.doc_page("hakkinda", Config())

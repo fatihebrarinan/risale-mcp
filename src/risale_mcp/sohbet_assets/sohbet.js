@@ -1,4 +1,6 @@
 // S12.3: sohbet sayfası. Cevap Server-Sent Events ile akar.
+// S13.20: sayfa iki dillidir (`<html lang>`): okuyucuya giden her metin `L("Türkçe", "English")`, istekler `X-Dil`
+// başlığını taşır; kip ve kategori anahtarları Türkçe kalır (ayrıntı `dil.py` başında).
 // S12.11: kaynaklara ya da alıntıya dokununca metin Kaynaklar panelinde bağlamıyla açılır, cevap yanında kalır.
 // S13.1: solda konuşmalar (geçmiş, "Yeni konuşma", en altta ayarlar), sağda Kaynaklar; ikisi de açılıp kapanır, dar
 // ekranda çekmecedir. Konuşmalar hesapta saklanır (ayar açıksa; sunucu geçmişi kendisi okur). Ayar kapalıyken konuşma
@@ -2953,8 +2955,8 @@ function readArrival() {
     const kept = sessionStorage.getItem(PREFILL);
     if (kept) { text = text || kept; sessionStorage.removeItem(PREFILL); }
   } catch { /* yok */ }
-  if (q.has("k") || q.has("q")) {
-    q.delete("k"); q.delete("q");
+  if (q.has("k") || q.has("q") || q.has("dil")) {          // S13.20: dil çereze yazıldı, adreste kalmasın
+    q.delete("k"); q.delete("q"); q.delete("dil");
     const rest = q.toString();
     history.replaceState(null, "", location.pathname + (rest ? `?${rest}` : "") + location.hash);
   }

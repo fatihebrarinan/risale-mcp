@@ -83,9 +83,10 @@ Sıra kullanıcının kararıdır. Sıranın ve "Sıradaki"nin tarihli geçmiş 
 süren**. Biten adım buraya yazılmaz ("Son adım", "Önceki adım" yok): "Biten"e tek satır, ayrıntısı `KAYIT.md`'ye.
 Haber ve kararlar ilgili işin maddesine ya da "Bekleyen"e yazılır. `tests/test_planlar.py` denetler. Eski notlar
 `KAYIT.md` › "Sıradaki'nin notları".
-- **Şu an:** S28 bitti (2026-12-13), B20 kapandı (2026-12-13, kullanıcının kararı). Sıradaki S13.20, ardından
-  B12. E8 "Sonra"da.
+- **Şu an:** S13.20 yazıldı, `worktree-hatirlatmalar-kalkti` dalında (yayında değil). Ardından B12. E8 "Sonra"da.
 - **Kullanıcıdan beklenen:** Instagram profil resmi hesaba yüklenir (`packaging/sosyal/profil-1080.png`, S28.6).
+  S13.20: İngilizce Hakkında taslağı okunur (`sohbet_assets/en-about.html`), dalın master'a alınması ve yayın
+  (sohbet, site) onaylanır.
 - **Tarihli hatırlatmalar:** yok.
 - **Kendi kendine süren:** yok.
 
@@ -100,6 +101,9 @@ Haber ve kararlar ilgili işin maddesine ya da "Bekleyen"e yazılır. `tests/tes
   modelin damgalı tercümesi). Kütüphane sayfasının (S27, `ayinedar.org/kutuphane.html`) İngilizcesi de bu işte
   (kullanıcının kararı, 2026-12-11): `site-uret.py` `library_page`'in `en/library.html` karşılığı, çatının ve
   connect.'in İngilizce sayı kartları onun bölümlerine bağlanır, İngilizce menüye girer.
+  Durum (2026-12-13): yazıldı, yerelde denendi, yayın bekliyor (ayrıntı `KAYIT.md` › S13.20). Kalan: İngilizce
+  örnek konuşma (`ornek-konusma-en.json`, gerçek bir cevaptan alınır, uydurulmaz; yokken İngilizce sayfada örnek
+  ve rehber gizli) yayından sonra İngilizce sayfada sorulan bir sorudan.
 - B12 **Anlamsal dizini sıkıştırmak** (S13.17.1'in yan bulgusu, kullanıcının kararıyla plana girdi, 2026-11-26):
   `semantic.SemanticIndex` her cümle için kimlik demeti, `VectorStore` anahtar listesi ve sözlüğü tutuyor; tefsirde
   552 bin cümlede vektörler 269 MB, bu yapılar ≈650 MB (servis 1,3 GB). Kimlikler ve eserler numpy dizileri (ya da

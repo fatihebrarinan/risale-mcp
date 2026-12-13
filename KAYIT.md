@@ -1316,6 +1316,26 @@ izlenecekler (K15.3, K8.2 ve B18'in başındaki liste) kararlar dosyasında duru
     not düşer ama durmaz). 624 fihrist düğümünden 512'si tam bölümüne, 111'i üst bölümüne, 1'i hiçbir yere (birebir
     karşılığı yok, tahmin edilmez). Fihristelerin yazarı karışık, `authority` verilmez (kullanıcının kararı).
 
+**S13.20 İngilizce arayüz yazıldı** (2026-12-13, `worktree-hatirlatmalar-kalkti`, yayında değil). Kullanıcının
+kararı: yalnız İngilizce (Arapçası E8'in yanında), İngilizce sayfaya Türkçedeki gibi örnek sorular (≈50).
+- Dil seçimi `dil.py` (bağlam değişkeni, `LangMiddleware`): `X-Dil` başlığı, `{önek}en/`, `?dil=`, `dil` çerezi
+  (1 yıl, yalnız dil). Çerezi İngilizce okuyucu kökten `en/`'e gönderilir. Şablonlarda `⟦Türkçe|English⟧`.
+- Dile bağlananlar: sohbet sayfası (`sohbet.html`, `sohbet.js` `L()`), hesap sayfaları ve kod e-postası, durum
+  satırları, cevabın ekleri ve yer listeleri, hata ve hak iletileri, kip ve kütüphane adları (iç anahtar Türkçe),
+  paylaşımın `og:locale`'i. Dili belli olmayan soru sayfanın dilinde (`page_language`, talimatın tek cümlesi; MCP
+  talimatı değişmedi). Arapçanın tercümesi İngilizce sayfada İngilizceye (`SYSTEM_EN`, önbellekte "t1-en").
+  Yönlendiricide dar İngilizce kalıplar, ölçü setine 10 İngilizce soru (Türkçe setin sonucu aynı).
+- Örnek sorular: Risale modu 37, genel sayfa 70 İngilizce soru, Türkçe kategorilerle. İngilizce örnek konuşma yok
+  (gerçek cevaptan alınacak): o yokken İngilizce sayfada örnek ve rehber gizli (`data-ornek="0"`).
+- Belgeler: `en/about` taslağı (Hakkında'nın çevirisi, bildirgenin maddesi Türkçe aslıyla ve "our translation"
+  damgasıyla), iki gizlilik sayfasına dil çerezi (`POLICY_DATE` 13 Aralık 2026).
+- Site: `site-ayinedar/en/library.html` (`library_page(en=True)`, eser ve kişi adları aynen), İngilizce menü ve alt
+  bilgide Library, İngilizce sayı kartları onun bölümlerine bağlı, İngilizce sayfaların sohbet bağlantıları
+  `chat.ayinedar.org/en/`.
+- Denetim: testlerin tamamı 1166 geçti; `test_dil.py` İngilizce sayfada Türkçe kelime kalmadığını, sunucu
+  metinlerini ve belgeleri denetler. Yerelde (`serve --dev`, sahte anahtarla) İngilizce sayfa, Ayarlar › Dil,
+  Türkçeye dönüş, ilerleme satırı ve hata iletisi tarayıcıda görüldü, konsolda hata yok.
+
 **B20 kapandı** (2026-12-13, kullanıcının kararı: önceki turlarla sunucu tarafındaki hatalar çok azaldı). Tur 1–2'de
 50 cevapta yanlış bilgi çıkmamıştı, "Yön" (2026-12-11) cevapların geliştirilmesini arka plana almıştı. Yeni tur
 gerekirse açılır. Turlardan bağımsız iki veri hatası "Sonra"ya ayrı madde oldu (İbn Kesîr'in Sîre'sindeki 13 başlık,

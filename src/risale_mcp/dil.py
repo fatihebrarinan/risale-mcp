@@ -13,6 +13,14 @@ açılır. Çerezi İngilizce olan okuyucu kök adrese gelince `{önek}en/`'e g�
 Metin seçimi: Python'da `L("Türkçe", "English")`; şablonlarda (`sohbet.html`, hesap sayfalarının kalıpları)
 `⟦Türkçe|English⟧` işareti, `resolve()` sayfanın diline göre çözer (`{{…}}` değil: `.format` kalıplarındaki CSS ve JS
 süslü parantezleriyle karışır). JS'te `L("…", "…")` (`sohbet.js` başında).
+
+Dile bağlı olanlar: sohbet sayfası ve hesap sayfaları, kod e-postası, durum satırları ve cevabın ekleri (dayandığı
+okumalar, yer listeleri, işaretsiz söz uyarısı), hata ve hak iletileri, kip ve kütüphane adları (`kipler.ENGLISH`,
+`kutuphaneler.LIBRARY_EN`; içerideki anahtar Türkçe kalır), örnek sorular (`EXAMPLES_EN`), belgeler (`en/about`,
+`en/privacy`, `en/terms`). Dili belli olmayan soru sayfanın dilinde cevaplanır (`sohbet.page_language`). Arapçanın
+tercümesi İngilizce sayfada İngilizceye yapılır, önbellekte ayrı (`tercume.version`). Otomatik kipin kurallarında dar
+İngilizce kalıplar var (`yonlendirici`). İngilizce örnek konuşma (`ornek-konusma-en.json`) yoksa örnek ve rehber
+gizlenir. Çatının kütüphane sayfasının İngilizcesi `site-ayinedar/en/library.html` (`scripts/site-uret.py`).
 """
 
 from __future__ import annotations
@@ -77,7 +85,7 @@ def detect(scope, prefix: str = "/") -> tuple[str, str | None]:
     if (lang := _header(headers)) is not None:
         return lang, None
     english_page = path == f"{prefix}en" or (path.startswith(f"{prefix}en/")
-                                             and not path.startswith((f"{prefix}en/privacy", f"{prefix}en/terms")))
+                                             and not path.startswith((f"{prefix}en/privacy", f"{prefix}en/terms", f"{prefix}en/about")))
     if english_page:
         return "en", "en" if _cookie(headers) != "en" else None
     if (lang := _query(scope)) is not None:
