@@ -3807,6 +3807,7 @@ def page(config: Config, email: str, libraries: list[dict] | None = None, genera
            .replace("{{HOME_HOST}}", _html.escape(config.home.split("://", 1)[-1]))
            .replace("{{HOME}}", _html.escape(config.home))       # S16.1: ad ve simge çatıya döner
            .replace("{{EMAIL}}", _html.escape(email or dil.L("Hesap açmadan", "No account"))).replace("{{INITIAL}}", _html.escape(email[:1].upper() or "?"))
+           .replace("{{DIL_SECIM}}", dil.choice_links(config.prefix))
            .replace("{{V}}", version).replace("{{GENEL}}", "1" if general else "0")
            .replace("{{MISAFIR}}", "1" if guest else "0")
            .replace("{{ORNEK}}", "1" if (ASSETS / _example_file(general)).exists() else "0")

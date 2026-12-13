@@ -5,10 +5,14 @@ Kullanıcının kararı (2026-12-13): sitelerin öbür sayfalarının İngilizce
 tercümesi; model cevabı sorunun dilinde yazar (`sohbet.SHAPE`).
 
 Dil her istek için bir bağlam değişkenindedir (`LANG`); `LangMiddleware` onu sırayla şunlardan kurar: `X-Dil` başlığı
-(sayfanın `fetch` istekleri), adres (`{önek}en/` İngilizce sohbet sayfası), `?dil=tr|en`, `dil` çerezi; hiçbiri yoksa
-Türkçe. Adresle ya da `?dil=` ile gelen seçim çereze yazılır: giriş, kayıt, kod sayfaları ve kod e-postası o dille
-açılır. Çerezi İngilizce olan okuyucu kök adrese gelince `{önek}en/`'e gönderilir (`home_redirect`); Türkçeye dönüş
-`?dil=tr` ile. Çerez yalnız dil seçimini taşır (gizlilik sayfaları söyler).
+(sayfanın `fetch` istekleri), adres (`{önek}en/` İngilizce sohbet sayfası), `?dil=tr|en`, `dil` çerezi, tarayıcının
+dili (`Accept-Language`; kullanıcının kararı, 2026-12-13: temadaki "Sistem" gibi, Türkçe tarayıcıya Türkçe, başka her
+dile İngilizce); hiçbiri yoksa Türkçe. Arama motoru botlarında tarayıcının dili sayılmaz (kök adres Türkçe dizine
+girsin). `?dil=` ile gelen seçim çereze yazılır, `?dil=oto` çerezi siler (Ayarlar › Dil › "Tarayıcıya göre"). Adres
+(`{önek}en/`) çereze yalnız tarayıcının dilinden farklıysa yazılır: tarayıcısı İngilizce olan okuyucu otomatik kipte
+kalır. Giriş, kayıt, kod sayfaları ve kod e-postası da bu dille açılır. Dili İngilizce olan okuyucu kök adrese gelince
+`{önek}en/`'e gönderilir (`home`); Türkçeye dönüş `?dil=tr` ile. Sayfa yanıtları `Vary: Accept-Language, Cookie`
+taşır. Çerez yalnız dil seçimini taşır, tarayıcının dili saklanmaz (gizlilik sayfaları söyler).
 
 Metin seçimi: Python'da `L("Türkçe", "English")`; şablonlarda (`sohbet.html`, hesap sayfalarının kalıpları)
 `⟦Türkçe|English⟧` işareti, `resolve()` sayfanın diline göre çözer (`{{…}}` değil: `.format` kalıplarındaki CSS ve JS
@@ -32,6 +36,9 @@ LANGS = ("tr", "en")
 COOKIE = "dil"
 COOKIE_DAYS = 365
 LANG: ContextVar[str] = ContextVar("dil", default="tr")
+CHOSEN: ContextVar[str | None] = ContextVar("dil_secimi", default=None)   # çerezdeki seçim; None: tarayıcıya göre
+AUTO = "oto"
+BOT = re.compile(r"bot|crawl|spider|slurp|facebookexternalhit|embedly|preview|lighthouse", re.I)
 MARK = re.compile(r"⟦([^⟦⟧|]*)\|([^⟦⟧]*)⟧")
 
 
@@ -75,22 +82,62 @@ def _header(headers: list[tuple[bytes, bytes]]) -> str | None:
 def _query(scope) -> str | None:
     from urllib.parse import parse_qs
     value = parse_qs(scope.get("query_string", b"").decode("latin-1")).get("dil", [""])[0]
-    return value if value in LANGS else None
+    return value if value in LANGS or value == AUTO else None
 
 
-def detect(scope, prefix: str = "/") -> tuple[str, str | None]:
-    """(dil, çereze yazılacak dil ya da None)."""
+def browser(headers: list[tuple[bytes, bytes]]) -> str | None:
+    """Tarayıcının dili (`Accept-Language`): en yüksek ağırlıklı dil Türkçe ise tr, başka bir dilse en; başlık yoksa ya
+    da istek bir arama motoru botundansa None."""
+    accept = agent = ""
+    for k, v in headers:
+        if k == b"accept-language":
+            accept = v.decode("latin-1")
+        elif k == b"user-agent":
+            agent = v.decode("latin-1")
+    if BOT.search(agent):
+        return None
+    best, weight = None, -1.0
+    for part in accept.split(","):
+        tag, _, params = part.strip().partition(";")
+        tag = tag.strip().lower()
+        if not tag or tag == "*":
+            continue
+        q = 1.0
+        for param in params.split(";"):
+            name, _, value = param.strip().partition("=")
+            if name == "q":
+                try:
+                    q = float(value)
+                except ValueError:
+                    q = 0.0
+        if q > weight:
+            best, weight = tag, q
+    if best is None or weight <= 0:
+        return None
+    return "tr" if best.split("-")[0] == "tr" else "en"
+
+
+def detect(scope, prefix: str = "/") -> tuple[str, str | None, str | None]:
+    """(dil, çereze yazılacak değer ya da None, çerezdeki seçim). Çereze yazılacak değer `AUTO` ise çerez silinir."""
     headers = scope.get("headers") or []
     path = scope.get("path", "")
+    cookie = _cookie(headers)
+    auto = browser(headers) or "tr"
     if (lang := _header(headers)) is not None:
-        return lang, None
+        return lang, None, cookie
     english_page = path == f"{prefix}en" or (path.startswith(f"{prefix}en/")
                                              and not path.startswith((f"{prefix}en/privacy", f"{prefix}en/terms", f"{prefix}en/about")))
-    if english_page:
-        return "en", "en" if _cookie(headers) != "en" else None
+    if english_page:      # çereze yalnız tarayıcının dilinden farklıysa (tarayıcısı İngilizce olan otomatikte kalır)
+        if cookie == "en":
+            return "en", None, "en"
+        if auto == "en":
+            return "en", AUTO if cookie else None, None
+        return "en", "en", "en"
     if (lang := _query(scope)) is not None:
-        return lang, lang if _cookie(headers) != lang else None
-    return _cookie(headers) or "tr", None
+        if lang == AUTO:
+            return auto, AUTO if cookie else None, None
+        return lang, lang if cookie != lang else None, lang
+    return cookie or auto, None, cookie
 
 
 class LangMiddleware:
@@ -103,27 +150,42 @@ class LangMiddleware:
     async def __call__(self, scope, receive, send):
         if scope["type"] != "http":
             return await self.app(scope, receive, send)
-        lang, store = detect(scope, self.prefix)
-        token = LANG.set(lang)
-        if store is None:
-            try:
-                return await self.app(scope, receive, send)
-            finally:
-                LANG.reset(token)
-        https = any(k == b"x-forwarded-proto" and v == b"https" for k, v in scope.get("headers") or []) \
-            or scope.get("scheme") == "https"
-        cookie = (f"{COOKIE}={store}; Max-Age={COOKIE_DAYS * 86400}; Path={self.prefix}; SameSite=Lax"
-                  + ("; Secure" if https else ""))
+        lang, store, chosen = detect(scope, self.prefix)
+        token, token_chosen = LANG.set(lang), CHOSEN.set(chosen)
+        extra = []
+        if store is not None:
+            https = any(k == b"x-forwarded-proto" and v == b"https" for k, v in scope.get("headers") or []) \
+                or scope.get("scheme") == "https"
+            age = 0 if store == AUTO else COOKIE_DAYS * 86400
+            cookie = (f"{COOKIE}={'' if store == AUTO else store}; Max-Age={age}; Path={self.prefix}; SameSite=Lax"
+                      + ("; Secure" if https else ""))
+            extra.append((b"set-cookie", cookie.encode()))
 
-        async def send_with_cookie(message):
+        async def send_with_headers(message):
             if message["type"] == "http.response.start":
-                message = {**message, "headers": [*message.get("headers", []), (b"set-cookie", cookie.encode())]}
+                headers = list(message.get("headers", []))
+                html = any(k.lower() == b"content-type" and v.startswith(b"text/html") for k, v in headers)
+                vary = [(b"vary", b"Accept-Language, Cookie")] if html else []     # sayfa dile göre değişir
+                if extra or vary:
+                    message = {**message, "headers": [*headers, *extra, *vary]}
             await send(message)
 
         try:
-            return await self.app(scope, receive, send_with_cookie)
+            return await self.app(scope, receive, send_with_headers)
         finally:
             LANG.reset(token)
+            CHOSEN.reset(token_chosen)
+
+
+def choice_links(prefix: str) -> str:
+    """Ayarlar › Dil: "Tarayıcıya göre · Türkçe · English"; seçili olan `aria-current` taşır (temadaki "Sistem" gibi)."""
+    import html
+    p = html.escape(prefix)
+    chosen = CHOSEN.get()
+    current = lambda value: ' aria-current="true"' if chosen == value else ""   # noqa: E731
+    return (f'<a href="{p}?dil={AUTO}"{current(None)}>{L("Tarayıcıya göre", "Browser language")}</a>'
+            f'<a href="{p}?dil=tr"{current("tr")} lang="tr">Türkçe</a>'
+            f'<a href="{p}en/"{current("en")} lang="en">English</a>')
 
 
 def html_lang() -> str:

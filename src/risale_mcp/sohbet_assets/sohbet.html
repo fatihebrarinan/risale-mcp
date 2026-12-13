@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
 ⟦<title>Sohbet · {{NAME}}</title>|<title>Chat · {{NAME}}</title>⟧
-<link rel="manifest" href="{{P}}manifest.webmanifest⟦|?dil=en⟧">
+<link rel="manifest" href="{{P}}manifest.webmanifest⟦|?l=en⟧">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f9f8f4"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#141411">
 <link rel="icon" href="{{P}}static/favicon.ico?v={{V}}" sizes="32x32">
 <link rel="icon" href="{{P}}static/icon-kucuk.svg?v={{V}}" type="image/svg+xml">
@@ -225,10 +225,11 @@
     </section>
 
     <section id="ayar-gorunum" role="tabpanel" aria-labelledby="sekme-gorunum" class="sekme-icerik" hidden>
-      <!-- S13.20: sayfanın dili (dil.py: adres ve çerez) -->
+      <!-- S13.20: sayfanın dili (dil.py: tarayıcının dili, adres ve çerez; dil.choice_links) -->
       <fieldset id="dil">
         <legend>Dil · Language</legend>
-        <p class="dil-secim"><a href="{{P}}?dil=tr"⟦ aria-current="true"|⟧>Türkçe</a> · <a href="{{P}}en/"⟦| aria-current="true"⟧ lang="en">English</a></p>
+        <p class="dil-secim">{{DIL_SECIM}}</p>
+        <p class="small">⟦Tarayıcıya göre: tarayıcınızın dili Türkçe ise Türkçe, başka bir dilse İngilizce.|Browser language: Turkish if your browser is set to Turkish, English otherwise.⟧</p>
       </fieldset>
       <fieldset>
         ⟦<legend>Tema</legend>|<legend>Theme</legend>⟧

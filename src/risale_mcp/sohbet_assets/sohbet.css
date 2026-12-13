@@ -618,3 +618,9 @@ body.paylasilan .sol, body.paylasilan #ayir-sol, body.paylasilan #sol-ac, body.p
 #lugat .lugat-kapat { float: right; border: 0; background: none; font-size: 1.1rem; line-height: 1; padding: 0 .2rem;
   color: var(--muted); cursor: pointer; }
 .kuran, .kuran [dir="rtl"], .kuran .ar { font-family: var(--kuran); line-height: 2.1; }   /* B9 */
+
+/* S13.20: Ayarlar › Dil, temanın seçimleri gibi (bağlantıdır: dil değişince sayfa o dilde yeniden açılır) */
+.dil-secim { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; }
+.dil-secim a { border: 1px solid var(--line); border-radius: 8px; padding: 5px 12px; font-size: .92rem; color: inherit;
+  text-decoration: none; }
+.dil-secim a[aria-current] { border-color: var(--accent); background: var(--accent-soft); pointer-events: none; }

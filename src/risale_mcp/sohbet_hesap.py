@@ -1084,7 +1084,7 @@ def head_links(config: "Config", icons: bool = True) -> str:
             f'<meta property="og:description" content="{html.escape(description)}">'
             f'<meta property="og:image" content="{card}"><meta property="og:image:width" content="1200">'
             f'<meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">'
-            + (f'<link rel="manifest" href="{p}manifest.webmanifest{dil.L("", "?dil=en")}">{THEME_META}'
+            + (f'<link rel="manifest" href="{p}manifest.webmanifest{dil.L("", "?l=en")}">{THEME_META}'
                f'<link rel="icon" href="{p}static/favicon.ico?v={image_version()}" sizes="32x32">'
                f'<link rel="icon" href="{p}static/icon-kucuk.svg?v={image_version()}" type="image/svg+xml">'
                f'<link rel="apple-touch-icon" href="{p}static/apple-touch-icon.png?v={image_version()}">'
@@ -1544,8 +1544,13 @@ def build_app(store: Store, mailer, config: Config = Config(), limiter: IpLimite
         return response
 
     async def web_manifest(request: Request):
-        return JSONResponse(manifest(config), media_type="application/manifest+json",
-                            headers={"Cache-Control": "public, max-age=3600"})
+        # S13.20: dili adresten (`?l=en`); `?dil=` çerez yazardı, tarayıcıya göre seçen okuyucu otomatikten çıkardı
+        token = dil.LANG.set("en" if request.query_params.get("l") == "en" else "tr")
+        try:
+            body = manifest(config)
+        finally:
+            dil.LANG.reset(token)
+        return JSONResponse(body, media_type="application/manifest+json", headers={"Cache-Control": "public, max-age=3600"})
 
     async def worker(request: Request):
         return Response(service_worker(config), media_type="text/javascript",

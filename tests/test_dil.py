@@ -36,19 +36,63 @@ def test_resolve():
 
 
 def test_detect_order():
-    def scope(path="/", cookie=None, header=None, query=""):
+    def scope(path="/", cookie=None, header=None, query="", accept=None, agent=None):
         headers = [(b"cookie", f"dil={cookie}".encode())] if cookie else []
         if header:
             headers.append((b"x-dil", header.encode()))
+        if accept:
+            headers.append((b"accept-language", accept.encode()))
+        if agent:
+            headers.append((b"user-agent", agent.encode()))
         return {"type": "http", "path": path, "headers": headers, "query_string": query.encode()}
-    assert dil.detect(scope()) == ("tr", None)
-    assert dil.detect(scope("/en/")) == ("en", "en")
-    assert dil.detect(scope("/en/", cookie="en")) == ("en", None)
-    assert dil.detect(scope("/giris", cookie="en")) == ("en", None)
-    assert dil.detect(scope("/", cookie="en", query="dil=tr")) == ("tr", "tr")
-    assert dil.detect(scope("/api/sor", cookie="tr", header="en")) == ("en", None)
-    assert dil.detect(scope("/en/privacy")) == ("tr", None)           # İngilizce belge seçimi değiştirmez
-    assert dil.detect(scope("/sohbet/en/", cookie="tr"), "/sohbet/") == ("en", "en")
+    # (dil, çereze yazılacak, Ayarlar'da seçili görünen; None: tarayıcıya göre)
+    assert dil.detect(scope()) == ("tr", None, None)
+    assert dil.detect(scope("/en/")) == ("en", "en", "en")
+    assert dil.detect(scope("/en/", cookie="en")) == ("en", None, "en")
+    assert dil.detect(scope("/giris", cookie="en")) == ("en", None, "en")
+    assert dil.detect(scope("/", cookie="en", query="dil=tr")) == ("tr", "tr", "tr")
+    assert dil.detect(scope("/api/sor", cookie="tr", header="en")) == ("en", None, "tr")
+    assert dil.detect(scope("/en/privacy")) == ("tr", None, None)           # İngilizce belge seçimi değiştirmez
+    assert dil.detect(scope("/sohbet/en/", cookie="tr"), "/sohbet/") == ("en", "en", "en")
+    # tarayıcının dili (temadaki "Sistem" gibi): Türkçe tarayıcıya Türkçe, başka her dile İngilizce; çerez önce gelir
+    assert dil.detect(scope(accept="tr-TR,tr;q=0.9,en;q=0.8")) == ("tr", None, None)
+    assert dil.detect(scope(accept="de-DE,de;q=0.9")) == ("en", None, None)
+    assert dil.detect(scope(accept="en;q=0.5,tr;q=0.9")) == ("tr", None, None)       # ağırlık sırası
+    assert dil.detect(scope(accept="en-US,tr;q=0.9")) == ("en", None, None)          # ağırlıksız dil 1 sayılır
+    assert dil.detect(scope(accept="ar", cookie="tr")) == ("tr", None, "tr")
+    assert dil.detect(scope(accept="en-GB", agent="Mozilla/5.0 (compatible; bingbot/2.0)")) == ("tr", None, None)
+    # tarayıcısı İngilizce olan /en/'de otomatikte kalır, Türkçe çerezi de silinir
+    assert dil.detect(scope("/en/", accept="en-US")) == ("en", None, None)
+    assert dil.detect(scope("/en/", accept="en-US", cookie="tr")) == ("en", dil.AUTO, None)
+    # Ayarlar › Dil › Tarayıcıya göre: çerez silinir
+    assert dil.detect(scope(query="dil=oto", cookie="en", accept="tr")) == ("tr", dil.AUTO, None)
+    assert dil.detect(scope(query="dil=oto", accept="fr")) == ("en", None, None)
+
+
+def test_browser_language_redirects_and_auto_clears_cookie(client):
+    r = client.get("/", headers={"Accept-Language": "de-DE,de;q=0.9"}, follow_redirects=False)
+    assert r.status_code == 302 and r.headers["location"] == "/en/" and "set-cookie" not in r.headers
+    r = client.get("/en/", headers={"Accept-Language": "de-DE"})
+    assert '<html lang="en">' in r.text and "dil=" not in r.headers.get("set-cookie", "")
+    assert "Accept-Language" in r.headers["vary"]
+    r = client.get("/", headers={"Accept-Language": "tr-TR"}, follow_redirects=False)
+    assert r.status_code == 200 and '<html lang="tr">' in r.text
+    client.cookies.set("dil", "en")
+    r = client.get("/?dil=oto", headers={"Accept-Language": "tr"}, follow_redirects=False)
+    assert "dil=;" in r.headers["set-cookie"] and "Max-Age=0" in r.headers["set-cookie"]
+    assert '<html lang="tr">' in r.text
+
+
+def test_language_choice_links():
+    tokens = dil.LANG.set("en"), dil.CHOSEN.set(None)
+    try:
+        assert 'href="/s/?dil=oto" aria-current="true">Browser language' in dil.choice_links("/s/")
+        dil.CHOSEN.set("tr")
+        links = dil.choice_links("/s/")
+        assert 'href="/s/?dil=tr" aria-current="true"' in links and links.count("aria-current") == 1
+    finally:
+        dil.LANG.reset(tokens[0])
+        dil.CHOSEN.reset(tokens[1])
 
 
 def test_english_page_sets_cookie_and_root_redirects(client):
@@ -168,3 +212,9 @@ def test_js_has_no_template_in_plain_quotes():
     from risale_mcp import sohbet
     js = (sohbet.ASSETS / "sohbet.js").read_text(encoding="utf-8")
     assert not re.findall(r"'[^'`\n]*\$\{[^'\n]*'", js)
+
+
+def test_manifest_language_from_address_without_cookie(client):
+    r = client.get("/manifest.webmanifest?l=en", headers={"Accept-Language": "tr"})
+    assert r.json()["start_url"] == "/en/" and "set-cookie" not in r.headers
+    assert client.get("/manifest.webmanifest", headers={"Accept-Language": "de"}).json()["start_url"] == "/"
