@@ -84,7 +84,7 @@ süren**. Biten adım buraya yazılmaz ("Son adım", "Önceki adım" yok): "Bite
 Haber ve kararlar ilgili işin maddesine ya da "Bekleyen"e yazılır. `tests/test_planlar.py` denetler. Eski notlar
 `KAYIT.md` › "Sıradaki'nin notları".
 - **Şu an:** S13.20'nin ekleri yayında (2026-12-14): dil tarayıcıdan (sohbet ve siteler, seçim ortak çerezde),
-  İngilizce kaynakçada eser ve bölüm adları, panelde Risale'nin tercümesi. B12 başka oturumda sürüyor. E8 "Sonra"da.
+  İngilizce kaynakçada eser ve bölüm adları, panelde Risale'nin tercümesi. B12 dalda hazır (`worktree-b12-anlamsal-bellek`), master'a alınması ve yayın kullanıcının onayını bekliyor. E8 "Sonra"da.
 - **Kullanıcıdan beklenen:** Instagram profil resmi hesaba yüklenir (`packaging/sosyal/profil-1080.png`, S28.6).
 - **Tarihli hatırlatmalar:** yok.
 - **Kendi kendine süren:** yok.
@@ -99,6 +99,10 @@ Haber ve kararlar ilgili işin maddesine ya da "Bekleyen"e yazılır. `tests/tes
   veritabanının `seq`'i) olur, anahtar sözlüğü eşlemeden sonra atılır, kurulurken metinler bellekte tutulmaz. Sonuç ve
   sıra değişmez (`search_eval` ve `tool_snapshot` aynı kalmalı). Bütün profillerde (genel ≈230 MB kazanır); MCP
   servisleri, sohbet ve D5'in kendi kopyaları da hafifler.
+  **Yapıldı (2026-12-14, dalda):** dizin numpy dizileri, anahtarlar metin biriktirmeden; lügatın boş kümeleri ortak;
+  puanlama küçük bloklarla. Tefsir süreci 1763 → 672 MB, klasik 822 → 336, genel 376 → 247; anlamsal sorgu tefsirde
+  0,65 → 0,10 sn. `tool_snapshot` dört profilde, `search_eval` ve eski dizinle yan yana karşılaştırma aynı. Kalan:
+  master ve yayın (risale, tefsir, klasik, hadis, sohbet). Ayrıntı `KAYIT.md` › B12.
 ## Bekleyen (başkasının cevabı)
 
 | Kimlik | İş | Kimde | Eski adı |
