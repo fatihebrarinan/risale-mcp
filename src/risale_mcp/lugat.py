@@ -139,8 +139,17 @@ def form(text: str) -> Form | None:
                 n += 1
     out = "".join(letters)
     out = " ".join(w for w in out.split(" ") if w)
-    return (Form(out, frozenset(apos), frozenset(gap_i), frozenset(gap_ı), frozenset(hats), frozenset(dotless))
+    return (Form(out, _frozen(apos), _frozen(gap_i), _frozen(gap_ı), _frozen(hats), _frozen(dotless))
             if len(out) == len(key(text)) else None)
+
+
+_EMPTY: frozenset[int] = frozenset()
+
+
+def _frozen(positions: set[int]) -> frozenset[int]:
+    """Boş küme ortak nesnedir (B12): lügatın 78 bin yazılışında beşer küme, çoğu boş; her boş `frozenset` ayrı
+    nesne olunca dizin ≈70 MB tutuyordu."""
+    return frozenset(positions) if positions else _EMPTY
 
 
 _HAT_OF = {"a": "â", "i": "î", "u": "û", "e": "ê", "o": "ô"}
