@@ -245,3 +245,47 @@ if (location.hostname === "ayinedar.org" && navigator.sendBeacon) {
     mark();
   }
 }
+
+// S28.7 ana sayfa (G): sayıların sayılması, canlanan logo, katlanmış cevap, baştaki pencerede sohbetin canlanması.
+// Hareket azaltılmışsa hepsi olduğu gibi durur (cevap ve okuma adımları zaten sayfada, kısaltılmadan).
+{
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const once = (el, fn, threshold = 0.35) => {
+    const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); fn(); } }, { threshold });
+    io.observe(el);
+  };
+  for (const svg of document.querySelectorAll(".canli")) once(svg, () => svg.classList.add("basla"), 0.4);
+  for (const b of document.querySelectorAll("[data-tamami]")) b.addEventListener("click", () => b.closest(".ornek").classList.remove("kapali"));
+  if (!still) {
+    for (const el of document.querySelectorAll(".ana .stat b")) {
+      const target = parseInt(el.textContent, 10);
+      if (!target || el.getBoundingClientRect().top < innerHeight) continue;   // ilk ekranda olan olduğu gibi kalır
+      once(el, () => {
+        const start = performance.now();
+        const step = (t) => { const p = Math.min(1, (t - start) / 900); el.textContent = Math.round(target * (1 - (1 - p) ** 3)); if (p < 1) requestAnimationFrame(step); };
+        requestAnimationFrame(step);
+      });
+    }
+    const flow = document.querySelector("[data-akis]");
+    if (flow) {
+      const question = flow.querySelector("[data-soru]");
+      const parts = [...flow.querySelectorAll(".adimlar > li, .answer > *")];
+      const text = question.textContent;
+      let manual = false;
+      for (const ev of ["wheel", "touchmove", "keydown"]) flow.addEventListener(ev, () => { manual = true; }, { passive: true });
+      question.textContent = ""; question.classList.add("yaziyor");
+      for (const el of parts) el.classList.add("bekle");
+      const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+      const show = (el) => {
+        el.classList.remove("bekle"); el.classList.add("gel");
+        if (!manual) flow.scrollTop = Math.max(0, el.offsetTop + el.offsetHeight - flow.clientHeight + 24);
+      };
+      once(flow, async () => {
+        await wait(500);
+        for (let i = 1; i <= text.length; i++) { question.textContent = text.slice(0, i); await wait(38); }
+        question.classList.remove("yaziyor");
+        for (const el of parts) { show(el); await wait(el.tagName === "LI" ? 380 : el.tagName === "OL" ? 900 : 330); }
+      });
+    }
+  }
+}

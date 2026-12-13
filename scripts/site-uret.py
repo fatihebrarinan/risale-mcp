@@ -506,7 +506,7 @@ def arrange(text: str, nav: str, foot: str, side: str | None = None, wide: bool 
             text = text[:at] + foot + "\n" + text[at:]
     main = re.search(r"^<main([^>]*)>\n", text, re.M)
     close = re.search(r"^</main>", text, re.M)
-    if not main or not close:
+    if not main or not close or 'class="ana"' in main.group(1):    # ana sayfa kendi bölümlerini taşır
         return text
     inner = re.sub(r"<!-- yan -->.*?<!-- /yan -->\n?", "", text[main.end():close.start()], flags=re.S)
     head = ""
@@ -753,6 +753,29 @@ def cati_head(text: str, path: Path) -> str:
                       lambda m: m.group(1) + f'\n<link rel="stylesheet" href="/ayinedar.css?v={ASSET_VERSION}">', text,
                       count=1)
     return canonical(text, path)
+
+
+def live_logo() -> str:
+    """Ana sayfanın "Nasıl çalışır" bandındaki canlanan logo (S28.7, G): tasarim/simge/simge-acik.svg'nin satır içi hâli.
+    Kitaplar sırayla açılır (`.kt`, sırası --i), aynanın içinde parıltı gezer, sonra logo yavaşça döner; ekrana girene
+    kadar bekler (site.js `basla` sınıfını ekler). Renkleri CSS verir (bant üzerinde --ay-primary)."""
+    svg = (ROOT / "tasarim" / "simge" / "simge-acik.svg").read_text(encoding="utf-8").strip()
+    n = iter(range(1, 100))
+    svg = re.sub(r'<path fill="#4b5a2a"', lambda _: f'<path class="kt" style="--i:{next(n)}"', svg)
+    mirror = re.search(r'<polygon points="([^"]+)"', svg).group(1)
+    glint = (f'<clipPath id="aynakes"><polygon points="{mirror}"/></clipPath><g clip-path="url(#aynakes)">'
+             '<rect class="parilti" x="20" y="20" width="10" height="60" fill="#fff" opacity=".75"/></g></svg>')
+    svg = re.sub(r'\s*width="100" height="100"', ' class="canli" aria-hidden="true"', svg, count=1)
+    return svg.replace("</svg>", glint)
+
+
+def fill_live_logo(path: Path) -> bool:
+    text = path.read_text(encoding="utf-8")
+    new = re.sub(r"<!-- simge-canli -->.*?<!-- /simge-canli -->",
+                 lambda _: f"<!-- simge-canli -->{live_logo()}<!-- /simge-canli -->", text, flags=re.S)
+    if new != text:
+        path.write_text(new, encoding="utf-8")
+    return new != text
 
 
 def frame(path: Path, current: str | None = None) -> bool:
@@ -1003,7 +1026,11 @@ def fill_numbers(path: Path, values: dict[str, str]) -> bool:
     return new != text
 
 
-def latest_list(posts: list[Post], base: str = "") -> str:
+def latest_list(posts: list[Post], base: str = "", cards: bool = False) -> str:
+    if cards:   # çatının ana sayfası (S28.7): üç kart
+        items = "\n".join(f'  <a class="haber" href="{base}{p.path}"><time datetime="{p.day.isoformat()}">{p.date_tr}</time>'
+                          f"<h3>{inline(p.title)}</h3><p>{inline(p.summary)}</p></a>" for p in posts[:3])
+        return f'<!-- son-yenilikler -->\n<div class="haberler">\n{items}\n</div>\n<!-- /son-yenilikler -->'
     items = "\n".join(f'  <li><a href="{base}{p.path}">{inline(p.title)}</a> <span class="muted small">· {p.date_tr}</span>'
                       f"<br><span class=\"small\">{inline(p.summary)}</span></li>" for p in posts[:3])
     return f'<!-- son-yenilikler -->\n<ul class="news">\n{items}\n</ul>\n<!-- /son-yenilikler -->'
@@ -1021,7 +1048,10 @@ def sitemap(pages: list[Path], posts: list[Post], cati: bool) -> str:
             f"{body}\n</urlset>\n")
 
 
-def latest_strip(post: Post, base: str = "") -> str:
+def latest_strip(post: Post, base: str = "", chip: bool = False) -> str:
+    if chip:    # çatının ana sayfası (S28.7): başlığın üstünde çip
+        return (f'<!-- son-yenilik -->\n<a class="yeni" href="{base}{post.path}"><b>Yeni</b> {inline(post.title)}</a>\n'
+                "<!-- /son-yenilik -->")
     return (f'<!-- son-yenilik -->\n<p class="note small"><strong>Yeni:</strong> <a href="{base}{post.path}">'
             f"{inline(post.title)}</a> · {post.date_tr}</p>\n<!-- /son-yenilik -->")
 
@@ -1203,13 +1233,17 @@ def build(quiet: bool = False) -> dict[str, list[Post]]:
         text = index.read_text(encoding="utf-8")
         new = text
         if "<!-- son-yenilik -->" in new or '<section class="hero">' in new:
-            new = _between(new, "<!-- son-yenilik -->", "<!-- /son-yenilik -->", latest_strip(news[0], base),
+            new = _between(new, "<!-- son-yenilik -->", "<!-- /son-yenilik -->", latest_strip(news[0], base, chip=not base),
                            '<section class="hero">')
         if "<!-- son-yenilikler -->" in new:
-            new = _between(new, "<!-- son-yenilikler -->", "<!-- /son-yenilikler -->", latest_list(news, base), "")
+            new = _between(new, "<!-- son-yenilikler -->", "<!-- /son-yenilikler -->",
+                           latest_list(news, base, cards=not base), "")
         if new != text:
             index.write_text(new, encoding="utf-8")
             say(f"{index.relative_to(ROOT)}: yenilikler güncellendi")
+    for index in (CATI / "index.html", CATI / "en" / "index.html", SITE / "index.html", SITE / "en" / "index.html"):
+        if index.exists() and fill_live_logo(index):
+            say(f"{index.relative_to(ROOT)}: canlanan logo yazıldı")
 
     for path in written + handmade_pages(CATI):
         root = CATI if path.is_relative_to(CATI) else SITE
