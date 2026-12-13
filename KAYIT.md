@@ -1316,7 +1316,10 @@ izlenecekler (K15.3, K8.2 ve B18'in başındaki liste) kararlar dosyasında duru
     not düşer ama durmaz). 624 fihrist düğümünden 512'si tam bölümüne, 111'i üst bölümüne, 1'i hiçbir yere (birebir
     karşılığı yok, tahmin edilmez). Fihristelerin yazarı karışık, `authority` verilmez (kullanıcının kararı).
 
-**S13.20 İngilizce arayüz yazıldı** (2026-12-13, `worktree-hatirlatmalar-kalkti`, yayında değil). Kullanıcının
+**S13.20 İngilizce arayüz yayında** (2026-12-13, `4b29195`; kullanıcı onayladı: `yayin.sh site`, sohbet hedefi
+`dil.py` yeni olduğu için durdu, `risale-kod` ile gitti, araç çıktısında 97 çağrıda fark yok). Canlıda denetlendi:
+`/en/` İngilizce ve çerezi koyuyor, çerezi İngilizce okuyucu kökten `/en/`'e gidiyor, `en/about`, `en/privacy`,
+`ayinedar.org/en/library.html` açılıyor. Kullanıcının
 kararı: yalnız İngilizce (Arapçası E8'in yanında), İngilizce sayfaya Türkçedeki gibi örnek sorular (≈50).
 - Dil seçimi `dil.py` (bağlam değişkeni, `LangMiddleware`): `X-Dil` başlığı, `{önek}en/`, `?dil=`, `dil` çerezi
   (1 yıl, yalnız dil). Çerezi İngilizce okuyucu kökten `en/`'e gönderilir. Şablonlarda `⟦Türkçe|English⟧`.

@@ -83,27 +83,15 @@ Sıra kullanıcının kararıdır. Sıranın ve "Sıradaki"nin tarihli geçmiş 
 süren**. Biten adım buraya yazılmaz ("Son adım", "Önceki adım" yok): "Biten"e tek satır, ayrıntısı `KAYIT.md`'ye.
 Haber ve kararlar ilgili işin maddesine ya da "Bekleyen"e yazılır. `tests/test_planlar.py` denetler. Eski notlar
 `KAYIT.md` › "Sıradaki'nin notları".
-- **Şu an:** S13.20 yazıldı, `worktree-hatirlatmalar-kalkti` dalında (yayında değil). Ardından B12. E8 "Sonra"da.
+- **Şu an:** S13.20 bitti, yayında (2026-12-13). Sıradaki B12. E8 "Sonra"da.
 - **Kullanıcıdan beklenen:** Instagram profil resmi hesaba yüklenir (`packaging/sosyal/profil-1080.png`, S28.6).
-  S13.20: İngilizce Hakkında taslağı okunur (`sohbet_assets/en-about.html`), dalın master'a alınması ve yayın
-  (sohbet, site) onaylanır.
 - **Tarihli hatırlatmalar:** yok.
 - **Kendi kendine süren:** yok.
 
 | Sıra | Kimlik | İş | Eski adı |
 |---:|---|---|---|
-| 1 | S13.20 | İngilizce arayüz (sohbet ve kütüphane sayfası; Arapçası E8'in yanında ayrı iş) | S13 (10) |
-| 2 | B12 | Anlamsal dizinin bellekteki Python yapılarını sıkıştırmak (sunucunun belleği daralırsa öne alınır) | |
+| 1 | B12 | Anlamsal dizinin bellekteki Python yapılarını sıkıştırmak (sunucunun belleği daralırsa öne alınır) | |
 
-- S13.20 **İngilizce arayüz** (eski S13 (10); kullanıcının kararı, 2026-12-13: yalnız İngilizce, Arapçası E8'in
-  yanında ayrı iş). Sitelerin öbür sayfaları İngilizce, eksik kalan sohbet: sayfanın bütün metinleri, hesap ve
-  e-posta, hata iletileri İngilizce okuyucuya İngilizce. İçerik İngilizce olmaz (alıntı Türkçe asıldan, yanında
-  modelin damgalı tercümesi). Kütüphane sayfasının (S27, `ayinedar.org/kutuphane.html`) İngilizcesi de bu işte
-  (kullanıcının kararı, 2026-12-11): `site-uret.py` `library_page`'in `en/library.html` karşılığı, çatının ve
-  connect.'in İngilizce sayı kartları onun bölümlerine bağlanır, İngilizce menüye girer.
-  Durum (2026-12-13): yazıldı, yerelde denendi, yayın bekliyor (ayrıntı `KAYIT.md` › S13.20). Kalan: İngilizce
-  örnek konuşma (`ornek-konusma-en.json`, gerçek bir cevaptan alınır, uydurulmaz; yokken İngilizce sayfada örnek
-  ve rehber gizli) yayından sonra İngilizce sayfada sorulan bir sorudan.
 - B12 **Anlamsal dizini sıkıştırmak** (S13.17.1'in yan bulgusu, kullanıcının kararıyla plana girdi, 2026-11-26):
   `semantic.SemanticIndex` her cümle için kimlik demeti, `VectorStore` anahtar listesi ve sözlüğü tutuyor; tefsirde
   552 bin cümlede vektörler 269 MB, bu yapılar ≈650 MB (servis 1,3 GB). Kimlikler ve eserler numpy dizileri (ya da
@@ -126,6 +114,10 @@ kaynağı (A2'nin ön şartı değil).
 
 "Sonra" 2026-11-22'de baştan gözden geçirildi (kullanıcının kararı: her iş tek tek; sıraya girenler "Sıradaki"nde,
 fikir olanlar "Fikirler"de, gereği kalmayanlar "Dondurulan"da). Kalanlar:
+
+- **İngilizce örnek konuşma** (S13.20'den, 2026-12-13): `sohbet_assets/ornek-konusma-en.json` (genel sayfa için
+  `ornek-konusma-genel-en.json`), İngilizce sayfada sorulan gerçek bir sorunun cevabından alınır, uydurulmaz. Dosya
+  gelince İngilizce sayfada örnek ve tanıtım rehberi kendiliğinden açılır.
 
 - **Instagram gönderi (4:5) ve hikâye (9:16) şablonları** (S28.6'dan, kullanıcının kararı 2026-12-12): hesaptan
   düzenli paylaşım yapılmaya karar verilirse (Yenilikler yazısı, sohbetten bir cevap). Renk ve yazı tipleri
@@ -455,6 +447,10 @@ Kod, veri ve belgeler yerinde durur; ileride bir heyet çıkarsa altyapı hazır
   çıktıdır, taslak değil. D2'ye katılmaz (orada değişen yalnız eserler); D3'te ya da ayrı değişke olarak denenir.
   Ölçüt: çizelgeyle V3 gizlenen metnin nüktelerinden daha çoğunu yakalıyor mu.
 ## Biten (özet)
+
+- S13.20 İngilizce arayüz (2026-12-13, yayında `4b29195`): sohbet `chat.ayinedar.org/en/` (dil çerezi, sayfa, hesap,
+  e-posta, sunucunun metinleri, tercüme, 107 İngilizce örnek soru), `en/about`, kütüphane sayfası
+  `ayinedar.org/en/library.html`; Arapçası E8'in yanında ayrı iş. Ayrıntı `KAYIT.md`.
 
 - B20 DeepSeek ile okuma turları (2026-12-13, kullanıcının kararıyla kapandı): Tur 1–2 (2026-12-07, 50 cevap,
   yanlış bilgi yok) yeterli görüldü, yeni tur gerekirse açılır. İki veri hatası "Sonra"ya, bilinen kusurlar
