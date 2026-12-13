@@ -212,14 +212,43 @@ def risale_only(kip: Kip, general: bool) -> bool:
     return kip.risale_only or (general and kip.risale_scope)
 
 
+# S13.20: İngilizce sayfada kiplerin adı, açıklaması ve cevabın başındaki not ("… cevaplandı"); `base` Türkçe kalır
+# (sayfa örnek kartlarını kipe onunla bağlar)
+ENGLISH = {
+    "otomatik": ("Automatic", "Write your question and the suitable mode is chosen by itself", ""),
+    "serbest": ("Free question", "Write a question about the Risale-i Nur", "Write a question"),
+    "risale": ("From the Risale-i Nur", "The answer comes only from the Risale-i Nur (until you turn it off)", ""),
+    "tarama": ("Topic survey", "Write a topic and we will gather the places in the works where it is treated",
+               "Write a topic and we will gather the places in the libraries where it is treated"),
+    "ayet": ("Verse study", "Write a verse (Baqara 255, Ayat al-Kursi) and we will look at it in the Risale and the "
+             "tafsirs together", "Write a verse (Baqara 255, Ayat al-Kursi) and we will look at it in the tafsirs and "
+             "the Risale-i Nur together"),
+    "hadis": ("Hadith study", "Write a saying or a hadith and we will search the hadith collections", ""),
+}
+
+
 def public(general: bool = False) -> list[dict]:
     """Arayüz için: id, ad, açıklama. Genel sayfanın kipleri yalnız `general` açıkken (S14.4); genel sayfada Risale'ye
-    ait kipin adı `general_title`, `risale_only` işaretiyle (sayfa kütüphane işaretini ona göre gösterir)."""
-    return [{"id": k.id, "title": (k.general_title if general and k.general_title else k.title), "base": k.title,
-             "hint": k.general_hint if general and k.general_hint else k.hint,
-             "libraries": list(k.libraries), **({"risale_only": True} if risale_only(k, general) else {}),
-             **({"with_title": k.with_title} if k.with_title else {}), **({"hidden": True} if k.hidden else {})}
-            for k in KIPLER.values() if general or not k.general_only]
+    ait kipin adı `general_title`, `risale_only` işaretiyle (sayfa kütüphane işaretini ona göre gösterir). Ad ve
+    açıklama sayfanın dilinde (S13.20, `dil`)."""
+    from risale_mcp import dil
+    out = []
+    for k in KIPLER.values():
+        if not general and k.general_only:
+            continue
+        title = k.general_title if general and k.general_title else k.title
+        hint = k.general_hint if general and k.general_hint else k.hint
+        answered = f"{k.with_title} cevaplandı" if k.with_title else ""
+        if dil.en() and k.id in ENGLISH:
+            title, hint_en, general_hint_en = ENGLISH[k.id]
+            hint = general_hint_en if general and general_hint_en else hint_en
+            answered = f"Answered as a {title[0].lower() + title[1:]}" if k.with_title else ""
+        out.append({"id": k.id, "title": title, "base": k.title, "hint": hint, "libraries": list(k.libraries),
+                    **({"risale_only": True} if risale_only(k, general) else {}),
+                    **({"answered": answered} if k.with_title else {}),
+                    **({"with_title": k.with_title} if k.with_title and not dil.en() else {}),
+                    **({"hidden": True} if k.hidden else {})})
+    return out
 
 
 # ------------------------------------------------------------ sohbetin kendi araçları

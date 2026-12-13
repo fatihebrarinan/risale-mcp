@@ -168,9 +168,29 @@ def klasik_works_by_group() -> dict[str, tuple[str, ...]]:
     return {g: tuple(v) for g, v in out.items() if v}
 
 
+# S13.20: İngilizce sayfada adlar ve açıklamalar
+KLASIK_GROUP_EN = {
+    "fikih": ("Law (fiqh)", "Authoritative books of the four schools, Ibn Rushd's Bidaya, al-Talwih in legal theory"),
+    "siyer": ("Siyar", "Ibn Hisham, Ibn Sa'd, 'Uyun al-Athar, Ibn Kathir, al-Mawahib"),
+    "kelam": ("Theology (kalam)", "al-Fiqh al-Akbar, Sharh al-Maqasid, Sharh al-Mawaqif"),
+    "tasavvuf": ("Sufism", "al-Ihya and al-Munqidh"),
+    "belagat": ("Rhetoric and language", "Dala'il al-I'jaz, Asrar al-Balagha, Miftah al-'Ulum, al-Mufradat, al-Ta'rifat"),
+}
+LIBRARY_EN = {
+    "tefsir": ("Tafsir", "Classical tafsirs (al-Tabari, al-Razi, al-Baydawi, al-Alusi…), in their Arabic original"),
+    "hadis": ("Hadith", "Hadith collections (the Six Books, the Musnad, al-Mustadrak…), in their Arabic original"),
+    "klasik": ("Classical works", "Rhetoric, theology, Sufism, siyar and the law books of the four schools (al-Ihya, "
+               "Ibn Hisham, Radd al-Muhtar…)"),
+}
+
+
 def klasik_groups() -> list[dict]:
-    """Sayfanın alt seçenekleri: id, ad, içi ve eser sayısı."""
+    """Sayfanın alt seçenekleri: id, ad, içi ve eser sayısı (sayfanın dilinde)."""
+    from risale_mcp import dil
     works = klasik_works_by_group()
+    if dil.en():
+        return [{"id": g, "title": KLASIK_GROUP_EN[g][0], "hint": f"{KLASIK_GROUP_EN[g][1]} ({len(works[g])} works)"}
+                for g in KLASIK_GROUP_TITLES if g in works]
     return [{"id": g, "title": KLASIK_GROUP_TITLES[g], "hint": f"{KLASIK_GROUP_HINTS[g]} ({len(works[g])} eser)"}
             for g in KLASIK_GROUP_TITLES if g in works]
 
@@ -433,7 +453,9 @@ class Kutuphaneler:
 
     def public(self) -> list[dict]:
         """Sayfanın seçicisi için; klasikte ilim grupları da (B15.7)."""
-        return [{"id": k, "title": KUTUPHANELER[k].title, "hint": KUTUPHANELER[k].hint,
+        from risale_mcp import dil
+        return [{"id": k, "title": LIBRARY_EN[k][0] if dil.en() else KUTUPHANELER[k].title,
+                 "hint": LIBRARY_EN[k][1] if dil.en() else KUTUPHANELER[k].hint,
                  **({"groups": klasik_groups()} if k == "klasik" else {})} for k in self.available()]
 
     async def tools(self, kutuphane: str) -> list[dict]:

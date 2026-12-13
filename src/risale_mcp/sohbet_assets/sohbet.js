@@ -11,6 +11,13 @@
 // S13.23.3: kip açılır menüde; öbür kütüphaneler Ayarlar › Kütüphaneler'de seçilir, soru kutusunun üstünde açık
 // olanlar küçük bir işaretle görünür (kipin ve konuşmanın açtıkları yalnız o konuşmada).
 "use strict";
+// S13.20: sayfanın dili (sunucu `<html lang>`'ı adresten ya da çerezden kurar; dil.py). Metinler iki dilde yan yana:
+// L("Türkçe", "English"). İstekler dili `X-Dil` başlığıyla taşır (sunucunun iletileri ve tercümenin dili).
+const EN = document.documentElement.lang === "en";
+const L = (tr, en) => (EN ? en : tr);
+const LOCALE = EN ? "en-US" : "tr-TR";
+const num0 = (n) => Number(n).toLocaleString(LOCALE);
+const DIL = { "X-Dil": EN ? "en" : "tr" };
 
 const P = document.body.dataset.prefix;
 const KEY = "sohbet:konusma";          // geçici konuşma (saklama kapalıyken)
@@ -56,7 +63,7 @@ const MODE_KEY = "sohbet:mod";
 const RISALE_ONLY = "risale";
 const libTitle = (id) => (KUTUPHANELER.find((k) => k.id === id) || {}).title || id;
 // S16.2 (kullanıcının kararı, 2026-11-29): dar yerde kısa adlar (soru etiketi, seçici satırı)
-const SHORT = { tefsir: "Tefsir", hadis: "Hadis", klasik: "Klasik" };
+const SHORT = EN ? { tefsir: "Tafsir", hadis: "Hadith", klasik: "Classical" } : { tefsir: "Tefsir", hadis: "Hadis", klasik: "Klasik" };
 const libShort = (id) => SHORT[id] || libTitle(id);
 const DEFAULT_LIBS = () => (GENEL ? KUTUPHANELER.map((k) => k.id) : []);
 const sameSet = (a, b) => a.length === b.length && a.every((x) => b.includes(x));
@@ -112,10 +119,10 @@ function renderLibraries() {
   const off = risaleClosed();
   // S16.2: hepsi açıksa tek söz, değilse kısa adlar (telefonda tek satır); B15.6: Risale kapalıysa adı yok
   $("kutuphane-ad").textContent = !ids.length ? "Risale-i Nur"
-    : !off && sameSet(ids, KUTUPHANELER.map((k) => k.id)) && !state.closedGroups.length ? "Bütün kütüphaneler"
+    : !off && sameSet(ids, KUTUPHANELER.map((k) => k.id)) && !state.closedGroups.length ? L("Bütün kütüphaneler", "All libraries")
     : [...(off ? [] : ["Risale"]), ...ids.map(libShort)].join(" · ");
-  b.setAttribute("aria-label", "Kütüphaneler: " + [...(off ? [] : ["Risale-i Nur"]), ...ids.map(libTitle)].join(", ")
-    + ". Değiştirmek için Ayarlar'ı açar.");
+  b.setAttribute("aria-label", L("Kütüphaneler: ", "Libraries: ") + [...(off ? [] : ["Risale-i Nur"]), ...ids.map(libTitle)].join(", ")
+    + L(". Değiştirmek için Ayarlar'ı açar.", ". Opens Settings to change them."));
 }
 
 function renderLibraryChoices() {
@@ -130,16 +137,19 @@ function renderLibraryChoices() {
     label.append(input, text);
     box.append(label);
   };
-  if (GENEL) $("kutuphane-giris").textContent = "Cevaplar açık kütüphanelerden gelir: önce Kur'ân ve hadis, sonra "
-    + "açıklayanlar. Yalnız Risale-i Nur'dan cevap için soru kutusunun üstündeki menüden “Risale-i Nur'dan” modunu seçin.";
+  if (GENEL) $("kutuphane-giris").textContent = L("Cevaplar açık kütüphanelerden gelir: önce Kur'ân ve hadis, sonra "
+    + "açıklayanlar. Yalnız Risale-i Nur'dan cevap için soru kutusunun üstündeki menüden “Risale-i Nur'dan” modunu seçin.",
+    "Answers come from the libraries that are on: first the Qur'an and hadith, then the works that explain them. For an "
+    + "answer from the Risale-i Nur alone, choose the “From the Risale-i Nur” mode in the menu of the question box.");
   const lastOne = () => state.risaleOff ? state.libraries.length <= 1 : false;     // en az bir kütüphane açık kalır
   if (GENEL) {
-    row("Risale-i Nur", "Bediüzzaman Said Nursî'nin eserleri. Kapatırsanız cevaplar öbür kütüphanelerden gelir, Kur'ân her zaman açıktır.",
+    row("Risale-i Nur", L("Bediüzzaman Said Nursî'nin eserleri. Kapatırsanız cevaplar öbür kütüphanelerden gelir, Kur'ân her zaman açıktır.",
+      "The works of Bediüzzaman Said Nursî. If you turn it off, answers come from the other libraries; the Qur'an is always on."),
       !state.risaleOff, !state.risaleOff && !state.libraries.length, (on) => {
         state.risaleOff = !on;
         saveClosed(); renderLibraryChoices(); renderLibraries();
       });
-  } else row("Risale-i Nur", "Bediüzzaman Said Nursî'nin eserleri, her soruda açık.", true, true);
+  } else row("Risale-i Nur", L("Bediüzzaman Said Nursî'nin eserleri, her soruda açık.", "The works of Bediüzzaman Said Nursî, on for every question."), true, true);
   for (const k of KUTUPHANELER) {
     const on0 = state.libraries.includes(k.id);
     row(k.title, k.hint, on0, on0 && lastOne(), (on) => {
@@ -166,7 +176,8 @@ function renderLibraryChoices() {
       box.append(sub);
     }
   }
-  if (GENEL && state.risaleOff) box.append(el("p", "small kutuphane-not", "Risale-i Nur kapalı: “Risale-i Nur'dan” modu onu yine açar. En az bir kütüphane açık kalır."));
+  if (GENEL && state.risaleOff) box.append(el("p", "small kutuphane-not", L("Risale-i Nur kapalı: “Risale-i Nur'dan” modu onu yine açar. En az bir kütüphane açık kalır.",
+    "The Risale-i Nur is off: the “From the Risale-i Nur” mode turns it on again. At least one library stays on.")));
 }
 
 // S13.23.3: kip açılır menüde (kipler çoğalınca düğmeler sığmaz); her kipin altında kısa açıklaması
@@ -177,7 +188,7 @@ function renderModes() {
   const k = kipOf(state.mode);
   $("kip-ad").textContent = k.title || "";
   kipButton.classList.toggle("ozel", state.mode !== "otomatik");
-  els.input.placeholder = k.id && k.id !== "serbest" && k.id !== "otomatik" ? k.hint + "…" : "Sorunuzu yazın…";
+  els.input.placeholder = k.id && k.id !== "serbest" && k.id !== "otomatik" ? k.hint + "…" : L("Sorunuzu yazın…", "Write your question…");
   kipList.innerHTML = "";
   for (const x of KIPLER.filter((m) => !m.hidden)) {      // S15.3: serbest soru menüde yok, Otomatik'in içinde
     const li = el("li", "kip-secenek", `<strong>${esc(x.title)}</strong><span>${esc(x.hint)}</span>`);
@@ -194,7 +205,7 @@ function renderModes() {
 
 // S28.8: telefonda soru kutusunun seçenekleri tek düğmenin ardında; düğme seçili modu ve uzunluğu söyler
 function renderOptionsLabel() {
-  const parts = [KIPLER.length >= 2 ? kipOf(state.mode).title : "", state.short ? "Özlü" : "Ayrıntılı"].filter(Boolean);
+  const parts = [KIPLER.length >= 2 ? kipOf(state.mode).title : "", state.short ? L("Özlü", "Concise") : L("Ayrıntılı", "Detailed")].filter(Boolean);
   $("secenek-ozet").textContent = parts.join(" · ");
 }
 function toggleOptions(open) {
@@ -280,12 +291,12 @@ function track(name) {
 }
 
 async function api(path, body) {
-  const r = await fetch(`${P}api/${path}`, body === undefined ? { credentials: "same-origin" } : {
-    method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" },
+  const r = await fetch(`${P}api/${path}`, body === undefined ? { credentials: "same-origin", headers: DIL } : {
+    method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json", ...DIL },
     body: JSON.stringify(body) });
-  if (r.status === 401) { location.href = `${P}giris?next=${encodeURIComponent(P)}`; throw new Error("Oturum kapandı."); }
+  if (r.status === 401) { location.href = `${P}giris?next=${encodeURIComponent(P)}`; throw new Error(L("Oturum kapandı.", "Your session has ended.")); }
   const data = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(data.error || "İstek yerine getirilemedi.");
+  if (!r.ok) throw new Error(data.error || L("İstek yerine getirilemedi.", "The request could not be completed."));
   return data;
 }
 
@@ -325,7 +336,7 @@ function inline(s, refs) {
       const src = refs.get(Number(n));
       if (!src) return m;
       const bad = src.problem ? " kotu" : "";
-      return `<button type="button" class="ref${bad}" data-n="${n}" title="${esc(src.cite_as || "Adresi bulunamadı")}">[${num(src)}]</button>`;
+      return `<button type="button" class="ref${bad}" data-n="${n}" title="${esc(src.cite_as || L("Adresi bulunamadı", "Address not found"))}">[${num(src)}]</button>`;
     });
   }
   return t;
@@ -340,7 +351,7 @@ const PLACES_STEP = 10;
 function placesHtml(data) {
   const lists = (data.lists || []).map((x) => {
     const rows = (x.rows || []).map((r, k) => {
-      const why = [...(r.why || []), r.also || "", r.read ? "bu konuşmada okundu" : ""].filter(Boolean).join(" · ");
+      const why = [...(r.why || []), r.also || "", r.read ? L("bu konuşmada okundu", "read in this conversation") : ""].filter(Boolean).join(" · ");
       const attrs = [`data-lib="${esc(x.lib)}"`, `data-ref="${esc(r.ref || "")}"`,
         r.id ? `data-id="${esc(r.id)}"` : "", r.units ? `data-units="${esc(r.units.join(","))}"` : "",
         r.verse ? `data-verse="${esc(r.verse)}"` : "", r.closest ? `data-closest="${esc(r.closest.join(","))}"` : ""]
@@ -352,18 +363,18 @@ function placesHtml(data) {
     const left = (x.rows || []).length - PLACES_STEP;
     const more = left > 0 ? `<button type="button" class="yer-daha">${moreLabel(left)}</button>` : "";
     const cut = x.total > (x.rows || []).length
-      ? `<p class="small">ve ${(x.total - x.rows.length).toLocaleString("tr-TR")} yer daha (listeye alınmadı)</p>` : "";
+      ? `<p class="small">${L(`ve ${num0(x.total - x.rows.length)} yer daha (listeye alınmadı)`, `and ${num0(x.total - x.rows.length)} more places (not listed)`)}</p>` : "";
     return `<section class="yer-liste" data-q="${esc(x.query || "")}" data-kind="${esc(x.kind || "")}"><h5 dir="auto">${esc(x.title)}</h5>`
       + (x.summary || (x.words || []).length ? `<p class="small">${(x.words || []).length
-        ? `Arapça kelimeler: <bdi dir="rtl">${esc(x.words.join("، "))}</bdi>${x.summary ? " · " : ""}` : ""}${esc(x.summary || "")}</p>` : "")
+        ? `${L("Arapça kelimeler", "Arabic words")}: <bdi dir="rtl">${esc(x.words.join("، "))}</bdi>${x.summary ? " · " : ""}` : ""}${esc(x.summary || "")}</p>` : "")
       + `<ol>${rows}</ol>${more}${cut}</section>`;
   }).join("");
-  return `<details class="ek yerler" data-side="${esc(data.side || "")}"><summary dir="auto">${esc(data.title || "Konunun geçtiği yerler")}</summary>`
+  return `<details class="ek yerler" data-side="${esc(data.side || "")}"><summary dir="auto">${esc(data.title || L("Konunun geçtiği yerler", "Where the topic is treated"))}</summary>`
     + `<p class="small">${esc(data.note || "")}</p>${lists}</details>`;
 }
 
 function moreLabel(left) {
-  return `${Math.min(PLACES_STEP, left)} yer daha göster (${left.toLocaleString("tr-TR")} kaldı)`;
+  return L(`${Math.min(PLACES_STEP, left)} yer daha göster (${num0(left)} kaldı)`, `Show ${Math.min(PLACES_STEP, left)} more places (${num0(left)} left)`);
 }
 
 function showMorePlaces(button) {
@@ -387,11 +398,11 @@ async function openPlace(button) {
   const lib = button.dataset.lib, ref = button.dataset.ref || "";
   els.dpath.textContent = ref;
   els.dsource.textContent = "";
-  els.dbody.innerHTML = '<p class="small">Yükleniyor…</p>'; els.dtools.replaceChildren();
+  els.dbody.innerHTML = '<p class="small">${L("Yükleniyor…", "Loading…")}</p>'; els.dtools.replaceChildren();
   els.sideList.hidden = true;
   els.sideText.hidden = false;
   els.back.hidden = false;
-  els.sideTitle.textContent = button.closest(".yerler")?.dataset.side || "Konunun geçtiği yer";
+  els.sideTitle.textContent = button.closest(".yerler")?.dataset.side || L("Konunun geçtiği yer", "Where the topic is treated");
   els.sideText.scrollTop = 0;
   setPanel("right", true);
   const share = SHARED ? `&paylasim=${encodeURIComponent(SHARED.id)}` : "";
@@ -414,7 +425,7 @@ async function openPlace(button) {
       for (const s of data.sentences || []) {
         parts.push(sentenceP(s, s.target ? `<mark>${esc(s.text)}</mark>` : esc(s.text), lib));
         for (const r of s.refs || []) {
-          const line = [r.line, r.meal ? `nâşirin meali: ${r.meal}` : ""].filter(Boolean).join(" · ");
+          const line = [r.line, r.meal ? `${L("nâşirin meali", "publisher's translation")}: ${r.meal}` : ""].filter(Boolean).join(" · ");
           if (line) parts.push(`<p class="${mealClass(line)}">${esc(line)}</p>`);
         }
       }
@@ -436,23 +447,23 @@ async function openPlace(button) {
         }
       }
       if (button.dataset.verse && !SHARED && KIPLER.some((k) => k.id === "ayet")) {
-        parts.push(`<p><button type="button" class="yer-incele" data-ref="${esc(ref)}">Bu âyeti incele</button></p>`);
+        parts.push(`<p><button type="button" class="yer-incele" data-ref="${esc(ref)}">${L("Bu âyeti incele", "Study this verse")}</button></p>`);
       }
       if ((data.closest || []).length) {
-        parts.push('<h5>Anlamca en yakın cümleler</h5>');
+        parts.push(`<h5>${L("Anlamca en yakın cümleler", "Sentences closest in meaning")}</h5>`);
         for (const s of data.closest) parts.push(sentenceP(s, esc(s.text), lib));
       }
       const groups = (data.groups || []).filter((g) => (g.sentences || []).length);
-      if (groups.length) parts.push(`<h5>Kelimelerin geçtiği cümleler</h5>`);
+      if (groups.length) parts.push(`<h5>${L("Kelimelerin geçtiği cümleler", "Sentences with the words")}</h5>`);
       for (const g of groups) {
         if (groups.length > 1 || lib !== "risale") {
           parts.push(`<p class="small">${(g.ref || g.id).split(" › ").map((x) => `<bdi>${esc(x)}</bdi>`).join(" › ")}</p>`);
         }
         for (const s of g.sentences) parts.push(sentenceP(s, marked(s.text, s.marks), lib));
-        if (g.more) parts.push('<p class="small">Burada daha çok cümle var, ilk 20 cümle gösterildi.</p>');
+        if (g.more) parts.push(`<p class="small">${L("Burada daha çok cümle var, ilk 20 cümle gösterildi.", "There are more sentences here; the first 20 are shown.")}</p>`);
       }
       if (!groups.length && !(data.closest || []).length && !data.verse) {
-        parts.push('<p class="small">Bu yer kelimeyle değil anlamca yakınlığıyla listede, kelimelerin geçtiği cümle yok.</p>');
+        parts.push(`<p class="small">${L("Bu yer kelimeyle değil anlamca yakınlığıyla listede, kelimelerin geçtiği cümle yok.", "This place is listed for its closeness in meaning, not for the words; no sentence has the words.")}</p>`);
       }
     }
     els.dbody.innerHTML = parts.join("") || '<p class="small">Metin yok.</p>';
@@ -726,7 +737,7 @@ function libHeader(src) {               // S13.17: künyesi tek parça olan kayn
 
 function splitCite(cite) {              // "Yol › Bölüm › “İlk kelimeler…” ile başlayan 3 cümle" -> [yol, son parça]
   const i = (cite || "").lastIndexOf(" › ");
-  return i < 0 ? [cite || "Adresi bulunamadı", ""] : [cite.slice(0, i), cite.slice(i + 3)];
+  return i < 0 ? [cite || L("Adresi bulunamadı", "Address not found"), ""] : [cite.slice(0, i), cite.slice(i + 3)];
 }
 
 function numberSources(turns = cur.turns) {    // S23.4: akışta geçici tur da eklenir
@@ -772,18 +783,19 @@ function pieceLabel(piece) {            // "“İlk kelimeler…”" ya da "“�
   if (!piece.node) return tail;
   const incipit = tail.replace(/ ile başlayan \d+ cümle$/, "");
   const count = piece.end - piece.start + 1;
-  return count > 1 ? `${incipit} ile başlayan ${count} cümle` : incipit;
+  return count > 1 ? L(`${incipit} ile başlayan ${count} cümle`, `${count} sentences beginning ${incipit}`) : incipit;
 }
 
 function pieceCite(piece) { const l = pieceLabel(piece); return l ? `${piece.header} › ${l}` : piece.header; }
 
 function turnNote(turns) {              // "1. soruda", "1. ve 3. soruda", "1., 2. ve 4. soruda"
   const ns = turns.map((i) => `${i + 1}.`);
+  if (EN) return "in question" + (ns.length > 1 ? `s ${ns.slice(0, -1).join(", ").replace(/\./g, "")} and ${ns[ns.length - 1].replace(".", "")}` : ` ${ns[0].replace(".", "")}`);
   return (ns.length > 1 ? `${ns.slice(0, -1).join(", ")} ve ${ns[ns.length - 1]}` : ns[0]) + " soruda";
 }
 
 // K4.1 (B18, 2026-12-06): sayfanın meal diye kabul ettiği tırnaktaki söz müellifin değil, nâşirin tercümesidir
-const MEAL_NOTE = "tırnaktaki söz nâşirin meali";
+const MEAL_NOTE = L("tırnaktaki söz nâşirin meali", "the words in quotation marks are the publisher's translation");
 
 function sourceList(pieces) {           // bölüm başlıklarıyla gruplu; gruplar ilk numaralarının sırasıyla
   const box = el("div", "kaynak-listesi");
@@ -804,20 +816,20 @@ function sourceList(pieces) {           // bölüm başlıklarıyla gruplu; grup
       const b = el("button", "kaynak" + (bad ? " kotu" : ""));
       b.type = "button";
       b.dataset.g = p.g;
-      const label = pieceLabel(p) || "Bölümün tamamı";
-      const meta = [names.size > 1 && s.source_name ? `Kaynak: ${esc(s.source_name)}` : "",
+      const label = pieceLabel(p) || L("Bölümün tamamı", "The whole section");
+      const meta = [names.size > 1 && s.source_name ? `${L("Kaynak", "Source")}: ${esc(s.source_name)}` : "",
         p.members.some((m) => m.publisher_meal) ? MEAL_NOTE : "",      // K4.1 (B18)
         cur.turns.length > 1 ? turnNote(p.turns) : ""].filter(Boolean).join(" · ");
       b.innerHTML = `<span class="no">${p.g}</span><span class="yol-metin">${esc(label)}</span>`
         + (meta ? `<span class="kaynak-adi">${meta}</span>` : "");
       li.append(b);                      // âyet ve hadis satırları listede değil, metin panelinde (S13.7)
-      if (bad) li.append(el("div", "uyari", "⚠ Bu alıntı eserlerin metniyle doğrulanamadı."));
+      if (bad) li.append(el("div", "uyari", L("⚠ Bu alıntı eserlerin metniyle doğrulanamadı.", "⚠ This quotation could not be verified against the text of the works.")));
       ol.append(li);
     }
     group.append(ol);
     box.append(group);
   }
-  if (names.size === 1) box.append(el("p", "kaynak-adi", `Kaynak: ${esc([...names][0])}`));
+  if (names.size === 1) box.append(el("p", "kaynak-adi", `${L("Kaynak", "Source")}: ${esc([...names][0])}`));
   return box;
 }
 
@@ -849,7 +861,7 @@ function showList() {
   els.sideText.hidden = true;
   els.sideList.hidden = false;
   els.back.hidden = true;
-  els.sideTitle.textContent = "Kaynaklar";
+  els.sideTitle.textContent = L("Kaynaklar", "Sources");
 }
 
 // ------------------------------------------------------------ yeni konuşma: örnek sorular (S13.3)
@@ -953,6 +965,88 @@ const EXAMPLES_GENERAL = [
     "Haccın farzları mezheplerin kitaplarında nasıl sayılır?", "Kurban kimlere vâciptir, mezhepler ne der?",
     "Mezhepler neden farklı görüşlere varmıştır?"]],
 ];
+// S13.20 (kullanıcının isteği, 2026-12-13): İngilizce sayfanın örnekleri, Türkçe listelerin kategorileriyle (anahtar
+// Türkçe kalır: kipi ve hep bulunan grupları o seçer). Türkçe listeler gibi soruların ölçümüyle seçilmedi, ilk hâl.
+const EXAMPLES_EN = [
+  ["Konu taraması", ["Where in the Risale-i Nur is compassion discussed, and how?",
+    "Which treatises deal with reliance on God (tawakkul)?", "Where is the resurrection discussed in the Risale-i Nur?",
+    "Which treatises deal with sincerity (ikhlas)?"]],
+  ["Bugünün diliyle", ["What does the Risale-i Nur say to someone who finds life meaningless?",
+    "What advice is given to someone who has fallen into despair?", "How can one cope with loneliness?",
+    "What does the Risale say to someone who feels they wasted their youth?",
+    "How does the Risale console the sorrow of old age?"]],
+  ["Bir bölümü anlamak", ["Can you summarise the Ninth Truth of the Tenth Word in simple words?",
+    "Can you summarise the first remedies of the Treatise for the Sick?",
+    "How does the Twenty-Third Word describe what belief gives a person?",
+    "What are the rules of the Treatise on Sincerity?", "Can you explain the discussion of the 'I' (ene) in the Thirtieth Word simply?"]],
+  ["Temsiller", ["What does the comparison of the two travellers in the First Word teach?",
+    "Can you explain the comparison of the well in the Eighth Word?",
+    "What does the comparison of the trade in the Sixth Word teach?",
+    "What does the comparison of the twenty-four gold coins in the Fourth Word teach?"]],
+  ["Âyetler", ["Where does the Verse of the Throne (Ayat al-Kursi) appear in the Risale-i Nur?",
+    "In which contexts are the last verses of Sura Yasin mentioned?",
+    "Where does the verse “Every soul shall taste death” appear?"]],
+  ["Kelimeler", ["What does “mana-yi harfi” (the indicative meaning) mean, and how is it used in the Risale?",
+    "Is there a difference between tafakkur and tadhakkur?", "What does the 'I' (ene) mean in the Risale-i Nur?"]],
+  ["Hadisler", ["Where does the hadith about “an hour of reflection” appear in the Risale, and what is its source?",
+    "Where does the saying “This world is the field of the hereafter” appear, and what is its source?"]],
+  ["Meseleler", ["How can divine determining (qadar) and human free will be reconciled?",
+    "Why can misfortunes be good for a person?", "Why are there repetitions in the Qur'an?",
+    "What is the proof that angels exist?"]],
+  ["Müellifin hayatı", ["How is the change from the Old Said to the New Said described?",
+    "How did Bediüzzaman live in Barla?", "How did the writing of the Risale-i Nur begin?"]],
+  ["İbadetin hikmeti", ["How does the Ninth Word explain the wisdom of the times of the prayers?",
+    "How does the Ramadan Treatise explain the wisdom of fasting?"]],
+  ["Esmâ-i Hüsnâ", ["Which names does the Thirtieth Flash describe as the Greatest Name?",
+    "How is the name the Compassionate (al-Rahim) seen in the universe?"]],
+];
+const EXAMPLES_GENERAL_EN = [
+  ["Konu taraması", ["How is compassion treated in the sources?", "Which works discuss reliance on God (tawakkul)?",
+    "What has been said about patience?", "Where is gratitude discussed?", "What has been said about contentment?",
+    "Which works discuss death?", "Where is brotherhood discussed?"]],
+  ["Bugünün diliyle", ["How can one find consolation in the sorrow of old age?",
+    "How can someone who has lost a child find consolation?", "What should one think of to be patient in illness?",
+    "How can the fear of death be overcome?", "What do the sources say about overcoming anger?",
+    "What do the sources advise against anxiety and worry?"]],
+  ["Âyetler", ["How do the commentators explain the Verse of the Throne (Ayat al-Kursi)?",
+    "How has the verse “Every soul shall taste death” been understood?",
+    "How is the verse “God is the light of the heavens and the earth” explained?",
+    "What does “the straight path” in al-Fatiha mean?",
+    "How is the verse “Seek help through patience and prayer” explained?",
+    "What does the verse “Hearts find rest only in the remembrance of God” teach?",
+    "How do the commentators explain Sura al-Ikhlas?",
+    "How is the verse “Indeed, with hardship comes ease” explained?"]],
+  ["Kelimeler", ["What does zuhd (renunciation) mean?", "What does ma'rifa (knowledge of God) mean?",
+    "How is fitra (the original nature) explained in the sources?", "How do the classical works define tawhid?",
+    "What does ihsan mean in the sources?"]],
+  ["Hadisler", ["In which books is the hadith “Actions are judged by intentions” found?",
+    "In which books is the hadith “Make things easy, do not make them difficult” found?",
+    "Is “Paradise lies at the feet of mothers” a hadith?", "In which books is the hadith “Religion is sincere counsel” found?",
+    "Where is the hadith “A person is with those they love” found?",
+    "In which books is the hadith “Modesty is part of faith” found?"]],
+  ["Meseleler", ["How can divine determining (qadar) and human free will be reconciled?",
+    "Why can misfortunes be good for a person?", "Why does evil exist?",
+    "Why do prayers sometimes seem not to be answered?", "What happens to the soul after death?"]],
+  ["Kelâm", ["Does faith increase and decrease?", "What is the proof of prophethood?",
+    "What is the relation between reason and revelation?"]],
+  ["Kalp ve ahlâk", ["What is sincerity, and how is it gained?", "How can one be freed from arrogance?",
+    "How is repentance made?", "How is envy treated?", "What is showing off (riya), and how is one protected from it?"]],
+  ["Kur'ân'ın i'câzı", ["What is the inimitability (i'jaz) of the Qur'an?", "What does nazm mean in rhetoric?",
+    "What is the difference between simile and metaphor?", "What are the disconnected letters (huruf muqatta'a)?"]],
+  ["İbadetin hikmeti", ["What is the wisdom of fasting in Ramadan?", "What is the wisdom of zakat?",
+    "What is the wisdom of the prayer?"]],
+  ["Esmâ-i Hüsnâ", ["What is the Greatest Name of God?", "How are God's names manifested in the universe?"]],
+  ["Tefekkür", ["How does the universe bear witness to God's existence?", "What should a person think of when looking at the sky?",
+    "What does reflecting on a bee teach a person?"]],
+  ["Âhiret", ["How are the blessings of Paradise described?", "What is intercession (shafa'a)?"]],
+  ["Aile ve toplum", ["What has been said about kindness to parents?", "What are the rights of a neighbour?",
+    "What has been said about honouring guests?"]],
+  ["Siyer", ["What happened at the Battle of the Trench?", "How did the Hijra take place?",
+    "How is the Night Journey and Ascension (Mi'raj) described?", "How did the conquest of Mecca take place?",
+    "Why did the Muslims emigrate to Abyssinia?"]],
+  ["Fıkıh", ["What breaks ablution according to the four schools?", "What are the conditions of marriage according to the schools?",
+    "Why did the schools of law reach different views?"]],
+];
 // Her açılışta bu gruplardan biri hep vardır (tamamen rastgele seçimde altı kart bazen aynı türden çıkıyordu)
 const EXAMPLES_ALWAYS = ["Bir bölümü anlamak", "Temsiller"];
 const EXAMPLES_GENERAL_ALWAYS = ["Âyetler", "Hadisler"];
@@ -967,7 +1061,7 @@ const shuffle = (list) => {
 function renderExamples() {
   const box = $("ornekler");
   const risale = !GENEL || state.base === RISALE_ONLY;
-  const all = risale ? EXAMPLES : EXAMPLES_GENERAL;
+  const all = risale ? (EN ? EXAMPLES_EN : EXAMPLES) : (EN ? EXAMPLES_GENERAL_EN : EXAMPLES_GENERAL);
   const always = risale ? EXAMPLES_ALWAYS : EXAMPLES_GENERAL_ALWAYS;
   const fixed = all.filter(([label]) => always.includes(label));
   const rest = shuffle(all.filter(([label]) => !always.includes(label))).slice(0, EXAMPLE_COUNT - fixed.length);
@@ -1012,7 +1106,7 @@ function reserveExamples(all) {
   const gap = parseFloat(getComputedStyle(box).rowGap) || 0;
   box.style.minHeight = `${Math.ceil(rows * tallest + (rows - 1) * gap)}px`;
 }
-const shownExamples = () => (!GENEL || state.base === RISALE_ONLY ? EXAMPLES : EXAMPLES_GENERAL);
+const shownExamples = () => (!GENEL || state.base === RISALE_ONLY ? (EN ? EXAMPLES_EN : EXAMPLES) : (EN ? EXAMPLES_GENERAL_EN : EXAMPLES_GENERAL));
 let examplesWidth = 0;
 addEventListener("resize", () => {
   const w = $("ornekler").getBoundingClientRect().width;
@@ -1080,23 +1174,25 @@ function replaceKeepingView(old, fresh) {
 function stepList(steps, all = false) {
   const ol = el("ol", "adimlar");
   const shown = all ? steps : steps.slice(-SHOWN_STEPS);
-  if (shown.length < steps.length) ol.append(el("li", "daha", `${steps.length - shown.length} adım daha`));
+  if (shown.length < steps.length) ol.append(el("li", "daha", L(`${steps.length - shown.length} adım daha`, `${steps.length - shown.length} more steps`)));
   for (const s of shown) ol.append(el("li", "", esc(s)));
   return ol;
 }
 
 function stepSummary(steps) {
   const d = el("details", "adim-ozet");
-  const reads = steps.filter((s) => s.endsWith(" okunuyor")).length;
-  d.append(el("summary", "", `${steps.length} adımda hazırlandı${reads ? ` · ${reads} yer okundu` : ""}`));
+  const reads = steps.filter((s) => s.endsWith(" okunuyor") || s.startsWith("Reading ")).length;
+  d.append(el("summary", "", L(`${steps.length} adımda hazırlandı${reads ? ` · ${reads} yer okundu` : ""}`,
+    `Prepared in ${steps.length} steps${reads ? ` · ${reads} places read` : ""}`)));
   d.append(stepList(steps, true));
   return d;
 }
 
 // S15.3: Otomatik bir kip seçtiyse cevabın başında söylenir; tek tıkla aynı soru serbest soru olarak sorulur
 function autoNote(turn) {
-  const p = el("p", "oto-not", esc(kipOf(turn.mode).with_title || kipTitle(turn.mode)) + " cevaplandı · ");
-  const b = el("button", "oto-geri", "Serbest soru olarak sor");
+  const k = kipOf(turn.mode);
+  const p = el("p", "oto-not", esc(k.answered || L(`${k.with_title || kipTitle(turn.mode)} cevaplandı`, `Answered as ${kipTitle(turn.mode)}`)) + " · ");
+  const b = el("button", "oto-geri", L("Serbest soru olarak sor", "Ask as a free question"));
   b.type = "button";
   if (SHARED) b.hidden = true;
   b.addEventListener("click", () => {
@@ -1124,7 +1220,7 @@ function renderTurn(turn) {
     const refs = new Map((turn.sources || []).map((s) => [s.n, s]));
     answer.innerHTML = markdown(turn.markdown, refs);
     renderSources(box, turn.sources, turn.lang);
-    if (turn.corrected) box.append(el("p", "alt-bilgi", "Alıntılar denetimde düzeltildi."));
+    if (turn.corrected) box.append(el("p", "alt-bilgi", L("Alıntılar denetimde düzeltildi.", "Quotations were corrected when checked.")));
     if (!turn.example) {
       const fb = feedbackBox(turn);
       fb.append(shareButton(turn));              // S24 (1): kendi satırında
@@ -1141,9 +1237,9 @@ function answerText(turn) {          // okuyucunun gördüğü cevap, düz metin
   const local = new Map((turn.sources || []).map((s) => [s.n, s]));     // sayfadaki numaralarla (S13.5)
   const text = turn.markdown.replace(/\[(\d+)\]/g, (m, n) => (local.has(Number(n)) ? `[${num(local.get(Number(n)))}]` : m));
   const lines = turnPieces(turn.sources).map((p) => `[${p.g}] ${pieceCite(p)}`        // parçalarıyla (S13.6)
-    + (p.first.source_name ? ` (${p.first.source_name})` : "") + (p.members.some((m) => m.problem) ? " ⚠ doğrulanamadı" : "")
+    + (p.first.source_name ? ` (${p.first.source_name})` : "") + (p.members.some((m) => m.problem) ? L(" ⚠ doğrulanamadı", " ⚠ not verified") : "")
     + (p.members.some((m) => m.publisher_meal) ? ` (${MEAL_NOTE})` : ""));
-  return text + (lines.length ? `\n\n${HEADINGS[turn.lang] || "Kaynaklar"}\n` + lines.join("\n") : "");
+  return text + (lines.length ? `\n\n${HEADINGS[turn.lang] || L("Kaynaklar", "Sources")}\n` + lines.join("\n") : "");
 }
 
 // S13.4: seçim tıklanınca gider; not yazmayı bırakınca (ya da kutudan çıkınca) ve onay kutusu değişince aynı kayıt
@@ -1154,12 +1250,12 @@ const NOTE_PAUSE = 1500;             // yazmayı bırakınca bu kadar sonra gide
 // Hayır -1), büyük ve okunur. Yalnız konuşmanın son cevabının altında sorulur: yeni soru sorulunca öncekinin altındaki
 // soru kalkar (CSS `.tur:not(:last-child) .bulundu:not(.cevaplandi)`), cevaplanan soru "Teşekkürler" olur ve kalır.
 // Seçince isteğe bağlı not ve "soruyu ve cevabı da gönder" kutusu açılır, yazılanlar kendiliğinden gider.
-const FOUND = [[1, "Evet"], [0, "Kısmen"], [-1, "Hayır"]];
+const FOUND = [[1, L("Evet", "Yes")], [0, L("Kısmen", "Partly")], [-1, L("Hayır", "No")]];
 
 function feedbackBox(turn) {
   const wrap = el("div", "geri");
   const ask = el("div", "bulundu");
-  ask.append(el("span", "bulundu-soru", "Aradığınızı buldunuz mu?"));
+  ask.append(el("span", "bulundu-soru", L("Aradığınızı buldunuz mu?", "Did you find what you were looking for?")));
   const buttons = FOUND.map(([v, label]) => {
     const b = el("button", "bulundu-dugme", label); b.type = "button"; b.dataset.v = v;
     return b;
@@ -1178,7 +1274,7 @@ function feedbackBox(turn) {
   };
   if (given() && !turn.fid) {                // önceki oturumda verilmiş
     mark(); for (const b of buttons) b.disabled = true;
-    status.textContent = "Teşekkürler.";
+    status.textContent = L("Teşekkürler.", "Thank you.");
     return wrap;
   }
   const owner = cur;
@@ -1188,7 +1284,7 @@ function feedbackBox(turn) {
   const send = async () => {
     const now = current(), key = JSON.stringify(now);
     if (key === last) return;
-    status.classList.remove("hata"); status.textContent = "Gönderiliyor…";
+    status.classList.remove("hata"); status.textContent = L("Gönderiliyor…", "Sending…");
     try {
       const r = await api("geri-bildirim", { ...now, ...(turn.fid ? { id: turn.fid } : {}),
         ...(now.share ? { question: turn.q, answer: answerText(turn) } : {}),
@@ -1196,7 +1292,7 @@ function feedbackBox(turn) {
       if (typeof r.id === "number") turn.fid = r.id;
       last = key; turn.fnote = now.note; turn.fshare = now.share;
       if (owner === cur) saveLocal();
-      status.textContent = now.note || now.share ? "Notunuz alındı. Teşekkürler." : "Teşekkürler.";
+      status.textContent = now.note || now.share ? L("Notunuz alındı. Teşekkürler.", "Your note was received. Thank you.") : L("Teşekkürler.", "Thank you.");
     } catch (e) {
       status.textContent = e.message; status.classList.add("hata");
       if (!turn.fid) { turn.feedback = null; mark(); }      // kayıt açılmadı: yeniden seçilebilsin
@@ -1207,7 +1303,7 @@ function feedbackBox(turn) {
     if (form) return;
     form = el("div", "geri-form");
     form.innerHTML = `<textarea rows="2" maxlength="1000" aria-label="Not"
-      placeholder="İsterseniz not ekleyin: ne aradınız, ne eksik ya da yanlıştı? Yazdığınız kendiliğinden gönderilir."></textarea>
+      placeholder="${L("İsterseniz not ekleyin: ne aradınız, ne eksik ya da yanlıştı? Yazdığınız kendiliğinden gönderilir.", "Add a note if you like: what were you looking for, what was missing or wrong? What you write is sent automatically.")}"></textarea>
       <label class="alt-bilgi"><input type="checkbox"> Soruyu ve bu cevabı da gönder (yalnız bu cevap, ekip
       saklanan konuşmalarınızı okumaz, yalnız böyle gönderdiklerinizi okur)</label>`;
     const area = form.querySelector("textarea");
@@ -1242,7 +1338,7 @@ let shareTurn = null, shareWay = "baglanti";
 
 function shareButton(turn) {
   const row = el("div", "paylas-satir");
-  const b = el("button", "paylas-dugme", `${SHARE_ICON}<span>Bu cevabı paylaş</span>`);
+  const b = el("button", "paylas-dugme", `${SHARE_ICON}<span>${L("Bu cevabı paylaş", "Share this answer")}</span>`);
   b.type = "button";
   b.addEventListener("click", () => openShare(turn));
   row.append(b);
@@ -1280,7 +1376,7 @@ function openShare(turn) {
   shareTurn = turn; shareWay = "baglanti";
   const i = cur.turns.indexOf(turn);
   if (i > 0) {
-    $("paylas-sayi").textContent = `${i + 1} soru ve cevabı`;
+    $("paylas-sayi").textContent = L(`${i + 1} soru ve cevabı`, `${i + 1} questions and their answers`);
     shareDlg.querySelector('input[value="konusma"]').checked = true;
   }
   shareStatus("");
@@ -1297,21 +1393,22 @@ async function createShare() {
   else {
     const list = scope === "cevap" ? [turn] : cur.turns.slice(0, i + 1);
     if (list.some((t) => !t.seal)) {
-      shareStatus("Bu cevap paylaşılamıyor: paylaşım özelliğinden önce verilmiş. Soruyu yeniden sorup yeni cevabı "
-        + "paylaşabilirsiniz.", true);
+      shareStatus(L("Bu cevap paylaşılamıyor: paylaşım özelliğinden önce verilmiş. Soruyu yeniden sorup yeni cevabı "
+        + "paylaşabilirsiniz.", "This answer cannot be shared: it was given before sharing existed. Ask the question again "
+        + "and share the new answer."), true);
       return null;
     }
     body = { scope, turns: list.map((t) => ({ seal: t.seal, sig: t.sig })) };
   }
   $("paylas-olustur").disabled = $("paylas-wa").disabled = true;
-  shareStatus("Bağlantı hazırlanıyor…");
+  shareStatus(L("Bağlantı hazırlanıyor…", "Preparing the link…"));
   try {
     const r = await api("paylas", body);
     const made = { id: r.id, url: r.url, ...(r.key ? { key: r.key } : {}) };
     turn.shared = { ...(turn.shared || {}), [scope]: made };
     saveLocal();
     showShare();
-    shareStatus(shareWay === "baglanti" ? "Bağlantı hazır. Kopyalayıp istediğiniz yere gönderebilirsiniz." : "");
+    shareStatus(shareWay === "baglanti" ? L("Bağlantı hazır. Kopyalayıp istediğiniz yere gönderebilirsiniz.", "The link is ready. Copy it and send it wherever you like.") : "");
     track("paylasim-baglanti");
     if (shareWay === "baglanti") $("paylas-adres").select();
     return made;
@@ -1335,7 +1432,7 @@ async function shareWhatsApp() {
   const url = `https://wa.me/?text=${encodeURIComponent(text)}`;
   track("paylasim-whatsapp");
   if (w) { w.opener = null; w.location.href = url; } else window.open(url, "_blank", "noopener");
-  shareStatus("WhatsApp açıldı. Kime göndereceğinizi orada seçersiniz.");
+  shareStatus(L("WhatsApp açıldı. Kime göndereceğinizi orada seçersiniz.", "WhatsApp has opened. Choose the recipient there."));
 }
 
 $("paylas-olustur").addEventListener("click", createShare);
@@ -1349,8 +1446,8 @@ shareDlg.addEventListener("click", (ev) => { if (ev.target === shareDlg) shareDl
 $("paylas-kopyala").addEventListener("click", async () => {
   const input = $("paylas-adres");
   track("paylasim-kopyala");
-  try { await navigator.clipboard.writeText(input.value); shareStatus("Bağlantı kopyalandı."); }
-  catch { input.select(); shareStatus("Bağlantıyı seçtik, kopyalayabilirsiniz."); }
+  try { await navigator.clipboard.writeText(input.value); shareStatus(L("Bağlantı kopyalandı.", "Link copied.")); }
+  catch { input.select(); shareStatus(L("Bağlantıyı seçtik, kopyalayabilirsiniz.", "The link is selected; you can copy it.")); }
 });
 $("paylas-sistem").addEventListener("click", () => {
   track("paylasim-sistem");
@@ -1364,7 +1461,7 @@ $("paylas-kaldir").addEventListener("click", async () => {
     delete shareTurn.shared[scope];
     saveLocal();
     showShare();
-    shareStatus("Bağlantı kaldırıldı, artık açılmaz.");
+    shareStatus(L("Bağlantı kaldırıldı, artık açılmaz.", "The link was removed and no longer opens."));
   } catch (e) {
     shareStatus(e.message, true);
   }
@@ -1374,16 +1471,16 @@ $("paylas-kaldir").addEventListener("click", async () => {
 async function renderShares() {
   const box = $("paylasimlar");
   if (GUEST) { box.closest(".paylasim-ayar").hidden = true; return; }
-  box.innerHTML = '<li class="small">Yükleniyor…</li>';
+  box.innerHTML = '<li class="small">${L("Yükleniyor…", "Loading…")}</li>';
   try {
     const { shares } = await api("paylasimlar");
     box.innerHTML = "";
-    if (!shares.length) { box.append(el("li", "small", "Henüz bağlantı paylaşmadınız.")); return; }
+    if (!shares.length) { box.append(el("li", "small", L("Henüz bağlantı paylaşmadınız.", "You have not shared any links yet."))); return; }
     for (const s of shares) {
       const li = el("li", "");
       const a = el("a", "", esc(s.title)); a.href = s.url; a.target = "_blank"; a.rel = "noopener";
-      const when = el("span", "small", ` · ${new Date(s.created * 1000).toLocaleDateString("tr-TR")} `);
-      const del = el("button", "ghost tehlike", "Kaldır"); del.type = "button";
+      const when = el("span", "small", ` · ${new Date(s.created * 1000).toLocaleDateString(LOCALE)} `);
+      const del = el("button", "ghost tehlike", L("Kaldır", "Remove")); del.type = "button";
       del.addEventListener("click", async () => {
         del.disabled = true;
         try {
@@ -1392,7 +1489,7 @@ async function renderShares() {
           for (const t of cur.turns) {
             for (const k of Object.keys(t.shared || {})) if (t.shared[k].id === s.id) delete t.shared[k];
           }
-          if (!box.children.length) box.append(el("li", "small", "Henüz bağlantı paylaşmadınız."));
+          if (!box.children.length) box.append(el("li", "small", L("Henüz bağlantı paylaşmadınız.", "You have not shared any links yet.")));
         } catch (e) { del.disabled = false; li.append(el("span", "hata", ` ${esc(e.message)}`)); }
       });
       li.append(a, when, del);
@@ -1412,7 +1509,7 @@ function startShared() {
   cur = { id: null, example: true, shared: true, title: SHARED.title,
     turns: SHARED.turns.map((t) => ({ ...t, example: true })) };
   renderAll();
-  const day = new Date(SHARED.created * 1000).toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric" });
+  const day = new Date(SHARED.created * 1000).toLocaleDateString(LOCALE, { day: "numeric", month: "long", year: "numeric" });
   $("paylasim-tarih").textContent = day;
   $("paylasim-marka").hidden = false;
   $("paylasim-serit").hidden = false;
@@ -1429,7 +1526,7 @@ function startShared() {
     b.disabled = true;
     try {
       await api("paylasim/bildir", { id: SHARED.id });
-      note.textContent = "Bildiriminiz ekibe ulaştı. Teşekkürler.";
+      note.textContent = L("Bildiriminiz ekibe ulaştı. Teşekkürler.", "Your report reached the team. Thank you.");
     } catch (e) { b.disabled = false; note.textContent = e.message; }
   });
 }
@@ -1437,11 +1534,11 @@ function startShared() {
 // ------------------------------------------------------------ açık konuşma
 
 function renderTitle() {
-  els.title.textContent = cur.title || "Yeni konuşma";
+  els.title.textContent = cur.title || L("Yeni konuşma", "New conversation");
   if (!cur.id && !state.keep && cur.turns.length) {
-    els.title.append(el("span", "gecici", "· yalnız bu tarayıcıda"));
+    els.title.append(el("span", "gecici", L("· yalnız bu tarayıcıda", "· only in this browser")));
   }
-  document.title = `${cur.title ? cur.title + " · " : ""}Sohbet`;
+  document.title = `${cur.title ? cur.title + " · " : ""}${L("Sohbet", "Chat")}`;
 }
 
 function renderAll() {
@@ -1464,8 +1561,10 @@ function setHash(id) {
 // yerine); altında sayfanın kütüphaneleri. Risale sayfasında öbür kütüphaneler okuyucunun açtıklarıdır.
 function renderWelcome() {
   $("karsilama-alt").textContent = GENEL
-    ? "Kur'ân, hadis kitapları, tefsirler, Risale-i Nur ve klasik eserlerden, her alıntı yeri ve kaynağıyla."
-    : "Risale-i Nur'dan ve açtığınız kütüphanelerden, her alıntı yeri ve kaynağıyla.";
+    ? L("Kur'ân, hadis kitapları, tefsirler, Risale-i Nur ve klasik eserlerden, her alıntı yeri ve kaynağıyla.",
+      "From the Qur'an, hadith collections, tafsirs, the Risale-i Nur and classical works, every quotation with its place and source.")
+    : L("Risale-i Nur'dan ve açtığınız kütüphanelerden, her alıntı yeri ve kaynağıyla.",
+      "From the Risale-i Nur and the libraries you turn on, every quotation with its place and source.");
 }
 
 function newConversation() {
@@ -1485,7 +1584,7 @@ async function openConversation(id, { push = true } = {}) {
   if (busy || !id) return;
   if (!docked.left.matches) closeDrawers();
   if (cur.id === id && !cur.example) return;
-  els.list.innerHTML = '<p class="yukleniyor">Konuşma açılıyor…</p>';
+  els.list.innerHTML = `<p class="yukleniyor">${L("Konuşma açılıyor…", "Opening the conversation…")}</p>`;
   els.empty.hidden = true;
   try {
     const data = await api(`konusma?id=${encodeURIComponent(id)}`);
@@ -1514,7 +1613,8 @@ window.addEventListener("popstate", () => {
 
 // ------------------------------------------------------------ sol panel: geçmiş konuşmalar
 
-const GROUPS = [["Bugün", 0], ["Dün", 1], ["Son 7 gün", 7], ["Son 30 gün", 30], ["Daha eski", Infinity]];
+const GROUPS = EN ? [["Today", 0], ["Yesterday", 1], ["Last 7 days", 7], ["Last 30 days", 30], ["Older", Infinity]]
+  : [["Bugün", 0], ["Dün", 1], ["Son 7 gün", 7], ["Son 30 gün", 30], ["Daha eski", Infinity]];
 
 function groupOf(ts) {
   const start = new Date(); start.setHours(0, 0, 0, 0);
@@ -1524,12 +1624,12 @@ function groupOf(ts) {
 
 function renderHistory() {
   els.history.innerHTML = "";
-  {                                                     // S13.23.6: örnek konuşma hep en üstte
+  if (HAS_EXAMPLE) {                                    // S13.23.6: örnek konuşma hep en üstte
     const ul = el("ul", "ornek-liste");
     const li = el("li", cur.example ? "secili" : "");
-    const open = el("button", "ac", `<span class="ornek-etiket">Örnek</span> ${esc(EXAMPLE_TITLE)}`);
+    const open = el("button", "ac", `<span class="ornek-etiket">${L("Örnek", "Example")}</span> ${esc(EXAMPLE_TITLE)}`);
     open.type = "button";
-    open.title = "Sayfanın nasıl çalıştığını gösteren örnek konuşma";
+    open.title = L("Sayfanın nasıl çalıştığını gösteren örnek konuşma", "An example conversation showing how the page works");
     open.addEventListener("click", () => openExample());
     li.append(open);
     ul.append(li);
@@ -1538,11 +1638,11 @@ function renderHistory() {
   if (GUEST) {
     /* S28.8: hesap önerisi sol panelin altındaki kartta */
   } else if (!state.keep) {
-    els.history.append(el("p", "small bilgi", "Saklama kapalı: yeni konuşmalar yalnız bu tarayıcıda durur. "
-      + "Ayarlardan açabilirsiniz."));
+    els.history.append(el("p", "small bilgi", L("Saklama kapalı: yeni konuşmalar yalnız bu tarayıcıda durur. "
+      + "Ayarlardan açabilirsiniz.", "Keeping is off: new conversations stay only in this browser. You can turn it on in Settings.")));
   }
   if (!state.conversations.length) {
-    if (state.keep) els.history.append(el("p", "small bilgi", "Konuşmalarınız burada listelenir."));
+    if (state.keep) els.history.append(el("p", "small bilgi", L("Konuşmalarınız burada listelenir.", "Your conversations are listed here.")));
     return;
   }
   let group = null, ul = null;
@@ -1570,10 +1670,10 @@ function historyItem(c) {
   if (c.id === cur.id) open.setAttribute("aria-current", "page");
   open.addEventListener("click", () => openConversation(c.id));
   const tools = el("div", "islem");
-  const pen = el("button", "ikon", PEN); pen.type = "button"; pen.setAttribute("aria-label", `Adını değiştir: ${c.title}`);
-  pen.title = "Adını değiştir";
-  const bin = el("button", "ikon", BIN); bin.type = "button"; bin.setAttribute("aria-label", `Sil: ${c.title}`);
-  bin.title = "Sil";
+  const pen = el("button", "ikon", PEN); pen.type = "button"; pen.setAttribute("aria-label", L(`Adını değiştir: ${c.title}`, `Rename: ${c.title}`));
+  pen.title = L("Adını değiştir", "Rename");
+  const bin = el("button", "ikon", BIN); bin.type = "button"; bin.setAttribute("aria-label", L(`Sil: ${c.title}`, `Delete: ${c.title}`));
+  bin.title = L("Sil", "Delete");
   tools.append(pen, bin);
   li.append(open, tools);
 
@@ -1581,7 +1681,7 @@ function historyItem(c) {
     const input = el("input");
     input.value = c.title;
     input.maxLength = 80;
-    input.setAttribute("aria-label", "Konuşmanın adı");
+    input.setAttribute("aria-label", L("Konuşmanın adı", "Name of the conversation"));
     li.replaceChildren(input);
     input.focus(); input.select();
     let done = false;
@@ -1607,8 +1707,8 @@ function historyItem(c) {
   bin.addEventListener("click", () => {
     const ask = el("div", "onay");
     ask.append(el("span", "", "Silinsin mi?"));
-    const yes = el("button", "dolu-tehlike", "Sil"); yes.type = "button";
-    const no = el("button", "ghost", "Vazgeç"); no.type = "button";
+    const yes = el("button", "dolu-tehlike", L("Sil", "Delete")); yes.type = "button";
+    const no = el("button", "ghost", L("Vazgeç", "Cancel")); no.type = "button";
     ask.append(yes, no);
     li.replaceChildren(ask);
     no.focus();
@@ -1645,7 +1745,7 @@ async function refreshHistory() {
 function renderGuest() {
   $("misafir").hidden = !GUEST;
   if (GUEST) {                            // S28.8: sol alt Ayarlar'ı açar; hesap önerisi yukarıdaki kartta
-    els.settingsOpen.querySelector(".eposta").textContent = "Ayarlar";
+    els.settingsOpen.querySelector(".eposta").textContent = L("Ayarlar", "Settings");
     els.settingsOpen.querySelector(".avatar").hidden = true;
   }
 }
@@ -1654,7 +1754,7 @@ function limitNotice(message) {
   const box = el("div", "hak-doldu");
   box.setAttribute("role", "status");
   box.append(el("p", "", esc(message)),
-    el("p", "misafir-dugmeler", `<a class="dugme" href="${P}kayit">Hesap oluşturun</a> <a href="${P}giris">Giriş</a>`));
+    el("p", "misafir-dugmeler", `<a class="dugme" href="${P}kayit">${L("Hesap oluşturun", "Create an account")}</a> <a href="${P}giris">${L("Giriş", "Sign in")}</a>`));
   return box;
 }
 
@@ -1662,9 +1762,9 @@ function renderQuota() {
   renderGuest();
   if (GUEST || state.questions === null || state.remaining === null) { els.quota.hidden = true; return; }   // misafirde şeritte
   els.quota.hidden = false;
-  els.quota.textContent = `Bugünkü soru hakkı: ${state.remaining}/${state.questions}`;
+  els.quota.textContent = L(`Bugünkü soru hakkı: ${state.remaining}/${state.questions}`, `Questions left today: ${state.remaining}/${state.questions}`);
   els.quota.classList.toggle("bitti", state.remaining <= 0);
-  els.quota.title = state.remaining > 0 ? "Bugün sorabileceğiniz soru sayısı" : "Yarın yeniden sorabilirsiniz";
+  els.quota.title = state.remaining > 0 ? L("Bugün sorabileceğiniz soru sayısı", "The number of questions you can ask today") : L("Yarın yeniden sorabilirsiniz", "You can ask again tomorrow");
 }
 
 // ------------------------------------------------------------ ayarlar (S13.2: sekmeli)
@@ -1710,13 +1810,13 @@ $("genislik-sifirla").addEventListener("click", () => {
 function prepareGuestSettings() {
   const tab = $("ayar-hesap");
   tab.innerHTML = "";
-  tab.append(el("h3", "", "Hesap açmadan kullanıyorsunuz"),
-    el("p", "small", "Hesap açarsanız konuşmalarınız saklanır. Yalnız e-posta adresiniz gerekir."),
-    el("p", "", `<a class="dugme" href="${P}kayit">Hesap oluşturun</a> <a href="${P}giris">Giriş</a>`));
+  tab.append(el("h3", "", L("Hesap açmadan kullanıyorsunuz", "You are using the chat without an account")),
+    el("p", "small", L("Hesap açarsanız konuşmalarınız saklanır. Yalnız e-posta adresiniz gerekir.", "With an account, your conversations are kept. Only your e-mail address is needed.")),
+    el("p", "", `<a class="dugme" href="${P}kayit">${L("Hesap oluşturun", "Create an account")}</a> <a href="${P}giris">${L("Giriş", "Sign in")}</a>`));
   els.keep.disabled = true;
   els.keep.checked = false;
   if (els.keep.closest("label")) els.keep.closest("label").after(el("p", "small bilgi",
-    "Konuşmalar hesap açınca saklanır. Şimdilik yalnız bu tarayıcıda durur."));
+    L("Konuşmalar hesap açınca saklanır. Şimdilik yalnız bu tarayıcıda durur.", "Conversations are kept once you open an account. For now they stay only in this browser.")));
   els.wipe.hidden = true;
 }
 
@@ -1807,7 +1907,7 @@ els.sideList.addEventListener("click", (ev) => {
 els.dbody.addEventListener("click", (ev) => {          // A5.4: "Bu âyeti incele" soruyu yazar, modu seçer; okuyucu gönderir
   const b = ev.target.closest(".yer-incele");
   if (!b) return;
-  els.input.value = `${b.dataset.ref} âyetini incele`;
+  els.input.value = L(`${b.dataset.ref} âyetini incele`, `Study the verse ${b.dataset.ref}`);
   els.input.dispatchEvent(new Event("input"));
   if (!docked.right.matches) closeDrawers();
   chooseMode("ayet");
@@ -1841,9 +1941,9 @@ async function openText(piece, focus) {  // parça; `focus` metindeki atfın kay
   track("kaynak-acildi");
   const src = focus || piece.first;
   const cite = piece ? pieceCite(piece) : src.cite_as;
-  els.dpath.textContent = cite || "Adresi bulunamadı";
-  els.dsource.textContent = src.source_name ? `Kaynak: ${src.source_name}` : "";
-  els.dbody.innerHTML = '<p class="small">Yükleniyor…</p>'; els.dtools.replaceChildren();
+  els.dpath.textContent = cite || L("Adresi bulunamadı", "Address not found");
+  els.dsource.textContent = src.source_name ? `${L("Kaynak", "Source")}: ${src.source_name}` : "";
+  els.dbody.innerHTML = '<p class="small">${L("Yükleniyor…", "Loading…")}</p>'; els.dtools.replaceChildren();
   els.sideList.hidden = true;
   els.sideText.hidden = false;
   els.back.hidden = false;
@@ -1870,14 +1970,14 @@ async function openText(piece, focus) {  // parça; `focus` metindeki atfın kay
     const data = await api(`metin?id=${encodeURIComponent(textId)}${trParam()}${textLib === "risale" ? lgParam() : ""}${sharedParam()}`);
     if (token !== panelToken) return;
     els.dpath.textContent = data.section_ref && piece && piece.node
-      ? `${data.section_ref} › ${pieceLabel(piece)}` : data.section_ref || cite || "Adresi bulunamadı";
+      ? `${data.section_ref} › ${pieceLabel(piece)}` : data.section_ref || cite || L("Adresi bulunamadı", "Address not found");
     els.dbody.replaceChildren();
-    if (src.unverified) els.dbody.append(el("p", "uyari", "⚠ Alıntının sözleri bu cümlelerde ve eserlerin başka bir yerinde bulunamadı, cevabın gösterdiği yer bu."));
+    if (src.unverified) els.dbody.append(el("p", "uyari", L("⚠ Alıntının sözleri bu cümlelerde ve eserlerin başka bir yerinde bulunamadı, cevabın gösterdiği yer bu.", "⚠ The words of the quotation were not found in these sentences or anywhere else in the works; this is the place the answer gave.")));
     const flow = tx("div", "");
     flow.id = "metin-akis";
     flow.append(readingNodes(data.sentences || [], textLib, strong));
     els.dbody.append(flow);
-    if (!flow.childNodes.length) els.dbody.append(tx("p", "small", "Metin yok."));
+    if (!flow.childNodes.length) els.dbody.append(tx("p", "small", L("Metin yok.", "No text.")));
     if (data.note) els.dbody.append(tx("p", "small", data.note));
     readOnButtons(textLib, data, token);
     translationBar(data.published, data.translations);
@@ -1915,7 +2015,7 @@ function readingNodes(sentences, lib, strong) {   // cümleler paragraflarında;
     const mark = !s.target ? body : strong(s.id) ? `<mark>${body}</mark>` : `<mark class="acik">${body}</mark>`;
     let html = sentenceP(s, mark, lib, ham ? " kuran" : "");
     for (const r of s.refs || []) {    // "Âyet: …" / "Hadis: … (doğrulanmadı)" ve nâşirin meali (S13.7)
-      const line = [r.line, r.meal ? `nâşirin meali: ${r.meal}` : ""].filter(Boolean).join(" · ");
+      const line = [r.line, r.meal ? `${L("nâşirin meali", "publisher's translation")}: ${r.meal}` : ""].filter(Boolean).join(" · ");
       if (line) html += `<p class="${mealClass(line)}">${esc(line)}</p>`;
     }
     if (s.hasiye && s.hasiye.length) html += hasiyeHtml(s.hasiye);
@@ -1938,7 +2038,7 @@ function hasiyeHtml(list) {
   let html = "";
   for (const [key, rows] of groups) {
     const m = key.match(/\/([hs])(\d+)$/);
-    const label = m && m[1] === "s" ? "Şerh" : notes > 1 && m ? `Hâşiye ${m[2]}` : "Hâşiye";
+    const label = m && m[1] === "s" ? L("Şerh", "Commentary") : notes > 1 && m ? L(`Hâşiye ${m[2]}`, `Footnote ${m[2]}`) : L("Hâşiye", "Footnote");
     const body = rows.map((h) => (h.target ? `<mark>${esc(h.text)}</mark>` : esc(h.text))).join(" ");
     html += `<div class="hasiye" dir="auto">${label}: ${body}</div>`;
   }
@@ -1956,7 +2056,7 @@ function readOnButtons(lib, data, token) {
   if (data.more_before === undefined) return;      // E7.6: hadiste de (aynı bâbın rivayetleri)
   const flow = $("metin-akis");
   const make = (dir) => {
-    const b = tx("button", "devam-dugme", dir === "once" ? "↑ Öncesi" : "Devamı ↓");
+    const b = tx("button", "devam-dugme", dir === "once" ? L("↑ Öncesi", "↑ Before") : L("Devamı ↓", "Continue ↓"));
     b.type = "button";
     b.id = `metin-${dir}`;
     b.addEventListener("click", () => readOn(lib, dir, token));
@@ -1978,7 +2078,7 @@ async function readOn(lib, dir, token) {
   if (!edge) return;
   const label = button.textContent;
   button.disabled = true;
-  button.textContent = "Yükleniyor…";
+  button.textContent = L("Yükleniyor…", "Loading…");
   button.parentElement.querySelector(`.devam-hata[data-dir="${dir}"]`)?.remove();
   try {
     const anchor = (lib === "risale" || lib === "kuran") ? edge.dataset.sid : `${lib}:${edge.dataset.sid}`;
@@ -2078,19 +2178,20 @@ function trSelected() {                  // seçimin dokunduğu Arapça cümlele
 // daha fazlasını isteyen o yeri seçer. Vurgulu cümle kalmadıysa düğme seçmeyi söyler (`ask`).
 function trTargets() {
   const chosen = trSelected().filter((p) => !trDone(p));
-  if (trSelected().length) return { list: chosen.slice(0, TR_MAX), label: `Seçtiğiniz yerin Türkçesi (${Math.min(chosen.length, TR_MAX)} cümle)`, chosen: true };
+  if (trSelected().length) return { list: chosen.slice(0, TR_MAX), label: L(`Seçtiğiniz yerin Türkçesi (${Math.min(chosen.length, TR_MAX)} cümle)`, `Translate your selection (${Math.min(chosen.length, TR_MAX)} sentences)`), chosen: true };
   const open = trAll().filter((p) => !trDone(p));
   if (!open.length) return { list: [], label: "" };
   const marked = open.filter((p) => p.querySelector("mark"));
-  if (marked.length) return { list: marked.slice(0, TR_MAX), label: marked.length === 1 ? "Vurgulu cümlenin Türkçesi" : `Vurgulu yerin Türkçesi (${Math.min(marked.length, TR_MAX)} cümle)` };
-  return { list: [], label: "Çevirmek için bir yer seçin", ask: true };
+  if (marked.length) return { list: marked.slice(0, TR_MAX), label: marked.length === 1 ? L("Vurgulu cümlenin Türkçesi", "Translate the highlighted sentence")
+    : L(`Vurgulu yerin Türkçesi (${Math.min(marked.length, TR_MAX)} cümle)`, `Translate the highlighted passage (${Math.min(marked.length, TR_MAX)} sentences)`) };
+  return { list: [], label: L("Çevirmek için bir yer seçin", "Select a passage to translate"), ask: true };
 }
 
 function trLabel() {
   const button = $("tercume-dugme");
   if (!button || button.disabled) return;
   const t = trTargets();
-  button.textContent = t.label || "Hepsi çevrildi";
+  button.textContent = t.label || L("Hepsi çevrildi", "All translated");
   button.hidden = !t.list.length && !t.ask;
   button.classList.toggle("bekler", !!t.ask);
   button.setAttribute("aria-disabled", t.ask ? "true" : "false");
@@ -2105,10 +2206,10 @@ function trPut(p, text, label) {         // cümlenin altına (âyet ve hadis sa
   while (after.nextElementSibling && after.nextElementSibling.classList.contains("meal")) after = after.nextElementSibling;
   const box = tx("div", "tercume");
   box.dir = "ltr";
-  box.append(tx("span", "tercume-etiket", `${label || "Yapay zekâ tercümesi"}:`), document.createTextNode(" " + text));
+  box.append(tx("span", "tercume-etiket", `${label || L("Yapay zekâ tercümesi", "AI translation")}:`), document.createTextNode(" " + text));
   after.after(box);
   if (!els.dbody.querySelector(".tercume-not")) {
-    els.dbody.append(tx("p", "small tercume-not", "Yapay zekâ tercümesidir, yayımlanmış bir tercüme değildir. Müellife ve mütercimlere mal edilmez."));
+    els.dbody.append(tx("p", "small tercume-not", L("Yapay zekâ tercümesidir, yayımlanmış bir tercüme değildir. Müellife ve mütercimlere mal edilmez.", "This is an AI translation, not a published translation. It is not to be attributed to the author or the translators.")));
   }
 }
 
@@ -2116,22 +2217,22 @@ function translationBar(published, ready) {
   if (!trAll().length && !published) return;
   const bar = tx("div", "tercume-cubuk");
   if (published) {
-    const a = tx("button", "baglanti", `Yayımlanmış Türkçesi: ${published.ref}`);
+    const a = tx("button", "baglanti", L(`Yayımlanmış Türkçesi: ${published.ref}`, `Published Turkish translation: ${published.ref}`));
     a.type = "button";
     a.addEventListener("click", () => openPublished(published));
     bar.append(a);
   }
   if (trAll().length) {
-    const button = tx("button", "tercume-dugme", "Türkçesi");
+    const button = tx("button", "tercume-dugme", L("Türkçesi", "Translate"));
     button.type = "button";
     button.id = "tercume-dugme";
     button.addEventListener("click", translateChosen);
-    const hide = tx("button", "baglanti", "Türkçesini gizle");
+    const hide = tx("button", "baglanti", L("Türkçesini gizle", "Hide the translation"));
     hide.type = "button";
     hide.id = "tercume-gizle";
     hide.addEventListener("click", hideTranslations);
     bar.append(button, hide);
-    els.dbody.prepend(tx("p", "small metin-ipucu", "Çevirmek istediğiniz yeri seçip “Türkçesi”ne basın. Tercümeyi yapay zekâ yapar."));
+    els.dbody.prepend(tx("p", "small metin-ipucu", L("Çevirmek istediğiniz yeri seçip “Türkçesi”ne basın. Tercümeyi yapay zekâ yapar.", "Select the passage you want and press “Translate”. The translation is made by AI.")));
   }
   els.dtools.prepend(bar);
   for (const p of trAll()) if (ready && p.dataset.id in ready) trPut(p, ready[p.dataset.id]);
@@ -2156,20 +2257,20 @@ async function translateChosen() {
   const bar = button.closest(".tercume-cubuk");
   for (const x of bar.querySelectorAll(".hata, .kismi")) x.remove();
   button.disabled = true;
-  button.textContent = "Çevriliyor…";
+  button.textContent = L("Çevriliyor…", "Translating…");
   try {
     const data = await api("tercume", { lib, ids: list.filter((p) => p.dataset.lib === lib).map((p) => p.dataset.id) });
     setTrOn(true);                       // bir kez çevirten okuyucuya Türkçe açık kalır
     const byId = Object.fromEntries((data.translations || []).map((x) => [x.id, x.text]));
     for (const p of trAll()) if (p.dataset.id in byId) trPut(p, byId[p.dataset.id], data.label);
-    if (data.partial) bar.append(tx("p", "small kismi", "Seçilen yer uzun olduğu için ilk cümleleri çevrildi, devamı için düğmeye yeniden basın."));
+    if (data.partial) bar.append(tx("p", "small kismi", L("Seçilen yer uzun olduğu için ilk cümleleri çevrildi, devamı için düğmeye yeniden basın.", "The selection is long, so its first sentences were translated. Press the button again for the rest.")));
     getSelection()?.removeAllRanges();
     const first = els.dbody.querySelector(`p.cumle[data-id="${CSS.escape(list[0].dataset.id)}"]`);
     first?.nextElementSibling?.scrollIntoView({ block: "nearest", behavior: "smooth" });
   } catch (e) {
     const err = tx("p", "hata small", e.message);
-    if (GUEST && /Hesap açarak/.test(e.message)) {
-      const a = tx("a", "", " Hesap açın");
+    if (GUEST && /Hesap açarak|open an account/i.test(e.message)) {
+      const a = tx("a", "", L(" Hesap açın", " Open an account"));
       a.href = `${P}kayit`;
       err.append(a);
     }
@@ -2183,14 +2284,14 @@ async function translateChosen() {
 async function openPublished(pub) {      // Risale'nin Arapça eserinin yayımlanmış Türkçesi (paralel bölümün başı)
   els.dpath.textContent = pub.ref;
   els.dsource.textContent = "";
-  els.dbody.innerHTML = '<p class="small">Yükleniyor…</p>'; els.dtools.replaceChildren();
+  els.dbody.innerHTML = '<p class="small">${L("Yükleniyor…", "Loading…")}</p>'; els.dtools.replaceChildren();
   els.sideText.scrollTop = 0;
   try {
     panelReload = () => openPublished(pub);
     const data = await api(`metin?id=${encodeURIComponent(pub.id)}${lgParam()}`);
     if (data.section_ref) els.dpath.textContent = data.section_ref;
     els.dbody.innerHTML = (data.sentences || []).map((s) => `<p class="cumle" dir="auto">${esc(s.text)}</p>`).join("")
-      + '<p class="small">Bölümün başı gösterildi. Mütercimin tercümesidir.</p>';
+      + `<p class="small">${L("Bölümün başı gösterildi. Mütercimin tercümesidir.", "The beginning of the section is shown. This is the translator's published translation.")}</p>`;
     lugatBar(true, data.lugat);
   } catch (e) {
     els.dbody.innerHTML = `<p class="hata">${esc(e.message)}</p>`;
@@ -2211,7 +2312,7 @@ document.addEventListener("copy", (e) => {
   const touches = [...els.dbody.querySelectorAll(".tercume")].some((x) => sel.containsNode(x, true));
   if (!touches) return;
   e.preventDefault();
-  e.clipboardData.setData("text/plain", `${sel.toString()}\n\n(Türkçesi yapay zekâ tercümesidir, yayımlanmış bir tercüme değildir. Âyinedâr)`);
+  e.clipboardData.setData("text/plain", `${sel.toString()}\n\n${L("(Türkçesi yapay zekâ tercümesidir, yayımlanmış bir tercüme değildir. Âyinedâr)", "(The translation is an AI translation, not a published translation. Âyinedâr)")}`);
 });
 
 // ------------------------------------------------------------ lügat (S13.19.2)
@@ -2232,7 +2333,7 @@ function lugatBar(turkish, glossary) {
   panelGlossary = glossary || null;
   if (!turkish || !els.dbody.querySelector("p.cumle:not([data-id])")) return;
   const bar = tx("div", "lugat-cubuk");
-  const button = tx("button", "baglanti", lgOn() ? "Lügat: açık" : "Lügat: kapalı");
+  const button = tx("button", "baglanti", lgOn() ? L("Lügat: açık", "Dictionary: on") : L("Lügat: kapalı", "Dictionary: off"));
   button.type = "button";
   button.addEventListener("click", () => {
     try { localStorage.setItem(LG_KEY, lgOn() ? "0" : "1"); } catch { /* yok */ }
@@ -2241,7 +2342,7 @@ function lugatBar(turkish, glossary) {
   });
   bar.append(button);
   els.dtools.append(bar);
-  if (lgOn()) els.dbody.prepend(tx("p", "small metin-ipucu", "Eski bir kelimeye dokununca lügattaki anlamı çıkar."));
+  if (lgOn()) els.dbody.prepend(tx("p", "small metin-ipucu", L("Eski bir kelimeye dokununca lügattaki anlamı çıkar.", "Tap an old word to see its meaning in the (Turkish) dictionary.")));
 }
 
 function caretAt(x, y) {
@@ -2286,7 +2387,7 @@ els.dbody.addEventListener("click", (e) => {
   box.id = "lugat";
   const close = tx("button", "lugat-kapat", "×");
   close.type = "button";
-  close.setAttribute("aria-label", "Kapat");
+  close.setAttribute("aria-label", L("Kapat", "Close"));
   close.addEventListener("click", lugatClose);
   box.append(close);
   const seen = new Set();
@@ -2297,12 +2398,12 @@ els.dbody.addEventListener("click", (e) => {
     if (++rows > 6) continue;
     const [word, meaning] = g.madde[id];
     const head = tx("div", "lugat-madde", word);
-    if (how === "stem") head.append(tx("span", "small", ` (metinde «${text.slice(toks[f.s0].a, toks[f.s0 + f.len - 1].b)}»)`));
+    if (how === "stem") head.append(tx("span", "small", L(` (metinde «${text.slice(toks[f.s0].a, toks[f.s0 + f.len - 1].b)}»)`, ` (in the text «${text.slice(toks[f.s0].a, toks[f.s0 + f.len - 1].b)}»)`)));
     box.append(head, tx("div", "lugat-anlam", meaning));
   }
   if (!rows) return;
-  box.append(tx("div", "lugat-kaynak", `${(g.kaynak && g.kaynak.ad) || "risaleoku.com lügatı"} · nâşirin lügatıdır, metnin parçası değildir`
-    + (rows > 6 ? ` · ${rows - 6} madde daha` : "")));
+  box.append(tx("div", "lugat-kaynak", `${(g.kaynak && g.kaynak.ad) || L("risaleoku.com lügatı", "risaleoku.com dictionary")} · ${L("nâşirin lügatıdır, metnin parçası değildir", "the publisher's dictionary, not part of the text")}`
+    + (rows > 6 ? L(` · ${rows - 6} madde daha`, ` · ${rows - 6} more entries`) : "")));
   // en uzun eşleşme metinde işaretlenir
   const best = found[0], from = toks[best.s0].a, to = toks[best.s0 + best.len - 1].b;
   let pos = 0;
@@ -2355,7 +2456,7 @@ async function ask(question, resume = null) {
   const box = renderTurn(turn);
   els.list.append(box);
   const answer = box.querySelector(".cevap");
-  const status = el("div", "durum", resume ? "Cevap alınıyor…" : "Soru gönderiliyor…");
+  const status = el("div", "durum", resume ? L("Cevap alınıyor…", "Receiving the answer…") : L("Soru gönderiliyor…", "Sending the question…"));
   const steps = [];                      // biten araç adımları
   let current = null;                    // şu anki satır (araç adımıysa biter bitmez listeye geçer)
   let trail = stepList(steps);
@@ -2375,8 +2476,8 @@ async function ask(question, resume = null) {
     provDirty = false;
     numberSources([...owner.turns, { sources: prov }]);
     const wrap = el("div", "kaynaklar gecici");
-    wrap.append(el("h4", "", "Kaynaklar"));
-    wrap.append(el("p", "kaynak-adi", "Cevap bitince denetlenip kesinleşir."));
+    wrap.append(el("h4", "", L("Kaynaklar", "Sources")));
+    wrap.append(el("p", "kaynak-adi", L("Cevap bitince denetlenip kesinleşir.", "When the answer is complete it is checked and finalised.")));
     wrap.append(sourceList(turnPieces(prov)));
     if (provBox) provBox.replaceWith(wrap); else answer.after(wrap);
     provBox = wrap;
@@ -2505,18 +2606,18 @@ async function ask(question, resume = null) {
       }
     }
   };
-  const lost = "Cevap yarıda kaldı ve alınamadı. Hakkınız düşmedi, soruyu yeniden sorabilirsiniz.";
+  const lost = L("Cevap yarıda kaldı ve alınamadı. Hakkınız düşmedi, soruyu yeniden sorabilirsiniz.", "The answer stopped halfway and could not be received. It was not counted; you can ask the question again.");
 
   try {
     if (!resume) {
       const r = await fetch(`${P}api/sor`, {
         method: "POST", credentials: "same-origin",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", ...DIL },
         body: JSON.stringify(body),
       });
       if (r.status === 401) { location.href = `${P}giris?next=${encodeURIComponent(P)}`; return; }
       if (!r.ok || !r.body) {
-        let msg = "Soru gönderilemedi.", signup = false;
+        let msg = L("Soru gönderilemedi.", "The question could not be sent."), signup = false;
         try { const d = await r.json(); msg = d.error || msg; signup = !!d.signup; } catch { /* yok */ }
         if (signup) {                                // S17.2, S28.8: hesap açmaya çağrı, cevabın yerinde
           finished = true;
@@ -2532,11 +2633,11 @@ async function ask(question, resume = null) {
     // cevap bitmeden akış kesildiyse (ya da sayfa yeniden açıldıysa) sunucudaki işe yeniden bağlan
     for (let attempt = 0; !finished && attempt < 6; attempt++) {
       if (attempt || !resume) {
-        status.textContent = "Bağlantı koptu, cevap yeniden alınıyor…"; status.hidden = false;
+        status.textContent = L("Bağlantı koptu, cevap yeniden alınıyor…", "The connection dropped; receiving the answer again…"); status.hidden = false;
         await new Promise((ok) => setTimeout(ok, 1000 * 2 ** Math.min(attempt, 4)));
       }
       let r;
-      try { r = await fetch(`${P}api/sor/devam?from=${received}`, { credentials: "same-origin" }); }
+      try { r = await fetch(`${P}api/sor/devam?from=${received}`, { credentials: "same-origin", headers: DIL }); }
       catch { continue; }                // ağ yok: biraz sonra yeniden
       if (r.status === 401) { location.href = `${P}giris?next=${encodeURIComponent(P)}`; return; }
       if (r.status === 204) break;       // sunucuda iş yok: servis yeniden başlamış
@@ -2556,14 +2657,14 @@ async function ask(question, resume = null) {
 async function resumePending() {
   let meta;
   try {
-    const r = await fetch(`${P}api/sor/devam?peek=1`, { credentials: "same-origin" });
+    const r = await fetch(`${P}api/sor/devam?peek=1`, { credentials: "same-origin", headers: DIL });
     if (r.status !== 200) return;
     meta = await r.json();
   } catch { return; }
   if (meta.conversation && meta.finished) {
     // cevap konuşmaya yazıldı: konuşmayı aç, işi kapat (sunucu bellekten siler)
     if (!cur || cur.id !== meta.conversation) await openConversation(meta.conversation, { push: true });
-    fetch(`${P}api/sor/devam?from=${meta.events}`, { credentials: "same-origin" }).catch(() => {});
+    fetch(`${P}api/sor/devam?from=${meta.events}`, { credentials: "same-origin", headers: DIL }).catch(() => {});
     return;
   }
   if (meta.conversation && (!cur || cur.id !== meta.conversation)) await openConversation(meta.conversation, { push: true });
@@ -2602,11 +2703,13 @@ els.fresh.addEventListener("click", newConversation);
 // tutulur; bildirime dokunmadan soru sorulursa yalnız bu açılışta gizlenir, sonraki girişte yine çıkar.
 // Ayarlar › Belgeler'den ve `#tanitim` ile rehber doğrudan açılır.
 // S14.5: genel sayfanın örneği "Kişi imanını nasıl arttırır?" sorusuna bütün kütüphanelerle verilen gerçek cevap
-const EXAMPLE_TITLE = GENEL ? "Kişi imanını nasıl arttırır?" : "İmanımı nasıl arttırabilirim?";
-const EXAMPLE_FILE = GENEL ? "ornek-konusma-genel.json" : "ornek-konusma.json";
+// S13.20: örnek konuşma sayfanın dilindedir; o dilde dosya yoksa (`data-ornek="0"`) örnek ve rehber gösterilmez
+const HAS_EXAMPLE = document.body.dataset.ornek !== "0";
+const EXAMPLE_TITLE = document.body.dataset.ornekBaslik || (GENEL ? "Kişi imanını nasıl arttırır?" : "İmanımı nasıl arttırabilirim?");
+const EXAMPLE_FILE = (GENEL ? "ornek-konusma-genel" : "ornek-konusma") + (EN ? "-en" : "") + ".json";
 let exampleData = null;
 async function openExample({ push = true } = {}) {
-  if (busy) return;
+  if (busy || !HAS_EXAMPLE) return;
   if (!docked.left.matches) closeDrawers();
   try {
     if (!exampleData) {
@@ -2614,7 +2717,7 @@ async function openExample({ push = true } = {}) {
       exampleData = await r.json();
     }
   } catch { return; }
-  cur = { id: null, example: true, title: "Örnek konuşma", turns: exampleData.turns.map((x) => ({ ...x, example: true })) };
+  cur = { id: null, example: true, title: L("Örnek konuşma", "Example conversation"), turns: exampleData.turns.map((x) => ({ ...x, example: true })) };
   if (push && location.hash !== "#ornek") history.pushState(null, "", "#ornek");
   showList();
   renderAll();
@@ -2622,29 +2725,39 @@ async function openExample({ push = true } = {}) {
 }
 
 const TOUR = [
-  { target: () => els.list.querySelector(".cevap blockquote"), title: "Örnek bir konuşma",
-    text: GENEL ? "Bu, sayfanın gerçek bir cevabı. Cevaplar kaynaklardan alıntılarla gelir, alıntılar eserdeki sözleriyle, olduğu gibi verilir."
-      : "Bu, sayfanın gerçek bir cevabı. Cevaplar Risale-i Nur'dan alıntılarla gelir, alıntılar eserdeki sözleriyle, olduğu gibi verilir." },
-  { target: () => els.list.querySelector(".cevap .ref"), title: "Her alıntının bir numarası var",
-    text: "Alıntının ardındaki numara, onun eserdeki yeridir. Numaraya ya da alıntıya dokununca o yer açılır.",
+  { target: () => els.list.querySelector(".cevap blockquote"), title: L("Örnek bir konuşma", "An example conversation"),
+    text: GENEL ? L("Bu, sayfanın gerçek bir cevabı. Cevaplar kaynaklardan alıntılarla gelir, alıntılar eserdeki sözleriyle, olduğu gibi verilir.",
+      "This is a real answer from the page. Answers come with quotations from the sources, given exactly in the words of the works.")
+      : L("Bu, sayfanın gerçek bir cevabı. Cevaplar Risale-i Nur'dan alıntılarla gelir, alıntılar eserdeki sözleriyle, olduğu gibi verilir.",
+      "This is a real answer from the page. Answers come with quotations from the Risale-i Nur, given exactly in the words of the works.") },
+  { target: () => els.list.querySelector(".cevap .ref"), title: L("Her alıntının bir numarası var", "Every quotation has a number"),
+    text: L("Alıntının ardındaki numara, onun eserdeki yeridir. Numaraya ya da alıntıya dokununca o yer açılır.",
+      "The number after a quotation is its place in the work. Tap the number or the quotation to open that place."),
     after: () => els.list.querySelector(".cevap .ref")?.click() },
-  { target: () => els.side, title: "Metni bağlamıyla okuyun",
-    text: "Kaynaklar panelinde alıntının geçtiği bölüm açılır: üstte eserdeki yeri, alıntılanan cümleler koyu yazılı. Önünü ve ardını buradan okuyabilirsiniz. Eski bir kelimeye dokununca lügattaki anlamı çıkar." },
+  { target: () => els.side, title: L("Metni bağlamıyla okuyun", "Read the text in its context"),
+    text: L("Kaynaklar panelinde alıntının geçtiği bölüm açılır: üstte eserdeki yeri, alıntılanan cümleler koyu yazılı. Önünü ve ardını buradan okuyabilirsiniz. Eski bir kelimeye dokununca lügattaki anlamı çıkar.",
+      "The Sources panel opens the section the quotation comes from: its place in the work at the top, the quoted sentences in bold. You can read what comes before and after here.") },
   // S21: Arapça kaynağın Türkçesi (kullanıcının kararı, 2026-11-30: rehbere girsin)
-  { target: () => els.side, title: "Arapça metnin Türkçesi",
-    text: "Kaynak Arapçaysa (tefsirler, hadis kitapları, klasik eserler) panelin üstünde “Türkçesi” düğmesi çıkar. Metinden bir yer seçerseniz yalnız orası çevrilir. Bir kez çevirtince Türkçe açık kalır, “Türkçesini gizle” ile kapanır. Tercümeyi yapay zekâ yapar, yayımlanmış bir tercüme değildir, her cümlenin altında öyle yazılıdır.",
+  { target: () => els.side, title: L("Arapça metnin Türkçesi", "Translating the Arabic"),
+    text: L("Kaynak Arapçaysa (tefsirler, hadis kitapları, klasik eserler) panelin üstünde “Türkçesi” düğmesi çıkar. Metinden bir yer seçerseniz yalnız orası çevrilir. Bir kez çevirtince Türkçe açık kalır, “Türkçesini gizle” ile kapanır. Tercümeyi yapay zekâ yapar, yayımlanmış bir tercüme değildir, her cümlenin altında öyle yazılıdır.",
+      "If the source is Arabic (tafsirs, hadith collections, classical works), a “Translate” button appears at the top of the panel. If you select a passage, only that is translated. Once you have asked for a translation it stays on; “Hide the translation” turns it off. The translation is made by AI, not a published translation, and says so under every sentence."),
     after: () => { showList(); if (!docked.right.matches) closeDrawers(); } },
-  { target: () => $("kip-dugme"), title: "Mod",
-    text: GENEL ? "Mod kendiliğinden seçilir: âyet sorusu âyet çalışmasıyla, hadis sorusu hadis çalışmasıyla, “nerelerde geçer” sorusu konu taramasıyla cevaplanır. İsterseniz buradan kendiniz seçersiniz. “Risale-i Nur'dan” seçilirse cevaplar siz kapatana kadar yalnız Risale-i Nur'dan gelir."
-      : "Mod kendiliğinden seçilir: âyet sorusu âyet çalışmasıyla, hadis sorusu hadis çalışmasıyla, “nerelerde geçer” sorusu konu taramasıyla cevaplanır. İsterseniz buradan kendiniz seçersiniz." },
-  { target: () => ($("kutuphaneler").hidden ? els.settingsOpen : $("kutuphaneler")), title: "Kütüphaneler ve ayarlar",
-    text: GENEL ? "Cevaplar açık kütüphanelerden gelir: önce Kur'ân ve hadis, sonra açıklayanlar. Kütüphaneleri, temayı ve yazı boyutunu Ayarlar'dan değiştirirsiniz. Örnek konuşma solda durur, bu rehberi Ayarlar › Belgeler'den yeniden açabilirsiniz."
-      : "Cevaplar her zaman Risale-i Nur'a dayanır. Tefsir, Hadis ve Klasik eserleri, temayı ve yazı boyutunu Ayarlar'dan değiştirirsiniz. Örnek konuşma solda durur, bu rehberi Ayarlar › Belgeler'den yeniden açabilirsiniz." },
+  { target: () => $("kip-dugme"), title: L("Mod", "Mode"),
+    text: GENEL ? L("Mod kendiliğinden seçilir: âyet sorusu âyet çalışmasıyla, hadis sorusu hadis çalışmasıyla, “nerelerde geçer” sorusu konu taramasıyla cevaplanır. İsterseniz buradan kendiniz seçersiniz. “Risale-i Nur'dan” seçilirse cevaplar siz kapatana kadar yalnız Risale-i Nur'dan gelir.",
+      "The mode is chosen by itself: a question about a verse is answered as a verse study, a question about a hadith as a hadith study, and a “where is it treated” question as a topic survey. You can also choose it here. With “From the Risale-i Nur”, answers come only from the Risale-i Nur until you turn it off.")
+      : L("Mod kendiliğinden seçilir: âyet sorusu âyet çalışmasıyla, hadis sorusu hadis çalışmasıyla, “nerelerde geçer” sorusu konu taramasıyla cevaplanır. İsterseniz buradan kendiniz seçersiniz.",
+      "The mode is chosen by itself: a question about a verse is answered as a verse study, a question about a hadith as a hadith study, and a “where is it treated” question as a topic survey. You can also choose it here.") },
+  { target: () => ($("kutuphaneler").hidden ? els.settingsOpen : $("kutuphaneler")), title: L("Kütüphaneler ve ayarlar", "Libraries and settings"),
+    text: GENEL ? L("Cevaplar açık kütüphanelerden gelir: önce Kur'ân ve hadis, sonra açıklayanlar. Kütüphaneleri, temayı ve yazı boyutunu Ayarlar'dan değiştirirsiniz. Örnek konuşma solda durur, bu rehberi Ayarlar › Belgeler'den yeniden açabilirsiniz.",
+      "Answers come from the libraries that are on: first the Qur'an and hadith, then the works that explain them. You change the libraries, the theme and the text size in Settings. The example conversation stays on the left; you can open this guide again from Settings › Documents.")
+      : L("Cevaplar her zaman Risale-i Nur'a dayanır. Tefsir, Hadis ve Klasik eserleri, temayı ve yazı boyutunu Ayarlar'dan değiştirirsiniz. Örnek konuşma solda durur, bu rehberi Ayarlar › Belgeler'den yeniden açabilirsiniz.",
+      "Answers always draw on the Risale-i Nur. You turn on Tafsir, Hadith and Classical works, and change the theme and text size, in Settings. The example conversation stays on the left; you can open this guide again from Settings › Documents.") },
 ];
 let tourAt = -1;
 let tourReturn = null;                   // S28.8: rehberden önce açık olan konuşma; rehber bitince ona dönülür
 const tourBox = $("rehber"), tourLight = $("rehber-isik"), tourShade = $("rehber-perde");
 async function startTour() {
+  if (!HAS_EXAMPLE) return;
   if (busy) return;
   hideTourNotice();
   tourReturn = cur && !cur.example && cur.turns.length ? cur : null;
@@ -2682,7 +2795,7 @@ function showTourStep() {
   $("rehber-baslik").textContent = step.title;
   $("rehber-yazi").textContent = step.text;
   const last = tourAt === TOUR.length - 1;
-  $("rehber-ileri").textContent = last ? "Kendi sorumu soracağım" : "İleri";
+  $("rehber-ileri").textContent = last ? L("Kendi sorumu soracağım", "I'll ask my own question") : L("İleri", "Next");
   $("rehber-gec").hidden = last;
   tourBox.hidden = tourLight.hidden = tourShade.hidden = false;
   placeTour();
@@ -2725,13 +2838,14 @@ addEventListener("resize", placeTour);
 document.addEventListener("scroll", placeTour, true);
 document.addEventListener("keydown", (ev) => { if (ev.key === "Escape" && tourAt >= 0) endTour(); });
 $("rehber-yeniden").addEventListener("click", () => { els.settings.close(); startTour(); });
+if (!HAS_EXAMPLE) $("rehber-yeniden").closest("li").hidden = true;
 
 const tourNotice = $("rehber-bildirim");
 // S28.8 (kullanıcının kararı, 2026-12-13): rehber önerisi açılışta değil, ilk cevabın altında, akışın içinde çıkar
 // (açılışta sağ üstte başlığı ve Kaynaklar panelini örtüyordu). Bir açılışta bir kez; soru sorulunca kalkar.
 let tourOffered = false;
 function offerTour(turnBox) {
-  if (state.tourSeen || tourOffered || tourAt >= 0 || cur.example || !turnBox) return;
+  if (!HAS_EXAMPLE || state.tourSeen || tourOffered || tourAt >= 0 || cur.example || !turnBox) return;
   tourOffered = true;
   turnBox.append(tourNotice);
   tourNotice.hidden = false;
@@ -2812,10 +2926,12 @@ if ("serviceWorker" in navigator) navigator.serviceWorker.register(`${P}sw.js`, 
   const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
   let prompt = null;
   if (standalone) box.hidden = true;
-  else if (ios) note.textContent = "Sohbeti ana ekranınıza ekleyip bir uygulama gibi açabilirsiniz: Safari'de alttaki "
-    + "Paylaş düğmesine (kare ve yukarı ok), sonra \u201cAna Ekrana Ekle\u201dye dokunun.";
-  else note.textContent = "Sohbeti ana ekranınıza ya da bilgisayarınıza uygulama olarak ekleyebilirsiniz: tarayıcının "
-    + "menüsünden \u201cAna ekrana ekle\u201d ya da \u201cUygulamayı yükle\u201dyi seçin.";
+  else if (ios) note.textContent = L("Sohbeti ana ekranınıza ekleyip bir uygulama gibi açabilirsiniz: Safari'de alttaki "
+    + "Paylaş düğmesine (kare ve yukarı ok), sonra \u201cAna Ekrana Ekle\u201dye dokunun.", "You can add the chat to your "
+    + "home screen and open it like an app: in Safari tap the Share button (a square with an arrow), then \u201cAdd to Home Screen\u201d.");
+  else note.textContent = L("Sohbeti ana ekranınıza ya da bilgisayarınıza uygulama olarak ekleyebilirsiniz: tarayıcının "
+    + "menüsünden \u201cAna ekrana ekle\u201d ya da \u201cUygulamayı yükle\u201dyi seçin.", "You can add the chat to your "
+    + "home screen or computer as an app: choose \u201cAdd to home screen\u201d or \u201cInstall app\u201d in the browser's menu.");
   addEventListener("beforeinstallprompt", e => { e.preventDefault(); prompt = e; btn.hidden = false; });
   addEventListener("appinstalled", () => { box.hidden = true; });
   btn.addEventListener("click", async () => {
@@ -2854,10 +2970,13 @@ function inAppBanner() {
   if (!IN_APP.test(ua)) return;
   try { if (sessionStorage.getItem("uygulama-ici-kapali")) return; } catch { /* yok */ }
   track("uygulama-ici");
-  const where = /Instagram/i.test(ua) ? "Instagram'ın" : /FBAN|FBAV|FB_IAB|FBIOS/.test(ua) ? "Facebook'un"
-    : "bir uygulamanın";
+  const where = /Instagram/i.test(ua) ? L("Instagram'ın", "Instagram") : /FBAN|FBAV|FB_IAB|FBIOS/.test(ua) ? L("Facebook'un", "Facebook")
+    : L("bir uygulamanın", "an app");
   const android = /Android/i.test(ua);
-  $("uygulama-ici-yazi").textContent = `Bu sayfa ${where} içinde açıldı. Google ile giriş ve ana ekrana ekleme burada `
+  $("uygulama-ici-yazi").textContent = EN ? `This page was opened inside ${where}. Signing in with Google and adding to the `
+    + "home screen may not work here. " + (android ? "You can open the page in your browser." : "Choose \u201cOpen in "
+    + "browser\u201d or \u201cOpen in Safari\u201d from the \u22ef menu at the top right.")
+    : `Bu sayfa ${where} içinde açıldı. Google ile giriş ve ana ekrana ekleme burada `
     + (android ? "çalışmayabilir. Sayfayı tarayıcıda açabilirsiniz." : "çalışmayabilir. Sağ üstteki \u22ef menüsünden "
     + "\u201cTarayıcıda aç\u201d ya da \u201cSafari'de aç\u201d deyin.");
   const open = $("uygulama-ici-ac");

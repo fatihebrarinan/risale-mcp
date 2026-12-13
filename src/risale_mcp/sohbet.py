@@ -3763,6 +3763,8 @@ def page(config: Config, email: str, libraries: list[dict] | None = None, genera
            .replace("{{EMAIL}}", _html.escape(email or dil.L("Hesap açmadan", "No account"))).replace("{{INITIAL}}", _html.escape(email[:1].upper() or "?"))
            .replace("{{V}}", version).replace("{{GENEL}}", "1" if general else "0")
            .replace("{{MISAFIR}}", "1" if guest else "0")
+           .replace("{{ORNEK}}", "1" if (ASSETS / _example_file(general)).exists() else "0")
+           .replace("{{ORNEK_BASLIK}}", _html.escape(_example_title(general)))
            .replace("{{KIPLER}}", _html.escape(json.dumps(_kipler_public(general), ensure_ascii=False))))
     page_title = f"<title>{dil.L('Sohbet', 'Chat')} · {_html.escape(config.name)}</title>"
     if shared is not None:
@@ -3780,6 +3782,26 @@ def page(config: Config, email: str, libraries: list[dict] | None = None, genera
     return out
 
 
+def _example_file(general: bool) -> str:
+    """S13.20: sayfanın dilindeki örnek konuşma (İngilizcesi `-en`; yoksa İngilizce sayfada örnek ve rehber yok)."""
+    from risale_mcp import dil
+    return ("ornek-konusma-genel" if general else "ornek-konusma") + ("-en" if dil.en() else "") + ".json"
+
+
+def _example_title(general: bool) -> str:
+    """Örnek konuşmanın listedeki adı: Türkçede sayfanın kendi adı (sohbet.js), İngilizcede dosyanın `title`'ı ya da
+    ilk sorusu."""
+    from risale_mcp import dil
+    path = ASSETS / _example_file(general)
+    if not dil.en() or not path.exists():
+        return ""
+    data = json.loads(path.read_text(encoding="utf-8"))
+    return data.get("title") or (data.get("turns") or [{}])[0].get("q", "")
+
+
+EXAMPLE_FILES = ("ornek-konusma.json", "ornek-konusma-genel.json", "ornek-konusma-en.json", "ornek-konusma-genel-en.json")
+
+
 def _kipler_public(general: bool = False) -> list[dict]:
     from risale_mcp import kipler
     return kipler.public(general)
@@ -3788,8 +3810,9 @@ def _kipler_public(general: bool = False) -> list[dict]:
 def _asset_version() -> str:
     import hashlib
     h = hashlib.sha256()
-    for name in ("sohbet.js", "sohbet.css", "ornek-konusma.json", "ornek-konusma-genel.json", *sohbet_hesap.IMAGES):
-        h.update((ASSETS / name).read_bytes())
+    for name in ("sohbet.js", "sohbet.css", *EXAMPLE_FILES, *sohbet_hesap.IMAGES):
+        if (ASSETS / name).exists():
+            h.update((ASSETS / name).read_bytes())
     for path in sorted((ASSETS / "tasarim").rglob("*")):     # S28.4: ortak tasarımın kopyası (scripts/site-uret.py)
         if path.is_file():
             h.update(path.read_bytes())
@@ -3892,8 +3915,8 @@ def routes(chat: Chat, store: Store, config: Config, limits: Limits = Limits()):
                  "apple-touch-icon.png": "image/png", "icon-192.png": "image/png", "icon-512.png": "image/png",
                  "icon-maskable-512.png": "image/png", "paylasim.jpg": "image/jpeg",
                  **{f"ayna-{x}.svg": "image/svg+xml" for x in "abcd"},
-                 "ornek-konusma.json": "application/json", "ornek-konusma-genel.json": "application/json"}.get(name)
-        if not media:
+                 **{x: "application/json" for x in EXAMPLE_FILES}}.get(name)
+        if not media or not (ASSETS / name).exists():
             return JSONResponse({"error": "yok"}, status_code=404)
         return FileResponse(ASSETS / name, media_type=media, headers={"Cache-Control": "public, max-age=31536000"})
 
