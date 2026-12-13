@@ -1,7 +1,7 @@
 ---
 baslik: Dört eklenti Claude'un ve ChatGPT'nin listesinde
 tarih: 2026-12-13
-durum: taslak
+durum: yayinda
 ozet: Risale-i Nur, Hadis, Tefsir ve Klasik Eserler eklentilerini artık Claude'a da ChatGPT'ye de adres yazmadan, eklenti listesinde adını aratarak ekleyebilirsiniz.
 whatsapp: |
   Claude ve ChatGPT kullananlara kolaylık: Risale-i Nur, Hadis, Tefsir ve Klasik Eserler eklentilerinin dördü de artık iki yapay zekânın eklenti listesinde.
