@@ -92,7 +92,7 @@ IMAGE = "/img/paylasim.png"                # iki sitede de aynı yolda, ayrı re
 SHARED = ("style.css", "site.js", "fonts/naskh.woff2")   # site/'tan çatıya kopyalanır
 TASARIM = ROOT / "tasarim"                # S28.4: ortak tasarım (risale_mcp.tasarim üretir); iki sitenin /tasarim/'ine
 SOHBET_ASSETS = ROOT / "src" / "risale_mcp" / "sohbet_assets"   # sohbet de aynı kopyayı sunar (static/tasarim/)
-ASSET_VERSION = 22                      # style.css ve site.js sürümü (sayfalardaki ?v=N ile aynı tutulur)
+ASSET_VERSION = 23                      # style.css ve site.js sürümü (sayfalardaki ?v=N ile aynı tutulur)
 MONTHS = ("Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık")
 STATUSES = ("taslak", "yayinda")
 
@@ -770,8 +770,9 @@ CONNECT_ICONS = ('<link rel="icon" href="/favicon.ico" sizes="32x32">\n'
 
 # S13.20 (kullanıcının isteği, 2026-12-14: "dili tarayıcıdan alma işini bütün sayfaların yapmasını istiyorum"): sohbet
 # gibi. Türkçe sayfanın öbür dildeki karşılığı (`hreflang="en"`) varsa başında küçük bir satır: okuyucu dil seçmediyse
-# (TR/EN düğmesi `localStorage.dil`'e yazar, `site.js`) ve tarayıcının ilk dili Türkçe değilse İngilizce karşılığa
-# gider. İngilizce sayfalar yönlendirmez (`/en/` adresi her zaman İngilizce, sohbetteki gibi). Botlar yönlendirilmez
+# ve tarayıcının ilk dili Türkçe değilse İngilizce karşılığa gider. Seçim sohbetle ortak `dil` çerezindedir
+# (kullanıcının kararı, 2026-12-14; `ayinedar.org` altında alan adının tamamında; TR/EN düğmesi `site.js`'te yazar,
+# sohbetin Ayarlar › Dil'i de; ayrıntı `src/risale_mcp/dil.py` başında). İngilizce sayfalar yönlendirmez (`/en/` adresi her zaman İngilizce, sohbetteki gibi). Botlar yönlendirilmez
 # (`dil.BOT` ile aynı). Karşılığı olmayan sayfa (Yenilikler, Çalışmalar) Türkçe kalır.
 LANG_BOT = "bot|crawl|spider|slurp|facebookexternalhit|embedly|preview|lighthouse"
 LANG_SCRIPT = re.compile(r'<script data-dil>.*?</script>\n?', re.S)
@@ -783,7 +784,8 @@ def lang_redirect(text: str, en_href: str | None) -> str:
     text = LANG_SCRIPT.sub("", text)
     if not en_href:
         return text
-    line = ('<script data-dil>try{var d=localStorage.getItem("dil"),l=(navigator.languages&&navigator.languages[0])'
+    line = ('<script data-dil>try{var d=(document.cookie.match(/(?:^|;\\s*)dil=(tr|en)(?:;|$)/)||[])[1],'
+            'l=(navigator.languages&&navigator.languages[0])'
             '||navigator.language||"";if(d!=="tr"&&(d==="en"||l&&!/^tr\\b/i.test(l))&&!/' + LANG_BOT
             + '/i.test(navigator.userAgent))location.replace(' + json.dumps(en_href)
             + '+location.search+location.hash)}catch(e){}</script>\n')

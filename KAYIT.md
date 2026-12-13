@@ -1430,6 +1430,20 @@ sayfaların yapmasını istiyorum"). Ayrıntı `scripts/site-uret.py` › `lang_
 - Denetim: satır `node`'da dokuz durumla denendi (Türkçe, Almanca, İngilizce, dil bilgisi yok, iki seçim, Googlebot).
   `tests/test_site_uret.py` hangi sayfaların satır taşıdığını kilitliyor.
 
+**S13.20: sohbetle sitelerin dil seçimi ortak** (2026-12-14; kullanıcının kararı: "birleştir"). Ayrıntı `dil.py`
+başında.
+- Seçim tek bir `dil` çerezinde, `ayinedar.org` altında alan adının tamamında (`Domain=ayinedar.org; Path=/`).
+  Sohbetin Ayarlar › Dil'i ve sitelerin TR/EN düğmesi ona yazar, sitelerin başındaki satır onu okur. "Tarayıcıya
+  göre" her yerde siler. Örnek: yurt dışındaki Türk okuyucu ana sayfada "TR"ye basınca sohbet de Türkçe açılır.
+- Sohbetin eski, yalnız kendine ait çerezi her yazışta siliniyor. Çerezi olan okuyucunun sayfa yanıtında çerez ortak
+  biçimde yeniden yazılıyor (aynı adlı iki çerez kalmasın, tarayıcının hangisini önce göndereceği belli değil).
+- `risalemcp.com` ayrı alan adı: orada çerez yalnız o sitenin. Yerel geliştirmede sohbetin çerezi eskisi gibi.
+- Gizlilik sayfaları: sitelerin "çerez yok" cümleleri "çerez yalnız dil seçimi için" oldu (çatının ve eklenti
+  tanıtımının ikişer sayfası, açıklama ve Open Graph dahil). Sohbetin iki sayfası çerezin ortak olduğunu söylüyor.
+  `ASSET_VERSION` 23.
+- Denetim: testlerin tamamı 1181 geçti (yeni `test_language_cookie_shared_with_ayinedar_sites`). Sitenin satırı
+  `node`'da yedi çerez durumuyla denendi.
+
 **B20 kapandı** (2026-12-13, kullanıcının kararı: önceki turlarla sunucu tarafındaki hatalar çok azaldı). Tur 1–2'de
 50 cevapta yanlış bilgi çıkmamıştı, "Yön" (2026-12-11) cevapların geliştirilmesini arka plana almıştı. Yeni tur
 gerekirse açılır. Turlardan bağımsız iki veri hatası "Sonra"ya ayrı madde oldu (İbn Kesîr'in Sîre'sindeki 13 başlık,

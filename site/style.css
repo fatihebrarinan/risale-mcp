@@ -1,6 +1,6 @@
 /* Renkler ve yazı tipleri ortak tasarım sisteminden (S28.4): /tasarim/ayinedar.css, kaynağı src/risale_mcp/tasarim.py.
    Görünüm tarayıcının ayarına uyar, menüdeki düğme öbürünü seçer (site.js, localStorage, data-theme). */
-@import url("/tasarim/ayinedar.css?v=22");
+@import url("/tasarim/ayinedar.css?v=23");
 :root {
   --bg: var(--ay-bg); --fg: var(--ay-text); --muted: var(--ay-muted); --accent: var(--ay-primary);
   --card: var(--ay-card); --line: var(--ay-line); --code: var(--ay-soft);

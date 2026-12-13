@@ -125,6 +125,8 @@ def test_lang_redirect_on_turkish_pages_with_counterpart():
     once = S.lang_redirect(head, "/en/hadith.html")
     assert once.count("<script data-dil>") == 1 and once.index(theme) < once.index("data-dil")
     assert 'location.replace("/en/hadith.html"' in once and "/^tr\\b/i" in once and "bot|crawl" in once
+    line = once[once.index("<script data-dil>"):]
+    assert "document.cookie" in line and "localStorage" not in line.split("</script>")[0]   # seçim sohbetle ortak çerezde
     assert S.lang_redirect(once, "/en/hadith.html") == once
     assert "data-dil" not in S.lang_redirect(once, None)
     pages = {p.relative_to(ROOT).as_posix(): p.read_text(encoding="utf-8")
