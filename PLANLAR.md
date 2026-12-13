@@ -83,7 +83,7 @@ Sıra kullanıcının kararıdır. Sıranın ve "Sıradaki"nin tarihli geçmiş 
 süren**. Biten adım buraya yazılmaz ("Son adım", "Önceki adım" yok): "Biten"e tek satır, ayrıntısı `KAYIT.md`'ye.
 Haber ve kararlar ilgili işin maddesine ya da "Bekleyen"e yazılır. `tests/test_planlar.py` denetler. Eski notlar
 `KAYIT.md` › "Sıradaki'nin notları".
-- **Şu an: S28.8** (ana sayfa ve sohbetin yeni görünümü dalda; master'a alınıp birlikte yayımlanmayı bekliyor). S28.4–S28.7 yayında (2026-12-12 ve 13); sonra
+- **Şu an: S28.8** (ana sayfa ve sohbetin yeni görünümü yayında; kullanıcı öbür sayfaların küçük değişikliklerini söyleyecek). S28.4–S28.8 yayında (2026-12-12 ve 13); sonra
   sohbetin temaları ve işlev renkleri (S28.7'nin kalanları). Sıra (2026-12-11):
   B22 (bitti) → S26 (bitti) → S24 (bitti) → S27 (bitti) → S13.19.6 (bitti) → S25 (2026-12-12 kalktı, "Dondurulan") →
   S28. E8 "Sonra"da.
@@ -184,7 +184,7 @@ Haber ve kararlar ilgili işin maddesine ya da "Bekleyen"e yazılır. `tests/tes
     telefonda tek satır üst çubuk. Temalar (sepya, zümrüt) ve işlev renkleri de bu adımda. Örnek alınan ürün yok.
     Taslak panosu: `claude.ai/artifact/7eHFvz2saftR6s9ocpC6h7`; kullanıcı "gayet başarılı" dedi, temalar kaldı,
     işlev renklerinde A (paletin içinde, yeni renk yok). Sohbet uygulandı (dalda `ae842be`; ayrıntı `KAYIT.md` ›
-    S28.8). Kalan: master'a alıp `yayin.sh site sohbet` (kullanıcının onayıyla). Diğer sayfaların küçük
+    S28.8). **Yayında** (2026-12-13, `bfa275a`; kullanıcı "uygun, mastera al ve yayınla"). Diğer sayfaların küçük
     değişikliklerini kullanıcı sonra söyleyecek.
 - B20 **DeepSeek ile okuma turları** (kullanıcının kararları, 2026-12-06 ve 2026-12-07): B16'nın gece düzeni,
   yalnız sohbet yolu (`sohbet dene`, DeepSeek V4.1 Flash), her turda 5 konuşma × 5 soru. Sorular

@@ -548,8 +548,12 @@ ve sırası `docs/tefsir-pilot-degerlendirme.md` "Nihai adım listesi"nde.
 
 #### Kimlikli işler (2026-11-09'dan sonra)
 
-**S28.8: ana sayfanın düzeltmeleri ve sohbetin yeni görünümü** (2026-12-13; dal `worktree-s28-8-ad`, henüz
-yayında değil).
+**S28.8: ana sayfanın düzeltmeleri ve sohbetin yeni görünümü** (2026-12-13; yayında `bfa275a`, kullanıcı yerel
+kopyaya bakıp "uygun, mastera al ve yayınla" dedi). Gönderim: `yayin.sh site`, sonra `risale-kod` (`sohbet` hedefi
+`tasarim.py` değiştiği için durdu; araç çıktısı kaydı 97 çağrı, fark yok). Canlı `sohbet.js` ve ana sayfa dosyaları
+depodakiyle aynı. Testlerde `test_unmarked_quran_phrase_goes_to_the_verse` ve
+`test_b16_unmarked_arabic_hadith_wording_is_not_tied_to_a_translators_arabic` ortak veritabanıyla düşüyor (`sohbet.py`
+bu işte değişmedi; ayrıca bakılacak).
 - **Ana sayfa** (`53aab76`, kullanıcının on maddesi): sekmede saydam simge (Chromium `sizes="any"` ICO'yu seçiyordu,
   `32x32` ile SVG gelir), örnek sohbetin üstündeki kütüphane etiketleri ve altındaki not kalktı, örnek sohbetler
   kendiliğinden yazılmaz, okuyucu kaydırdıkça açılır (`animation-timeline: view()`), "Ücretsiz ve reklamsız" satırı
