@@ -548,6 +548,29 @@ ve sırası `docs/tefsir-pilot-degerlendirme.md` "Nihai adım listesi"nde.
 
 #### Kimlikli işler (2026-11-09'dan sonra)
 
+**S28.7: sitelerin yeni tasarımı yayında** (2026-12-13; kullanıcı her adımın önizlemesine "uygun" dedi, sonra
+"mastera al ve yayınla"). Dal `worktree-s28-7-site`, üç adım:
+- **Çerçeve ve alt sayfalar** (`700b2b0`): `site-uret.py`'nin `arrange()`'i her sayfayı tek iskelete getirir: üst bölüm
+  (logo, menü, dil, tema, telefonda menü düğmesi), `<main>`'de sayfa başı bandı (hafif yeşil parıltı), uzun sayfada
+  "Bu sayfada" yan sütunu (okunan bölüm işaretli), içerik, sütunlu alt bilgi. Eski biçimi (d1-okur'un sayfası dahil)
+  ilk geçişte çevirir, ikinci geçişte değiştirmez (test). connect.'in markası "Âyinedâr · Eklentiler". Çalışmalarda
+  içindekiler yan sütunda. Yeşil bant ve parıltı palete girdi (`--ay-band`, `--ay-band-glow`, `--ay-band-muted`,
+  `--ay-glow`; bant üzerindeki çiftler en az 5,8:1). Bütün sayfaların metni commit'tekiyle kelime kelime karşılaştırıldı.
+  Bulunan hata: ızgara çizgilerine `-bas`/`-son` adı verilince `grid-column: ic` örtük sütun açıp sayfayı yana
+  taşırıyordu (CSS `ic-start`/`ic-end` bekler).
+- **ayinedar.org ana sayfası, G** (`c096c7c`): baş bölümde canlanan sohbet penceresi (soru yazılır, konuşmanın 12 okuma
+  adımı ve cevap sırayla gelir, okuyucu kaydırınca izlemeyi bırakır), sayılar, "Nasıl çalışır" bandında canlanan logo
+  (`live_logo()` `tasarim/simge`'den üretir; ekrana girince açılır, sonra 80 saniyede bir döner), Risale-i Nur bölümünde
+  katlanmış ikinci cevap ("Cevabın tamamı"), projeler, ayna cümlesi ve güvence bandı, son yenilik kartları, teşekkür.
+  İki örnek cevap bayt bayt aynı. Taslaktan farklar: başlığın altında "ücretsiz bir yapay zekâdır" kaldı, kısa
+  "Nasıl çalışır"ın dışarıda bıraktığı "hadislere hüküm vermez" güvence listesine taşındı, okuma adımlarının hepsi
+  görünür. İngilizce sayfa aynı düzende, Türkçe pencereyle ("From the chat, in Turkish"). 404 sayfa başında.
+- **connect. ana sayfası** (`c9e01ae`): onaylanan alt sayfa taslağı (`main.connect`): başlık ortada, dört eklenti tam
+  genişlikte yeşil bantta. Son yenilik çipi ve kartları iki ana sayfada aynı.
+Önizlemeler: `claude.ai/artifact/UGt9VGXLvTz2bARnR8vB9u`, `…/H6RtEHdm7j8G6ywBUK4kMz`, `…/AGS7KznHeBmJdFcZTv8QQ8`.
+`ASSET_VERSION` 19. Sohbetin `sohbet_assets/tasarim/ayinedar.css`'i yeni değişkenleri taşır, sohbetin bir sonraki
+gönderimiyle gider (sohbet onları kullanmıyor).
+
 **S28.4–S28.6 yayında** (2026-12-12; kullanıcı: "mastera al ve yayınla"). Dal `worktree-s25-kapanis` master'a
 ileri sarıldı (`e4f3a42`). `yayin.sh site`, sonra `sohbet` durdu: sohbet dışında çalışan kod değişmişti
 (`local_only.py`, `site_auth.py`, `tasarim.py`), `risale-kod` ile gitti, araç çıktısında 97 çağrıda fark yok.

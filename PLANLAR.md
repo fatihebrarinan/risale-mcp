@@ -83,8 +83,8 @@ Sıra kullanıcının kararıdır. Sıranın ve "Sıradaki"nin tarihli geçmiş 
 süren**. Biten adım buraya yazılmaz ("Son adım", "Önceki adım" yok): "Biten"e tek satır, ayrıntısı `KAYIT.md`'ye.
 Haber ve kararlar ilgili işin maddesine ya da "Bekleyen"e yazılır. `tests/test_planlar.py` denetler. Eski notlar
 `KAYIT.md` › "Sıradaki'nin notları".
-- **Şu an: S28.7** (S28.4, S28.5, S28.6 bitti ve yayında, 2026-12-12; ana sayfada G, alt sayfa düzeni ve
-  connect.'in adı onaylandı, S28.7 uygulanıyor). Sıra (2026-12-11):
+- **Şu an: S28.7** (S28.4, S28.5, S28.6 bitti ve yayında, 2026-12-12; G, alt sayfalar ve connect. ana sayfası
+  yayında, 2026-12-13; sırada G'nin küçük değişiklikleri, sonra sohbetin temaları ve işlev renkleri). Sıra (2026-12-11):
   B22 (bitti) → S26 (bitti) → S24 (bitti) → S27 (bitti) → S13.19.6 (bitti) → S25 (2026-12-12 kalktı, "Dondurulan") →
   S28. E8 "Sonra"da.
 - **Kullanıcıdan beklenen:** Dört Yenilikler taslağı okunup yayımlanır (önizleme lab.ayinedar.org › Okumalar › Yazı taslakları; `python3
@@ -168,7 +168,11 @@ Haber ve kararlar ilgili işin maddesine ya da "Bekleyen"e yazılır. `tests/tes
     koyu temada koyu yeşil, açık temada açık yeşil. Kullanıcı G'yi seçti (2026-12-13, ufak değişiklikler sonra
     konuşulacak). Alt sayfa taslakları G'nin çerçevesiyle, her sayfa türünden bir örnek, içerik bugünkü sayfalardan
     olduğu gibi: `claude.ai/artifact/Y9xNqWMc8nxuzdumC4hd98`; connect.'in menüdeki adı ("Âyinedâr · Eklentiler")
-    öneri. Kullanıcı düzeni onayladı, connect.'in adı "Âyinedâr · Eklentiler" (2026-12-13). Sırada uygulama.
+    öneri. Kullanıcı düzeni onayladı, connect.'in adı "Âyinedâr · Eklentiler" (2026-12-13). **Uygulandı ve yayında**
+    (2026-12-13, üç adım, her birinde kullanıcı önizlemeyi onayladı; ayrıntı `KAYIT.md` › S28.7): iki sitenin çerçevesi
+    ve alt sayfaları, ayinedar.org ana sayfası (G), connect. ana sayfası. Kalanlar: G'nin küçük değişiklikleri
+    (kullanıcı konuşacak), kütüphanelere renk, sohbetin temaları (sepya, zümrüt) ve işlev renkleri, karşılama figürü.
+    Açık soru: connect.'in sekme başlıkları ve `og:site_name` "Risale-i Nur MCP" kalsın mı (dizin başvuruları).
 - B20 **DeepSeek ile okuma turları** (kullanıcının kararları, 2026-12-06 ve 2026-12-07): B16'nın gece düzeni,
   yalnız sohbet yolu (`sohbet dene`, DeepSeek V4.1 Flash), her turda 5 konuşma × 5 soru. Sorular
   `tests/golden/b20_turlar.json`, dosyalar `data/interim/b20/tur-0N/`, kararlar `data/interim/b20/gece-20261207/kararlar.md`.
