@@ -115,9 +115,8 @@ kaynağı (A2'nin ön şartı değil).
 "Sonra" 2026-11-22'de baştan gözden geçirildi (kullanıcının kararı: her iş tek tek; sıraya girenler "Sıradaki"nde,
 fikir olanlar "Fikirler"de, gereği kalmayanlar "Dondurulan"da). Kalanlar:
 
-- **İngilizce örnek konuşma** (S13.20'den, 2026-12-13): genel sayfanınki (`ornek-konusma-genel-en.json`) alındı,
-  kullanıcının okuması bekleniyor (KAYIT › S13.20 tarama). Risale sayfasınınki (`ornek-konusma-en.json`) yalnız
-  `SOHBET_GENEL` kapanırsa gerekir: `sohbet ornek --dil en --soru …`.
+- **Risale sayfasının İngilizce örnek konuşması** (S13.20'den, 2026-12-13): genel sayfanınki yayında.
+  `ornek-konusma-en.json` yalnız `SOHBET_GENEL` kapanırsa gerekir: `sohbet ornek --dil en --soru …`.
 
 - **Instagram gönderi (4:5) ve hikâye (9:16) şablonları** (S28.6'dan, kullanıcının kararı 2026-12-12): hesaptan
   düzenli paylaşım yapılmaya karar verilirse (Yenilikler yazısı, sohbetten bir cevap). Renk ve yazı tipleri

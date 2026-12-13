@@ -1362,6 +1362,21 @@ kararı: yalnız İngilizce (Arapçası E8'in yanında), İngilizce sayfaya Tür
   ilk kurulduğu dilde kalıyor (etkisi küçük). Çatının paylaşım kartı tek dilli.
 - Denetim: testlerin tamamı 1169 geçti. Yerelde İngilizce sayfada örnek konuşma, Kaynaklar paneli ve metin paneli
   tarayıcıda görüldü. Panelin hadis satırı "(not verified)" diyor.
+- Yayında (2026-12-13, kullanıcı onayladı, `yayin.sh sohbet`, `b617919`). Canlıda `/en/`'de örnek konuşma, İngilizce
+  paylaşım resmi ve manifest görüldü.
+
+**S13.20: dil tarayıcıdan** (2026-12-13, `a0d8b8a`; kullanıcının isteği: "temadaki gibi tarayıcıdan bakarak dili
+seçsin… Ayarlarda hala değiştirilebilsin"). Çerez yoksa dil tarayıcının `Accept-Language`'ından: en yüksek ağırlıklı
+dil Türkçe ise Türkçe, başka her dilse İngilizce, başlık yoksa Türkçe. Ayrıntı `dil.py` başında.
+- Ayarlar › Dil temanın seçimleri gibi: "Tarayıcıya göre · Türkçe · English". "Tarayıcıya göre" (`?dil=oto`) çerezi
+  siler, öbürleri çereze yazar. `/en/` adresi çereze yalnız tarayıcının dilinden farklıysa yazılır (tarayıcısı İngilizce
+  olan otomatikte kalır, Türkçe çerezi varsa silinir).
+- Arama motoru botlarında tarayıcının dili sayılmaz: kök adres Türkçe dizine girer (Bing `Accept-Language: en`
+  gönderebiliyor). Sayfa yanıtları `Vary: Accept-Language, Cookie` taşır. Manifest dili `?l=en` ile (`?dil=` çerez
+  yazıp okuyucuyu otomatikten çıkarırdı).
+- Gizlilik sayfaları: dil tarayıcının her istekte gönderdiği ayardan seçilir, bu ayar saklanmaz.
+- Denetim: testlerin tamamı 1172 geçti. Yerelde Almanca tarayıcı kökten `/en/`'e gitti (çerezsiz), Türkçe ve başlıksız
+  Türkçe açıldı, Googlebot Türkçe gördü. Ayarlar'daki düğmeler tarayıcıda görüldü.
 
 **B20 kapandı** (2026-12-13, kullanıcının kararı: önceki turlarla sunucu tarafındaki hatalar çok azaldı). Tur 1–2'de
 50 cevapta yanlış bilgi çıkmamıştı, "Yön" (2026-12-11) cevapların geliştirilmesini arka plana almıştı. Yeni tur
