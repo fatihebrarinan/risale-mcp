@@ -83,8 +83,7 @@ Sıra kullanıcının kararıdır. Sıranın ve "Sıradaki"nin tarihli geçmiş 
 süren**. Biten adım buraya yazılmaz ("Son adım", "Önceki adım" yok): "Biten"e tek satır, ayrıntısı `KAYIT.md`'ye.
 Haber ve kararlar ilgili işin maddesine ya da "Bekleyen"e yazılır. `tests/test_planlar.py` denetler. Eski notlar
 `KAYIT.md` › "Sıradaki'nin notları".
-- **Şu an:** S13.20'nin ekleri yayında (2026-12-14): dil tarayıcıdan (sohbet ve siteler, seçim ortak çerezde),
-  İngilizce kaynakçada eser ve bölüm adları, panelde Risale'nin tercümesi. B12 başka oturumda sürüyor. E8 "Sonra"da.
+- **Şu an:** S13.20 kapandı (2026-12-14). B12 bitti, kullanıcı master'a alıp yayınlıyor. E8 "Sonra"da.
 - **Kullanıcıdan beklenen:** Instagram profil resmi hesaba yüklenir (`packaging/sosyal/profil-1080.png`, S28.6).
 - **Tarihli hatırlatmalar:** yok.
 - **Kendi kendine süren:** yok.
@@ -450,7 +449,10 @@ Kod, veri ve belgeler yerinde durur; ileride bir heyet çıkarsa altyapı hazır
 
 - S13.20 İngilizce arayüz (2026-12-13, yayında `4b29195`): sohbet `chat.ayinedar.org/en/` (dil çerezi, sayfa, hesap,
   e-posta, sunucunun metinleri, tercüme, 107 İngilizce örnek soru), `en/about`, kütüphane sayfası
-  `ayinedar.org/en/library.html`; Arapçası E8'in yanında ayrı iş. Ayrıntı `KAYIT.md`.
+  `ayinedar.org/en/library.html`; Arapçası E8'in yanında ayrı iş. Ekleri (2026-12-14, kapandı): dil tarayıcıdan
+  (sohbet ve siteler, seçim `ayinedar.org`'da ortak çerezde), İngilizce kaynakçada eser ve bölüm adları (Vahide),
+  İngilizce panelde Risale'nin tercümesi, yeni İngilizce örnek konuşma, araç kaydında İngilizce `cite`. Tefsirlerin
+  İngilizce kaynakçasında sûre ve âyet adları gerekmedi (kullanıcının kararı). Ayrıntı `KAYIT.md`.
 
 - B20 DeepSeek ile okuma turları (2026-12-13, kullanıcının kararıyla kapandı): Tur 1–2 (2026-12-07, 50 cevap,
   yanlış bilgi yok) yeterli görüldü, yeni tur gerekirse açılır. İki veri hatası "Sonra"ya, bilinen kusurlar
