@@ -1316,6 +1316,32 @@ izlenecekler (K15.3, K8.2 ve B18'in başındaki liste) kararlar dosyasında duru
     not düşer ama durmaz). 624 fihrist düğümünden 512'si tam bölümüne, 111'i üst bölümüne, 1'i hiçbir yere (birebir
     karşılığı yok, tahmin edilmez). Fihristelerin yazarı karışık, `authority` verilmez (kullanıcının kararı).
 
+**B20 kapandı** (2026-12-13, kullanıcının kararı: önceki turlarla sunucu tarafındaki hatalar çok azaldı). Tur 1–2'de
+50 cevapta yanlış bilgi çıkmamıştı, "Yön" (2026-12-11) cevapların geliştirilmesini arka plana almıştı. Yeni tur
+gerekirse açılır. Turlardan bağımsız iki veri hatası "Sonra"ya ayrı madde oldu (İbn Kesîr'in Sîre'sindeki 13 başlık,
+Elmalılı'da birim sınırı kayması). Sınanacak bilinen hatalar kullanımdan öğrenmeye bırakıldı (👎 ya da geri
+bildirimde çıkarsa o an düzeltilir), K1.1 zaten D18'de. PLANLAR'daki maddenin kapanıştaki hâli:
+
+- B20 **DeepSeek ile okuma turları** (kullanıcının kararları, 2026-12-06 ve 2026-12-07): B16'nın gece düzeni,
+  yalnız sohbet yolu (`sohbet dene`, DeepSeek V4.1 Flash), her turda 5 konuşma × 5 soru. Sorular
+  `tests/golden/b20_turlar.json`, dosyalar `data/interim/b20/tur-0N/`, kararlar `data/interim/b20/gece-20261207/kararlar.md`.
+  - **Tur 1 ve 2 bitti** (2026-12-07, yayında `61d84a4`; ayrıntı `KAYIT.md` › B20): 50 cevap, yanlış bilgi yok;
+    K2.1 ve K2.2 yapıldı, K1.1 D18'e. Sonraki turlar kullanıcı isteyince.
+  - **Bilinen kusurlar** (B18'den kalanlar, kullanıcının kararı 2026-12-07; K-numaraları
+    `data/interim/b16/gece-20261203/kararlar.md`'deki maddeler):
+    - (1) Turlarda sınanacak bilinen hatalar (B18.3'ten): K4.2 eklentinin fıkıhta kaynaksız hükmü, K20.2 bağın
+      gücünün müellifin sözüne hüküm diye kullanılması, K8.1 cevap dilinin kayması, K13.3 ve K10.1 müellifin olmayan
+      metnin (talebe mektubu, Tarihçe'nin anlatımı) ona mal edilmesi, K29.4 Vakıf mealinin kaynağında çift tırnak
+      (2:154, 4:78, 7:155), K11.1 "Cevşen" aramasında kelime başı, K7.3'ün damga kısmı.
+    - (2) İbn Kesîr'in Sîre'sinde cümle sanılan 13 başlık (K13.2, K9.3 b; B18.2'den ayrılmıştı): `sire-ibn-kesir/56`'da
+      önceki paragrafın cümlesi başlık olmuş, Hudeybiye'nin 380 parçası onun altında; Uhud gibi büyük bölümler
+      başlıksız. Başlık ağacı değişir, eski kimlikler takma adla.
+    - (3) Elmalılı'da birim sınırı kayması (B18.2 (D)'de görüldü): bazı yerlerde birimin âyet aralığı kaymış
+      (Mâide'nin girişi, `elmalili/11/102-107`); yaygınlığı sayılmadı.
+    - (4) B19 bitince turlar onun düzeltmelerini sınar, özellikle hadis soruları (B19.2 Tirmizî'nin hükmü bir
+      cevapta ters okunmuştu, B19.5 hadis dosyasının Risale kısmı). B19 ayrı iş olarak kalır (kullanıcının kararı,
+      2026-12-07).
+
 **B20: DeepSeek ile okuma turları, Tur 1 ve 2; K2.1 ve K2.2** (2026-12-07, dal `gece-20261207`). B16'nın gece
 düzeni, yalnız sohbet yolu (`sohbet dene`, DeepSeek V4.1 Flash), her turda 5 konuşma × 5 soru, bolca takip sorusu.
 Sorular `tests/golden/b20_turlar.json`, konuşmalar `tests/golden/sohbet_konusmalar/b20-tur-0N.txt`, dosyalar

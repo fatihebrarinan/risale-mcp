@@ -83,38 +83,17 @@ Sıra kullanıcının kararıdır. Sıranın ve "Sıradaki"nin tarihli geçmiş 
 süren**. Biten adım buraya yazılmaz ("Son adım", "Önceki adım" yok): "Biten"e tek satır, ayrıntısı `KAYIT.md`'ye.
 Haber ve kararlar ilgili işin maddesine ya da "Bekleyen"e yazılır. `tests/test_planlar.py` denetler. Eski notlar
 `KAYIT.md` › "Sıradaki'nin notları".
-- **Şu an:** S28 bitti (2026-12-13, son adım S28.10 yayında `39a2b91`). Sıradaki B20 (sonraki turlar kullanıcı
-  isteyince). Sıra (2026-12-11): B22 (bitti) → S26 (bitti) → S24 (bitti) → S27 (bitti) → S13.19.6 (bitti) → S25
-  (2026-12-12 kalktı, "Dondurulan") → S28 (bitti). E8 "Sonra"da.
+- **Şu an:** S28 bitti (2026-12-13), B20 kapandı (2026-12-13, kullanıcının kararı). Sıradaki S13.20, ardından
+  B12. E8 "Sonra"da.
 - **Kullanıcıdan beklenen:** Instagram profil resmi hesaba yüklenir (`packaging/sosyal/profil-1080.png`, S28.6).
 - **Tarihli hatırlatmalar:** yok.
 - **Kendi kendine süren:** yok.
 
 | Sıra | Kimlik | İş | Eski adı |
 |---:|---|---|---|
-| 1 | B20 | DeepSeek ile okuma turları (B16'nın düzeni, yalnız sohbet yolu; Tur 1–2 yayında 2026-12-07, sonraki turlar kullanıcı isteyince) | |
-| 2 | S13.20 | Arapça ve İngilizce arayüz (İngilizcesi E8'i beklemez, Arapçası E8'den sonra) | S13 (10) |
-| 3 | B12 | Anlamsal dizinin bellekteki Python yapılarını sıkıştırmak (sunucunun belleği daralırsa öne alınır) | |
+| 1 | S13.20 | Arapça ve İngilizce arayüz (İngilizcesi E8'i beklemez, Arapçası E8'den sonra) | S13 (10) |
+| 2 | B12 | Anlamsal dizinin bellekteki Python yapılarını sıkıştırmak (sunucunun belleği daralırsa öne alınır) | |
 
-- B20 **DeepSeek ile okuma turları** (kullanıcının kararları, 2026-12-06 ve 2026-12-07): B16'nın gece düzeni,
-  yalnız sohbet yolu (`sohbet dene`, DeepSeek V4.1 Flash), her turda 5 konuşma × 5 soru. Sorular
-  `tests/golden/b20_turlar.json`, dosyalar `data/interim/b20/tur-0N/`, kararlar `data/interim/b20/gece-20261207/kararlar.md`.
-  - **Tur 1 ve 2 bitti** (2026-12-07, yayında `61d84a4`; ayrıntı `KAYIT.md` › B20): 50 cevap, yanlış bilgi yok;
-    K2.1 ve K2.2 yapıldı, K1.1 D18'e. Sonraki turlar kullanıcı isteyince.
-  - **Bilinen kusurlar** (B18'den kalanlar, kullanıcının kararı 2026-12-07; K-numaraları
-    `data/interim/b16/gece-20261203/kararlar.md`'deki maddeler):
-    - (1) Turlarda sınanacak bilinen hatalar (B18.3'ten): K4.2 eklentinin fıkıhta kaynaksız hükmü, K20.2 bağın
-      gücünün müellifin sözüne hüküm diye kullanılması, K8.1 cevap dilinin kayması, K13.3 ve K10.1 müellifin olmayan
-      metnin (talebe mektubu, Tarihçe'nin anlatımı) ona mal edilmesi, K29.4 Vakıf mealinin kaynağında çift tırnak
-      (2:154, 4:78, 7:155), K11.1 "Cevşen" aramasında kelime başı, K7.3'ün damga kısmı.
-    - (2) İbn Kesîr'in Sîre'sinde cümle sanılan 13 başlık (K13.2, K9.3 b; B18.2'den ayrılmıştı): `sire-ibn-kesir/56`'da
-      önceki paragrafın cümlesi başlık olmuş, Hudeybiye'nin 380 parçası onun altında; Uhud gibi büyük bölümler
-      başlıksız. Başlık ağacı değişir, eski kimlikler takma adla.
-    - (3) Elmalılı'da birim sınırı kayması (B18.2 (D)'de görüldü): bazı yerlerde birimin âyet aralığı kaymış
-      (Mâide'nin girişi, `elmalili/11/102-107`); yaygınlığı sayılmadı.
-    - (4) B19 bitince turlar onun düzeltmelerini sınar, özellikle hadis soruları (B19.2 Tirmizî'nin hükmü bir
-      cevapta ters okunmuştu, B19.5 hadis dosyasının Risale kısmı). B19 ayrı iş olarak kalır (kullanıcının kararı,
-      2026-12-07).
 - S13.20 **Arapça ve İngilizce arayüz** (eski S13 (10)): Arapça kısmı E8'den sonra, İngilizcesi E8'i beklemez
   (kullanıcının kararı, 2026-12-11); E8.6'nın Arapça okuyan ehil denetçisi Arapçayı sınar. Kur'ân hattı arayüzün diline bağlanır: Arapça arayüzde varsayılan Medine Mushafı, Türkçede Türk hattı;
   seçim gerekirse o zaman (sohbetin Kaynaklar paneli ve cevaptaki âyet bloğu; B9'dan, kullanıcının kararı 2026-12-02:
@@ -183,6 +162,11 @@ fikir olanlar "Fikirler"de, gereği kalmayanlar "Dondurulan"da). Kalanlar:
     (kullanıcı arıyor); bulunana kadar bu adım bekler, öbürleri yürür.
   - Sonra (ayrı iş): sitenin, proje talimatının ve dizin metinlerinin Arapçası.
   Model çağrısı yok (Voyage hariç): Pro'da yürür.
+- **İbn Kesîr'in Sîre'sinde cümle sanılan 13 başlık** (B20'den, K13.2 ve K9.3 b; kullanıcının kararı 2026-12-13:
+  turlardan bağımsız veri hatası). `sire-ibn-kesir/56`'da önceki paragrafın cümlesi başlık olmuş, Hudeybiye'nin 380
+  parçası onun altında. Uhud gibi büyük bölümler başlıksız. Başlık ağacı değişir, eski kimlikler takma adla.
+- **Elmalılı'da birim sınırı kayması** (B20'den, B18.2 (D)'de görüldü; kullanıcının kararı 2026-12-13). Bazı
+  yerlerde birimin âyet aralığı kaymış (Mâide'nin girişi, `elmalili/11/102-107`). Önce yaygınlığı sayılır.
 - **Buhârî'nin ilk hadisinin künyesi** (B19'un K5.2'si; kullanıcının kararı, 2026-12-11: "Sonra"ya). `bukhari/1`
   kısaltılmış rivayet ("إلى الله ورسوله" yok), en yakın üyeyle ortak dizi %47, eşik 0,6, künyesiz kalıyor. Çözüm
   kapsama eşiği ya da "kısım" kuralı, ikisi de bütün künyeleri etkiler. Ayrıntı `KAYIT.md` › B19.
@@ -465,6 +449,9 @@ Kod, veri ve belgeler yerinde durur; ileride bir heyet çıkarsa altyapı hazır
   Ölçüt: çizelgeyle V3 gizlenen metnin nüktelerinden daha çoğunu yakalıyor mu.
 ## Biten (özet)
 
+- B20 DeepSeek ile okuma turları (2026-12-13, kullanıcının kararıyla kapandı): Tur 1–2 (2026-12-07, 50 cevap,
+  yanlış bilgi yok) yeterli görüldü, yeni tur gerekirse açılır. İki veri hatası "Sonra"ya, bilinen kusurlar
+  kullanımdan öğrenmeye. Ayrıntı `KAYIT.md` › B20.
 - S28 Sitelerin baştan yenilenmesi (2026-12-13, kullanıcının kararıyla kapandı): logo, palet, yazı tipleri, ortak tasarım
   sistemi, simgeler, iki sitenin ve sohbetin yeni görünümü, eklentiler sitesi, son olarak dizin duyurusu. Kalan ve
   başka işe bağlı olanlar maddesinde (S28.10). Ayrıntı `KAYIT.md` › S28.1–S28.10.
