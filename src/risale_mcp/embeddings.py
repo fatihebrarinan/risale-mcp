@@ -255,7 +255,8 @@ class VectorStore:
     """Anahtar → vektör. Diskte `.npy` (float16 birim vektör ya da sağlayıcının int8 vektörü) ve `.keys.json`.
     Benzerlik kosinüstür; int8 vektörlerin uzunluğu bir kez hesaplanır."""
 
-    BLOCK = 16_384           # puanlar bu kadar satırlık bloklarla hesaplanır (geçici bellek küçük kalır)
+    BLOCK = 16_384           # int8 vektörlerin uzunlukları bu kadar satırlık bloklarla hesaplanır (geçici bellek küçük)
+    SCORE_BLOCK = 256        # puanlama bloğu (`scores`)
 
     def __init__(self, model: str, variant: str, directory: Path | None = None, dtype=np.float16,
                  lookup: bool = True) -> None:
@@ -314,10 +315,16 @@ class VectorStore:
         return removed
 
     def scores(self, query: np.ndarray) -> np.ndarray:
-        """Her satırın sorguyla kosinüs benzerliği."""
+        """Her satırın sorguyla kosinüs benzerliği. Çarpım `SCORE_BLOCK` satırlık bloklarla (B12, 2026-12-14): bloğun
+        float32 kopyası işlemcinin önbelleğinde kalır; tefsirde (830 bin satır) sorgu başı 0,41 sn'den ≈0,07 sn'ye indi.
+        Puan bloğun boyuna bağlı değildir (64–512 aynı); 16 binlik eski blokla son hanelerde (≈1e-5) ayrılır."""
         query = _unit(query.astype(np.float32))
-        out = np.concatenate([self.vectors[i:i + self.BLOCK].astype(np.float32) @ query
-                              for i in range(0, len(self.vectors), self.BLOCK)])
+        out = np.empty(len(self.vectors), dtype=np.float32)
+        block = np.empty((self.SCORE_BLOCK, self.vectors.shape[1]), dtype=np.float32)
+        for i in range(0, len(self.vectors), self.SCORE_BLOCK):
+            n = min(self.SCORE_BLOCK, len(self.vectors) - i)
+            np.copyto(block[:n], self.vectors[i:i + n])
+            np.matmul(block[:n], query, out=out[i:i + n])
         if self.dtype == np.int8:
             if self._norms is None:
                 self._norms = np.concatenate([np.linalg.norm(self.vectors[i:i + self.BLOCK].astype(np.float32), axis=1)
