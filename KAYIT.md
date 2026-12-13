@@ -577,6 +577,10 @@ ve sırası `docs/tefsir-pilot-degerlendirme.md` "Nihai adım listesi"nde.
   Bakılıp dokunulmayanlar: atıf denetçisinin bölüm dizini (tefsirde ≈70 MB, kullanılan yapı); hadisin künye dizini
   yerelde 100 MB ama sunucuda ince dosyadan 23 MB; vektörleri `mmap` ile açmak (yalnız aynı makinedeki süreçler aynı
   profili açarsa kazandırır: genel için risale-mcp ve sohbet, 66 MB).
+  **Yayında (2026-12-14, `f4a449f`, kullanıcının kararıyla S13.20'nin yayınından sonra):** `risale-kod hadis-kod
+  tefsir-kod klasik-kod`, dördü tamam; araç çıktısı karşılaştırması dördünde 0 fark (98, 40, 30, 44 çağrı). Sunucuda
+  ölçüm (RSS): risale-mcp 250 MB (Kasım'da 378), sohbet 130, hadis 88; tefsir 674 MB, klasik 343 (tefsir makinesinin
+  kullanımı 1,4 GB). Canlı eklentilerle anlamsal arama denendi (tefsir; Risale'de mecmua süzgeciyle).
 - S28 **Sitelerin baştan yenilenmesi: görsel kimlik ve tasarım** (kullanıcının kararları, 2026-12-11 ve 12). Kullanıcı ve
   Claude yürütür (2026-12-12: tasarımcı arkadaş yoğun, büyük ihtimalle katılamayacak). Kapsam bütün siteler:
   ayinedar.org, chat., read., lab., connect. Logo yeni yönlerden sıfırdan çizilir (bugünkü kemerli ayna ve kitap

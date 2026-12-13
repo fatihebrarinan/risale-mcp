@@ -83,26 +83,14 @@ Sıra kullanıcının kararıdır. Sıranın ve "Sıradaki"nin tarihli geçmiş 
 süren**. Biten adım buraya yazılmaz ("Son adım", "Önceki adım" yok): "Biten"e tek satır, ayrıntısı `KAYIT.md`'ye.
 Haber ve kararlar ilgili işin maddesine ya da "Bekleyen"e yazılır. `tests/test_planlar.py` denetler. Eski notlar
 `KAYIT.md` › "Sıradaki'nin notları".
-- **Şu an:** S13.20 kapandı (2026-12-14). B12 master'da, yayın S13.20'nin yayını bitince (kullanıcının kararı). E8
-  "Sonra"da.
+- **Şu an:** S13.20 ve B12 kapandı (2026-12-14). Önde iş yok, E8 "Sonra"da.
 - **Kullanıcıdan beklenen:** Instagram profil resmi hesaba yüklenir (`packaging/sosyal/profil-1080.png`, S28.6).
 - **Tarihli hatırlatmalar:** yok.
 - **Kendi kendine süren:** yok.
 
 | Sıra | Kimlik | İş | Eski adı |
 |---:|---|---|---|
-| 1 | B12 | Anlamsal dizinin bellekteki Python yapılarını sıkıştırmak (sunucunun belleği daralırsa öne alınır) | |
 
-- B12 **Anlamsal dizini sıkıştırmak** (S13.17.1'in yan bulgusu, kullanıcının kararıyla plana girdi, 2026-11-26):
-  `semantic.SemanticIndex` her cümle için kimlik demeti, `VectorStore` anahtar listesi ve sözlüğü tutuyor; tefsirde
-  552 bin cümlede vektörler 269 MB, bu yapılar ≈650 MB (servis 1,3 GB). Kimlikler ve eserler numpy dizileri (ya da
-  veritabanının `seq`'i) olur, anahtar sözlüğü eşlemeden sonra atılır, kurulurken metinler bellekte tutulmaz. Sonuç ve
-  sıra değişmez (`search_eval` ve `tool_snapshot` aynı kalmalı). Bütün profillerde (genel ≈230 MB kazanır); MCP
-  servisleri, sohbet ve D5'in kendi kopyaları da hafifler.
-  **Yapıldı (2026-12-14, dalda):** dizin numpy dizileri, anahtarlar metin biriktirmeden; lügatın boş kümeleri ortak;
-  puanlama küçük bloklarla. Tefsir süreci 1763 → 672 MB, klasik 822 → 336, genel 376 → 247; anlamsal sorgu tefsirde
-  0,65 → 0,10 sn. `tool_snapshot` dört profilde, `search_eval` ve eski dizinle yan yana karşılaştırma aynı. Master'da
-  (2026-12-14); kalan yayın (risale, tefsir, klasik, hadis, sohbet). Ayrıntı `KAYIT.md` › B12.
 ## Bekleyen (başkasının cevabı)
 
 | Kimlik | İş | Kimde | Eski adı |
@@ -452,6 +440,8 @@ Kod, veri ve belgeler yerinde durur; ileride bir heyet çıkarsa altyapı hazır
   Ölçüt: çizelgeyle V3 gizlenen metnin nüktelerinden daha çoğunu yakalıyor mu.
 ## Biten (özet)
 
+- B12 Anlamsal dizini sıkıştırmak (2026-12-14, yayında `f4a449f`): sunucuların belleği tefsir 1,76 → 0,67 GB, klasik
+  822 → 343 MB, risale 378 → 250 MB; anlamsal arama 4–6 kat hızlı; araç çıktıları aynı. Ayrıntı `KAYIT.md` › B12.
 - S13.20 İngilizce arayüz (2026-12-13, yayında `4b29195`): sohbet `chat.ayinedar.org/en/` (dil çerezi, sayfa, hesap,
   e-posta, sunucunun metinleri, tercüme, 107 İngilizce örnek soru), `en/about`, kütüphane sayfası
   `ayinedar.org/en/library.html`; Arapçası E8'in yanında ayrı iş. Ekleri (2026-12-14, kapandı): dil tarayıcıdan
