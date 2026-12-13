@@ -548,6 +548,31 @@ ve sırası `docs/tefsir-pilot-degerlendirme.md` "Nihai adım listesi"nde.
 
 #### Kimlikli işler (2026-11-09'dan sonra)
 
+**S28.9: eklentiler sitesi** (2026-12-13; kullanıcının dokuz maddesi, dal `worktree-s28-9-connect`).
+- **Dizin kurulumu:** dört eklenti Claude'da ("Risale-i Nur Library", "Risale MCP Hadis", "Risale MCP Tefsir", "Risale
+  MCP Klasik Eserler"; sol panel › Eklentiler › ara › Bağlan) ve ChatGPT'de (dört eklentinin sayfasına doğrudan
+  bağlantı) listede. `claude.html`, `chatgpt.html`, dört eklenti sayfası, `belgeler.html` ve İngilizceleri buna göre;
+  "Özel bağdaştırıcı" ve "Özel MCP sunucusu" adımları, onların ekran görüntüleri ve ön doldurulmuş Claude düğmesi
+  kalktı. Adresler yalnız Claude Code ve başka uygulamalar için (belgeler, eklenti sayfaları). ChatGPT bağlantılarının
+  eşlemesi önce uygulama kimliğinin zaman damgasından tahmin edildi, Tefsir ile Klasik ters çıktı (kullanıcı düzeltti).
+  İngilizce sayfada Claude'un menü adı tahmin ("the connectors page (*Eklentiler* in the Turkish interface)").
+- **Ana sayfa:** girişin yeni metni (kullanıcı onayladı) ve açıklaması, tek "Yapay zekânıza ekleyin" düğmesi
+  (#ekle'ye iner, orada Claude ve ChatGPT için üçer adımlık iki kart), "Gemini yakında" kalktı, adres kartı kalktı.
+  İki örnekten "birlikte" kaldı, "Aynı soru, iki cevap" Risale-i Nur eklentisinin sayfasına taşındı.
+- **Yeni örnek** (kullanıcı "subagent açamıyor musun" dedi): `claude -p`, Claude Opus 5.5, canlı dört eklenti (HTTP),
+  `site/talimat.md` sistem istemine ekli, yerleşik araçlar kapalı, `d1-prova.claude_p` ile (31 adım, ≈2 dk). Soru:
+  "Bir saat tefekkür" sözü hadis kitaplarında, Risale'de, Âl-i İmrân 191'in tefsirlerinde ve İhyâ'da. 16 kaynak, 19
+  alıntı: dört `cite` 0 sorun, cevaptaki her blok `cite`'a giden sözle aynı (iki Risale alıntısında yalnız ’ ve “ ”
+  düz yazılmış, dipnotta söylendi), özetler kaynakla denetlendi. Cevap değiştirilmedi. Döküm
+  `data/interim/s28-9-ornek/`.
+- **Menüler:** ayinedar.org menüsüne "Eklentiler", eklentiler menüsünün başına "Âyinedâr"; ayinedar.org girişinde
+  düğmelerin altında ikincil bağlantı ("kendi yapay zekânıza ekleyin", üçüncü düğme yerine).
+- **Sekme simgesi:** connect sayfalarında ICO `sizes="32x32"` ve saydam `tasarim/simge/sekme.svg`, 256 piksellik PNG
+  bağlantısı kalktı (`site-uret.py` `connect_head`). `favicon.ico` ve `icon.png` dosyaları değişmedi (Claude özel
+  eklentinin simgesini Google s2'den risalemcp.com ile alır); Google zamanla SVG'yi seçerse oradaki simge de değişir.
+  `d1-okur.py` şablonu çatı simgelerine geçti. MCP sunucularının kök sayfası (`server.py` `_landing`) değişmedi:
+  simge servisleri içindir, eklentinin kendi simgesini taşır.
+
 **S28.8: ana sayfanın düzeltmeleri ve sohbetin yeni görünümü** (2026-12-13; yayında `bfa275a`, kullanıcı yerel
 kopyaya bakıp "uygun, mastera al ve yayınla" dedi). Gönderim: `yayin.sh site`, sonra `risale-kod` (`sohbet` hedefi
 `tasarim.py` değiştiği için durdu; araç çıktısı kaydı 97 çağrı, fark yok). Canlı `sohbet.js` ve ana sayfa dosyaları

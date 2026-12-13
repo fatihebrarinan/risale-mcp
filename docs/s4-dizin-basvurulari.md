@@ -5,17 +5,22 @@ metinler (İngilizce; hakemler İngilizce okur) ve göndermeden önceki denetiml
 `docs/dizin-basvurusu.md` (Claude, Risale), `docs/chatgpt-dizin-basvurusu.md` (OpenAI, Risale),
 `docs/dizin-politikalari.md` (iki dizinin kuralları).
 
+**2026-12-13 (kullanıcı):** dört eklenti iki dizinde de listede, yalnız Claude eklentisi (plugin) bekliyor. ChatGPT'deki
+sayfaları: Risale `plugin_asdk_app_6ae3acd6977481919926a0ffb79d158e`, Hadis `…6b035856df648191b61e5b1441a1a5de`,
+Tefsir `…6b03590daba88191b6355f6ac6fa6cb4`, Klasik `…6b035882d97081918442c9dec6a4667b`
+(`https://chatgpt.com/settings/plugins-settings/<kimlik>`). Siteden elle ekleme adımları kalktı (S28.9).
+
 | # | Dizin | Eklenti | Durum | Bu belgede |
 |---|---|---|---|---|
-| 1 | Claude | Risale-i Nur Library (önce Risale-i Nur, Risale MCP) | bir inceleme uzmanında (2026-11-30); dokunulmaz, kullanıcının kararı | §2a, §2f |
-| 2 | Claude | Hadis | yayında, eski adıyla "Risale MCP Hadis"; yeni ad "Hadith Library" incelemede (2026-11-30) | §2b |
-| 3 | Claude | Tefsir | yayında, eski adıyla "Risale MCP Tefsir"; yeni ad "Tafsir Library" incelemede (2026-11-30) | §2c |
+| 1 | Claude | Risale-i Nur Library (önce Risale-i Nur, Risale MCP) | **kabul edildi, listede "Risale-i Nur Library"** (kullanıcı bildirdi, 2026-12-13) | §2a, §2f |
+| 2 | Claude | Hadis | yayında, listede "Risale MCP Hadis" (kullanıcı, 2026-12-13); "Hadith Library" adı 2026-11-30'da incelemedeydi | §2b |
+| 3 | Claude | Tefsir | yayında, listede "Risale MCP Tefsir" (kullanıcı, 2026-12-13); "Tafsir Library" adı 2026-11-30'da incelemedeydi | §2c |
 | 4 | OpenAI | Risale | kabul edildi (2026-11-30; ilk başvuru kimlik yüzünden reddedilmişti) | §5–§6: kişisel kimliğe geçiş, düzeltilmiş paket, yeniden başvuru |
 | 5 | OpenAI | Hadis | kabul edildi (2026-11-30) | §7 |
 | 6 | OpenAI | Tefsir | kabul edildi (2026-11-30) | §7 |
-| 7 | Claude | Klasik Eserler | yayında, eski adıyla "Risale MCP Klasik Eserler"; yeni ad "Classical Islamic Library" incelemede (2026-11-30) | §2d |
-| 9 | Claude | Plugin (Risale-i Nur Library, dört bağdaştırıcı) | taramadan geçti (≈2026-11-25), yayın istendi (2026-11-30) | §9 |
-| 8 | OpenAI | Klasik Eserler | gönderildi (2026-11-23), incelemede (2026-11-30) | §7 |
+| 7 | Claude | Klasik Eserler | yayında, listede "Risale MCP Klasik Eserler" (kullanıcı, 2026-12-13); "Classical Islamic Library" adı 2026-11-30'da incelemedeydi | §2d |
+| 9 | Claude | Plugin (Risale-i Nur Library, dört bağdaştırıcı) | taramadan geçti (≈2026-11-25), yayın istendi (2026-11-30); henüz yayında değil (kullanıcı, 2026-12-13) | §9 |
+| 8 | OpenAI | Klasik Eserler | **kabul edildi** (kullanıcı bildirdi, 2026-12-13) | §7 |
 
 Önerilen sıra: §1 (ortak hazırlık; sitedeki yayıncı adı OpenAI için şart) → §2 (Claude formu) → §2a → §2b, §2c, §2d
 (Claude, aynı gün olabilir) → §5 ve §6 (OpenAI Risale) → kabul ya da ilk geri dönüt gelince §7 (OpenAI'de
