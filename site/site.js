@@ -15,6 +15,14 @@
 }
 
 // Görünüm: tarayıcının ayarına uyar; düğme öbürünü seçer ve hatırlanır (sayfa başındaki satır, çizimden önce uygular).
+// S13.20: TR/EN düğmesi seçimi saklar; Türkçe sayfanın başındaki satır (`site-uret.py` `lang_redirect`) artık
+// tarayıcının diline bakmaz. Seçilmemişse dil tarayıcıdan gelir (temadaki gibi).
+for (const link of document.querySelectorAll("a[hreflang]:not([rel])")) {
+  link.addEventListener("click", () => {
+    try { localStorage.setItem("dil", link.getAttribute("hreflang")); } catch (e) { /* saklanamaz */ }
+  });
+}
+
 for (const button of document.querySelectorAll("[data-theme-toggle]")) {
   button.addEventListener("click", () => {
     const root = document.documentElement;

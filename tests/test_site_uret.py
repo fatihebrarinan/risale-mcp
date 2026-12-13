@@ -115,3 +115,22 @@ def test_live_logo_books_match_logo_file():
         assert S.book_path(deg, r1) == d
         assert S.book_path(deg, r1, text_fade=True) == d
     assert S.live_logo().count('data-a="') == 7
+
+
+def test_lang_redirect_on_turkish_pages_with_counterpart():
+    """S13.20: Türkçe sayfa İngilizce karşılığına tarayıcının diliyle gider (seçim yoksa); İngilizce sayfa, karşılığı
+    olmayan sayfa (çatının belgeleri, 404) ve yazılar yönlendirmez; üretim iki kez çalışınca satır çoğalmaz."""
+    theme = '<script>try{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>\n'
+    head = "<html><head>\n" + theme + "</head></html>"
+    once = S.lang_redirect(head, "/en/hadith.html")
+    assert once.count("<script data-dil>") == 1 and once.index(theme) < once.index("data-dil")
+    assert 'location.replace("/en/hadith.html"' in once and "/^tr\\b/i" in once and "bot|crawl" in once
+    assert S.lang_redirect(once, "/en/hadith.html") == once
+    assert "data-dil" not in S.lang_redirect(once, None)
+    pages = {p.relative_to(ROOT).as_posix(): p.read_text(encoding="utf-8")
+             for root in ("site", "site-ayinedar") for p in (ROOT / root).rglob("*.html")}
+    with_line = {name for name, text in pages.items() if "<script data-dil>" in text}
+    assert {"site/index.html", "site/hadis.html", "site-ayinedar/index.html", "site-ayinedar/kutuphane.html"} <= with_line
+    assert not any("/en/" in name for name in with_line)
+    assert not {"site-ayinedar/belgeler.html", "site-ayinedar/404.html", "site-ayinedar/yenilikler.html"} & with_line
+    assert all(text.count("<script data-dil>") == 1 for name, text in pages.items() if name in with_line)

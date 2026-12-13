@@ -1416,6 +1416,20 @@ türkçe değilse risale-i nur alıntılarına da diğer kaynaklara olduğu gibi
   1,7 sn, ≈0,0002 $.
 - Denetim: testlerin tamamı 1180 geçti.
 
+**S13.20: sitelerde de dil tarayıcıdan** (2026-12-14; kullanıcının isteği: "bu dili tarayıcıdan alma işini bütün
+sayfaların yapmasını istiyorum"). Ayrıntı `scripts/site-uret.py` › `lang_redirect`.
+- Siteler statik olduğu için seçim sayfanın başında yapılıyor. İngilizce karşılığı olan Türkçe sayfaya
+  (`connect.ayinedar.org`/`risalemcp.com`'un 11 sayfası, çatının ana sayfası, kütüphane, gizlilik, şartlar) temanın
+  satırının ardına bir satır yazılıyor. Okuyucu dil seçmediyse ve tarayıcının ilk dili Türkçe değilse `hreflang`
+  karşılığına gidiyor, adresin sorgusu ve `#` kısmı korunuyor. İngilizce sayfalar yönlendirmiyor (sohbetteki gibi
+  `/en/` her zaman İngilizce). Botlar yönlendirilmiyor.
+- Karşılığı olmayan sayfa yönlendirmiyor: Yenilikler, Çalışmalar, çatının belgeleri ve 404 (bunların `hreflang`'ı
+  yalnız İngilizce ana sayfayı gösteriyordu, okuyucu içeriği kaybederdi). Okuma platformu ve masa yalnız Türkçe.
+- TR/EN düğmesi seçimi `localStorage.dil`'e yazıyor (`site.js`). Sohbetin seçimi ayrı (kendi çerezi).
+  `ASSET_VERSION` 22. Dört gizlilik sayfasına bir cümle: dil tarayıcının ayarından, düğmenin seçimi yalnız tarayıcıda.
+- Denetim: satır `node`'da dokuz durumla denendi (Türkçe, Almanca, İngilizce, dil bilgisi yok, iki seçim, Googlebot).
+  `tests/test_site_uret.py` hangi sayfaların satır taşıdığını kilitliyor.
+
 **B20 kapandı** (2026-12-13, kullanıcının kararı: önceki turlarla sunucu tarafındaki hatalar çok azaldı). Tur 1–2'de
 50 cevapta yanlış bilgi çıkmamıştı, "Yön" (2026-12-11) cevapların geliştirilmesini arka plana almıştı. Yeni tur
 gerekirse açılır. Turlardan bağımsız iki veri hatası "Sonra"ya ayrı madde oldu (İbn Kesîr'in Sîre'sindeki 13 başlık,

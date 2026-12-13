@@ -83,8 +83,8 @@ Sıra kullanıcının kararıdır. Sıranın ve "Sıradaki"nin tarihli geçmiş 
 süren**. Biten adım buraya yazılmaz ("Son adım", "Önceki adım" yok): "Biten"e tek satır, ayrıntısı `KAYIT.md`'ye.
 Haber ve kararlar ilgili işin maddesine ya da "Bekleyen"e yazılır. `tests/test_planlar.py` denetler. Eski notlar
 `KAYIT.md` › "Sıradaki'nin notları".
-- **Şu an:** S13.20'nin iki eki (dil tarayıcıdan, İngilizce kaynakçada eser ve bölüm adları) dalda hazır, yayın
-  kullanıcının onayını bekliyor. Sıradaki B12. E8 "Sonra"da.
+- **Şu an:** S13.20'nin ekleri yayında (2026-12-14, `16de936`). İngilizce panelde Risale'nin tercümesi ve sitelerde
+  dil tarayıcıdan dalda, yayın onayı bekliyor. B12 başka oturumda sürüyor. E8 "Sonra"da.
 - **Kullanıcıdan beklenen:** Instagram profil resmi hesaba yüklenir (`packaging/sosyal/profil-1080.png`, S28.6).
 - **Tarihli hatırlatmalar:** yok.
 - **Kendi kendine süren:** yok.
