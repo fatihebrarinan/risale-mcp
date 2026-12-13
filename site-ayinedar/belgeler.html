@@ -24,28 +24,43 @@
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f9f8f4"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#141411">
-<link rel="stylesheet" href="/style.css?v=18">
-<link rel="stylesheet" href="/ayinedar.css?v=18">
+<link rel="stylesheet" href="/style.css?v=19">
+<link rel="stylesheet" href="/ayinedar.css?v=19">
 <script>try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
-<script src="/site.js?v=18" defer></script>
+<script src="/site.js?v=19" defer></script>
 </head>
 <body>
-<main>
-<nav>
-  <a class="brand" href="/"><img class="ay-acik" src="/tasarim/simge/simge-acik.svg" alt="" width="32" height="32"><img class="ay-koyu" src="/tasarim/simge/simge-koyu.svg" alt="" width="32" height="32"><span class="ad">Âyinedâr</span></a>
-  <a href="https://chat.ayinedar.org/">Sohbet</a>
-  <a href="/#projeler">Projeler</a>
-  <a href="/kutuphane.html">Kütüphane</a>
-  <a href="/yenilikler.html">Yenilikler</a>
-  <a href="/calismalar.html">Çalışmalar</a>
-  <a href="/belgeler.html" aria-current="page">Belgeler</a>
-  <a href="/en/" lang="en">English</a>
-  <button class="theme-toggle" type="button" data-theme-toggle aria-label="Açık ve koyu görünüm arasında geç" title="Açık ve koyu görünüm arasında geç"></button>
-</nav>
-
+<!-- ust -->
+<header class="ust" id="ust"><div class="ic">
+  <a class="marka" href="/"><img class="ay-acik" src="/tasarim/simge/simge-acik.svg" alt="" width="30" height="30"><img class="ay-koyu" src="/tasarim/simge/simge-koyu.svg" alt="" width="30" height="30"><span class="ad">Âyinedâr</span></a>
+  <nav class="menu" id="menu" aria-label="Ana menü">
+    <a href="https://chat.ayinedar.org/">Sohbet</a>
+    <a href="/#projeler">Projeler</a>
+    <a href="/kutuphane.html">Kütüphane</a>
+    <a href="/yenilikler.html">Yenilikler</a>
+    <a href="/calismalar.html">Çalışmalar</a>
+    <a href="/belgeler.html" aria-current="page">Belgeler</a>
+  </nav>
+  <div class="arac"><a class="dil" href="/en/" lang="en" hreflang="en">EN</a><button class="tema" type="button" data-theme-toggle aria-label="Açık ve koyu görünüm arasında geç" title="Açık ve koyu görünüm arasında geç"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></button><button class="ac" type="button" data-menu aria-controls="menu" aria-expanded="false" aria-label="Menü"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div>
+</div></header>
+<!-- /ust -->
+<main class="yanli">
+<header class="sayfa-bas">
 <h1>Belgeler</h1>
 <p class="lead">Âyinedâr'ın hizmetleri, ilkeleri, kaynakları ve politikaları tek yerde.</p>
-
+</header>
+<!-- yan -->
+<aside class="yan" aria-label="Bu sayfada"><p class="yan-bas">Bu sayfada</p>
+<ol>
+  <li><a href="#hakkinda">Âyinedâr nedir</a></li>
+  <li><a href="#hizmetler">Hizmetler ve adresleri</a></li>
+  <li><a href="#ilkeler">İlkeler</a></li>
+  <li><a href="#kaynaklar">Kaynaklar ve izinler</a></li>
+  <li><a href="#politikalar">Gizlilik ve şartlar</a></li>
+  <li><a href="#iletisim">İletişim</a></li>
+</ol></aside>
+<!-- /yan -->
+<div class="govde">
 <h2 id="hakkinda">Âyinedâr nedir</h2>
 <p>Âyinedâr, Kur'ân-ı Kerîm'i, hadis kitaplarını, klasik tefsirleri, Risale-i Nur Külliyatı'nı ve klasik İslâm eserlerini yapay zekânın kaynağa bağlı kalarak okuyup alıntılayabileceği biçimde sunan gönüllü ve bağımsız bir hizmettir. Ücretsizdir, reklam ve kazanç yoktur, herhangi bir yayınevi ya da cemaatin resmî hizmeti değildir.</p>
 <p>Adı gibi: ayna kendi ışığını vermez, gösterdiğini kaynağına borçludur. Âyinedâr da eserlerin ne dediğini yansıtır. Sohbetin nasıl çalıştığı ve sınırları <a href="https://chat.ayinedar.org/hakkinda">sohbetin Hakkında sayfasında</a> ayrıntısıyla anlatılır.</p>
@@ -89,8 +104,16 @@
 
 <h2 id="iletisim">İletişim</h2>
 <p>Sorularınız, önerileriniz ve hata bildirimleriniz için <a href="mailto:destek@ayinedar.org">destek@ayinedar.org</a>. Bir alıntı ya da adres yanlış görünüyorsa lütfen soruyu ve cevabı birlikte gönderin. Eklentilerle ilgili hata bildirimi için <a href="https://connect.ayinedar.org/katki.html">eklentilerin Hata bildirin sayfası</a> da vardır.</p>
-
-<footer>Âyinedâr: gönüllü ve bağımsız bir hizmettir, herhangi bir yayınevi ya da cemaatin resmî hizmeti değildir. Ücretsizdir, reklam yoktur, ziyaretçiler tek tek izlenmez.<br><a href="/gizlilik.html">Gizlilik</a> · <a href="/kullanim-sartlari.html">Kullanım şartları</a> · <a href="/belgeler.html">Belgeler</a> · <a href="https://www.instagram.com/ayinedar.ai/" rel="noopener">Instagram</a> · <a href="mailto:destek@ayinedar.org">destek@ayinedar.org</a></footer>
+</div>
 </main>
+<!-- alt -->
+<footer class="alt-bilgi"><div class="ic">
+  <div class="ab-m"><a class="marka" href="/"><img class="ay-acik" src="/tasarim/simge/simge-acik.svg" alt="" width="30" height="30"><img class="ay-koyu" src="/tasarim/simge/simge-koyu.svg" alt="" width="30" height="30"><span class="ad">Âyinedâr</span></a>
+  <p>Âyinedâr: gönüllü ve bağımsız bir hizmettir, herhangi bir yayınevi ya da cemaatin resmî hizmeti değildir. Ücretsizdir, reklam yoktur, ziyaretçiler tek tek izlenmez.</p></div>
+  <div><p class="ab-bas">Projeler</p><a href="https://chat.ayinedar.org/">Sohbet</a><a href="https://connect.ayinedar.org/">Eklentiler</a><a href="https://read.ayinedar.org/">Okuma platformu</a></div>
+  <div><p class="ab-bas">Site</p><a href="/yenilikler.html">Yenilikler</a><a href="/calismalar.html">Çalışmalar</a><a href="/kutuphane.html">Kütüphane</a><a href="/belgeler.html">Belgeler</a></div>
+  <div><p class="ab-bas">İletişim</p><a href="https://www.instagram.com/ayinedar.ai/" rel="noopener">Instagram</a><a href="mailto:destek@ayinedar.org">destek@ayinedar.org</a><a href="/gizlilik.html">Gizlilik</a><a href="/kullanim-sartlari.html">Kullanım şartları</a></div>
+</div></footer>
+<!-- /alt -->
 </body>
 </html>

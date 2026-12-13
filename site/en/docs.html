@@ -22,26 +22,43 @@
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="256x256" href="/icon.png">
 <link rel="apple-touch-icon" href="/icon.png">
-<link rel="stylesheet" href="/style.css?v=18">
+<link rel="stylesheet" href="/style.css?v=19">
 <script>try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="alternate" hreflang="tr" href="/belgeler.html">
-<script src="/site.js?v=18" defer></script>
+<script src="/site.js?v=19" defer></script>
 </head>
 <body>
-<main>
-<nav>
-  <a class="brand" href="/en/"><img src="/icon.png" alt="">Risale-i Nur MCP</a>
-  <a href="/en/#connectors">Connectors</a>
-  <a href="/en/#add">Setup</a>
-  <a href="/en/docs.html" aria-current="page">Documentation</a>
-  <a href="/belgeler.html" lang="tr">Türkçe</a>
-  <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch between light and dark mode" title="Switch between light and dark mode"></button>
-</nav>
-
+<!-- ust -->
+<header class="ust" id="ust"><div class="ic">
+  <a class="marka" href="/en/"><img class="ay-acik" src="/tasarim/simge/simge-acik.svg" alt="" width="30" height="30"><img class="ay-koyu" src="/tasarim/simge/simge-koyu.svg" alt="" width="30" height="30"><span class="ad">Âyinedâr</span><em class="etiket">Connectors</em></a>
+  <nav class="menu" id="menu" aria-label="Main menu">
+    <a href="/en/#connectors">Connectors</a>
+    <a href="/en/#add">Setup</a>
+    <a href="/en/docs.html" aria-current="page">Documentation</a>
+  </nav>
+  <div class="arac"><a class="dil" href="/belgeler.html" lang="tr" hreflang="tr">TR</a><button class="tema" type="button" data-theme-toggle aria-label="Switch between light and dark mode" title="Switch between light and dark mode"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></button><button class="ac" type="button" data-menu aria-controls="menu" aria-expanded="false" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div>
+</div></header>
+<!-- /ust -->
+<main class="yanli">
+<header class="sayfa-bas">
 <h1>Documentation</h1>
 <p class="lead">Risale-i Nur MCP is a connector that gives AI assistants such as Claude and ChatGPT access to the works of Bediüzzaman Said Nursî. When the assistant discusses a topic, it reads the text here, quotes the text itself and shows the exact place of every passage it relies on, down to the sentence.</p>
-
-<h2>Connecting</h2>
+</header>
+<!-- yan -->
+<aside class="yan" aria-label="On this page"><p class="yan-bas">On this page</p>
+<ol>
+  <li><a href="#connecting">Connecting</a></li>
+  <li><a href="#using-it">Using it</a></li>
+  <li><a href="#coverage">Coverage</a></li>
+  <li><a href="#tools">Tools</a></li>
+  <li><a href="#things-to-keep-in-mind">Things to keep in mind</a></li>
+  <li><a href="#sources">Sources</a></li>
+  <li><a href="#troubleshooting">Troubleshooting</a></li>
+  <li><a href="#contact">Contact</a></li>
+</ol></aside>
+<!-- /yan -->
+<div class="govde">
+<h2 id="connecting">Connecting</h2>
 <div class="card">
   <strong>Connector URL</strong><br>
   <code>https://mcp.risalemcp.com/mcp</code>
@@ -70,7 +87,7 @@
 <h3>Accounts and limits</h3>
 <p>The connector needs no account; everyone can use every tool. To protect the service, search by meaning has a shared daily limit and all requests a shared per-minute limit.</p>
 
-<h2>Using it</h2>
+<h2 id="using-it">Using it</h2>
 <p>Ask as you normally would, in Turkish or another language. Examples:</p>
 <ul>
   <li>Kıyametin vakti neden gizli tutulmuştur? (Why is the time of the Last Day kept hidden?)</li>
@@ -85,7 +102,7 @@
 </ul>
 <p>When the assistant cannot find something in the works, it says so; it does not invent references or quotations. References come from the server's data and are checked before the answer is sent.</p>
 
-<h2>Coverage</h2>
+<h2 id="coverage">Coverage</h2>
 <p><!-- sayi:risale_eser_en -->53<!-- /sayi --> works, about <!-- sayi:risale_cumle_en -->131,000<!-- /sayi --> sentences, in Turkish and Arabic, and <!-- sayi:osmanlica_cilt_en -->16<!-- /sayi --> Ottoman volumes:</p>
 <ul>
   <li><strong>The Risale-i Nur Collection:</strong> Sözler, Mektubat, Lem'alar, Şualar, the Lâhikas, Tarihçe-i Hayat and others.</li>
@@ -97,7 +114,7 @@
 </ul>
 <p>Kızıl İcaz has no Turkish translation here; the assistant gives its own translation of the Arabic, labelled as an AI translation.</p>
 
-<h2>Tools</h2>
+<h2 id="tools">Tools</h2>
 <p>All tools are read-only; none changes anything.</p>
 <div class="table-wrap">
 <table>
@@ -117,7 +134,7 @@
 </table>
 </div>
 
-<h2>Things to keep in mind</h2>
+<h2 id="things-to-keep-in-mind">Things to keep in mind</h2>
 <ul>
   <li><strong>Translations of verses and hadiths in the works are the publishers'</strong>, added later, not the author's words. The author's own explanation ("Yani, …") is part of the text.</li>
   <li><strong>Translations:</strong> the Turkish of works written in Arabic is a translation; the commentary in Kızıl İcaz is by Abdülmecid Nursî. The assistant takes care not to attribute these to the author.</li>
@@ -129,7 +146,7 @@
 <p>The texts are taken unchanged from the sources below. We thank them for their service.</p>
 <p><a href="https://www.erisale.com">e-Risale</a>, <a href="https://www.risaleoku.com">risaleoku.com</a> (Risale-i Nur Kütüphanesi), the Keşif Yolculukları Risale-i Nur Education Program, <a href="https://www.nurpedia.org">nurpedia.org</a> and <a href="https://tanzil.net">Tanzil Project</a>. The hadith collections, the Arabic tafsir works and the classical works come from <a href="https://openiti.org">OpenITI</a> versions (CC BY-NC-SA 4.0), Elmalılı's tafsir from <a href="https://archive.org/details/ElmaliliKuranTefsiri">archive.org</a>; hadith numbers and scholars' grades from <a href="https://github.com/fawazahmed0/hadith-api">Hadith API</a>. Writing dates come from <a href="https://www.kastamonur.com/risale-i-nur-telif-tarihleri/">kastamonur.com</a>, <a href="https://risale.online/soru-cevap/risalelerin-telif-tarihleri">risale.online</a> and the works themselves.</p>
 
-<h2>Troubleshooting</h2>
+<h2 id="troubleshooting">Troubleshooting</h2>
 <p>Problems during setup, and a question that checks the setup, are on each platform's page: <a href="/en/claude.html#setup-problems">Claude</a>, <a href="/en/chatgpt.html#setup-problems">ChatGPT</a>.</p>
 <ul>
   <li><strong>The assistant does not use the connector:</strong> check that it is enabled in the conversation, and mention "Risale-i Nur" in your question.</li>
@@ -140,8 +157,17 @@
 
 <h2 id="contact">Contact</h2>
 <p>Risale MCP is a volunteer, independent project, not the official service of any publisher or community. For questions, suggestions and error reports: <a href="mailto:destek@risalemcp.com">destek@risalemcp.com</a>.</p>
-
-<footer>Risale MCP: a volunteer, independent project, not an official service of any publisher or community.<br><a href="/en/privacy.html">Privacy</a> · <a href="/en/terms.html">Terms of use</a> · <a href="/en/contribute.html">Report a mistake</a> · <a href="https://ayinedar.org/yenilikler.html" lang="tr">News (Turkish)</a> · <a href="mailto:destek@risalemcp.com">destek@risalemcp.com</a> · the connectors of <a href="https://ayinedar.org/en/">Âyinedâr</a></footer>
+</div>
 </main>
+<!-- alt -->
+<footer class="alt-bilgi"><div class="ic">
+  <div class="ab-m"><a class="marka" href="/en/"><img class="ay-acik" src="/tasarim/simge/simge-acik.svg" alt="" width="30" height="30"><img class="ay-koyu" src="/tasarim/simge/simge-koyu.svg" alt="" width="30" height="30"><span class="ad">Âyinedâr</span><em class="etiket">Connectors</em></a>
+  <p>The connectors of Âyinedâr: a volunteer, independent project, not an official service of any publisher or community. Free of charge, no account needed.</p></div>
+  <div><p class="ab-bas">Connectors</p><a href="/en/risale.html">Risale-i Nur</a><a href="/en/hadith.html">Hadith</a><a href="/en/tafsir.html">Tafsir</a><a href="/en/classical.html">Classical Works</a></div>
+  <div><p class="ab-bas">Setup</p><a href="/en/claude.html">Claude</a><a href="/en/chatgpt.html">ChatGPT</a><a href="/en/docs.html">Documentation</a><a href="/en/contribute.html">Report a mistake</a></div>
+  <div><p class="ab-bas">Âyinedâr</p><a href="https://ayinedar.org/en/">ayinedar.org</a><a href="https://chat.ayinedar.org/">Chat</a><a href="https://ayinedar.org/yenilikler.html" lang="tr">News (Turkish)</a></div>
+  <div><p class="ab-bas">Contact</p><a href="mailto:destek@risalemcp.com">destek@risalemcp.com</a><a href="/en/privacy.html">Privacy</a><a href="/en/terms.html">Terms of use</a></div>
+</div></footer>
+<!-- /alt -->
 </body>
 </html>

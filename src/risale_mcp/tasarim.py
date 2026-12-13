@@ -26,6 +26,9 @@ değiştirilmeden). Bu modül tek kaynaktır; `tasarim/` klasörü buradan üret
   (Apple, PWA) kum zeminli kare (`*-kum*.svg`, zemin `--ay-soft`). Bunları `icons()` simge dosyalarından üretir
   (`python -m risale_mcp.tasarim simgeler`); PNG ve ICO'yu `scripts/ikon-ayinedar.sh` çizer. Sosyal ağların profil
   resmi (S28.6) aynı kum zeminli kare, çizim daire kırpmasının içinde kalır (`packaging/sosyal/`).
+- **Yeşil bant ve parıltı** (S28.7, kullanıcının seçtiği G taslağı, 2026-12-13): `--ay-band` (zemin; koyu temada koyu
+  yeşil, açık temada açık yeşil), `--ay-band-glow` (bandın köşesindeki açık ton), `--ay-band-muted` (bantta ikincil
+  metin); bantta metin `--ay-text`, vurgu `--ay-primary`. `--ay-glow` sayfa başının saydam yeşil parıltısıdır.
 """
 from __future__ import annotations
 
@@ -57,6 +60,9 @@ PALETTE: dict[str, dict[str, str]] = {
         "primary": "#4b5a2a",   # ana renk (zeytin): simge, bağlantı, düğme
         "on-primary": "#f9f8f4",
         "mark": "#edf0e0",      # işaret ve seçili zemin
+        "band": "#edf0e0", "band-glow": "#dfe6c4",   # yeşil bant (S28.7): koyu temada koyu yeşil, açıkta açık yeşil
+        "band-muted": "#4d4f40",                     # bantta ikincil metin
+        "glow": "#b8c58a4d",    # sayfa başının hafif yeşil parıltısı (saydam)
         "bad": "#a3271f", "bad-bg": "#fbe9e6",
         "warn": "#7a5400", "warn-bg": "#f8efd9",
     },
@@ -70,6 +76,9 @@ PALETTE: dict[str, dict[str, str]] = {
         "primary": "#b8c58a",
         "on-primary": "#141411",
         "mark": "#2d3320",
+        "band": "#1d2214", "band-glow": "#232a17",
+        "band-muted": "#c3c5b4",
+        "glow": "#b8c58a21",
         "bad": "#f08a80", "bad-bg": "#3a201c",
         "warn": "#e0b866", "warn-bg": "#352b18",
     },
@@ -80,6 +89,8 @@ SILVER = {"frame": "#7c8694", "glass_hi": "#f4f6f9", "glass_mid": "#c9d0d9", "gl
 CONTRAST_PAIRS = [("text", "bg"), ("text", "card"), ("text", "soft"), ("text", "mark"),
                   ("muted", "bg"), ("muted", "card"), ("muted", "soft"),
                   ("primary", "bg"), ("primary", "card"), ("primary", "mark"), ("on-primary", "primary"),
+                  ("text", "band"), ("band-muted", "band"), ("primary", "band"), ("text", "band-glow"),
+                  ("band-muted", "band-glow"), ("primary", "band-glow"),
                   ("bad", "bg"), ("bad", "bad-bg"), ("warn", "bg"), ("warn", "warn-bg")]
 
 

@@ -91,7 +91,7 @@ IMAGE = "/img/paylasim.png"                # iki sitede de aynı yolda, ayrı re
 SHARED = ("style.css", "site.js", "fonts/naskh.woff2")   # site/'tan çatıya kopyalanır
 TASARIM = ROOT / "tasarim"                # S28.4: ortak tasarım (risale_mcp.tasarim üretir); iki sitenin /tasarim/'ine
 SOHBET_ASSETS = ROOT / "src" / "risale_mcp" / "sohbet_assets"   # sohbet de aynı kopyayı sunar (static/tasarim/)
-ASSET_VERSION = 18                      # style.css ve site.js sürümü (sayfalardaki ?v=N ile aynı tutulur)
+ASSET_VERSION = 19                      # style.css ve site.js sürümü (sayfalardaki ?v=N ile aynı tutulur)
 MONTHS = ("Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık")
 STATUSES = ("taslak", "yayinda")
 
@@ -337,39 +337,96 @@ def og_block(title: str, description: str, path: str, lang: str = "tr", kind: st
     return "<!-- og -->\n" + "\n".join(lines) + "\n<!-- /og -->"
 
 
+# ---- çerçeve (S28.7, kullanıcının seçtiği G taslağı, 2026-12-13) ---------------------------------------------------
+# Sayfanın iskeleti: <!-- ust --> üst bölüm (logo, menü, dil, tema, telefonda menü düğmesi) <!-- /ust -->, <main> içinde
+# sayfa başı bandı (<header class="sayfa-bas">: künye satırı, başlık, giriş), isteğe bağlı yan sütun (<!-- yan -->
+# "Bu sayfada"), içerik (<div class="govde">), <main>'den sonra <!-- alt --> sütunlu alt bilgi <!-- /alt -->. Üst bölüm,
+# yan sütun ve alt bilgi her üretimde yeniden yazılır (`arrange`); eski biçimli sayfa (`<nav>…</nav>`, satır başında
+# `<footer>…</footer>`, d1-okur'un çıktısı da) ilk geçişte bu iskelete çevrilir. Görünüş site/style.css'in sonunda.
+LOGO_IMG = ('<img class="ay-acik" src="/tasarim/simge/simge-acik.svg" alt="" width="30" height="30">'
+            '<img class="ay-koyu" src="/tasarim/simge/simge-koyu.svg" alt="" width="30" height="30">')
+SVG_AY = ('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" '
+          'stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>')
+SVG_MENU = ('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" '
+            'aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>')
+CONNECT = "https://connect.ayinedar.org"
+READ = "https://read.ayinedar.org/"
+LABELS = {"tr": ("Ana menü", "Menü", "Açık ve koyu görünüm arasında geç", "Bu sayfada"),
+          "en": ("Main menu", "Menu", "Switch between light and dark mode", "On this page")}
+
+
+def header(home: str, items: list[tuple[str, str]], current: str, other: str, lang: str, tag: str = "") -> str:
+    """Üst bölüm. `lang` sayfanın dili; dil düğmesi öbür dile gider."""
+    nav_label, menu_label, toggle, _ = LABELS[lang]
+    links = "\n".join(f'    <a href="{href}"' + (' aria-current="page"' if href == current else "") + f">{name}</a>"
+                      for href, name in items if href not in NAV_HIDDEN)
+    to = "en" if lang == "tr" else "tr"
+    tag_html = f'<em class="etiket">{tag}</em>' if tag else ""
+    return f"""<!-- ust -->
+<header class="ust" id="ust"><div class="ic">
+  <a class="marka" href="{home}">{LOGO_IMG}<span class="ad">Âyinedâr</span>{tag_html}</a>
+  <nav class="menu" id="menu" aria-label="{nav_label}">
+{links}
+  </nav>
+  <div class="arac"><a class="dil" href="{other}" lang="{to}" hreflang="{to}">{to.upper()}</a><button class="tema" type="button" data-theme-toggle aria-label="{toggle}" title="{toggle}">{SVG_AY}</button><button class="ac" type="button" data-menu aria-controls="menu" aria-expanded="false" aria-label="{menu_label}">{SVG_MENU}</button></div>
+</div></header>
+<!-- /ust -->"""
+
+
+def footer(home: str, about: str, columns: list[tuple[str, list[tuple[str, str]]]], tag: str = "") -> str:
+    """Sütunlu alt bilgi: solda logo ve bağımsızlık cümlesi, yanında bağlantı sütunları."""
+    cols = "\n".join(f'  <div><p class="ab-bas">{title}</p>'
+                     + "".join(f'<a href="{href}"' + (' rel="noopener"' if href.startswith("https://www.instagram") else "")
+                               + (' lang="tr"' if name.endswith("(Turkish)") else "") + f">{name}</a>" for href, name in links)
+                     + "</div>" for title, links in columns)
+    tag_html = f'<em class="etiket">{tag}</em>' if tag else ""
+    return f"""<!-- alt -->
+<footer class="alt-bilgi"><div class="ic">
+  <div class="ab-m"><a class="marka" href="{home}">{LOGO_IMG}<span class="ad">Âyinedâr</span>{tag_html}</a>
+  <p>{about}</p></div>
+{cols}
+</div></footer>
+<!-- /alt -->"""
+
+
 NAV = [("/#eklentiler", "Eklentiler"), ("/#ekle", "Kurulum"), (CATI_BASE + "/yenilikler.html", "Yenilikler"),
        (CATI_BASE + "/calismalar.html", "Çalışmalar"), ("/belgeler.html", "Belgeler")]
 # Sayfa -> menüde işaretli olan (sayfa adı; yazılar "yenilikler")
 CURRENT = {"risale.html": "/#eklentiler", "hadis.html": "/#eklentiler", "tefsir.html": "/#eklentiler",
            "klasik.html": "/#eklentiler",
            "claude.html": "/#ekle", "chatgpt.html": "/#ekle", "belgeler.html": "/belgeler.html"}
-FOOTER = ("<footer>Risale MCP: gönüllü ve bağımsız bir projedir, herhangi bir yayınevi ya da cemaatin resmî hizmeti "
-          "değildir.<br><a href=\"/gizlilik.html\">Gizlilik</a> · <a href=\"/kullanim-sartlari.html\">Kullanım "
-          "şartları</a> · <a href=\"/katki.html\">Hata bildirin</a> · "
-          "<a href=\"mailto:destek@risalemcp.com\">destek@risalemcp.com</a> · <a href=\"" + CATI_BASE + "/\">Âyinedâr"
-          "</a>'ın eklentileri</footer>")
+FOOTER = footer("/", "Âyinedâr'ın eklentileri: gönüllü ve bağımsız bir projedir, herhangi bir yayınevi ya da cemaatin "
+                "resmî hizmeti değildir. Ücretsizdir, üyelik gerekmez.", [
+    ("Eklentiler", [("/risale.html", "Risale-i Nur"), ("/hadis.html", "Hadis"), ("/tefsir.html", "Tefsir"),
+                    ("/klasik.html", "Klasik Eserler")]),
+    ("Kurulum", [("/claude.html", "Claude"), ("/chatgpt.html", "ChatGPT"), ("/belgeler.html", "Belgeler"),
+                 ("/katki.html", "Hata bildirin")]),
+    ("Âyinedâr", [(CATI_BASE + "/", "ayinedar.org"), (CHAT, "Sohbet"), (CATI_BASE + "/yenilikler.html", "Yenilikler"),
+                  (CATI_BASE + "/calismalar.html", "Çalışmalar")]),
+    ("İletişim", [("mailto:destek@risalemcp.com", "destek@risalemcp.com"), ("/gizlilik.html", "Gizlilik"),
+                  ("/kullanim-sartlari.html", "Kullanım şartları")]),
+], tag="Eklentiler")
 
 
 NAV_EN = [("/en/#connectors", "Connectors"), ("/en/#add", "Setup"), ("/en/docs.html", "Documentation")]
 CURRENT_EN = {"risale.html": "/en/#connectors", "hadith.html": "/en/#connectors", "tafsir.html": "/en/#connectors",
               "classical.html": "/en/#connectors",
               "claude.html": "/en/#add", "chatgpt.html": "/en/#add", "docs.html": "/en/docs.html"}
-FOOTER_EN = ("<footer>Risale MCP: a volunteer, independent project, not an official service of any publisher or "
-             "community.<br><a href=\"/en/privacy.html\">Privacy</a> · <a href=\"/en/terms.html\">Terms of use</a> · "
-             "<a href=\"/en/contribute.html\">Report a mistake</a> · <a href=\"" + CATI_BASE + "/yenilikler.html\" "
-             "lang=\"tr\">News (Turkish)</a> · <a href=\"mailto:destek@risalemcp.com\">destek@risalemcp.com</a> · "
-             "the connectors of <a href=\"" + CATI_BASE + "/en/\">Âyinedâr</a></footer>")
+FOOTER_EN = footer("/en/", "The connectors of Âyinedâr: a volunteer, independent project, not an official service of "
+                   "any publisher or community. Free of charge, no account needed.", [
+    ("Connectors", [("/en/risale.html", "Risale-i Nur"), ("/en/hadith.html", "Hadith"), ("/en/tafsir.html", "Tafsir"),
+                    ("/en/classical.html", "Classical Works")]),
+    ("Setup", [("/en/claude.html", "Claude"), ("/en/chatgpt.html", "ChatGPT"), ("/en/docs.html", "Documentation"),
+               ("/en/contribute.html", "Report a mistake")]),
+    ("Âyinedâr", [(CATI_BASE + "/en/", "ayinedar.org"), (CHAT, "Chat"),
+                  (CATI_BASE + "/yenilikler.html", "News (Turkish)")]),
+    ("Contact", [("mailto:destek@risalemcp.com", "destek@risalemcp.com"), ("/en/privacy.html", "Privacy"),
+                 ("/en/terms.html", "Terms of use")]),
+], tag="Connectors")
 
 
 def nav_en(current: str = "", tr: str = "/") -> str:
-    links = "\n".join(f'  <a href="{href}"' + (' aria-current="page"' if href == current else "") + f">{name}</a>"
-                      for href, name in NAV_EN)
-    return f"""<nav>
-  <a class="brand" href="/en/"><img src="/icon.png" alt="">Risale-i Nur MCP</a>
-{links}
-  <a href="{tr}" lang="tr">Türkçe</a>
-  <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch between light and dark mode" title="Switch between light and dark mode"></button>
-</nav>"""
+    return header("/en/", NAV_EN, current, tr, "en", tag="Connectors")
 
 
 # Çatı (ayinedar.org, S13.15.6): menünün başı sohbet; "Projeler" ana sayfadaki kartlar
@@ -379,48 +436,105 @@ CURRENT_CATI = {"yenilikler.html": "/yenilikler.html", "calismalar.html": "/cali
                 "belgeler.html": "/belgeler.html", "kutuphane.html": "/kutuphane.html"}
 INSTAGRAM = "https://www.instagram.com/ayinedar.ai/"  # B22 (3): Âyinedâr'ın Instagram hesabı (kullanıcı, 2026-12-11)
 INDEPENDENT = "gönüllü ve bağımsız bir hizmettir, herhangi bir yayınevi ya da cemaatin resmî hizmeti değildir"
-FOOTER_CATI = (f"<footer>Âyinedâr: {INDEPENDENT}. Ücretsizdir, reklam yoktur, ziyaretçiler tek tek "
-               "izlenmez.<br><a href=\"/gizlilik.html\">Gizlilik</a> · <a href=\"/kullanim-sartlari.html\">Kullanım "
-               "şartları</a> · <a href=\"/belgeler.html\">Belgeler</a> · "
-               f"<a href=\"{INSTAGRAM}\" rel=\"noopener\">Instagram</a> · "
-               "<a href=\"mailto:destek@ayinedar.org\">destek@ayinedar.org</a></footer>")
+FOOTER_CATI = footer("/", f"Âyinedâr: {INDEPENDENT}. Ücretsizdir, reklam yoktur, ziyaretçiler tek tek izlenmez.", [
+    ("Projeler", [(CHAT, "Sohbet"), (CONNECT + "/", "Eklentiler"), (READ, "Okuma platformu")]),
+    ("Site", [("/yenilikler.html", "Yenilikler"), ("/calismalar.html", "Çalışmalar"), ("/kutuphane.html", "Kütüphane"),
+              ("/belgeler.html", "Belgeler")]),
+    ("İletişim", [(INSTAGRAM, "Instagram"), ("mailto:destek@ayinedar.org", "destek@ayinedar.org"),
+                  ("/gizlilik.html", "Gizlilik"), ("/kullanim-sartlari.html", "Kullanım şartları")]),
+])
 NAV_CATI_EN = [(CHAT, "Chat"), ("/en/#projects", "Projects"), ("/en/privacy.html", "Privacy")]
 CURRENT_CATI_EN = {"privacy.html": "/en/privacy.html"}
-FOOTER_CATI_EN = ("<footer>Âyinedâr: a volunteer, independent service, not an official service of any publisher or "
-                  "community. Free of charge, with no ads and no tracking of individual visitors.<br>"
-                  "<a href=\"/en/privacy.html\">Privacy</a> · <a href=\"/en/terms.html\">Terms of use</a> · "
-                  "<a href=\"/yenilikler.html\" lang=\"tr\">News (Turkish)</a> · "
-                  f"<a href=\"{INSTAGRAM}\" rel=\"noopener\">Instagram</a> · "
-                  "<a href=\"mailto:destek@ayinedar.org\">destek@ayinedar.org</a></footer>")
-BRAND_CATI = ('<a class="brand" href="{home}"><img class="ay-acik" src="/tasarim/simge/simge-acik.svg" alt="" width="32" height="32"><img class="ay-koyu" src="/tasarim/simge/simge-koyu.svg" alt="" width="32" height="32"><span class="ad">Âyinedâr</span></a>')
+FOOTER_CATI_EN = footer("/en/", "Âyinedâr: a volunteer, independent service, not an official service of any publisher "
+                        "or community. Free of charge, with no ads and no tracking of individual visitors.", [
+    ("Projects", [(CHAT, "Chat"), (CONNECT + "/en/", "Connectors")]),
+    ("Site", [("/yenilikler.html", "News (Turkish)"), ("/en/privacy.html", "Privacy"), ("/en/terms.html", "Terms of use")]),
+    ("Contact", [(INSTAGRAM, "Instagram"), ("mailto:destek@ayinedar.org", "destek@ayinedar.org")]),
+])
 
 
 def nav_cati(current: str = "", other: str = "/en/", en: bool = False) -> str:
-    items = NAV_CATI_EN if en else NAV_CATI
-    links = "\n".join(f'  <a href="{href}"' + (' aria-current="page"' if href == current else "") + f">{name}</a>"
-                      for href, name in items if href not in NAV_HIDDEN)
-    lang, label, toggle = (("tr", "Türkçe", "Switch between light and dark mode") if en
-                           else ("en", "English", "Açık ve koyu görünüm arasında geç"))
-    return f"""<nav>
-  {BRAND_CATI.format(home="/en/" if en else "/")}
-{links}
-  <a href="{other}" lang="{lang}">{label}</a>
-  <button class="theme-toggle" type="button" data-theme-toggle aria-label="{toggle}" title="{toggle}"></button>
-</nav>"""
+    return header("/en/" if en else "/", NAV_CATI_EN if en else NAV_CATI, current, other, "en" if en else "tr")
 
 
 NAV_HIDDEN: set[str] = set()           # yazısı henüz yayımlanmamış türün menü bağlantısı (build doldurur)
 
 
 def nav_html(current: str = "", en: str = "/en/") -> str:
-    links = "\n".join(f'  <a href="{href}"' + (' aria-current="page"' if href == current else "") + f">{name}</a>"
-                      for href, name in NAV if href not in NAV_HIDDEN)
-    return f"""<nav>
-  <a class="brand" href="/"><img src="/icon.png" alt="">Risale-i Nur MCP</a>
-{links}
-  <a href="{en}" lang="en">English</a>
-  <button class="theme-toggle" type="button" data-theme-toggle aria-label="Açık ve koyu görünüm arasında geç" title="Açık ve koyu görünüm arasında geç"></button>
-</nav>"""
+    return header("/", NAV, current, en, "tr", tag="Eklentiler")
+
+
+# "Bu sayfada" yan sütunu olan elle yazılmış sayfalar; geniş içerikli sayfalar (tablolar)
+SIDE_PAGES = {"belgeler.html", "gizlilik.html", "kullanim-sartlari.html", "kutuphane.html", "docs.html",
+              "privacy.html", "terms.html"}
+WIDE_PAGES = {"kutuphane.html"}
+PLUGIN_PAGES = {"risale.html", "hadis.html", "tefsir.html", "klasik.html", "hadith.html", "tafsir.html",
+                "classical.html"}
+
+
+def _side(items: list[tuple[str, str]], label: str) -> str:
+    links = "\n".join(f'  <li><a href="#{i}">{re.sub(r"<[^>]+>", "", t)}</a></li>' for i, t in items)
+    return (f'<!-- yan -->\n<aside class="yan" aria-label="{label}"><p class="yan-bas">{label}</p>\n<ol>\n{links}\n'
+            f"</ol></aside>\n<!-- /yan -->\n")
+
+
+def arrange(text: str, nav: str, foot: str, side: str | None = None, wide: bool = False, add_ids: bool = True,
+            min_side: int = 3, extra: tuple[str, ...] = ()) -> str:
+    """Sayfayı çerçevenin iskeletine getirir (yukarıdaki açıklama); iki kez uygulanınca değişmez.
+    `side`: yan sütunun başlığı (None: yan sütun yok); `add_ids`: kimliği olmayan h2'lere kimlik verilir."""
+    # üst bölüm: <main>'in önünde
+    if "<!-- ust -->" in text:
+        text = re.sub(r"<!-- ust -->.*?<!-- /ust -->", lambda _: nav, text, count=1, flags=re.S)
+    else:
+        old = re.search(r"<nav>.*?</nav>\n*", text, re.S)
+        if old:
+            text = text[:old.start()] + text[old.end():]
+        main = re.search(r"^<main\b", text, re.M)
+        at = main.start() if main else (old.start() if old else None)
+        if at is not None:
+            text = text[:at] + nav + "\n" + text[at:]
+    # alt bilgi: </main>'in ardında (alıntının içindeki <footer> satır başında değildir)
+    if "<!-- alt -->" in text:
+        text = re.sub(r"<!-- alt -->.*?<!-- /alt -->", lambda _: foot, text, count=1, flags=re.S)
+    else:
+        old = re.search(r"^<footer>.*?</footer>\n*", text, re.S | re.M)
+        if old:
+            text = text[:old.start()] + text[old.end():]
+        end = re.search(r"^</main>\n", text, re.M)
+        at = end.end() if end else (old.start() if old else None)
+        if at is not None:
+            text = text[:at] + foot + "\n" + text[at:]
+    main = re.search(r"^<main([^>]*)>\n", text, re.M)
+    close = re.search(r"^</main>", text, re.M)
+    if not main or not close:
+        return text
+    inner = re.sub(r"<!-- yan -->.*?<!-- /yan -->\n?", "", text[main.end():close.start()], flags=re.S)
+    head = ""
+    m = re.match(r'\s*(<header class="sayfa-bas">.*?</header>)\n*', inner, re.S)
+    if m:
+        head, inner = m.group(1), inner[m.end():]
+    else:
+        m = re.match(r'\s*((?:<p class="muted small">(?:(?!</p>).)*</p>\s*)?<h1>.*?</h1>(?:\s*<p class="lead">.*?</p>)?)\n*',
+                     inner, re.S)
+        if m:
+            head, inner = f'<header class="sayfa-bas">\n{m.group(1)}\n</header>', inner[m.end():]
+    m = re.match(r'\s*<div class="govde">\n(.*)\n</div>\s*$', inner, re.S)
+    body = m.group(1) if m else inner.strip("\n")
+    classes = [c for c in re.findall(r'class="([^"]*)"', main.group(1))[:1] for c in c.split()
+               if c not in {"yanli", "genis"}] + list(extra)
+    aside = ""
+    if side is not None:
+        if add_ids:
+            body = re.sub(r"<h2>(.*?)</h2>", lambda h: f'<h2 id="{slugify(re.sub(r"<[^>]+>", "", h.group(1)))}">{h.group(1)}</h2>',
+                          body)
+        items = re.findall(r'<h2 id="([^"]+)">(.*?)</h2>', body)
+        if len(items) >= min_side:
+            aside, classes = _side(items, side), classes + ["yanli"]
+    if wide:
+        classes.append("genis")
+    attrs = re.sub(r'\s*class="[^"]*"', "", main.group(1)) + (f' class="{" ".join(dict.fromkeys(classes))}"' if classes else "")
+    inner = (head + "\n" if head else "") + aside + f'<div class="govde">\n{body}\n</div>\n'
+    return text[:main.start()] + f"<main{attrs}>\n" + inner + text[close.start():]
 
 
 HEAD_CATI = """<link rel="icon" href="/favicon.ico" sizes="any">
@@ -432,12 +546,13 @@ HEAD_CATI = """<link rel="icon" href="/favicon.ico" sizes="any">
 
 
 def page(title: str, description: str, path: str, body: str, kind: str = "website", current: str = "",
-         extra_head: str = "", robots: str = "", feed: Kind | None = None) -> str:
+         extra_head: str = "", robots: str = "", feed: Kind | None = None, side: str | None = None,
+         wide: bool = False, extra: tuple[str, ...] = ()) -> str:
     """Çatının sayfası (yazılar, dizinler, önizleme). Önizlemede kanonik adres yok."""
     feed = feed or KINDS["yenilikler"]
     robots_tag = f'\n<meta name="robots" content="{robots}">' if robots else ""
     canonical = "" if robots else f'\n<link rel="canonical" href="{CATI_BASE}{path}">'
-    return f"""<!doctype html>
+    return arrange(f"""<!doctype html>
 <html lang="tr">
 <head>
 <meta charset="utf-8">
@@ -452,15 +567,11 @@ def page(title: str, description: str, path: str, body: str, kind: str = "websit
 </head>
 <body>
 <main>
-{nav_cati(current)}
-
 {body}
-
-{FOOTER_CATI}
 </main>
 </body>
 </html>
-"""
+""", nav_cati(current), FOOTER_CATI, side=side, wide=wide, add_ids=False, min_side=4, extra=extra)
 
 
 def _share_card(post: Post) -> str:
@@ -490,12 +601,6 @@ def _preview_banner(post: Post) -> str:
             f"<code>python3 scripts/site-uret.py yayinla {post.kind.key}/{post.slug}</code>.</p>\n")
 
 
-def _toc(body_html: str) -> str:
-    heads = re.findall(r'<h2 id="([^"]+)">(.*?)</h2>', body_html)
-    if len(heads) < 4:
-        return ""
-    items = "\n".join(f'  <li><a href="#{i}">{t}</a></li>' for i, t in heads)
-    return f'<div class="toc" role="navigation" aria-label="İçindekiler"><p class="muted small">İçindekiler</p>\n<ol>\n{items}\n</ol></div>\n'
 
 
 def post_page(post: Post, preview: bool = False) -> str:
@@ -510,11 +615,13 @@ def post_page(post: Post, preview: bool = False) -> str:
         last = post.review or post.day
         cite = (f"Âyinedâr, «{post.title}», {post.date_tr}"
                 + (f" (son gözden geçirme {date_tr(last)})" if last != post.day else "") + f". {CATI_BASE}{post.path}")
-        body = f"""{banner}<article class="post study">
+        body = f"""<header class="sayfa-bas">
 <p class="muted small"><a href="{kind.index}">{kind.title}</a> · {meta}</p>
 <h1>{inline(post.title)}</h1>
 <p class="lead">{inline(post.summary)}</p>
-{_toc(content)}{content}
+</header>
+{banner}<article class="post study">
+{content}
 </article>
 
 <section class="card">
@@ -524,14 +631,17 @@ def post_page(post: Post, preview: bool = False) -> str:
   <p class="small muted">Yanlış ya da eksik gördüğünüz bir yer için: <a href="mailto:destek@ayinedar.org">destek@ayinedar.org</a>.</p>
 </section>{_share_card(post)}"""
     else:
-        body = f"""{banner}<article class="post">
+        body = f"""<header class="sayfa-bas">
 <p class="muted small"><a href="{kind.index}">{kind.title}</a> · <time datetime="{post.day.isoformat()}">{post.date_tr}</time></p>
 <h1>{inline(post.title)}</h1>
+</header>
+{banner}<article class="post">
 {cross_links(markdown(post.body))}
 </article>
 {_share_card(post)}"""
     return page(f"{post.title} · Âyinedâr", post.summary, path, body, kind="article",
-                current=kind.index, robots="noindex" if preview else "", feed=kind)
+                current=kind.index, robots="noindex" if preview else "", feed=kind,
+                side="İçindekiler" if kind.key == "calismalar" else None, extra=("yazi",))
 
 
 def index_page(kind: Kind, posts: list[Post]) -> str:
@@ -544,7 +654,8 @@ def index_page(kind: Kind, posts: list[Post]) -> str:
 <p class="lead">{kind.lead}</p>
 
 {items}"""
-    return page(f"{kind.title} · Âyinedâr", kind.description, kind.index, body, current=kind.index, feed=kind)
+    return page(f"{kind.title} · Âyinedâr", kind.description, kind.index, body, current=kind.index, feed=kind,
+                extra=("liste",))
 
 
 def preview_index(drafts: list[Post]) -> str:
@@ -661,9 +772,12 @@ def frame(path: Path, current: str | None = None) -> bool:
         en = re.search(r'<link rel="alternate" hreflang="en" href="([^"]+)">', text)
         here = current if current is not None else CURRENT.get(path.name, "")
         nav, footer = nav_html(here, en.group(1) if en else "/en/"), FOOTER
-    new = re.sub(r"<nav>.*?</nav>", lambda _: nav, text, count=1, flags=re.S)
+    lang = "en" if path.parent.name == "en" else "tr"
     # sayfanın alt bilgisi satır başındadır; alıntının içindeki kaynak satırı (`<blockquote>…<footer>`, d1-okur) değil
-    new = re.sub(r"^<footer>.*?</footer>", lambda _: footer, new, count=1, flags=re.S | re.M)
+    new = arrange(text, nav, footer, side=LABELS[lang][3] if path.name in SIDE_PAGES else None,
+                  wide=path.name in WIDE_PAGES,
+                  extra=("plugin-page",) if path.name in PLUGIN_PAGES and not path.is_relative_to(CATI) else ())
+    new = re.sub(r"(/(?:style|ayinedar)\.css|/site\.js)\?v=\d+", lambda m: f"{m.group(1)}?v={ASSET_VERSION}", new)
     new = cati_head(new, path) if path.is_relative_to(CATI) else canonical(new, path)
     if new != text:
         path.write_text(new, encoding="utf-8")
@@ -876,7 +990,7 @@ CC BY-NC-SA 4.0 lisanslıdır.</p>
 {klasik_html}"""
     return page("Kütüphane · Âyinedâr", "Âyinedâr'ın sohbetinin ve eklentilerinin okuduğu bütün eserler: Risale-i Nur, "
                 "Kur'ân, tefsir, hadis ve klasik eserler, müellifleri, vefatları, dilleri ve kaynaklarıyla.",
-                "/kutuphane.html", body, current="/kutuphane.html")
+                "/kutuphane.html", body, current="/kutuphane.html", side="Bu sayfada", wide=True)
 
 
 def fill_numbers(path: Path, values: dict[str, str]) -> bool:

@@ -22,31 +22,48 @@
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="256x256" href="/icon.png">
 <link rel="apple-touch-icon" href="/icon.png">
-<link rel="stylesheet" href="/style.css?v=18">
+<link rel="stylesheet" href="/style.css?v=19">
 <script>try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="alternate" hreflang="tr" href="/kullanim-sartlari.html">
-<script src="/site.js?v=18" defer></script>
+<script src="/site.js?v=19" defer></script>
 </head>
 <body>
-<main>
-<nav>
-  <a class="brand" href="/en/"><img src="/icon.png" alt="">Risale-i Nur MCP</a>
-  <a href="/en/#connectors">Connectors</a>
-  <a href="/en/#add">Setup</a>
-  <a href="/en/docs.html">Documentation</a>
-  <a href="/kullanim-sartlari.html" lang="tr">Türkçe</a>
-  <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch between light and dark mode" title="Switch between light and dark mode"></button>
-</nav>
-
+<!-- ust -->
+<header class="ust" id="ust"><div class="ic">
+  <a class="marka" href="/en/"><img class="ay-acik" src="/tasarim/simge/simge-acik.svg" alt="" width="30" height="30"><img class="ay-koyu" src="/tasarim/simge/simge-koyu.svg" alt="" width="30" height="30"><span class="ad">Âyinedâr</span><em class="etiket">Connectors</em></a>
+  <nav class="menu" id="menu" aria-label="Main menu">
+    <a href="/en/#connectors">Connectors</a>
+    <a href="/en/#add">Setup</a>
+    <a href="/en/docs.html">Documentation</a>
+  </nav>
+  <div class="arac"><a class="dil" href="/kullanim-sartlari.html" lang="tr" hreflang="tr">TR</a><button class="tema" type="button" data-theme-toggle aria-label="Switch between light and dark mode" title="Switch between light and dark mode"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></button><button class="ac" type="button" data-menu aria-controls="menu" aria-expanded="false" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div>
+</div></header>
+<!-- /ust -->
+<main class="yanli">
+<header class="sayfa-bas">
 <h1>Terms of Use</h1>
 <p class="lead">Last updated: 3 December 2026</p>
-
+</header>
+<!-- yan -->
+<aside class="yan" aria-label="On this page"><p class="yan-bas">On this page</p>
+<ol>
+  <li><a href="#the-service">The service</a></li>
+  <li><a href="#use">Use</a></li>
+  <li><a href="#the-texts-and-their-rights">The texts and their rights</a></li>
+  <li><a href="#ai-answers">AI answers</a></li>
+  <li><a href="#warranty-and-liability">Warranty and liability</a></li>
+  <li><a href="#privacy">Privacy</a></li>
+  <li><a href="#changes">Changes</a></li>
+  <li><a href="#contact">Contact</a></li>
+</ol></aside>
+<!-- /yan -->
+<div class="govde">
 <p>These terms apply to the Risale-i Nur MCP connector (<code>mcp.risalemcp.com</code>) and this website (<code>risalemcp.com</code>). By adding the connector to an AI assistant or using it, you accept these terms.</p>
 
-<h2>The service</h2>
+<h2 id="the-service">The service</h2>
 <p>Risale-i Nur MCP is a connector (MCP server) that gives AI assistants the works of Bediüzzaman Said Nursî and the text of the Qur'an in a form they can read and cite down to the sentence. The same terms apply to the Hadith connector (hadith collections), the Tafsir connector (classical tafsir works) and the Classical Works connector (classical works on rhetoric, language and terms). These connectors are run by volunteers under the name Risale MCP. It is free of charge, carries no advertising and has no commercial purpose.</p>
 
-<h2>Use</h2>
+<h2 id="use">Use</h2>
 <ul>
   <li>You may use the service to read, learn, research and teach.</li>
   <li>You may not use the service to download or copy the texts of the works in bulk, or to republish them in another service. The texts are used in this service with their sources' permission, which has not been passed on to anyone else.</li>
@@ -54,7 +71,7 @@
   <li>Use against these terms may lead to access being restricted.</li>
 </ul>
 
-<h2>The texts and their rights</h2>
+<h2 id="the-texts-and-their-rights">The texts and their rights</h2>
 <ul>
   <li>The texts of the works are taken unchanged and with permission from the sources listed in the <a href="/en/docs.html#sources">documentation</a>. The rights in the texts belong to their holders.</li>
   <li>The Arabic text of the Qur'an is taken from the <a href="https://tanzil.net">Tanzil Project</a> and is used unchanged, with its source credited.</li>
@@ -64,23 +81,32 @@
   <li>When you quote the works, please name the work and the section; the bibliography the assistant gives is there for that.</li>
 </ul>
 
-<h2>AI answers</h2>
+<h2 id="ai-answers">AI answers</h2>
 <p>Answers are written by the AI assistant you use, not by the connector. The connector gives the assistant the text and the references and checks its quotations; even so, the assistant's summary, interpretation or choice of passage may be wrong. On an important matter, check the quotation and its context in the work itself. Neither the service nor the assistant's answers are a religious ruling or fatwa.</p>
 <p>The translations of verses and hadiths in the works are the publishers', not the author's. Translations of the Qur'an do not take the place of the Qur'an.</p>
 
-<h2>Warranty and liability</h2>
+<h2 id="warranty-and-liability">Warranty and liability</h2>
 <p>The service is provided "as is". It is not guaranteed to run without interruption or error, or that the texts and references are free of mistakes. The service may be changed, limited or discontinued without notice. To the extent permitted by applicable law, no liability is accepted for damages arising from the use of the service.</p>
 
-<h2>Privacy</h2>
+<h2 id="privacy">Privacy</h2>
 <p>What data is processed and how long it is kept is described in the <a href="/en/privacy.html">privacy policy</a>.</p>
 
-<h2>Changes</h2>
+<h2 id="changes">Changes</h2>
 <p>If these terms change, the new version is published on this page with its date.</p>
 
-<h2>Contact</h2>
+<h2 id="contact">Contact</h2>
 <p>The service is published and run by Fatih Ebrar İnan. For questions and error reports: <a href="mailto:destek@risalemcp.com">destek@risalemcp.com</a></p>
-
-<footer>Risale MCP: a volunteer, independent project, not an official service of any publisher or community.<br><a href="/en/privacy.html">Privacy</a> · <a href="/en/terms.html">Terms of use</a> · <a href="/en/contribute.html">Report a mistake</a> · <a href="https://ayinedar.org/yenilikler.html" lang="tr">News (Turkish)</a> · <a href="mailto:destek@risalemcp.com">destek@risalemcp.com</a> · the connectors of <a href="https://ayinedar.org/en/">Âyinedâr</a></footer>
+</div>
 </main>
+<!-- alt -->
+<footer class="alt-bilgi"><div class="ic">
+  <div class="ab-m"><a class="marka" href="/en/"><img class="ay-acik" src="/tasarim/simge/simge-acik.svg" alt="" width="30" height="30"><img class="ay-koyu" src="/tasarim/simge/simge-koyu.svg" alt="" width="30" height="30"><span class="ad">Âyinedâr</span><em class="etiket">Connectors</em></a>
+  <p>The connectors of Âyinedâr: a volunteer, independent project, not an official service of any publisher or community. Free of charge, no account needed.</p></div>
+  <div><p class="ab-bas">Connectors</p><a href="/en/risale.html">Risale-i Nur</a><a href="/en/hadith.html">Hadith</a><a href="/en/tafsir.html">Tafsir</a><a href="/en/classical.html">Classical Works</a></div>
+  <div><p class="ab-bas">Setup</p><a href="/en/claude.html">Claude</a><a href="/en/chatgpt.html">ChatGPT</a><a href="/en/docs.html">Documentation</a><a href="/en/contribute.html">Report a mistake</a></div>
+  <div><p class="ab-bas">Âyinedâr</p><a href="https://ayinedar.org/en/">ayinedar.org</a><a href="https://chat.ayinedar.org/">Chat</a><a href="https://ayinedar.org/yenilikler.html" lang="tr">News (Turkish)</a></div>
+  <div><p class="ab-bas">Contact</p><a href="mailto:destek@risalemcp.com">destek@risalemcp.com</a><a href="/en/privacy.html">Privacy</a><a href="/en/terms.html">Terms of use</a></div>
+</div></footer>
+<!-- /alt -->
 </body>
 </html>

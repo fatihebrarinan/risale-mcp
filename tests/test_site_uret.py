@@ -78,3 +78,18 @@ def test_frame_keeps_quote_footer(tmp_path, monkeypatch):
     assert "<footer>Eser › Bölüm</footer></blockquote>" in text
     assert text.count(S.FOOTER_CATI) == 1 and text.rstrip().endswith(S.FOOTER_CATI)
     assert "instagram.com/ayinedar.ai" in S.FOOTER_CATI and "instagram.com/ayinedar.ai" in S.FOOTER_CATI_EN
+
+
+def test_arrange_skeleton_idempotent():
+    # S28.7: üst bölüm <main>'in önünde, alt bilgi ardında, başlık sayfa başında, uzun sayfada yan sütun
+    old = ('<body>\n<main>\n<nav><a href="/">x</a></nav>\n\n<h1>Başlık</h1>\n<p class="lead">Giriş.</p>\n\n'
+           '<h2>Bir</h2>\n<p>a</p>\n<h2>İki</h2>\n<p>b</p>\n<h2>Üç</h2>\n<blockquote><footer>Kaynak</footer></blockquote>\n'
+           '\n<footer>eski</footer>\n</main>\n</body>\n')
+    once = S.arrange(old, S.nav_cati(), S.FOOTER_CATI, side="Bu sayfada")
+    assert once.index("<!-- ust -->") < once.index("<main") < once.index("</main>") < once.index("<!-- alt -->")
+    assert "eski" not in once and "<footer>Kaynak</footer>" in once
+    assert '<main class="yanli">\n<header class="sayfa-bas">\n<h1>Başlık</h1>' in once
+    assert '<li><a href="#iki">İki</a></li>' in once and '<h2 id="iki">İki</h2>' in once
+    assert S.arrange(once, S.nav_cati(), S.FOOTER_CATI, side="Bu sayfada") == once
+    short = S.arrange(old.replace("<h2>Üç</h2>\n", ""), S.nav_cati(), S.FOOTER_CATI, side="Bu sayfada")
+    assert "<!-- yan -->" not in short and "<main>" in short

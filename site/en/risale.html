@@ -22,25 +22,29 @@
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="256x256" href="/icon.png">
 <link rel="apple-touch-icon" href="/icon.png">
-<link rel="stylesheet" href="/style.css?v=18">
+<link rel="stylesheet" href="/style.css?v=19">
 <script>try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="alternate" hreflang="tr" href="/risale.html">
-<script src="/site.js?v=18" defer></script>
+<script src="/site.js?v=19" defer></script>
 </head>
 <body>
-<main>
-<nav>
-  <a class="brand" href="/en/"><img src="/icon.png" alt="">Risale-i Nur MCP</a>
-  <a href="/en/#connectors" aria-current="page">Connectors</a>
-  <a href="/en/#add">Setup</a>
-  <a href="/en/docs.html">Documentation</a>
-  <a href="/risale.html" lang="tr">Türkçe</a>
-  <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch between light and dark mode" title="Switch between light and dark mode"></button>
-</nav>
-
+<!-- ust -->
+<header class="ust" id="ust"><div class="ic">
+  <a class="marka" href="/en/"><img class="ay-acik" src="/tasarim/simge/simge-acik.svg" alt="" width="30" height="30"><img class="ay-koyu" src="/tasarim/simge/simge-koyu.svg" alt="" width="30" height="30"><span class="ad">Âyinedâr</span><em class="etiket">Connectors</em></a>
+  <nav class="menu" id="menu" aria-label="Main menu">
+    <a href="/en/#connectors" aria-current="page">Connectors</a>
+    <a href="/en/#add">Setup</a>
+    <a href="/en/docs.html">Documentation</a>
+  </nav>
+  <div class="arac"><a class="dil" href="/risale.html" lang="tr" hreflang="tr">TR</a><button class="tema" type="button" data-theme-toggle aria-label="Switch between light and dark mode" title="Switch between light and dark mode"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></button><button class="ac" type="button" data-menu aria-controls="menu" aria-expanded="false" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div>
+</div></header>
+<!-- /ust -->
+<main class="plugin-page">
+<header class="sayfa-bas">
 <h1>Risale-i Nur</h1>
 <p class="lead">The Risale-i Nur connector opens all the works of Bediüzzaman Said Nursî to the AI you use. The AI reads the text before it speaks, quotes each passage from the work itself and shows its place down to the sentence. The texts are in Turkish (Ottoman Turkish), with the works written in Arabic in both languages.</p>
-
+</header>
+<div class="govde">
 <h2>Works</h2>
 <p>The Risale-i Nur Collection (the Words, the Letters, the Flashes, the Rays, the Supplements, the Biography and others), the early works (those written in Arabic in both Arabic and Turkish), the compilations (Asâ-yı Mûsâ, Zülfikâr, Sirâcü'n-Nûr and others) and the Hizbs: <!-- sayi:risale_eser_en -->53<!-- /sayi --> works, about <!-- sayi:risale_cumle_en -->131,000<!-- /sayi --> sentences. In addition, <!-- sayi:osmanlica_cilt_en -->16<!-- /sayi --> volumes in Ottoman script and the Qur'an with its vocalised text and the Türkiye Diyanet Foundation's translation. The full list is in the <a href="/en/docs.html">documentation</a>.</p>
 
@@ -74,8 +78,17 @@
 
 <h2>Sources</h2>
 <p>The texts are taken unchanged from sources that gave their permission: e-Risale, risaleoku.com (Risale-i Nur Library), the Keşif Yolculukları Risale-i Nur education programme and nurpedia.org; meanings of old words from risaleoku.com's dictionary. The Qur'an text comes from <a href="https://tanzil.net">Tanzil</a>, the translation from the Türkiye Diyanet Foundation. Details in the <a href="/en/docs.html#sources">documentation</a>.</p>
-
-<footer>Risale MCP: a volunteer, independent project, not an official service of any publisher or community.<br><a href="/en/privacy.html">Privacy</a> · <a href="/en/terms.html">Terms of use</a> · <a href="/en/contribute.html">Report a mistake</a> · <a href="https://ayinedar.org/yenilikler.html" lang="tr">News (Turkish)</a> · <a href="mailto:destek@risalemcp.com">destek@risalemcp.com</a> · the connectors of <a href="https://ayinedar.org/en/">Âyinedâr</a></footer>
+</div>
 </main>
+<!-- alt -->
+<footer class="alt-bilgi"><div class="ic">
+  <div class="ab-m"><a class="marka" href="/en/"><img class="ay-acik" src="/tasarim/simge/simge-acik.svg" alt="" width="30" height="30"><img class="ay-koyu" src="/tasarim/simge/simge-koyu.svg" alt="" width="30" height="30"><span class="ad">Âyinedâr</span><em class="etiket">Connectors</em></a>
+  <p>The connectors of Âyinedâr: a volunteer, independent project, not an official service of any publisher or community. Free of charge, no account needed.</p></div>
+  <div><p class="ab-bas">Connectors</p><a href="/en/risale.html">Risale-i Nur</a><a href="/en/hadith.html">Hadith</a><a href="/en/tafsir.html">Tafsir</a><a href="/en/classical.html">Classical Works</a></div>
+  <div><p class="ab-bas">Setup</p><a href="/en/claude.html">Claude</a><a href="/en/chatgpt.html">ChatGPT</a><a href="/en/docs.html">Documentation</a><a href="/en/contribute.html">Report a mistake</a></div>
+  <div><p class="ab-bas">Âyinedâr</p><a href="https://ayinedar.org/en/">ayinedar.org</a><a href="https://chat.ayinedar.org/">Chat</a><a href="https://ayinedar.org/yenilikler.html" lang="tr">News (Turkish)</a></div>
+  <div><p class="ab-bas">Contact</p><a href="mailto:destek@risalemcp.com">destek@risalemcp.com</a><a href="/en/privacy.html">Privacy</a><a href="/en/terms.html">Terms of use</a></div>
+</div></footer>
+<!-- /alt -->
 </body>
 </html>

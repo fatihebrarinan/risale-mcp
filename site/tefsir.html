@@ -22,27 +22,31 @@
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="256x256" href="/icon.png">
 <link rel="apple-touch-icon" href="/icon.png">
-<link rel="stylesheet" href="/style.css?v=18">
+<link rel="stylesheet" href="/style.css?v=19">
 <script>try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="alternate" hreflang="en" href="/en/tafsir.html">
-<script src="/site.js?v=18" defer></script>
+<script src="/site.js?v=19" defer></script>
 </head>
 <body>
-<main>
-<nav>
-  <a class="brand" href="/"><img src="/icon.png" alt="">Risale-i Nur MCP</a>
-  <a href="/#eklentiler" aria-current="page">Eklentiler</a>
-  <a href="/#ekle">Kurulum</a>
-  <a href="https://ayinedar.org/yenilikler.html">Yenilikler</a>
-  <a href="https://ayinedar.org/calismalar.html">Çalışmalar</a>
-  <a href="/belgeler.html">Belgeler</a>
-  <a href="/en/tafsir.html" lang="en">English</a>
-  <button class="theme-toggle" type="button" data-theme-toggle aria-label="Açık ve koyu görünüm arasında geç" title="Açık ve koyu görünüm arasında geç"></button>
-</nav>
-
+<!-- ust -->
+<header class="ust" id="ust"><div class="ic">
+  <a class="marka" href="/"><img class="ay-acik" src="/tasarim/simge/simge-acik.svg" alt="" width="30" height="30"><img class="ay-koyu" src="/tasarim/simge/simge-koyu.svg" alt="" width="30" height="30"><span class="ad">Âyinedâr</span><em class="etiket">Eklentiler</em></a>
+  <nav class="menu" id="menu" aria-label="Ana menü">
+    <a href="/#eklentiler" aria-current="page">Eklentiler</a>
+    <a href="/#ekle">Kurulum</a>
+    <a href="https://ayinedar.org/yenilikler.html">Yenilikler</a>
+    <a href="https://ayinedar.org/calismalar.html">Çalışmalar</a>
+    <a href="/belgeler.html">Belgeler</a>
+  </nav>
+  <div class="arac"><a class="dil" href="/en/tafsir.html" lang="en" hreflang="en">EN</a><button class="tema" type="button" data-theme-toggle aria-label="Açık ve koyu görünüm arasında geç" title="Açık ve koyu görünüm arasında geç"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></button><button class="ac" type="button" data-menu aria-controls="menu" aria-expanded="false" aria-label="Menü"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div>
+</div></header>
+<!-- /ust -->
+<main class="plugin-page">
+<header class="sayfa-bas">
 <h1>Tefsir</h1>
 <p class="lead">Tefsir eklentisi, yapay zekâ asistanlarına on dört klasik tefsiri ve Elmalılı'nın Türkçe tefsirini açar. Bir âyeti sorduğunuzda asistan her müfessirin o âyetle ilgili sözünü kendi metninden, eserin adı ve âyet birimiyle gösterir.</p>
-
+</header>
+<div class="govde">
 <h2>Eserler</h2>
 <p>Müelliflerin vefat sırasıyla: Taberî, <em>Câmiu'l-Beyân</em> · Mâtürîdî, <em>Te'vîlâtü'l-Kur'ân</em> · Zemahşerî, <em>el-Keşşâf</em> · Fahreddîn Râzî, <em>Mefâtîhu'l-Gayb</em> · Kurtubî, <em>el-Câmi' li-Ahkâmi'l-Kur'ân</em> · Beyzâvî, <em>Envârü't-Tenzîl</em> · Nesefî, <em>Medâriku't-Tenzîl</em> · Ebû Hayyân, <em>el-Bahru'l-Muhît</em> · İbn Kesîr, <em>Tefsîru'l-Kur'âni'l-Azîm</em> · Celâleyn · Suyûtî, <em>ed-Dürrü'l-Mensûr</em> · Ebüssuûd, <em>İrşâdü'l-Akli's-Selîm</em> · İsmâil Hakkı Bursevî, <em>Rûhu'l-Beyân</em> · Âlûsî, <em>Rûhu'l-Meânî</em> · Elmalılı Muhammed Hamdi Yazır, <em>Hak Dîni Kur'ân Dili</em> (Türkçe).</p>
 
@@ -75,8 +79,17 @@
 
 <h2>Kaynaklar ve lisans</h2>
 <p>Metinler <a href="https://openiti.org">OpenITI</a> (KITAB projesi) sürümlerinden, her eserin seçilen baskısıyla gelir, muhakkik ve yayınevi her eserin kaydındadır. Lisans <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.tr">CC BY-NC-SA 4.0</a>: ticari olmayan kullanım, kaynak gösterme, aynı lisansla paylaşma. Âyet birimlerinin sınırları altafsir.com kaynaklı OpenITI sürümünden alınmıştır, metin her zaman seçilen baskınındır. Elmalılı'nın Hak Dîni Kur'ân Dili <a href="https://archive.org/details/ElmaliliKuranTefsiri">archive.org</a>'daki metinden gelir (Mürşit 3.2 metni, Eser Neşriyat 1979 baskısının sayfaları), telifi düşmüş bir eserdir. Kur'ân metni <a href="https://tanzil.net">Tanzil</a>'den.</p>
-
-<footer>Risale MCP: gönüllü ve bağımsız bir projedir, herhangi bir yayınevi ya da cemaatin resmî hizmeti değildir.<br><a href="/gizlilik.html">Gizlilik</a> · <a href="/kullanim-sartlari.html">Kullanım şartları</a> · <a href="/katki.html">Hata bildirin</a> · <a href="mailto:destek@risalemcp.com">destek@risalemcp.com</a> · <a href="https://ayinedar.org/">Âyinedâr</a>'ın eklentileri</footer>
+</div>
 </main>
+<!-- alt -->
+<footer class="alt-bilgi"><div class="ic">
+  <div class="ab-m"><a class="marka" href="/"><img class="ay-acik" src="/tasarim/simge/simge-acik.svg" alt="" width="30" height="30"><img class="ay-koyu" src="/tasarim/simge/simge-koyu.svg" alt="" width="30" height="30"><span class="ad">Âyinedâr</span><em class="etiket">Eklentiler</em></a>
+  <p>Âyinedâr'ın eklentileri: gönüllü ve bağımsız bir projedir, herhangi bir yayınevi ya da cemaatin resmî hizmeti değildir. Ücretsizdir, üyelik gerekmez.</p></div>
+  <div><p class="ab-bas">Eklentiler</p><a href="/risale.html">Risale-i Nur</a><a href="/hadis.html">Hadis</a><a href="/tefsir.html">Tefsir</a><a href="/klasik.html">Klasik Eserler</a></div>
+  <div><p class="ab-bas">Kurulum</p><a href="/claude.html">Claude</a><a href="/chatgpt.html">ChatGPT</a><a href="/belgeler.html">Belgeler</a><a href="/katki.html">Hata bildirin</a></div>
+  <div><p class="ab-bas">Âyinedâr</p><a href="https://ayinedar.org/">ayinedar.org</a><a href="https://chat.ayinedar.org/">Sohbet</a><a href="https://ayinedar.org/yenilikler.html">Yenilikler</a><a href="https://ayinedar.org/calismalar.html">Çalışmalar</a></div>
+  <div><p class="ab-bas">İletişim</p><a href="mailto:destek@risalemcp.com">destek@risalemcp.com</a><a href="/gizlilik.html">Gizlilik</a><a href="/kullanim-sartlari.html">Kullanım şartları</a></div>
+</div></footer>
+<!-- /alt -->
 </body>
 </html>

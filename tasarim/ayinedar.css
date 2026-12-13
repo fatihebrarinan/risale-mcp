@@ -39,6 +39,10 @@
   --ay-primary: #4b5a2a;
   --ay-on-primary: #f9f8f4;
   --ay-mark: #edf0e0;
+  --ay-band: #edf0e0;
+  --ay-band-glow: #dfe6c4;
+  --ay-band-muted: #4d4f40;
+  --ay-glow: #b8c58a4d;
   --ay-bad: #a3271f;
   --ay-bad-bg: #fbe9e6;
   --ay-warn: #7a5400;
@@ -56,6 +60,10 @@
     --ay-primary: #b8c58a;
     --ay-on-primary: #141411;
     --ay-mark: #2d3320;
+    --ay-band: #1d2214;
+    --ay-band-glow: #232a17;
+    --ay-band-muted: #c3c5b4;
+    --ay-glow: #b8c58a21;
     --ay-bad: #f08a80;
     --ay-bad-bg: #3a201c;
     --ay-warn: #e0b866;
@@ -73,6 +81,10 @@
   --ay-primary: #b8c58a;
   --ay-on-primary: #141411;
   --ay-mark: #2d3320;
+  --ay-band: #1d2214;
+  --ay-band-glow: #232a17;
+  --ay-band-muted: #c3c5b4;
+  --ay-glow: #b8c58a21;
   --ay-bad: #f08a80;
   --ay-bad-bg: #3a201c;
   --ay-warn: #e0b866;

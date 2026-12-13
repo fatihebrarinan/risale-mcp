@@ -218,3 +218,30 @@ function setupCompare(root) {
 if (location.hostname === "ayinedar.org" && navigator.sendBeacon) {
   try { navigator.sendBeacon("/sayac", location.pathname); } catch (e) { /* sayılmaz */ }
 }
+
+// S28.7 çerçeve: telefonda menü, kaydırınca üst bölümün çizgisi, yan sütunda okunan bölüm.
+{
+  const menu = document.getElementById("menu");
+  const button = document.querySelector("[data-menu]");
+  if (menu && button) {
+    button.addEventListener("click", () => button.setAttribute("aria-expanded", menu.classList.toggle("acik")));
+    menu.addEventListener("click", (e) => { if (e.target.closest("a")) { menu.classList.remove("acik"); button.setAttribute("aria-expanded", "false"); } });
+  }
+  const top = document.getElementById("ust");
+  if (top) {
+    const scrolled = () => top.classList.toggle("kaydi", scrollY > 8);
+    addEventListener("scroll", scrolled, { passive: true });
+    scrolled();
+  }
+  const links = [...document.querySelectorAll(".yan a[href^='#']")];
+  const targets = links.map((a) => document.getElementById(decodeURIComponent(a.hash.slice(1))));
+  if (links.length && targets.every(Boolean)) {
+    const mark = () => {
+      let current = 0;
+      targets.forEach((t, i) => { if (t.getBoundingClientRect().top < 140) current = i; });
+      links.forEach((a, i) => a.classList.toggle("etkin", i === current));
+    };
+    addEventListener("scroll", mark, { passive: true });
+    mark();
+  }
+}

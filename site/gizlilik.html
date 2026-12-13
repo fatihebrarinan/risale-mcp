@@ -22,33 +22,48 @@
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="256x256" href="/icon.png">
 <link rel="apple-touch-icon" href="/icon.png">
-<link rel="stylesheet" href="/style.css?v=18">
+<link rel="stylesheet" href="/style.css?v=19">
 <script>try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="alternate" hreflang="en" href="/en/privacy.html">
-<script src="/site.js?v=18" defer></script>
+<script src="/site.js?v=19" defer></script>
 </head>
 <body>
-<main>
-<nav>
-  <a class="brand" href="/"><img src="/icon.png" alt="">Risale-i Nur MCP</a>
-  <a href="/#eklentiler">Eklentiler</a>
-  <a href="/#ekle">Kurulum</a>
-  <a href="https://ayinedar.org/yenilikler.html">Yenilikler</a>
-  <a href="https://ayinedar.org/calismalar.html">Çalışmalar</a>
-  <a href="/belgeler.html">Belgeler</a>
-  <a href="/en/privacy.html" lang="en">English</a>
-  <button class="theme-toggle" type="button" data-theme-toggle aria-label="Açık ve koyu görünüm arasında geç" title="Açık ve koyu görünüm arasında geç"></button>
-</nav>
-
+<!-- ust -->
+<header class="ust" id="ust"><div class="ic">
+  <a class="marka" href="/"><img class="ay-acik" src="/tasarim/simge/simge-acik.svg" alt="" width="30" height="30"><img class="ay-koyu" src="/tasarim/simge/simge-koyu.svg" alt="" width="30" height="30"><span class="ad">Âyinedâr</span><em class="etiket">Eklentiler</em></a>
+  <nav class="menu" id="menu" aria-label="Ana menü">
+    <a href="/#eklentiler">Eklentiler</a>
+    <a href="/#ekle">Kurulum</a>
+    <a href="https://ayinedar.org/yenilikler.html">Yenilikler</a>
+    <a href="https://ayinedar.org/calismalar.html">Çalışmalar</a>
+    <a href="/belgeler.html">Belgeler</a>
+  </nav>
+  <div class="arac"><a class="dil" href="/en/privacy.html" lang="en" hreflang="en">EN</a><button class="tema" type="button" data-theme-toggle aria-label="Açık ve koyu görünüm arasında geç" title="Açık ve koyu görünüm arasında geç"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></button><button class="ac" type="button" data-menu aria-controls="menu" aria-expanded="false" aria-label="Menü"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div>
+</div></header>
+<!-- /ust -->
+<main class="yanli">
+<header class="sayfa-bas">
 <h1>Gizlilik Politikası</h1>
 <p class="lead">Son güncelleme: 30 Kasım 2026</p>
-
+</header>
+<!-- yan -->
+<aside class="yan" aria-label="Bu sayfada"><p class="yan-bas">Bu sayfada</p>
+<ol>
+  <li><a href="#sorumlu">Sorumlu</a></li>
+  <li><a href="#eklentinin-isledigi-veriler">Eklentinin işlediği veriler</a></li>
+  <li><a href="#paylasim">Paylaşım</a></li>
+  <li><a href="#barindirma">Barındırma</a></li>
+  <li><a href="#haklariniz">Haklarınız</a></li>
+  <li><a href="#degisiklikler">Değişiklikler</a></li>
+</ol></aside>
+<!-- /yan -->
+<div class="govde">
 <p>Risale-i Nur MCP Bediüzzaman Said Nursî'nin eserlerini Claude ve ChatGPT gibi yapay zekâ asistanlarına açan bir eklentidir (MCP sunucusu). Bu sayfa dört eklentinin, Risale-i Nur (<code>mcp.risalemcp.com/mcp</code>), Hadis (<code>hadis.risalemcp.com/mcp</code>), Tefsir (<code>tefsir.risalemcp.com/mcp</code>) ve Klasik Eserler (<code>klasik.risalemcp.com/mcp</code>), ve bu sitenin (<code>risalemcp.com</code>) hangi verileri işlediğini anlatır. Hepsi için aynı kurallar geçerlidir. İlkemiz: işimiz için gerekmeyen hiçbir şeyi toplamamak.</p>
 
-<h2>Sorumlu</h2>
+<h2 id="sorumlu">Sorumlu</h2>
 <p>Risale MCP: gönüllü ve bağımsız bir proje (risalemcp.com), yayıncısı ve sorumlusu Fatih Ebrar İnan. İletişim: <a href="mailto:destek@risalemcp.com">destek@risalemcp.com</a></p>
 
-<h2>Eklentinin işlediği veriler</h2>
+<h2 id="eklentinin-isledigi-veriler">Eklentinin işlediği veriler</h2>
 <h3>Araç çağrıları</h3>
 <p>Sohbetinizde asistan eklentinin bir aracını kullandığında, sunucuya yalnızca o aracın girdisi gelir: bir arama ifadesi, bir bölüm ya da cümle kimliği, atıf için alıntılanan sözler gibi. Sohbetinizin geri kalanı sunucuya gelmez. Bu girdiler cevabı hazırlamak için işlenir ve (aşağıdaki hata ayıklama istisnası dışında) <strong>kaydedilmez</strong>.</p>
 
@@ -78,19 +93,28 @@
 <p><strong>Müfessirlerin Türkçesi.</strong> Okuma platformunda bir tefsirin Türkçesini istediğinizde seçtiğiniz cümlelerin kimliği sunucuya gider, metni sunucu kendi kütüphanesinden alır ve tercüme için Anthropic'e (yapay zekâ) gönderir. Sizinle ilgili hiçbir bilgi gönderilmez. Tercüme kişiye bağlı olmadan saklanır ve aynı cümleyi isteyen herkese aynı tercüme gösterilir. Günlük tercüme hakkını uygulamak için zaman, kaç cümlenin çevrildiği ve hesabınızın geri çevrilemez özeti (e-posta adresiniz değil) 90 gün tutulur. Türkçenin açık olup olmadığı yalnız tarayıcınızda tutulur.</p>
 <p>Çalışma masası yalnız proje ekibine açıktır, orada verilen okuma kararları sunucuda adınız olmadan bir numarayla saklanır, sayfaya koyulan işaretler tarayıcınızda kalır.</p>
 
-<h2>Paylaşım</h2>
+<h2 id="paylasim">Paylaşım</h2>
 <p>Veriler satılmaz, reklam ya da profil çıkarmak için kullanılmaz. Yukarıda anılan Voyage AI dışında kimseyle paylaşılmaz. Hizmeti kullandığınız sohbet uygulaması (ör. Claude, ChatGPT) konuşmanızı kendi politikasına göre işler: Claude için <a href="https://www.anthropic.com/legal/privacy">Anthropic'in</a>, ChatGPT için <a href="https://openai.com/policies/privacy-policy/">OpenAI'ın gizlilik politikası</a> geçerlidir.</p>
 
-<h2>Barındırma</h2>
+<h2 id="barindirma">Barındırma</h2>
 <p>Risale-i Nur ve Hadis eklentileri ile bu site Hetzner Online'ın Helsinki (Finlandiya, AB), Tefsir ve Klasik Eserler eklentileri Falkenstein (Almanya, AB) veri merkezindedir (<a href="https://www.hetzner.com/legal/privacy-policy/">Hetzner gizlilik politikası</a>). Bu iki eklentinin istekleri Helsinki'deki sunucudan Falkenstein'a kendi şifreli ağımızla (Tailscale, WireGuard) iletilir, iletilen yalnızca aracın girdisi ve sonucudur. Alan adının DNS kayıtları Cloudflare'dedir, trafik Cloudflare üzerinden geçmez.</p>
 
-<h2>Haklarınız</h2>
+<h2 id="haklariniz">Haklarınız</h2>
 <p>Hakkınızda tutulan veriyi öğrenmek, düzeltmek ya da sildirmek için <a href="mailto:destek@risalemcp.com">destek@risalemcp.com</a> adresine yazın. Kullanım kaydı kimseyle eşleştirilemediği için kişiye özel bir veri bulunmaz, tek istisna davetli çalışma bölümünün hesaplarıdır.</p>
 
-<h2>Değişiklikler</h2>
+<h2 id="degisiklikler">Değişiklikler</h2>
 <p>Bu politika değişirse yeni hâli bu sayfada, tarihiyle yayımlanır.</p>
-
-<footer>Risale MCP: gönüllü ve bağımsız bir projedir, herhangi bir yayınevi ya da cemaatin resmî hizmeti değildir.<br><a href="/gizlilik.html">Gizlilik</a> · <a href="/kullanim-sartlari.html">Kullanım şartları</a> · <a href="/katki.html">Hata bildirin</a> · <a href="mailto:destek@risalemcp.com">destek@risalemcp.com</a> · <a href="https://ayinedar.org/">Âyinedâr</a>'ın eklentileri</footer>
+</div>
 </main>
+<!-- alt -->
+<footer class="alt-bilgi"><div class="ic">
+  <div class="ab-m"><a class="marka" href="/"><img class="ay-acik" src="/tasarim/simge/simge-acik.svg" alt="" width="30" height="30"><img class="ay-koyu" src="/tasarim/simge/simge-koyu.svg" alt="" width="30" height="30"><span class="ad">Âyinedâr</span><em class="etiket">Eklentiler</em></a>
+  <p>Âyinedâr'ın eklentileri: gönüllü ve bağımsız bir projedir, herhangi bir yayınevi ya da cemaatin resmî hizmeti değildir. Ücretsizdir, üyelik gerekmez.</p></div>
+  <div><p class="ab-bas">Eklentiler</p><a href="/risale.html">Risale-i Nur</a><a href="/hadis.html">Hadis</a><a href="/tefsir.html">Tefsir</a><a href="/klasik.html">Klasik Eserler</a></div>
+  <div><p class="ab-bas">Kurulum</p><a href="/claude.html">Claude</a><a href="/chatgpt.html">ChatGPT</a><a href="/belgeler.html">Belgeler</a><a href="/katki.html">Hata bildirin</a></div>
+  <div><p class="ab-bas">Âyinedâr</p><a href="https://ayinedar.org/">ayinedar.org</a><a href="https://chat.ayinedar.org/">Sohbet</a><a href="https://ayinedar.org/yenilikler.html">Yenilikler</a><a href="https://ayinedar.org/calismalar.html">Çalışmalar</a></div>
+  <div><p class="ab-bas">İletişim</p><a href="mailto:destek@risalemcp.com">destek@risalemcp.com</a><a href="/gizlilik.html">Gizlilik</a><a href="/kullanim-sartlari.html">Kullanım şartları</a></div>
+</div></footer>
+<!-- /alt -->
 </body>
 </html>

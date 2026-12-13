@@ -22,28 +22,45 @@
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="256x256" href="/icon.png">
 <link rel="apple-touch-icon" href="/icon.png">
-<link rel="stylesheet" href="/style.css?v=18">
+<link rel="stylesheet" href="/style.css?v=19">
 <script>try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="alternate" hreflang="en" href="/en/docs.html">
-<script src="/site.js?v=18" defer></script>
+<script src="/site.js?v=19" defer></script>
 </head>
 <body>
-<main>
-<nav>
-  <a class="brand" href="/"><img src="/icon.png" alt="">Risale-i Nur MCP</a>
-  <a href="/#eklentiler">Eklentiler</a>
-  <a href="/#ekle">Kurulum</a>
-  <a href="https://ayinedar.org/yenilikler.html">Yenilikler</a>
-  <a href="https://ayinedar.org/calismalar.html">Çalışmalar</a>
-  <a href="/belgeler.html" aria-current="page">Belgeler</a>
-  <a href="/en/docs.html" lang="en">English</a>
-  <button class="theme-toggle" type="button" data-theme-toggle aria-label="Açık ve koyu görünüm arasında geç" title="Açık ve koyu görünüm arasında geç"></button>
-</nav>
-
+<!-- ust -->
+<header class="ust" id="ust"><div class="ic">
+  <a class="marka" href="/"><img class="ay-acik" src="/tasarim/simge/simge-acik.svg" alt="" width="30" height="30"><img class="ay-koyu" src="/tasarim/simge/simge-koyu.svg" alt="" width="30" height="30"><span class="ad">Âyinedâr</span><em class="etiket">Eklentiler</em></a>
+  <nav class="menu" id="menu" aria-label="Ana menü">
+    <a href="/#eklentiler">Eklentiler</a>
+    <a href="/#ekle">Kurulum</a>
+    <a href="https://ayinedar.org/yenilikler.html">Yenilikler</a>
+    <a href="https://ayinedar.org/calismalar.html">Çalışmalar</a>
+    <a href="/belgeler.html" aria-current="page">Belgeler</a>
+  </nav>
+  <div class="arac"><a class="dil" href="/en/docs.html" lang="en" hreflang="en">EN</a><button class="tema" type="button" data-theme-toggle aria-label="Açık ve koyu görünüm arasında geç" title="Açık ve koyu görünüm arasında geç"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></button><button class="ac" type="button" data-menu aria-controls="menu" aria-expanded="false" aria-label="Menü"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div>
+</div></header>
+<!-- /ust -->
+<main class="yanli">
+<header class="sayfa-bas">
 <h1>Belgeler</h1>
 <p class="lead">Risale-i Nur MCP Bediüzzaman Said Nursî'nin eserlerini Claude ve ChatGPT gibi yapay zekâ asistanlarına açan bir eklentidir. Asistan bir konuda konuşurken metni buradan okur, alıntılarını metnin kendisinden yapar ve dayandığı her yeri cümle düzeyinde, tam adresiyle gösterir.</p>
-
-<h2>Bağlanma</h2>
+</header>
+<!-- yan -->
+<aside class="yan" aria-label="Bu sayfada"><p class="yan-bas">Bu sayfada</p>
+<ol>
+  <li><a href="#baglanma">Bağlanma</a></li>
+  <li><a href="#kullanim">Kullanım</a></li>
+  <li><a href="#kapsam">Kapsam</a></li>
+  <li><a href="#araclar">Araçlar</a></li>
+  <li><a href="#okurken-dikkat">Okurken dikkat</a></li>
+  <li><a href="#kaynaklar">Kaynaklar</a></li>
+  <li><a href="#sorun-giderme">Sorun giderme</a></li>
+  <li><a href="#iletisim">İletişim</a></li>
+</ol></aside>
+<!-- /yan -->
+<div class="govde">
+<h2 id="baglanma">Bağlanma</h2>
 <div class="card">
   <strong>Eklenti adresi</strong><br>
   <code>https://mcp.risalemcp.com/mcp</code>
@@ -72,7 +89,7 @@
 <h3>Hesap ve sınırlar</h3>
 <p>Eklenti hesap istemez, her aracı herkes kullanabilir. Hizmeti korumak için anlama göre arama günlük toplam bir sınırla, bütün istekler de dakikalık toplam bir sınırla korunur.</p>
 
-<h2>Kullanım</h2>
+<h2 id="kullanim">Kullanım</h2>
 <p>Sorunuzu her zamanki gibi sorun, günümüz Türkçesiyle sorabilirsiniz. Örnekler:</p>
 <ul>
   <li>Kıyametin vakti neden gizli tutulmuştur?</li>
@@ -87,7 +104,7 @@
 </ul>
 <p>Asistan eserlerde bulamadığı bir şeyi bulamadığını söyler, adres ya da alıntı uydurmaz. Adresler sunucunun verisinden gelir ve cevap gitmeden önce denetlenir.</p>
 
-<h2>Kapsam</h2>
+<h2 id="kapsam">Kapsam</h2>
 <p><!-- sayi:risale_eser -->53<!-- /sayi --> eser, yaklaşık <!-- sayi:risale_cumle -->131 bin<!-- /sayi --> cümle, ayrıca <!-- sayi:osmanlica_cilt -->16<!-- /sayi --> Osmanlıca cilt:</p>
 <ul>
   <li><strong>Risale-i Nur Külliyatı:</strong> Sözler, Mektubat, Lem'alar, Şualar, Lâhikalar, Tarihçe-i Hayat ve diğerleri.</li>
@@ -99,7 +116,7 @@
 </ul>
 <p>Kızıl İcaz'ın Türkçe tercümesi yoktur, asistan Arapça aslından kendi tercümesini "Yapay zekâ tercümesi" diye işaretleyerek verir.</p>
 
-<h2>Araçlar</h2>
+<h2 id="araclar">Araçlar</h2>
 <p>Hepsi yalnızca okur, hiçbir şeyi değiştirmez.</p>
 <div class="table-wrap">
 <table>
@@ -119,7 +136,7 @@
 </table>
 </div>
 
-<h2>Okurken dikkat</h2>
+<h2 id="okurken-dikkat">Okurken dikkat</h2>
 <ul>
   <li><strong>Mealler nâşirindir.</strong> Eserlerdeki âyet ve hadis mealleri müellifin değil, sonradan eklenmiş tercümelerdir. Müellifin kendi izahı ("Yani, …") metnin parçasıdır.</li>
   <li><strong>Tercümeler:</strong> aslı Arapça eserlerin Türkçesi tercümedir, Kızıl İcaz'daki şerh Abdülmecid Nursî'nindir. Asistan bunları müellife mal etmemeye dikkat eder.</li>
@@ -131,7 +148,7 @@
 <p>Metinler aşağıdaki kaynaklardan, değiştirilmeden alınmıştır. Hizmetlerinden dolayı teşekkür ederiz.</p>
 <p><a href="https://www.erisale.com">e-Risale</a>, <a href="https://www.risaleoku.com">risaleoku.com</a> (Risale-i Nur Kütüphanesi), Keşif Yolculukları Risale-i Nur Eğitim Programı, <a href="https://www.nurpedia.org">nurpedia.org</a> ve <a href="https://tanzil.net">Tanzil Project</a>. Hadis kitapları, Arapça tefsirler ve klasik eserler <a href="https://openiti.org">OpenITI</a> sürümlerinden (CC BY-NC-SA 4.0), Elmalılı'nın tefsiri <a href="https://archive.org/details/ElmaliliKuranTefsiri">archive.org</a>'dan, hadis numaraları ve âlimlerin dereceleri <a href="https://github.com/fawazahmed0/hadith-api">Hadith API</a>'den. Telif tarihleri <a href="https://www.kastamonur.com/risale-i-nur-telif-tarihleri/">kastamonur.com</a>, <a href="https://risale.online/soru-cevap/risalelerin-telif-tarihleri">risale.online</a> ve eserlerin kendisinden alınmıştır.</p>
 
-<h2>Sorun giderme</h2>
+<h2 id="sorun-giderme">Sorun giderme</h2>
 <p>Kurulum sırasındaki sorunlar ve kurulumu sınayan soru her platformun sayfasında: <a href="/claude.html#kurulum-sorunlari">Claude</a>, <a href="/chatgpt.html#kurulum-sorunlari">ChatGPT</a>.</p>
 <ul>
   <li><strong>Asistan eklentiyi kullanmıyor:</strong> sohbette eklentinin açık olduğunu kontrol edin, sorunuzda "Risale-i Nur'dan" diye belirtin.</li>
@@ -142,8 +159,17 @@
 
 <h2 id="iletisim">İletişim</h2>
 <p>Risale MCP: gönüllü ve bağımsız bir projedir, herhangi bir yayınevi ya da cemaatin resmî hizmeti değildir. Soru, öneri ve hata bildirimi için <a href="mailto:destek@risalemcp.com">destek@risalemcp.com</a>.</p>
-
-<footer>Risale MCP: gönüllü ve bağımsız bir projedir, herhangi bir yayınevi ya da cemaatin resmî hizmeti değildir.<br><a href="/gizlilik.html">Gizlilik</a> · <a href="/kullanim-sartlari.html">Kullanım şartları</a> · <a href="/katki.html">Hata bildirin</a> · <a href="mailto:destek@risalemcp.com">destek@risalemcp.com</a> · <a href="https://ayinedar.org/">Âyinedâr</a>'ın eklentileri</footer>
+</div>
 </main>
+<!-- alt -->
+<footer class="alt-bilgi"><div class="ic">
+  <div class="ab-m"><a class="marka" href="/"><img class="ay-acik" src="/tasarim/simge/simge-acik.svg" alt="" width="30" height="30"><img class="ay-koyu" src="/tasarim/simge/simge-koyu.svg" alt="" width="30" height="30"><span class="ad">Âyinedâr</span><em class="etiket">Eklentiler</em></a>
+  <p>Âyinedâr'ın eklentileri: gönüllü ve bağımsız bir projedir, herhangi bir yayınevi ya da cemaatin resmî hizmeti değildir. Ücretsizdir, üyelik gerekmez.</p></div>
+  <div><p class="ab-bas">Eklentiler</p><a href="/risale.html">Risale-i Nur</a><a href="/hadis.html">Hadis</a><a href="/tefsir.html">Tefsir</a><a href="/klasik.html">Klasik Eserler</a></div>
+  <div><p class="ab-bas">Kurulum</p><a href="/claude.html">Claude</a><a href="/chatgpt.html">ChatGPT</a><a href="/belgeler.html">Belgeler</a><a href="/katki.html">Hata bildirin</a></div>
+  <div><p class="ab-bas">Âyinedâr</p><a href="https://ayinedar.org/">ayinedar.org</a><a href="https://chat.ayinedar.org/">Sohbet</a><a href="https://ayinedar.org/yenilikler.html">Yenilikler</a><a href="https://ayinedar.org/calismalar.html">Çalışmalar</a></div>
+  <div><p class="ab-bas">İletişim</p><a href="mailto:destek@risalemcp.com">destek@risalemcp.com</a><a href="/gizlilik.html">Gizlilik</a><a href="/kullanim-sartlari.html">Kullanım şartları</a></div>
+</div></footer>
+<!-- /alt -->
 </body>
 </html>
