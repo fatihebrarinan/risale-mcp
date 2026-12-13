@@ -227,6 +227,7 @@ uv run python -m risale_mcp.search_eval run words server sections  # değerlendi
 
 - Model bağlamlıdır: bir bölümün cümleleri birlikte gönderilir. Vektörün anahtarı metinden gelir (bölüm metninin özeti + cümlenin sırası): ayrıştırma bir bölümü değiştirirse yalnız onunki yeniden çıkarılır; `build` sonunda eksik sayısını bildirir. Vektörü olmayan cümle aranmaz (`unindexed_sentences`).
 - Sorgunun vektörü her aramada Voyage'dan alınır; anahtar ya da vektör yoksa araç açıklamalı hata verir, kelime aramasına yönlendirir.
+- Sunucunun belleği (B12): dizin cümle başına yalnız numpy dizileri tutar, kimlikleri isabet için veritabanından okur; kurulurken metin biriktirilmez. Süreç tefsirde ≈670 MB, klasikte ≈340, genelde ≈250. Sonucu değiştirmemesi gereken bir değişikliğin ölçüsü `tool_snapshot` (her profilde) ve `search_eval`'dir.
 
 ## Taksimat kontrol arayüzü
 

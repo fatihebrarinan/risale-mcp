@@ -3,8 +3,8 @@
 Kullanıcının kararları (2026-11-26, `PLANLAR.md` S13.17):
 
 - **Erişim ölçülerek seçildi** (`data/interim/sohbet/erisim-olcumu-20261126.md`): Risale sohbetin sürecinde kalır
-  (`sohbet.Chat`), öbürleri MCP sunucularından çağrılır. Süreç içi tefsir ≈1,26 GB tutuyor ve veri MCP servisleriyle
-  iki kez durur; makineler arası çağrı ≈90 ms ekler. Adres ayardandır (`SOHBET_<AD>_URL`, iç erişim adresiyle:
+  (`sohbet.Chat`), öbürleri MCP sunucularından çağrılır. Süreç içi tefsir ≈1,26 GB tutuyordu (B12'den sonra
+  ≈670 MB) ve veri MCP servisleriyle iki kez durur; makineler arası çağrı ≈90 ms ekler. Adres ayardandır (`SOHBET_<AD>_URL`, iç erişim adresiyle:
   `auth internal-key --new sohbet`, sınırsız ve girdisiz kayıtlı). Adres verilmemişse ve profilin veritabanı bu
   makinedeyse kütüphane süreç içinde açılır (yerel geliştirme, testler); ikisi de yoksa kütüphane yoktur.
   Hepsi ileride tek makineye taşınırsa yalnız adresler değişir.

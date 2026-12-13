@@ -20,7 +20,9 @@ geçerli kalır; yalnızca değişen ya da yeni birimlerin vektörü çıkarıl�
 
 Depo: `data/dist/kisisel/vectors/<model>.<variant>.npy` ve aynı adlı `.keys.json`. Vektörler float16 birim vektördür;
 sunucunun modeli (`SEARCH_MODEL`, `voyage-context-4`) ise 512 boyutlu int8 vektörleri sağlayıcıdan hazır alır
-(≈56 MB; değerlendirmede 1024 boyutlu float16 ile aynı isabet).
+(cümle başına 512 bayt: genel ≈66 MB, tefsir ≈405 MB; değerlendirmede 1024 boyutlu float16 ile aynı isabet).
+Sunucu depoyu yalnız okur (`VectorStore(lookup=False)`, anahtar sözlüğü kurulmaz); cümlelerin anahtarlarını
+`sentence_keys` metni bellekte biriktirmeden çıkarır, eşleme `semantic.py` başında (B12).
 Değerlendirme sorularının vektörleri aynı klasörde `queries.<model>.json`'da önbelleğe alınır.
 """
 
