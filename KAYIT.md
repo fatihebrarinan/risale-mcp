@@ -1402,6 +1402,20 @@ Ad uydurulmaz, karşılığı bulunmayan ad aslıyla kalır. Ayrıntı `ingilizc
   yayında beklenen fark çıkmamalı.
 - Denetim: testlerin tamamı 1179 geçti (yeni `tests/test_ingilizce_adlar.py`).
 
+**S13.20: İngilizce sayfada Risale'nin Türkçesi de çevrilir** (2026-12-14; kullanıcının isteği: "sohbet edilen dil
+türkçe değilse risale-i nur alıntılarına da diğer kaynaklara olduğu gibi yapay zeka tercümesi eklensin").
+- Cevabın içinde bu zaten oluyor: Türkçe olmayan cevapta Türkçe alıntının ardından "AI translation:" satırı talimatta
+  (S13.20 taraması, yayında `b617919`). Yerelde iki İngilizce soruda bütün Türkçe alıntılar tercümeli geldi.
+- Eksik Kaynaklar panelindeydi. "Translate" yalnız Arapça cümlelerde çıkıyordu. Şimdi İngilizce sayfada panelin her
+  cümlesi çevrilebilir (`tercume.translatable`): Risale'nin Türkçesi, Elmalılı. Seçimde Türkçe cümle varsa istem
+  `SYSTEM_EN_TURKISH`: Risale'nin dili, içindeki Arapça yerinde ve yalnız alıntılandığı kadar, yayımlanmış tercüme
+  ezberden yazılmaz. Önbellek, damga, günlük hak ve not aynı. Türkçe sayfa değişmedi (yalnız Arapça).
+- Rehberin İngilizce adımı ve iki gizlilik sayfası: İngilizce sayfada Türkçe cümlelerin metni de çeviri için
+  Anthropic'e gider.
+- `tercume cevir … --dil en` terminalden İngilizce tercüme. Sözler › Onbirinci Pencere'nin 4 cümlesi Haiku ile
+  1,7 sn, ≈0,0002 $.
+- Denetim: testlerin tamamı 1180 geçti.
+
 **B20 kapandı** (2026-12-13, kullanıcının kararı: önceki turlarla sunucu tarafındaki hatalar çok azaldı). Tur 1–2'de
 50 cevapta yanlış bilgi çıkmamıştı, "Yön" (2026-12-11) cevapların geliştirilmesini arka plana almıştı. Yeni tur
 gerekirse açılır. Turlardan bağımsız iki veri hatası "Sonra"ya ayrı madde oldu (İbn Kesîr'in Sîre'sindeki 13 başlık,

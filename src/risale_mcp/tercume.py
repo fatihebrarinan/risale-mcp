@@ -21,6 +21,10 @@ Kullanıcının kararları (2026-11-30, `PLANLAR.md` S21):
 
 - **İngilizce sayfa** (S13.20): tercüme İngilizceye yapılır (`SYSTEM_EN`), önbellekte ayrı istem sürümüyle
   (`version()`: "t1-en"), damgası "AI translation". Okuma platformu Türkçedir.
+- **İngilizce sayfada Türkçe metin de** (S13.20, kullanıcının isteği 2026-12-14: "Risale-i Nur alıntılarına da diğer
+  kaynaklara olduğu gibi yapay zekâ tercümesi"): panelin her cümlesi çevrilebilir (`translatable`), Risale'nin ve
+  Elmalılı'nın Türkçesi dahil. Seçimde Türkçe cümle varsa istem `SYSTEM_EN_TURKISH`'tir (Risale'nin dili, içindeki
+  Arapça ibareler, yayımlanmış tercüme ezberden yazılmaz). Türkçe sayfada yalnız Arapça cümleler.
 - **Model** `SOHBET_TERCUME_MODEL` (varsayılan `MODEL`, Haiku, düşük çaba). Düğme ne çevireceğini söyler; "Türkçesini
   gizle" kapatır.
 - **Okuma platformu:** isteği `read.`/`lab.ayinedar.org/api/tercume[/hazir]` → Caddy → sohbet servisinin
@@ -86,6 +90,12 @@ def arabic(text: str) -> bool:
     """Cümle çoğunlukla Arapça mı (Türkçe cümle içindeki Arapça parçanın meali zaten var: nâşirin meali)."""
     letters = [c for c in text if c.isalpha()]
     return bool(letters) and sum(1 for c in letters if _ARABIC.match(c)) / len(letters) >= 0.5
+
+
+def translatable(text: str) -> bool:
+    """Panelde çevrilebilir cümle: Türkçe sayfada Arapça olan, İngilizce sayfada her cümle (Türkçe metin de)."""
+    from risale_mcp import dil
+    return bool(text and text.strip()) and (dil.en() or arabic(text))
 
 
 def shown(text: str) -> str:
@@ -161,6 +171,32 @@ uncertain part. Never add text that is not there.
 Answer with the translations only, each on its own line starting with the sentence's number in square brackets, \
 in order: "[1] …", "[2] …". Write nothing else."""
 
+SYSTEM_EN_TURKISH = """\
+You translate passages into English for readers who do not know Turkish: mostly the Risale-i Nur of Bediüzzaman \
+Said Nursî, written in the Turkish of the late Ottoman and early Republican period, rich in Arabic and Persian \
+words, and some modern Turkish works on the Qur'an. A passage may also hold sentences in Arabic. The reader sees \
+your translation under each sentence, labelled as an AI translation, next to the original.
+
+- Translate every numbered sentence completely and faithfully, in order: do not summarize, skip, comment or explain. \
+Translate only the numbered sentences; the context around them is there only to help you understand them.
+- Translate afresh from the text. Never reproduce a published translation from memory.
+- Write plain, correct, present-day English that a careful reader can follow, keeping the course of the argument \
+(comparisons, objections and answers: "If you say …", "The answer: …") and the author's address to the reader \
+("O my soul!", "Know that …").
+- Where English needs a word the Turkish leaves implicit, add it in square brackets [ ].
+- Arabic inside a sentence (a verse, a hadith, a prayer, a phrase): translate it in its place, in quotation marks, \
+and only as far as the text quotes it: never complete a verse or a hadith from memory. A sentence wholly in Arabic \
+is translated the same way.
+- Names in a usual English form (Ibn 'Abbas, the Prophet Muhammad, peace be upon him). Key terms of the Risale-i \
+Nur in transliteration where English readers keep them (iman, tawhid, the Divine Names), with a short gloss in \
+parentheses only where a reader would otherwise not understand.
+- If a sentence is cut off, garbled or its reading uncertain, translate what is there and put "(?)" after the \
+uncertain part. Never add text that is not there.
+- Do not use semicolons.
+
+Answer with the translations only, each on its own line starting with the sentence's number in square brackets, \
+in order: "[1] …", "[2] …". Write nothing else."""
+
 NUMBERED = re.compile(r"^\s*\[(\d+)\]\s*", re.M)
 
 
@@ -186,12 +222,19 @@ def prompt(where: str, before: list[str], chosen: list[str], after: list[str]) -
     return "\n".join(lines).strip()
 
 
+def system(english: bool, chosen: list[str]) -> str:
+    """İstem: Türkçe sayfada `SYSTEM`; İngilizcede seçimde Türkçe cümle varsa `SYSTEM_EN_TURKISH`, yoksa `SYSTEM_EN`."""
+    if not english:
+        return SYSTEM
+    return SYSTEM_EN if all(arabic(t) for t in chosen) else SYSTEM_EN_TURKISH
+
+
 async def call_model(client, model: str, where: str, before: list[str], chosen: list[str], after: list[str],
                      english: bool = False):
     """Tek model çağrısı: (tercümeler, usage). Cevap numaralı satırlardır ("[1] …"); her numara bir kez ve sayı tam
     olmalı, yoksa `TranslationError` (cümleler kaymasın). Zorunlu araç çağrısı kullanılmaz: Sonnet 5.5 desteklemiyor."""
     response = await client.messages.create(
-        model=model, max_tokens=MAX_TOKENS, system=SYSTEM_EN if english else SYSTEM, output_config={"effort": EFFORT},
+        model=model, max_tokens=MAX_TOKENS, system=system(english, chosen), output_config={"effort": EFFORT},
         messages=[{"role": "user", "content": prompt(where, before, chosen, after)}])
     text = "".join(getattr(b, "text", "") for b in response.content if getattr(b, "type", None) == "text")
     marks = list(NUMBERED.finditer(text))
@@ -375,7 +418,7 @@ class Translator:
         """Panelin cümlelerinden önbellekte tercümesi olanlar (metnin özeti tutanlar): kimlik -> tercüme."""
         if lib not in LIBRARIES:
             return {}
-        rows = [s for s in sentences if s.get("id") and arabic(s.get("text") or "")]
+        rows = [s for s in sentences if s.get("id") and translatable(s.get("text") or "")]
         found = self.stored(lib, [s["id"] for s in rows])
         return {s["id"]: shown(found[s["id"]][1]) for s in rows
                 if s["id"] in found and found[s["id"]][0] == digest(s["text"])}
@@ -399,9 +442,9 @@ class Translator:
         if not all(i in order for i in ids):
             raise TranslationError(_L("Seçilen cümleler bu yerde bulunamadı.", "The selected sentences were not found in this place."))
         wanted = set(ids)
-        chosen = [s for s in sentences if s["id"] in wanted and arabic(s["text"])]
+        chosen = [s for s in sentences if s["id"] in wanted and translatable(s["text"])]
         if not chosen:
-            raise TranslationError(_L("Seçilen yerde Arapça cümle yok.", "There is no Arabic sentence in the selection."))
+            raise TranslationError(_L("Seçilen yerde Arapça cümle yok.", "There is no sentence to translate in the selection."))
         lo, hi = order.index(chosen[0]["id"]), order.index(chosen[-1]["id"])
         if passage.get("scattered"):
             lo, hi = 0, len(sentences) - 1          # dağınık seçimde bağlam yok
@@ -489,11 +532,11 @@ async def _once(chat, model: str, lib: str, ids: list[str]) -> dict:
     lo, hi = order.index(ids[0]), order.index(ids[-1])
     if len(ids) == 2 and lo < hi:               # ölçü setinde iki kimlik aralığın iki ucudur
         ids = order[lo:hi + 1]
-    chosen = [s for s in sentences if s["id"] in set(ids) and arabic(s["text"])]
+    chosen = [s for s in sentences if s["id"] in set(ids) and translatable(s["text"])]
     start = time.time()
     texts, usage = await call_model(chat.client_for(model), model, passage.get("section_ref") or "",
                                     [s["text"] for s in sentences[:lo]], [s["text"] for s in chosen],
-                                    [s["text"] for s in sentences[hi + 1:]])
+                                    [s["text"] for s in sentences[hi + 1:]], english=version().endswith("-en"))
     return {"section_ref": passage.get("section_ref"), "sentences": chosen, "texts": texts,
             "cost": cost(model, usage), "seconds": round(time.time() - start, 1)}
 
@@ -562,12 +605,15 @@ def main(argv: list[str] | None = None) -> None:
     one.add_argument("lib", choices=LIBRARIES)
     one.add_argument("ids", nargs="+")
     one.add_argument("--model")
+    one.add_argument("--dil", choices=("tr", "en"), default="tr", help="sayfanın dili (en: İngilizceye, Türkçe metin de)")
     olc = sub.add_parser("olc", help="ölçü seti, modeller yan yana (S21.4)")
     olc.add_argument("--set", type=Path, default=SET)
     olc.add_argument("--model", default="claude-haiku-5-5,claude-sonnet-5-5")
     olc.add_argument("--paralel", type=int, default=4)
     args = p.parse_args(argv)
     if args.cmd == "cevir":
+        from risale_mcp import dil
+        dil.LANG.set(args.dil)
         chat = _chat()
         r = asyncio.run(_once(chat, args.model or chat.settings.model, args.lib, args.ids))
         print(r["section_ref"])
