@@ -27,11 +27,13 @@ from dataclasses import dataclass, field
 from functools import lru_cache
 
 from risale_mcp import paths
+from risale_mcp.dil import L
 
 PREFIX = "kuran:"
 IDENT = re.compile(r"^kuran:(\d{1,3}):(\d{1,3})(?:[-–](\d{1,3}))?$")
 MAX_AYAHS = 8
 TITLE = "Kur'ân-ı Kerîm"
+TITLE_EN = "The Qur'an"          # S13.20: İngilizce sayfada
 MEAL = "Türkiye Diyanet Vakfı meali"
 TURK = paths.DATA_DIR / "library" / "kuran" / "turk.json"
 SOURCE_TURK = "Türk hattı: risaleoku.com · meal: Türkiye Diyanet Vakfı (Tanzil)"
@@ -132,7 +134,7 @@ def block(v: Verses, number: int | None, lang: str = "tr") -> str:
 
 
 def source(v: Verses, number: int) -> dict:
-    return {"n": number, "id": v.id, "cite_as": v.ref, "library": "kuran", "library_title": TITLE,
+    return {"n": number, "id": v.id, "cite_as": v.ref, "library": "kuran", "library_title": L(TITLE, TITLE_EN),
             "source_name": v.source_name}
 
 
@@ -213,5 +215,5 @@ def passage(conn, ident: str) -> dict:
         sentences.append({"id": f"{PREFIX}{v.sura}:{n}", "text": f"{text} ﴿{str(n).translate(DIGITS)}﴾",
                           "target": True, "refs": [{"line": line}] if line else []})
     sizes = dict(conn.execute("SELECT number, ayahs FROM quran_suras").fetchall())
-    return {"section_ref": f"{TITLE} › {v.ref}", "sentences": sentences,
+    return {"section_ref": f"{L(TITLE, TITLE_EN)} › {v.ref}", "sentences": sentences,
             "more_before": v.start > 1 or v.sura > 1, "more_after": v.end < sizes[v.sura] or v.sura < 114}

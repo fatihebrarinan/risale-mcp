@@ -508,3 +508,17 @@ def test_own_prefix_is_stripped():
     assert own_ids("tefsir", {"sources": [{"id": "tefsir:razi/2/255/p001", "quote": "x"}]}) == \
         {"sources": [{"id": "razi/2/255/p001", "quote": "x"}]}
     assert own_ids("tefsir", {"id": "hadis:bukhari/3"}) == {"id": "hadis:bukhari/3"}     # başkasınınki kalır
+
+
+def test_foreign_cite_gets_the_answer_language_before_it_is_verified():
+    """S13.20: öbür kütüphanenin `cite`'ı cevabın diliyle çağrılır (dil önceden denetimden sonra belirleniyordu)."""
+    seen = []
+
+    def foreign(lib, items, lang="tr"):
+        seen.append(lang)
+        return [{"id": i["id"], "cite_as": f"{lib} {i['id']} ({lang})", "verified": True} for i in items]
+    text = ("Faith grows when it is watered, and this is said plainly in the book of the report below.\n\n"
+            "> \"إنما الأعمال بالنيات\" [[hadis:bukhari/1]]\n\nAI translation: \"Actions are by intentions.\"")
+    checked = sohbet.check(FakeChecker(), text, foreign=foreign)
+    assert seen and set(seen) == {"en"}
+    assert any("(en)" in (s.get("cite_as") or "") for s in checked.sources)

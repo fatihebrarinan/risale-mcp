@@ -238,7 +238,10 @@ phone, few of them specialists. Write plain, present-day prose in the reader's l
 quotation matters to the point, explain it briefly in your own words.
 - Language: write the whole answer, headings included, in the language of the reader's latest question (a question \
 in Turkish gets a Turkish answer), even though the tool results and these instructions are in English. Quotations \
-stay exactly as returned, in their own language: never translate a quotation. In a Turkish answer write no \
+stay exactly as returned, in their own language: never translate inside a quotation. In an answer not in \
+Turkish, after a quotation in Turkish give your own translation into the answer's language on a separate line, \
+labelled as in the Arabic case ("AI translation:" in English), never inside the quotation and never with a mark. \
+In a Turkish answer write no \
 English words (Arapça, not Arabic); the translation get_ayah gives is the "Türkiye Diyanet Vakfı meali", always in \
 full, never "Diyanet meali". A question whose language is unclear (only a name or a term, such as "Mevlânâ" or \
 "haşir") is answered in the page's language, Turkish.
@@ -290,7 +293,10 @@ phone, few of them specialists. Write plain, present-day prose in the reader's l
 quotation matters to the point, explain it briefly in your own words.
 - Language: write the whole answer, headings included, in the language of the reader's latest question (a question \
 in Turkish gets a Turkish answer), even though the tool results and these instructions are in English. Quotations \
-stay exactly as returned, in their own language: never translate a quotation. In a Turkish answer write no \
+stay exactly as returned, in their own language: never translate inside a quotation. In an answer not in \
+Turkish, after a quotation in Turkish give your own translation into the answer's language on a separate line, \
+labelled as in the Arabic case ("AI translation:" in English), never inside the quotation and never with a mark. \
+In a Turkish answer write no \
 English words (Arapça, not Arabic); the translation get_ayah gives is the "Türkiye Diyanet Vakfı meali", always in \
 full, never "Diyanet meali". A question whose language is unclear (only a name or a term, such as "Mevlânâ" or \
 "haşir") is answered in the page's language, Turkish.
@@ -707,15 +713,17 @@ def check(checker, text: str, read: frozenset[str] | set[str] = frozenset(), for
     found = [(_risale_id(ident), quote, span) for ident, quote, span in marks(text)]
     if foreign is not None and foreign_read:
         found = [(_prefix_foreign(checker, ident, foreign_read), quote, span) for ident, quote, span in found]
-    outside = _verify_foreign(found, foreign)        # (kütüphane, kimlik, alıntı) -> kayıt
-    edits: dict[int, list[tuple[str, str]]] = {}     # S13.16 (c): onarılan alıntının cevaptaki sözleri
-    checker.refresh()
     # K12.1 (B18, 2026-12-06): Türkçe olmayan cevapta kaynakça satırlarının kalıp sözleri okuyucunun dilinde
-    # (`cite_dili`); K29.2: âyetin altına meal yalnız okuyucunun dilinde meal varsa (bugün yalnız Türkçe) konur
+    # (`cite_dili`); K29.2: âyetin altına meal yalnız okuyucunun dilinde meal varsa (bugün yalnız Türkçe) konur.
+    # S13.20: dil öbür kütüphanelerin denetiminden önce belirlenir (sonra belirleniyordu: İngilizce cevapta hadis,
+    # tefsir ve klasik satırları Türkçe geliyordu)
     lang = cite_dili.detect(text)
     if foreign is not None and lang != "tr":
         base_foreign = foreign
         foreign = lambda kutuphane, items: base_foreign(kutuphane, items, lang)     # noqa: E731
+    outside = _verify_foreign(found, foreign)        # (kütüphane, kimlik, alıntı) -> kayıt
+    edits: dict[int, list[tuple[str, str]]] = {}     # S13.16 (c): onarılan alıntının cevaptaki sözleri
+    checker.refresh()
     nodes = getattr(checker, "nodes", {})
     sections: set[str] = set()         # bölüm atfı: alıntısız ya da alıntısı bölümün başlığı olan bölüm kimliği
     resolved = []                      # (yeni kimlik ya da None: silinir, alıntı, doğrulandı mı, yer)
@@ -831,7 +839,7 @@ def check(checker, text: str, read: frozenset[str] | set[str] = frozenset(), for
                            and (q == (quotes.get(key) or [None])[0])), None) or {}
             from risale_mcp.kutuphaneler import KUTUPHANELER
             source = {"n": keys[key], "id": key[0], "cite_as": record.get("cite_as"), "library": where[0],
-                      "library_title": KUTUPHANELER[where[0]].title}
+                      "library_title": library_title(where[0])}
             if record.get("source_name"):
                 source["source_name"] = record["source_name"]
             if record.get("section"):
@@ -2811,7 +2819,7 @@ class Chat:
                 return None
             from risale_mcp.kutuphaneler import KUTUPHANELER
             source = {"id": f"{where[0]}:{where[1]}", "cite_as": record["cite_as"], "library": where[0],
-                      "library_title": KUTUPHANELER[where[0]].title}
+                      "library_title": library_title(where[0])}
             if record.get("source_name"):
                 source["source_name"] = record["source_name"]
             if record.get("section"):
@@ -3169,9 +3177,12 @@ def scope_note(calls: list, sources: list[dict], history: list[dict] | None = No
     if full:
         lines.append(L("- **Okunanlar:** ", "- **Read:** ") + "; ".join(full[:SCOPE_ITEMS])
                      + (" …" if len(full) > SCOPE_ITEMS else ""))
-    flags = [L(f"{len(partial)} yer kısmen okundu", f"{len(partial)} places partly read") if partial else "",
-             L(f"{len(pending)} gönderme okunmadı", f"{len(pending)} references not read") if pending else "",
-             L(f"{len(unread)} yer okunmadan", f"{len(unread)} places not read") if unread else ""]
+    def en(n: int, one: str, many: str) -> str:
+        return f"{n} {one if n == 1 else many}"
+    flags = [L(f"{len(partial)} yer kısmen okundu", en(len(partial), "place", "places") + " partly read") if partial else "",
+             L(f"{len(pending)} gönderme okunmadı", en(len(pending), "reference", "references") + " not read")
+             if pending else "",
+             L(f"{len(unread)} yer okunmadan", en(len(unread), "place", "places") + " not read") if unread else ""]
     summary = ", ".join(f for f in flags if f) or L("dayanılan yerler okundu", "the places relied on were read")
     return f":::ek {L(SCOPE_TITLE, SCOPE_TITLE_EN)}: {summary}\n" + "\n".join(lines) + "\n:::"
 
@@ -3812,6 +3823,12 @@ def page(config: Config, email: str, libraries: list[dict] | None = None, genera
         out = (out.replace('<meta name="robots" content="noindex">', meta + sohbet_hesap.seo_head(config), 1)
                .replace(page_title, f"<title>{_html.escape(title)}</title>", 1))
     return out
+
+
+def library_title(kutuphane: str) -> str:
+    """Kaynaklar panelinde kütüphanenin adı, sayfanın dilinde (S13.20)."""
+    from risale_mcp.kutuphaneler import KUTUPHANELER, LIBRARY_EN
+    return L(KUTUPHANELER[kutuphane].title, LIBRARY_EN[kutuphane][0])
 
 
 def _example_file(general: bool) -> str:
@@ -4572,6 +4589,8 @@ def main(argv: list[str] | None = None) -> None:
     p.add_argument("--soru", default=EXAMPLE_QUESTION)
     p.add_argument("--cikti", type=Path, default=None, help="başka dosyaya yaz (birkaç cevap üretip seçmek için)")
     p.add_argument("--kutuphane", default="", help="öbür kütüphaneler, virgülle: tefsir,hadis,klasik (S14.5)")
+    p.add_argument("--dil", choices=("tr", "en"), default="tr",
+                   help="S13.20: sayfanın dili (adımlar ve ekler o dilde; en: ornek-konusma[-genel]-en.json)")
     p = sub.add_parser("olc", help="altın soruları bu servisle sor; varsayılan: Risale'nin 29 sorusu. Model ve "
                                     "düşünme düzeyi SOHBET_MODEL, SOHBET_EFFORT")
     p.add_argument("ids", nargs="*")
@@ -4638,6 +4657,10 @@ def main(argv: list[str] | None = None) -> None:
                   f"okuma {tally.cache_read}), çıktı {tally.output}, ≈{tally.cost:.4f} $, {time.time() - start:.1f} sn")
         asyncio.run(run())
     elif args.command == "ornek":
+        from risale_mcp import dil
+        dil.LANG.set(args.dil)
+        if args.cikti is None and args.dil == "en":
+            args.cikti = ASSETS / _example_file(os.environ.get("SOHBET_GENEL", "") not in ("", "0"))
         asyncio.run(make_example(Chat(_library(), _client(), config, settings), args.soru, args.cikti,
                                  tuple(x for x in args.kutuphane.split(",") if x)))
     elif args.command == "dene":

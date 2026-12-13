@@ -98,7 +98,10 @@ def test_chat_page_in_english():
             assert '<html lang="en">' in page and "⟦" not in page
             shown = re.sub(r'"base": "[^"]*"', "", _html.unescape(page))     # kipin iç anahtarı (Türkçe kalır)
             assert not turkish_words(shown), turkish_words(shown)
-            assert 'data-ornek="0"' in page          # İngilizce örnek konuşma henüz yok: rehber ve örnek gizli
+            exists = (sohbet.ASSETS / sohbet._example_file(general)).exists()   # yoksa rehber ve örnek gizli
+            assert f'data-ornek="{int(exists)}"' in page
+            if exists:
+                assert 'data-ornek-baslik="How does a person strengthen their faith?"' in page
         titles = {k["id"]: k for k in kipler.public(True)}
         assert titles["tarama"]["title"] == "Topic survey" and titles["tarama"]["base"] == "Konu taraması"
         assert titles["ayet"]["answered"] == "Answered as a verse study"
