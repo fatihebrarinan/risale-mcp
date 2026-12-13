@@ -70,7 +70,6 @@ Sistem yalnız Risale-i Nur için değildir; hadis, tefsir ve klasik eserler de 
 | `hadis` | Hadis kitapları, dereceler | Kur'ân; rivayetin Risale'deki yerleri (kimlik ve atıf) |
 | `tefsir` | Müfessirlerin eserleri | Kur'ân; bir âyette önce Risale'nin bağları (eksen), kimlik ve atıfla |
 | `klasik` | Belâgat, kelâm, tasavvuf, siyer, fıkıh eserleri | Kur'ân; Risale'nin eseri andığı yerler (atıfla) |
-| `erisale`, `yeniasya` (ortak derlemler; tasarlandı, uygulanmadı: `PLANLAR.md` › "Ortak derlemler") | Yalnız o ortağın metni | Kur'ân |
 | `kisisel` (yerel) | Hepsi | — |
 
 Tam deneyim için kullanıcı birden çok eklenti ekler; talimat ve kurulum sayfası bunu söyler. Hepsini tek bağlayıcıda toplayan çatı sunucusu kurulmaz (araç listesi ve talimatlar sulanır, lisanslar karışır).

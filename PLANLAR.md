@@ -8,44 +8,18 @@ Projenin bütün planları, sırası, bekleyen ve dondurulan işleri bu belgeded
 - Bir işin ayrıntılı planı gerekirse `docs/` altında ayrı belge olabilir, ama durumu ve sırası burada tutulur.
   `docs/` altındaki eski plan belgeleri (`tefsir-altyapi-plani.md`, `tefsir-pilot-degerlendirme.md`,
   `tercume-programi.md`, `mvp-kitaplar.md`, `bag-altyapisi-plani.md`, `hadis-plani.md`…) ayrıntı ve geçmiştir.
-- İşler kimlikle anılır ("Adlandırma"). Biten iş **aynı değişiklikte** "Biten" bölümüne tek satır olarak taşınır,
-  ayrıntısı `KAYIT.md` › "Kimlikli işler"e ya da belgesine gider; "Sıradaki"de yalnız tablodaki işlerin ayrıntısı durur.
-  `tests/test_planlar.py` bunu denetler (ayrıntısı tabloda olmayan iş, hem "Biten"de hem "Sıradaki"de duran iş,
+- İşler kimlikle anılır ("Adlandırma"). Biten iş **aynı değişiklikte** buradan çıkar: `KAYIT.md` › "Biten işler"e
+  tek satır iner, ayrıntısı `KAYIT.md` › "Kimlikli işler"e ya da belgesine gider (2026-12-14'e kadar "Biten" bu
+  belgedeydi); "Sıradaki"de yalnız tablodaki işlerin ayrıntısı durur.
+  `tests/test_planlar.py` bunu denetler (ayrıntısı tabloda olmayan iş, hem KAYIT'ın "Biten"inde hem "Sıradaki"de duran iş,
   "Son verilen kimlikler"i aşan kimlik).
 
-## Yön (kullanıcının kararları, 2026-11-09)
+## Yön
 
-MVP bitti (2026-11-07): risale, hadis ve tefsir bağdaştırıcıları yayında, cevapların doğruluğu iyi. Sonraki yol
-konuşuldu:
+Projenin gidişatı üzerine güncel kararlar. Geçersiz olan ya da bir işe inen karar tarihiyle `KAYIT.md` ›
+"Yönün eski kararları"na taşınır (kullanıcının kararı, 2026-12-14).
 
-1. **Okumayla kurulan ve denetlenen bağlar donduruldu.** Geri dönüt: bağdaştırıcıyı kullanan model, eserler
-   arasındaki ilişkiyi metin önündeyken sohbet sırasında zaten kuruyor; bu MCP'lerin varlık sebebi de bu. İlişkiyi
-   önceden kaydetmek ancak onu denetleyecek bir heyet varsa değer taşır, o heyet yok. Mekanik bağlar (âyet birimi,
-   tefsirdeki Kur'ân alıntısı, Risale'nin hadislerinin lafzı, âyet ilişkileri) birer dizindir, model onları sohbette
-   kuramaz: kalır ve yenilenir.
-2. **Tercüme programı donduruldu.** İzinler parça parça gelir, her tercüme ayrıştırma, hizalama ve kaynak ister;
-   emeğin karşılığı az. Modelin tercümesi "Yapay zekâ tercümesi" damgasıyla verilir (bugünkü kural). Talimata
-   "tercümeyi internette ara" konmaz (web'den gelen söz kütüphanenin bulgusu gibi sunuluyordu, 2026-11-09 10.59
-   sohbeti); kullanıcı yayımlanmış tercümeyi açıkça sorarsa model web'e bakabilir, bulduğunu yayıncısıyla ve
-   Kaynaklar'ın dışında verir. Diyanet izin vermedi (2026-11-12, "Bekleyen"den kapandı): Kur'an Yolu yok, Diyanet İşleri meali
-   çıkarıldı (B6); Elmalılı asıl metninden (E6).
-3. **Planlar tek belgede:** bu belge.
-4. **Eser ekleme ölçütü** (aşağıda E2): her tavsiye edilen eser eklenmez; ölçütle seçilir.
-5. **Kendi model ve üyelik:** konuşuldu, karar yok (aşağıda "Fikirler").
-
-**Yön (kullanıcının kararı, 2026-11-21; 2026-11-21'de düzeltildi):** taslak işinin **geliştirme aşaması bitti**:
-kullanıcının sorusu ("yapay zekâ neyi yapabilir, neyi yapamaz, İşârât'ın bir mislini yazabilir mi?") cevabını buldu.
-Çalışma temposu aynı kalır; değişen yalnız taslak hattının geliştirilmemesi. (1) D5 Max planı süresince sürer
-(Max 2026-12-14'te biter, bir haftalık kullanım sıfırlama hakkı var), Bakara biterse ne âlâ. (2) Odak: MCP
-sunucularının iyileşmesi, taslakların ve sunucuların insanlara, özellikle ehil ve tefsirle ilgilenenlere ulaşması
-(S8 sonuç yazısı ile başlar). (3) Max'tan sonra Pro plana dönülür: **ondan önce taslak sunucusundaki D5 kuyruğu
-durdurulur** (aynı aboneliği kullanır, Pro kotasını yer). (4) Taslak usulünün değişmesi ve vecih haritası
-"Fikirler"de.
-**2026-12-01'de geri alındı** (kullanıcının kararı): "taslak hattı geliştirilebilir, hatta geliştirmeliyiz; zaten bunun
-için yaptık." Hattın genellenmesi, kısa sûrelerin usul kararı ve denemeler "Sonra"nın başında; odak şimdilik
-Âyinedâr'da. (1)'in Bakara'sı bitti (2026-11-30), (3)'ün kuyruğu kendisi durdu.
-
-**Yön (kullanıcının kararı, 2026-12-11): öne erişilebilirlik ve tanıtım.** B20'nin ilk iki turunda ciddi hata
+**Öne erişilebilirlik ve tanıtım** (kullanıcının kararı, 2026-12-11). B20'nin ilk iki turunda ciddi hata
 çıkmadı, kullanıcının kendi soruları (fıkıh dahil) iyi cevaplandı. Cevapların geliştirilmesi arka plana alınır, öne
 okuyucuya ulaşmak geçer: kullanıcı sayısı çok az (son 30 günde 27 kullanıcı, soru sormuş 25 hesabın 19'u yalnız bir
 gün geldi). Tanıtımın bir kısmı kullanıcının kardeşinde (Âyinedâr'ın Instagram hesabı, gönderi ve reklam). Model
@@ -80,7 +54,7 @@ Sıra kullanıcının kararıdır. Sıranın ve "Sıradaki"nin tarihli geçmiş 
 
 **Şimdi** (kullanıcının kararları, 2026-11-19, 2026-11-27 ve 2026-11-30): yalnız dört başlık, bu sırayla:
 **Şu an** (önde olan tek iş, en çok dört satır), **Kullanıcıdan beklenen**, **Tarihli hatırlatmalar**, **Kendi kendine
-süren**. Biten adım buraya yazılmaz ("Son adım", "Önceki adım" yok): "Biten"e tek satır, ayrıntısı `KAYIT.md`'ye.
+süren**. Biten adım buraya yazılmaz ("Son adım", "Önceki adım" yok): `KAYIT.md` › "Biten işler"e tek satır, ayrıntısı da `KAYIT.md`'ye.
 Haber ve kararlar ilgili işin maddesine ya da "Bekleyen"e yazılır. `tests/test_planlar.py` denetler. Eski notlar
 `KAYIT.md` › "Sıradaki'nin notları".
 - **Şu an:** S13.20 ve B12 kapandı (2026-12-14). Önde iş yok, E8 "Sonra"da.
@@ -100,7 +74,7 @@ Haber ve kararlar ilgili işin maddesine ya da "Bekleyen"e yazılır. `tests/tes
 | S4.7 | Claude dizini: eklenti (plugin) "Risale-i Nur Library" 1.0.1 gönderildi (2026-11-23; depo `fatihebrarinan/risale-library-plugin` `54ebcd6`, yazar "Nur Hadimleri"). Taramadan geçti (≈2026-11-25), yayın isteği gönderildi (2026-11-30), **henüz yayında değil** (kullanıcı, 2026-12-13). Dört bağdaştırıcı ayrı ayrı dizinde (S28.9'da kurulum sayfaları buna göre). Yayına girince: Claude kurulum sayfalarına (`site/claude.html`, `en/`) eklentiyi tek seferde kurma yolu eklenir | Anthropic | |
 | A5.6 | `count_places`'i (iç sayım aracı: kelimenin geçtiği yerler, tefsirde âyete toplanmış) herkese açmak. Bugün yalnız sohbetin iç erişimiyle çağrılır, hiçbir araç listesinde yok (`server.INTERNAL_TOOLS`). Dizin başvuruları sonuçlanınca bakılır: yayımlanmış listelemenin araç listesi değişince yeniden inceleme gerekebilir. Açılırsa model de "bu kavram bu eserde en çok nerede" sorusunu sayfa sayfa aramadan cevaplar (konu taraması skill'i, MCP kullanıcıları); açıklaması İngilizce yazılır, tool_snapshot beklenen farkıyla | Anthropic, OpenAI (dizin kararları) | |
 
-Kapananlar (2026-11-12): E4 Kızıl İcaz'ın Türkçesi (gerek yok, "Biten"); Diyanet (izin yok, "Biten"); Osmanlıcanın
+Kapananlar (2026-11-12): E4 Kızıl İcaz'ın Türkçesi (gerek yok, `KAYIT.md` › "Biten işler"); Diyanet (izin yok, orada); Osmanlıcanın
 kaynağı (A2'nin ön şartı değil).
 
 ## Sonra (sırası belli değil; sıraya girince kimlik alır)
@@ -306,7 +280,7 @@ Kod, veri ve belgeler yerinde durur; ileride bir heyet çıkarsa altyapı hazır
   olunca gereği kalmadı; Risale'den bugüne hata çıkmadı, çıkarsa kullanıcı bildirir. Kuyruktaki tek şüphe B4'te.
 - **A3 Kaynak seçimi** (Aşama 13.3): şu an gerekmiyor.
 
-2026-11-09:
+2026-11-09 (kullanıcının kararı; gerekçesi `KAYIT.md` › "Yönün eski kararları"):
 
 - **Okumayla kurulan ve denetlenen bağlar:** denetçi daveti (Y0.2), aday bağ durumu (Y1.3), denetim arayüzü (Y1.4),
   âyet dosyaları (Y1.8), katkı altyapısı (Y3: OAuth'lu katkı bağdaştırıcısı, `propose_link`, kuyruk), katkılar ve
@@ -382,9 +356,6 @@ Kod, veri ve belgeler yerinde durur; ileride bir heyet çıkarsa altyapı hazır
   Konuşulan yol: ilk basamak sohbette Arapça alıntıya "kelime kelime açıkla" (model, "Yapay zekâ tercümesi" damgalı;
   S13.19.2'nin yanında); asıl sözlük Kur'ân kelimelerinde kök (Quranic Arabic Corpus, lisansı okunur), el-Müfredât ve
   Lane's Lexicon (telifsiz, İngilizce); Risale'nin Kur'ân dışı Arapçası sonra (morfoloji aracı gerekir).
-- **Ortak derlemler** (e-Risale, Yeni Asya; "Sonra"dan taşındı, kullanıcının kararı, 2026-11-22): e-Risale kendi MCP
-  sunucusunu yazmış, ortak çalışmak istemeyebilir; Yeni Asya'nın ihtiyaçları kullanıcının onlarla konuşmasıyla
-  belirlenir. Tasarım aşağıda ("Ortak derlemler").
 - **Taslak usulünün hedeflere göre değişmesi ve vecih haritası** (kullanıcının kararı, 2026-11-21: "Fikirler kısmında
   kalsın"; şimdi istekli değil). D5.1'in okumasından: model bulmada ve dizmede güçlü (Risale dersi, nazım nükteleri),
   tartmada zayıf (34'te «kâne» tek müfessirden). Fikir: taslak müfessirlerin ayrıldığı yerde tercih yapmak yerine
@@ -410,7 +381,7 @@ Kod, veri ve belgeler yerinde durur; ileride bir heyet çıkarsa altyapı hazır
   API maliyeti (altın soru çalıştırmalarından ölçülebilir: M6'da soru başına ≈0,31 $). Asıl engel izinler: risaleoku
   "kazanç olmaması", OpenITI CC BY-NC-SA, Tanzil'in Diyanet mealleri ticari olmayan kullanım; ücretli üyelik bunlarla
   çatışır, önce her kaynaktan yeni izin gerekir. Öneri: düşünülecekse ücretsiz ve bağış destekli, kaynaklara sorarak.
-  **2026-11-25: S12 oldu** (ücretsiz sohbet sayfası, model eğitimi yok; "Biten").
+  **2026-11-25: S12 oldu** (ücretsiz sohbet sayfası, model eğitimi yok; `KAYIT.md` › "Biten işler").
 
 - **E3 Sorularla Risale (öneri, 2026-11-09; 2026-11-22'de "Sonra"dan buraya):** İzin e-postası gönderilmedi. Modelin Risale'yi okurken web'deki kaynaklara (Sorularla Risale) bakması
   önerildi. Kullanıcı web aramasına sıcak bakmıyor (belirsizlik, kanıtsızlık). Doğru yol web araması değil, izin
@@ -438,291 +409,3 @@ Kod, veri ve belgeler yerinde durur; ileride bir heyet çıkarsa altyapı hazır
   genişletilmişi; kazancı atlanan kelimenin görünmesi ve mütehassısın i'râbı hücre hücre denetlemesi. Çizelge ara
   çıktıdır, taslak değil. D2'ye katılmaz (orada değişen yalnız eserler); D3'te ya da ayrı değişke olarak denenir.
   Ölçüt: çizelgeyle V3 gizlenen metnin nüktelerinden daha çoğunu yakalıyor mu.
-## Biten (özet)
-
-- B12 Anlamsal dizini sıkıştırmak (2026-12-14, yayında `f4a449f`): sunucuların belleği tefsir 1,76 → 0,67 GB, klasik
-  822 → 343 MB, risale 378 → 250 MB; anlamsal arama 4–6 kat hızlı; araç çıktıları aynı. Ayrıntı `KAYIT.md` › B12.
-- S13.20 İngilizce arayüz (2026-12-13, yayında `4b29195`): sohbet `chat.ayinedar.org/en/` (dil çerezi, sayfa, hesap,
-  e-posta, sunucunun metinleri, tercüme, 107 İngilizce örnek soru), `en/about`, kütüphane sayfası
-  `ayinedar.org/en/library.html`; Arapçası E8'in yanında ayrı iş. Ekleri (2026-12-14, kapandı): dil tarayıcıdan
-  (sohbet ve siteler, seçim `ayinedar.org`'da ortak çerezde), İngilizce kaynakçada eser ve bölüm adları (Vahide),
-  İngilizce panelde Risale'nin tercümesi, yeni İngilizce örnek konuşma, araç kaydında İngilizce `cite`. Tefsirlerin
-  İngilizce kaynakçasında sûre ve âyet adları gerekmedi (kullanıcının kararı). Ayrıntı `KAYIT.md`.
-
-- B20 DeepSeek ile okuma turları (2026-12-13, kullanıcının kararıyla kapandı): Tur 1–2 (2026-12-07, 50 cevap,
-  yanlış bilgi yok) yeterli görüldü, yeni tur gerekirse açılır. İki veri hatası "Sonra"ya, bilinen kusurlar
-  kullanımdan öğrenmeye. Ayrıntı `KAYIT.md` › B20.
-- S28 Sitelerin baştan yenilenmesi (2026-12-13, kullanıcının kararıyla kapandı): logo, palet, yazı tipleri, ortak tasarım
-  sistemi, simgeler, iki sitenin ve sohbetin yeni görünümü, eklentiler sitesi, son olarak dizin duyurusu. Kalan ve
-  başka işe bağlı olanlar maddesinde (S28.10). Ayrıntı `KAYIT.md` › S28.1–S28.10.
-- S4.1 ve S4.3 Dizinler (kullanıcı bildirdi, 2026-12-13): OpenAI'de Classical Islamic Library de kabul edildi, Claude'da
-  Risale-i Nur Library kabul edildi; dört eklenti iki dizinde de listede. Ayrıntı `docs/s4-dizin-basvurulari.md`.
-- S13.19.6 Cevabın uzunluğu (2026-12-12, yayında 65e1e23 ve 2b7a418, `sohbet`): sayfada herkese `Özlü · Ayrıntılı`,
-  varsayılan özlü ("kısa" denmez); özlü cevap sorunun önünde sayısız bir not ve açık düşünme (26 genel soruda 68 →
-  38,5 sn, cevap yarıya, 12 soruda iyi cevap 10'a karşı 9). Tur sınırı, ön arama ve kapalı düşünme denendi, bırakıldı
-  (kapalı düşünmede okuma hataları iki kat). D17.6 ve S23.2'nin hesap seçicisi kalktı, hız için barındırıcı
-  "Fikirler"de. Ayrıntı `KAYIT.md` › S13.19.6.
-- B22 Sohbette ve sitelerde küçük düzeltmeler (2026-12-11, yayında a244925 ve 9c24a38, `risale-kod`): Vakıf meali
-  okunur, sepyanın gri metni AA'nın üstünde, connect.'in simgesi Âyinedâr'ın, JSON-LD'de yayıncı Âyinedâr, sayılar
-  işaretle; Instagram hesabı (`ayinedar.ai`) alt bilgilerde, paylaş menüsünden Instagram kartı kalktı, telefonda
-  "Aradığınızı buldunuz mu?" düğmeleri tek satırda; `isarat-usul/`'de ilk alıntının kaynağı geri geldi. Ayrıntı
-  `KAYIT.md` › B22.
-- S27 Kütüphane sayfası (2026-12-11, yayında fd3f957, `yayin.sh site`): `ayinedar.org/kutuphane.html`, `site-uret.py` profillerin
-  veritabanlarından ve katalogdan üretir (Risale gruplarıyla, Kur'ân, tefsir vefat sırasıyla, hadis rivayet sayısıyla,
-  klasik ilimlere göre, fıkıhta mezhep); vefat OpenITI kimliğinden; menüde "Kütüphane"; çatının ve connect.'in Türkçe
-  sayı kartları bölümlere bağlanır. Ayrıntı `KAYIT.md` › S27.
-- S24 Paylaşım menüsü ve Instagram'dan sohbete yol (2026-12-11, yayında 9902d28): cevabın altında "Bu cevabı paylaş"; pencerede
-  bağlantı ve WhatsApp (soru ve `?k=wa`'lı bağlantıyla); Instagram alıntı kartı yazıldı, sonra kaldırıldı (B22 (7));
-  paylaşılan sayfada soru kutulu "Siz de sorun"; `?q=` ile dolu soru kutusu, `?k=ig|wa|paylasim` kişisiz sayılır;
-  uygulama içi tarayıcıda "tarayıcıda açın" şeridi ve giriş sayfasında not (Instagram içinde deneme yapılamadı:
-  kullanıcının hesabı yok).
-  Ayrıntı `KAYIT.md` › S24.
-- S26 Kullanımı ölçmek (2026-12-11, yayında de3ebfa): sohbette kişisiz olay sayaçları (`sayac.EVENTS`: Kaynaklar paneli, kaynak
-  metni, "Türkçesi", kopyalama, örnek soru, paylaşım, paylaşılan sayfa, cevap bitmeden kapatma), geri gelme raporu
-  (yalnız hesaplılar, kullanım kaydından), 👍/👎'nin yerine "Aradığınızı buldunuz mu?" (Evet, Kısmen, Hayır; kullanıcının
-  kararı: yalnız son cevabın altında), gizlilik sayfaları. Ayrıntı `KAYIT.md` › S26.
-- S23 Sohbette hız ve akış (2026-12-11; S23.1–S23.3 yayında, S23.4 dalda): süreler ölçülür (ilk metin 35 sn, süre modelin düşünmesinde, paralel
-  araç kazancı 0,1 sn), düşünme denemesi (kapalıda ilk metin 15 sn ama okuma hataları iki kat; düşünme açık kalır,
-  kullanıcının hesabındaki seçici 2026-12-12'de kalktı), akışta âyet ve geçici Kaynaklar. Ayrıntı `KAYIT.md` › S23.1–S23.4.
-- B21 Biriken geçici dosyaların temizliği (2026-12-07): ≈24 GB silindi (prova veritabanları, eski kopyalar, birleşmiş
-  worktree ve dallar, eski araç kayıtları), önlem `scripts/temizlik.py` ve `yayin.sh durum`'daki satır. Ayrıntı
-  `KAYIT.md` › B21.
-- B19 Hadis tarafında ertelenenler (2026-12-07, yayında): künyede kalıp zikir, kapsama ve kısa söz
-  kuralları (kayıt yenilendi), Tirmizî ve Ebû Dâvûd'un sözü `collector_note`, Feyz ve Keşf'te yalnız lemma
-  (şerhte anılan ayrı), numaralı künye, Arapça eserde Türkçenin işareti, API numarası metinle (çözülmeyen 51 → 3),
-  hadis dosyasının Risale kısmı. K5.2 "Sonra"da. Ayrıntı `KAYIT.md` › B19 (planı da orada).
-- B18 Gece turlarının kararları ve düzeltmeleri (2026-12-03 – 2026-12-07, yayında): gece dalının yayını, veri paketi
-  (parça bölücüsü, başlık ağacı, Îcî'nin metni, Elmalılı'nın eşit adayları, mecmuanın kopuk paragrafı; eski
-  kimlikler takma adla), 27 karar, Fihrist'in özet satırları. Kalanlar B20'nin bilinen kusurlarında.
-  Ayrıntı `KAYIT.md` › B18 (planı da orada).
-- D17 Sohbette hafif talimat, düşük çaba ve model (2026-12-03 – 2026-12-06, yayında): hafif ve samimi talimat,
-  çaba `low`; beş model ölçüldü, kullanıcı kullanarak DeepSeek V4.1 Flash'ı seçti; OpenRouter'dan DeepInfra (yedek
-  Pareto), sıfır veri saklama, ≈%37 ucuz; sohbetin varsayılanı, gizlilik ve şartlar sayfaları yeni. Ayrıntı
-  `KAYIT.md` › D17 (planı da orada).
-- B16 Okuma turları (2026-12-02/03): her turda 5 yeni soru, iki yoldan; Tur 1–3 gündüz (yayında), Tur 4–30 gece
-  (135 soru, ≈60 düzeltme, master'da 2026-12-03). Kalan kararlar B18 ve B19'da. Ayrıntı `KAYIT.md` › B16 (planı da
-  orada).
-- B14 Sohbetin SVG'leri (2026-12-03): kullanıcının tarayıcısında görünmeyen ayna figürü ve sol üst simge kendiliğinden
-  düzeldi (kullanıcının bildirimi). Ayrıntı `KAYIT.md` › B14.
-- E7 Hadis tarafını derinleştirmek (2026-12-02, yayında): senet ayırma, rivayet künyeleri (`kunye/N`, eşik 0,6),
-  kitabın kendi bağları, yalnız Türkçe aktarılan hadisler (yerelde), Kaynaklar panelinde rivayetin devamı. Ertelenen
-  kalıp kuralı ve dua listesi B19'da. Ayrıntı `KAYIT.md` › E7 (planı da orada).
-- B17 Ortak yayın akışı (2026-12-02): bütün deploy'lar `scripts/yayin.sh` ile (ortak kilit, yalnız master'ın commit'i,
-  sunucuda yayındaki commit kayıtlı); doğrudan `deploy.sh` durur. Ayrıntı `KAYIT.md` › B17, oturumlar için
-  `.claude/skills/yayin/SKILL.md`.
-- B15 Düzeltmeler (2026-12-02, yayında): çatının ana sayfası, Kaynaklar panelinin sabit başlığı, "Türkçesi"nin
-  kapsamı, örneklerde kayma, Elbânî ve öbür iki âlimin dereceleri çıktı, genel sayfada Risale kapatılır, Klasik'in ilim
-  grupları. Cevap kusurları (B15.8–B15.10) B16'ya katıldı. Ayrıntı `KAYIT.md` › B15.1–B15.7.
-- E9 ve E10 Siyer ve fıkıh (2026-12-02, yayında): klasik sunucusunda 14 eser (dört siyer, dört mezhepten on fıkıh
-  kitabı ve Bidâyetü'l-Müctehid), ilim grupları ve mezhep, Shamela'nın metin katmanı; Şemâil hadis kütüphanesinde;
-  fıkıh sınırı talimatta (K5), fetva tuzaklı ölçü seti; sohbetin örneklerinde Siyer 7, Fıkıh 5 soru. Ayrıntı
-  `KAYIT.md` › E9 ve E10.
-- S22 Sohbetin örnek soruları (2026-12-01): genel sayfada 15 grupta 100 soru (156 adaydan, abonelikle soruldu ve
-  puanlandı), yalnız Risale okuyucusunun bilebileceği sorular "Risale-i Nur'dan" modunda (38 soru); her açılışta
-  Âyetler ve Hadisler hep var. Siyer grubu E9.4'te genişler. Ayrıntı `KAYIT.md` › S22.
-- A6 Tefsirin lemma düzeyi (2026-12-01, yayında; B3 ve E6 içinde): tefsirlerin atıf birimi parça (`p`, baskının
-  paragrafı, lemma, söz başları; eski `c` kimlikleri kalıcı eşlemeyle çözülür), kayan âyet birimleri, lemma katmanı ve
-  iç araç `get_lemma` (sohbetin âyet dosyasında `by_word`), el-Bahru'l-Muhît ve Elmalılı (archive.org; Arapçası
-  adresle). Ayrıntı `KAYIT.md` › A6; `a6-orneklem` okuması gerekmedi (kullanıcının kararı, 2026-12-11).
-- D16 Bakara'nın maliyet raporu (2026-12-01): ≈2.270 $ eşdeğer, birim başına 14,6 $, maliyeti birim sayısı belirler;
-  Kur'ân'ın geri kalanı ≈28–53 bin $ ya da tek Max'la 8–17 ay. Hesap için şimdilik hiçbir yol (kullanıcının kararı).
-  Rapor `data/d1/d16-rapor.md`, ayrıntı `KAYIT.md` › D16.
-- S21 Kaynağın Arapçasının Türkçesi (2026-11-30, yayında; sohbet ve okuma platformu): seçilen cümlelerin yapay zekâ
-  tercümesi (Haiku, düşük çaba), damgalı, cümle başına önbellek; Türkçe bir kez açılınca açık kalır, düğme ne
-  çevireceğini söyler; hesap 60, hesapsız 12, platform 150 cümle. Ayrıntı `KAYIT.md` › S21.
-- S13.19.3 Kaynağı okumak (2026-12-02, yayında): Kaynaklar panelinde "↑ Öncesi" ve "Devamı ↓" (okuma payı Türkçede
-  ≈300, Arapçada ≈150 kelime, paragraf sonunda durur; âyette 5 âyet, 80 kelime), bölüm ve sûre sınırında ara başlıkla
-  akış, ilk görünüm işaretli cümlenin paragrafı, cümleler paragrafında akar. Ayrıntı `KAYIT.md` › S13.19.3.
-- S13.19.2 Lügat sohbette (2026-11-30, yayında): Kaynaklar panelinde Risale metninde kelimeye dokununca anlamı
-  (cevaptaki alıntı kaynağı açar, kullanıcının kararı); eşleme düzeltmesi (şapka sırası, iyelik–nisbet ayrımı) ve
-  yapay zekâ denetimi (en sık 800 kayıt, 120 karar `lugat_duzeltme.json`'da). Ayrıntı `KAYIT.md` › S13.19.2.
-- S20 Sohbette derin yorum (2026-11-30, yayında): yorumun tarifi talimatta (bağ, yol, sınır, okuyucu; «…» denendi, çıktı), yorum seti `tests/golden/yorum_sorular.json`, ölçü kullanıcının yan yana okuması (`scripts/s12-karsilastir.py --set`). Okuma derinliği, çaba, "Yorumu derinleştir" "Fikirler"de. Ayrıntı `KAYIT.md` › S20.
-- S19 Sohbet: kullanıcının 2026-11-30 gözlemleri (2026-11-30, yayında): telefonda odak yok, akışta yalnız değişen düğüm ve bitişte kayma yok, hadis ve âyet çalışmasının eki tıklanır liste, genel sayfada Risale'yi öne alan kalıntılar (S19.6), yorumun işi olumlu (S19.4); Google girişinde yapılacak bir şey yok (S19.5). Ayrıntı `KAYIT.md` › S19.
-- A5 Konunun geçtiği yerler (2026-11-30, yayında): taramanın iki eki tek listede (öbür kütüphaneler önce, Risale sonra; dosyanın sırası, 10'ar 10'ar, okunanlar işaretli, satırda neden), dokununca konkordans (kelimeler işaretli; tefsirde âyet, meal ve "Bu âyeti incele"); öbür kütüphaneler bütün veriden (`count_places`, yalnız iç erişim). Herkese açmak A5.6 ("Bekleyen"). Ayrıntı `KAYIT.md` › A5.
-- S15 Modlar (2026-11-30, yayında): menüde 5 mod, varsayılan Otomatik (kurallı seçim, `yonlendirici.py`, cevabın
-  başında not ve "Serbest soru olarak sor"), Risale-i Nur'dan kalıcı, öbürleri tek soru; hadis çalışması (önce
-  hadis kitapları, Risale yalnız sözü anıyorsa); konu taraması açık kütüphanelerde ve kavram ekiyle. Ders, sınama,
-  müzakere, karşılaştırma yapılmadı (gerekirse sonra). Ayrıntı `KAYIT.md` › S15.
-- S13.19.1 Sohbetin paylaşım bağlantısı (2026-11-29, yayında): her cevabın altında "Paylaş" (konuşmanın buraya
-  kadarı ya da yalnız bu cevap), donmuş kopya `/p/<kimlik>`, metni sunucu verir (saklanmayan cevapta imza), arama
-  motorlarına kapalı, "Bildirin"; gizlilik ve şartlar. Ayrıntı `KAYIT.md` › S13.19.1.
-- S18 Sohbete "Google ile devam et" (2026-11-29, yayında): OpenID Connect, PKCE, Google'dan yalnız doğrulanmış
-  e-posta; hesap adresle bağlanır, Google'la açılan hesap parolasız; gizlilik sayfaları. Ayrıntı `KAYIT.md` › S18.
-- S13.22 Eklenti sayfaları `connect.ayinedar.org`'da da (2026-11-29, yayında): aynı dosyalar iki alan adında,
-  kanonik `connect.`; çatı, sohbet ve davetli bölümler oraya bağlanır; tam taşıma K4'te. Ayrıntı `KAYIT.md` › S13.22.
-- S17 Sayaç ve hesapsız soru (2026-11-29, yayında): çerezsiz, IP'siz ziyaret sayacı (`sayac.py`), kök adreste
-  hesapsız sohbet (tarayıcı ve bağlantı başına sınır, misafir bütçe payı, hak sayısı söylenmez); ölçüm süreçte
-  ("Yön"). Ayrıntı `KAYIT.md` › S17.
-- S16 Arayüz ve kullanım kolaylığı (2026-11-29, yayında): ana sayfaya dönüş, seçici satırı ve soru etiketleri,
-  hesap akışı (kayıt ve parola yenileme ayrı), âyetin işareti ve kaynakçası (`ayet_isareti.py`), cevapların tonu,
-  yeni örnekler. Ayrıntı `KAYIT.md` › S16.
-- S14 Bütün İslâm âlemine açılış (2026-11-28, yayında): beş karar (Kur'ân ve Sünnet merkezli, "Risale-i Nur'dan"
-  modu, Risale adıyla öne çıkan kütüphane, çatıda Âyinedâr, fıkıhta hüküm yok), envanter, genel ölçü seti, genel sayfa
-  (bütün kütüphaneler açık, `search_all`), anlatım, yayın ve duyuru, ince ayarlar (S14.8). S14.7 S15'e katıldı.
-  Ayrıntı `docs/s14-acilis-plani.md` ve `KAYIT.md` › S14.
-- S13.18, S13.21 (2026-11-28 akşam, kullanıcının kararı): S13.18 (öbür kipler) S15'e katıldı; S13.21 (gerçek
-  kullanımdan öğrenmek) süreç oldu ("Yön").
-- S13.23 Arayüz ve deneyim (2026-11-27 – 2026-11-28, yayında): doğrulama e-postasının akıbeti ve süresi, sitede küçük
-  düzeltmeler, kip menüsü ve kütüphaneler Ayarlar'da, temalar ve ayna figürü, ilk girişte örnek konuşma ve rehber
-  (sağ üstteki bildirimle; okuma platformunda da). S13.23.5 (giriş sayfası) S14.5'e katıldı (2026-11-28). Ayrıntı
-  `KAYIT.md` › S13.23.x.
-- B13 Sohbette tarayıcı kapanınca cevap ve hak kaybı (2026-11-27, yayında): cevap sayfadan bağımsız sürer,
-  sayfa yeniden bağlanır, servis kapanırken beklenir, hak yalnız biten cevaptan düşer. Ayrıntı `KAYIT.md` › B13.
-- S13.15 Ad, logo ve site düzeni: Âyinedâr (2026-11-26 – 2026-11-27, yayında): ad ve alan adları (`ayinedar.org`,
-  marka başvurusu yok), işlevli alt alan adları, logo (kemerli aynada kırmızı kapaklı kitap), sohbet `chat.`, okuma
-  platformu `read.`, masa `lab.`, çatı sitesi `ayinedar.org` (S13.15.6: sohbete çağıran ana sayfa, Yenilikler ve
-  Çalışmalar çatıda, çatı ve sohbet arama motorlarına açık). Eklentilerin göçü S13.22. Ayrıntı `KAYIT.md` › S13.15.x.
-- S13.17 Öbür kütüphaneler sohbette (2026-11-26, yayında; kapandı 2026-11-27, kullanıcının kararı): okuyucu tefsir,
-  hadis ve klasik eserleri açar (varsayılan yalnız Risale), araçlar önekli, MCP sunucularına iç anahtarla uzak çağrı,
-  alan adlı işaret ve o kütüphanenin `cite`'ıyla denetim, tek Kaynaklar; âyet çalışması kipi (S13.17.3); tur 7 ve 8.
-  Ayrıntı `KAYIT.md` › "Kimlikli işler" › S13.17.
-- Risale'si az birimlere göz atmak (eski D5.2; 2026-11-27, kullanıcı): dersler ve nazımlar uygundu; kuyruk sürüyor.
-- S13.16, B11, B10 Küçük açıklar (2026-11-26, yayında; kullanıcının kararları aynı gün): sohbette dili belli olmayan
-  soru Türkçe, lügatta ünlüden sonraki ı/i ("sâika" sevk eden, "sâıka" yıldırım), "…" ile birleşen alıntının tutmayan
-  parçası metindeki karşılığıyla değişir ya da atılır, işaretsiz tırnaklı söz aranır (bulunursa kaynak, bulunmazsa
-  uyarı); dört eklentide kaynakça satırı kaynak adıyla biter (e-Risale, risaleoku.com, OpenITI); Arapça Mesnevî'nin
-  sonundaki muhakkik eki çıktı (65 cümle). Ayrıntı `KAYIT.md` › "Kimlikli işler" › S13.16, B11, B10.
-- S13.1–S13.14 Sohbetin ilk geliştirme adımları (2026-11-25 – 2026-11-26, yayında): sol panel ve sunucuda konuşma
-  geçmişi, sekmeli ayarlar, karşılama ve durum satırları, konuşmanın tek kaynakçası ve parçalı kaynaklar, Arapça yazı
-  tipi; kullanıcının konuşmalarından ve hata ayıklama turlarından (`sohbet dene`, tur 1–6) gelen düzeltmeler; kipler
-  (ad dizini, bölüm künyesi, konu taraması, sayım ve bütün yerler eki); okuma hataları araştırması, Türkçe ölçüm seti
-  (`okuma_olc`), göndermeler, okunan pay ve kapsam notu (S13.14, kullanıcının kararıyla durduruldu: Haiku'nun okuma
-  sınırı kabul). Açık kalanlar S13.15, S13.18–S13.22. Ayrıntı `KAYIT.md` › "Kimlikli işler" › S13.1–S13.14.
-- S12 Sohbet sayfası (2026-11-25, yayında): `risalemcp.com/sohbet` (2026-11-27'den beri `chat.ayinedar.org`), Claude API'siyle (Haiku 5.5 medium), yalnız
-  Risale; e-posta doğrulamalı hesap (Scaleway), araçlar süreç içinde, Kaynaklar'ı ve alıntı denetimini sunucu yapar
-  (tutmayanı taşır ya da "doğrulanamadı" der), solda Kaynaklar (kaynak adıyla, telefonda çekmece), 👍/👎, kota ve
-  bütçe (kişi günde 10, servis günde 5 $, ayda 100 $, ntfy), kendi gizlilik ve şartlar sayfaları. Kullanıcı telefonda
-  denedi; deneme ayı 2026-11-25 – 2026-12-25 idi, aynı gün 5 kişi ve bir haftaya kısaldı (S13.1'den sonra). Ayrıntı
-  `KAYIT.md` › "Kimlikli işler" › S12.
-- E5 Kalan klasik eserler ve yeni tanıtım (2026-11-25, yayında): Risale'de adı geçen eserlerin raporu
-  (`docs/e5-risalede-anilan-eserler.md`), yedi eser (Şerhu'l-Mevâkıf, Şerhu'l-Makāsıd, et-Telvîh, el-Fıkhu'l-Ekber,
-  el-Munkız, el-Mevâhib, İhyâ; Îcî'nin metni ve Irâkî'nin tahrici ayrı katman), `risale_refs` (Risale'nin eseri andığı
-  yerler, türüyle), İhyâ künyeli hadislere lafız bağı, tanıtım "Risale'nin havale ettiği ve dayandığı klasikler" (site,
-  talimat, eklenti 1.0.2). Dizin metni taslağı başvurular sonuçlanınca. Ayrıntı `KAYIT.md` › "Kimlikli işler" › E5.
-- S4.7 Claude eklentisi (2026-11-23, dizine gönderildi): herkese açık depo `fatihebrarinan/risale-library-plugin` (dört bağdaştırıcı, sekiz İngilizce skill, metin yok; kaynak `packaging/claude-plugin/`, üretici `scripts/claude-plugin.py`); Claude Code'da ve claude.ai'de denendi; portalın denetimiyle yazar adı "Nur Hadimleri" oldu, skill açıklamaları tırnaklandı (1.0.1). Cevap "Bekleyen"de. Ayrıntı `KAYIT.md` › "Kimlikli işler" › S4.
-- E6.1 Elmalılı'nın kaynak adayları (2026-11-23): üç aday (archive.org Mürşit metni, islamilimleri.com, Yazma Eserler
-  Kurumu neşri); Kurum'un şartları araştırıldı (her hakkı saklı), izin e-postası gitti ("Bekleyen"). Ekleme (E6.2)
-  Aralık'ta. Ayrıntı `KAYIT.md` › "Kimlikli işler" › E6.1.
-- S11 Site yazılarını web'de düzenlemek (2026-11-23, yayında; kullanıcının kararları: yalnız kendisi, Markdown,
-  telefona da uysun): masanın Okumalar › Yazı taslakları'ndan düzenleyici (`/taslak/onizleme/duzenle.html#<tür>/<ad>`;
-  solda metin, sağda sitedeki görünüşü, telefonda sekmeli), her "Kaydet" bir sürüm (`data/yazilar.db`, ana sunucu);
-  `site-uret.py cek` düzeltmeleri depoya alır, `yayinla`, `zamanla` ve zamanlı yayın önce bunu yapar. Ayrıntı
-  `KAYIT.md` › "Kimlikli işler" › S11.
-- A4 Lügat (2026-11-23, yayında): risaleoku.com'un Türkçe lügatı (≈39 bin madde); Risale eklentisinde `lookup_word`
-  (ekleri atarak, tamlamalarla; nâşirin lügatı diye), okuma platformunda kelimeye dokununca anlam ("Lügat" düğmesiyle
-  kapanır). Atıf "risaleoku.com lügatı" (kullanıcının kararı: kaynağı sorulmaz). Yenilikler yazısı yayımlanmayacak (kullanıcının kararı, 2026-12-13). Ayrıntı
-  `KAYIT.md` › "Kimlikli işler" › A4.
-- S10 Davet altyapısı ve okuma platformu (2026-11-23, yayında): tek kullanımlık davet bağlantısı (7 gün; okuyucu
-  parolasını kendisi koyar, unutursa yeni bağlantı), varsayılan kapsam `oku`; okuyucunun kişisel defteri (herkes, yönetici
-  de, yalnız kendi notunu görür; düzenler, gerçekten siler; tür seçimi yok; seçilen söz notun başında), Notlarım sayfası
-  ve Word dosyası; paragraf altında yalnız "Not ekle"; ilk girişte karşılama; kopyalamada damgalı künye satırı; kaldığı
-  yer hesapta; telefonda başlık sığar; gizlilik politikası (Türkçe, İngilizce) yenilendi. S10'dan önceki notlar ar-ge
-  kaydı olarak ayrı. (h) lügat A4'te. Ayrıntı `KAYIT.md` › "Kimlikli işler" › S10.
-- S4'ün dış adımları (kapandı, 2026-11-23, kullanıcının kararı): Claude'da dört listeleme İngilizce adlarla
-  ("Risale-i Nur Library", "Hadith Library", "Tafsir Library", "Classical Islamic Library") incelemede, dizin ekibine
-  e-posta gitti, alan adı kanıtlandı; OpenAI'de dört başvuru kullanıcının adıyla gönderildi; E8 için risaleoku'ya
-  soru gitti. Cevaplar "Bekleyen"de; S4.7 ayrıca bitti. Ayrıntı `KAYIT.md` › "Kimlikli işler" › S4.
-- B4, B7, B8 (2026-11-21, kullanıcının onayıyla; ayrıntı `KAYIT.md` › "Kimlikli işler" › "Küçük açıklar"): B4 mecmua
-  eşlemesinde kısa satır uzun paragrafın ortasına bağlanmaz (Nutuk "İttihad-ı millî...", Fihrist ve Tılsımlar'da birer
-  satır; kimlik değişikliği kabul edildi), B7 tırnaklı ifade bitişik yazılışıyla da aranır (`"her şey"` 15 → 304,
-  `"hiç bir"` 20 → 1.645) ve `NEAR` içinde Arapça kelime artık sorguyu bozmuyor, B8 Delâil'in 1.414 dipnot rakamı
-  ayrıştırıcıda metinden ayrıldı (arama ve `cite` düzeldi; kimlik ve sayfa değişmedi).
-- B5 Üç âyet dizgi şüphesi (kapandı, 2026-11-21, kullanıcının onayı): 2026-10-30 kararı geçerli: metin değişmez,
-  `ayah_check = dizgi_suphesi`, araç modele uyarır (`docs/ayet-duzeltmeleri.md`; öbür baskılarda da aynı).
-- B2 Risale talimatında öbür eklentilere gönderme (kapandı, 2026-11-21, kullanıcının onayı): yeterli; talimat tek
-  Kaynaklar kuralında öbür eklentileri anıyor, model araçlarını zaten görüyor; ayrı cümle eklenmedi.
-- D5 Bakara 34–286 (2026-11-21, kullanıcının kararı: "sistem artık tamamen kuruldu"): üretim hattı (bölme b6, 154
-  birim; h9 istemi; kalite kapısı d3; izah; kaynak tercümesi; tek komutla birim), sunucuda kalıcı kuyruk (`d1-kuyruk`,
-  haftalık pencere koruması %90, alarmlar, durum sayfası, telefona bildirim), D5.1 (Bakara 34) okundu. Kuyruk
-  Bakara'nın sonuna kadar kendi kendine sürüyor; 2026-12-13'te bitmemişse durdurulur ("Şimdi"). Kalanlar
-  "Fikirler"de; ayrıntı `KAYIT.md` › "Kimlikli işler" › D5.
-- S9 Sitede "Çalışmalar" kısmı (2026-11-21, yayında): uzun, kaynaklı yazılar (`docs/calismalar/`); Yenilikler ve
-  Çalışmalar için taslak, girişli önizleme (`/taslak/onizleme/`), `yayinla`, zamanlı yayın (`yayin_tarihi`,
-  `site-zamanli.timer`), yalnız site gönderen `deploy.sh --site`, sitenin Naskh yazı tipi. İlk yazı İşârât'ın usulü
-  (son sürümüyle herkese açık), Yeniliklerde duyurusu. Ayrıntı `KAYIT.md` › "Kimlikli işler" › S9.
-- S8 Sonuç yazısı "Yapay zekâ İşârât'ın mislini yazabilir mi?" (2026-11-21): iç sürüm `docs/s8-sonuc-yazisi.md`
-  (ayrıntılı, kayıtlarıyla), site sürümü Çalışmalar'da, kısa (551 kelime), 2026-11-24'te kendiliğinden yayımlanır.
-  Ayrıntı `KAYIT.md` › "Kimlikli işler" › S8.
-- S7 Okuma platformu ve ar-ge masası (2026-11-21, yayında): yayın dosyası (değişmez sürümler, içerikten paragraf
-  kimliği), okuma platformu `/oku/` (Kur'ân paneli, yalnız son taslak, izah, atıfta kaynağın metni, okuyucu notu,
-  usul sayfası, davetli `oku` hesabı), ar-ge masası `/taslak/` (giriş, Pano, Okumalar, Birimler; tek kabuk âyet
-  masası, bütün âyetler, içindekiler ağacı, kapı ve nisbet katmanları), deneyler defteri, İşârât'ın Arapça–Türkçe
-  eşlemesi, kaynak tercümesi, Türk hattı; S7b–S7h kullanıcının okumasından. Açıkları "Sonra"da, ayrıntı `KAYIT.md` ›
-  "Kimlikli işler" › S7.
-- D15 Saklı birimlerde son ölçüm (2026-11-20): 21–22, 26–27, 28; hat h9 (h10 21–22'den sonra bırakıldı); 23 okunan
-  yerde yeterli 8, düzeltmeyle 3, emin değil 6, yetersiz 6; kapalı eleştirmen İşârât'sız görülebileni neredeyse hiç
-  kaçırmıyor, nisbet tamamlıyor; D5'in şartı (önceki birim taslaktan) tuttu. Rapor `data/d1/d15-rapor.md`.
-- D14 Taslak hattının turları (2026-11-19): h3'ten h10'a yedi tur (Risale dersi, zorunlu ders başlıkları, uzunluk
-  hedefi kalktı, konu başına ilk 10 Risale yeri, soru kalıpları ve tarama tablosu); 9–10, 13, 14–15'te kör eleştirmen
-  ve kullanıcının okumasıyla. h10 taban; nisbet denetçisi (D14.5b) D5.0'ın kalite kapısı adayı.
-- D12 Taslak altyapısının ar-gesi (2026-11-17): düzeltme deneyi, fark okuması, üslûp ve Muhâkemât, D12.5'in Tur 0,
-  T1 (okuma–yazım ayrımı taban olmadı) ve D turu (d1 kalır, d2 bırakıldı); kalanı D14'te.
-- S6 Âyet masasının ikinci hâli (2026-11-17, kullanıcının kararı).
-- D13 Me'haz (2026-11-17): dosya İşârât, Risale-i Nur'un konuya dair yerleri (267 paragraf), Keşşâf ve belâgat;
-  tefsirler araçla; istinbat etiketi; kör eleştirmen o3. h3 taban oldu (kör: bütün hafif, me'haz açık; kullanıcı 2'ye
-  1, ikisi açık). Rapor `data/d1/provalar/9-10/d13-rapor.md`.
-- D11 Üretim hattı (2026-11-17): hat ve pilot (D11.1–D11.2) bugünkü tabanın temeli; D11.3 D12.3'e katıldı; kuyruk,
-  D5'te uzunluk hedefi ve izah D5.0'a geçti.
-- Aşamalar 1–12, 13 (küçültülmüş), 13.2, 14; veri düzeni (2026-11-02); risaleoku geçişi (2026-10-30).
-- Tefsir hazırlığı H0–H6 ve Beyzâvî pilotu T0–T7 (2026-11-04).
-- Y0.1, Y0.3, Y0.5, Y0.6, Y1.2 (2026-11-05/07).
-- MVP M0–M7 (2026-11-06/07): 13 tefsir, hadis kütüphanesi (Kütüb-i Sitte, Muvatta, 9 kitap, eş-Şifâ, Delâil),
-  HA2, hadis ve tefsir bağdaştırıcıları yayında.
-- D2 Bakara 11–12, E2'nin eserleriyle (2026-11-13): eserler kapsamayı artırmadı, dayanağı güçlendirdi (Delâil 264 ve
-  425 bu âyeti işliyor; 26 klasik dayanağın hiçbiri yanlış değil); rapor `data/d1/provalar/11-12/d2-rapor.md`,
-  ayrıntı `KAYIT.md` › "Kimlikli işler"de.
-- E2 Belâgat eserleri ve klasik eserler eklentisi (2026-11-13, yayında): 1. dilim beş eser (Delâilü'l-İ'câz,
-  Esrârü'l-Belâğa, el-Müfredât, Miftâhu'l-Ulûm, et-Ta'rîfât), "Klasik Eserler" eklentisi (`/klasik`), site sayfası
-  ve Yenilikler yazısı; 2. ve 3. dilim E5'te. Ayrıntı `KAYIT.md` › "Kimlikli işler"de.
-- E1 Eser listeleri (2026-11-09): `docs/eserler/tefsir.md`, `hadis.md` (yeni; kütüphanedeki 18 kitaptan üretilir), `klasik.md` (yeni) üç bölümlü; `checklist` elle tutulan (b) ve (c)'yi korur, OpenITI indirmelerini görür ("ham veri 0/13" düzeldi). (b) ve (c) `docs/mvp-kitaplar.md`'deki önerilerden ve künye sayılarından dolduruldu; "?" işaretli şartlar E2.1'de sayılacak.
-- S1 Yenilikler ve Open Graph (2026-11-09, yayında): `scripts/site-uret.py`, `docs/yenilikler/`, yazım kılavuzu `docs/yenilikler-kilavuzu.md`; bütün Türkçe sitede "eklenti".
-- S2 Sitenin yenilenmesi (2026-11-09, yayında): üç eklentiyi anlatan ana sayfa, `risale.html`, "Hata bildirin", İngilizcesi; ayrıntı `KAYIT.md` › "Kimlikli işler"de.
-- E4 kapandı (2026-11-12, kullanıcının kararı): Kızıl İcaz'ın Türkçesine gerek yok, model tercümesi damgalı yeter;
-  katalogdaki kayıt silindi (73/73). Akgündüz e-postası hiç gönderilmemişti.
-- Diyanet'in cevabı (2026-11-12): kaynak dosyalar paylaşılmaz, toplu aktarılmaz, yeniden yayımlanmaz. Kur'an Yolu
-  yok; Diyanet İşleri Başkanlığı meali çıkarılır (B6), Türkiye Diyanet Vakfı'nın meali (ayrı kuruluş) kalır;
-  Elmalılı E6.
-- B6 Diyanet İşleri Başkanlığı meali çıkarıldı (2026-11-12, yayında): Kur'ân katmanı, üç sunucunun talimatı ve
-  `get_ayah`, site, ChatGPT paketi, belgeler; Vakfın meali kalır. Yayın kaydı `yayin-20261112-175213`, hadis ve tefsir
-  aynı gün; araç çıktısında beklenmeyen fark yok.
-- S5 Âyet masası (2026-11-14): âyetten başlayan girişli çalışma sayfası (risalemcp.com/taslak/; solda kaynaklar,
-  sağda yapay zekâ taslakları, karşılaştırma, eleştirmen, bilirkişi soruları); "Âyet başına çalışma platformu"
-  fikrinin ilk hâli. Açıkları "Sonra"da. Ayrıntı `KAYIT.md` › "Kimlikli işler"de.
-- D8 Döngü 2, 31–33'te v1 ve v2 (2026-11-14/15): altı taslak, aynı ölçü; v2 ölçülür iyileşme getirmedi (kapsama %51 →
-  %49), yalnız Arapça tırnak kuralı tuttu; Z1 ve Z6 altı taslağın hepsinde. Döngü durdu, karşılaştırma (D7) döngüden
-  çıktı, asıl iş için yeni hat D11'e. Ayrıntı "Sıradaki › D8"de.
-- D9 Yapay zekâ eleştirmeni ve mekanik denetimler (2026-11-13/14): mekanik denetimler (kapsam adayıyla), Opus
-  eleştirmeni (176 not), süzgeç örneklemle (10 notun 10'u, 9 başlığın 9'u kalsın); taslakların sistemli zaafı "nasıl
-  vardığı"; D8'e 11 genel usul maddesi; rapor `data/d1/provalar/11-12/d9-rapor.md`. Ayrıntı `KAYIT.md` › "Kimlikli işler"de.
-- D6 Bilirkişi okuması (2026-11-13/14; bilirkişi kullanıcı): 24 maddenin 20'si doğru, 3'ü emin değilim, 1'i yanlış;
-  ölçme düzeninin kör noktası kapsam ve derece (mutlaklaştırma), D9'a kalıcı denetim; rapor
-  `data/d1/provalar/11-12/d6-rapor.md`. Ayrıntı `KAYIT.md` › "Kimlikli işler"de.
-- D7 Yapay zekâ karşılaştırıcısı (2026-11-13/14): envanter (41 nükte), 6 taslak × iki kör okuyucu (Fable 5.2, Opus
-  5.5), rapor `data/d1/provalar/11-12/yz-karsilastirma.md`; D7.7 sınaması âyet masasında: örneklemin 30 satırında
-  güven %95, hiç "tutmuyor" yok; dersler (aynen cömert, iki okuyucu kalır) D8'e. Ayrıntı `KAYIT.md` › "Kimlikli işler"de.
-- D1 Taslakların yazılması (2026-11-10/12; kapandı 2026-11-13, kullanıcının kararı): İşârât usul özeti (Arapça asla
-  dayanan ikinci sürüm, okur sayfası ve PDF), birim çizelgesi, prova düzeni (`scripts/d1-prova.py`, gizleme profili,
-  tam ve ince istem), Bakara 11–12'nin üç taslağı, ölçüt çizelgesi; kalanı D6, D7, D8 oldu; ayrıntı `KAYIT.md` › "Kimlikli işler"de.
-- D4 Prova okuma ve not platformu (2026-11-12): `data/d1/okuma.html` (iki kip, iki dil, kaynak cümleleri, notlar,
-  ölçüt çizelgesi, dışa aktarma), notların rapora işlenmesi, belgeler `docs/d1/`, kapalı kayıtlar `data/d1/` (kendi
-  git deposu).
-- MVP sonrası düzeltmeler (2026-11-07/09): hata ayıklama adresleri, râvi araması ve `ibn`, hadis `cite`'ında alıntı
-  denetimi, tercüme damgası, ChatGPT önbelleği, kesik kaynakça, web içeriği kuralı.
-
-## Ortak derlemler (tasarım, uygulanmadı)
-
-CLAUDE.md'den taşındı (2026-11-09), değiştirilmeden.
-
-Aynı altyapı üç ayrı metin derlemine hizmet edecek. Derlem bir profildir; kod tek, metinler ayrıdır:
-
-| Derlem | Metin | Kullanım |
-|---|---|---|
-| `kisisel` | Bugünkü veri: bütün kaynakların en kapsamlı birleşimi | Yalnızca kullanıcının kendi çalışması; hiçbir ortak sunucuya çıkmaz |
-| `erisale` | Yalnızca e-Risale metni (sonra e-Risale'nin resmi verisi) | e-Risale ile iş birliği (kullanıcı e-Risale ekibinde) |
-| `yeniasya` | Yalnızca Yeni Asya'nın verdiği izinli PDF'ler; mevcut verinin hiçbiri kullanılmaz | Yeni Asya ile ortak proje; PDF için ayrı ayrıştırıcı |
-
-- Ortak derlemin metni kardeş koleksiyonda durur (`risale/kulliyat-erisale`, `risale/kulliyat-yeniasya`), profili onu seçer. Böylece metinler karışmaz, Kur'ân ve hadis gibi ortak alanlar kopyalanmaz. Kardeş koleksiyonlarda kimlikler paralel olabilir: o gün tekillik kuralı profil başına iner.
-- Her derlemin katalogu, kimlikleri ve altın soruları kendinedir. Sunucu derlemi `--profile` ile seçer; sunucu adı, talimatları ve kurulumu ayrıdır. Uzak sunucuya yalnızca o profilin verisi çıkar.
-- Ortak olan: ayrıştırıcılar, cümle bölücü, eşleme, arama, atıf denetimi, kontrol arayüzü. Bölme kuralı değişikliği bütün derlemlerin numaralarını etkileyebileceği için altın örnek testleri her derlem için ayrı çalışır.
-- Kur'ân katmanının Arapça metni Tanzil şartıyla her derlemde kullanılabilir; Diyanet mealleri yalnızca ticari olmayan kullanım içindir, ortak derlemlere girerse Diyanet'ten izin gerekir.
-- Kod ve mantık kullanıcıda kalır; ortaklara hizmet olarak sunulur. Bu, ortaklarla yazılı olarak (mülkiyet, münhasır olmama) netleştirilecek. Yeni Asya PDF'lerinin `kisisel` derleme girmesi onların iznine bağlıdır; varsayılan olarak girmez.

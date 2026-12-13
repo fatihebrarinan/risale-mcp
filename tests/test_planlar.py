@@ -8,12 +8,14 @@ import re
 from pathlib import Path
 
 PLANS = Path(__file__).resolve().parents[1] / "PLANLAR.md"
+KAYIT = Path(__file__).resolve().parents[1] / "KAYIT.md"
+FINISHED = "Biten işler (özet)"
 LETTERS = "ESADB"
 ID = rf"[{LETTERS}]\d+"
 
 
-def sections() -> dict[str, str]:
-    text = PLANS.read_text(encoding="utf-8")
+def sections(path: Path = PLANS) -> dict[str, str]:
+    text = path.read_text(encoding="utf-8")
     parts = re.split(r"^## (.+)$", text, flags=re.M)
     return {parts[i].strip(): parts[i + 1] for i in range(1, len(parts), 2)}
 
@@ -49,11 +51,11 @@ def test_next_details_are_in_table():
 
 
 def test_finished_not_in_next():
-    s = sections()
-    finished = set(re.findall(rf"^- ({ID})\s", s["Biten (özet)"], flags=re.M))
-    nxt = s["Sıradaki"]
+    """Biten işlerin özeti 2026-12-14'ten beri `KAYIT.md`'nin başındadır (kullanıcının kararı)."""
+    finished = set(re.findall(rf"^- ({ID})\s", sections(KAYIT)[FINISHED], flags=re.M))
+    nxt = sections()["Sıradaki"]
     both = finished & (table_ids(nxt) | detail_ids(nxt))
-    assert not both, f"hem 'Biten'de hem 'Sıradaki'de: {sorted(both)}"
+    assert not both, f"hem KAYIT.md › 'Biten işler'de hem 'Sıradaki'de: {sorted(both)}"
 
 
 def test_ids_within_last_given():
@@ -61,8 +63,8 @@ def test_ids_within_last_given():
     m = re.search(r"Son verilen kimlikler: ([^(\n]+)", s["Adlandırma (kullanıcının kararı, 2026-11-09)"])
     last = {i[0]: int(i[1:]) for i in re.findall(ID, m[1])}
     assert set(last) == set(LETTERS)
-    plan_sections = [k for k in s if not k.startswith(("Kayıt", "Ortak derlemler", "Adlandırma"))]
-    used = {i for k in plan_sections for i in re.findall(rf"(?<![\w.]){ID}(?![\d])", s[k])}
+    bodies = [s[k] for k in s if not k.startswith("Adlandırma")] + [sections(KAYIT)[FINISHED]]
+    used = {i for b in bodies for i in re.findall(rf"(?<![\w.]){ID}(?![\d])", b)}
     over = sorted(i for i in used if int(i[1:]) > last[i[0]])
     assert not over, f"'Son verilen kimlikler'i aşan kimlikler (satırı güncelle): {over}"
 
@@ -83,7 +85,7 @@ def test_simdi_stays_short():
     assert heads == list(SIMDI_HEADS), f"'Şimdi'nin başlıkları {list(SIMDI_HEADS)} olmalı, şu an: {heads}"
     assert not re.search(r"(Son|Önceki) adım", block.split("\n- ", 1)[1]), "'Şimdi'de biten adım yazılmaz"
     lines = block.count("\n") + 1
-    assert lines <= SIMDI_MAX_LINES, f"'Şimdi' {lines} satır (en çok {SIMDI_MAX_LINES}): biteni 'Biten'e ve KAYIT.md'ye taşı"
+    assert lines <= SIMDI_MAX_LINES, f"'Şimdi' {lines} satır (en çok {SIMDI_MAX_LINES}): biteni KAYIT.md'ye taşı"
 
 
 def test_order_notes_go_to_kayit():
