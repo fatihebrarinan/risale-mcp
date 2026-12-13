@@ -1,0 +1,87 @@
+"""S13.20: sohbetin İngilizce arayüzü: dilin seçimi (adres, çerez, başlık) ve İngilizce sayfada Türkçe kalmaması."""
+
+import re
+
+import pytest
+from starlette.testclient import TestClient
+
+from risale_mcp import dil
+from risale_mcp.sohbet_hesap import Config, LogMailer, Store, build_app
+
+ASSETS = dil.__file__.rsplit("/", 1)[0] + "/sohbet_assets/"
+# İngilizce sayfada kalabilecek Türkçe kelimeler: dil seçimindeki "Türkçe" ve özel adlar
+ALLOWED = {"Türkçe", "Bediüzzaman", "Nursî", "Âyinedâr"}
+TURKISH = re.compile(r"\w*[çğışöüÇĞİŞÖÜ]\w*")
+
+
+def turkish_words(text: str) -> set[str]:
+    """Okuyucunun gördüğü Türkçe kelimeler: yorumlar, stil, betik, alıntının kendisi (eserin metni Türkçe kalır) ve
+    künye satırı (eser ve bölüm adları) sayılmaz."""
+    for pattern in (r"<!--.*?-->", r"/\*.*?\*/", r"<style>.*?</style>", r"<script[^>]*>.*?</script>",
+                    r"<blockquote.*?</blockquote>", r'<p class="kaynak">.*?</p>'):
+        text = re.sub(pattern, "", text, flags=re.S)
+    return set(TURKISH.findall(text)) - ALLOWED
+
+
+@pytest.fixture
+def client(tmp_path):
+    app = build_app(Store(tmp_path / "s.db"), LogMailer(tmp_path / "e.log"), Config(prefix="/"))
+    return TestClient(app, base_url="https://chat.example.org", follow_redirects=False)
+
+
+def test_resolve():
+    assert dil.resolve("a ⟦Merhaba|Hello⟧ b ⟦x|⟧", "tr") == "a Merhaba b x"
+    assert dil.resolve("a ⟦Merhaba|Hello⟧ b ⟦x|⟧", "en") == "a Hello b "
+    assert dil.resolve("{{ if (a || b) }}", "en") == "{{ if (a || b) }}"       # süslü parantez ve | dokunulmaz
+
+
+def test_detect_order():
+    def scope(path="/", cookie=None, header=None, query=""):
+        headers = [(b"cookie", f"dil={cookie}".encode())] if cookie else []
+        if header:
+            headers.append((b"x-dil", header.encode()))
+        return {"type": "http", "path": path, "headers": headers, "query_string": query.encode()}
+    assert dil.detect(scope()) == ("tr", None)
+    assert dil.detect(scope("/en/")) == ("en", "en")
+    assert dil.detect(scope("/en/", cookie="en")) == ("en", None)
+    assert dil.detect(scope("/giris", cookie="en")) == ("en", None)
+    assert dil.detect(scope("/", cookie="en", query="dil=tr")) == ("tr", "tr")
+    assert dil.detect(scope("/api/sor", cookie="tr", header="en")) == ("en", None)
+    assert dil.detect(scope("/en/privacy")) == ("tr", None)           # İngilizce belge seçimi değiştirmez
+    assert dil.detect(scope("/sohbet/en/", cookie="tr"), "/sohbet/") == ("en", "en")
+
+
+def test_english_page_sets_cookie_and_root_redirects(client):
+    r = client.get("/en/")
+    assert r.status_code == 200 and '<html lang="en">' in r.text
+    assert "dil=en" in r.headers["set-cookie"] and "SameSite=Lax" in r.headers["set-cookie"]
+    r = client.get("/", cookies={"dil": "en"})
+    assert r.status_code == 302 and r.headers["location"] == "/en/"
+    r = client.get("/?dil=tr", cookies={"dil": "en"})
+    assert r.status_code == 200 and '<html lang="tr">' in r.text and "dil=tr" in r.headers["set-cookie"]
+    assert client.get("/en").headers["location"] == "/en/"
+
+
+def test_template_has_no_turkish_in_english():
+    html = open(ASSETS + "sohbet.html", encoding="utf-8").read()
+    assert not turkish_words(dil.resolve(html, "en"))
+    assert dil.resolve(html, "tr").count("⟦") == 0
+
+
+def test_account_pages_and_code_mail_in_english(tmp_path):
+    mailer = LogMailer(tmp_path / "e.log")
+    c = TestClient(build_app(Store(tmp_path / "s.db"), mailer, Config(prefix="/")), base_url="https://chat.example.org",
+                   follow_redirects=False)
+    c.cookies.set("dil", "en")
+    for path in ("/giris", "/kayit", "/parola"):
+        page = c.get(path).text
+        assert '<html lang="en">' in page and "⟦" not in page and not turkish_words(page), (path, turkish_words(page))
+    page = c.post("/kayit", data={"email": "a@example.org"}).text
+    assert "Enter the code" in page and 'kod.js?l=en' in page and not turkish_words(page)
+    to, subject, text = mailer.sent[-1]
+    assert subject.startswith("Your ") and "verification code" in text and not turkish_words(subject + text)
+    js = c.get("/kod.js?l=en").text
+    assert "⟦" not in js and "Sending the e-mail" in js
+    page = c.post("/kayit/kod", data={"email": "a@example.org", "code": "000000", "password": "x" * 12,
+                                       "password2": "y" * 12}).text
+    assert "do not match" in page

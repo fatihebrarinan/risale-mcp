@@ -278,7 +278,7 @@ def test_mail_status(client, mailer):
     """S13.23.1: kod sayfası e-postanın akıbetini sayfaya özgü jetonla sorar; adres sorulmaz."""
     page = client.post("/sohbet/kayit", data={"email": "durum@b.co"}).text
     token = re.search(r'data-t="([^"]+)"', page).group(1)
-    assert 'src="/sohbet/kod.js"' in page and "Spam değil" in page
+    assert 'src="/sohbet/kod.js?l=tr"' in page and "Spam değil" in page
     assert client.get("/sohbet/kayit/eposta", params={"t": token}).json() == {"state": "sent", "seconds": 0}
     assert client.get("/sohbet/kayit/eposta", params={"t": "uydurma"}).json() == {"state": "gone"}
     assert client.get("/sohbet/kod.js").headers["content-type"].startswith("text/javascript")

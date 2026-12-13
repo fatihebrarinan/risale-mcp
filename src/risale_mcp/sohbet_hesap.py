@@ -76,6 +76,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from urllib.parse import quote, urlencode
 
+from risale_mcp import dil
 from risale_mcp.auth import LOCK_SECONDS, MAX_FAILURES, check_password, hash_password
 from risale_mcp.paths import DATA_DIR, INTERIM_DIR
 
@@ -318,20 +319,21 @@ class Store:
         rows = self._run("SELECT * FROM users WHERE email = ?", (email,))
         if not rows:
             check_password(password, _DUMMY)            # süre farkından hesabın varlığı anlaşılmasın
-            return False, "E-posta ya da parola yanlış."
+            return False, dil.L("E-posta ya da parola yanlış.", "Wrong e-mail or password.")
         user = rows[0]
         if not user["password"]:                        # S18: Google ile açılmış, parolası yok
             check_password(password, _DUMMY)
             return False, NO_PASSWORD
         if user["locked_until"] > now:
-            return False, f"Çok fazla yanlış deneme. {int(user['locked_until'] - now) + 1} saniye sonra tekrar deneyin."
+            return False, dil.L(f"Çok fazla yanlış deneme. {int(user['locked_until'] - now) + 1} saniye sonra tekrar deneyin.",
+                                f"Too many wrong attempts. Try again in {int(user['locked_until'] - now) + 1} seconds.")
         if check_password(password, user["password"]):
             self._run("UPDATE users SET failures = 0, locked_until = 0, last_login = ? WHERE email = ?", (now, email))
             return True, None
         failures = user["failures"] + 1
         locked = now + LOCK_SECONDS * 2 ** (failures - MAX_FAILURES) if failures >= MAX_FAILURES else 0
         self._run("UPDATE users SET failures = ?, locked_until = ? WHERE email = ?", (failures, locked, email))
-        return False, "E-posta ya da parola yanlış."
+        return False, dil.L("E-posta ya da parola yanlış.", "Wrong e-mail or password.")
 
     def has_password(self, email: str) -> bool:
         rows = self._run("SELECT password FROM users WHERE email = ?", (norm_email(email),))
@@ -355,19 +357,22 @@ class Store:
         now = time.time() if now is None else now
         email = norm_email(email)
         if not EMAIL.match(email) or len(email) > 200:
-            raise Refused("Geçerli bir e-posta adresi yazın.")
+            raise Refused(dil.L("Geçerli bir e-posta adresi yazın.", "Write a valid e-mail address."))
         self._run("DELETE FROM codes WHERE expires < ? AND created < ?", (now, now - 86400))
         rows = self._run("SELECT sends FROM codes WHERE email = ?", (email,))
         sends = [t for t in json.loads(rows[0]["sends"]) if t > now - 86400] if rows else []
         if sends and now - sends[-1] < RESEND_SECONDS:
-            raise TooSoon(f"Az önce bir kod gönderildi. {int(RESEND_SECONDS - (now - sends[-1])) + 1} saniye sonra "
-                          "yeniden isteyebilirsiniz.")
+            wait = int(RESEND_SECONDS - (now - sends[-1])) + 1
+            raise TooSoon(dil.L(f"Az önce bir kod gönderildi. {wait} saniye sonra yeniden isteyebilirsiniz.",
+                                f"A code was sent a moment ago. You can ask again in {wait} seconds."))
         if len(sends) >= CODES_PER_EMAIL_DAY:
-            raise Refused("Bu adrese bugün çok kod gönderildi. Yarın yeniden deneyin.")
+            raise Refused(dil.L("Bu adrese bugün çok kod gönderildi. Yarın yeniden deneyin.",
+                                "Too many codes were sent to this address today. Try again tomorrow."))
         day = time.strftime("%Y-%m-%d", time.gmtime(now))
         sent_today = self._run("SELECT n FROM daily_codes WHERE day = ?", (day,))
         if sent_today and sent_today[0]["n"] >= daily_limit:
-            raise Refused("Bugünlük yeni hesap sınırına ulaşıldı. Yarın yeniden deneyin.")
+            raise Refused(dil.L("Bugünlük yeni hesap sınırına ulaşıldı. Yarın yeniden deneyin.",
+                                "Today's limit for new accounts has been reached. Try again tomorrow."))
         code = f"{secrets.randbelow(10 ** 6):06d}"
         self._run("INSERT INTO codes (email, digest, created, expires, attempts, sends) VALUES (?, ?, ?, ?, 0, ?) "
                   "ON CONFLICT(email) DO UPDATE SET digest = excluded.digest, created = excluded.created, "
@@ -395,20 +400,23 @@ class Store:
         now = time.time() if now is None else now
         email = norm_email(email)
         if len(password) < MIN_PASSWORD:
-            raise Refused(f"Parola en az {MIN_PASSWORD} karakter olmalı.")
+            raise Refused(dil.L(f"Parola en az {MIN_PASSWORD} karakter olmalı.", f"The password must be at least {MIN_PASSWORD} characters."))
         rows = self._run("SELECT digest, expires, attempts FROM codes WHERE email = ?", (email,))
         if not rows or rows[0]["expires"] < now or rows[0]["attempts"] >= CODE_ATTEMPTS:
-            raise Refused("Kodun süresi dolmuş ya da çok yanlış denendi. Yeni kod isteyin.")
+            raise Refused(dil.L("Kodun süresi dolmuş ya da çok yanlış denendi. Yeni kod isteyin.",
+                                "The code has expired or was entered wrongly too often. Ask for a new code."))
         code = re.sub(r"\s", "", code)
         if not secrets.compare_digest(rows[0]["digest"], _digest(email + ":" + code)):
             self._run("UPDATE codes SET attempts = attempts + 1 WHERE email = ?", (email,))
             left = CODE_ATTEMPTS - rows[0]["attempts"] - 1
-            raise Refused(f"Kod yanlış. {left} deneme hakkınız kaldı." if left else "Kod yanlış. Yeni kod isteyin.")
+            raise Refused(dil.L(f"Kod yanlış. {left} deneme hakkınız kaldı.", f"Wrong code. {left} attempts left.") if left
+                          else dil.L("Kod yanlış. Yeni kod isteyin.", "Wrong code. Ask for a new code."))
         # kod bir kez: aynı anda iki gönderimde ikincisi işlemez
         with self._conn() as c:
             if c.execute("UPDATE codes SET expires = 0, attempts = ? WHERE email = ? AND expires >= ?",
                          (CODE_ATTEMPTS, email, now)).rowcount != 1:
-                raise Refused("Kodun süresi dolmuş ya da çok yanlış denendi. Yeni kod isteyin.")
+                raise Refused(dil.L("Kodun süresi dolmuş ya da çok yanlış denendi. Yeni kod isteyin.",
+                                "The code has expired or was entered wrongly too often. Ask for a new code."))
         new = not self.exists(email)
         if new:
             self._run("INSERT INTO users (email, password, created, last_login) VALUES (?, ?, ?, ?)",
@@ -518,7 +526,7 @@ def google_token(config: Config, code: str, verifier: str) -> dict:
     except (HTTPError, URLError, TimeoutError, ValueError) as e:
         import logging
         logging.warning("sohbet: Google belirteci alınamadı: %s", e)
-        raise Refused("Google ile giriş tamamlanamadı. Yeniden deneyin.") from None
+        raise Refused(dil.L("Google ile giriş tamamlanamadı. Yeniden deneyin.", "Signing in with Google could not be completed. Try again.")) from None
 
 
 def google_email(config: Config, token: dict, nonce: str, now: float | None = None) -> str:
@@ -529,16 +537,17 @@ def google_email(config: Config, token: dict, nonce: str, now: float | None = No
         part = token["id_token"].split(".")[1]
         claims = json.loads(base64.urlsafe_b64decode(part + "=" * (-len(part) % 4)))
     except (KeyError, IndexError, ValueError, TypeError):
-        raise Refused("Google ile giriş tamamlanamadı. Yeniden deneyin.") from None
+        raise Refused(dil.L("Google ile giriş tamamlanamadı. Yeniden deneyin.", "Signing in with Google could not be completed. Try again.")) from None
     aud = claims.get("aud")
     ok = (claims.get("iss") in GOOGLE_ISSUERS and (aud == config.google_id or
                                                    (isinstance(aud, list) and config.google_id in aud))
           and float(claims.get("exp", 0)) > now and claims.get("nonce") == nonce)
     if not ok:
-        raise Refused("Google ile giriş tamamlanamadı. Yeniden deneyin.")
+        raise Refused(dil.L("Google ile giriş tamamlanamadı. Yeniden deneyin.", "Signing in with Google could not be completed. Try again."))
     email = norm_email(str(claims.get("email", "")))
     if not EMAIL.match(email) or claims.get("email_verified") not in (True, "true"):
-        raise Refused("Google hesabınızın e-posta adresi doğrulanmamış. E-posta koduyla hesap açabilirsiniz.")
+        raise Refused(dil.L("Google hesabınızın e-posta adresi doğrulanmamış. E-posta koduyla hesap açabilirsiniz.",
+                            "Your Google account's e-mail address is not verified. You can open an account with an e-mail code."))
     return email
 
 
@@ -546,6 +555,14 @@ def google_email(config: Config, token: dict, nonce: str, now: float | None = No
 
 def code_message(config: Config, code: str, existing: bool) -> tuple[str, str]:
     """(konu, düz metin)."""
+    if dil.en():        # S13.20: okuyucunun sayfasının dilinde
+        purpose = (f"to reset the password of your {config.name} account" if existing
+                   else f"to open an account on the {config.name} chat")
+        subject = f"Your {config.name} verification code: {code}"
+        text = (f"Hello,\n\nYour verification code {purpose}:\n\n    {code}\n\n"
+                f"The code is valid for {CODE_MINUTES} minutes. If you did not make this request, ignore this e-mail; "
+                f"nothing changes in your account.\n\n{config.name}\n")
+        return subject, text
     if existing:
         purpose = f"{config.name} hesabınızın parolasını yenilemek için"
     else:
@@ -643,16 +660,16 @@ def delivery(email: dict) -> dict:
         text = f"{last.get('code', '')} {last.get('message', '')}".lower()
         flags = set(email.get("flags") or ())
         if "mailbox_full" in flags or any(w in text for w in ("storage", "full", "quota", "4.2.2", "5.2.2")):
-            out["reason"] = "gelen kutunuz dolu"
+            out["reason"] = dil.L("gelen kutunuz dolu", "your inbox is full")
         elif "mailbox_not_found" in flags or any(w in text for w in ("does not exist", "no such", "unknown user",
                                                                        "5.1.1", "user unknown", "not found")):
-            out["reason"] = "bu adreste bir e-posta kutusu bulunamadı"
+            out["reason"] = dil.L("bu adreste bir e-posta kutusu bulunamadı", "no mailbox was found at this address")
         else:
-            out["reason"] = "alıcının e-posta sunucusu iletiyi kabul etmedi"
+            out["reason"] = dil.L("alıcının e-posta sunucusu iletiyi kabul etmedi", "the recipient's mail server did not accept the message")
         if "blocklisted" in flags:          # Scaleway önceki bir retten sonra adrese göndermeyi durdurmuş
             out["blocked"] = True
-            if out["reason"] == "gelen kutunuz dolu":
-                out["reason"] = "gelen kutunuz daha önce dolu olduğu için bu adrese gönderim bir süre durduruldu"
+            if out["reason"] in ("gelen kutunuz dolu", "your inbox is full"):
+                out["reason"] = dil.L("gelen kutunuz daha önce dolu olduğu için bu adrese gönderim bir süre durduruldu", "sending to this address was paused for a while because your inbox was full earlier")
     return out
 
 
@@ -678,7 +695,7 @@ CODE_JS = """(() => {
   if (!box || !box.dataset.t) return;
   const url = box.dataset.url + "?t=" + encodeURIComponent(box.dataset.t);
   const say = (text, cls) => { box.textContent = text; box.className = "small " + (cls || ""); box.hidden = false; };
-  say("E-posta gönderiliyor…");
+  say("⟦E-posta gönderiliyor…|Sending the e-mail…⟧");
   let tries = 0;
   const ask = async () => {
     tries += 1;
@@ -686,32 +703,34 @@ CODE_JS = """(() => {
     try { const r = await fetch(url, { credentials: "same-origin" }); if (r.ok) s = await r.json(); } catch (e) {}
     if (s && s.state === "sent") {
       const n = s.seconds;
-      say("✓ Kod, adresinizin e-posta sunucusuna ulaştı" + (n > 1 ? " (" + n + " saniyede)" : "") + ". Gelen "
-        + "kutunuzda birkaç dakika içinde görünmezse aşağıdaki klasörlere bakın.", "ok");
+      say("⟦✓ Kod, adresinizin e-posta sunucusuna ulaştı|✓ The code reached your address’s mail server⟧" + (n > 1 ? " ⟦(|(in ⟧" + n + "⟦ saniyede)| seconds)⟧" : "") + ⟦". Gelen "
+        + "kutunuzda birkaç dakika içinde görünmezse aşağıdaki klasörlere bakın."|". If it does not "
+        + "appear in your inbox within a few minutes, check the folders below."⟧, "ok");
     } else if (s && s.state === "failed") {
-      say("✗ E-posta bu adrese ulaştırılamadı: " + s.reason + ". " + (s.help || "Adresi denetleyin ya da başka bir "
-        + "adresle yeniden deneyin."), "err");
+      say("⟦✗ E-posta bu adrese ulaştırılamadı: |✗ The e-mail could not be delivered to this address: ⟧" + s.reason + ". " + (s.help || ⟦"Adresi denetleyin ya da başka bir "
+        + "adresle yeniden deneyin."|"Check the address or try again "
+        + "with another address."⟧), "err");
     } else if (s && s.state === "gone") {
       box.hidden = true;
     } else if (tries < 40) {
-      if (tries === 10) say("E-posta hâlâ gönderim sırasında, biraz daha bekleyin.");
+      if (tries === 10) say("⟦E-posta hâlâ gönderim sırasında, biraz daha bekleyin.|The e-mail is still being sent, please wait a little longer.⟧");
       setTimeout(ask, tries < 10 ? 2000 : 5000);
     } else {
-      say("E-postanın durumu öğrenilemedi. Birkaç dakika içinde gelmezse \u201cYeni kod gönder\u201de basın.");
+      say("⟦E-postanın durumu öğrenilemedi. Birkaç dakika içinde gelmezse \u201cYeni kod gönder\u201de basın.|The status of the e-mail could not be found. If it does not arrive within a few minutes, press \u201cSend a new code\u201d.⟧");
     }
   };
   setTimeout(ask, 1500);
 })();
 """
 
-SHELL = """<!doctype html><html lang="tr"><head><meta charset="utf-8">
+SHELL = """<!doctype html>⟦<html lang="tr">|<html lang="en">⟧<head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">{robots}
 <meta name="referrer" content="no-referrer"><title>{title}</title>{head}{tasarim}{seo}<style>{style}</style></head>
 <body class="{kind}"><div class="sayfa">
 {hero}<main><div class="kart">
 {body}
 </div>
-<p class="alt-not"><a href="{home}/">{home_host}</a> · <a href="{p}hakkinda">Hakkında</a> · <a href="{p}gizlilik">Gizlilik</a> · <a href="{p}sartlar">Kullanım şartları</a></p>
+<p class="alt-not"><a href="{home}/">{home_host}</a> · ⟦<a href="{p}hakkinda">Hakkında</a> · <a href="{p}gizlilik">Gizlilik</a> · <a href="{p}sartlar">Kullanım şartları</a>|<a href="{p}en/about">About</a> · <a href="{p}en/privacy">Privacy</a> · <a href="{p}en/terms">Terms of use</a>⟧</p>
 </main></div></body></html>"""
 
 _STAR = ("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E"
@@ -819,55 +838,70 @@ _ICONS = {
            '<path d="M9 10h6M9 14h4"/></svg>',
 }
 
-HERO = """<aside class="tanitim" aria-label="Tanıtım">
-<p class="ust-yazi"><span class="ad">{name}</span> · Sohbet</p>
-<h2>Risale-i Nur'a sorun,<br>cevabı kaynağıyla okuyun.</h2>
-<p class="giris-yazi">Sorularınızı Bediüzzaman Said Nursî'nin eserlerinden, isterseniz klasik tefsirlerden, hadis
+HERO = """<aside class="tanitim" ⟦aria-label="Tanıtım"|aria-label="Introduction"⟧>
+<p class="ust-yazi"><span class="ad">{name}⟦</span> · Sohbet</p>|</span> · Chat</p>⟧
+⟦<h2>Risale-i Nur'a sorun,<br>cevabı kaynağıyla okuyun.</h2>|<h2>Ask the Risale-i Nur,<br>read the answer with its source.</h2>⟧
+⟦<p class="giris-yazi">Sorularınızı Bediüzzaman Said Nursî'nin eserlerinden, isterseniz klasik tefsirlerden, hadis
 kitaplarından ve klasik eserlerden cevaplayan bir yapay zekâ. Dayandığı her söz eserlerden alıntıdır, alıntılar eserlerin
-metniyle denetlenir, yeri ve kaynağıyla gösterilir.</p>
+metniyle denetlenir, yeri ve kaynağıyla gösterilir.</p>|<p class="giris-yazi">An AI that answers your questions from the works of Bediüzzaman Said Nursî and, if you wish, from
+classical tafsirs, hadith collections and classical works. Every statement it relies on is quoted from the works; the
+quotations are checked against the text and shown with their place and source.</p>⟧
 <ul class="ozellikler">
-<li>{i_kaynak}<div><strong>Her alıntı kaynağıyla</strong><span>Alıntıya dokunun, metni eserdeki yerinde, öncesi ve
-sonrasıyla okuyun.</span></div></li>
-<li>{i_kulliyat}<div><strong>Bütün külliyat, isterseniz daha fazlası</strong><span>Sözler'den Lâhikalara, Arapça eserlerden
+<li>{i_kaynak}<div>⟦<strong>Her alıntı kaynağıyla</strong><span>Alıntıya dokunun, metni eserdeki yerinde, öncesi ve
+sonrasıyla okuyun.</span>|<strong>Every quotation with its source</strong><span>Tap a quotation to read the text in its place in the work, with
+what comes before and after.</span>⟧</div></li>
+<li>{i_kulliyat}<div>⟦<strong>Bütün külliyat, isterseniz daha fazlası</strong><span>Sözler'den Lâhikalara, Arapça eserlerden
 Hizblere, âyetler, hadisler ve eski kelimelerin lügat anlamı. Klasik tefsirleri, hadis kitaplarını ve klasik eserleri de
-açabilirsiniz.</span></div></li>
-<li>{i_dil}<div><strong>Bugünün diliyle sorun</strong><span>Metindeki kelimeyi bilmeseniz de anlamca arar, konunun geçtiği
-yerleri bulur.</span></div></li>
+açabilirsiniz.</span>|<strong>The whole collection, and more if you wish</strong><span>From the Words to the Letters, from the Arabic works
+to the Hizbs, verses, hadiths and the dictionary meaning of old words. You can also turn on classical tafsirs, hadith
+collections and classical works.</span>⟧</div></li>
+<li>{i_dil}<div>⟦<strong>Bugünün diliyle sorun</strong><span>Metindeki kelimeyi bilmeseniz de anlamca arar, konunun geçtiği
+yerleri bulur.</span>|<strong>Ask in your own words</strong><span>It searches by meaning, so it finds where a topic is treated even if you do
+not know the word the text uses.</span>⟧</div></li>
 </ul>
-<div class="ornek"><span class="etiket">Örnek</span>
-<p class="soru">Ümitsizliğe düşen birine ne söylenir?</p>
+<div class="ornek">⟦<span class="etiket">Örnek</span>|<span class="etiket">Example</span>⟧
+⟦<p class="soru">Ümitsizliğe düşen birine ne söylenir?</p>|<p class="soru">What can be said to someone who has fallen into despair?</p>⟧
 <blockquote>Karanlıklı ye'simi, nurlu bir ricâya çevirdi.<sup>[1]</sup></blockquote>
-<p class="kaynak">[1] Lem'alar › Yirmialtıncı Lem'a › Üçüncü Ricâ · Kaynak: e-Risale</p>
+⟦<p class="kaynak">[1] Lem|<p class="tercume">AI translation: "It turned my dark despair into a luminous hope."</p>
+<p class="kaynak">[1] Lem⟧'alar › Yirmialtıncı Lem'a › Üçüncü Ricâ ⟦· Kaynak: e-Risale|· Source: e-Risale⟧</p>
 </div>
-<p class="uyari-not">Cevaplar yapay zekânındır, tefsir ve fetva değildir, müellife mal edilmez. Ücretsizdir.
-<a href="{p}hakkinda">Nasıl çalışır, sınırları neler?</a></p>
+<p class="uyari-not">⟦Cevaplar yapay zekânındır, tefsir ve fetva değildir, müellife mal edilmez. Ücretsizdir.
+<a href="{p}hakkinda">Nasıl çalışır, sınırları neler?</a>|The answers are written by AI. They are not a tafsir or a fatwa and are not to be attributed to the author. Free of charge.
+<a href="{p}en/about">How does it work, and what are its limits?</a>⟧</p>
 </aside>
 """
 # S14.5 (kullanıcının onayı, 2026-11-28): genel sayfanın girişi (`SOHBET_GENEL`); örnek, sohbetin "Kişi imanını nasıl
 # arttırır?" sorusuna verdiği gerçek cevaptan (data/interim/sohbet/ornek-genel/iman-22.json) hadis alıntısı
-HERO_GENERAL = """<aside class="tanitim" aria-label="Tanıtım">
-<p class="ust-yazi"><span class="ad">{name}</span> · Sohbet</p>
-<h2>İslâm ilimlerinin kaynaklarına sorun,<br>cevabı kaynağıyla okuyun.</h2>
-<p class="giris-yazi">Sorularınızı Kur'ân-ı Kerîm'den, hadis kitaplarından, klasik tefsirlerden, Risale-i Nur'dan ve
+HERO_GENERAL = """<aside class="tanitim" ⟦aria-label="Tanıtım"|aria-label="Introduction"⟧>
+<p class="ust-yazi"><span class="ad">{name}⟦</span> · Sohbet</p>|</span> · Chat</p>⟧
+⟦<h2>İslâm ilimlerinin kaynaklarına sorun,<br>cevabı kaynağıyla okuyun.</h2>|<h2>Ask the sources of the Islamic sciences,<br>read the answer with its source.</h2>⟧
+⟦<p class="giris-yazi">Sorularınızı Kur'ân-ı Kerîm'den, hadis kitaplarından, klasik tefsirlerden, Risale-i Nur'dan ve
 klasik eserlerden cevaplayan bir yapay zekâ. Dayandığı her söz eserlerden alıntıdır, alıntılar eserlerin metniyle
-denetlenir, yeri ve kaynağıyla gösterilir.</p>
+denetlenir, yeri ve kaynağıyla gösterilir.</p>|<p class="giris-yazi">An AI that answers your questions from the Qur'an, hadith collections, classical tafsirs, the
+Risale-i Nur and classical works. Every statement it relies on is quoted from the works; the quotations are checked
+against the text and shown with their place and source.</p>⟧
 <ul class="ozellikler">
-<li>{i_kaynak}<div><strong>Her alıntı kaynağıyla</strong><span>Alıntıya dokunun, metni eserdeki yerinde, öncesi ve
-sonrasıyla okuyun.</span></div></li>
-<li>{i_kulliyat}<div><strong>Kur'ân ve Sünnet etrafında</strong><span>Önce âyet ve hadis, sonra onları açıklayan
+<li>{i_kaynak}<div>⟦<strong>Her alıntı kaynağıyla</strong><span>Alıntıya dokunun, metni eserdeki yerinde, öncesi ve
+sonrasıyla okuyun.</span>|<strong>Every quotation with its source</strong><span>Tap a quotation to read the text in its place in the work, with
+what comes before and after.</span>⟧</div></li>
+<li>{i_kulliyat}<div>⟦<strong>Kur'ân ve Sünnet etrafında</strong><span>Önce âyet ve hadis, sonra onları açıklayan
 tefsirler, Risale-i Nur ve klasik eserler, eski kelimelerin lügat anlamı. Dilerseniz cevabı yalnız Risale-i Nur'dan
-alırsınız.</span></div></li>
-<li>{i_dil}<div><strong>Bugünün diliyle sorun</strong><span>Metindeki kelimeyi bilmeseniz de anlamca arar, konunun geçtiği
-yerleri bulur.</span></div></li>
+alırsınız.</span>|<strong>Centred on the Qur'an and the Sunna</strong><span>First the verse and the hadith, then the tafsirs, the
+Risale-i Nur and the classical works that explain them, and the dictionary meaning of old words. If you wish, the answer
+comes from the Risale-i Nur alone.</span>⟧</div></li>
+<li>{i_dil}<div>⟦<strong>Bugünün diliyle sorun</strong><span>Metindeki kelimeyi bilmeseniz de anlamca arar, konunun geçtiği
+yerleri bulur.</span>|<strong>Ask in your own words</strong><span>It searches by meaning, so it finds where a topic is treated even if you do
+not know the word the text uses.</span>⟧</div></li>
 </ul>
-<div class="ornek"><span class="etiket">Örnek</span>
-<p class="soru">Kişi imanını nasıl arttırır?</p>
+<div class="ornek">⟦<span class="etiket">Örnek</span>|<span class="etiket">Example</span>⟧
+⟦<p class="soru">Kişi imanını nasıl arttırır?</p>|<p class="soru">How can one increase one’s faith?</p>⟧
 <blockquote dir="rtl" lang="ar">جددوا إيمانكم … أكثروا من قول لا إله إلا الله<sup>[1]</sup></blockquote>
-<p class="tercume">Yapay zekâ tercümesi: "İmanınızı yenileyin." … "Lâ ilâhe illallah sözünü çok söyleyin."</p>
-<p class="kaynak">[1] Mecmaü'z-Zevâid (Nûreddîn el-Heysemî), no. 159 · Kaynak: OpenITI</p>
+<p class="tercume">⟦Yapay zekâ tercümesi: "İmanınızı yenileyin." … "Lâ ilâhe illallah sözünü çok söyleyin."|AI translation: "Renew your faith." … "Say lā ilāha illā Allāh often."⟧</p>
+<p class="kaynak">[1] Mecmaü'z-Zevâid (Nûreddîn el-Heysemî), no. 159 ⟦· Kaynak: OpenITI|· Source: OpenITI⟧</p>
 </div>
-<p class="uyari-not">Cevaplar yapay zekânındır, tefsir ve fetva değildir, müellife mal edilmez. Ücretsizdir.
-<a href="{p}hakkinda">Nasıl çalışır, sınırları neler?</a></p>
+<p class="uyari-not">⟦Cevaplar yapay zekânındır, tefsir ve fetva değildir, müellife mal edilmez. Ücretsizdir.
+<a href="{p}hakkinda">Nasıl çalışır, sınırları neler?</a>|The answers are written by AI. They are not a tafsir or a fatwa and are not to be attributed to the author. Free of charge.
+<a href="{p}en/about">How does it work, and what are its limits?</a>⟧</p>
 </aside>
 """
 
@@ -930,10 +964,11 @@ def manifest(config: "Config") -> dict:
     p = config.prefix
     icon = lambda name, size, purpose="any": {"src": f"{p}static/{name}?v={image_version()}", "sizes": f"{size}x{size}",
                                               "type": "image/png", "purpose": purpose}
-    return {"name": f"{config.name} · Sohbet", "short_name": config.name, "id": p, "start_url": p, "scope": p,
-            "display": "standalone", "lang": "tr", "dir": "ltr", "background_color": THEME, "theme_color": THEME,
-            "description": (DESCRIPTION_GENERAL if general_page()
-                            else "Sorularınızı Bediüzzaman Said Nursî'nin eserlerinden, kaynağıyla cevaplayan yapay zekâ."),
+    return {"name": f"{config.name} · {dil.L('Sohbet', 'Chat')}", "short_name": config.name, "id": p, "start_url": p,
+            "scope": p, "display": "standalone", "lang": dil.current(), "dir": "ltr", "background_color": THEME, "theme_color": THEME,
+            "description": dil.resolve(DESCRIPTION_GENERAL if general_page() else dil.L(
+                "Sorularınızı Bediüzzaman Said Nursî'nin eserlerinden, kaynağıyla cevaplayan yapay zekâ.",
+                "An AI that answers your questions from the works of Bediüzzaman Said Nursî, with sources.")),
             "icons": [icon("icon-192.png", 192), icon("icon-512.png", 512),
                       icon("icon-maskable-512.png", 512, "maskable")]}
 
@@ -956,9 +991,11 @@ self.addEventListener("fetch", e => {{
 """
 
 
-OFFLINE = """<h1>Bağlantı yok</h1>
+OFFLINE = """⟦<h1>Bağlantı yok</h1>
 <p>İnternete bağlanamadık. Bağlantınız gelince <a href="{p}">yeniden deneyin</a>.</p>
-<p>Konuşmalarınız kaybolmaz: hesabınızda saklananlar bağlantı gelince yeniden görünür.</p>"""
+<p>Konuşmalarınız kaybolmaz: hesabınızda saklananlar bağlantı gelince yeniden görünür.</p>|<h1>No connection</h1>
+<p>We could not connect to the internet. <a href="{p}">Try again</a> when you are back online.</p>
+<p>Your conversations are not lost: those kept in your account appear again when the connection returns.</p>⟧"""
 
 
 # S14.5: Hakkında'da genel sayfanın cevabı nasıl kurduğu (yalnız `SOHBET_GENEL` açıkken)
@@ -972,14 +1009,18 @@ def general_page() -> bool:
     return os.environ.get("SOHBET_GENEL", "") not in ("", "0")
 
 
-DESCRIPTION_GENERAL = ("Kur'ân-ı Kerîm'e, hadis kitaplarına, klasik tefsirlere, Risale-i Nur'a ve klasik eserlere dayanan "
-                       "ücretsiz yapay zekâ sohbeti. Her alıntı, eserdeki yeri ve kaynağıyla gösterilir.")
-SEO_TITLE_GENERAL = "{name} · Sohbet: Kur'ân, Hadis, Tefsir, Risale-i Nur ve Klasik Eserler için Yapay Zekâ"
-DESCRIPTION = ("Bediüzzaman Said Nursî'nin eserlerinden, isterseniz klasik tefsirlerden, hadis kitaplarından ve klasik İslâm "
-               "eserlerinden kaynağıyla cevaplayan ücretsiz yapay zekâ sohbeti. Her alıntı, eserdeki yeri ve kaynağıyla "
-               "gösterilir.")
+DESCRIPTION_GENERAL = ("⟦Kur'ân-ı Kerîm'e, hadis kitaplarına, klasik tefsirlere, Risale-i Nur'a ve klasik eserlere "
+                       "dayanan ücretsiz yapay zekâ sohbeti. Her alıntı, eserdeki yeri ve kaynağıyla gösterilir.|"
+                       "A free AI chat grounded in the Qur'an, hadith collections, classical tafsirs, the Risale-i Nur and "
+                       "classical works. Every quotation is shown with its place in the work and its source.⟧")
+SEO_TITLE_GENERAL = "{name} · ⟦Sohbet: Kur'ân, Hadis, Tefsir, Risale-i Nur ve Klasik Eserler için Yapay Zekâ|Chat: AI for the Qur'an, Hadith, Tafsir, the Risale-i Nur and Classical Works⟧"
+DESCRIPTION = ("⟦Bediüzzaman Said Nursî'nin eserlerinden, isterseniz klasik tefsirlerden, hadis kitaplarından ve klasik "
+               "İslâm eserlerinden kaynağıyla cevaplayan ücretsiz yapay zekâ sohbeti. Her alıntı, eserdeki yeri ve "
+               "kaynağıyla gösterilir.|A free AI chat that answers from the works of Bediüzzaman Said Nursî and, if you "
+               "wish, from classical tafsirs, hadith collections and classical Islamic works, with sources. Every quotation "
+               "is shown with its place in the work and its source.⟧")
 # Arama sonucunda görünen başlık (S13.15.6): bütün kütüphaneleri kapsar, "yapay zekâ" başlıkta da geçer
-SEO_TITLE = "{name} · Sohbet: Risale-i Nur, Tefsir, Hadis ve Klasik Eserler için Yapay Zekâ"
+SEO_TITLE = "{name} · ⟦Sohbet: Risale-i Nur, Tefsir, Hadis ve Klasik Eserler için Yapay Zekâ|Chat: AI for the Risale-i Nur, Tafsir, Hadith and Classical Works⟧"
 ROBOTS_TXT = """User-agent: *
 Allow: /
 Disallow: {p}api/
@@ -994,14 +1035,17 @@ Sitemap: {site}{p}sitemap.xml
 
 def seo_head(config: "Config") -> str:
     """Tanıtımlı sayfanın kanonik adresi ve yapılandırılmış verisi (WebApplication; çatıdaki kaydın aynısı)."""
-    url = f"{config.site}{config.prefix}"
+    url = f"{config.site}{config.prefix}" + ("en/" if dil.en() else "")
     data = {"@context": "https://schema.org", "@type": "WebApplication", "@id": f"{url}#app",
-            "name": f"{config.name} · Sohbet", "url": url, "applicationCategory": "EducationalApplication",
-            "operatingSystem": "Web", "inLanguage": "tr", "isAccessibleForFree": True,
-            "offers": {"@type": "Offer", "price": "0", "priceCurrency": "TRY"}, "description": DESCRIPTION_GENERAL if general_page() else DESCRIPTION}
+            "name": f"{config.name} · {dil.L('Sohbet', 'Chat')}", "url": url, "applicationCategory": "EducationalApplication",
+            "operatingSystem": "Web", "inLanguage": dil.current(), "isAccessibleForFree": True,
+            "offers": {"@type": "Offer", "price": "0", "priceCurrency": "TRY"},
+            "description": dil.resolve(DESCRIPTION_GENERAL if general_page() else DESCRIPTION)}
     if config.home:
         data["publisher"] = {"@type": "Organization", "name": "Âyinedâr", "url": config.home.rstrip("/") + "/"}    # B22 (5)
     return (f'<link rel="canonical" href="{html.escape(url)}">'
+            f'<link rel="alternate" hreflang="tr" href="{html.escape(config.site + config.prefix)}">'
+            f'<link rel="alternate" hreflang="en" href="{html.escape(config.site + config.prefix)}en/">'
             f'<script type="application/ld+json">{json.dumps(data, ensure_ascii=False)}</script>')
 
 
@@ -1016,11 +1060,11 @@ def head_links(config: "Config", icons: bool = True) -> str:
     """S13.15.4: simgeler ve paylaşım kartı (sohbet sayfası manifesti, rengi ve simgeleri `sohbet.html`'de taşır,
     `icons=False` ile yalnız kartı alır; yazı tipleri S28.4'ten beri ortak tasarımın stilinde, `tasarim_link`).
     Paylaşım kartı (Open Graph) bağlantı WhatsApp gibi yerlerde paylaşılınca görünür; resim tam adresle verilir."""
-    p, title = html.escape(config.prefix), html.escape(f"{config.name} · Sohbet")
+    p, title = html.escape(config.prefix), html.escape(f"{config.name} · {dil.L('Sohbet', 'Chat')}")
     card = html.escape(f"{config.site}{config.prefix}static/paylasim.jpg?v={image_version()}")
-    description = DESCRIPTION_GENERAL if general_page() else DESCRIPTION
+    description = dil.resolve(DESCRIPTION_GENERAL if general_page() else DESCRIPTION)
     return (f'<meta name="description" content="{html.escape(description)}">'
-            f'<meta property="og:type" content="website"><meta property="og:locale" content="tr_TR">'
+            f'<meta property="og:type" content="website"><meta property="og:locale" content="{dil.locale()}">'
             f'<meta property="og:site_name" content="{html.escape(config.name)}"><meta property="og:title" content="{title}">'
             f'<meta property="og:description" content="{html.escape(description)}">'
             f'<meta property="og:image" content="{card}"><meta property="og:image:width" content="1200">'
@@ -1064,47 +1108,54 @@ def doc_page(path: str, config: "Config") -> str:
                             terms="sartlar" if tr else "en/terms", privacy_label="Gizlilik" if tr else "Privacy",
                             terms_label="Kullanım şartları" if tr else "Terms of use")
 
-LOGIN = """<h1>Giriş yapın</h1>
-<p>Tekrar hoş geldiniz.</p>
+LOGIN = """⟦<h1>Giriş yapın</h1>
+<p>Tekrar hoş geldiniz.</p>|<h1>Sign in</h1>
+<p>Welcome back.</p>⟧
 {message}{google}
 <form method="post" action="{p}giris">
 <input type="hidden" name="next" value="{next}">
-<label>E-posta<input type="email" name="email" autocomplete="username" required value="{email}"></label>
-<label>Parola<input type="password" name="password" autocomplete="current-password" required></label>
-<button type="submit">Giriş yap</button>
+⟦<label>E-posta<input|<label>E-mail<input⟧ type="email" name="email" autocomplete="username" required value="{email}"></label>
+⟦<label>Parola<input|<label>Password<input⟧ type="password" name="password" autocomplete="current-password" required></label>
+⟦<button type="submit">Giriş yap</button>|<button type="submit">Sign in</button>⟧
 </form>
-<p class="gecis">Hesabınız yok mu? <a href="{p}kayit">Hesap oluşturun</a></p>
-<p class="gecis small"><a href="{p}parola">Parolamı unuttum</a></p>"""
+<p class="gecis">⟦Hesabınız yok mu? <a href="{p}kayit">Hesap oluşturun</a>|No account yet? <a href="{p}kayit">Create one</a>⟧</p>
+<p class="gecis small">⟦<a href="{p}parola">Parolamı unuttum</a>|<a href="{p}parola">I forgot my password</a>⟧</p>"""
 
-REGISTER_INTRO = "E-posta adresinizi yazın, adresinize 6 haneli bir doğrulama kodu gönderelim."
-REGISTER_INTRO_GOOGLE = ("Google hesabınızla devam edin ya da e-posta adresinizi yazın, adresinize 6 haneli bir "
-                         "doğrulama kodu gönderelim.")
-REGISTER = """<h1>Hesap oluşturun</h1>
+REGISTER_INTRO = ("⟦E-posta adresinizi yazın, adresinize 6 haneli bir doğrulama kodu gönderelim.|"
+                  "Write your e-mail address and we will send a 6-digit verification code to it.⟧")
+REGISTER_INTRO_GOOGLE = ("⟦Google hesabınızla devam edin ya da e-posta adresinizi yazın, adresinize 6 haneli bir "
+                         "doğrulama kodu gönderelim.|Continue with your Google account, or write your e-mail address and "
+                         "we will send a 6-digit verification code to it.⟧")
+REGISTER = """⟦<h1>Hesap oluşturun</h1>|<h1>Create an account</h1>⟧
 <p>{intro}</p>
 {message}{google}
 <form method="post" action="{p}kayit">
-<label>E-posta<input type="email" name="email" autocomplete="email" required value="{email}"></label>
-<button type="submit">Kod gönder</button>
+⟦<label>E-posta<input|<label>E-mail<input⟧ type="email" name="email" autocomplete="email" required value="{email}"></label>
+⟦<button type="submit">Kod gönder</button>|<button type="submit">Send a code</button>⟧
 </form>
-<p class="gecis">Zaten hesabınız var mı? <a href="{p}giris">Giriş yapın</a></p>"""
+<p class="gecis">⟦Zaten hesabınız var mı? <a href="{p}giris">Giriş yapın</a>|Already have an account? <a href="{p}giris">Sign in</a>⟧</p>"""
 
 # S16.3: parola yenileme ayrı kapı (yalnız kayıtlı adrese kod gider)
-RESET = """<h1>Parolanızı yenileyin</h1>
+RESET = """⟦<h1>Parolanızı yenileyin</h1>
 <p>Hesabınızın e-posta adresini yazın, adresinize 6 haneli bir doğrulama kodu gönderelim. Kodla yeni parolanızı
-belirlersiniz.</p>
+belirlersiniz.</p>|<h1>Reset your password</h1>
+<p>Write your account’s e-mail address and we will send a 6-digit verification code to it. With the code you
+set a new password.</p>⟧
 {message}
 <form method="post" action="{p}parola">
-<label>E-posta<input type="email" name="email" autocomplete="email" required value="{email}"></label>
-<button type="submit">Kod gönder</button>
+⟦<label>E-posta<input|<label>E-mail<input⟧ type="email" name="email" autocomplete="email" required value="{email}"></label>
+⟦<button type="submit">Kod gönder</button>|<button type="submit">Send a code</button>⟧
 </form>
-<p class="gecis">Parolanızı hatırladınız mı? <a href="{p}giris">Giriş yapın</a></p>"""
+<p class="gecis">⟦Parolanızı hatırladınız mı? <a href="{p}giris">Giriş yapın</a>|Remembered your password? <a href="{p}giris">Sign in</a>⟧</p>"""
 
 # S24 (4): uygulamaların kendi içindeki tarayıcı (Instagram, Facebook…): Google orada girişi reddeder
 # ("disallowed_useragent"). Algılanırsa Google düğmesinin üstünde not; sohbet sayfasında aynısını `sohbet.js` yapar.
 IN_APP = re.compile(r"Instagram|FBAN|FBAV|FB_IAB|FBIOS|Snapchat|TikTok|musical_ly|BytedanceWebview|\bLine/|Twitter", re.I)
-IN_APP_NOTE = ('<p class="uyari">Bu sayfayı bir uygulamanın (Instagram, Facebook…) içinde açtınız. Google bu '
+IN_APP_NOTE = ('<p class="uyari">⟦Bu sayfayı bir uygulamanın (Instagram, Facebook…) içinde açtınız. Google bu '
                'pencerelerde girişe izin vermeyebilir. E-postayla girebilir ya da sayfayı tarayıcıda açabilirsiniz: '
-               'sağ üstteki menüden \u201cTarayıcıda aç\u201d.</p>')
+               'sağ üstteki menüden \u201cTarayıcıda aç\u201d.|You opened this page inside an app (Instagram, '
+               'Facebook…). Google may not allow signing in there. You can sign in with e-mail or open the page in your '
+               'browser: \u201cOpen in browser\u201d in the menu at the top right.⟧</p>')
 
 
 def in_app(agent: str | None) -> bool:
@@ -1117,45 +1168,50 @@ GOOGLE_BUTTON = """<a class="google" href="{p}google{query}"><svg viewBox="0 0 4
 <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>\
 <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>\
 <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>\
-</svg>Google ile devam et</a>
-<p class="ya-da"><span>ya da e-postayla</span></p>"""
+⟦</svg>Google ile devam et</a>|</svg>Continue with Google</a>⟧
+<p class="ya-da">⟦<span>ya da e-postayla</span>|<span>or with e-mail</span>⟧</p>"""
 
-CODE_FORM = """<h1>Kodu yazın</h1>
-<p><strong>{email_text}</strong> adresine bir doğrulama kodu gönderdik. {what}</p>
+CODE_FORM = """⟦<h1>Kodu yazın</h1>|<h1>Enter the code</h1>⟧
+<p><strong>{email_text}⟦</strong> adresine bir doğrulama kodu gönderdik. {what}|</strong>: we sent a verification code to this address. {what}⟧</p>
 <p class="small" id="eposta-durum" data-t="{token}" hidden></p>
-<p class="small">Gelen kutunuzda göremezseniz <strong>İstenmeyen (Spam)</strong> ya da <strong>Gereksiz</strong>
-klasörüne bakın. Orada bulursanız "Spam değil" diye işaretleyin, sonraki e-postalarımız gelen kutunuza düşer.</p>
+<p class="small">⟦Gelen kutunuzda göremezseniz <strong>İstenmeyen (Spam)</strong> ya da <strong>Gereksiz</strong>
+klasörüne bakın. Orada bulursanız "Spam değil" diye işaretleyin, sonraki e-postalarımız gelen kutunuza düşer.|If you cannot see it in your inbox, check the <strong>Spam</strong> or <strong>Junk</strong>
+folder. If you find it there, mark it "Not spam" and our next e-mails will reach your inbox.⟧</p>
 {message}
 <form method="post" action="{p}kayit/kod">
 <input type="hidden" name="email" value="{email}">
-<label>Doğrulama kodu<input class="code" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="7" required></label>
-<label>Parola (en az {min} karakter)<input type="password" name="password" autocomplete="new-password" minlength="{min}" required></label>
-<label>Parola (tekrar)<input type="password" name="password2" autocomplete="new-password" minlength="{min}" required></label>
-<button type="submit">Doğrula ve gir</button>
-<p class="small">Devam ederek sohbet sayfasının <a href="{p}sartlar">kullanım şartlarını</a> ve
-<a href="{p}gizlilik">gizlilik politikasını</a> kabul etmiş olursunuz.</p>
+⟦<label>Doğrulama kodu<input|<label>Verification code<input⟧ class="code" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="7" required></label>
+⟦<label>Parola (en az {min} karakter)<input|<label>Password (at least {min} characters)<input⟧ type="password" name="password" autocomplete="new-password" minlength="{min}" required></label>
+⟦<label>Parola (tekrar)<input|<label>Password (again)<input⟧ type="password" name="password2" autocomplete="new-password" minlength="{min}" required></label>
+⟦<button type="submit">Doğrula ve gir</button>|<button type="submit">Verify and sign in</button>⟧
+<p class="small">⟦Devam ederek sohbet sayfasının <a href="{p}sartlar">kullanım şartlarını</a> ve
+<a href="{p}gizlilik">gizlilik politikasını</a> kabul etmiş olursunuz.|By continuing you accept the chat’s <a href="{p}en/terms">terms of use</a> and
+<a href="{p}en/privacy">privacy policy</a>.⟧</p>
 </form>{script}
 <form method="post" action="{p}{again}" class="yalin">
-<input type="hidden" name="email" value="{email}"><button class="link" type="submit">Yeni kod gönder</button>
+<input type="hidden" name="email" value="{email}"><button class="link" ⟦type="submit">Yeni kod gönder</button>|type="submit">Send a new code</button>⟧
 </form>"""
 
-HOME = """<h1>{name} · Sohbet</h1>
+HOME = """<h1>{name} ⟦· Sohbet</h1>
 <p class="ok">Giriş yaptınız: {email}</p>
-<p>Sohbet sayfası hazırlanıyor.</p>
-<form method="post" action="{p}cikis"><button type="submit">Çıkış</button></form>
-<p><a href="{p}hesap">Hesabımı sil</a></p>"""
+<p>Sohbet sayfası hazırlanıyor.</p>|· Chat</h1>
+<p class="ok">You are signed in: {email}</p>
+<p>The chat page is being prepared.</p>⟧
+<form method="post" action="{p}cikis">⟦<button type="submit">Çıkış</button>|<button type="submit">Sign out</button>⟧</form>
+<p>⟦<a href="{p}hesap">Hesabımı sil</a>|<a href="{p}hesap">Delete my account</a>⟧</p>"""
 
-DELETE = """<h1>Hesabı sil</h1>
-<p>Hesabınız ({email}), oturumlarınız ve saklanan bütün konuşmalarınız kalıcı olarak silinir.</p>
+DELETE = """⟦<h1>Hesabı sil</h1>
+<p>Hesabınız ({email}), oturumlarınız ve saklanan bütün konuşmalarınız kalıcı olarak silinir.</p>|<h1>Delete the account</h1>
+<p>Your account ({email}), your sessions and all your saved conversations are deleted permanently.</p>⟧
 {message}
 <form method="post" action="{p}hesap">
 {confirm}
-<button type="submit">Hesabımı kalıcı olarak sil</button>
+⟦<button type="submit">Hesabımı kalıcı olarak sil</button>|<button type="submit">Delete my account permanently</button>⟧
 </form>
-<p><a href="{p}">Vazgeç</a></p>"""
-DELETE_PASSWORD = '<label>Parolanız<input type="password" name="password" autocomplete="current-password" required></label>'
+<p>⟦<a href="{p}">Vazgeç</a>|<a href="{p}">Cancel</a>⟧</p>"""
+DELETE_PASSWORD = '⟦<label>Parolanız<input|<label>Your password<input⟧ type="password" name="password" autocomplete="current-password" required></label>'
 # S18: Google ile açılmış parolasız hesapta onay adresin kendisidir
-DELETE_EMAIL = '<label>Onaylamak için e-posta adresinizi yazın<input type="email" name="email" required></label>'
+DELETE_EMAIL = '⟦<label>Onaylamak için e-posta adresinizi yazın<input|<label>Write your e-mail address to confirm<input⟧ type="email" name="email" required></label>'
 
 
 def build_app(store: Store, mailer, config: Config = Config(), limiter: IpLimiter | None = None, extra_routes=(),
@@ -1184,13 +1240,13 @@ def build_app(store: Store, mailer, config: Config = Config(), limiter: IpLimite
 
     def shell(title: str, body: str, status: int = 200, intro: bool = False) -> HTMLResponse:
         full = (SEO_TITLE_GENERAL if general_page() else SEO_TITLE).format(name=config.name) if intro else f"{title} · {config.name}"
-        return HTMLResponse(SHELL.format(title=esc(full), name=esc(config.name), body=body, p=p, head=head_links(config),
+        return HTMLResponse(dil.resolve(SHELL.format(title=esc(full), name=esc(config.name), body=body, p=p, head=head_links(config),
                                          tasarim=tasarim_link(config),
                                          robots="" if intro else '<meta name="robots" content="noindex">',
                                          seo=seo_head(config) if intro else "",
                                          home=esc(config.home), home_host=esc(config.home.split("://", 1)[-1]),
                                          style=SHELL_STYLE, hero=hero if intro else "",
-                                         kind="tanitimli" if intro else "yalin-sayfa"),
+                                         kind="tanitimli" if intro else "yalin-sayfa")),
                             status_code=status, headers={"Cache-Control": "no-store", "Referrer-Policy": "no-referrer"})
 
     def err(text: str) -> str:
@@ -1236,8 +1292,8 @@ def build_app(store: Store, mailer, config: Config = Config(), limiter: IpLimite
         for k in [k for k, v in google_pending.items() if v[3] < now - GOOGLE_MINUTES * 60]:
             del google_pending[k]
         if len(google_pending) > 5000:                  # bellek şişmesin
-            return shell("Giriş", LOGIN.format(p=p, name=esc(config.name), email="", next=esc(p), google="",
-                                               message=err("Şu an çok istek var. Biraz sonra yeniden deneyin.")), 429)
+            return shell(dil.L("Giriş", "Sign in"), LOGIN.format(p=p, name=esc(config.name), email="", next=esc(p), google="",
+                                               message=err(dil.L("Şu an çok istek var. Biraz sonra yeniden deneyin.", "There are too many requests right now. Try again a little later."))), 429)
         state, verifier, nonce = (secrets.token_urlsafe(24) for _ in range(3))
         google_pending[state] = (verifier, nonce, safe_next(request.query_params.get("next")), now)
         response = RedirectResponse(google_auth_url(config, state, verifier, nonce), status_code=302)
@@ -1251,22 +1307,23 @@ def build_app(store: Store, mailer, config: Config = Config(), limiter: IpLimite
         pending = google_pending.pop(state, None)
 
         def fail(text: str, status: int = 400):
-            response = shell("Giriş", LOGIN.format(p=p, name=esc(config.name), email="", next=esc(p), message=err(text),
+            response = shell(dil.L("Giriş", "Sign in"), LOGIN.format(p=p, name=esc(config.name), email="", next=esc(p), message=err(text),
                                                    google=google_button(request=request)), status, intro=True)
             response.delete_cookie(GOOGLE_COOKIE, path=p)
             return response
 
         if q.get("error"):                              # okuyucu vazgeçti ya da Google reddetti
-            return fail("Google ile giriş yapılmadı. Yeniden deneyebilir ya da e-postayla devam edebilirsiniz.")
+            return fail(dil.L("Google ile giriş yapılmadı. Yeniden deneyebilir ya da e-postayla devam edebilirsiniz.",
+                             "You did not sign in with Google. You can try again or continue with e-mail."))
         if (not pending or not secrets.compare_digest(request.cookies.get(GOOGLE_COOKIE, ""), state)
                 or pending[3] < time.time() - GOOGLE_MINUTES * 60 or not q.get("code")):
-            return fail("Google ile girişin süresi doldu. Yeniden deneyin.")
+            return fail(dil.L("Google ile girişin süresi doldu. Yeniden deneyin.", "Signing in with Google timed out. Try again."))
         verifier, nonce, next_, _ = pending
         try:
             token = await asyncio.to_thread(google_token, config, q["code"][:2000], verifier)
             email = google_email(config, token, nonce)
         except Refused as e:
-            return fail(str(e), 502 if "tamamlanamadı" in str(e) else 400)
+            return fail(str(e), 502 if ("tamamlanamadı" in str(e) or "completed" in str(e)) else 400)
         store.google_login(email)
         response = signed_in(RedirectResponse(next_, status_code=303), email, request)
         response.delete_cookie(GOOGLE_COOKIE, path=p)
@@ -1285,13 +1342,14 @@ def build_app(store: Store, mailer, config: Config = Config(), limiter: IpLimite
                 del sent_mail[k]
             token = secrets.token_urlsafe(16)
             sent_mail[token] = [mail_id, now, email, sent_at]
-        what = "Kodu ve yeni parolanızı yazın." if reset else "Kodu ve kendinize bir parola yazın."
+        what = (dil.L("Kodu ve yeni parolanızı yazın.", "Enter the code and your new password.") if reset
+                else dil.L("Kodu ve kendinize bir parola yazın.", "Enter the code and choose a password."))
         body = CODE_FORM.format(p=p, email=esc(email), email_text=esc(email), message=message, min=MIN_PASSWORD,
                                 what=what, again="parola" if reset else "kayit",
-                                token=esc(token), script=f'<script src="{p}kod.js" defer></script>' if token else "")
+                                token=esc(token), script=f'<script src="{p}kod.js?l={dil.current()}" defer></script>' if token else "")
         if token:
             body = body.replace('data-t="', f'data-url="{p}kayit/eposta" data-t="', 1)
-        return shell("Kod", body, status)
+        return shell(dil.L("Kod", "Code"), body, status)
 
     async def mail_status(request: Request):
         """S13.23.1: kod sayfasının sorduğu akıbet. Jeton yalnız o sayfada; adres sorulmaz, başkası öğrenemez."""
@@ -1307,9 +1365,11 @@ def build_app(store: Store, mailer, config: Config = Config(), limiter: IpLimite
                 store.refund_send(found[2], found[3])
                 found[3] = None
             if got.pop("blocked", False):
-                got["help"] = (f"Gelen kutunuzda yer açtıysanız {config.support} adresine yazın, engeli kaldıralım. "
-                               "Başka bir adresle de hemen deneyebilirsiniz." if config.support else
-                               "Başka bir adresle yeniden deneyin.")
+                got["help"] = (dil.L(f"Gelen kutunuzda yer açtıysanız {config.support} adresine yazın, engeli kaldıralım. "
+                                     "Başka bir adresle de hemen deneyebilirsiniz.",
+                                     f"If you have made room in your inbox, write to {config.support} and we will lift the "
+                                     "block. You can also try another address right away.") if config.support else
+                               dil.L("Başka bir adresle yeniden deneyin.", "Try again with another address."))
         return JSONResponse(got, headers={"Cache-Control": "no-store"})
 
     async def visit(request: Request):
@@ -1336,44 +1396,48 @@ def build_app(store: Store, mailer, config: Config = Config(), limiter: IpLimite
         return Response(status_code=204, headers={"Cache-Control": "no-store"})
 
     async def code_js(request: Request):
-        return Response(CODE_JS, media_type="text/javascript", headers={"Cache-Control": "public, max-age=3600"})
+        lang = request.query_params.get("l")
+        return Response(dil.resolve(CODE_JS, lang if lang in dil.LANGS else None), media_type="text/javascript",
+                        headers={"Cache-Control": "public, max-age=3600"})
 
     async def home(request: Request):
+        if request.url.path == p and dil.en():          # S13.20: İngilizce seçmiş okuyucu kökten /en/'e
+            return RedirectResponse(f"{p}en/", status_code=302)
         email = user(request)
         if not email:                    # S13.3: ilk gelen hesap oluşturma sayfasını görür (altta girişe geçiş);
             # S13.15.6: yönlendirmeden, kökte (arama motorları kök adresi dizine alsın)
             count(request, "sohbet:acilis")
             if home_page and getattr(home_page, "guests", False):    # S17.2: hesap açmadan doğrudan sohbet
                 return home_page(request, None)
-            return shell("Hesap", REGISTER.format(p=p, message="", email="", google=google_button(request=request),
+            return shell(dil.L("Hesap", "Account"), REGISTER.format(p=p, message="", email="", google=google_button(request=request),
                                                   intro=register_intro()), intro=True)
         if home_page:
             return home_page(request, email)
-        return shell("Sohbet", HOME.format(p=p, name=esc(config.name), email=esc(email)))
+        return shell(dil.L("Sohbet", "Chat"), HOME.format(p=p, name=esc(config.name), email=esc(email)))
 
     async def login(request: Request):
         if request.method == "GET":
             if user(request):
                 return RedirectResponse(safe_next(request.query_params.get("next")), status_code=302)
             count(request, "sohbet:giris")
-            msg = '<p class="ok">Oturum kapatıldı.</p>' if request.query_params.get("cikis") else ""
+            msg = f'<p class="ok">{dil.L("Oturum kapatıldı.", "You have signed out.")}</p>' if request.query_params.get("cikis") else ""
             next_ = safe_next(request.query_params.get("next"))
-            return shell("Giriş", LOGIN.format(p=p, name=esc(config.name), message=msg, email="", next=esc(next_),
+            return shell(dil.L("Giriş", "Sign in"), LOGIN.format(p=p, name=esc(config.name), message=msg, email="", next=esc(next_),
                                                google=google_button(next_, request)), intro=True)
         form = await request.form()
         email, password = str(form.get("email", ""))[:200], str(form.get("password", ""))
         ok, error = store.login(email, password)
         if not ok:
             next_ = safe_next(str(form.get("next", "")))
-            return shell("Giriş", LOGIN.format(p=p, name=esc(config.name), message=err(error), email=esc(email),
+            return shell(dil.L("Giriş", "Sign in"), LOGIN.format(p=p, name=esc(config.name), message=err(error), email=esc(email),
                                                next=esc(next_), google=google_button(next_, request)), 401, intro=True)
         return signed_in(RedirectResponse(safe_next(str(form.get("next", ""))), status_code=303), email, request)
 
     def entry_page(reset: bool, message: str = "", email: str = "", status: int = 200,
                    request: Request | None = None) -> HTMLResponse:
         if reset:
-            return shell("Parola", RESET.format(p=p, message=message, email=esc(email)), status, intro=True)
-        return shell("Hesap", REGISTER.format(p=p, message=message, email=esc(email), google=google_button(request=request),
+            return shell(dil.L("Parola", "Password"), RESET.format(p=p, message=message, email=esc(email)), status, intro=True)
+        return shell(dil.L("Hesap", "Account"), REGISTER.format(p=p, message=message, email=esc(email), google=google_button(request=request),
                                               intro=register_intro()), status,
                      intro=True)
 
@@ -1388,17 +1452,20 @@ def build_app(store: Store, mailer, config: Config = Config(), limiter: IpLimite
         form = await request.form()
         email = norm_email(str(form.get("email", ""))[:200])
         if not EMAIL.match(email):
-            return entry(reset, err("Geçerli bir e-posta adresi yazın."), email, 400)
+            return entry(reset, err(dil.L("Geçerli bir e-posta adresi yazın.", "Write a valid e-mail address.")), email, 400)
         exists = store.exists(email)
         if exists and not reset:                         # S16.3: kayıtlı adrese kayıt kodu gitmez
-            return entry(False, f'<p class="err">Bu hesap zaten kayıtlı, lütfen <a href="{p}giris">giriş '
-                                     f'yapın</a>. Parolanızı unuttuysanız <a href="{p}parola">yenileyin</a>.</p>',
+            return entry(False, f'<p class="err">⟦Bu hesap zaten kayıtlı, lütfen <a href="{p}giris">giriş '
+                                     f'yapın</a>. Parolanızı unuttuysanız <a href="{p}parola">yenileyin</a>.|This account '
+                                     f'already exists, please <a href="{p}giris">sign in</a>. If you forgot your password, '
+                                     f'<a href="{p}parola">reset it</a>.⟧</p>',
                               email, 409)
         if reset and not exists:
-            return entry(True, f'<p class="err">Bu adresle kayıtlı bir hesap yok. <a href="{p}kayit">Hesap '
-                                    f'oluşturun</a>.</p>', email, 404)
+            return entry(True, f'<p class="err">⟦Bu adresle kayıtlı bir hesap yok. <a href="{p}kayit">Hesap '
+                                    f'oluşturun</a>.|There is no account with this address. <a href="{p}kayit">Create '
+                                    f'one</a>.⟧</p>', email, 404)
         if not limiter.allow(client_ip(request)):
-            return entry(reset, err("Bu bağlantıdan çok kod istendi. Bir saat sonra yeniden deneyin."), email, 429)
+            return entry(reset, err(dil.L("Bu bağlantıdan çok kod istendi. Bir saat sonra yeniden deneyin.", "Too many codes were requested from this connection. Try again in an hour.")), email, 429)
         sent_at = time.time()
         try:
             code, existing = store.new_code(email, config.daily_codes, now=sent_at)
@@ -1412,7 +1479,7 @@ def build_app(store: Store, mailer, config: Config = Config(), limiter: IpLimite
         except Exception:                                # servis hatası: kullanıcıya sade ileti, ayrıntı günlükte
             import logging
             logging.exception("sohbet: doğrulama e-postası gönderilemedi")
-            return entry(reset, err("E-posta şu an gönderilemedi. Biraz sonra yeniden deneyin."), email, 502)
+            return entry(reset, err(dil.L("E-posta şu an gönderilemedi. Biraz sonra yeniden deneyin.", "The e-mail could not be sent right now. Try again a little later.")), email, 502)
         return code_page(email, mail_id=mail_id, sent_at=sent_at, reset=reset)
 
     async def register(request: Request):
@@ -1426,7 +1493,7 @@ def build_app(store: Store, mailer, config: Config = Config(), limiter: IpLimite
         email = norm_email(str(form.get("email", ""))[:200])
         password, again = str(form.get("password", "")), str(form.get("password2", ""))
         if password != again:
-            return code_page(email, err("İki parola aynı değil."), 400, reset=store.exists(email))
+            return code_page(email, err(dil.L("İki parola aynı değil.", "The two passwords do not match.")), 400, reset=store.exists(email))
         try:
             store.redeem(email, str(form.get("code", ""))[:20], password)
         except Refused as e:
@@ -1445,17 +1512,18 @@ def build_app(store: Store, mailer, config: Config = Config(), limiter: IpLimite
             return RedirectResponse(f"{p}giris", status_code=302)
         confirm = DELETE_PASSWORD if store.has_password(email) else DELETE_EMAIL
         if request.method == "GET":
-            return shell("Hesabı sil", DELETE.format(p=p, email=esc(email), message="", confirm=confirm))
+            return shell(dil.L("Hesabı sil", "Delete the account"), DELETE.format(p=p, email=esc(email), message="", confirm=confirm))
         form = await request.form()
         if confirm is DELETE_PASSWORD:
             ok, error = store.login(email, str(form.get("password", "")))
         else:                                           # S18: parolasız hesap: adresini yazarak onaylar
             ok = norm_email(str(form.get("email", ""))[:200]) == email
-            error = "Yazdığınız adres bu hesabın adresi değil."
+            error = dil.L("Yazdığınız adres bu hesabın adresi değil.", "The address you wrote is not this account's address.")
         if not ok:
-            return shell("Hesabı sil", DELETE.format(p=p, email=esc(email), message=err(error), confirm=confirm), 401)
+            return shell(dil.L("Hesabı sil", "Delete the account"), DELETE.format(p=p, email=esc(email), message=err(error), confirm=confirm), 401)
         store.remove_user(email)
-        response = shell("Hesap silindi", f'<h1>Hesabınız silindi</h1><p><a href="{p}kayit">Yeni hesap açın</a></p>')
+        response = shell(dil.L("Hesap silindi", "Account deleted"), f'<h1>⟦Hesabınız silindi|Your account has been deleted⟧</h1>'
+                                                                   f'<p><a href="{p}kayit">⟦Yeni hesap açın|Open a new account⟧</a></p>')
         response.delete_cookie(COOKIE, path=p)
         return response
 
@@ -1476,7 +1544,7 @@ def build_app(store: Store, mailer, config: Config = Config(), limiter: IpLimite
                         headers={"Cache-Control": "public, max-age=3600"})
 
     async def offline(request: Request):
-        return shell("Bağlantı yok", OFFLINE.format(p=p))
+        return shell(dil.L("Bağlantı yok", "No connection"), OFFLINE.format(p=p))
 
     async def document(request: Request):
         return HTMLResponse(doc_page(request.url.path[len(p):].rstrip("/"), config),
@@ -1491,11 +1559,17 @@ def build_app(store: Store, mailer, config: Config = Config(), limiter: IpLimite
     async def not_found(request: Request, exc):
         if request.url.path.startswith(f"{p}api/"):
             return JSONResponse({"error": "yok"}, status_code=404)
-        return shell("Sayfa bulunamadı", f'<h1>Sayfa bulunamadı</h1><p>Aradığınız sayfa yok ya da taşındı.</p>'
-                                          f'<p><a href="{p}">Sohbete dönün</a></p>', 404)
+        return shell(dil.L("Sayfa bulunamadı", "Page not found"),
+                     f'<h1>⟦Sayfa bulunamadı|Page not found⟧</h1><p>⟦Aradığınız sayfa yok ya da taşındı.|The page '
+                     f'you are looking for does not exist or has moved.⟧</p><p><a href="{p}">⟦Sohbete dönün|Back to '
+                     f'the chat⟧</a></p>', 404)
 
-    return SecurityHeaders(Starlette(exception_handlers={404: not_found}, lifespan=lifespan, routes=[
-        Route(p, home), Route(f"{p}giris", login, methods=["GET", "POST"]),
+    async def english(request: Request):
+        return RedirectResponse(f"{p}en/", status_code=301)
+
+    return SecurityHeaders(dil.LangMiddleware(Starlette(exception_handlers={404: not_found}, lifespan=lifespan, routes=[
+        Route(p, home), Route(f"{p}en/", home), Route(f"{p}en", english),
+        Route(f"{p}giris", login, methods=["GET", "POST"]),
         Route(f"{p}kayit", register, methods=["GET", "POST"]), Route(f"{p}kayit/kod", redeem, methods=["POST"]),
         Route(f"{p}parola", reset_password, methods=["GET", "POST"]), Route(f"{p}sayac", visit, methods=["POST"]),
         Route(f"{p}olay", event, methods=["POST"]),
@@ -1504,7 +1578,7 @@ def build_app(store: Store, mailer, config: Config = Config(), limiter: IpLimite
         Route(f"{p}google", google_start), Route(f"{p}google/donus", google_back),
         Route(f"{p}api/ben", me), Route(f"{p}manifest.webmanifest", web_manifest), Route(f"{p}sw.js", worker),
         Route(f"{p}cevrimdisi", offline), Route(f"{p}robots.txt", robots), Route(f"{p}sitemap.xml", site_map),
-        *[Route(f"{p}{path}", document) for path in DOCS], *extra_routes]))
+        *[Route(f"{p}{path}", document) for path in DOCS], *extra_routes]), prefix=p))
 
 
 # S13.15.4 (5): güvenlik başlıkları, her yanıtta. Betik yalnız kendi sunucumuzdan (satır içi betik yok); hesap sayfaları

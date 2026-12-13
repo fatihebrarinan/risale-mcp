@@ -3753,29 +3753,30 @@ def page(config: Config, email: str, libraries: list[dict] | None = None, genera
     hesapsız okuyucu; kök adres olduğu için arama motorlarına açık, başlığı ve açıklamasıyla. `shared` (S13.19.1):
     paylaşılan konuşmanın donmuş kopyası; sayfa salt okunurdur, arama motorlarına kapalı kalır."""
     import html as _html
+    from risale_mcp import dil
     version = _asset_version()
-    out = ((ASSETS / "sohbet.html").read_text(encoding="utf-8")
+    out = (dil.resolve((ASSETS / "sohbet.html").read_text(encoding="utf-8"))
            .replace("{{KUTUPHANELER}}", _html.escape(json.dumps(libraries or [], ensure_ascii=False)))
            .replace("{{P}}", _html.escape(config.prefix)).replace("{{NAME}}", _html.escape(config.name))
            .replace("{{HOME_HOST}}", _html.escape(config.home.split("://", 1)[-1]))
            .replace("{{HOME}}", _html.escape(config.home))       # S16.1: ad ve simge çatıya döner
-           .replace("{{EMAIL}}", _html.escape(email or "Hesap açmadan")).replace("{{INITIAL}}", _html.escape(email[:1].upper() or "?"))
+           .replace("{{EMAIL}}", _html.escape(email or dil.L("Hesap açmadan", "No account"))).replace("{{INITIAL}}", _html.escape(email[:1].upper() or "?"))
            .replace("{{V}}", version).replace("{{GENEL}}", "1" if general else "0")
            .replace("{{MISAFIR}}", "1" if guest else "0")
            .replace("{{KIPLER}}", _html.escape(json.dumps(_kipler_public(general), ensure_ascii=False))))
+    page_title = f"<title>{dil.L('Sohbet', 'Chat')} · {_html.escape(config.name)}</title>"
     if shared is not None:
         out = (out.replace('<meta name="robots" content="noindex">',
                            '<meta name="robots" content="noindex">' + paylasim.head(config, shared), 1)
-               .replace(f"<title>Sohbet · {_html.escape(config.name)}</title>",
-                        f"<title>{_html.escape(shared['title'])} · {_html.escape(config.name)}</title>", 1)
+               .replace(page_title, f"<title>{_html.escape(shared['title'])} · {_html.escape(config.name)}</title>", 1)
                .replace('<script src="', paylasim.data_tag(shared) + '\n<script src="', 1))
         return out
     if guest:
-        title = (sohbet_hesap.SEO_TITLE_GENERAL if general else sohbet_hesap.SEO_TITLE).format(name=config.name)
+        title = dil.resolve((sohbet_hesap.SEO_TITLE_GENERAL if general else sohbet_hesap.SEO_TITLE).format(name=config.name))
         # açıklama, paylaşım kartı, kanonik adres (ortak tasarımın stilini sohbet.html kendisi yükler)
         meta = sohbet_hesap.head_links(config, icons=False)     # manifest, renk ve simgeler sohbet.html'de
         out = (out.replace('<meta name="robots" content="noindex">', meta + sohbet_hesap.seo_head(config), 1)
-               .replace(f"<title>Sohbet · {_html.escape(config.name)}</title>", f"<title>{_html.escape(title)}</title>", 1))
+               .replace(page_title, f"<title>{_html.escape(title)}</title>", 1))
     return out
 
 
