@@ -12,8 +12,6 @@ yönlendirir (`docs/Caddyfile`). Çatının `style.css`, `site.js` ve Naskh yaz�
 iç bağlantı (`/klasik.html`, `/claude.html`…) `connect.` tam adresine çevrilir (`cross_links`).
 
     python3 scripts/site-uret.py                    # hepsi (taslaklar yalnız önizlemeye)
-    python3 scripts/site-uret.py --resim            # bir de eklentilerin paylaşım resmi (site/img/paylasim.png;
-                                                    # uvx cairosvg); çatınınki scripts/paylasim-ayinedar.py cati
     python3 scripts/site-uret.py onizle             # üretir ve yerelde açar: http://127.0.0.1:8090/onizleme/
     python3 scripts/site-uret.py yayinla <ad>       # taslağı yayımlar (durum, tarih, dosya adı; bağlantı denetimi)
     python3 scripts/site-uret.py yayinla <ad> --gonder   # … commit ve scripts/yayin.sh site (yalnız site)
@@ -86,8 +84,8 @@ BASE = "https://connect.ayinedar.org"     # S13.22: eklenti sayfalarının kanon
 OLD_BASE = "https://risalemcp.com"        # aynı dosyalar burada da; RSS guid'leri bu adresle kalır
 CATI_BASE = "https://ayinedar.org"
 CHAT = "https://chat.ayinedar.org/"
-IMAGE = "/img/paylasim.png"                # iki sitede de aynı yolda, ayrı resim (çatınınki `--resim` ile değil,
-                                           # scripts/paylasim-ayinedar.py ile)
+CONNECT_NAME = {"tr": "Âyinedâr · Eklentiler", "en": "Âyinedâr · Connectors"}   # connect.'in adı (S28.8, kullanıcı)
+IMAGE = "/img/paylasim.png"                # iki sitede de aynı yolda, ayrı resim: scripts/paylasim-ayinedar.py
 SHARED = ("style.css", "site.js", "fonts/naskh.woff2")   # site/'tan çatıya kopyalanır
 TASARIM = ROOT / "tasarim"                # S28.4: ortak tasarım (risale_mcp.tasarim üretir); iki sitenin /tasarim/'ine
 SOHBET_ASSETS = ROOT / "src" / "risale_mcp" / "sohbet_assets"   # sohbet de aynı kopyayı sunar (static/tasarim/)
@@ -313,9 +311,9 @@ def _items(lines: list[str], marker: str) -> list[str]:
 # ---- sayfa iskeleti -------------------------------------------------------------------------------------------
 
 @functools.cache
-def cati_image_version() -> str:
-    """S28.5: çatının paylaşım resmi adresinde içeriğinin özetiyle (sosyal ağlar resmi adresine göre önbellekte tutar)."""
-    return "?v=" + hashlib.sha256((CATI / IMAGE.lstrip("/")).read_bytes()).hexdigest()[:10]
+def image_version(cati: bool) -> str:
+    """Paylaşım resminin sürümü (içeriğinin özeti): resim değişince sosyal ağlar eskisini önbellekten vermesin."""
+    return "?v=" + hashlib.sha256(((CATI if cati else SITE) / IMAGE.lstrip("/")).read_bytes()).hexdigest()[:10]
 
 
 def og_block(title: str, description: str, path: str, lang: str = "tr", kind: str = "website",
@@ -326,10 +324,11 @@ def og_block(title: str, description: str, path: str, lang: str = "tr", kind: st
                if lang == "tr" else "Âyinedâr: an AI that answers from the Qur'an, hadith, tafsir, the Risale-i Nur "
                "and classical works, with sources")
     else:
-        alt = ("Risale-i Nur MCP: Risale-i Nur, Hadis, Tefsir ve Klasik Eserler eklentileri" if lang == "tr"
-               else "Risale-i Nur MCP: the Risale-i Nur, hadith, tafsir and classical works connectors")
-    tags = [("og:type", kind), ("og:site_name", "Âyinedâr" if cati else "Risale-i Nur MCP"), ("og:title", title),
-            ("og:description", description), ("og:url", base + path), ("og:image", base + IMAGE + (cati_image_version() if cati else "")),
+        alt = ("Âyinedâr · Eklentiler: Risale-i Nur, Hadis, Tefsir ve Klasik Eserler eklentileri" if lang == "tr"
+               else "Âyinedâr · Connectors: the Risale-i Nur, Hadith, Tafsir and Classical Works connectors")
+    site_name = "Âyinedâr" if cati else CONNECT_NAME[lang]
+    tags = [("og:type", kind), ("og:site_name", site_name), ("og:title", title),
+            ("og:description", description), ("og:url", base + path), ("og:image", base + IMAGE + image_version(cati)),
             ("og:image:width", "1200"), ("og:image:height", "630"), ("og:image:alt", alt),
             ("og:locale", "tr_TR" if lang == "tr" else "en_US")]
     lines = [f'<meta property="{k}" content="{html.escape(v)}">' for k, v in tags]
@@ -707,7 +706,8 @@ def _between(text: str, start: str, end: str, new: str, anchor: str) -> str:
 
 
 def add_og(path: Path) -> bool:
-    text = path.read_text(encoding="utf-8")
+    original = path.read_text(encoding="utf-8")
+    text = original if path.is_relative_to(CATI) else connect_title(original, path)
     title = re.search(r"<title>(.*?)</title>", text, re.S)
     desc = re.search(r'<meta name="description" content="(.*?)">', text, re.S)
     if not title or not desc:
@@ -719,13 +719,20 @@ def add_og(path: Path) -> bool:
     rel = rel[: -len("index.html")] if rel.endswith("index.html") else rel
     block = og_block(html.unescape(title.group(1)), html.unescape(desc.group(1)), rel, lang, cati=cati)
     new = _between(text, "<!-- og -->", "<!-- /og -->", block, title.group(0))
-    if new != text:
+    if new != original:
         path.write_text(new, encoding="utf-8")
-    return new != text
+    return new != original
 
 
 OLD_ICONS = ('<link rel="icon" type="image/png" sizes="256x256" href="/icon.png">\n'
              '<link rel="apple-touch-icon" href="/icon.png">')
+
+
+def connect_title(text: str, path: Path) -> str:
+    """connect.'in sayfa başlığında site adı (S28.8): "Hadis · Âyinedâr · Eklentiler", ana sayfada yalnız ad."""
+    name = CONNECT_NAME["en" if path.parent.name == "en" else "tr"]
+    text = re.sub(r"<title>Risale-i Nur MCP</title>", f"<title>{name}</title>", text, count=1)
+    return re.sub(r"(<title>.*?) · Risale-i Nur MCP</title>", lambda m: f"{m.group(1)} · {name}</title>", text, count=1)
 
 
 def canonical(text: str, path: Path) -> str:
@@ -1088,31 +1095,6 @@ def broken_links(text: str, root: Path = CATI) -> list[str]:
     return sorted(set(bad))
 
 
-# ---- paylaşım resmi -------------------------------------------------------------------------------------------
-
-def share_image() -> None:
-    icon = (ROOT / "src/risale_mcp/static/icon.svg").read_text(encoding="utf-8")
-    icon = icon.replace('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">',
-                        '<svg x="96" y="187" width="256" height="256" viewBox="0 0 256 256">')
-    svg = f"""<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
-  <rect width="1200" height="630" fill="#141917"/>
-  <rect x="0" y="600" width="1200" height="30" fill="#1d4d3c"/>
-  {icon}
-  <g font-family="DejaVu Sans" fill="#e8ece9">
-    <text x="410" y="270" font-size="64" font-weight="bold">Risale-i Nur MCP</text>
-    <text x="412" y="340" font-size="31" fill="#e8c766">Risale-i Nur · Hadis · Tefsir · Klasik Eserler</text>
-    <text x="412" y="410" font-size="28" fill="#a3ada7">Yapay zekâya metinden ayrılmadan,</text>
-    <text x="412" y="450" font-size="28" fill="#a3ada7">her alıntı cümle düzeyinde adresli</text>
-  </g>
-  <text x="1104" y="560" font-family="DejaVu Sans" font-size="26" fill="#7cc59d" text-anchor="end">connect.ayinedar.org</text>
-</svg>"""
-    target = SITE / IMAGE.lstrip("/")
-    target.parent.mkdir(parents=True, exist_ok=True)
-    with tempfile.TemporaryDirectory() as tmp:
-        src = Path(tmp) / "paylasim.svg"
-        src.write_text(svg, encoding="utf-8")
-        subprocess.run(["uvx", "-q", "--from", "cairosvg", "cairosvg", str(src), "-o", str(target)], check=True)
-    print(f"yazıldı: {target.relative_to(ROOT)} ({target.stat().st_size // 1024} KB)")
 
 
 # ---- ana akış -------------------------------------------------------------------------------------------------
@@ -1485,9 +1467,6 @@ def serve(port: int = 8090) -> None:
 
 def main() -> None:
     args = sys.argv[1:]
-    if "--resim" in args:
-        share_image()
-        args.remove("--resim")
     if args[:1] == ["yayinla"]:
         if len(args) < 2:
             sys.exit("kullanım: site-uret.py yayinla <ad> [--gonder]")

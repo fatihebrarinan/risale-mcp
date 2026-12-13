@@ -1,6 +1,7 @@
-"""Âyinedâr'ın paylaşım kartları (Open Graph, 1200×630): sohbetinki (S13.15.4) ve çatınınki (S13.15.6).
+"""Âyinedâr'ın paylaşım kartları (Open Graph, 1200×630): sohbetinki (S13.15.4), çatınınki (S13.15.6) ve eklentilerinki
+(connect., S28.8).
 
-    uv run --no-project --with playwright python scripts/paylasim-ayinedar.py [sohbet] [cati]
+    uv run --no-project --with playwright python scripts/paylasim-ayinedar.py [sohbet] [cati] [connect]
 
 Şablonlar `scripts/paylasim-*.html`; simge ve yazı tipleri ortak tasarımdan (`tasarim/`, S28.5). Brave yoksa
 Playwright'ın kendi Chromium'u (`python -m playwright install chromium-headless-shell`).
@@ -13,7 +14,8 @@ from playwright.async_api import async_playwright
 
 ROOT = Path(__file__).resolve().parent.parent
 CARDS = {"sohbet": (ROOT / "scripts/paylasim-sohbet.html", ROOT / "src/risale_mcp/sohbet_assets/paylasim.jpg"),
-         "cati": (ROOT / "scripts/paylasim-cati.html", ROOT / "site-ayinedar/img/paylasim.png")}
+         "cati": (ROOT / "scripts/paylasim-cati.html", ROOT / "site-ayinedar/img/paylasim.png"),
+         "connect": (ROOT / "scripts/paylasim-connect.html", ROOT / "site/img/paylasim.png")}
 
 
 async def main(names: list[str]) -> None:

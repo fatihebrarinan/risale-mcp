@@ -83,8 +83,8 @@ Sıra kullanıcının kararıdır. Sıranın ve "Sıradaki"nin tarihli geçmiş 
 süren**. Biten adım buraya yazılmaz ("Son adım", "Önceki adım" yok): "Biten"e tek satır, ayrıntısı `KAYIT.md`'ye.
 Haber ve kararlar ilgili işin maddesine ya da "Bekleyen"e yazılır. `tests/test_planlar.py` denetler. Eski notlar
 `KAYIT.md` › "Sıradaki'nin notları".
-- **Şu an: S28.7** (S28.4, S28.5, S28.6 bitti ve yayında, 2026-12-12; G, alt sayfalar ve connect. ana sayfası
-  yayında, 2026-12-13; sırada G'nin küçük değişiklikleri, sonra sohbetin temaları ve işlev renkleri). Sıra (2026-12-11):
+- **Şu an: S28.8** (G'nin küçük değişiklikleri; kullanıcı konuşacak). S28.4–S28.7 yayında (2026-12-12 ve 13); sonra
+  sohbetin temaları ve işlev renkleri (S28.7'nin kalanları). Sıra (2026-12-11):
   B22 (bitti) → S26 (bitti) → S24 (bitti) → S27 (bitti) → S13.19.6 (bitti) → S25 (2026-12-12 kalktı, "Dondurulan") →
   S28. E8 "Sonra"da.
 - **Kullanıcıdan beklenen:** Dört Yenilikler taslağı okunup yayımlanır (önizleme lab.ayinedar.org › Okumalar › Yazı taslakları; `python3
@@ -170,9 +170,12 @@ Haber ve kararlar ilgili işin maddesine ya da "Bekleyen"e yazılır. `tests/tes
     olduğu gibi: `claude.ai/artifact/Y9xNqWMc8nxuzdumC4hd98`; connect.'in menüdeki adı ("Âyinedâr · Eklentiler")
     öneri. Kullanıcı düzeni onayladı, connect.'in adı "Âyinedâr · Eklentiler" (2026-12-13). **Uygulandı ve yayında**
     (2026-12-13, üç adım, her birinde kullanıcı önizlemeyi onayladı; ayrıntı `KAYIT.md` › S28.7): iki sitenin çerçevesi
-    ve alt sayfaları, ayinedar.org ana sayfası (G), connect. ana sayfası. Kalanlar: G'nin küçük değişiklikleri
-    (kullanıcı konuşacak), kütüphanelere renk, sohbetin temaları (sepya, zümrüt) ve işlev renkleri, karşılama figürü.
-    Açık soru: connect.'in sekme başlıkları ve `og:site_name` "Risale-i Nur MCP" kalsın mı (dizin başvuruları).
+    ve alt sayfaları, ayinedar.org ana sayfası (G), connect. ana sayfası. Kalanlar: kütüphanelere renk, sohbetin
+    temaları (sepya, zümrüt) ve işlev renkleri, karşılama figürü (G'nin küçük değişiklikleri S28.8'e ayrıldı).
+    connect.'in sekme başlıkları, `og:site_name` ve paylaşım kartı da "Âyinedâr · Eklentiler" oldu (kullanıcının
+    kararı, 2026-12-13; İngilizcede "Âyinedâr · Connectors"; ayrıntı `KAYIT.md` › S28.7).
+  - S28.8 **G'nin küçük değişiklikleri** (kullanıcının kararı, 2026-12-13: "biraz uzayabilir, S28.8 olarak ele
+    alalım"): yayındaki iki ana sayfada ve çerçevede kullanıcının istediği düzeltmeler. Kullanıcı konuşacak.
 - B20 **DeepSeek ile okuma turları** (kullanıcının kararları, 2026-12-06 ve 2026-12-07): B16'nın gece düzeni,
   yalnız sohbet yolu (`sohbet dene`, DeepSeek V4.1 Flash), her turda 5 konuşma × 5 soru. Sorular
   `tests/golden/b20_turlar.json`, dosyalar `data/interim/b20/tur-0N/`, kararlar `data/interim/b20/gece-20261207/kararlar.md`.

@@ -93,3 +93,12 @@ def test_arrange_skeleton_idempotent():
     assert S.arrange(once, S.nav_cati(), S.FOOTER_CATI, side="Bu sayfada") == once
     short = S.arrange(old.replace("<h2>Üç</h2>\n", ""), S.nav_cati(), S.FOOTER_CATI, side="Bu sayfada")
     assert "<!-- yan -->" not in short and "<main>" in short
+
+
+def test_connect_title_uses_site_name():
+    """S28.8: connect.'in sayfa başlıklarında site adı "Âyinedâr · Eklentiler" (İngilizcede "Connectors")."""
+    tr, en = S.SITE / "hadis.html", S.SITE / "en" / "hadith.html"
+    assert S.connect_title("<title>Hadis · Risale-i Nur MCP</title>", tr) == "<title>Hadis · Âyinedâr · Eklentiler</title>"
+    assert S.connect_title("<title>Risale-i Nur MCP</title>", en) == "<title>Âyinedâr · Connectors</title>"
+    done = "<title>Hadis · Âyinedâr · Eklentiler</title>"
+    assert S.connect_title(done, tr) == done

@@ -570,6 +570,11 @@ ve sırası `docs/tefsir-pilot-degerlendirme.md` "Nihai adım listesi"nde.
 Önizlemeler: `claude.ai/artifact/UGt9VGXLvTz2bARnR8vB9u`, `…/H6RtEHdm7j8G6ywBUK4kMz`, `…/AGS7KznHeBmJdFcZTv8QQ8`.
 `ASSET_VERSION` 19. Sohbetin `sohbet_assets/tasarim/ayinedar.css`'i yeni değişkenleri taşır, sohbetin bir sonraki
 gönderimiyle gider (sohbet onları kullanmıyor).
+- **connect.'in adı** (kullanıcının kararı, aynı gün): sekme başlıkları, `og:site_name` ve paylaşım kartı "Risale-i
+  Nur MCP" yerine "Âyinedâr · Eklentiler" (İngilizcede "Âyinedâr · Connectors", menüdeki etiketle aynı). Başlığı
+  `site-uret.py`'nin `connect_title()`'ı çevirir. Kart çatınınkiyle aynı tasarımda (`scripts/paylasim-connect.html`,
+  `paylasim-ayinedar.py connect`), adresi içeriğinin özetiyle sürümlü. Eski cairosvg kartı (`--resim`) kalktı.
+  Belgeler, gizlilik ve şartlar metnindeki "Risale-i Nur MCP eklentisi" (eklentinin adı) değişmedi.
 
 **S28.4–S28.6 yayında** (2026-12-12; kullanıcı: "mastera al ve yayınla"). Dal `worktree-s25-kapanis` master'a
 ileri sarıldı (`e4f3a42`). `yayin.sh site`, sonra `sohbet` durdu: sohbet dışında çalışan kod değişmişti
