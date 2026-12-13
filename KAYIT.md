@@ -548,7 +548,8 @@ ve sırası `docs/tefsir-pilot-degerlendirme.md` "Nihai adım listesi"nde.
 
 #### Kimlikli işler (2026-11-09'dan sonra)
 
-**S28.9: eklentiler sitesi** (2026-12-13; kullanıcının dokuz maddesi, dal `worktree-s28-9-connect`).
+**S28.9: eklentiler sitesi** (2026-12-13; kullanıcının dokuz maddesi; yayında `8fc447d`, `yayin.sh site`, canlı dosyalar
+depodakiyle aynı).
 - **Dizin kurulumu:** dört eklenti Claude'da ("Risale-i Nur Library", "Risale MCP Hadis", "Risale MCP Tefsir", "Risale
   MCP Klasik Eserler"; sol panel › Eklentiler › ara › Bağlan) ve ChatGPT'de (dört eklentinin sayfasına doğrudan
   bağlantı) listede. `claude.html`, `chatgpt.html`, dört eklenti sayfası, `belgeler.html` ve İngilizceleri buna göre;

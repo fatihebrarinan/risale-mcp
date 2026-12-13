@@ -83,7 +83,7 @@ Sıra kullanıcının kararıdır. Sıranın ve "Sıradaki"nin tarihli geçmiş 
 süren**. Biten adım buraya yazılmaz ("Son adım", "Önceki adım" yok): "Biten"e tek satır, ayrıntısı `KAYIT.md`'ye.
 Haber ve kararlar ilgili işin maddesine ya da "Bekleyen"e yazılır. `tests/test_planlar.py` denetler. Eski notlar
 `KAYIT.md` › "Sıradaki'nin notları".
-- **Şu an: S28.9** (eklentiler sitesi: dizin kurulumu, tek düğme, dört eklentili örnek; dalda, kullanıcının önizlemesini bekliyor). S28.4–S28.8 yayında (2026-12-12 ve 13); sonra
+- **Şu an: S28.9** (eklentiler sitesi yayında; kullanıcı öbür sayfaların küçük değişikliklerini söyleyecek). S28.9 yayında (2026-12-13, `8fc447d`). S28.4–S28.8 yayında (2026-12-12 ve 13); sonra
   sohbetin temaları ve işlev renkleri (S28.7'nin kalanları). Sıra (2026-12-11):
   B22 (bitti) → S26 (bitti) → S24 (bitti) → S27 (bitti) → S13.19.6 (bitti) → S25 (2026-12-12 kalktı, "Dondurulan") →
   S28. E8 "Sonra"da.
@@ -191,7 +191,8 @@ Haber ve kararlar ilgili işin maddesine ya da "Bekleyen"e yazılır. `tests/tes
     ekleme yoluyla, elle ekleme adımları kalktı. Girişin yeni metni (kullanıcı onayladı), tek "Yapay zekânıza ekleyin"
     düğmesi, "Gemini yakında" kalktı, menülerde çatı ile eklentiler arası bağlantı, ayinedar.org girişinde ikincil
     bağlantı, sekme simgesi saydam. Yeni örnek dört eklentiyle (claude -p, Opus 5.5, canlı eklentiler ve proje
-    talimatı; kullanıcının önerisi), karşılaştırma Risale-i Nur sayfasına taşındı. Dalda, ayrıntı `KAYIT.md` › S28.9.
+    talimatı; kullanıcının önerisi), karşılaştırma Risale-i Nur sayfasına taşındı. **Yayında** (2026-12-13, `8fc447d`;
+    kullanıcı "mastera al ve yayınla"). Ayrıntı `KAYIT.md` › S28.9.
 - B20 **DeepSeek ile okuma turları** (kullanıcının kararları, 2026-12-06 ve 2026-12-07): B16'nın gece düzeni,
   yalnız sohbet yolu (`sohbet dene`, DeepSeek V4.1 Flash), her turda 5 konuşma × 5 soru. Sorular
   `tests/golden/b20_turlar.json`, dosyalar `data/interim/b20/tur-0N/`, kararlar `data/interim/b20/gece-20261207/kararlar.md`.
