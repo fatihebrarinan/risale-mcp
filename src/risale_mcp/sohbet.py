@@ -103,7 +103,7 @@ from pathlib import Path
 from typing import AsyncIterator
 
 from risale_mcp.dil import L
-from risale_mcp import ayet_isareti, cite_dili, paylasim, sohbet_hesap, tercume
+from risale_mcp import ayet_isareti, cite_dili, dil, paylasim, sohbet_hesap, tercume
 from risale_mcp.library import MAX_CITED as MAX_RANGE   # bir işaretin en çok cümlesi
 from risale_mcp.normalize import search_words
 from risale_mcp.sohbet_hesap import COOKIE, Config, Store
@@ -2771,7 +2771,7 @@ class Chat:
                                              "Checking the quotations against the works, correcting…")}
                 continue
             markdown, raw = checked.markdown, checked.raw
-            if scope := scope_note(tally.calls, checked.sources, history, self.library):
+            if scope := scope_note(tally.calls, checked.sources, history, self.library, self.checker):
                 markdown += "\n\n" + scope                       # S13.14: yalnız sayfada, geçmişe girmez
             if "other_places" in kip.post:
                 earlier = earlier_places(history)
@@ -3091,7 +3091,8 @@ def _within(place: str, places) -> bool:
     return any(place == p or place.startswith(p + "/") or p.startswith(place + "/") for p in places)
 
 
-def scope_note(calls: list, sources: list[dict], history: list[dict] | None = None, library=None) -> str:
+def scope_note(calls: list, sources: list[dict], history: list[dict] | None = None, library=None,
+               checker=None) -> str:
     """S13.14: cevabın altında, kapalı ek: neye dayandığı ve neyi okumadan söylediği (araştırma: güvenin kaynağı
     şeffaflık; Harvey'in "kapsam notu"). Mekaniktir, araçların sonuçlarından kurulur:
     - **kısmen okunan bölümler:** `read_section` sayfalarının kapsadığı cümleler bölümün tamamı değilse;
@@ -3102,7 +3103,13 @@ def scope_note(calls: list, sources: list[dict], history: list[dict] | None = No
     - **okunmadan dayanılan yerler:** kaynağı okuma araçlarıyla okunmamış (yalnız arama sonucundan) alıntılar;
     - **okunanlar:** okunan bölümler.
     Okuma çağrısı olmayan cevapta (ör. yalnız selamlaşma) not yoktur. S16.4: âyetin işareti sayılmaz (âyetin tamamını
-    sayfa gösterir; okuma araçlarıyla okunmaz)."""
+    sayfa gösterir; okuma araçlarıyla okunmaz). S13.20: İngilizce sayfada yollar Kaynaklar'daki gibi İngilizce
+    (`checker.localize`; karşılığı olmayan basamak aslıyla), başka kütüphanenin yolu aynen."""
+    def loc(ref, node_id):
+        if not (ref and node_id and checker is not None and dil.en() and node_id in checker.nodes):
+            return ref
+        return checker.localize(ref, node_id, "en")
+
     sources = [s for s in sources if not ayet_isareti.is_mark(str(s.get("id") or ""))]
     pages: dict[str, dict] = {}                 # bölüm -> {ref, total, covered: set}
     passages: dict[str, dict] = {}
@@ -3120,7 +3127,8 @@ def scope_note(calls: list, sources: list[dict], history: list[dict] | None = No
             continue
         read_places.add(section)
         if name == "read_section":
-            entry = pages.setdefault(section, {"ref": data.get("ref"), "total": None, "covered": set(), "whole": False})
+            entry = pages.setdefault(section, {"ref": loc(data.get("ref"), section), "total": None, "covered": set(),
+                                               "whole": False})
             coverage = data.get("coverage")
             if coverage is None:
                 entry["whole"] = True
@@ -3131,7 +3139,7 @@ def scope_note(calls: list, sources: list[dict], history: list[dict] | None = No
                     entry["total"] = coverage.get("of")
         else:
             part = data.get("of_section")
-            entry = passages.setdefault(section, {"ref": data.get("section_ref"), "count": 0, "of": None})
+            entry = passages.setdefault(section, {"ref": loc(data.get("section_ref"), section), "count": 0, "of": None})
             entry["count"] += part["sentences"] if part else 0
             entry["of"] = part["of"] if part else None
         for point in data.get("points_to") or []:
@@ -3156,7 +3164,8 @@ def scope_note(calls: list, sources: list[dict], history: list[dict] | None = No
         if source not in relied or ids in seen or any(_within(t, read_places | earlier) for t in ids):
             continue
         seen.add(ids)
-        pending.append((" / ".join(t.get("ref") or t["id"] for t in targets), _place_ref(library, source)))
+        pending.append((" / ".join(loc(t.get("ref"), t["id"]) or t["id"] for t in targets),
+                        loc(_place_ref(library, source), source)))
     ids = read_ids(calls) | foreign_read_ids(calls)
     unread = []
     for src in sources:

@@ -226,6 +226,21 @@
    }
   },
   {
+   "name": "cite_en",
+   "tool": "cite",
+   "args": {
+    "language": "en",
+    "sources": [
+     {
+      "id": "ibnkesir/2/255/c001"
+     },
+     {
+      "id": "kessaf/2/7/c001"
+     }
+    ]
+   }
+  },
+  {
    "name": "cite_braces",
    "tool": "cite",
    "args": {

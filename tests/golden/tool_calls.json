@@ -99,6 +99,7 @@
   {"name": "cite_range_too_long", "tool": "cite", "args": {"sources": [{"id": "emirdag-lahikasi/emirdag-lahikasi-2/293/c005..c030"}]}},
   {"name": "cite_unknown", "tool": "cite", "args": {"sources": [{"id": "sozler/10/c9999"}]}},
   {"name": "cite_section", "tool": "cite", "args": {"sources": [{"id": "sozler/10"}]}},
+  {"name": "cite_en", "tool": "cite", "args": {"language": "en", "sources": [{"id": "sozler/10/on-iki-hakikat/hakikat-09/c001"}, {"id": "sozler/8/c039"}, {"id": "lemalar/20/c001"}, {"id": "mesnevi-i-nuriye/itizar/c001"}]}},
 
   {"name": "resource_works", "kind": "resource", "uri": "risale://works"},
   {"name": "resource_outline", "kind": "resource", "uri": "risale://outline/lemalar"},

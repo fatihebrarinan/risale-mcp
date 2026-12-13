@@ -205,6 +205,21 @@
    }
   },
   {
+   "name": "cite_en",
+   "tool": "cite",
+   "args": {
+    "language": "en",
+    "sources": [
+     {
+      "id": "tarifat/2/c001"
+     },
+     {
+      "id": "delailul-icaz/1/f1/c001"
+     }
+    ]
+   }
+  },
+  {
    "name": "outline_mevakif",
    "tool": "get_outline",
    "args": {

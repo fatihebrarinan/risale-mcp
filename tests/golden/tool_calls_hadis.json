@@ -214,6 +214,17 @@
    }
   },
   {
+   "name": "cite_en",
+   "tool": "cite",
+   "args": {
+    "language": "en",
+    "ids": [
+     "bukhari/1",
+     "musned/6496"
+    ]
+   }
+  },
+  {
    "name": "cite_quote_ok",
    "tool": "cite",
    "args": {

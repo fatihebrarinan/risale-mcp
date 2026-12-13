@@ -1026,6 +1026,29 @@ def test_s13_14_scope_note():
     assert "gönderme okunmadı" not in sohbet.scope_note(calls, [s for s in sources if not s["id"].startswith("nokta")])
 
 
+
+def test_scope_note_paths_in_english():
+    """S13.20 (2026-12-14): İngilizce sayfada kapsam notunun yolları Kaynaklar'daki gibi İngilizce; Türkçede aynen."""
+    import json as _json
+    from risale_mcp import dil
+
+    class Checker:
+        nodes = {"sualar/7/bab-2/menzil-3": None}
+
+        def localize(self, ref, node_id, lang):
+            return ref.replace("Şualar › Yedinci Şuâ", "The Rays › The Seventh Ray")
+
+    page = {"section": "sualar/7/bab-2/menzil-3", "ref": "Şualar › Yedinci Şuâ › Üçüncü Menzil",
+            "coverage": {"sentences": "1–9", "of": 14}}
+    calls = [("read_section", {"section": page["section"]}, _json.dumps(page), False)]
+    assert "Şualar › Yedinci Şuâ › Üçüncü Menzil (9/14 cümle)" in sohbet.scope_note(calls, [], checker=Checker())
+    token = dil.LANG.set("en")
+    try:
+        note = sohbet.scope_note(calls, [], checker=Checker())
+    finally:
+        dil.LANG.reset(token)
+    assert "The Rays › The Seventh Ray › Üçüncü Menzil (9/14 sentences)" in note
+
 # ------------------------------------------------------------ S13.16: küçük açıklar
 
 IFADE = "lemalar/29/ifade-i-meram/c001"
