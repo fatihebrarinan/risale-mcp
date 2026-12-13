@@ -1339,6 +1339,30 @@ kararı: yalnız İngilizce (Arapçası E8'in yanında), İngilizce sayfaya Tür
   metinlerini ve belgeleri denetler. Yerelde (`serve --dev`, sahte anahtarla) İngilizce sayfa, Ayarlar › Dil,
   Türkçeye dönüş, ilerleme satırı ve hata iletisi tarayıcıda görüldü, konsolda hata yok.
 
+**S13.20 tarama: İngilizce sayfada kalan Türkçe yerler** (2026-12-13, dal `worktree-s13-20-ornek`, `c48404e`,
+`897e6d5`; yayında değil). Bir alt ajan okuyucuya giden metinleri taradı, ≈20 yer buldu.
+- Hata (iki dilde, S13.20'nin getirdiği): `sohbet.js`'te "Yükleniyor…" tek tırnakta kaldığı için panelde ve paylaşılan
+  bağlantılar listesinde `${L(…)}` kodu görünüyordu. Test: tek tırnakta `${` yok.
+- İngilizce cevapta öbür kütüphanelerin kaynak satırları Türkçe geliyordu ("cilt bilinmiyor"): cevabın dili denetimden
+  sonra belirleniyordu, artık önce. Kaynaklar panelinde kütüphane adları, Kur'ân'ın adı, kaynak ve meal etiketi,
+  Risale cümlesinin âyet ve hadis satırları (`cite_dili.embedded_line`) sayfanın dilinde. Parça etiketinde İngilizce
+  aralık ikileniyordu ("3 sentences beginning 3 sentences beginning"), birim de (parça) korunuyor.
+- Kalanlar: geri bildirim kutusu, "Silinsin mi?", "Metin yok", iki ilerleme satırı, Google hesabının parola iletisi,
+  iki API hatası, paylaşım başlığı. Paylaşılan turda ve örnekte cevabın dili saklanıyor (İngilizce cevabın başlığı
+  "Sources"). İngilizce paylaşım kartı `paylasim-en.jpg` (`scripts/paylasim-ayinedar.py sohbet-en`). Manifest adresi ve
+  `start_url` dile göre. `en-privacy` ve `en-terms` İngilizce düğme adlarıyla. Tercümenin sayfanın diline yapıldığı da
+  yazılı.
+- Talimat (sohbetin kendi talimatı, MCP değil): Türkçe olmayan cevapta Türkçe alıntının ardından damgalı tercüme
+  ("AI translation:"). Kendi yorumunun örneğine İngilizce karşılık eklendi: ilk örnek cevapta "Bence the picture…"
+  diye sızmıştı (o cevap atıldı, düzeltilmedi).
+- Örnek: `ornek-konusma-genel-en.json`, `SOHBET_GENEL=1 sohbet ornek --dil en --soru "How does a person strengthen
+  their faith?" --kutuphane tefsir,hadis,klasik` (DeepSeek, 16 araç, 72 sn, denetimde düşen alıntı yok). Gerçek
+  cevaptır, düzeltilmedi.
+- Bırakılanlar: âyet atfı "Bakara Sûresi, 2:255" biçiminde kalıyor (atıf biçimi). Çevrimdışı sayfa service worker'ın
+  ilk kurulduğu dilde kalıyor (etkisi küçük). Çatının paylaşım kartı tek dilli.
+- Denetim: testlerin tamamı 1169 geçti. Yerelde İngilizce sayfada örnek konuşma, Kaynaklar paneli ve metin paneli
+  tarayıcıda görüldü. Panelin hadis satırı "(not verified)" diyor.
+
 **B20 kapandı** (2026-12-13, kullanıcının kararı: önceki turlarla sunucu tarafındaki hatalar çok azaldı). Tur 1–2'de
 50 cevapta yanlış bilgi çıkmamıştı, "Yön" (2026-12-11) cevapların geliştirilmesini arka plana almıştı. Yeni tur
 gerekirse açılır. Turlardan bağımsız iki veri hatası "Sonra"ya ayrı madde oldu (İbn Kesîr'in Sîre'sindeki 13 başlık,
