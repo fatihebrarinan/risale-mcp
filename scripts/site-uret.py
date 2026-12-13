@@ -64,6 +64,8 @@ import html
 import json
 import os
 import re
+import math
+import random
 import shutil
 import subprocess
 import sys
@@ -89,7 +91,7 @@ IMAGE = "/img/paylasim.png"                # iki sitede de aynı yolda, ayrı re
 SHARED = ("style.css", "site.js", "fonts/naskh.woff2")   # site/'tan çatıya kopyalanır
 TASARIM = ROOT / "tasarim"                # S28.4: ortak tasarım (risale_mcp.tasarim üretir); iki sitenin /tasarim/'ine
 SOHBET_ASSETS = ROOT / "src" / "risale_mcp" / "sohbet_assets"   # sohbet de aynı kopyayı sunar (static/tasarim/)
-ASSET_VERSION = 19                      # style.css ve site.js sürümü (sayfalardaki ?v=N ile aynı tutulur)
+ASSET_VERSION = 20                      # style.css ve site.js sürümü (sayfalardaki ?v=N ile aynı tutulur)
 MONTHS = ("Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık")
 STATUSES = ("taslak", "yayinda")
 
@@ -536,7 +538,7 @@ def arrange(text: str, nav: str, foot: str, side: str | None = None, wide: bool 
     return text[:main.start()] + f"<main{attrs}>\n" + inner + text[close.start():]
 
 
-HEAD_CATI = """<link rel="icon" href="/favicon.ico" sizes="any">
+HEAD_CATI = """<link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f9f8f4"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#141411">
@@ -751,6 +753,8 @@ def canonical(text: str, path: Path) -> str:
 def cati_head(text: str, path: Path) -> str:
     """Çatının sayfasının başı: Âyinedâr simgeleri, `ayinedar.css`, başlığın soneki, kanonik adres (noindex değilse).
     Başka betiğin ürettiği sayfa da (isarat-usul) böyle düzelir."""
+    # S28.8: ICO `sizes="any"` olunca Chromium tabanlı tarayıcılar (Brave) saydam SVG yerine kum zeminli ICO'yu seçiyor
+    text = text.replace('<link rel="icon" href="/favicon.ico" sizes="any">', '<link rel="icon" href="/favicon.ico" sizes="32x32">')
     text = text.replace(OLD_ICONS, '<link rel="icon" href="/icon.svg" type="image/svg+xml">\n'
                                    '<link rel="apple-touch-icon" href="/apple-touch-icon.png">\n'
                                    '<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f9f8f4"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#141411">')
@@ -762,17 +766,76 @@ def cati_head(text: str, path: Path) -> str:
     return canonical(text, path)
 
 
+# Logonun kalemi (S28.2, data/interim/ayinedar-logo/s28-16px/tur10/ortak.py `rays(7, 19, 38, 48, 11.5, 8, 1.6)`):
+# yedi kitap aynanın çevresinde, her biri sabit açılı kamış kalemin darbesi gibi; kalınlık kitabın yönüne göre değişir.
+LOGO_PEN = {"r0": 19, "nib_w": 11.5, "hair": 1.6, "nib_deg": -38}
+
+
+def logo_books() -> list[tuple[float, float]]:
+    """Kitapların açısı (derece) ve dış yarıçapı, logonun çizildiği formülle (tohum 8, sapma ±0,09 radyan)."""
+    rnd = random.Random(8)
+    out = []
+    for i in range(7):
+        a = 2 * math.pi * i / 7 + rnd.uniform(-0.09, 0.09) + math.radians(-90)
+        out.append((math.degrees(a), rnd.uniform(38, 48)))
+    return out
+
+
+def book_path(deg: float, r1: float, text_fade: bool = False) -> str:
+    """Bir kitabın yolu: kalemin dörtgeni ve kapak yazıları (evenodd delik). site.js'teki `drawBook` bunun aynısıdır.
+    `text_fade`: dönerken yazı eşikte birden belirmesin, eğiklik 0,58–0,645 arasında büyüsün (eşiğin altında kalır,
+    duran logo değişmez)."""
+    pen = LOGO_PEN
+    a = math.radians(deg)
+    nib = math.radians(pen["nib_deg"])
+    nx, ny = pen["nib_w"] / 2 * math.cos(nib), pen["nib_w"] / 2 * math.sin(nib)
+    p0 = (50 + pen["r0"] * math.cos(a), 50 + pen["r0"] * math.sin(a))
+    p1 = (50 + r1 * math.cos(a), 50 + r1 * math.sin(a))
+    ex, ey = nx + pen["hair"] / 2 * -math.sin(a), ny + pen["hair"] / 2 * math.cos(a)
+    pts = [(p0[0] - ex, p0[1] - ey), (p1[0] - ex, p1[1] - ey), (p1[0] + ex, p1[1] + ey), (p0[0] + ex, p0[1] + ey)]
+    d = "M" + " L".join(f"{x:.2f},{y:.2f}" for x, y in pts) + " Z"
+    perp = abs(ex * -math.sin(a) + ey * math.cos(a)) * 2
+    skew = perp / (2 * math.hypot(ex, ey))
+    if text_fade:
+        k = min(1, max(0, (perp - 3.8) / 0.4)) * min(1, max(0, (skew - 0.58) / 0.065))
+    else:
+        k = 1.0 if perp > 4.2 and skew > 0.62 else 0.0
+    if k <= 0:
+        return d
+
+    def at(s_: float, t: float) -> tuple[float, float]:
+        return p0[0] + (p1[0] - p0[0]) * s_ + ex * t, p0[1] + (p1[1] - p0[1]) * s_ + ey * t
+
+    for s_, t, w in ((0.76, 0.42, 0.75), (0.68, 0.26, 0.6)):
+        (x1, y1), (x2, y2), w = (round(v, 2) for v in at(s_, -t * k)), (round(v, 2) for v in at(s_, t * k)), w * k
+        dx, dy = x2 - x1, y2 - y1
+        n = math.hypot(dx, dy) or 1e-9
+        hx, hy, r = -dy / n * w / 2, dx / n * w / 2, w / 2
+        d += (f" M{x1 + hx:.2f},{y1 + hy:.2f} L{x2 + hx:.2f},{y2 + hy:.2f} A{r:.3f},{r:.3f} 0 0 0 {x2 - hx:.2f},{y2 - hy:.2f} "
+              f"L{x1 - hx:.2f},{y1 - hy:.2f} A{r:.3f},{r:.3f} 0 0 0 {x1 + hx:.2f},{y1 + hy:.2f} Z")
+    return d
+
+
 def live_logo() -> str:
-    """Ana sayfanın "Nasıl çalışır" bandındaki canlanan logo (S28.7, G): tasarim/simge/simge-acik.svg'nin satır içi hâli.
-    Kitaplar sırayla açılır (`.kt`, sırası --i), aynanın içinde parıltı gezer, sonra logo yavaşça döner; ekrana girene
-    kadar bekler (site.js `basla` sınıfını ekler). Renkleri CSS verir (bant üzerinde --ay-primary)."""
+    """Ana sayfanın "Nasıl çalışır" bandındaki canlanan logo (S28.7, G; S28.8): tasarim/simge/simge-acik.svg'nin satır
+    içi hâli. Kitaplar sırayla açılır (`.kt`, sırası --i), aynanın içinde parıltı gezer, sonra kitaplar aynanın
+    çevresinde döner: ayna durur, her kitap bulunduğu açıda aynı kalemle yeniden çizilir (site.js; açı ve boy
+    `data-a`, `data-r`, kalem `data-kalem`). Ekrana girene kadar bekler (site.js `basla`). Renkleri CSS verir."""
     svg = (ROOT / "tasarim" / "simge" / "simge-acik.svg").read_text(encoding="utf-8").strip()
-    n = iter(range(1, 100))
-    svg = re.sub(r'<path fill="#4b5a2a"', lambda _: f'<path class="kt" style="--i:{next(n)}"', svg)
+    books = iter(enumerate(logo_books(), 1))
+
+    def mark(m: re.Match) -> str:
+        i, (deg, r1) = next(books)
+        if book_path(deg, r1) != m.group(1):    # logo dosyası formülden ayrıldıysa dönen kitaplar ondan farklı olurdu
+            raise SystemExit(f"canlı logo: {i}. kitap simge-acik.svg'deki çizimle tutmuyor")
+        return f'<path class="kt" style="--i:{i}" data-a="{deg:.4f}" data-r="{r1:.4f}" fill-rule="evenodd" d="{m.group(1)}"'
+
+    svg = re.sub(r'<path fill="#4b5a2a" fill-rule="evenodd" d="([^"]+)"', mark, svg)
     mirror = re.search(r'<polygon points="([^"]+)"', svg).group(1)
     glint = (f'<clipPath id="aynakes"><polygon points="{mirror}"/></clipPath><g clip-path="url(#aynakes)">'
              '<rect class="parilti" x="20" y="20" width="10" height="60" fill="#fff" opacity=".75"/></g></svg>')
-    svg = re.sub(r'\s*width="100" height="100"', ' class="canli" aria-hidden="true"', svg, count=1)
+    pen = " ".join(str(LOGO_PEN[k]) for k in ("r0", "nib_w", "hair", "nib_deg"))
+    svg = re.sub(r'\s*width="100" height="100"', f' class="canli" data-kalem="{pen}" aria-hidden="true"', svg, count=1)
     return svg.replace("</svg>", glint)
 
 
@@ -1133,6 +1196,12 @@ def build(quiet: bool = False) -> dict[str, list[Post]]:
                 dst.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copyfile(src, dst)
                 say(f"kopyalandı: tasarim/{src.relative_to(TASARIM)} → {site.relative_to(ROOT)}/")
+    style = SITE / "style.css"                            # ortak tasarımın @import'u da aynı sürümle (S28.8)
+    css_text = style.read_text(encoding="utf-8")
+    new_css = re.sub(r'(@import url\("/tasarim/ayinedar\.css)\?v=\d+', rf"\g<1>?v={ASSET_VERSION}", css_text, count=1)
+    if new_css != css_text:
+        style.write_text(new_css, encoding="utf-8")
+        say(f"style.css: tasarim/ayinedar.css sürümü {ASSET_VERSION}")
     for rel in SHARED:                                    # çatının ortak stil, betik ve yazı tipi: site/'tan
         (CATI / rel).parent.mkdir(parents=True, exist_ok=True)
         if not (CATI / rel).exists() or (CATI / rel).read_bytes() != (SITE / rel).read_bytes():

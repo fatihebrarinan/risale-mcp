@@ -8,6 +8,7 @@
 @font-face { font-family: "Ayinedar Arapca"; src: url("fonts/ayinedar-arapca.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; unicode-range: U+0600-06FF, U+0750-077F, U+0870-089F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF, U+200C-200F, U+25CC; }
 @font-face { font-family: "Ayinedar Arapca"; src: url("fonts/ayinedar-arapca-kalin.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; unicode-range: U+0600-06FF, U+0750-077F, U+0870-089F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF, U+200C-200F, U+25CC; }
 @font-face { font-family: "Ayinedar Kuran"; src: url("fonts/kuran.woff2") format("woff2"); font-weight: 400; font-display: swap; unicode-range: U+0600-06FF, U+0750-077F, U+0870-089F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF, U+200C-200F, U+25CC, U+10EC0-10EFF; }
+@font-face { font-family: "Ayinedar Ad"; src: url("fonts/ayinedar-metin.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; unicode-range: U+006A, U+0135; }
 
 :root {
   --ay-font-ad: "Ayinedar Ad", Georgia, serif;

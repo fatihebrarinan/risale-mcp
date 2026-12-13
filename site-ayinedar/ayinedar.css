@@ -32,7 +32,6 @@ main.ana { display: block; padding: 0; }
 .btn.bir:hover svg { transform: translateX(3px); }
 .btn.iki { border: 1px solid var(--line); background: var(--card); color: var(--fg); }
 .btn.iki:hover { background: var(--ay-soft); }
-.hero .not { font-size: .88rem; color: var(--muted); margin: 16px 0 0; }
 /* pencerenin arkasında yeşil zemin ve soluk logo */
 .hg { position: relative; padding: clamp(18px, 3vw, 36px); }
 .hg::before { content: ""; position: absolute; inset: 0; border-radius: 28px; background: var(--bant-zemin); }
@@ -42,23 +41,28 @@ main.ana { display: block; padding: 0; }
 @media (max-width: 900px) { .hero .ic { grid-template-columns: minmax(0, 1fr); } }
 
 /* sohbet penceresi ve cevabın biçimi */
-.pencere, .ornek { color: var(--fg); background: var(--card); border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--golge); overflow: hidden; position: relative; }
+/* overflow: clip, hidden değil: hidden kaydırma kabı açar, katlanmış cevap açılınca parçaları sayfa kaydırmasıyla belirmezdi */
+.pencere, .ornek { color: var(--fg); background: var(--card); border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--golge); overflow: clip; position: relative; }
 .pb { display: flex; align-items: center; gap: 6px; padding: 12px 16px; border-bottom: 1px solid var(--line); font-size: .86rem; font-weight: 600; }
 .nk { width: 10px; height: 10px; border-radius: 50%; background: var(--line); }
 .pt { margin-left: 8px; }
-.libs { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 16px 0; }
-.lib { font-size: .74rem; font-weight: 600; padding: 2px 9px; border-radius: 999px; background: var(--ay-soft); color: var(--muted); }
 .pg-ic { position: relative; height: clamp(380px, 46vw, 500px); overflow-y: auto; padding: 16px 18px 24px; overscroll-behavior: contain; }
 .pg-ic:focus-visible { outline-offset: -2px; }
 .soru { margin-left: auto; width: fit-content; max-width: 85%; background: var(--ay-soft); border-radius: 14px 14px 4px 14px; padding: 8px 14px; margin-bottom: 12px; font-size: .95rem; }
-.soru.yaziyor::after { content: ""; display: inline-block; width: 2px; height: 1em; background: currentColor; margin-left: 2px; vertical-align: -2px; animation: imlec .8s steps(1) infinite; }
-@keyframes imlec { 50% { opacity: 0; } }
 .adimlar { list-style: none; padding: 0; margin: 0 0 12px; display: grid; gap: 4px; }
 .adimlar li { font-size: .78rem; line-height: 1.45; color: var(--muted); padding-left: 18px; position: relative; overflow-wrap: anywhere; }
 .adimlar li::before { content: ""; position: absolute; left: 3px; top: .5em; width: 7px; height: 7px; border-radius: 50%; background: var(--ay-primary); }
-.adimlar li.bekle, .answer > .bekle { display: none; }
-.adimlar li.gel, .answer > .gel { animation: gel .45s cubic-bezier(.2, .7, .2, 1) both; }
-@keyframes gel { from { opacity: 0; transform: translateY(6px); } }
+/* S28.8: sohbet kendiliğinden akmaz, okuyucu kaydırdıkça parçalar belirir (kaydırma ne kadarsa o kadar). Kaydırma
+   zaman çizelgesini tanımayan tarayıcıda her şey olduğu gibi görünür. Pencerenin altındaki solma devamı olduğunu söyler. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .pg-ic .adimlar > li, .pg-ic .answer > *, .ornek .answer > * {
+      animation: akis linear both; animation-timeline: view(); animation-range: entry 0% entry 90px; }
+  }
+}
+@keyframes akis { from { opacity: 0; transform: translateY(18px); } }
+.pg-ic::after { content: ""; display: block; position: sticky; bottom: -24px; height: 48px; margin: -24px -18px -24px;
+  background: linear-gradient(transparent, var(--card)); pointer-events: none; }
 .alti { font-size: .82rem; color: var(--muted); text-align: center; margin: 12px 0 0; }
 .ana .answer { font-family: var(--ay-font-metin); font-size: .93rem; line-height: 1.65; }
 .ana .answer > :first-child { margin-top: 0; }
@@ -99,15 +103,15 @@ main.ana { display: block; padding: 0; }
 .simge-hg::before { content: ""; position: absolute; inset: 6%; border-radius: 50%;
   background: radial-gradient(circle, color-mix(in srgb, var(--ay-card) 70%, transparent) 0%, transparent 70%); }
 .simge-hg::after { content: ""; position: absolute; inset: 0; border-radius: 50%; border: 1px dashed color-mix(in srgb, var(--ay-primary) 28%, transparent); }
-/* canlanan logo: kitaplar sırayla açılır, aynada parıltı gezer, sonra yavaşça döner; ekrana girene kadar bekler */
-.canli { position: relative; width: 76%; height: auto; overflow: visible; animation: logodon 80s linear 1.7s infinite; }
+/* canlanan logo: kitaplar sırayla açılır, aynada parıltı gezer, sonra kitaplar aynanın çevresinde döner (site.js:
+   resim döndürülmez, her kitap yeni açısında yeniden çizilir, ayna durur); ekrana girene kadar bekler */
+.canli { position: relative; width: 76%; height: auto; overflow: visible; }
 .canli .kt { fill: var(--ay-primary); transform-box: fill-box; transform-origin: 50% 100%;
   animation: kitap .8s calc(.2s + var(--i) * .13s) cubic-bezier(.2, .8, .2, 1.2) both; }
 .canli .parilti { transform: translateX(-40px) skewX(-18deg); animation: parilti 4.5s 1.6s ease-in-out infinite; }
-.canli:not(.basla), .canli:not(.basla) .kt, .canli:not(.basla) .parilti { animation-play-state: paused; }
+.canli:not(.basla) .kt, .canli:not(.basla) .parilti { animation-play-state: paused; }
 @keyframes kitap { from { opacity: 0; transform: translateY(10px) scale(.85); } }
 @keyframes parilti { 0% { transform: translateX(-40px) skewX(-18deg); } 35%, 100% { transform: translateX(90px) skewX(-18deg); } }
-@keyframes logodon { to { transform: rotate(360deg); } }
 .ayna { margin: 0; font: italic 400 clamp(24px, 2.6vw, 34px)/1.35 var(--ay-font-metin); color: var(--fg); }
 .ayna::before { content: "“"; display: block; font: 400 80px/.6 var(--ay-font-ad); color: var(--ay-primary); margin-bottom: 10px; }
 .il ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 16px; }
@@ -128,13 +132,12 @@ main.ana { display: block; padding: 0; }
 .ornek:not(.kapali) .tamami { display: none; }
 @media (max-width: 900px) { .risale .ic { grid-template-columns: minmax(0, 1fr); } }
 
-/* projeler: sohbet koyu kartta */
-.ana .projeler { background: var(--ay-soft); }
+/* projeler (S28.8): üç kart üç renkte (koyu zeytin, yeşil bant, kâğıt), her birinde projenin kendisini anlatan çizim */
 .pl { display: grid; grid-template-columns: 1.25fr 1fr 1fr; gap: 20px; }
 .proje { display: flex; flex-direction: column; text-decoration: none; color: var(--fg); border-radius: 20px; overflow: hidden; background: var(--card);
   border: 1px solid var(--line); transition: transform var(--gec), box-shadow var(--gec); }
 .proje:hover { transform: translateY(-5px); box-shadow: var(--golge); }
-.pg { height: 150px; display: grid; place-items: center; background: var(--ay-soft); }
+.pg { height: 170px; display: grid; place-items: center; padding: 18px 20px; background: var(--ay-soft); }
 .pm { padding: 22px 24px 24px; display: flex; flex-direction: column; flex: 1; }
 .pm p { color: var(--muted); margin: 0 0 18px; }
 .pm em { font: 600 .72rem var(--ay-font-arayuz); font-style: normal; padding: 2px 8px; border-radius: 999px; background: var(--ay-soft); color: var(--muted); vertical-align: 3px; }
@@ -142,22 +145,38 @@ main.ana { display: block; padding: 0; }
 .git svg { width: 1em; height: 1em; transition: transform var(--gec); }
 .proje:hover .git svg { transform: translateX(4px); }
 .ana-proje { --koyu: #2d3320; background: var(--koyu); color: #eeeee8; border-color: transparent; }
-:root[data-theme="dark"] .ana-proje { --koyu: #1d2214; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .ana-proje { --koyu: #1d2214; } }
 .ana-proje .pg { background: rgb(255 255 255 / .06); }
 .ana-proje p { color: rgb(238 238 232 / .8); }
 .ana-proje .git { color: #b8c58a; }
+.p-ek { background: var(--bant-zemin); border-color: transparent; }
+.p-ek .pg { background: color-mix(in srgb, var(--ay-card) 45%, transparent); }
+.p-ek p { color: var(--ay-band-muted); }
+.p-oku .pg { background: var(--ay-soft); }
 @media (max-width: 900px) { .pl { grid-template-columns: minmax(0, 1fr); } }
-.mini { width: 70%; max-width: 260px; display: grid; gap: 8px; }
-.mini i { display: block; border-radius: 8px; }
-.m-sohbet .b { height: 14px; background: rgb(255 255 255 / .12); }
-.m-sohbet .u { width: 55%; margin-left: auto; background: #b8c58a; }
-.m-sohbet .k { width: 70%; }
-.m-sohbet .q { height: 26px; background: rgb(255 255 255 / .12); border-radius: 13px; margin-top: 8px; }
-.m-ek { grid-template-columns: repeat(2, 1fr); }
-.m-ek .e { height: 44px; border-radius: 12px; background: var(--card); border: 1px solid var(--line); }
-.m-oku { grid-template-columns: 1fr 1fr 1fr; }
-.m-oku .s { height: 96px; background: var(--card); border: 1px solid var(--line); }
+.ill { width: 100%; max-width: 300px; display: grid; gap: 7px; font: 600 .72rem/1.3 var(--ay-font-arayuz); }
+.ill i { display: block; height: 7px; border-radius: 4px; background: currentColor; opacity: .22; }
+.ill i.k { width: 62%; }
+/* sohbet: soru, cevap, alıntı ve kaynak */
+.il-sohbet { color: #eeeee8; }
+.s-soru { justify-self: end; max-width: 80%; padding: 6px 11px; border-radius: 12px 12px 3px 12px; background: #b8c58a; color: #1d2214; }
+.s-cevap, .s-kay { display: grid; gap: 6px; }
+.s-alinti { position: relative; display: grid; gap: 6px; padding: 7px 34px 7px 10px; border-left: 3px solid #b8c58a; border-radius: 0 8px 8px 0; background: rgb(255 255 255 / .07); }
+.s-alinti b { position: absolute; right: 8px; top: 50%; translate: 0 -50%; color: #b8c58a; }
+.s-kay { grid-template-columns: auto 1fr; align-items: center; column-gap: 8px; color: rgb(238 238 232 / .75); }
+/* eklentiler: yapay zekâ dört kütüphaneye bağlanır */
+.il-ek { color: var(--fg); justify-items: center; gap: 0; }
+.hub { padding: 7px 14px; border-radius: 999px; background: var(--ay-primary); color: var(--ay-on-primary); }
+.baglar { width: 100%; height: 34px; overflow: visible; }
+.baglar path { fill: none; stroke: var(--ay-primary); stroke-width: 1.5; vector-effect: non-scaling-stroke; opacity: .55; }
+.eks { width: 100%; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.eks span { text-align: center; padding: 7px 1px; border-radius: 9px; background: var(--ay-card); border: 1px solid var(--line); font-size: .6rem; letter-spacing: -.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* okuma platformu: taslak ve kaynakları yan yana, okuyucu notu */
+.il-oku { position: relative; grid-template-columns: 1fr 1fr; gap: 0; color: var(--fg); max-width: 280px; }
+.sayfa { display: grid; gap: 7px; align-content: start; padding: 12px; background: var(--ay-card); border: 1px solid var(--line); min-height: 110px; }
+.sayfa:first-child { border-radius: 10px 0 0 10px; border-right: 0; }
+.sayfa:last-child { border-radius: 0 10px 10px 0; background: color-mix(in srgb, var(--ay-mark) 70%, var(--ay-card)); }
+.sayfa b { color: var(--ay-primary); margin-bottom: 2px; }
+.okur-notu { position: absolute; right: -10px; bottom: -12px; rotate: -4deg; padding: 6px 10px; border-radius: 6px; background: var(--ay-warn-bg); color: var(--ay-warn); box-shadow: var(--golge); }
 
 /* son yenilikler ve teşekkür */
 .ana .tesekkur { padding-block: 0 clamp(56px, 8vw, 96px); }

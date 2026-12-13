@@ -176,6 +176,10 @@ def css() -> str:
                    f"font-weight: {wght}; font-style: {style}; font-display: swap; unicode-range: {rng}; }}")
     out.append('@font-face { font-family: "Ayinedar Kuran"; src: url("fonts/kuran.woff2") format("woff2"); '
                f"font-weight: 400; font-display: swap; unicode-range: {KURAN_RANGE}; }}")
+    # S28.8: Fraunces'in "j"si kuyruğu kıvrık çizilmiş, başlıkta kırık görünüyor (kullanıcı, 2026-12-13); yalnız "j" ve
+    # "ĵ" Literata'dan gelir. Sonra tanımlanan yüz önce denenir, ağırlığı ana yüzle aynı olmalı (yoksa aile bölünür).
+    out.append('@font-face { font-family: "Ayinedar Ad"; src: url("fonts/ayinedar-metin.woff2") format("woff2"); '
+               "font-weight: 400; font-style: normal; font-display: swap; unicode-range: U+006A, U+0135; }")
     out.append("")
 
     def block(sel: str, theme: str, extra: str = "") -> list[str]:

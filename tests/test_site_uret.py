@@ -102,3 +102,16 @@ def test_connect_title_uses_site_name():
     assert S.connect_title("<title>Risale-i Nur MCP</title>", en) == "<title>Âyinedâr · Connectors</title>"
     done = "<title>Hadis · Âyinedâr · Eklentiler</title>"
     assert S.connect_title(done, tr) == done
+
+
+def test_live_logo_books_match_logo_file():
+    """S28.8: dönen kitaplar logonun formülüyle çizilir; θ=0'da (ve yazının yumuşak geçişiyle) dosyadaki çizimin aynısı."""
+    import re
+    paths = re.findall(r'<path fill="#4b5a2a" fill-rule="evenodd" d="([^"]+)"',
+                       (ROOT / "tasarim" / "simge" / "simge-acik.svg").read_text(encoding="utf-8"))
+    books = S.logo_books()
+    assert len(paths) == len(books) == 7
+    for (deg, r1), d in zip(books, paths):
+        assert S.book_path(deg, r1) == d
+        assert S.book_path(deg, r1, text_fade=True) == d
+    assert S.live_logo().count('data-a="') == 7

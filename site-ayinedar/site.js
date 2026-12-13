@@ -246,16 +246,17 @@ if (location.hostname === "ayinedar.org" && navigator.sendBeacon) {
   }
 }
 
-// S28.7 ana sayfa (G): sayıların sayılması, canlanan logo, katlanmış cevap, baştaki pencerede sohbetin canlanması.
-// Hareket azaltılmışsa hepsi olduğu gibi durur (cevap ve okuma adımları zaten sayfada, kısaltılmadan).
+// S28.7 ana sayfa (G): sayıların sayılması, canlanan logo, katlanmış cevap. Örnek sohbetler kendiliğinden akmaz
+// (S28.8, kullanıcının isteği): okuyucu kaydırdıkça cevabın parçaları belirir, bunu CSS yapar (animation-timeline).
+// Hareket azaltılmışsa hepsi olduğu gibi durur (cevaplar zaten sayfada, kısaltılmadan).
 {
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const once = (el, fn, threshold = 0.35) => {
     const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); fn(); } }, { threshold });
     io.observe(el);
   };
-  for (const svg of document.querySelectorAll(".canli")) once(svg, () => svg.classList.add("basla"), 0.4);
   for (const b of document.querySelectorAll("[data-tamami]")) b.addEventListener("click", () => b.closest(".ornek").classList.remove("kapali"));
+  for (const svg of document.querySelectorAll(".canli")) once(svg, () => { svg.classList.add("basla"); if (!still) setTimeout(() => orbit(svg), 1700); }, 0.4);
   if (!still) {
     for (const el of document.querySelectorAll(".ana .stat b")) {
       const target = parseInt(el.textContent, 10);
@@ -266,26 +267,46 @@ if (location.hostname === "ayinedar.org" && navigator.sendBeacon) {
         requestAnimationFrame(step);
       });
     }
-    const flow = document.querySelector("[data-akis]");
-    if (flow) {
-      const question = flow.querySelector("[data-soru]");
-      const parts = [...flow.querySelectorAll(".adimlar > li, .answer > *")];
-      const text = question.textContent;
-      let manual = false;
-      for (const ev of ["wheel", "touchmove", "keydown"]) flow.addEventListener(ev, () => { manual = true; }, { passive: true });
-      question.textContent = ""; question.classList.add("yaziyor");
-      for (const el of parts) el.classList.add("bekle");
-      const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-      const show = (el) => {
-        el.classList.remove("bekle"); el.classList.add("gel");
-        if (!manual) flow.scrollTop = Math.max(0, el.offsetTop + el.offsetHeight - flow.clientHeight + 24);
-      };
-      once(flow, async () => {
-        await wait(500);
-        for (let i = 1; i <= text.length; i++) { question.textContent = text.slice(0, i); await wait(38); }
-        question.classList.remove("yaziyor");
-        for (const el of parts) { show(el); await wait(el.tagName === "LI" ? 380 : el.tagName === "OL" ? 900 : 330); }
-      });
-    }
+  }
+
+  // S28.8: kitaplar aynanın çevresinde döner, ayna durur. Resim döndürülmez: her kitap bulunduğu açıda logonun sabit
+  // açılı kalemiyle yeniden çizilir, kalınlığı ve kapak yazısı yönüne göre değişir. Formül site-uret.py book_path()
+  // (text_fade=True) ile aynıdır; açı ve boy data-a, data-r, kalem data-kalem'de.
+  function orbit(svg) {
+    const [r0, nibW, hair, nibDeg] = svg.dataset.kalem.split(" ").map(Number);
+    const nib = nibDeg * Math.PI / 180, nx = nibW / 2 * Math.cos(nib), ny = nibW / 2 * Math.sin(nib);
+    const books = [...svg.querySelectorAll(".kt[data-a]")].map((el) => ({ el, a: +el.dataset.a * Math.PI / 180, r: +el.dataset.r }));
+    const f = (v) => v.toFixed(2), r2 = (v) => Math.round(v * 100) / 100;
+    const clamp = (v) => Math.min(1, Math.max(0, v));
+    const draw = (b, turn) => {
+      const a = b.a + turn, c = Math.cos(a), s = Math.sin(a);
+      const p0 = [50 + r0 * c, 50 + r0 * s], p1 = [50 + b.r * c, 50 + b.r * s];
+      const ex = nx - hair / 2 * s, ey = ny + hair / 2 * c;
+      let d = `M${f(p0[0] - ex)},${f(p0[1] - ey)} L${f(p1[0] - ex)},${f(p1[1] - ey)} L${f(p1[0] + ex)},${f(p1[1] + ey)} L${f(p0[0] + ex)},${f(p0[1] + ey)} Z`;
+      const perp = Math.abs(-ex * s + ey * c) * 2, skew = perp / (2 * Math.hypot(ex, ey));
+      const k = clamp((perp - 3.8) / 0.4) * clamp((skew - 0.58) / 0.065);
+      if (k > 0) {
+        for (const [u, t, w0] of [[0.76, 0.42, 0.75], [0.68, 0.26, 0.6]]) {
+          const at = (tt) => [r2(p0[0] + (p1[0] - p0[0]) * u + ex * tt), r2(p0[1] + (p1[1] - p0[1]) * u + ey * tt)];
+          const [x1, y1] = at(-t * k), [x2, y2] = at(t * k), w = w0 * k;
+          const n = Math.hypot(x2 - x1, y2 - y1) || 1e-9, hx = -(y2 - y1) / n * w / 2, hy = (x2 - x1) / n * w / 2, r = (w / 2).toFixed(3);
+          d += ` M${f(x1 + hx)},${f(y1 + hy)} L${f(x2 + hx)},${f(y2 + hy)} A${r},${r} 0 0 0 ${f(x2 - hx)},${f(y2 - hy)} L${f(x1 - hx)},${f(y1 - hy)} A${r},${r} 0 0 0 ${f(x1 + hx)},${f(y1 + hy)} Z`;
+        }
+      }
+      b.el.setAttribute("d", d);
+    };
+    const period = 60000;                    // bir tur bir dakika
+    let shown = true, last = null, turn = 0;
+    new IntersectionObserver((es) => { shown = es.some((e) => e.isIntersecting); }).observe(svg);
+    const tick = (t) => {
+      if (shown && last !== null) {
+        turn += (Math.min(t - last, 100) / period) * 2 * Math.PI;
+        for (const b of books) draw(b, turn);
+      }
+      last = t;
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+    svg.orbitDraw = (x) => { turn = x; for (const b of books) draw(b, x); };   // denetim için: orbitDraw(0) duran logoyu çizer
   }
 }
