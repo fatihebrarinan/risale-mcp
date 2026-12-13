@@ -542,7 +542,7 @@ class HadisLibrary(Library):
         if book:
             self._book(book)
         if not hasattr(self, "_vectors"):
-            self._vectors = store()
+            self._vectors = store(lookup=False)
         vectors = self._vectors
         if not vectors.keys:
             raise LibraryError("Semantic search is not available on this server yet (no vectors); use search_hadith.")

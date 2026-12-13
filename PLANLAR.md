@@ -83,7 +83,8 @@ Sıra kullanıcının kararıdır. Sıranın ve "Sıradaki"nin tarihli geçmiş 
 süren**. Biten adım buraya yazılmaz ("Son adım", "Önceki adım" yok): "Biten"e tek satır, ayrıntısı `KAYIT.md`'ye.
 Haber ve kararlar ilgili işin maddesine ya da "Bekleyen"e yazılır. `tests/test_planlar.py` denetler. Eski notlar
 `KAYIT.md` › "Sıradaki'nin notları".
-- **Şu an:** S13.20 kapandı (2026-12-14). B12 bitti, kullanıcı master'a alıp yayınlıyor. E8 "Sonra"da.
+- **Şu an:** S13.20 kapandı (2026-12-14). B12 master'da, yayın S13.20'nin yayını bitince (kullanıcının kararı). E8
+  "Sonra"da.
 - **Kullanıcıdan beklenen:** Instagram profil resmi hesaba yüklenir (`packaging/sosyal/profil-1080.png`, S28.6).
 - **Tarihli hatırlatmalar:** yok.
 - **Kendi kendine süren:** yok.
@@ -98,6 +99,10 @@ Haber ve kararlar ilgili işin maddesine ya da "Bekleyen"e yazılır. `tests/tes
   veritabanının `seq`'i) olur, anahtar sözlüğü eşlemeden sonra atılır, kurulurken metinler bellekte tutulmaz. Sonuç ve
   sıra değişmez (`search_eval` ve `tool_snapshot` aynı kalmalı). Bütün profillerde (genel ≈230 MB kazanır); MCP
   servisleri, sohbet ve D5'in kendi kopyaları da hafifler.
+  **Yapıldı (2026-12-14, dalda):** dizin numpy dizileri, anahtarlar metin biriktirmeden; lügatın boş kümeleri ortak;
+  puanlama küçük bloklarla. Tefsir süreci 1763 → 672 MB, klasik 822 → 336, genel 376 → 247; anlamsal sorgu tefsirde
+  0,65 → 0,10 sn. `tool_snapshot` dört profilde, `search_eval` ve eski dizinle yan yana karşılaştırma aynı. Master'da
+  (2026-12-14); kalan yayın (risale, tefsir, klasik, hadis, sohbet). Ayrıntı `KAYIT.md` › B12.
 ## Bekleyen (başkasının cevabı)
 
 | Kimlik | İş | Kimde | Eski adı |

@@ -211,15 +211,57 @@ def _tokens(texts: list[str]) -> int:
     return int(sum(len(t) for t in texts) / CHARS_PER_TOKEN) + 4 * len(texts)
 
 
+KEY_CHUNK = 20_000           # `sentence_keys` cümleleri bu kadarlık parçalarla okur
+
+
+def sentence_keys(conn: sqlite3.Connection, variant: str) -> Iterator[tuple[int, str, str]]:
+    """`units`'in anahtarları cümle başına, kitap sırasıyla: (seq, eser, anahtar). Anlamsal dizin (`semantic.py`) için
+    (B12): metinler parça parça okunur, bellekte en çok bir belge durur (`units` bütün metni bir kerede tutuyordu,
+    tefsirde ≈1 GB). Anahtarlar `units`/`documents` ile aynıdır (`tests/test_embeddings.py` denetler)."""
+    columns = {"context": "s.node_id, s.text", "sentence": "s.hash", "title": "n.ref, s.text"}[variant]
+    last, node, group, chars = 0, None, [], 0           # group: bağlamlı modelde açık belgenin (seq, eser, metin)'leri
+
+    def flush() -> Iterator[tuple[int, str, str]]:
+        digest = _sha("\n".join(text for _, _, text in group))
+        for i, (seq, work, _) in enumerate(group):
+            yield seq, work, f"{digest}:{i}"
+
+    while rows := conn.execute(f"SELECT s.seq, n.work, {columns} FROM sentences s JOIN nodes n ON n.id = s.node_id"
+                               " JOIN works w ON w.slug = n.work WHERE w.group_name != 'osmanlica' AND s.seq > ?"
+                               " ORDER BY s.seq LIMIT ?", (last, KEY_CHUNK)).fetchall():
+        last = rows[-1][0]
+        for row in rows:
+            if variant == "sentence":
+                yield row[0], row[1], row[2]
+            elif variant == "title":
+                yield row[0], row[1], _sha(f"{row[2]}\n{row[3]}")
+            else:
+                seq, work, node_id, text = row
+                # `documents` ile aynı sınır: bölüm değişir ya da belge `DOCUMENT_TOKENS`'ı aşar (`_tokens` aynı hesap)
+                if group and (node_id != node or
+                              int((chars + len(text)) / CHARS_PER_TOKEN) + 4 * (len(group) + 1) > DOCUMENT_TOKENS):
+                    yield from flush()
+                    group, chars = [], 0
+                node = node_id
+                group.append((seq, work, text))
+                chars += len(text)
+    if group:
+        yield from flush()
+
+
 # ---------------------------------------------------------------- depo
 
 class VectorStore:
     """Anahtar → vektör. Diskte `.npy` (float16 birim vektör ya da sağlayıcının int8 vektörü) ve `.keys.json`.
     Benzerlik kosinüstür; int8 vektörlerin uzunluğu bir kez hesaplanır."""
 
-    BLOCK = 16_384           # puanlar bu kadar satırlık bloklarla hesaplanır (geçici bellek küçük kalır)
+    BLOCK = 16_384           # int8 vektörlerin uzunlukları bu kadar satırlık bloklarla hesaplanır (geçici bellek küçük)
+    SCORE_BLOCK = 256        # puanlama bloğu (`scores`)
 
-    def __init__(self, model: str, variant: str, directory: Path | None = None, dtype=np.float16) -> None:
+    def __init__(self, model: str, variant: str, directory: Path | None = None, dtype=np.float16,
+                 lookup: bool = True) -> None:
+        """`lookup=False`: yalnız okuyan sunucu için, anahtar → satır sözlüğü kurulmaz (tefsirde ≈50 MB); `add`,
+        `keep`, `nearest` ve `in` sözlüğü ister."""
         directory = directory or VECTORS_DIR
         self.path = directory / f"{model}.{variant}.npy"
         self.keys_path = directory / f"{model}.{variant}.keys.json"
@@ -229,7 +271,7 @@ class VectorStore:
             self.keys = json.loads(self.keys_path.read_text(encoding="utf-8"))
             self.vectors = np.load(self.path)
         self.dtype = self.vectors.dtype
-        self.index = {k: i for i, k in enumerate(self.keys)}
+        self.index: dict[str, int] | None = {k: i for i, k in enumerate(self.keys)} if lookup else None
         self._pending: list[np.ndarray] = []
         self._norms: np.ndarray | None = None
 
@@ -273,10 +315,16 @@ class VectorStore:
         return removed
 
     def scores(self, query: np.ndarray) -> np.ndarray:
-        """Her satırın sorguyla kosinüs benzerliği."""
+        """Her satırın sorguyla kosinüs benzerliği. Çarpım `SCORE_BLOCK` satırlık bloklarla (B12, 2026-12-14): bloğun
+        float32 kopyası işlemcinin önbelleğinde kalır; tefsirde (830 bin satır) sorgu başı 0,41 sn'den ≈0,07 sn'ye indi.
+        Puan bloğun boyuna bağlı değildir (64–512 aynı); 16 binlik eski blokla son hanelerde (≈1e-5) ayrılır."""
         query = _unit(query.astype(np.float32))
-        out = np.concatenate([self.vectors[i:i + self.BLOCK].astype(np.float32) @ query
-                              for i in range(0, len(self.vectors), self.BLOCK)])
+        out = np.empty(len(self.vectors), dtype=np.float32)
+        block = np.empty((self.SCORE_BLOCK, self.vectors.shape[1]), dtype=np.float32)
+        for i in range(0, len(self.vectors), self.SCORE_BLOCK):
+            n = min(self.SCORE_BLOCK, len(self.vectors) - i)
+            np.copyto(block[:n], self.vectors[i:i + n])
+            np.matmul(block[:n], query, out=out[i:i + n])
         if self.dtype == np.int8:
             if self._norms is None:
                 self._norms = np.concatenate([np.linalg.norm(self.vectors[i:i + self.BLOCK].astype(np.float32), axis=1)

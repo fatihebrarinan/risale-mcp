@@ -552,6 +552,31 @@ ve sırası `docs/tefsir-pilot-degerlendirme.md` "Nihai adım listesi"nde.
 
 **S28'in PLANLAR'daki maddesi** (kapanınca buraya taşındı, 2026-12-13):
 
+- B12 **Anlamsal dizini sıkıştırmak** (2026-12-14; kullanıcı ayrıca makineleri yavaşlatan ve büyüten başka sebepleri de
+  düzeltmeyi istedi). Ölçüm: süreç içi sunucu (`create_server` + `warm`), yerel bilgisayar, RSS MB.
+  | Profil | Önce | Sonra | Dizinin kurulumu |
+  |---|---:|---:|---|
+  | tefsir | 1763 | 672 | 8,4 → 4,9 sn |
+  | klasik | 822 | 336 | 4,0 → 2,1 sn |
+  | genel (lügatla) | 376 | 247 | 1,4 → 1,0 sn |
+  Bulgular: tefsirin dizini Kasım'daki ölçümden (≈1,1 GB) büyümüştü (830 bin parça, vektörler 405 MB). En büyük yük
+  kurulurken `embeddings.units`'in bütün metni `sqlite3.Row` olarak okumasıydı (+1 GB tepe, serbest kalınca ≈250 MB
+  dağınık bellek); kalıcı olarak cümle demetleri (≈180 MB) ve anahtar listesi ile sözlüğü (≈110 MB).
+  (1) `semantic.SemanticIndex`: cümle başına numpy dizileri (`seq`, vektörün satırı, eser numarası); cümle ve bölüm
+  kimlikleri yalnız gösterilecek isabetler için kurulduğu bağlantıdan okunur; anahtarlar `embeddings.sentence_keys` ile
+  parça parça (bellekte en çok bir belge), anahtar → satır numpy ile (`VectorStore(lookup=False)`, hadis deposu da).
+  (2) Lügat (`lugat._frozen`): 78 bin yazılışın beşer kümesinin çoğu boştu, her boş `frozenset` ayrı nesneydi; dizin
+  122 → 68 MB. (3) Puanlama (`VectorStore.scores`): int8 vektörler 16 binlik yerine 256 satırlık bloklarla float32'ye
+  çevrilir, kopya işlemcinin önbelleğinde kalır; sorgu başı tefsir 0,65 → 0,10 sn, klasik 0,28 → 0,06, genel 0,12 →
+  0,03 (masaüstünde; sunucunun ARM işlemcisinde kazanç orantılı beklenir, ölçülmedi). Puan 64–512 bloklar arasında
+  bit bit aynı, eski blokla son hanelerde (≈1e-5) ayrılır.
+  Sonuç değişmedi: `tool_snapshot` (`b12-once-*` → `b12-sonra-*`, `b12-hiz-*`) dört profilde 0 fark; `search_eval run
+  words server sections` eski ve yeni dizinle aynı; eski dizinle yan yana 1260 arama (dört profil, süzgeçli, sayfalı,
+  mecmuanın `extra`'sıyla) ve anahtarlar (kisisel 1,31 milyon) aynı; puanlamada üç profilde 70 sorguda ilk 10, ilk
+  300, 3 haneli benzerlik ve bölümler aynı. Testler 1181 geçti. Yeni test `test_sentence_keys_match_units`.
+  Bakılıp dokunulmayanlar: atıf denetçisinin bölüm dizini (tefsirde ≈70 MB, kullanılan yapı); hadisin künye dizini
+  yerelde 100 MB ama sunucuda ince dosyadan 23 MB; vektörleri `mmap` ile açmak (yalnız aynı makinedeki süreçler aynı
+  profili açarsa kazandırır: genel için risale-mcp ve sohbet, 66 MB).
 - S28 **Sitelerin baştan yenilenmesi: görsel kimlik ve tasarım** (kullanıcının kararları, 2026-12-11 ve 12). Kullanıcı ve
   Claude yürütür (2026-12-12: tasarımcı arkadaş yoğun, büyük ihtimalle katılamayacak). Kapsam bütün siteler:
   ayinedar.org, chat., read., lab., connect. Logo yeni yönlerden sıfırdan çizilir (bugünkü kemerli ayna ve kitap

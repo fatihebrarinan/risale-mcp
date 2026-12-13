@@ -97,3 +97,18 @@ def test_export_public_leaves_private_vectors_local(tmp_path, monkeypatch):
     monkeypatch.setattr(embeddings, "units", lambda c, v: [type("U", (), {"key": "yok:0"})])
     with pytest.raises(embeddings.EmbeddingError):
         embeddings.export_public(conn, tmp_path / "out", "m")
+
+
+@pytest.mark.parametrize("variant", ["context", "sentence", "title"])
+def test_sentence_keys_match_units(conn, variant, monkeypatch):
+    """B12: anlamsal dizin anahtarları metni bellekte biriktirmeden çıkarır; `units` ile aynı olmalı. Küçük parça ve
+    belge sınırıyla: parça sınırı belgenin ortasına, belge sınırı bölümün ortasına düşsün."""
+    monkeypatch.setattr(embeddings, "KEY_CHUNK", 7)
+    monkeypatch.setattr(embeddings, "DOCUMENT_TOKENS", 60)
+    seq = dict(conn.execute("SELECT id, seq FROM sentences").fetchall())
+    work = dict(conn.execute("SELECT id, work FROM nodes").fetchall())
+    expected = sorted((seq[s], work[n], u.key) for u in embeddings.units(conn, variant) for s, n in u.sentences)
+    got = list(embeddings.sentence_keys(conn, variant))
+    assert got == sorted(got) and got == expected
+    if variant == "context":
+        assert len({k.split(":")[0] for _, _, k in got}) > len(set(work.values()))   # belgeler bölündü
