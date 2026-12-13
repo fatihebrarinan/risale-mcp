@@ -91,7 +91,7 @@ IMAGE = "/img/paylasim.png"                # iki sitede de aynı yolda, ayrı re
 SHARED = ("style.css", "site.js", "fonts/naskh.woff2")   # site/'tan çatıya kopyalanır
 TASARIM = ROOT / "tasarim"                # S28.4: ortak tasarım (risale_mcp.tasarim üretir); iki sitenin /tasarim/'ine
 SOHBET_ASSETS = ROOT / "src" / "risale_mcp" / "sohbet_assets"   # sohbet de aynı kopyayı sunar (static/tasarim/)
-ASSET_VERSION = 20                      # style.css ve site.js sürümü (sayfalardaki ?v=N ile aynı tutulur)
+ASSET_VERSION = 21                      # style.css ve site.js sürümü (sayfalardaki ?v=N ile aynı tutulur)
 MONTHS = ("Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık")
 STATUSES = ("taslak", "yayinda")
 
@@ -390,7 +390,8 @@ def footer(home: str, about: str, columns: list[tuple[str, list[tuple[str, str]]
 <!-- /alt -->"""
 
 
-NAV = [("/#eklentiler", "Eklentiler"), ("/#ekle", "Kurulum"), (CATI_BASE + "/yenilikler.html", "Yenilikler"),
+# S28.9: menünün başı çatıya döner (kullanıcının isteği)
+NAV = [(CATI_BASE + "/", "Âyinedâr"), ("/#eklentiler", "Eklentiler"), ("/#ekle", "Kurulum"), (CATI_BASE + "/yenilikler.html", "Yenilikler"),
        (CATI_BASE + "/calismalar.html", "Çalışmalar"), ("/belgeler.html", "Belgeler")]
 # Sayfa -> menüde işaretli olan (sayfa adı; yazılar "yenilikler")
 CURRENT = {"risale.html": "/#eklentiler", "hadis.html": "/#eklentiler", "tefsir.html": "/#eklentiler",
@@ -409,7 +410,7 @@ FOOTER = footer("/", "Âyinedâr'ın eklentileri: gönüllü ve bağımsız bir 
 ], tag="Eklentiler")
 
 
-NAV_EN = [("/en/#connectors", "Connectors"), ("/en/#add", "Setup"), ("/en/docs.html", "Documentation")]
+NAV_EN = [(CATI_BASE + "/en/", "Âyinedâr"), ("/en/#connectors", "Connectors"), ("/en/#add", "Setup"), ("/en/docs.html", "Documentation")]
 CURRENT_EN = {"risale.html": "/en/#connectors", "hadith.html": "/en/#connectors", "tafsir.html": "/en/#connectors",
               "classical.html": "/en/#connectors",
               "claude.html": "/en/#add", "chatgpt.html": "/en/#add", "docs.html": "/en/docs.html"}
@@ -431,7 +432,7 @@ def nav_en(current: str = "", tr: str = "/") -> str:
 
 
 # Çatı (ayinedar.org, S13.15.6): menünün başı sohbet; "Projeler" ana sayfadaki kartlar
-NAV_CATI = [(CHAT, "Sohbet"), ("/#projeler", "Projeler"), ("/kutuphane.html", "Kütüphane"),
+NAV_CATI = [(CHAT, "Sohbet"), (CONNECT + "/", "Eklentiler"), ("/#projeler", "Projeler"), ("/kutuphane.html", "Kütüphane"),
             ("/yenilikler.html", "Yenilikler"), ("/calismalar.html", "Çalışmalar"), ("/belgeler.html", "Belgeler")]
 CURRENT_CATI = {"yenilikler.html": "/yenilikler.html", "calismalar.html": "/calismalar.html",
                 "belgeler.html": "/belgeler.html", "kutuphane.html": "/kutuphane.html"}
@@ -444,7 +445,7 @@ FOOTER_CATI = footer("/", f"Âyinedâr: {INDEPENDENT}. Ücretsizdir, reklam yokt
     ("İletişim", [(INSTAGRAM, "Instagram"), ("mailto:destek@ayinedar.org", "destek@ayinedar.org"),
                   ("/gizlilik.html", "Gizlilik"), ("/kullanim-sartlari.html", "Kullanım şartları")]),
 ])
-NAV_CATI_EN = [(CHAT, "Chat"), ("/en/#projects", "Projects"), ("/en/privacy.html", "Privacy")]
+NAV_CATI_EN = [(CHAT, "Chat"), (CONNECT + "/en/", "Connectors"), ("/en/#projects", "Projects"), ("/en/privacy.html", "Privacy")]
 CURRENT_CATI_EN = {"privacy.html": "/en/privacy.html"}
 FOOTER_CATI_EN = footer("/en/", "Âyinedâr: a volunteer, independent service, not an official service of any publisher "
                         "or community. Free of charge, with no ads and no tracking of individual visitors.", [
@@ -750,6 +751,18 @@ def canonical(text: str, path: Path) -> str:
     return text
 
 
+# S28.9: connect.'in sekme simgesi de saydam olsun. favicon.ico ve icon.png dosyaları değişmez (eski yeşil simge:
+# Claude özel eklentinin simgesini Google s2'den risalemcp.com'un simgesiyle alır), yalnız bağlantılar: ICO 32x32
+# olunca tarayıcı saydam SVG'yi seçer, 256 piksellik PNG bağlantısı kalkar (ekran simgesi icon.png'de kalır).
+CONNECT_ICONS = ('<link rel="icon" href="/favicon.ico" sizes="32x32">\n'
+                 '<link rel="icon" href="/tasarim/simge/sekme.svg" type="image/svg+xml">\n'
+                 '<link rel="apple-touch-icon" href="/icon.png">')
+
+
+def connect_head(text: str) -> str:
+    return text.replace('<link rel="icon" href="/favicon.ico" sizes="any">\n' + OLD_ICONS, CONNECT_ICONS)
+
+
 def cati_head(text: str, path: Path) -> str:
     """Çatının sayfasının başı: Âyinedâr simgeleri, `ayinedar.css`, başlığın soneki, kanonik adres (noindex değilse).
     Başka betiğin ürettiği sayfa da (isarat-usul) böyle düzelir."""
@@ -871,7 +884,7 @@ def frame(path: Path, current: str | None = None) -> bool:
                   wide=path.name in WIDE_PAGES,
                   extra=("plugin-page",) if path.name in PLUGIN_PAGES and not path.is_relative_to(CATI) else ())
     new = re.sub(r"(/(?:style|ayinedar)\.css|/site\.js)\?v=\d+", lambda m: f"{m.group(1)}?v={ASSET_VERSION}", new)
-    new = cati_head(new, path) if path.is_relative_to(CATI) else canonical(new, path)
+    new = cati_head(new, path) if path.is_relative_to(CATI) else canonical(connect_head(new), path)
     if new != text:
         path.write_text(new, encoding="utf-8")
     return new != text

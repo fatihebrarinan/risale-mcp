@@ -19,19 +19,20 @@
 <!-- /og -->
 <meta name="description" content="Risale-i Nur MCP eklentisinin kurulumu, kullanımı, araçları, kaynakları ve sorun giderme.">
 <link rel="canonical" href="https://connect.ayinedar.org/belgeler.html">
-<link rel="icon" href="/favicon.ico" sizes="any">
-<link rel="icon" type="image/png" sizes="256x256" href="/icon.png">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/tasarim/simge/sekme.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/icon.png">
-<link rel="stylesheet" href="/style.css?v=20">
+<link rel="stylesheet" href="/style.css?v=21">
 <script>try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="alternate" hreflang="en" href="/en/docs.html">
-<script src="/site.js?v=20" defer></script>
+<script src="/site.js?v=21" defer></script>
 </head>
 <body>
 <!-- ust -->
 <header class="ust" id="ust"><div class="ic">
   <a class="marka" href="/"><img class="ay-acik" src="/tasarim/simge/simge-acik.svg" alt="" width="30" height="30"><img class="ay-koyu" src="/tasarim/simge/simge-koyu.svg" alt="" width="30" height="30"><span class="ad">Âyinedâr</span><em class="etiket">Eklentiler</em></a>
   <nav class="menu" id="menu" aria-label="Ana menü">
+    <a href="https://ayinedar.org/">Âyinedâr</a>
     <a href="/#eklentiler">Eklentiler</a>
     <a href="/#ekle">Kurulum</a>
     <a href="https://ayinedar.org/yenilikler.html">Yenilikler</a>
@@ -61,25 +62,30 @@
 <!-- /yan -->
 <div class="govde">
 <h2 id="baglanma">Bağlanma</h2>
-<div class="card">
-  <strong>Eklenti adresi</strong><br>
-  <code>https://mcp.risalemcp.com/mcp</code>
-</div>
-<p>Ayrı eklentiler: <a href="/hadis.html">Hadis</a> <code>https://hadis.risalemcp.com/mcp</code>, <a href="/tefsir.html">Tefsir</a> <code>https://tefsir.risalemcp.com/mcp</code> ve <a href="/klasik.html">Klasik Eserler</a> <code>https://klasik.risalemcp.com/mcp</code>. Aşağıdaki adımlarla, kendi ad ve adresleriyle eklenir.</p>
+<p>Dört eklenti de Claude'un ve ChatGPT'nin eklenti listesinde, adlarıyla aranıp eklenir. Adres yalnız Claude Code ve listesi olmayan başka uygulamalar için gerekir.</p>
+<table class="adlar">
+<thead><tr><th>Eklenti</th><th>Claude'daki adı</th><th>ChatGPT'deki adı</th><th>Adres</th></tr></thead>
+<tbody>
+<tr><td><a href="/risale.html">Risale-i Nur</a></td><td><em>Risale-i Nur Library</em></td><td><a href="https://chatgpt.com/settings/plugins-settings/plugin_asdk_app_6ae3acd6977481919926a0ffb79d158e"><em>Risale-i Nur Library</em></a></td><td><code>https://mcp.risalemcp.com/mcp</code></td></tr>
+<tr><td><a href="/hadis.html">Hadis</a></td><td><em>Risale MCP Hadis</em></td><td><a href="https://chatgpt.com/settings/plugins-settings/plugin_asdk_app_6b035856df648191b61e5b1441a1a5de"><em>Hadith Library</em></a></td><td><code>https://hadis.risalemcp.com/mcp</code></td></tr>
+<tr><td><a href="/tefsir.html">Tefsir</a></td><td><em>Risale MCP Tefsir</em></td><td><a href="https://chatgpt.com/settings/plugins-settings/plugin_asdk_app_6b035882d97081918442c9dec6a4667b"><em>Tafsir Library</em></a></td><td><code>https://tefsir.risalemcp.com/mcp</code></td></tr>
+<tr><td><a href="/klasik.html">Klasik Eserler</a></td><td><em>Risale MCP Klasik Eserler</em></td><td><a href="https://chatgpt.com/settings/plugins-settings/plugin_asdk_app_6b03590daba88191b6355f6ac6fa6cb4"><em>Classical Islamic Library</em></a></td><td><code>https://klasik.risalemcp.com/mcp</code></td></tr>
+</tbody>
+</table>
 
 <h3>claude.ai, Claude masaüstü ve mobil</h3>
 <ol>
-  <li><a href="https://claude.ai/customize/connectors?modal=add-custom-connector&amp;connectorName=Risale-i%20Nur&amp;connectorUrl=https%3A%2F%2Fmcp.risalemcp.com%2Fmcp">Bu bağlantıyı açın</a>: claude.ai'de eklenti ekleme penceresi ad ve adres dolu olarak açılır. Ya da elle: <em>Özelleştirme › Bağdaştırıcılar › Ekle › Özel bağdaştırıcı ekle</em> (mobilde: profil › <em>Bağdaştırıcılar › Özel bağdaştırıcı ekle</em>; Claude eklentilere "bağdaştırıcı" diyor), ad olarak "Risale-i Nur", adres olarak yukarıdaki adres.</li>
-  <li><strong>Ekle</strong> ile ekleyin. Eklenti hemen kullanılabilir. claude.ai'de hesabınızla oturum açmış olmalısınız, Risale-i Nur için ayrıca hesap gerekmez.</li>
-  <li>Bir sohbette eklentinin açık olduğundan emin olun (mesaj kutusundaki araçlar menüsü) ve sorunuzu sorun.</li>
+  <li>Sol panelden <em>Eklentiler</em>'i açın ve arama yerine eklentinin adını yazın.</li>
+  <li><em>Bağlan</em>'a tıklayın. claude.ai'de hesabınızla oturum açmış olmalısınız, Risale-i Nur için ayrıca hesap gerekmez.</li>
+  <li>Bir sohbette eklentinin açık olduğundan emin olun (mesaj kutusundaki <em>+</em> menüsü) ve sorunuzu sorun.</li>
 </ol>
 <p>Eklenti bir kez eklenince masaüstü ve mobil uygulamada da görünür. Her cevapta metnin okunması, alıntıların denetlenmesi ve kaynakça için talimatlı bir proje açmanızı öneririz: adımlar ve talimat <a href="/claude.html#proje">Claude sayfasında</a>.</p>
 
 <h3>ChatGPT</h3>
 <ol>
-  <li><a href="https://chatgpt.com/plugins">Eklentiler sayfasını açın</a> (ya da sol menüden <em>Eklentiler</em>), <em>Eklenti ara</em> kutusuna <code>risale</code> yazın ve listede çıkan <em>Risale-i Nur Library</em>'yi ekleyin. Hadis ve Tefsir eklentileri de listede (<code>hadis</code>, <code>tefsir</code>), Klasik Eserler henüz elle eklenir.</li>
-  <li>Elle eklemek için: eklentiler sayfasında sağ üstteki <em>Ekle</em> düğmesiyle <em>Özel MCP sunucusu ekle</em>'yi seçin, ad olarak "Risale-i Nur", sunucu URL'si olarak yukarıdaki adres, kimlik doğrulama olarak <em>Kimlik doğrulama yok</em>. <em>Anladım ve devam etmek istiyorum</em>'u işaretleyip <em>Eklenti olarak oluştur</em>'a basın. chatgpt.com'da hesabınızla oturum açmış olmalısınız (ücretsiz hesap da olur), Risale-i Nur için ayrıca hesap gerekmez.</li>
-  <li>Elle ekleme yalnızca web'den yapılır. Eklenti eklenince aynı hesapla mobil uygulamada da kullanılır.</li>
+  <li>Yukarıdaki tablodaki ChatGPT adına tıklayın: eklentinin ChatGPT'deki sayfası açılır. Ya da sol menüden <em>Eklentiler</em>'i açıp <em>Eklenti ara</em> kutusuna adını yazın.</li>
+  <li>Eklentiyi bağlayın. chatgpt.com'da hesabınızla oturum açmış olmalısınız (ücretsiz hesap da olur), Risale-i Nur için ayrıca hesap gerekmez.</li>
+  <li>Eklenti eklenince aynı hesapla mobil uygulamada da kullanılır.</li>
 </ol>
 <p>ChatGPT için ayrı bir proje talimatı var: adımlar ve talimat <a href="/chatgpt.html#proje">ChatGPT sayfasında</a>.</p>
 

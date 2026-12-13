@@ -152,9 +152,9 @@ def page(content: str) -> str:
 <title>{html.escape(TITLE)} · Âyinedâr</title>
 <meta name="description" content="{html.escape(DESCRIPTION)}">
 <meta name="robots" content="noindex">
-<link rel="icon" href="/favicon.ico" sizes="any">
-<link rel="icon" type="image/png" sizes="256x256" href="/icon.png">
-<link rel="apple-touch-icon" href="/icon.png">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="stylesheet" href="/style.css?v={ASSET_VERSION}">
 <script>try{{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}}catch(e){{}}</script>
 <script src="/site.js?v={ASSET_VERSION}" defer></script>

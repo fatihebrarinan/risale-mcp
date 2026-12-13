@@ -19,19 +19,20 @@
 <!-- /og -->
 <meta name="description" content="How to add the Risale-i Nur connector to claude.ai and the Claude desktop and mobile apps, with screenshots, project instructions and troubleshooting.">
 <link rel="canonical" href="https://connect.ayinedar.org/en/claude.html">
-<link rel="icon" href="/favicon.ico" sizes="any">
-<link rel="icon" type="image/png" sizes="256x256" href="/icon.png">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/tasarim/simge/sekme.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/icon.png">
-<link rel="stylesheet" href="/style.css?v=20">
+<link rel="stylesheet" href="/style.css?v=21">
 <script>try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="alternate" hreflang="tr" href="/claude.html">
-<script src="/site.js?v=20" defer></script>
+<script src="/site.js?v=21" defer></script>
 </head>
 <body>
 <!-- ust -->
 <header class="ust" id="ust"><div class="ic">
   <a class="marka" href="/en/"><img class="ay-acik" src="/tasarim/simge/simge-acik.svg" alt="" width="30" height="30"><img class="ay-koyu" src="/tasarim/simge/simge-koyu.svg" alt="" width="30" height="30"><span class="ad">Âyinedâr</span><em class="etiket">Connectors</em></a>
   <nav class="menu" id="menu" aria-label="Main menu">
+    <a href="https://ayinedar.org/en/">Âyinedâr</a>
     <a href="/en/#connectors">Connectors</a>
     <a href="/en/#add" aria-current="page">Setup</a>
     <a href="/en/docs.html">Documentation</a>
@@ -49,62 +50,26 @@
 <p class="note"><strong>Sign in first:</strong> The connector is added to your Claude account, so you need to be signed in to claude.ai. You do not need a separate Risale-i Nur account.</p>
 
 <section id="setup">
-  <h2>Setup</h2>
-  <p>The easiest way is the button below; it works on a computer and in a phone's browser.</p>
-  <ol class="steps-list">
-    <li><strong>Add the connector.</strong> The button opens the <em>Add custom connector</em> dialog on claude.ai in a new tab with the name and URL filled in. Select <em>Continue</em>.
-      <div class="actions">
-        <a class="button primary" href="https://claude.ai/customize/connectors?modal=add-custom-connector&amp;connectorName=Risale-i%20Nur&amp;connectorUrl=https%3A%2F%2Fmcp.risalemcp.com%2Fmcp" target="_blank" rel="noopener">Add the connector on claude.ai</a>
-      </div>
-      <a class="shot" href="/img/kurulum/claude-web-dugme-1-en.webp"><img src="/img/kurulum/claude-web-dugme-1-en.webp" width="630" height="590" loading="lazy" decoding="async" alt="Add custom connector dialog: name Risale-i Nur and URL https://mcp.risalemcp.com/mcp filled in; Continue is marked"></a>
-    </li>
-    <li><strong>Confirm.</strong> Under <em>Authentication</em>, <em>No sign-in</em> is selected on its own (marked <em>Detected</em>). Leave it and select <em>Add</em> at the bottom.
-      <a class="shot" href="/img/kurulum/claude-web-dugme-2-en.webp"><img src="/img/kurulum/claude-web-dugme-2-en.webp" width="540" height="803" loading="lazy" decoding="async" alt="Authentication: No sign-in selected, marked Detected; Add is marked"></a>
-      The connector's page opens next and says "You're not connected to Risale-i Nur yet". Select <em>Connect</em>.
-      <a class="shot" href="/img/kurulum/claude-web-dugme-3-en.webp"><img src="/img/kurulum/claude-web-dugme-3-en.webp" width="470" height="230" loading="lazy" decoding="async" alt="The connector's page: You're not connected to Risale-i Nur yet, Connect is marked"></a>
-    </li>
-    <li><strong>Start chatting.</strong> Refresh the page and start talking about the Risale-i Nur. The connector is enabled in conversations on its own. You can <a href="#check">check the setup with one question</a>.</li>
-  </ol>
-  <details class="shots">
-    <summary>The same steps in a phone's browser (Turkish interface)</summary>
-    <div class="phones"><a class="shot phone" href="/img/kurulum/claude-mobil-dugme-1.webp"><img src="/img/kurulum/claude-mobil-dugme-1.webp" width="540" height="924" loading="lazy" decoding="async" alt="Add custom connector dialog on a phone, Continue marked"></a><a class="shot phone" href="/img/kurulum/claude-mobil-dugme-2.webp"><img src="/img/kurulum/claude-mobil-dugme-2.webp" width="540" height="930" loading="lazy" decoding="async" alt="Authentication on a phone, No sign-in selected"></a><a class="shot phone" href="/img/kurulum/claude-mobil-dugme-3.webp"><img src="/img/kurulum/claude-mobil-dugme-3.webp" width="540" height="926" loading="lazy" decoding="async" alt="End of the dialog on a phone, Add marked"></a><a class="shot phone" href="/img/kurulum/claude-mobil-dugme-4.webp"><img src="/img/kurulum/claude-mobil-dugme-4.webp" width="540" height="922" loading="lazy" decoding="async" alt="The connector's page on a phone, Connect marked"></a></div>
-  </details>
-  <p class="muted small">Once added, the connector appears on the web, desktop and mobile with the same account. Claude Code and other details are in the <a href="/en/docs.html">documentation</a>. The screenshots were taken in November 2026; Claude's interface may look slightly different if it changes.</p>
-
-  <!-- Once Anthropic lists it in the directory:
-       Web: Customize › Connectors › search "Risale-i Nur" › plus button.
-       Mobile: profile › Connectors › Browse connectors › search "Risale-i Nur" › Connect. -->
-
-  <h3 id="by-hand">Adding it by hand</h3>
-  <p>If the button does not work, you can add the connector yourself. Use the name <code>Risale-i Nur</code> and the URL <code>https://mcp.risalemcp.com/mcp</code>.</p>
-  <h4>Web and desktop</h4>
-  <ol class="steps-list">
-    <li>Open <em>Customize</em> in the sidebar.
-      <a class="shot" href="/img/kurulum/claude-web-elle-1-en.webp"><img src="/img/kurulum/claude-web-elle-1-en.webp" width="960" height="450" loading="lazy" decoding="async" alt="Customize marked in the sidebar"></a>
-    </li>
-    <li>Switch to the <em>Connectors</em> tab at the top.
-      <a class="shot" href="/img/kurulum/claude-web-elle-2-en.webp"><img src="/img/kurulum/claude-web-elle-2-en.webp" width="1100" height="340" loading="lazy" decoding="async" alt="Connectors tab marked on the Customize page"></a>
-    </li>
-    <li>Select <em>Add</em> at the top right and choose <em>Add custom connector</em>.
-      <a class="shot" href="/img/kurulum/claude-web-elle-3-en.webp"><img src="/img/kurulum/claude-web-elle-3-en.webp" width="1100" height="340" loading="lazy" decoding="async" alt="Add button marked at the top right"></a>
-      <a class="shot" href="/img/kurulum/claude-web-elle-4-en.webp"><img src="/img/kurulum/claude-web-elle-4-en.webp" width="1100" height="340" loading="lazy" decoding="async" alt="Add custom connector marked in the Add menu"></a>
-    </li>
-    <li>Enter the name and URL and select <em>Continue</em>.
-      <a class="shot" href="/img/kurulum/claude-web-elle-5-en.webp"><img src="/img/kurulum/claude-web-elle-5-en.webp" width="630" height="590" loading="lazy" decoding="async" alt="Name and URL entered in the dialog, Continue marked"></a>
-    </li>
-    <li>The rest is as above: leave <em>No sign-in</em> selected, select <em>Add</em>, then select <em>Connect</em> on the page that opens.</li>
-  </ol>
-  <h4>Mobile app</h4>
-  <!-- TODO: English labels of the mobile app are guesses from the Turkish steps (2026-11-05); check them against the English interface. -->
-  <ol class="steps-list">
-    <li>Open the side menu and tap your profile icon at the bottom left.</li>
-    <li>In <em>Settings</em>, open <em>Connectors</em>.</li>
-    <li>Tap the <em>+</em> icon at the top right and choose <em>Add custom connector</em>.</li>
-    <li>Enter the name and URL and tap <em>Continue</em>.</li>
-    <li>Leave <em>No sign-in</em> selected, scroll down and tap <em>Add</em>.</li>
-  </ol>
-  <p class="muted small">The screenshots below show the Turkish interface.</p>
-  <div class="phones"><a class="shot phone" href="/img/kurulum/claude-mobil-elle-1.webp"><img src="/img/kurulum/claude-mobil-elle-1.webp" width="540" height="1059" loading="lazy" decoding="async" alt="The app's side menu, profile icon marked at the bottom left"></a><a class="shot phone" href="/img/kurulum/claude-mobil-elle-2.webp"><img src="/img/kurulum/claude-mobil-elle-2.webp" width="540" height="1059" loading="lazy" decoding="async" alt="Settings, Connectors marked"></a><a class="shot phone" href="/img/kurulum/claude-mobil-elle-3.webp"><img src="/img/kurulum/claude-mobil-elle-3.webp" width="540" height="1059" loading="lazy" decoding="async" alt="Connectors page, plus icon marked at the top right"></a><a class="shot phone" href="/img/kurulum/claude-mobil-elle-4.webp"><img src="/img/kurulum/claude-mobil-elle-4.webp" width="540" height="1059" loading="lazy" decoding="async" alt="Add custom connector marked in the plus menu"></a><a class="shot phone" href="/img/kurulum/claude-mobil-elle-5.webp"><img src="/img/kurulum/claude-mobil-elle-5.webp" width="540" height="1059" loading="lazy" decoding="async" alt="Name and URL entered, Continue marked"></a><a class="shot phone" href="/img/kurulum/claude-mobil-elle-6.webp"><img src="/img/kurulum/claude-mobil-elle-6.webp" width="540" height="1059" loading="lazy" decoding="async" alt="Authentication, No sign-in selected"></a><a class="shot phone" href="/img/kurulum/claude-mobil-elle-7.webp"><img src="/img/kurulum/claude-mobil-elle-7.webp" width="540" height="1059" loading="lazy" decoding="async" alt="End of the page, Add marked"></a></div>
+<h2>Setup</h2>
+<p>All four connectors are in Claude's directory, so there is no address to type. The steps are the same on claude.ai, in the desktop app and in the phone app.</p>
+<ol class="steps-list">
+<li><strong>Open the connectors.</strong> In the left panel, open the connectors page (<em>Eklentiler</em> in the Turkish interface).</li>
+<li><strong>Search for the connector.</strong> Type its name in the search box. Their names in the directory:
+<table class="adlar">
+<thead><tr><th>Connector</th><th>Name in Claude</th></tr></thead>
+<tbody>
+<tr><td><a href="/en/risale.html">Risale-i Nur</a></td><td><em>Risale-i Nur Library</em></td></tr>
+<tr><td><a href="/en/hadith.html">Hadith</a></td><td><em>Risale MCP Hadis</em></td></tr>
+<tr><td><a href="/en/tafsir.html">Tafsir</a></td><td><em>Risale MCP Tefsir</em></td></tr>
+<tr><td><a href="/en/classical.html">Classical Works</a></td><td><em>Risale MCP Klasik Eserler</em></td></tr>
+</tbody>
+</table>
+</li>
+<li><strong>Connect.</strong> Select <em>Connect</em>. You do not need an account of ours.</li>
+<li><strong>Start a conversation.</strong> Open a new conversation and ask your question. You can <a href="#check">check the setup with a question</a>.</li>
+</ol>
+<p>The four connectors are independent of each other; add the ones you want. With several switched on, the assistant gives each source under its own name and gathers them all into one list of sources.</p>
+<p class="muted small">Once added, a connector shows up with the same account on the web, on desktop and on the phone. The connectors' addresses for Claude Code and other apps are in the <a href="/en/docs.html#connecting">documentation</a>.</p>
 </section>
 
 <section id="project">
@@ -162,36 +127,21 @@
   <p>If the answer has no quotation or no source list, the assistant most likely did not use the connector and answered from memory. See the problems below.</p>
 </section>
 
-<section id="other">
-  <h2>Hadith, Tafsir and Classical Works connectors</h2>
-  <p>You can add three more connectors with the same steps; only the name and address differ:</p>
-  <ul>
-    <li><strong>Hadis</strong> (hadith): <code>https://hadis.risalemcp.com/mcp</code> (<a href="/en/hadith.html">what it offers</a>)</li>
-    <li><strong>Tefsir</strong> (tafsir): <code>https://tefsir.risalemcp.com/mcp</code> (<a href="/en/tafsir.html">what it offers</a>)</li>
-    <li><strong>Klasik Eserler</strong> (classical works): <code>https://klasik.risalemcp.com/mcp</code> (<a href="/en/classical.html">what it offers</a>)</li>
-  </ul>
-  <p>They are independent, each switched on and off on its own. With all of them on, the assistant names each source and gives them all in a single bibliography.</p>
-</section>
 
 <section id="setup-problems" class="faq">
   <h2>Trouble setting it up?</h2>
   <!-- Symptoms and fixes await the user's check (2026-11-05). -->
-  <details>
-    <summary>I pressed the button and the add dialog did not open, or a sign-in page appeared</summary>
-    <p>Sign in to claude.ai, come back to this page and press the button again. If the dialog still does not open, <a href="#by-hand">add the connector by hand</a>.</p>
-  </details>
-  <details>
-    <summary>There is no "Add custom connector" option</summary>
-    <p>Your plan may not allow custom connectors, or you may have reached the number it allows. Remove a custom connector you no longer use under <em>Customize › Connectors</em> and try again.</p>
-  </details>
+<details>
+<summary>I searched, but the connector does not show up</summary>
+<p>Type its full name as listed, for example <em>Risale-i Nur Library</em> or <em>Risale MCP Hadis</em>. Check that you are signed in to Claude and searching on the connectors page in the left panel.</p>
+</details>
   <details>
     <summary>A "could not connect" or similar error appears</summary>
-    <p>The URL must be exactly <code>https://mcp.risalemcp.com/mcp</code>, with no space before or after it. Try again a little later; if it persists, write to us.</p>
+    <p>Try again a little later. Disconnecting the connector and connecting it again often fixes it. If it persists, write to us.</p>
   </details>
   <details>
     <summary>It is added, but Claude does not use it and answers from memory</summary>
-    <p>Refresh the page and start a new conversation. Check that Risale-i Nur is switched on under <em>+</em> › <em>Connectors</em> in the message box. Mention "Risale-i Nur" in your question; asking inside a <a href="#project">project</a> with the instructions largely solves this.</p>
-    <a class="shot" href="/img/kurulum/claude-web-sohbette.webp"><img src="/img/kurulum/claude-web-sohbette.webp" width="750" height="360" loading="lazy" decoding="async" alt="The plus menu in the message box, Risale-i Nur switched on under Connectors (Turkish interface)"></a>
+    <p>Refresh the page and start a new conversation. Check that the connector is switched on in the <em>+</em> menu of the message box. Mention "Risale-i Nur" in your question; asking inside a <a href="#project">project</a> with the instructions largely solves this.</p>
   </details>
   <details>
     <summary>The connector does not show on my phone</summary>

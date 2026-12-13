@@ -19,19 +19,20 @@
 <!-- /og -->
 <meta name="description" content="How to add the Risale-i Nur plugin to ChatGPT, with screenshots, project instructions written for ChatGPT and troubleshooting.">
 <link rel="canonical" href="https://connect.ayinedar.org/en/chatgpt.html">
-<link rel="icon" href="/favicon.ico" sizes="any">
-<link rel="icon" type="image/png" sizes="256x256" href="/icon.png">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/tasarim/simge/sekme.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/icon.png">
-<link rel="stylesheet" href="/style.css?v=20">
+<link rel="stylesheet" href="/style.css?v=21">
 <script>try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="alternate" hreflang="tr" href="/chatgpt.html">
-<script src="/site.js?v=20" defer></script>
+<script src="/site.js?v=21" defer></script>
 </head>
 <body>
 <!-- ust -->
 <header class="ust" id="ust"><div class="ic">
   <a class="marka" href="/en/"><img class="ay-acik" src="/tasarim/simge/simge-acik.svg" alt="" width="30" height="30"><img class="ay-koyu" src="/tasarim/simge/simge-koyu.svg" alt="" width="30" height="30"><span class="ad">Âyinedâr</span><em class="etiket">Connectors</em></a>
   <nav class="menu" id="menu" aria-label="Main menu">
+    <a href="https://ayinedar.org/en/">Âyinedâr</a>
     <a href="/en/#connectors">Connectors</a>
     <a href="/en/#add" aria-current="page">Setup</a>
     <a href="/en/docs.html">Documentation</a>
@@ -49,48 +50,23 @@
 <p class="note"><strong>Sign in first:</strong> The plugin is added to your ChatGPT account, so you need to be signed in to chatgpt.com. A free account works too. You do not need a separate Risale-i Nur account.</p>
 
 <section id="setup">
-  <h2>Setup</h2>
-  <p>The Risale-i Nur plugin is listed in ChatGPT's plugin directory, so you do not need to type an address.</p>
-  <ol class="steps-list">
-    <li><strong>Open the plugins page.</strong> The button below opens the plugins page on chatgpt.com in a new tab (or choose <em>Plugins</em> in the sidebar).
-      <div class="actions">
-        <a class="button primary" href="https://chatgpt.com/plugins" target="_blank" rel="noopener">Open the plugins page on ChatGPT</a>
-      </div>
-    </li>
-    <li><strong>Search for it.</strong> Type <code>risale</code> in <em>Search plugins</em>. The plugin is listed as <em>Risale-i Nur Library</em>.</li>
-    <li><strong>Add it.</strong> Select the plugin and connect it from the page that opens. You do not need a separate Risale-i Nur account.</li>
-    <li><strong>Ask.</strong> Ask your question; if the assistant does not use the plugin on its own, pick it from the menu in the message box. You can <a href="#check">check the setup with one question</a>.</li>
-  </ol>
-  <p class="muted small">Add it once, and it appears and works in the ChatGPT app signed in to the same account.</p>
-
-  <h3 id="manual">Adding it by hand</h3>
-  <p>If the search does not find the plugin, you can add it by its address:</p>
-  <ol class="steps-list">
-    <li><strong>On the plugins page, select <em>Add</em> at the top right.</strong>
-      <a class="shot" href="/img/kurulum/chatgpt-web-1-en.webp"><img src="/img/kurulum/chatgpt-web-1-en.webp" width="539" height="200" loading="lazy" decoding="async" alt="Plugins page, Add button marked at the top right"></a>
-    </li>
-    <li><strong>Choose Add custom MCP server.</strong>
-      <a class="shot" href="/img/kurulum/chatgpt-web-2-en.webp"><img src="/img/kurulum/chatgpt-web-2-en.webp" width="539" height="200" loading="lazy" decoding="async" alt="Add custom MCP server marked in the Add menu"></a>
-    </li>
-    <li><strong>Enter the details.</strong> ChatGPT has no link that opens this dialog filled in; copy the values with the buttons next to them and paste them:
-      <div class="fields">
-        <span>Name</span><code>Risale-i Nur</code><button class="button" type="button" data-copy="Risale-i Nur" data-done="Copied ✓">Copy</button>
-        <span>Connection</span><code>https://mcp.risalemcp.com/mcp</code><button class="button" type="button" data-copy="https://mcp.risalemcp.com/mcp" data-done="Copied ✓">Copy</button>
-      </div>
-      For <em>Authentication</em>, choose <em>No authentication</em>, tick <em>I understand and want to continue</em> and select <em>Create as a plugin</em>.
-      <a class="shot" href="/img/kurulum/chatgpt-web-3-en.webp"><img src="/img/kurulum/chatgpt-web-3-en.webp" width="540" height="600" loading="lazy" decoding="async" alt="Add custom MCP server dialog: Name, Connection, No authentication, the checkbox and Create as a plugin marked"></a>
-    </li>
-    <li><strong>Connect.</strong> In the dialog that opens, select <em>Connect Risale-i Nur</em>. (The button carries the name you gave; in the screenshot it is "Risale".)
-      <a class="shot" href="/img/kurulum/chatgpt-web-4-en.webp"><img src="/img/kurulum/chatgpt-web-4-en.webp" width="487" height="482" loading="lazy" decoding="async" alt="Connect dialog, the Connect button marked"></a>
-    </li>
-    <li><strong>Ask.</strong> Ask your question; if the assistant does not use the plugin on its own, pick Risale-i Nur from the menu in the message box. You can <a href="#check">check the setup with one question</a>.</li>
-  </ol>
-  <p class="note"><strong>From a phone:</strong> Adding by hand is not possible in the ChatGPT app (the app has no <em>Add</em> button), but it works the same way at chatgpt.com in the phone's browser. Add it once, and it appears and works in the app signed in to the same account.</p>
-  <details class="shots">
-    <summary>The same steps in a phone's browser (Turkish interface)</summary>
-    <div class="phones"><a class="shot phone" href="/img/kurulum/chatgpt-mobil-1.webp"><img src="/img/kurulum/chatgpt-mobil-1.webp" width="540" height="1059" loading="lazy" decoding="async" alt="Plugins page on a phone, Add marked"></a><a class="shot phone" href="/img/kurulum/chatgpt-mobil-2.webp"><img src="/img/kurulum/chatgpt-mobil-2.webp" width="540" height="1059" loading="lazy" decoding="async" alt="Add custom MCP server marked in the Add menu"></a><a class="shot phone" href="/img/kurulum/chatgpt-mobil-3.webp"><img src="/img/kurulum/chatgpt-mobil-3.webp" width="540" height="1059" loading="lazy" decoding="async" alt="Name, URL and No authentication marked"></a><a class="shot phone" href="/img/kurulum/chatgpt-mobil-4.webp"><img src="/img/kurulum/chatgpt-mobil-4.webp" width="540" height="1059" loading="lazy" decoding="async" alt="The checkbox and Create as a plugin marked"></a><a class="shot phone" href="/img/kurulum/chatgpt-mobil-5.webp"><img src="/img/kurulum/chatgpt-mobil-5.webp" width="540" height="1059" loading="lazy" decoding="async" alt="Connect the app dialog, connect button marked"></a></div>
-  </details>
-  <p class="muted small">The screenshots were taken in November 2026; ChatGPT's interface may look slightly different if it changes.</p>
+<h2>Setup</h2>
+<p>All four connectors are in ChatGPT's plugin directory, so there is no address to type.</p>
+<ol class="steps-list">
+<li><strong>Open the connector's page.</strong> The buttons below open each connector's page in ChatGPT in a new tab.
+<div class="actions">
+<a class="button" href="https://chatgpt.com/settings/plugins-settings/plugin_asdk_app_6ae3acd6977481919926a0ffb79d158e" target="_blank" rel="noopener">Risale-i Nur Library</a>
+<a class="button" href="https://chatgpt.com/settings/plugins-settings/plugin_asdk_app_6b035856df648191b61e5b1441a1a5de" target="_blank" rel="noopener">Hadith Library</a>
+<a class="button" href="https://chatgpt.com/settings/plugins-settings/plugin_asdk_app_6b035882d97081918442c9dec6a4667b" target="_blank" rel="noopener">Tafsir Library</a>
+<a class="button" href="https://chatgpt.com/settings/plugins-settings/plugin_asdk_app_6b03590daba88191b6355f6ac6fa6cb4" target="_blank" rel="noopener">Classical Islamic Library</a>
+</div>
+Or open <em>Plugins</em> from the left menu and type the plugin's name, as written on its button, in <em>Search plugins</em>.
+</li>
+<li><strong>Connect.</strong> Connect the plugin from its page. You do not need an account of ours.</li>
+<li><strong>Ask.</strong> Ask your question; if the assistant does not use the connector on its own, choose it from the menu in the message box. You can <a href="#check">check the setup with a question</a>.</li>
+</ol>
+<p>The four connectors are independent of each other; add the ones you want. With several switched on, the assistant gives each source under its own name and gathers them all into one list of sources.</p>
+<p class="muted small">Add it once and it shows up and works in the ChatGPT app signed in with the same account.</p>
 </section>
 
 <section id="project">
@@ -136,35 +112,21 @@
   <p>If the answer has no quotation or no source list, the assistant most likely did not use the plugin and answered from memory or from the web. See the problems below.</p>
 </section>
 
-<section id="other">
-  <h2>Hadith, Tafsir and Classical Works plugins</h2>
-  <p>The Hadith and Tafsir plugins are in the directory too: type <code>hadith</code> or <code>tafsir</code> in <em>Search plugins</em>. They are listed as <em>Hadith Library</em> and <em>Tafsir Library</em>.</p>
-  <ul>
-    <li><strong>Hadith</strong>: listed as <em>Hadith Library</em>; address for adding by hand <code>https://hadis.risalemcp.com/mcp</code> (<a href="/en/hadith.html">what it offers</a>)</li>
-    <li><strong>Tafsir</strong>: listed as <em>Tafsir Library</em>; address for adding by hand <code>https://tefsir.risalemcp.com/mcp</code> (<a href="/en/tafsir.html">what it offers</a>)</li>
-    <li><strong>Classical Works</strong>: not in the directory yet, add it <a href="#manual">by hand</a> with the name <code>Klasik Eserler</code> and the address <code>https://klasik.risalemcp.com/mcp</code> (<a href="/en/classical.html">what it offers</a>)</li>
-  </ul>
-  <p>They are independent, each switched on and off on its own. With all of them on, the assistant names each source and gives them all in a single bibliography.</p>
-</section>
 
 <section id="setup-problems" class="faq">
   <h2>Trouble setting it up?</h2>
   <!-- Symptoms and fixes await the user's check (2026-11-05). -->
   <details>
-    <summary>I pressed the button and a sign-in page appeared instead of the plugins page</summary>
+    <summary>I pressed the button and a sign-in page appeared instead of the plugin's page</summary>
     <p>Sign in to chatgpt.com, come back to this page and press the button again, or open <em>Plugins</em> in the sidebar.</p>
   </details>
-  <details>
-    <summary>I searched, but the plugin does not show up</summary>
-    <p>Try its full name, <em>Risale-i Nur Library</em>. If it still does not show up, <a href="#manual">add it by hand</a>; the address is the same.</p>
-  </details>
-  <details>
-    <summary>There is no <em>Add</em> button or no "Add custom MCP server" option</summary>
-    <p>In the ChatGPT app the plugin cannot be added; open chatgpt.com on a computer or in the phone's browser.</p>
-  </details>
+<details>
+<summary>I searched, but the plugin does not show up</summary>
+<p>Type its full name as listed, for example <em>Risale-i Nur Library</em>. Or open its page directly with the buttons above.</p>
+</details>
   <details>
     <summary>A "could not connect" or similar error appears</summary>
-    <p>Take the URL with the copy button: it must be exactly <code>https://mcp.risalemcp.com/mcp</code>, with no space before or after it. <em>No authentication</em> must be selected. Try again a little later; if it persists, write to us.</p>
+    <p>Try again a little later. Disconnecting the plugin and connecting it again often fixes it. If it persists, write to us.</p>
   </details>
   <details>
     <summary>It is added, but ChatGPT does not use it and answers from memory</summary>

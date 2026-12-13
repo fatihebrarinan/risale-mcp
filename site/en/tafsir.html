@@ -19,19 +19,20 @@
 <!-- /og -->
 <meta name="description" content="A connector that opens fourteen classical tafsir works and Elmalılı's Turkish tafsir to AI assistants, part by part and with sources.">
 <link rel="canonical" href="https://connect.ayinedar.org/en/tafsir.html">
-<link rel="icon" href="/favicon.ico" sizes="any">
-<link rel="icon" type="image/png" sizes="256x256" href="/icon.png">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/tasarim/simge/sekme.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/icon.png">
-<link rel="stylesheet" href="/style.css?v=20">
+<link rel="stylesheet" href="/style.css?v=21">
 <script>try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="alternate" hreflang="tr" href="/tefsir.html">
-<script src="/site.js?v=20" defer></script>
+<script src="/site.js?v=21" defer></script>
 </head>
 <body>
 <!-- ust -->
 <header class="ust" id="ust"><div class="ic">
   <a class="marka" href="/en/"><img class="ay-acik" src="/tasarim/simge/simge-acik.svg" alt="" width="30" height="30"><img class="ay-koyu" src="/tasarim/simge/simge-koyu.svg" alt="" width="30" height="30"><span class="ad">Âyinedâr</span><em class="etiket">Connectors</em></a>
   <nav class="menu" id="menu" aria-label="Main menu">
+    <a href="https://ayinedar.org/en/">Âyinedâr</a>
     <a href="/en/#connectors" aria-current="page">Connectors</a>
     <a href="/en/#add">Setup</a>
     <a href="/en/docs.html">Documentation</a>
@@ -62,15 +63,12 @@
 
 <h2>Add it</h2>
 <div class="card">
-  <strong>Connector address</strong><br>
+  <strong>Connector address</strong> <span class="muted">(for Claude Code and other apps)</span><br>
   <code>https://tefsir.risalemcp.com/mcp</code>
 </div>
-<div class="actions">
-  <a class="button primary" href="https://claude.ai/customize/connectors?modal=add-custom-connector&amp;connectorName=Tefsir&amp;connectorUrl=https%3A%2F%2Fmcp.risalemcp.com%2Ftefsir">Add to Claude</a>
-</div>
 <ul>
-  <li><strong>Claude</strong> (claude.ai, desktop, mobile): the button opens the add dialog with the name and address filled in. By hand: <em>Customize › Connectors › Add › Add custom connector</em>, name "Tefsir", the address above. Steps and screenshots on the <a href="/en/claude.html">Claude page</a>; only the name and address differ.</li>
-  <li><strong>ChatGPT</strong>: on the <em>Plugins</em> page, type <code>tafsir</code> in <em>Search plugins</em> (listed as <em>Tafsir Library</em>). Or by hand: <em>Plugins › Add › Add custom MCP server</em>, name "Tefsir", the server URL above, <em>No authentication</em>. Steps on the <a href="/en/chatgpt.html">ChatGPT page</a>.</li>
+  <li><strong>Claude</strong> (claude.ai, desktop, mobile): open the connectors page from the left panel, search for <em>Risale MCP Tefsir</em> and select <em>Connect</em>. Steps and project instructions on the <a href="/en/claude.html">Claude page</a>.</li>
+  <li><strong>ChatGPT</strong>: open <a href="https://chatgpt.com/settings/plugins-settings/plugin_asdk_app_6b035882d97081918442c9dec6a4667b" target="_blank" rel="noopener">the plugin's page in ChatGPT</a> and connect it, or search for <em>Tafsir Library</em> on the <em>Plugins</em> page. Steps and project instructions on the <a href="/en/chatgpt.html">ChatGPT page</a>.</li>
   <li><strong>Claude Code</strong>: <code>claude mcp add --transport http tefsir https://tefsir.risalemcp.com/mcp</code></li>
 </ul>
 <p>No account, free of charge. The Risale-i Nur, Hadith, Tafsir and Classical Works connectors are independent: add them together and the assistant gives each one's sources under its own name, in a single bibliography.</p>

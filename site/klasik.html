@@ -19,19 +19,20 @@
 <!-- /og -->
 <meta name="description" content="Belâgat, dil ve terim alanındaki klasik Arapça eserleri yapay zekâ asistanlarına cümle cümle ve kaynağıyla açan eklenti.">
 <link rel="canonical" href="https://connect.ayinedar.org/klasik.html">
-<link rel="icon" href="/favicon.ico" sizes="any">
-<link rel="icon" type="image/png" sizes="256x256" href="/icon.png">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/tasarim/simge/sekme.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/icon.png">
-<link rel="stylesheet" href="/style.css?v=20">
+<link rel="stylesheet" href="/style.css?v=21">
 <script>try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="alternate" hreflang="en" href="/en/classical.html">
-<script src="/site.js?v=20" defer></script>
+<script src="/site.js?v=21" defer></script>
 </head>
 <body>
 <!-- ust -->
 <header class="ust" id="ust"><div class="ic">
   <a class="marka" href="/"><img class="ay-acik" src="/tasarim/simge/simge-acik.svg" alt="" width="30" height="30"><img class="ay-koyu" src="/tasarim/simge/simge-koyu.svg" alt="" width="30" height="30"><span class="ad">Âyinedâr</span><em class="etiket">Eklentiler</em></a>
   <nav class="menu" id="menu" aria-label="Ana menü">
+    <a href="https://ayinedar.org/">Âyinedâr</a>
     <a href="/#eklentiler" aria-current="page">Eklentiler</a>
     <a href="/#ekle">Kurulum</a>
     <a href="https://ayinedar.org/yenilikler.html">Yenilikler</a>
@@ -85,15 +86,12 @@
 
 <h2>Ekleyin</h2>
 <div class="card">
-  <strong>Eklenti adresi</strong><br>
+  <strong>Eklenti adresi</strong> <span class="muted">(Claude Code ve başka uygulamalar için)</span><br>
   <code>https://klasik.risalemcp.com/mcp</code>
 </div>
-<div class="actions">
-  <a class="button primary" href="https://claude.ai/customize/connectors?modal=add-custom-connector&amp;connectorName=Klasik%20Eserler&amp;connectorUrl=https%3A%2F%2Fmcp.risalemcp.com%2Fklasik">Claude'a ekle</a>
-</div>
 <ul>
-  <li><strong>Claude</strong> (claude.ai, masaüstü, mobil): düğme ekleme penceresini ad ve adres dolu olarak açar. Elle: <em>Özelleştirme › Bağdaştırıcılar › Ekle › Özel bağdaştırıcı ekle</em> (Claude eklentilere "bağdaştırıcı" diyor), ad "Klasik Eserler", adres yukarıdaki. Adımlar ve ekran görüntüleri <a href="/claude.html">Claude sayfasında</a>; yalnız ad ve adres farklıdır.</li>
-  <li><strong>ChatGPT</strong>: <em>Eklentiler › Ekle › Özel MCP sunucusu ekle</em>, ad "Klasik Eserler", sunucu URL'si yukarıdaki, <em>Kimlik doğrulama yok</em>. Adımlar <a href="/chatgpt.html">ChatGPT sayfasında</a>.</li>
+  <li><strong>Claude</strong> (claude.ai, masaüstü, mobil): sol panelden <em>Eklentiler</em>'i açın, arama yerine <em>Risale MCP Klasik Eserler</em> yazın ve <em>Bağlan</em>'a tıklayın. Adımlar ve proje talimatı <a href="/claude.html">Claude sayfasında</a>.</li>
+  <li><strong>ChatGPT</strong>: <a href="https://chatgpt.com/settings/plugins-settings/plugin_asdk_app_6b03590daba88191b6355f6ac6fa6cb4" target="_blank" rel="noopener">eklentinin ChatGPT'deki sayfasını</a> açıp bağlayın ya da <em>Eklentiler</em> sayfasında <em>Classical Islamic Library</em> diye aratın. Adımlar ve proje talimatı <a href="/chatgpt.html">ChatGPT sayfasında</a>.</li>
   <li><strong>Claude Code</strong>: <code>claude mcp add --transport http klasik https://klasik.risalemcp.com/mcp</code></li>
 </ul>
 <p>Hesap gerekmez, ücretsizdir. Eklentiler birbirinden bağımsızdır, birlikte eklerseniz asistan bir soruda her birinin kaynağını kendi adıyla verir ve hepsini tek bir kaynakça listesinde toplar.</p>
