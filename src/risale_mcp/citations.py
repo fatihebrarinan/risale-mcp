@@ -503,6 +503,36 @@ class CitationChecker:
             out.append(self.nodes[out[-1].parent])
         return out
 
+    def section_ref(self, node_id: str, lang: str = "tr") -> tuple[str, bool]:
+        """Bölümün yolu okuyucunun dilinde ve yayımlanmış tercümenin adı kullanıldı mı (S13.20). İngilizcede her
+        basamak karşılığıyla (Risale: Şükran Vahide'nin tercümesi; klasik eser ve tefsir: eserin İngilizce adı),
+        karşılığı yoksa aslıyla; öbür dillerde yol aynen."""
+        node = self.nodes[node_id]
+        if lang != "en":
+            return node.ref, False
+        parts, credit, above = [], False, None
+        for n in reversed(self._ancestors(node)):
+            own = n.ref[len(above.ref) + len(REF_SEP):] if above and n.ref.startswith(above.ref + REF_SEP) \
+                else n.ref if above is None else n.ref.rsplit(REF_SEP, 1)[-1]
+            if (name := cite_dili.section_name(n.work, n.id, lang)) is not None:
+                own, credit = name, True
+            elif above is None and (work := cite_dili.work_name(n.work, lang)):
+                own = f"{work[0]} ({work[1]})" if n.work in self.distinct else work[0]
+            elif above is not None and above.parent is None and own.endswith(" Sûresi") \
+                    and (number := n.id.rsplit("/", 1)[-1]).isdigit() and 1 <= int(number) <= 114:
+                from risale_mcp.quran import sura_name                       # tefsirin sûre bölümü
+                own = sura_name(int(number), lang)
+            parts.append(own)
+            above = n
+        return REF_SEP.join(parts), credit
+
+    def localize(self, ref: str, node_id: str, lang: str) -> str:
+        """Bölümün ya da onun altındaki bir yerin yolu (`… › 32. cümle › Hâşiye`) okuyucunun dilinde."""
+        node = self.nodes[node_id]
+        if lang != "en" or not ref.startswith(node.ref):
+            return ref
+        return self.section_ref(node_id, lang)[0] + ref[len(node.ref):]
+
     def _lookup(self, title: _Title) -> list[_Node]:
         found = {n.id: n for k in title.keys for n in self.by_key.get(k, ())}
         if title.heading:
@@ -667,9 +697,10 @@ class CitationChecker:
         return {"problems": sum("problem" in o for o in out),
                 **({"heading": cite_dili.heading(lang)} if language else {}),
                 "sources": out,
-                "bibliography": "\n".join(f"[{o['n']}] {o['cite_as']}" + (f" ({o['source_name']})" if o.get("source_name") else "")
-                                          + "".join(f"\n  - {e['line']}" for e in o.get("embedded", ()))
-                                          for o in out if "cite_as" in o and not o.get("same_as")),
+                "bibliography": "\n".join([f"[{o['n']}] {o['cite_as']}" + (f" ({o['source_name']})" if o.get("source_name") else "")
+                                           + "".join(f"\n  - {e['line']}" for e in o.get("embedded", ()))
+                                           for o in out if "cite_as" in o and not o.get("same_as")]
+                                          + ([cite_dili.TITLES_CREDIT] if any(o.get("titles_credit") for o in out) else [])),
                 "note": CITE_NOTE}
 
     def _source(self, source_id: str, quote: str | None, lang: str = "tr") -> dict:
@@ -702,11 +733,16 @@ class CitationChecker:
             problems.append(f"A reference covers at most {MAX_CITED} consecutive sentences (this one {len(rows)}); "
                             "cite the key sentences or split the passage.")
             rows = rows[:MAX_CITED]
-        section = first["ref"].rsplit(REF_SEP, 1)[0] if first["hasiye"] else self.nodes[first["node_id"]].ref
+        node = self.nodes[first["node_id"]]
+        section = first["ref"].rsplit(REF_SEP, 1)[0] if first["hasiye"] else node.ref
+        if ((names := self.distinct.get(first["work"])) and section.startswith(names[0])   # K9.3 (hâşiye yolu)
+                and not section.startswith(names[1])):
+            section = names[1] + section[len(names[0]):]
+        if lang == "en":                                 # S13.20: eser ve bölüm adları İngilizce, karşılığı varsa
+            section = self.localize(section, node.id, lang)
+            if self.section_ref(node.id, lang)[1]:
+                record["titles_credit"] = cite_dili.TITLES_CREDIT
         record["cite_as"] = cite(section, _opening(rows[0]), len(rows), unit_word(rows[0]["id"]), lang)
-        if ((names := self.distinct.get(first["work"])) and record["cite_as"].startswith(names[0])   # K9.3 (hâşiye yolu)
-                and not record["cite_as"].startswith(names[1])):
-            record["cite_as"] = names[1] + record["cite_as"][len(names[0]):]
         if quote and (parts := _block_parts(quote)):
             covered = _key(" ".join(r["text"] for r in whole))
             if not all(p in covered for p in parts):

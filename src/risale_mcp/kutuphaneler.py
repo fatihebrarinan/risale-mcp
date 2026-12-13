@@ -505,7 +505,7 @@ class Kutuphaneler:
         for item, record in zip(items, records):
             unknown = record.get("status") == "unknown_id" or "Unknown report id" in str(record.get("problem", ""))
             if unknown and not item.get("quote") and kutuphane != "hadis":
-                section = await self._section(kutuphane, item["id"])
+                section = await self._section(kutuphane, item["id"], lang)
                 if section:
                     out.append(section)
                     continue
@@ -516,7 +516,7 @@ class Kutuphaneler:
             out.append(entry)
         return out
 
-    async def _section(self, kutuphane: str, ident: str) -> dict | None:
+    async def _section(self, kutuphane: str, ident: str, lang: str = "tr") -> dict | None:
         text, error = await self.call(kutuphane, "get_outline", {"section": ident, "depth": 0})
         if error:
             return None
@@ -525,6 +525,9 @@ class Kutuphaneler:
         except ValueError:
             return None
         ref = node.get("ref") or node.get("title")
+        if ref:                                          # S13.20: eserin adı okuyucunun dilinde
+            from risale_mcp import cite_dili
+            ref = cite_dili.localize_root(ref, ident.split("/", 1)[0], lang)
         return {"id": ident, "cite_as": ref, "section": True, "source_name": "OpenITI"} if ref else None
 
     async def text(self, kutuphane: str, ident: str, direction: str = "") -> dict:

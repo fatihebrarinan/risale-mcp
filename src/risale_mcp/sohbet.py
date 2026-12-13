@@ -850,7 +850,10 @@ def check(checker, text: str, read: frozenset[str] | set[str] = frozenset(), for
             sources.append(source)
             continue
         if key[0] in sections:
-            source = {"n": keys[key], "id": key[0], "cite_as": nodes[key[0]].ref, "section": True}
+            ref, credit = checker.section_ref(key[0], lang)
+            source = {"n": keys[key], "id": key[0], "cite_as": ref, "section": True}
+            if credit:
+                source["titles_credit"] = cite_dili.TITLES_CREDIT
             if name := source_name(checker, key[0]):
                 source["source_name"] = name
             sources.append(source)
@@ -859,6 +862,8 @@ def check(checker, text: str, read: frozenset[str] | set[str] = frozenset(), for
         records = checker.sources(items, language=lang) if lang != "tr" else checker.sources(items)
         for key, item, record in zip(plain, items, records["sources"]):
             source = {"n": keys[key], "id": item["id"], "cite_as": record.get("cite_as")}
+            if record.get("titles_credit"):
+                source["titles_credit"] = record["titles_credit"]
             if name := source_name(checker, item["id"]):
                 source["source_name"] = name
             if record.get("embedded"):
@@ -2833,7 +2838,7 @@ class Chat:
         checker = self.checker
         checker.refresh()
         if (node := getattr(checker, "nodes", {}).get(ident)) is not None:
-            source = {"id": ident, "cite_as": node.ref, "section": True}
+            source = {"id": ident, "cite_as": checker.section_ref(ident, lang)[0], "section": True}
         else:
             items = [{"id": ident}]
             record = (checker.sources(items, language=lang) if lang != "tr" else checker.sources(items))["sources"][0]
@@ -3764,7 +3769,16 @@ def source_text(chat: "Chat", ident: str, direction: str = "") -> dict:
     ilk denetimde kurulur: servis yeniden başlayıp henüz soru sorulmadıysa yoktu, her kaynak "bulunamadı" diyordu
     (2026-11-25); önce kurulur."""
     chat.checker.refresh()
-    return arabic_refs(chat.library, chat.library.read_on(ident, direction))
+    passage = arabic_refs(chat.library, chat.library.read_on(ident, direction))
+    from risale_mcp import dil
+    if dil.current() == "en" and (ref := passage.get("section_ref")):          # S13.20: panelin başındaki yol
+        first = ident.split("..")[0]
+        try:
+            node_id = first if first in chat.checker.nodes else chat.library._sentence(first)["node_id"]
+            passage["section_ref"] = chat.checker.localize(ref, node_id, "en")
+        except Exception:
+            pass
+    return passage
 
 
 def arabic_refs(library, passage: dict) -> dict:

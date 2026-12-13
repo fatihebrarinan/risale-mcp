@@ -850,7 +850,15 @@ function sourceList(pieces) {           // bölüm başlıklarıyla gruplu; grup
     box.append(group);
   }
   if (names.size === 1) box.append(el("p", "kaynak-adi", `${L("Kaynak", "Source")}: ${esc([...names][0])}`));
+  const credit = titlesCredit(pieces);
+  if (credit) box.append(el("p", "kaynak-adi", esc(credit)));
   return box;
+}
+
+// S13.20: İngilizce bölüm adları Şükran Vahide'nin tercümesinden: mütercim ve yayınevi listenin altında bir kez anılır
+function titlesCredit(pieces) {
+  for (const p of pieces) for (const m of p.members) if (m.titles_credit) return m.titles_credit;
+  return "";
 }
 
 function turnPieces(sources) {
@@ -1259,6 +1267,8 @@ function answerText(turn) {          // okuyucunun gördüğü cevap, düz metin
   const lines = turnPieces(turn.sources).map((p) => `[${p.g}] ${pieceCite(p)}`        // parçalarıyla (S13.6)
     + (p.first.source_name ? ` (${sourceName(p.first.source_name)})` : "") + (p.members.some((m) => m.problem) ? L(" ⚠ doğrulanamadı", " ⚠ not verified") : "")
     + (p.members.some((m) => m.publisher_meal) ? ` (${MEAL_NOTE})` : ""));
+  const credit = titlesCredit(turnPieces(turn.sources));
+  if (credit) lines.push(credit);
   return text + (lines.length ? `\n\n${HEADINGS[turn.lang] || L("Kaynaklar", "Sources")}\n` + lines.join("\n") : "");
 }
 

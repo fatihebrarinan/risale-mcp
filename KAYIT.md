@@ -1378,6 +1378,30 @@ dil Türkçe ise Türkçe, başka her dilse İngilizce, başlık yoksa Türkçe.
 - Denetim: testlerin tamamı 1172 geçti. Yerelde Almanca tarayıcı kökten `/en/`'e gitti (çerezsiz), Türkçe ve başlıksız
   Türkçe açıldı, Googlebot Türkçe gördü. Ayarlar'daki düğmeler tarayıcıda görüldü.
 
+**S13.20: İngilizce kaynakçada eser ve bölüm adları** (2026-12-14; kullanıcının kararları, 2026-12-13: Risale'nin
+adları yayımlanmış tercümeden, klasik eserlerde eser adı İngilizce ve başlık Arapça, kapsam sohbet ve dört eklentinin
+`cite(language=en)`'i). K12.1/B18'in "eser ve bölüm adları özel addır, çevrilmez" kararı İngilizce için değişti.
+Ad uydurulmaz, karşılığı bulunmayan ad aslıyla kalır. Ayrıntı `ingilizce_adlar.py` ve `cite_dili.py` başında.
+- Risale: Şükran Vahide'nin tercümesi (Sözler Neşriyat; risaleoku'nun 11 İngilizce cildi indirildi, izin 2026-11-23'te
+  bütün tercümeleri kapsıyor). Türkçe başlık ağacıyla İngilizce cildin başlıkları sıralı hizalanır. Numaralı başlık
+  numara ve tür tutarsa eşlenir (`TYPES`: Mertebe = degree, level…). Tür şartı olmadan ilk denemede hizalama kayıyordu:
+  Âyetü'l-Kübrâ'nın Mertebe'leri Yedinci Şuâ'nın mukaddimesindeki "First Matter"lara gidiyordu. Konu adlı başlıklar
+  metindeki tek geçişli Arapça ibare ya da özel adla eşlenir. Tercümede bulunmayan "sıra + tür" başlıklar tercümenin
+  o tür için kullandığı sözle kurulur ("Second Station"). Mecmualar ana cildin adını alır.
+- Kapsam: Sözler 687 bölümden 566'sı, Mektubat 584/677, Lem'alar 580/740, Şuâlar 409/849. `en_tarihce`
+  Tarihçe-i Hayat'ın tercümesi değil, Vahide'nin kendi yazdığı biyografidir: eşlenmedi. "Emirdağ Letters" seçmedir:
+  seçilmeyen mektuplar Türkçe. Tercümesi olmayan eserlerin adı (Mesnevî-i Nuriye, Barla Lâhikası…) aslıyla. Raporlar
+  `data/interim/ingilizce_adlar/<eser>.md`.
+- Klasik eserler, tefsirler, hadis kitapları: ad ve yazar sunucu talimatlarının İngilizce yazımıyla
+  (`books/eser_adlari_en.json`, elle). Bölüm başlıkları Arapça kalır. Tefsirin sûre bölümü ve âyet alt satırları
+  "Sura al-Ra'd, 13:28" (`quran.SURA_NAMES_EN`). Sohbetin Kur'ân satırı da İngilizce sayfada bu biçimde.
+- Mütercim ve yayınevi: Vahide'nin adı kullanıldıysa kaynakçanın sonuna bir satır ("English section titles: Şükran
+  Vahide's translation (Sözler Neşriyat)"). Sohbetin Kaynaklar listesinin altında da bu satır var.
+- Sohbet: Kaynaklar listesi, bölüm kaynağı ve metin panelinin başındaki yol İngilizce sayfada İngilizce.
+- Türkçe çıktı bayt bayt aynı, MCP talimatı değişmedi. Araç çıktısı kaydının çağrı setinde İngilizce `cite` yok:
+  yayında beklenen fark çıkmamalı.
+- Denetim: testlerin tamamı 1179 geçti (yeni `tests/test_ingilizce_adlar.py`).
+
 **B20 kapandı** (2026-12-13, kullanıcının kararı: önceki turlarla sunucu tarafındaki hatalar çok azaldı). Tur 1–2'de
 50 cevapta yanlış bilgi çıkmamıştı, "Yön" (2026-12-11) cevapların geliştirilmesini arka plana almıştı. Yeni tur
 gerekirse açılır. Turlardan bağımsız iki veri hatası "Sonra"ya ayrı madde oldu (İbn Kesîr'in Sîre'sindeki 13 başlık,

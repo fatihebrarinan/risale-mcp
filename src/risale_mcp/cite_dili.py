@@ -5,12 +5,22 @@ aralık ("… ile başlayan 3 cümle"), yoldaki cümle ve parça numarası, "Hâ
 öneki ve notları ("doğrulanmadı"), hadis kitabının numarasız ya da cildi bilinmeyen satırı, rivayet künyesi. Eser ve
 bölüm adları, künyelerin kendisi (nâşirin "Buhârî, Ezân: 148"i) ve kaynak adları özel addır, değişmez.
 
+S13.20 (kullanıcının kararı, 2026-12-13; yukarıdaki kararı İngilizce için değiştirir): İngilizce satırda eser ve bölüm
+adları da İngilizcedir, ama ad uydurulmaz. Risale'nin bölümleri Şükran Vahide'nin yayımlanmış tercümesinden
+(`books/ingilizce_adlar.json`, `ingilizce_adlar.py` üretir; mütercim ve yayınevi `TITLES_CREDIT` ile anılır), klasik
+eserlerin, tefsirlerin ve hadis kitaplarının adı ve yazarı yerleşik İngilizce yazımıyla (`books/eser_adlari_en.json`,
+elle); karşılığı olmayan ad (tercümesi olmayan eser, konu adlı başlık, klasik eserin Arapça bölüm başlığı) aslıyla
+kalır. Arapça satır şimdilik adların aslını taşır.
+
 Diller `tr`, `en`, `ar`; öbürleri `en`'e düşer, dil verilmezse `tr` (bugünkü çıktı bayt bayt aynı). Eklentide dili model
 verir (`cite(language=…)`), sohbette sayfa cevabın dilinden (`sohbet.answer_language`)."""
 
 from __future__ import annotations
 
+import functools
+import json
 import re
+from pathlib import Path
 
 LANGUAGES = ("tr", "en", "ar")
 HEADINGS = {"tr": "Kaynaklar", "en": "Sources", "ar": "المصادر"}
@@ -27,6 +37,45 @@ def language(code: str | None) -> str:
 
 def heading(lang: str | None) -> str:
     return HEADINGS[language(lang)]
+
+
+# ------------------------------------------------------------ eser ve bölüm adları (S13.20)
+
+_NAMES_DIR = Path(__file__).parent / "books"
+TITLES_CREDIT = "English section titles: Şükran Vahide's translation (Sözler Neşriyat)"
+
+
+@functools.cache
+def _names() -> tuple[dict, dict, dict]:
+    sections_file = _NAMES_DIR / "ingilizce_adlar.json"
+    sections = json.loads(sections_file.read_text(encoding="utf-8")) if sections_file.exists() else {}
+    names = json.loads((_NAMES_DIR / "eser_adlari_en.json").read_text(encoding="utf-8"))
+    return sections, names["works"], names["hadith_books"]
+
+
+def section_name(work: str, node_id: str, lang: str) -> str | None:
+    """Risale bölümünün yayımlanmış tercümedeki adı (eserin kökü dahil: "The Words"); yoksa None."""
+    return _names()[0].get(work, {}).get(node_id) if lang == "en" else None
+
+
+def work_name(work: str, lang: str) -> tuple[str, str] | None:
+    """Klasik eserin ya da tefsirin İngilizce adı ve yazarı; yoksa None."""
+    entry = _names()[1].get(work) if lang == "en" else None
+    return (entry["title"], entry["author"]) if entry else None
+
+
+def hadith_book(book: str, lang: str) -> tuple[str, str] | None:
+    entry = _names()[2].get(book) if lang == "en" else None
+    return (entry["title"], entry["author"]) if entry else None
+
+
+def localize_root(ref: str, work: str, lang: str) -> str:
+    """Başka kütüphanenin verdiği yolun (`get_outline`'ın `ref`'i) kökündeki eser adı okuyucunun dilinde."""
+    if (name := work_name(work, lang)) is None:
+        return ref
+    head, sep, rest = ref.partition(" › ")
+    title = name[0] + (f" ({name[1]})" if head.endswith(")") and "(" in head else "")
+    return title + sep + rest
 
 
 # ------------------------------------------------------------ aralık ve yol
@@ -91,6 +140,7 @@ _NOTES = {
     "komşu âyette": {"en": "in the adjacent verse", "ar": "في الآية المجاورة"},
 }
 _PARENS = re.compile(r"\(([^()]*)\)")
+_SURA = re.compile(r"[^\W\d_][\w'’‑ -]*? Sûresi, (\d+):")
 
 
 def embedded_line(line: str, lang: str) -> str:
@@ -99,6 +149,9 @@ def embedded_line(line: str, lang: str) -> str:
         return line
     if line in _WHOLE_LINES:
         return _WHOLE_LINES[line][lang]
+    if lang == "en":                                     # S13.20: "Ra'd Sûresi, 13:28" -> "Sura al-Ra'd, 13:28"
+        from risale_mcp.quran import sura_name
+        line = _SURA.sub(lambda m: sura_name(int(m.group(1)), lang) + ", " + m.group(1) + ":", line)
     for prefix, other in _LINE_PREFIX.items():
         if line.startswith(prefix):
             line = other[lang] + line[len(prefix):]

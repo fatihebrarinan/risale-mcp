@@ -819,4 +819,5 @@ def _cite(row, lang: str = "tr") -> str:
     printed = json.loads(row["printed"] or "null")
     page = (f", {printed['volume']}/{printed['page']}" if printed and printed.get("volume")
             else cite_dili.hadith_page(printed['page'], lang) if printed else "")   # kaynak yalnız [ص: n] veriyor
-    return f"{row['book_title']} ({row['author']}), {number}{page}"
+    title, author = cite_dili.hadith_book(row["id"].split("/", 1)[0], lang) or (row["book_title"], row["author"])
+    return f"{title} ({author}), {number}{page}"      # S13.20: İngilizcede kitabın ve yazarın İngilizce adı

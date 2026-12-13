@@ -101,7 +101,7 @@ def resolve(conn, ident: str) -> Verses | None:
         if (first, last) not in seen:
             seen.add((first, last))
             meals.append((first, last, text))
-    return Verses(sura, start, end, sura_ref(sura, start, end if end != start else None), ayahs, meals,
+    return Verses(sura, start, end, sura_ref(sura, start, end if end != start else None, L("tr", "en")), ayahs, meals,
                   L(SOURCE_TURK, SOURCE_TURK_EN) if turk else L(SOURCE_MEDINE, SOURCE_MEDINE_EN), cut)
 
 
@@ -179,11 +179,11 @@ def read_on(conn, ident: str, direction: str) -> dict:
     if direction == "before":
         picked.reverse()
     sentences, previous = [], sura if direction == "after" else None
-    from risale_mcp.quran import sura_ref
+    from risale_mcp.quran import sura_name
     for v in picked:
         record = _ayah_record(v)
         if previous is not None and v.sura != previous:
-            record["heading"] = [sura_ref(v.sura, 1).split(",")[0]]
+            record["heading"] = [sura_name(v.sura, L("tr", "en"))]
         previous = v.sura
         sentences.append(record)
     out = {"sentences": sentences, "more_before": False, "more_after": False}
@@ -191,7 +191,7 @@ def read_on(conn, ident: str, direction: str) -> dict:
         out["more_before"] = move(picked[0].sura, picked[0].start, -1) is not None
         out["more_after"] = move(picked[-1].sura, picked[-1].start, 1) is not None
         if direction == "before" and picked[-1].sura != sura:
-            out["anchor_heading"] = [sura_ref(sura, 1).split(",")[0]]
+            out["anchor_heading"] = [sura_name(sura, L("tr", "en"))]
     return out
 
 

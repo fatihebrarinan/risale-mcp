@@ -84,10 +84,32 @@ ADDRESS_MIN_WORDS = 2    # baskının adresinden önce âyette bulunması gereke
 ADDRESS_BACK = 5         # adres son âyeti verir; alıntı en çok bu kadar önceki âyetten başlayabilir
 
 
-def sura_ref(sura: int, start: int, end: int | None = None) -> str:
-    """'Bakara Sûresi, 2:255' ya da 'Bakara Sûresi, 2:255-257' (kaynakların yazdığı biçim)."""
+# S13.20: İngilizce sayfada ve İngilizce kaynakçada sûrenin yerleşik okunuşu ("Sura al-Baqara, 2:255")
+SURA_NAMES_EN = ('al-Fatiha', 'al-Baqara', "Al 'Imran", "al-Nisa'", "al-Ma'ida", "al-An'am", "al-A'raf", 'al-Anfal',
+    'al-Tawba', 'Yunus', 'Hud', 'Yusuf', "al-Ra'd", 'Ibrahim', 'al-Hijr', 'al-Nahl', "al-Isra'", 'al-Kahf', 'Maryam',
+    'Ta Ha', "al-Anbiya'", 'al-Hajj', "al-Mu'minun", 'al-Nur', 'al-Furqan', "al-Shu'ara'", 'al-Naml', 'al-Qasas',
+    "al-'Ankabut", 'al-Rum', 'Luqman', 'al-Sajda', 'al-Ahzab', "Saba'", 'Fatir', 'Ya Sin', 'al-Saffat', 'Sad',
+    'al-Zumar', 'Ghafir', 'Fussilat', 'al-Shura', 'al-Zukhruf', 'al-Dukhan', 'al-Jathiya', 'al-Ahqaf', 'Muhammad',
+    'al-Fath', 'al-Hujurat', 'Qaf', 'al-Dhariyat', 'al-Tur', 'al-Najm', 'al-Qamar', 'al-Rahman', "al-Waqi'a",
+    'al-Hadid', 'al-Mujadila', 'al-Hashr', 'al-Mumtahana', 'al-Saff', "al-Jumu'a", 'al-Munafiqun', 'al-Taghabun',
+    'al-Talaq', 'al-Tahrim', 'al-Mulk', 'al-Qalam', 'al-Haqqa', "al-Ma'arij", 'Nuh', 'al-Jinn', 'al-Muzzammil',
+    'al-Muddaththir', 'al-Qiyama', 'al-Insan', 'al-Mursalat', "al-Naba'", "al-Nazi'at", "'Abasa", 'al-Takwir',
+    'al-Infitar', 'al-Mutaffifin', 'al-Inshiqaq', 'al-Buruj', 'al-Tariq', "al-A'la", 'al-Ghashiya', 'al-Fajr',
+    'al-Balad', 'al-Shams', 'al-Layl', 'al-Duha', 'al-Sharh', 'al-Tin', "al-'Alaq", 'al-Qadr', 'al-Bayyina',
+    'al-Zalzala', "al-'Adiyat", "al-Qari'a", 'al-Takathur', "al-'Asr", 'al-Humaza', 'al-Fil', 'Quraysh', "al-Ma'un",
+    'al-Kawthar', 'al-Kafirun', 'al-Nasr', 'al-Masad', 'al-Ikhlas', 'al-Falaq', 'al-Nas')
+
+
+def sura_ref(sura: int, start: int, end: int | None = None, lang: str = "tr") -> str:
+    """'Bakara Sûresi, 2:255' ya da 'Bakara Sûresi, 2:255-257' (kaynakların yazdığı biçim); İngilizcede
+    'Sura al-Baqara, 2:255'."""
     ayahs = f"{start}" if not end or end == start else f"{start}-{end}"
-    return f"{SURA_NAMES[sura - 1]} Sûresi, {sura}:{ayahs}"
+    return f"{sura_name(sura, lang)}, {sura}:{ayahs}"
+
+
+def sura_name(sura: int, lang: str = "tr") -> str:
+    """'Bakara Sûresi'; İngilizcede 'Sura al-Baqara'."""
+    return f"Sura {SURA_NAMES_EN[sura - 1]}" if lang == "en" else f"{SURA_NAMES[sura - 1]} Sûresi"
 
 
 def skeleton(text: str) -> str:
