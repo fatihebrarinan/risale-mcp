@@ -136,3 +136,35 @@ def test_english_about_page():
     assert '<html lang="en">' in page and 'href="/sohbet/hakkinda" hreflang="tr"' in page
     assert 'href="/sohbet/en/about">About</a>' in page and "{{" not in page
     assert 'hreflang="en">English</a>' in sohbet_hesap.doc_page("hakkinda", Config())
+
+
+def test_english_panel_card_and_share_follow_language():
+    """S13.20 tarama: panelin âyet ve hadis satırları, Kur'ân'ın adı ve kaynağı, paylaşım kartı, manifest, paylaşılan
+    turun dili."""
+    from risale_mcp import ayet_isareti, cite_dili, paylasim, sohbet, sohbet_hesap
+    config = Config(site="https://chat.example", prefix="/sohbet/")
+    dil.LANG.set("tr")                                     # önceki testler bağlamda dil bırakabilir
+    assert sohbet_hesap.card_image() == "paylasim.jpg"
+    assert sohbet_hesap.manifest(config)["start_url"] == "/sohbet/"
+    turn = paylasim.turn_of("Soru?", {"markdown": "Cevap"}, 0)
+    assert "lang" not in turn                              # Türkçede alan yok: eski imzalar değişmez
+    assert paylasim.turn_of("Q?", {"markdown": "A", "lang": "en"}, 0)["lang"] == "en"
+    assert "lang" in paylasim.TURN_KEYS
+    token = dil.LANG.set("en")
+    try:
+        assert sohbet_hesap.card_image() == "paylasim-en.jpg"
+        assert (sohbet.ASSETS / sohbet_hesap.card_image()).exists()
+        assert sohbet_hesap.manifest(config)["start_url"] == "/sohbet/en/"
+        assert sohbet.library_title("hadis") == "Hadith"
+        assert dil.L(ayet_isareti.TITLE, ayet_isareti.TITLE_EN) == "The Qur'an"
+        assert cite_dili.embedded_line("Hadis: Buhârî, Ezân: 148 (doğrulanmadı)", dil.current()) == \
+            "Hadith: Buhârî, Ezân: 148 (not verified)"
+    finally:
+        dil.LANG.reset(token)
+
+
+def test_js_has_no_template_in_plain_quotes():
+    """`${…}` yalnız ters tırnaklı şablonda çalışır: tek tırnakta okuyucu kodu görür (S13.20'de "Yükleniyor…")."""
+    from risale_mcp import sohbet
+    js = (sohbet.ASSETS / "sohbet.js").read_text(encoding="utf-8")
+    assert not re.findall(r"'[^'`\n]*\$\{[^'\n]*'", js)

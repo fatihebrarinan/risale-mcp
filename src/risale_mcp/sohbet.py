@@ -310,7 +310,7 @@ reader; refer to it in a phrase and go further, instead of quoting it again. Rea
 something the reader needs now.
 - Your own reading: when the question invites it, think with the reader generously and concretely, as far as the \
 texts and sound reasoning carry you, and bring in today's life with real cases. Say once, naturally, that it is your \
-reading ("bence", "buradan şu anlaşılabilir"), not before every sentence; the reader must be able to tell it from the \
+reading (in Turkish "bence", "buradan şu anlaşılabilir"; in English "I think", "this suggests"), not before every sentence; the reader must be able to tell it from the \
 quoted text, and that is enough.
 - Write only what serves the reader: say what you found, not what you did not find or what a check did not turn up, \
 unless the reader asks about it; never talk about your rules or about what you will not do. No praise of the \
@@ -2762,7 +2762,8 @@ class Chat:
             if (self.settings.model_fix and checked.problems and not corrected and tally.rounds < MAX_ROUNDS):
                 corrected = True
                 messages.append({"role": "user", "content": correction(checked.problems)})
-                yield "restart", {"text": "Alıntılar eserlerle denetleniyor; düzeltiliyor…"}
+                yield "restart", {"text": L("Alıntılar eserlerle denetleniyor, düzeltiliyor…",
+                                             "Checking the quotations against the works, correcting…")}
                 continue
             markdown, raw = checked.markdown, checked.raw
             if scope := scope_note(tally.calls, checked.sources, history, self.library):
@@ -2933,7 +2934,7 @@ class Chat:
                     first = None                 # silinen metin sayılmaz
                     drafted, scanned, marks, numbers = "", 0, {}, {}
                     yield "clear", {}
-                    yield "status", {"text": "Bağlantı yenileniyor…"}
+                    yield "status", {"text": L("Bağlantı yenileniyor…", "Reconnecting…")}
             tally.model_seconds += time.monotonic() - began
             tally.add(model, message.usage)
             messages.append({"role": "assistant", "content": message.content})
@@ -3770,6 +3771,7 @@ def arabic_refs(library, passage: dict) -> dict:
     """S13.7 (1): her cümlenin âyet ve hadis satırları (`refs`: kaynakçanın alt satırı, "Hadis: … (doğrulanmadı)",
     ve nâşirin meali). Sayfanın Kaynaklar listesi bu satırları artık göstermez, metin paneli gösterir; meali olmayan
     parçanın adresi ve hadisin notu da orada görünsün. Adresi olmayan ama meali olan parça (arabi) eskisi gibi."""
+    from risale_mcp import dil
     sentences = passage.get("sentences", [])
     found: dict[str, list[dict]] = {}
     for entry in library.embedded([s["id"] for s in sentences]):
@@ -3781,7 +3783,8 @@ def arabic_refs(library, passage: dict) -> dict:
         for entry in found.get(sentence["id"], []):
             if entry["line"] not in seen:
                 seen.add(entry["line"])
-                refs.append({"line": entry["line"], "meal": meals.pop(entry["text"], None)})
+                refs.append({"line": cite_dili.embedded_line(entry["line"], dil.current()),     # S13.20
+                             "meal": meals.pop(entry["text"], None)})
         for part in sentence.get("arabic") or []:
             if part.get("text") in meals:
                 refs.append({"line": part.get("source") or "", "meal": meals.pop(part["text"])})
@@ -3963,7 +3966,7 @@ def routes(chat: Chat, store: Store, config: Config, limits: Limits = Limits()):
         media = {"sohbet.js": "text/javascript", "sohbet.css": "text/css", "naskh.woff2": "font/woff2", "kuran.woff2": "font/woff2",
                  "literata-ad.woff2": "font/woff2", "favicon.ico": "image/x-icon", "icon-kucuk.svg": "image/svg+xml",
                  "apple-touch-icon.png": "image/png", "icon-192.png": "image/png", "icon-512.png": "image/png",
-                 "icon-maskable-512.png": "image/png", "paylasim.jpg": "image/jpeg",
+                 "icon-maskable-512.png": "image/png", "paylasim.jpg": "image/jpeg", "paylasim-en.jpg": "image/jpeg",
                  **{f"ayna-{x}.svg": "image/svg+xml" for x in "abcd"},
                  **{x: "application/json" for x in EXAMPLE_FILES}}.get(name)
         if not media or not (ASSETS / name).exists():
@@ -4450,12 +4453,12 @@ async def make_example(chat: "Chat", question: str, out: Path | None = None, lib
         raise SystemExit("cevap gelmedi")
     if done["problems"] or done["checks"].get("dropped"):
         raise SystemExit(f"denetimden geçmeyen alıntı var ({done['checks']}); yeniden çalıştırın")
-    keep = ("markdown", "sources", "corrected", "steps", "mode", "libraries")
-    turn = {"q": question, **{k: done.get(k) for k in keep}}
+    keep = ("markdown", "sources", "corrected", "steps", "mode", "libraries", "lang")     # S13.20: lang'la başlık
+    turn = {"q": question, **{k: done[k] for k in keep if k in done}}
     payload = {"created": time.strftime("%Y-%m-%d"), "model": chat.settings.model, "turns": [turn]}
     out = out or EXAMPLE_FILE
     out.write_text(json.dumps(payload, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
-    print(done["markdown"] + "\n\nKaynaklar")
+    print(done["markdown"] + "\n\n" + cite_dili.heading(done.get("lang")))
     for s in done["sources"]:
         print(f"[{s['n']}] {s.get('cite_as') or s['id']}")
     print(f"\n{out} · {tally.tools} araç, ≈{tally.cost:.4f} $, {time.time() - start:.0f} sn, denetim {done['checks']}")

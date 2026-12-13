@@ -28,7 +28,7 @@ SEAL_VERSION = 1
 MAX_BYTES = 600_000            # bir paylaşımın JSON'u (en çok 11 tur)
 PER_DAY = 30                   # hesap ya da tarayıcı başına günde yeni bağlantı
 NOTIFY_AT = {1, 5, 25}         # bildirim sayısı bu eşiklere gelince ekibe haber
-TURN_KEYS = ("q", "markdown", "sources", "mode", "libraries", "corrected", "steps", "ts")
+TURN_KEYS = ("q", "markdown", "sources", "mode", "libraries", "corrected", "steps", "ts", "lang")
 
 
 def _key(store) -> bytes:
@@ -43,7 +43,9 @@ def turn_of(question: str, done: dict, ts: float) -> dict:
     """Paylaşılan turun alanları (cevabın sayfada görünen hâli; modelin ham metni ve araç kaydı girmez)."""
     return {"q": question.strip(), "markdown": done["markdown"], "sources": done.get("sources") or [],
             "mode": done.get("mode") or "serbest", "libraries": list(done.get("libraries") or []),
-            "corrected": bool(done.get("corrected")), "steps": list(done.get("steps") or []), "ts": round(ts)}
+            "corrected": bool(done.get("corrected")), "steps": list(done.get("steps") or []), "ts": round(ts),
+            # S13.20: Türkçe olmayan cevabın dili (Kaynaklar başlığı); Türkçede alan yok, eski imzalar değişmez
+            **({"lang": done["lang"]} if done.get("lang") not in (None, "tr") else {})}
 
 
 def seal(store, question: str, done: dict, now: float | None = None) -> dict:
@@ -164,7 +166,7 @@ def head(config, share: dict) -> str:
     first = share["turns"][0]
     title = html.escape(share["title"])
     description = html.escape(summary(share["turns"][-1]["markdown"]) or first["q"])
-    card = html.escape(f"{config.site}{config.prefix}static/paylasim.jpg?v={sohbet_hesap.image_version()}")
+    card = html.escape(f"{config.site}{config.prefix}static/{sohbet_hesap.card_image()}?v={sohbet_hesap.image_version()}")
     url = html.escape(f"{config.site}{config.prefix}p/{share['id']}")
     return (f'<meta name="description" content="{description}">'
             f'<meta property="og:type" content="article"><meta property="og:locale" content="{dil.locale()}">'

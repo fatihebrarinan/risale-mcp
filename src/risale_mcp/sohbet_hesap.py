@@ -94,6 +94,8 @@ EMAIL = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 _DUMMY = hash_password(secrets.token_hex(8))
 NO_PASSWORD = ("Bu hesabın parolası yok, Google ile açıldı. \u201cGoogle ile devam et\u201d düğmesini kullanın ya da "
                "\u201cParolamı unuttum\u201d ile bir parola belirleyin.")
+NO_PASSWORD_EN = ("This account has no password: it was opened with Google. Use the \u201cContinue with Google\u201d "
+                  "button, or set a password with \u201cI forgot my password\u201d.")
 
 
 @dataclass(frozen=True)
@@ -323,7 +325,7 @@ class Store:
         user = rows[0]
         if not user["password"]:                        # S18: Google ile açılmış, parolası yok
             check_password(password, _DUMMY)
-            return False, NO_PASSWORD
+            return False, dil.L(NO_PASSWORD, NO_PASSWORD_EN)
         if user["locked_until"] > now:
             return False, dil.L(f"Çok fazla yanlış deneme. {int(user['locked_until'] - now) + 1} saniye sonra tekrar deneyin.",
                                 f"Too many wrong attempts. Try again in {int(user['locked_until'] - now) + 1} seconds.")
@@ -945,7 +947,12 @@ THEME = "#f9f8f4"
 # S28.5: simgeler ve paylaşım resmi bir yıl önbellekte kalır (`sohbet.asset`): adresleri içeriklerinin özetini taşır,
 # resim değişince adres de değişir.
 IMAGES = ("favicon.ico", "icon-kucuk.svg", "apple-touch-icon.png", "icon-192.png", "icon-512.png", "icon-maskable-512.png",
-          "paylasim.jpg")
+          "paylasim.jpg", "paylasim-en.jpg")
+
+
+def card_image() -> str:
+    """Paylaşım kartı sayfanın dilinde (S13.20: İngilizcesi `paylasim-en.jpg`, `scripts/paylasim-ayinedar.py sohbet-en`)."""
+    return dil.L("paylasim.jpg", "paylasim-en.jpg")
 
 
 @functools.cache
@@ -965,7 +972,8 @@ def manifest(config: "Config") -> dict:
     p = config.prefix
     icon = lambda name, size, purpose="any": {"src": f"{p}static/{name}?v={image_version()}", "sizes": f"{size}x{size}",
                                               "type": "image/png", "purpose": purpose}
-    return {"name": f"{config.name} · {dil.L('Sohbet', 'Chat')}", "short_name": config.name, "id": p, "start_url": p,
+    return {"name": f"{config.name} · {dil.L('Sohbet', 'Chat')}", "short_name": config.name, "id": p,
+            "start_url": p + dil.L("", "en/"),     # S13.20: adresi dile göre (önbellek dilleri karıştırmasın)
             "scope": p, "display": "standalone", "lang": dil.current(), "dir": "ltr", "background_color": THEME, "theme_color": THEME,
             "description": dil.resolve(DESCRIPTION_GENERAL if general_page() else dil.L(
                 "Sorularınızı Bediüzzaman Said Nursî'nin eserlerinden, kaynağıyla cevaplayan yapay zekâ.",
@@ -1068,7 +1076,7 @@ def head_links(config: "Config", icons: bool = True) -> str:
     `icons=False` ile yalnız kartı alır; yazı tipleri S28.4'ten beri ortak tasarımın stilinde, `tasarim_link`).
     Paylaşım kartı (Open Graph) bağlantı WhatsApp gibi yerlerde paylaşılınca görünür; resim tam adresle verilir."""
     p, title = html.escape(config.prefix), html.escape(f"{config.name} · {dil.L('Sohbet', 'Chat')}")
-    card = html.escape(f"{config.site}{config.prefix}static/paylasim.jpg?v={image_version()}")
+    card = html.escape(f"{config.site}{config.prefix}static/{card_image()}?v={image_version()}")
     description = dil.resolve(DESCRIPTION_GENERAL if general_page() else DESCRIPTION)
     return (f'<meta name="description" content="{html.escape(description)}">'
             f'<meta property="og:type" content="website"><meta property="og:locale" content="{dil.locale()}">'
@@ -1076,7 +1084,7 @@ def head_links(config: "Config", icons: bool = True) -> str:
             f'<meta property="og:description" content="{html.escape(description)}">'
             f'<meta property="og:image" content="{card}"><meta property="og:image:width" content="1200">'
             f'<meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">'
-            + (f'<link rel="manifest" href="{p}manifest.webmanifest">{THEME_META}'
+            + (f'<link rel="manifest" href="{p}manifest.webmanifest{dil.L("", "?dil=en")}">{THEME_META}'
                f'<link rel="icon" href="{p}static/favicon.ico?v={image_version()}" sizes="32x32">'
                f'<link rel="icon" href="{p}static/icon-kucuk.svg?v={image_version()}" type="image/svg+xml">'
                f'<link rel="apple-touch-icon" href="{p}static/apple-touch-icon.png?v={image_version()}">'
@@ -1561,12 +1569,13 @@ def build_app(store: Store, mailer, config: Config = Config(), limiter: IpLimite
     async def me(request: Request):
         email = user(request)
         if not email:
-            return JSONResponse({"error": "oturum yok"}, status_code=401, headers={"Cache-Control": "no-store"})
+            return JSONResponse({"error": dil.L("oturum yok", "not signed in")}, status_code=401,
+                                headers={"Cache-Control": "no-store"})
         return JSONResponse({"email": email}, headers={"Cache-Control": "no-store"})
 
     async def not_found(request: Request, exc):
         if request.url.path.startswith(f"{p}api/"):
-            return JSONResponse({"error": "yok"}, status_code=404)
+            return JSONResponse({"error": dil.L("yok", "not found")}, status_code=404)
         return shell(dil.L("Sayfa bulunamadı", "Page not found"),
                      f'<h1>⟦Sayfa bulunamadı|Page not found⟧</h1><p>⟦Aradığınız sayfa yok ya da taşındı.|The page '
                      f'you are looking for does not exist or has moved.⟧</p><p><a href="{p}">⟦Sohbete dönün|Back to '

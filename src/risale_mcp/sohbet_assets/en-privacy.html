@@ -36,7 +36,7 @@ in a day is kept without addresses.</p>
 <p>If you use the "Google ile devam et" (continue with Google) button, you go to Google's sign-in page. From Google we
 receive only your e-mail address and the fact that Google has verified it. Your name, photo or any other information
 in your Google account is not requested. We still store only your e-mail address; the sign-in data Google returns is
-not stored. An account opened this way has no password; you can set one with "Parolamı unuttum" (forgot my password).
+not stored. An account opened this way has no password; you can set one with "I forgot my password".
 Google learns that you signed in to this site under its own <a href="https://policies.google.com/privacy">privacy
 policy</a>. Unless you use the button, the page sends nothing to Google and loads nothing from Google.</p>
 
@@ -50,23 +50,21 @@ sent no other e-mail.</p>
 so they stay in the list on the left and open from another device too. Stored conversations are <strong>shown only to
 you</strong>: the project team does not read them and uses them for nothing else. The team reads only what you choose
 to send with feedback (below).</p>
-<p>You delete a conversation from the list on the left, and all of them with "Ayarlar › Bütün konuşmalarımı sil"
-(Settings › Delete all my conversations); a deleted conversation is removed from the server at once and for good. Until
+<p>You delete a conversation from the list on the left, and all of them with "Settings › Delete all my conversations"; a deleted conversation is removed from the server at once and for good. Until
 you delete them, conversations are kept; deleting your account deletes them all.</p>
-<p>You can turn storing off with the "Ayarlar › Konuşmalarımı hesabımda sakla" (Settings › Store my conversations in my
-account) box. While it is off, new conversations are <strong>not stored</strong> on the server; they stay in your own
-browser, and the "Yeni konuşma" (new conversation) button deletes them from your browser too. Conversations stored
+<p>You can turn storing off with the "Settings › Keep my conversations in my account" box. While it is off, new conversations are <strong>not stored</strong> on the server; they stay in your own
+browser, and the "New conversation" button deletes them from your browser too. Conversations stored
 earlier stay until you delete them. If your page closes or your connection drops while an answer is being written,
 the answer waits for you only in the server's memory (never written to disk) for at most one hour, so that it reaches
 you when you open the page again, and is deleted once it has reached you.</p>
 
 <h2>Share links</h2>
-<p>With "Bu cevabı paylaş" (Share this answer) under an answer you open a link to the conversation up to that answer, or to that answer
+<p>With "Share this answer" under an answer you open a link to the conversation up to that answer, or to that answer
 alone. Only you start this. When the link is opened, the question, answer and sources at that moment are stored on the
 server as a separate copy, and <strong>anyone who receives the link</strong> can see it. Your name and e-mail address
 are not shown on the page, but any personal information you wrote in your question is. What is added to the
 conversation later does not enter the copy. Shared pages are closed to search engines.</p>
-<p>You remove a link from the share window or from "Ayarlar › Konuşmalar" (Settings › Conversations); a removed link
+<p>You remove a link from the share window or from "Settings › Conversations"; a removed link
 stops opening at once and the copy is deleted. If you shared from a stored conversation, deleting the conversation, or
 your account, deletes your links too. A link shared without an account is not tied to an account: the key that
 removes it stays only in your browser. So that a conversation that is not stored can be shared, the server signs each
@@ -103,23 +101,23 @@ question and the answer are <strong>not</strong> in this log. Your choice of a c
 <p>The log serves the daily question allowance per person, the page's budget limit and monitoring of the service; it
 is deleted after <strong>90 days</strong>.</p>
 
-<h2>Turkish of the Arabic text</h2>
-<p>When you press "Türkçesi" in the Sources panel, the ids of the sentences you chose go to the server, which takes
+<h2>Translation of the Arabic text</h2>
+<p>When you press "Translate" in the Sources panel ("Türkçesi" on the Turkish page), the ids of the sentences you chose go to the server, which takes
 their text from its own library and sends it to <a href="https://www.anthropic.com/legal/privacy">Anthropic</a>
-(Claude API, United States) for translation. Anthropic processes it under its
+(Claude API, United States) for translation into the page's language. Anthropic processes it under its
 <a href="https://www.anthropic.com/legal/commercial-terms">commercial terms</a>, under which data sent through the API
 is not used to train its models. You do not type or send any text. The
 translation is stored without any link to a person and shown to everyone who asks for the same sentence; who asked
 for which sentence is not stored. The usage log records only the time, your account (or, without an account, that
 day's random id), how many sentences were translated and the cost: this serves the daily translation allowance and is
-deleted after 90 days. Whether the Turkish is switched on is kept only in your browser.</p>
+deleted after 90 days. Whether the translation is switched on is kept only in your browser.</p>
 
 <h2>Feedback</h2>
-<p>Below the last answer of a conversation the page asks "Aradığınızı buldunuz mu?" (Did you find what you were looking
-for?). You can answer Yes, Partly or No and add a note. Your answer is sent when you press the button and your note when
+<p>Below the last answer of a conversation the page asks "Did you find what you were looking for?"
+You can answer Yes, Partly or No and add a note. Your answer is sent when you press the button and your note when
 you stop typing; there is no separate send button, and you can change both on the same page. We store the time, your
 account, your answer, your note and the model. The question and the answer are sent
-only if you tick "Soruyu ve bu cevabı da gönder" (send the question and this answer too), and only for that answer; the
+only if you tick "Also send the question and this answer", and only for that answer; the
 box is not ticked by default, and unticking it deletes the question and answer sent. If the conversation is stored, your
 answer is also kept in it so that the page shows it.</p>
 <p>The project team reads feedback to improve the answers and to choose test questions; it is deleted after
@@ -127,7 +125,7 @@ answer is also kept in it so that the page shows it.</p>
 
 <h2>Cookie and browser</h2>
 <p>When you sign in, a session cookie is set in your browser: it applies only to the {{P}} path, lasts 30 days and
-ends at once when you sign out ("Çıkış"); the server keeps only its hash. While you sign in with Google, one more
+ends at once when you sign out ("Sign out"); the server keeps only its hash. While you sign in with Google, one more
 cookie lasting at most 10 minutes checks that the return belongs to your browser; it is deleted when sign-in ends. If
 you change the page's language or open the English page, the language you chose ("tr" or "en") is kept in a cookie for
 one year. This cookie only opens the page in that language and does not identify you. Your browser's own storage (localStorage)
@@ -138,11 +136,11 @@ only daily totals per page are counted. To count the same person once a day, the
 irreversibly with a random key renewed every day; the hash stays only in the server's memory and is deleted when the
 day ends. Only the day, the page and two numbers are stored; they identify no one.</p>
 <p>How much some parts of the chat page are used is counted in the same way: opening the Sources panel and a source's
-text, the "Türkçesi" (Turkish) button, copying, the example questions, creating and copying a share link, the device's
+text, the "Translate" button ("Türkçesi" on the Turkish page), copying, the example questions, creating and copying a share link, the device's
 share menu, sharing on WhatsApp, opening a shared page, arriving from
-Instagram, WhatsApp or the "Siz de sorun" (Ask yourself) box of a shared page (from a short mark at the end of the link,
-which is removed from the address at once), opening the page in an app's built-in browser and its "Tarayıcıda açın"
-(Open in the browser) button, and closing the page while an answer is being written. Only the event's name is
+Instagram, WhatsApp or the "Ask your own question" box of a shared page (from a short mark at the end of the link,
+which is removed from the address at once), opening the page in an app's built-in browser and its "Open in your browser"
+button, and closing the page while an answer is being written. Only the event's name is
 sent, never your question, the answer, a source or your account, and the event is not tied to your account. Only the
 day, the event's name and two numbers (the total and an approximate number of people) are stored.</p>
 
@@ -157,7 +155,7 @@ Voyage AI and (if you sign in with Google) Google as described above; each recei
 Cloudflare; traffic does not pass through Cloudflare.</p>
 
 <h2>Deleting your account and your rights</h2>
-<p>"Ayarlar › Hesabımı sil" (Settings › Delete my account) deletes your account yourself. Your account, sessions, codes,
+<p>"Settings › Delete my account" deletes your account yourself. Your account, sessions, codes,
 all your stored conversations and the share links you opened with your account are deleted; your address is removed from your usage log rows and your feedback; your notes and any questions and
 answers you sent are deleted, only the answers to "Did you find what you were looking for?" remain, anonymous.</p>
 <p>To learn what data is held about you, or to have it corrected or deleted, write to

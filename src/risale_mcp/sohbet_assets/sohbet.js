@@ -400,7 +400,7 @@ async function openPlace(button) {
   const lib = button.dataset.lib, ref = button.dataset.ref || "";
   els.dpath.textContent = ref;
   els.dsource.textContent = "";
-  els.dbody.innerHTML = '<p class="small">${L("Yükleniyor…", "Loading…")}</p>'; els.dtools.replaceChildren();
+  els.dbody.innerHTML = `<p class="small">${L("Yükleniyor…", "Loading…")}</p>`; els.dtools.replaceChildren();
   els.sideList.hidden = true;
   els.sideText.hidden = false;
   els.back.hidden = false;
@@ -468,7 +468,7 @@ async function openPlace(button) {
         parts.push(`<p class="small">${L("Bu yer kelimeyle değil anlamca yakınlığıyla listede, kelimelerin geçtiği cümle yok.", "This place is listed for its closeness in meaning, not for the words; no sentence has the words.")}</p>`);
       }
     }
-    els.dbody.innerHTML = parts.join("") || '<p class="small">Metin yok.</p>';
+    els.dbody.innerHTML = parts.join("") || `<p class="small">${L("Metin yok.", "No text.")}</p>`;
     translationBar(null, ready);
     lugatBar(kind === "passage" || lib === "risale", glossary);
     const first = kind === "passage" && els.dbody.querySelector("mark");
@@ -491,8 +491,8 @@ function withVerses(text, verses) {
 }
 
 // B22 (1): âyetin Vakıf meali (`ayet_isareti.MEAL`) metnin boyu ve rengiyle okunur; Risale'deki nâşir mealleri küçük
-const VAKIF_MEAL = "Türkiye Diyanet Vakfı meali";
-const mealClass = (line) => (line.startsWith(VAKIF_MEAL) ? "meal vakif" : "meal");
+const VAKIF_MEAL = ["Türkiye Diyanet Vakfı meali", "Türkiye Diyanet Vakfı translation"];   // S13.20: iki dilde
+const mealClass = (line) => (VAKIF_MEAL.some((x) => line.startsWith(x)) ? "meal vakif" : "meal");
 
 function markdown(text, refs) {
   const lines = text.replace(/\r/g, "").split("\n");
@@ -783,9 +783,13 @@ function pieceLabel(piece) {            // "“İlk kelimeler…”" ya da "“�
   if (piece.first.library && !(piece.first.cite_as || "").includes(" › ")) return piece.first.cite_as || "";
   const tail = splitCite(piece.first.cite_as)[1];
   if (!piece.node) return tail;
-  const incipit = tail.replace(/ ile başlayan \d+ cümle$/, "");
+  // S13.20: İngilizce cevapta cite_as "3 sentences beginning “…”" biçimindedir: o da sökülür; birim (cümle ya da
+  // tefsir ve klasik eserlerin parçası) cite_as'tan
+  const part = / ile başlayan \d+ parça$|^\d+ parts beginning /.test(tail) || /\/p\d+(?:\.\.p\d+)?$/.test(piece.first.id || "");
+  const incipit = tail.replace(/ ile başlayan \d+ (?:cümle|parça)$/, "").replace(/^\d+ (?:sentences|parts) beginning /, "");
   const count = piece.end - piece.start + 1;
-  return count > 1 ? L(`${incipit} ile başlayan ${count} cümle`, `${count} sentences beginning ${incipit}`) : incipit;
+  return count > 1 ? L(`${incipit} ile başlayan ${count} ${part ? "parça" : "cümle"}`,
+    `${count} ${part ? "parts" : "sentences"} beginning ${incipit}`) : incipit;
 }
 
 function pieceCite(piece) { const l = pieceLabel(piece); return l ? `${piece.header} › ${l}` : piece.header; }
@@ -1304,10 +1308,11 @@ function feedbackBox(turn) {
   const openForm = () => {
     if (form) return;
     form = el("div", "geri-form");
-    form.innerHTML = `<textarea rows="2" maxlength="1000" aria-label="Not"
+    form.innerHTML = `<textarea rows="2" maxlength="1000" aria-label="${L("Not", "Note")}"
       placeholder="${L("İsterseniz not ekleyin: ne aradınız, ne eksik ya da yanlıştı? Yazdığınız kendiliğinden gönderilir.", "Add a note if you like: what were you looking for, what was missing or wrong? What you write is sent automatically.")}"></textarea>
-      <label class="alt-bilgi"><input type="checkbox"> Soruyu ve bu cevabı da gönder (yalnız bu cevap, ekip
-      saklanan konuşmalarınızı okumaz, yalnız böyle gönderdiklerinizi okur)</label>`;
+      <label class="alt-bilgi"><input type="checkbox"> ${L("Soruyu ve bu cevabı da gönder (yalnız bu cevap, ekip "
+      + "saklanan konuşmalarınızı okumaz, yalnız böyle gönderdiklerinizi okur)", "Also send the question and this answer "
+      + "(this answer only: the team does not read your stored conversations, only what you send this way)")}</label>`;
     const area = form.querySelector("textarea");
     area.value = turn.fnote || ""; form.querySelector("input").checked = !!turn.fshare;
     area.addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(enqueue, NOTE_PAUSE); });
@@ -1453,7 +1458,7 @@ $("paylas-kopyala").addEventListener("click", async () => {
 });
 $("paylas-sistem").addEventListener("click", () => {
   track("paylasim-sistem");
-  navigator.share({ title: cur.title || "Sohbet", url: $("paylas-adres").value }).catch(() => {});
+  navigator.share({ title: cur.title || L("Sohbet", "Chat"), url: $("paylas-adres").value }).catch(() => {});
 });
 $("paylas-kaldir").addEventListener("click", async () => {
   const scope = shareScope(), made = shareTurn.shared && shareTurn.shared[scope];
@@ -1473,7 +1478,7 @@ $("paylas-kaldir").addEventListener("click", async () => {
 async function renderShares() {
   const box = $("paylasimlar");
   if (GUEST) { box.closest(".paylasim-ayar").hidden = true; return; }
-  box.innerHTML = '<li class="small">${L("Yükleniyor…", "Loading…")}</li>';
+  box.innerHTML = `<li class="small">${L("Yükleniyor…", "Loading…")}</li>`;
   try {
     const { shares } = await api("paylasimlar");
     box.innerHTML = "";
@@ -1708,7 +1713,7 @@ function historyItem(c) {
 
   bin.addEventListener("click", () => {
     const ask = el("div", "onay");
-    ask.append(el("span", "", "Silinsin mi?"));
+    ask.append(el("span", "", L("Silinsin mi?", "Delete it?")));
     const yes = el("button", "dolu-tehlike", L("Sil", "Delete")); yes.type = "button";
     const no = el("button", "ghost", L("Vazgeç", "Cancel")); no.type = "button";
     ask.append(yes, no);
@@ -1945,7 +1950,7 @@ async function openText(piece, focus) {  // parça; `focus` metindeki atfın kay
   const cite = piece ? pieceCite(piece) : src.cite_as;
   els.dpath.textContent = cite || L("Adresi bulunamadı", "Address not found");
   els.dsource.textContent = src.source_name ? `${L("Kaynak", "Source")}: ${src.source_name}` : "";
-  els.dbody.innerHTML = '<p class="small">${L("Yükleniyor…", "Loading…")}</p>'; els.dtools.replaceChildren();
+  els.dbody.innerHTML = `<p class="small">${L("Yükleniyor…", "Loading…")}</p>`; els.dtools.replaceChildren();
   els.sideList.hidden = true;
   els.sideText.hidden = false;
   els.back.hidden = false;
@@ -2286,7 +2291,7 @@ async function translateChosen() {
 async function openPublished(pub) {      // Risale'nin Arapça eserinin yayımlanmış Türkçesi (paralel bölümün başı)
   els.dpath.textContent = pub.ref;
   els.dsource.textContent = "";
-  els.dbody.innerHTML = '<p class="small">${L("Yükleniyor…", "Loading…")}</p>'; els.dtools.replaceChildren();
+  els.dbody.innerHTML = `<p class="small">${L("Yükleniyor…", "Loading…")}</p>`; els.dtools.replaceChildren();
   els.sideText.scrollTop = 0;
   try {
     panelReload = () => openPublished(pub);

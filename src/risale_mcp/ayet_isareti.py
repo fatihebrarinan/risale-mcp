@@ -35,9 +35,12 @@ MAX_AYAHS = 8
 TITLE = "Kur'ân-ı Kerîm"
 TITLE_EN = "The Qur'an"          # S13.20: İngilizce sayfada
 MEAL = "Türkiye Diyanet Vakfı meali"
+MEAL_EN = "Türkiye Diyanet Vakfı translation (Turkish)"     # S13.20: panelde; sohbet.js `VAKIF_MEAL` ikisini tanır
 TURK = paths.DATA_DIR / "library" / "kuran" / "turk.json"
 SOURCE_TURK = "Türk hattı: risaleoku.com · meal: Türkiye Diyanet Vakfı (Tanzil)"
 SOURCE_MEDINE = "Tanzil (Medine Mushafı) · meal: Türkiye Diyanet Vakfı"
+SOURCE_TURK_EN = "Turkish script: risaleoku.com · translation: Türkiye Diyanet Vakfı (Tanzil)"
+SOURCE_MEDINE_EN = "Tanzil (Medina Mushaf) · translation: Türkiye Diyanet Vakfı"
 DIGITS = str.maketrans("0123456789", "٠١٢٣٤٥٦٧٨٩")
 
 
@@ -99,7 +102,7 @@ def resolve(conn, ident: str) -> Verses | None:
             seen.add((first, last))
             meals.append((first, last, text))
     return Verses(sura, start, end, sura_ref(sura, start, end if end != start else None), ayahs, meals,
-                  SOURCE_TURK if turk else SOURCE_MEDINE, cut)
+                  L(SOURCE_TURK, SOURCE_TURK_EN) if turk else L(SOURCE_MEDINE, SOURCE_MEDINE_EN), cut)
 
 
 def _span(first: int, last: int) -> str:
@@ -196,7 +199,7 @@ def _ayah_record(v: Verses) -> dict:
     n, text = v.ayahs[0]
     meal = next((t for a, b, t in v.meals if a <= n <= b), None)
     return {"id": f"{PREFIX}{v.sura}:{n}", "text": f"{text} ﴿{str(n).translate(DIGITS)}﴾", "target": False,
-            "refs": [{"line": f"{MEAL}: {meal}"}] if meal else []}
+            "refs": [{"line": f"{L(MEAL, MEAL_EN)}: {meal}"}] if meal else []}
 
 
 def passage(conn, ident: str) -> dict:
@@ -211,7 +214,7 @@ def passage(conn, ident: str) -> dict:
         line = None
         if meal[n] and meal[n] not in shown:
             shown.add(meal[n])
-            line = f"{MEAL}: {meal[n]}"
+            line = f"{L(MEAL, MEAL_EN)}: {meal[n]}"
         sentences.append({"id": f"{PREFIX}{v.sura}:{n}", "text": f"{text} ﴿{str(n).translate(DIGITS)}﴾",
                           "target": True, "refs": [{"line": line}] if line else []})
     sizes = dict(conn.execute("SELECT number, ayahs FROM quran_suras").fetchall())

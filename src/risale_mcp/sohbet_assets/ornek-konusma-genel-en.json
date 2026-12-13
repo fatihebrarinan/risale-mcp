@@ -4,144 +4,121 @@
  "turns": [
   {
    "q": "How does a person strengthen their faith?",
-   "markdown": "Faith in the Qur'an is not a static possession but something that can grow: the believers are described as those whose faith *increases* when God's verses are recited to them.\n\n> اِنَّمَا الْمُؤْمِنُونَ الَّذٖينَ اِذَا ذُكِرَ اللّٰهُ وَجِلَتْ قُلُوبُهُمْ وَاِذَا تُلِيَتْ عَلَيْهِمْ اٰيَاتُهُ زَادَتْهُمْ اٖيمَانًا وَعَلٰى رَبِّهِمْ يَتَوَكَّلُونَۚ ﴿٢﴾ [1]\n\nEnfâl Sûresi, 8:2\n\nSo the question \"how do I strengthen my faith\" is, in the texts, a question about watering and cultivating something already planted. A few lines run through the sources.\n\n**Move from inherited faith to examined faith.** The distinction the Risale-i Nur keeps making is between *taklîdî* faith — faith held because one was born into it and heard it from others — and *tahkîkî* faith, faith that has passed through reflection and become one's own conviction. Said Nursî makes this the first duty of all:\n\n> \"Elbette herşeyden evvel îmânımızı taklidden tahkîke çevirip kuvvetlendirmeliyiz.\" [2]\n\nIn the Konferans he says the same more sharply, and adds why: in an age when the foundations of faith are being attacked, patching up the branches of a tree whose roots are being rotted does no good. \"Şimdi en mühim iş, taklidî îmânı tahkîkî îmâna çevirerek îmânı kuvvetlendirmektir\" [3].\n\n**Reflect on what is in front of you.** The way the Risale describes this verification is not abstract argument but reading the creation as a book: the traveller in Âyetü'l-Kübrâ says he will gain one more of faith's degrees by turning to the universe and asking what it says, listening to it, completing the lessons taken from its elements [4]. The work itself is a long exercise in exactly that. The hadith the text cites for this — \"Bir saat tefekkür, bir sene nafile ibadetten daha hayırlıdır\" (\"an hour of reflection is better than a year of supererogatory worship\") — is noted in the text as belonging to reflection *on matters of faith* [5]. Al-Ghazali likewise makes reflection on the Qur'an and on the created order, not disputation, the road to firmness, as below.\n\n**Worship waters the root.** Al-Ghazali, in the *Iḥyāʾ*, argues that acts of obedience act on the heart and increase conviction, like water on a tree:\n\n> \"والعمل يؤثر في نماء هذا التصميم وزيادته كما يؤثر سقي الماء في نماء الأشجار\" [6]\n\nAI translation: \"And action affects the growth and increase of this resolve, as watering affects the growth of trees.\"\n\nHe adds that only the one who watches his own states — in seasons of regularity and in seasons of slackness — notices how firm the knot of faith becomes with practice [7].\n\n**Keep the company of the firm, and read.** In the same book Ghazali sets out, in order, how a received faith is made firm: not by learning the craft of theological disputation, but by reciting and understanding the Qur'an, reading hadith and its meanings; then by worship, so that conviction keeps growing through the Qur'an's evidence, the witness of hadith, the light of worship, and the sight of the righteous and sitting with them. He compares the first instruction to sowing a seed and these means to watering and tending it until it becomes a firm tree [8]. He is blunt that sterile argument usually uproots rather than strengthens: strengthening faith by disputation is like beating a tree with an iron mallet to make it grow [9] — that last is my summary of his image, not his words.\n\n**Certainty is the capital.** Ghazali calls certainty (*yakîn*) \"the capital of religion\" and quotes the saying \"اليقين الإيمان كله\" — \"certainty is the whole of faith\" — with al-'Iraqi's note that al-Bayhaqi and al-Khatib transmitted it from Ibn Mas'ud with a *hasan* chain. His counsel, as he reports it, is: learn the beginnings of the knowledge of certainty, sit with those who are certain, listen to them and follow them, for a little certainty is better than much action [10].\n\n**Small, repeated acts count as faith.** The Prophet described faith as seventy-odd branches, the highest \"lā ilāha illallāh\" and the lowest removing a harm from the road, with modesty as one of its branches [11]. And in two reports from the chapter on renewing faith: faith wears out inside a person as a garment wears out, so ask God to renew faith in your hearts — al-Haythami says its chain is *hasan* [12]; and when asked how to renew it, the answer given is to say \"lā ilāha illallāh\" often — al-Haythami grades its chain *jayyid*, and al-Ajluni records it with a *hasan* chain [13]. Al-Munawi, commenting on the same report, explains the repeated declaration as renewing faith in the heart, filling it with light and adding certainty [14].\n\nPut together, the pattern in these texts is plain and undramatic: say the declaration of God's oneness often and mean it; pray and do the small good you can, consistently; read the Qur'an and reflect on it and on the world it points to; keep the company of people whose certainty is firm; and, above all, do not leave your faith at the level of \"I was brought up with it\" — ask the questions, look at the evidence, and let it become your own. My own reading is that the order matters: reflection gives faith something to stand on, worship keeps it soft, and company keeps it from quietly wearing out.\n\n:::ek The reading this answer rests on: 2 places partly read, 1 places not read\n- **Partly read:** Şualar › Yedinci Şuâ › Âyetü'l‑Kübrâ › İkinci Bâb › Üçüncü Menzil (9/14 sentences) · Sözler › Konferans (9/419 sentences)\n- **Relied on from search results only, without reading:** Feyzü'l-Kadîr (Abdürraûf el-Münâvî), no. 3581, s. 345 (cilt bilinmiyor)\n:::",
+   "markdown": "Faith, in the texts, is not a fixed possession you either have or don't — it is something alive, which grows, wears thin, and can be renewed. The Qur'an describes believers as people whose faith *increases* when they hear God's verses:\n\n> اِنَّمَا الْمُؤْمِنُونَ الَّذٖينَ اِذَا ذُكِرَ اللّٰهُ وَجِلَتْ قُلُوبُهُمْ وَاِذَا تُلِيَتْ عَلَيْهِمْ اٰيَاتُهُ زَادَتْهُمْ اٖيمَانًا وَعَلٰى رَبِّهِمْ يَتَوَكَّلُونَۚ ﴿٢﴾ [1]\n\nEnfâl Sûresi, 8:2\n\nSo increase is built into the Qur'an's own picture of faith. And \"increase\" here means something you can work at, not a mood that visits you.\n\n## The Prophet's answer: renew it, and how\n\nAsked how one renews faith, the Prophet gave a concrete answer:\n\n> «جددوا إيمانكم». قيل: يا رسول الله، وكيف نجدد إيماننا؟ قال: «أكثروا من قول لا إله إلا الله». رواه أحمد، وإسناده جيد. [2]\n\nAI translation: \"Renew your faith.\" It was said, \"O Messenger of God, how do we renew our faith?\" He said, \"Say *lā ilāha illa'llāh* often.\" Ahmad reported it, and al-Haythamī says its chain of transmission is good.\n\nIn another report the Prophet pictures faith as something a person wears out: faith \"wears away inside one of you as a garment wears away,\" and he told them to ask God to renew the faith in their hearts — al-Haythamī records it through al-Ṭabarānī and calls its chain *ḥasan*, good [3]. Two things follow: faith needs maintenance like a garment, and the maintenance includes asking God for it — it is not only your own effort.\n\nThe Qur'an ties the same renewal to remembrance: hearts \"find rest in the remembrance of God\" [4]. The phrase the Prophet recommended is itself remembrance — the shortest, most repeatable act of faith, available while walking, working or waiting.\n\n## What actually makes it grow: al-Ghazālī's account\n\nAl-Ghazālī asks the practical question — how a plain, inherited faith becomes firm — and his answer is strikingly undramatic. In *Iḥyāʾ ʿUlūm al-Dīn*, in the chapter on the foundations of creed, he says the way to strengthen it is not the art of disputation:\n\n> وليس الطريق في تقويته وإثباته أن يعلم صنعة الجدل والكلام بل يشتغل بتلاوة القرآن وتفسيره وقراءة الحديث ومعانيه، ويشتغل بوظائف العبادات فلا يزال اعتقاده يزداد رسوخا بما يقرع سمعه من أدلة القرآن وحججه وبما يرد عليه من شواهد الأحاديث وفوائدها وبما يسطع عليه من أنوار العبادات ووظائفها وبما يسرى إليه من مشاهدة الصالحين ومجالستهم وسيماهم وسماعهم وهيآتهم في الخضوع لله عز وجل والخوف منه والاستكانة له [5]\n\nAI translation: The way to strengthen and establish it is not to learn the craft of dialectic and scholastic theology; rather one occupies oneself with reciting the Qur'an and its tafsir, and with reading hadith and understanding its meanings, and takes up the duties of worship — and one's belief keeps growing firmer through the proofs and arguments of the Qur'an that strike the ear, through the testimonies of hadith and what they yield, through the lights of worship and its duties shining upon one, and through what flows to one from seeing the righteous, sitting with them, their bearing, hearing them and their humility, fear and submission before God.\n\nHis image for it: the first teaching is like a seed dropped into the breast, and these things — Qur'an, hadith, worship, good company — are the watering and tending until the seed becomes a firm tree [6]. Elsewhere in the same work he argues that acts of worship act back on the heart and confirm what is in it, \"as watering affects the growth of trees,\" which is why the Qur'an speaks of faith being increased [7].\n\nNote what is on that list and what is not: recitation with understanding, worship done with the heart present, and the company of people who visibly live what they believe. Argument is deliberately demoted — al-Ghazālī even says guarding the ear from disputation matters greatly, since disputation unsettles more than it settles.\n\n## Bediüzzaman: from inherited to verified faith\n\nSaid Nursî makes the same move with a sharper vocabulary: the task is to turn *taklîdî* faith — faith held because one was born into it — into *tahkîkî* faith, faith that has passed through reflection and rests on evidence.\n\n> Elbette herşeyden evvel îmânımızı taklidden tahkîke çevirip kuvvetlendirmeliyiz. [8]\n\nAI translation: Above all else, we must turn our faith from imitation to verification and strengthen it.\n\nWhy the urgency: inherited faith, he says, is quickly defeated by doubts, while verified faith has degrees — *ʿilm al-yaqīn*, *ʿayn al-yaqīn*, *ḥaqq al-yaqīn* — and at the level of certainty by evidence it withstands thousands of doubts, so that \"armies of doubts\" attacking such a person achieve nothing [9]. Its highest degrees, he says, reach a point where one can read the whole universe as a Qur'an [10].\n\nThe method he names is reflection on what is created and on the meanings of faith, not accumulation of information for its own sake. He cites the saying that an hour of reflection is better than a year of supererogatory worship, and explains that the hidden remembrance emphasised in the Naqshī path carries the weight it does precisely because it is a kind of that reflection:\n\n> Bazen bir saat tefekkür, bir sene ibâdetten daha hayırlı olur. Hattâ Nakşîlerin hafî zikre verdiği büyük ehemmiyet, bu nev'i tefekküre yetişmek içindir. [11]\n\nAI translation: Sometimes an hour of reflection is better than a year of worship. Indeed, the great importance the Naqshīs give to silent remembrance is in order to attain this kind of reflection.\n\nAnd in a letter to his students he states flatly where he thinks that road is shortest:\n\n> Kat'î ve çok tecrübelerle anlaşılmış ki, îmânı kurtarmak ve kuvvetlendirmek ve tahkîkî yapmanın en kısa ve en kolay yolu Risale‑i Nur’dadır. [12]\n\nAI translation: It has been understood through firm and much experience that the shortest and easiest way to save faith and strengthen it, and to make it verified, is in the Risale-i Nur.\n\n## What this comes to in practice\n\nIf I put these texts side by side, I think the answer they give is a set of habits rather than a single act. Keep the short remembrance of God on your tongue through the day; read the Qur'an and its explanation not as information but asking \"what does this say about God?\"; pray with the heart present, since worship is what waters the seed; stay near people whose lives make faith look credible, and away from arguments that only shake you; and above all reflect — look at the created world and at the articles of faith until they become evidence for you rather than inheritance. And ask for it, as the Prophet instructed, since faith wears thin and renewal is God's gift as much as your labour [3].\n\nOne thing worth noticing: none of these sources treats strengthening faith as a matter of gathering more proofs to win debates. Al-Ghazālī warns that disputation damages more than it repairs, and Said Nursî's \"verified faith\" is a state of the heart reached through reflection and worship, not a stock of arguments. What doubt needs is not louder argument, I would say, but a faith that has grown roots — and roots grow slowly, by watering.\n\n:::ek The reading this answer rests on: 4 places partly read\n- **Partly read:** Şualar › Yedinci Şuâ › Âyetü'l‑Kübrâ › İkinci Bâb › Üçüncü Menzil (11/14 sentences) · Sözler › Konferans (17/419 sentences) · Kastamonu Lahikası › 1‑105 Mektuplar › Risale‑i Nur hakaik-i İslâmiyeye dair ihtiyaçlara kâfidir (7/24 sentences) · Rumuz › İkinci Suâl ki cevabı yarısı beyaz, yarısı siyahtır › Üçüncü Menba' (9/75 sentences)\n- **Read:** Emirdağ Lahikası › Emirdağ Lâhikası 1 › Risale‑i Nur’a, daha vatana, idareye zararı dokunmak bahanesiyle tecavüz edilmez; daha kimseyi o bahane ile inandıramazlar › İkinci Cihet\n:::",
    "sources": [
     {
      "n": 1,
      "id": "kuran:8:2",
      "cite_as": "Enfâl Sûresi, 8:2",
      "library": "kuran",
-     "library_title": "Kur'ân-ı Kerîm",
-     "source_name": "Türk hattı: risaleoku.com · meal: Türkiye Diyanet Vakfı (Tanzil)"
+     "library_title": "The Qur'an",
+     "source_name": "Turkish script: risaleoku.com · translation: Türkiye Diyanet Vakfı (Tanzil)"
     },
     {
      "n": 2,
+     "id": "hadis:mecma/159",
+     "cite_as": "Mecmaü'z-Zevâid (Nûreddîn el-Heysemî), no. 159",
+     "library": "hadis",
+     "library_title": "Hadith",
+     "source_name": "OpenITI"
+    },
+    {
+     "n": 3,
+     "id": "hadis:mecma/158",
+     "cite_as": "Mecmaü'z-Zevâid (Nûreddîn el-Heysemî), no. 158",
+     "library": "hadis",
+     "library_title": "Hadith",
+     "source_name": "OpenITI"
+    },
+    {
+     "n": 4,
+     "id": "kuran:13:28",
+     "cite_as": "Ra'd Sûresi, 13:28",
+     "library": "kuran",
+     "library_title": "The Qur'an",
+     "source_name": "Turkish script: risaleoku.com · translation: Türkiye Diyanet Vakfı (Tanzil)"
+    },
+    {
+     "n": 5,
+     "id": "klasik:ihya/k2/2/p003..p004",
+     "cite_as": "İhyâu Ulûmi'd-Dîn › كتاب قواعد العقائد وفيه أربعة فصول › الفصل الثاني في وجه التدريج إلى الإرشاد وترتيب درجات الاعتقاد › 2 parts beginning “وليس الطريق في تقويته…”",
+     "library": "klasik",
+     "library_title": "Classical works",
+     "source_name": "OpenITI"
+    },
+    {
+     "n": 6,
+     "id": "klasik:ihya/k2/2/p004",
+     "cite_as": "İhyâu Ulûmi'd-Dîn › كتاب قواعد العقائد وفيه أربعة فصول › الفصل الثاني في وجه التدريج إلى الإرشاد وترتيب درجات الاعتقاد › “ويشتغل بوظائف العبادات فلا…”",
+     "library": "klasik",
+     "library_title": "Classical works",
+     "source_name": "OpenITI"
+    },
+    {
+     "n": 7,
+     "id": "klasik:ihya/k2/4/2/p003..p004",
+     "cite_as": "İhyâu Ulûmi'd-Dîn › كتاب قواعد العقائد وفيه أربعة فصول › الفصل الرابع من قواعد العقائد في الإيمان والإسلام… › مسألة › 2 parts beginning “وهذا موجود في الإعتقاد…”",
+     "library": "klasik",
+     "library_title": "Classical works",
+     "source_name": "OpenITI"
+    },
+    {
+     "n": 8,
      "id": "sualar/7/ayetul-kubra/bab-02/menzil-03/c010",
      "cite_as": "Şualar › Yedinci Şuâ › Âyetü'l‑Kübrâ › İkinci Bâb › Üçüncü Menzil › “Elbette herşeyden evvel îmânımızı…”",
      "source_name": "e-Risale"
     },
     {
-     "n": 3,
-     "id": "sozler/konferans/c023",
-     "cite_as": "Sözler › Konferans › “Bunun içindir ki; şimdi…”",
-     "source_name": "e-Risale"
-    },
-    {
-     "n": 4,
-     "id": "sualar/7/ayetul-kubra/bab-01/mertebe-18/c003",
-     "cite_as": "Şualar › Yedinci Şuâ › Âyetü'l‑Kübrâ › Birinci Bâb (Berâhin‑i Ulûhiyet) › Onsekizinci Mertebe (Kâinâtın Hey'et‑i Mecmuası) › “Îmânın hadsiz mertebelerinden bir…”",
-     "source_name": "e-Risale"
-    },
-    {
-     "n": 5,
-     "id": "sualar/7/ayetul-kubra/bab-02/menzil-03/c006",
-     "cite_as": "Şualar › Yedinci Şuâ › Âyetü'l‑Kübrâ › İkinci Bâb › Üçüncü Menzil › “Ben istiyorum ki, ben…”",
-     "source_name": "e-Risale",
-     "embedded": [
-      {
-       "kind": "hadis",
-       "line": "Hadith: el-Aclûnî, Keşfü'l-Hafâ, 1:310; Gazâlî, İhyâ-u Ulûmi'd-Dîn, 4:409 (Kitâbu't-Tefekkür); el-Heysemî, Mecmeu'z-Zevâid, 1:78 (not verified)",
-       "hadith_support": "found"
-      }
-     ]
-    },
-    {
-     "n": 6,
-     "id": "klasik:ihya/k2/4/2/p003",
-     "cite_as": "İhyâu Ulûmi'd-Dîn › كتاب قواعد العقائد وفيه أربعة فصول › الفصل الرابع من قواعد العقائد في الإيمان والإسلام… › مسألة › “وهذا موجود في الإعتقاد…”",
-     "library": "klasik",
-     "library_title": "Klasik eserler",
-     "source_name": "OpenITI"
-    },
-    {
-     "n": 7,
-     "id": "klasik:ihya/k2/4/2/p004",
-     "cite_as": "İhyâu Ulûmi'd-Dîn › كتاب قواعد العقائد وفيه أربعة فصول › الفصل الرابع من قواعد العقائد في الإيمان والإسلام… › مسألة › “وقال تعالى ليزدادوا إيمانا…”",
-     "library": "klasik",
-     "library_title": "Klasik eserler",
-     "source_name": "OpenITI"
-    },
-    {
-     "n": 8,
-     "id": "klasik:ihya/k2/2/p004",
-     "cite_as": "İhyâu Ulûmi'd-Dîn › كتاب قواعد العقائد وفيه أربعة فصول › الفصل الثاني في وجه التدريج إلى الإرشاد وترتيب درجات الاعتقاد › “ويشتغل بوظائف العبادات فلا…”",
-     "library": "klasik",
-     "library_title": "Klasik eserler",
-     "source_name": "OpenITI"
-    },
-    {
      "n": 9,
-     "id": "klasik:ihya/k2/2/p003",
-     "cite_as": "İhyâu Ulûmi'd-Dîn › كتاب قواعد العقائد وفيه أربعة فصول › الفصل الثاني في وجه التدريج إلى الإرشاد وترتيب درجات الاعتقاد › “وليس الطريق في تقويته…”",
-     "library": "klasik",
-     "library_title": "Klasik eserler",
-     "source_name": "OpenITI"
+     "id": "emirdag-lahikasi/emirdag-lahikasi-1/62/cihet-02/c002..c009",
+     "cite_as": "Emirdağ Lahikası › Emirdağ Lâhikası 1 › Risale‑i Nur’a, daha vatana, idareye zararı dokunmak bahanesiyle… › İkinci Cihet › 8 sentences beginning “Evet, îmân‑ı taklidî, çabuk…”",
+     "source_name": "e-Risale"
     },
     {
      "n": 10,
-     "id": "klasik:ihya/k1/6/p151",
-     "cite_as": "İhyâu Ulûmi'd-Dîn › كتاب العلم وفيه سبعة أبواب › الباب السادس في آفات العلم وبيان علامات علما الآخرة والعلماء السوء › “ومنها أن يكون شديد العناية…”",
-     "library": "klasik",
-     "library_title": "Klasik eserler",
-     "source_name": "OpenITI"
+     "id": "emirdag-lahikasi/emirdag-lahikasi-1/62/cihet-02/c008",
+     "cite_as": "Emirdağ Lahikası › Emirdağ Lâhikası 1 › Risale‑i Nur’a, daha vatana, idareye zararı dokunmak bahanesiyle… › İkinci Cihet › “Bütün kâinâtı bir Kur'ân…”",
+     "source_name": "e-Risale"
     },
     {
      "n": 11,
-     "id": "hadis:muslim/35",
-     "cite_as": "Sahîh-i Müslim (Müslim b. Haccâc), no. 35, 1/63",
-     "library": "hadis",
-     "library_title": "Hadis",
-     "source_name": "OpenITI"
+     "id": "emirdag-lahikasi/emirdag-lahikasi-1/62/cihet-02/c018..c019",
+     "cite_as": "Emirdağ Lahikası › Emirdağ Lâhikası 1 › Risale‑i Nur’a, daha vatana, idareye zararı dokunmak bahanesiyle… › İkinci Cihet › 2 sentences beginning “Bazen bir saat tefekkür,…”",
+     "source_name": "e-Risale"
     },
     {
      "n": 12,
-     "id": "hadis:mecma/158",
-     "cite_as": "Mecmaü'z-Zevâid (Nûreddîn el-Heysemî), no. 158",
-     "library": "hadis",
-     "library_title": "Hadis",
-     "source_name": "OpenITI"
-    },
-    {
-     "n": 13,
-     "id": "hadis:mecma/159",
-     "cite_as": "Mecmaü'z-Zevâid (Nûreddîn el-Heysemî), no. 159",
-     "library": "hadis",
-     "library_title": "Hadis",
-     "source_name": "OpenITI"
-    },
-    {
-     "n": 14,
-     "id": "hadis:feyz/3581",
-     "cite_as": "Feyzü'l-Kadîr (Abdürraûf el-Münâvî), no. 3581, s. 345 (cilt bilinmiyor)",
-     "library": "hadis",
-     "library_title": "Hadis",
-     "source_name": "OpenITI"
+     "id": "kastamonu-lahikasi/1-105-mektuplar/42/c004",
+     "cite_as": "Kastamonu Lahikası › 1‑105 Mektuplar › Risale‑i Nur hakaik-i İslâmiyeye dair ihtiyaçlara kâfidir › “Kat'î ve çok tecrübelerle…”",
+     "source_name": "e-Risale"
     }
    ],
    "corrected": false,
    "steps": [
-    "Searching all libraries for places close in meaning to “how to strengthen one's faith imanı kuvvetlendirmek”",
+    "Searching all libraries for places close in meaning to “how to strengthen one's faith, imanı kuvvetlendirmek”",
     "Searching for sentences with “imanı kuvvetlendirmek”",
     "Reading Şualar › Yedinci Şuâ › Âyetü'l‑Kübrâ › İkinci Bâb › Üçüncü Menzil",
     "Reading Sözler › Konferans",
     "Reading hadis:mecma/159 in the hadith collection",
-    "Reading hadis:kesfulhafa/1068 in the hadith collection",
-    "Reading klasik:ihya/k2/4/2/p003..p004",
-    "Reading klasik:ihya/k2/2/p004",
     "Reading hadis:mecma/158 in the hadith collection",
+    "Reading klasik:ihya/k2/4/2/p003..p005",
+    "Reading klasik:ihya/k2/2/p004",
     "Reading Enfâl 2 in the Qur'an",
-    "Searching for places close in meaning to “kâinata iman nazarıyla bakmak tefekkür imanı takviye eder”",
-    "Searching the hadith collections for “الإيمان بضع وسبعون شعبة”",
-    "Reading klasik:ihya/k1/6/p151",
-    "Reading hadis:muslim/35 in the hadith collection",
-    "Reading Şualar › Yedinci Şuâ › Âyetü'l‑Kübrâ › Birinci Bâb (Berâhin‑i Ulûhiyet) › Onsekizinci Mertebe (Kâinâtın Hey'et‑i Mecmuası)"
+    "Searching for sentences with “tahkîkî îmân tefekkür ders”",
+    "Searching for places close in meaning to “iman nasıl kuvvetlenir, kalbin imanı artması, tefekkürle im…”",
+    "Reading Kastamonu Lahikası › 1‑105 Mektuplar › Risale‑i Nur hakaik-i İslâmiyeye dair ihtiyaçlara kâfidir",
+    "Reading Emirdağ Lahikası › Emirdağ Lâhikası 1 › Risale‑i Nur’a, daha vatana, idareye zararı dokunmak bahanesiyle tecavüz edilmez; daha kimseyi o bahane ile inandıramazlar › İkinci Cihet",
+    "Reading Rumuz › İkinci Suâl ki cevabı yarısı beyaz, yarısı siyahtır › Üçüncü Menba'",
+    "Reading Ra'd 28 in the Qur'an",
+    "Reading hadis:kesfulhafa/1068 in the hadith collection"
    ],
    "mode": "serbest",
    "libraries": [
     "tefsir",
     "hadis",
     "klasik"
-   ]
+   ],
+   "lang": "en"
   }
  ]
 }
