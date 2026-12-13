@@ -83,8 +83,8 @@ Sıra kullanıcının kararıdır. Sıranın ve "Sıradaki"nin tarihli geçmiş 
 süren**. Biten adım buraya yazılmaz ("Son adım", "Önceki adım" yok): "Biten"e tek satır, ayrıntısı `KAYIT.md`'ye.
 Haber ve kararlar ilgili işin maddesine ya da "Bekleyen"e yazılır. `tests/test_planlar.py` denetler. Eski notlar
 `KAYIT.md` › "Sıradaki'nin notları".
-- **Şu an: S28.7** (S28.4, S28.5, S28.6 bitti ve yayında, 2026-12-12; S28.7'nin ana sayfa taslakları (G, H ve
-  öncekiler) kullanıcının seçimini bekliyor). Sıra (2026-12-11):
+- **Şu an: S28.7** (S28.4, S28.5, S28.6 bitti ve yayında, 2026-12-12; ana sayfada G seçildi, S28.7'nin alt sayfa
+  taslakları kullanıcının görüşünü bekliyor). Sıra (2026-12-11):
   B22 (bitti) → S26 (bitti) → S24 (bitti) → S27 (bitti) → S13.19.6 (bitti) → S25 (2026-12-12 kalktı, "Dondurulan") →
   S28. E8 "Sonra"da.
 - **Kullanıcıdan beklenen:** Dört Yenilikler taslağı okunup yayımlanır (önizleme lab.ayinedar.org › Okumalar › Yazı taslakları; `python3
@@ -165,7 +165,10 @@ Haber ve kararlar ilgili işin maddesine ya da "Bekleyen"e yazılır. `tests/tes
     bandı; F simge ve tur: canlanan logo, sekmeli ürün turu; A karşılaştırma için kaldı, B ve C kalktı). Kullanıcının
     istekleriyle G (A'nın düzeni) ve H (D'nin düzeni): F'nin canlanan logosu Nasıl çalışır'da solda, sonra yavaşça
     döner, sağda kısa metin; baş bölümde E'nin hafif yeşil parıltısı; Nasıl çalışır ve Neye güvenebilirsiniz bandı
-    koyu temada koyu yeşil, açık temada açık yeşil. Kullanıcının seçimini bekliyor.
+    koyu temada koyu yeşil, açık temada açık yeşil. Kullanıcı G'yi seçti (2026-12-13, ufak değişiklikler sonra
+    konuşulacak). Alt sayfa taslakları G'nin çerçevesiyle, her sayfa türünden bir örnek, içerik bugünkü sayfalardan
+    olduğu gibi: `claude.ai/artifact/Y9xNqWMc8nxuzdumC4hd98`; connect.'in menüdeki adı ("Âyinedâr · Eklentiler")
+    öneri. Kullanıcının görüşünü bekliyor.
 - B20 **DeepSeek ile okuma turları** (kullanıcının kararları, 2026-12-06 ve 2026-12-07): B16'nın gece düzeni,
   yalnız sohbet yolu (`sohbet dene`, DeepSeek V4.1 Flash), her turda 5 konuşma × 5 soru. Sorular
   `tests/golden/b20_turlar.json`, dosyalar `data/interim/b20/tur-0N/`, kararlar `data/interim/b20/gece-20261207/kararlar.md`.
