@@ -323,3 +323,63 @@ details.shots { border: 1px solid var(--line); border-radius: 14px; padding: 12p
 
 :focus-visible { outline: 2px solid var(--ay-primary); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
+
+/* ana sayfalarda son yazının çipi ve son yenilik kartları (site-uret latest_strip, latest_list; S28.7) */
+.yeni { display: inline-flex; gap: 10px; align-items: center; text-decoration: none; color: var(--fg); font-size: .88rem;
+  padding: 5px 14px 5px 5px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); margin-bottom: 26px;
+  transition: transform var(--gec); }
+.yeni:hover { transform: translateY(-1px); }
+.yeni b { background: var(--ay-primary); color: var(--ay-on-primary); border-radius: 999px; padding: 2px 10px; font-size: .78rem; }
+.son-bas { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 24px; margin-bottom: 28px; }
+.son-bas h2 { margin: 0; }
+.son-bas p { margin: 0; }
+.son-bas a { font-weight: 600; text-decoration: none; }
+.haberler { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+.haber { display: flex; flex-direction: column; text-decoration: none; color: var(--fg); padding: 22px 24px; border-radius: 18px; border: 1px solid var(--line);
+  background: var(--card); transition: transform var(--gec), box-shadow var(--gec); }
+.haber:first-child { background: var(--bant-zemin); border-color: transparent; }
+.haber:hover { transform: translateY(-3px); box-shadow: var(--golge); }
+.haber time { font-size: .84rem; color: var(--muted); }
+.haber h3 { font: 400 1.3rem/1.25 var(--ay-font-ad); margin: 8px 0; }
+.haber p { margin: 0; color: var(--muted); font-size: .95rem; }
+@media (max-width: 900px) { .haberler { grid-template-columns: minmax(0, 1fr); } }
+
+/* connect. ana sayfası (S28.7, onaylanan alt sayfa taslağı): başlık ortada, sayılar, dört eklenti yeşil bantta,
+   örnekler ve karşılaştırma gölgeli kartlarda. İçerik elle yazılmış sayfadadır (site/index.html, en/index.html). */
+main.connect > .govde { grid-column: ic; }
+.connect .hero { padding-block: clamp(32px, 5vw, 64px) clamp(16px, 3vw, 32px); text-align: center; }
+.connect .hero-logo { display: none; }
+.connect .hero .yeni { margin-bottom: 18px; }
+.connect .hero h1 { font: 400 clamp(36px, 4.6vw, 60px)/1.06 var(--ay-font-ad); letter-spacing: -.015em; max-width: 16em; margin: 0 auto; }
+.connect .hero .lead { max-width: 40em; margin: 22px auto; font-size: 1.15rem; }
+.connect .hero .actions { justify-content: center; }
+.connect .stats { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin: 32px 0 0; }
+.connect .stat { display: block; padding: 22px; border-radius: 16px; background: var(--ay-soft); border: 0; color: var(--fg); text-decoration: none;
+  transition: transform var(--gec), box-shadow var(--gec); }
+.connect a.stat:hover { transform: translateY(-3px); box-shadow: var(--golge); }
+.connect .stat strong { font: 400 clamp(34px, 3.8vw, 48px)/1.05 var(--ay-font-ad); color: var(--ay-primary); }
+.connect .stat span { margin-top: 8px; }
+.connect .govde > section > h2 { font-size: clamp(28px, 3.2vw, 40px); text-align: center; margin: 80px 0 16px; }
+.connect .govde > section > h2 + p { max-width: 52em; margin-inline: auto; text-align: center; color: var(--muted); }
+.connect .govde > section:not(.hero) > p:not(.muted), .connect .govde > section > ul { max-width: 52em; margin-inline: auto; }
+/* dört eklenti: tam genişlikte yeşil bant */
+.connect #eklentiler { position: relative; isolation: isolate; padding-block: 8px 64px; margin-top: 72px; }
+.connect #eklentiler::before { content: ""; position: absolute; z-index: -1; inset: 0 calc(50% - 50vw); background: var(--bant-zemin); }
+.connect #eklentiler > h2 { padding-top: 56px; margin-top: 0; }
+.connect #eklentiler > h2 + p { color: var(--ay-band-muted); }
+.connect .plugins, .connect .audience { width: auto; left: auto; transform: none; gap: 16px; }
+.connect .plugins { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 28px; }
+.connect .plugin, .connect .audience article { border-radius: 18px; padding: 22px; transition: transform var(--gec), box-shadow var(--gec); }
+.connect .plugin:hover { transform: translateY(-4px); box-shadow: var(--golge); }
+.connect .example, .connect .cmp-panel { border-radius: 18px; box-shadow: var(--golge); }
+.connect .cmp { width: 100%; left: auto; transform: none; }
+.connect .checks { display: grid; gap: 10px; }
+.connect #ekle .actions { justify-content: center; }
+.connect .addresses { max-width: 52em; margin-inline: auto; }
+.connect #ekle > .muted { text-align: center; }
+.connect #yenilikler > h2 + .haberler, .connect #yenilikler .haberler { margin-top: 24px; }
+.connect #yenilikler > p { text-align: center; margin-top: 20px; }
+.connect #kaynaklar { border-top: 1px solid var(--line); margin-top: 72px; }
+.connect #kaynaklar > h2 { font-size: 1.4rem; margin-top: 40px; }
+@media (max-width: 900px) { .connect .plugins { grid-template-columns: repeat(2, minmax(0, 1fr)); } .connect .audience { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 560px) { .connect .plugins, .connect .stats { grid-template-columns: minmax(0, 1fr); } }

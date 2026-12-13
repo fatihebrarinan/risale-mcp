@@ -1027,7 +1027,7 @@ def fill_numbers(path: Path, values: dict[str, str]) -> bool:
 
 
 def latest_list(posts: list[Post], base: str = "", cards: bool = False) -> str:
-    if cards:   # çatının ana sayfası (S28.7): üç kart
+    if cards:   # ana sayfalar (S28.7): üç kart
         items = "\n".join(f'  <a class="haber" href="{base}{p.path}"><time datetime="{p.day.isoformat()}">{p.date_tr}</time>'
                           f"<h3>{inline(p.title)}</h3><p>{inline(p.summary)}</p></a>" for p in posts[:3])
         return f'<!-- son-yenilikler -->\n<div class="haberler">\n{items}\n</div>\n<!-- /son-yenilikler -->'
@@ -1049,7 +1049,7 @@ def sitemap(pages: list[Path], posts: list[Post], cati: bool) -> str:
 
 
 def latest_strip(post: Post, base: str = "", chip: bool = False) -> str:
-    if chip:    # çatının ana sayfası (S28.7): başlığın üstünde çip
+    if chip:    # ana sayfalar (S28.7): başlığın üstünde çip
         return (f'<!-- son-yenilik -->\n<a class="yeni" href="{base}{post.path}"><b>Yeni</b> {inline(post.title)}</a>\n'
                 "<!-- /son-yenilik -->")
     return (f'<!-- son-yenilik -->\n<p class="note small"><strong>Yeni:</strong> <a href="{base}{post.path}">'
@@ -1233,11 +1233,11 @@ def build(quiet: bool = False) -> dict[str, list[Post]]:
         text = index.read_text(encoding="utf-8")
         new = text
         if "<!-- son-yenilik -->" in new or '<section class="hero">' in new:
-            new = _between(new, "<!-- son-yenilik -->", "<!-- /son-yenilik -->", latest_strip(news[0], base, chip=not base),
+            new = _between(new, "<!-- son-yenilik -->", "<!-- /son-yenilik -->", latest_strip(news[0], base, chip=True),
                            '<section class="hero">')
         if "<!-- son-yenilikler -->" in new:
             new = _between(new, "<!-- son-yenilikler -->", "<!-- /son-yenilikler -->",
-                           latest_list(news, base, cards=not base), "")
+                           latest_list(news, base, cards=True), "")
         if new != text:
             index.write_text(new, encoding="utf-8")
             say(f"{index.relative_to(ROOT)}: yenilikler güncellendi")

@@ -21,11 +21,6 @@ main.ana { display: block; padding: 0; }
 .ana .hero { padding-block: clamp(40px, 6vw, 80px) clamp(48px, 7vw, 96px);
   background: radial-gradient(60% 80% at 76% 42%, var(--ay-glow), transparent 70%); }
 .hero .ic { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); gap: clamp(32px, 5vw, 72px); align-items: center; }
-.yeni { display: inline-flex; gap: 10px; align-items: center; text-decoration: none; color: var(--fg); font-size: .88rem;
-  padding: 5px 14px 5px 5px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); margin-bottom: 26px;
-  transition: transform var(--gec); }
-.yeni:hover { transform: translateY(-1px); }
-.yeni b { background: var(--ay-primary); color: var(--ay-on-primary); border-radius: 999px; padding: 2px 10px; font-size: .78rem; }
 .hero .alt { font-size: 1.12rem; color: var(--muted); margin: 22px 0 30px; max-width: 34em; }
 .dugmeler { display: flex; flex-wrap: wrap; gap: 12px; }
 .btn { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 24px; border-radius: 12px; font-weight: 600;
@@ -165,19 +160,6 @@ main.ana { display: block; padding: 0; }
 .m-oku .s { height: 96px; background: var(--card); border: 1px solid var(--line); }
 
 /* son yenilikler ve teşekkür */
-.son-bas { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 24px; margin-bottom: 28px; }
-.son-bas h2 { margin: 0; }
-.son-bas p { margin: 0; }
-.son-bas a { font-weight: 600; text-decoration: none; }
-.haberler { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
-.haber { display: flex; flex-direction: column; text-decoration: none; color: var(--fg); padding: 22px 24px; border-radius: 18px; border: 1px solid var(--line);
-  background: var(--card); transition: transform var(--gec), box-shadow var(--gec); }
-.haber:first-child { background: var(--bant-zemin); border-color: transparent; }
-.haber:hover { transform: translateY(-3px); box-shadow: var(--golge); }
-.haber time { font-size: .84rem; color: var(--muted); }
-.haber h3 { font: 400 1.3rem/1.25 var(--ay-font-ad); margin: 8px 0; }
-.haber p { margin: 0; color: var(--muted); font-size: .95rem; }
-@media (max-width: 900px) { .haberler { grid-template-columns: minmax(0, 1fr); } }
 .ana .tesekkur { padding-block: 0 clamp(56px, 8vw, 96px); }
 .tesekkur .ic { border-top: 1px solid var(--line); padding-top: 32px; }
 .tesekkur h2 { font-size: 1.4rem; margin-bottom: 8px; }
