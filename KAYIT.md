@@ -227,6 +227,8 @@ S15 (modlar; bölünmez, içerik bekleyen modlar kendi işlerinde: siyer E9'da, 
 paylaşım bağlantısı öne alındı; S13.22 taşıma değil kopya, dizin kararlarını beklemez; E10 siyerden hemen sonra.
 Tefsir verisine D5 kuyruğu durunca tek dokunuş (B3, E6): D5 2026-11-30'da bitti, kullanıcının kararıyla (2026-12-01) şimdi, S13.19.3'ten önce.
 
+**"Şimdi"nin tarihli hatırlatmaları kalktı (2026-12-13, kullanıcının kararı):** dördü de yapılmayacak. (1) ≈2026-12-02 sohbet denemesinin sonu (`sohbet usage`, `geri-bildirim --days 7`, başlangıç kaydı `data/interim/sohbet/deneme-baslangic-20261125.md`): ölçü kullanıcının yan yana okumasıdır, gerekirse istendiğinde bakılır. (2) ≈2026-12-04 e-posta teslim süreleri ve spam: kullanıcı postaların artık spama düşmediğini biliyor. (3) ≈2026-12-10 DMARC `p=quarantine`: yapılmadı (bu ayar sahte gönderime karşıdır, teslimle ilgili değildir; gerekirse yeniden açılır). (4) 2026-12-13 Max'in bitişi (2026-12-14) için kullanıcının mesajı: kullanıcının kendi işi, D5 kuyruğu 2026-11-30'da durmuştu.
+
 ## Aşamalar ve kimlikli işler
 
 2026-11-09'a kadar CLAUDE.md'deki aşama ve adım listesi, değiştirilmeden taşındı. Dondurulan işlerin maddeleri

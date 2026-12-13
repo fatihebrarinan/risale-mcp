@@ -87,12 +87,7 @@ Haber ve kararlar ilgili işin maddesine ya da "Bekleyen"e yazılır. `tests/tes
   isteyince). Sıra (2026-12-11): B22 (bitti) → S26 (bitti) → S24 (bitti) → S27 (bitti) → S13.19.6 (bitti) → S25
   (2026-12-12 kalktı, "Dondurulan") → S28 (bitti). E8 "Sonra"da.
 - **Kullanıcıdan beklenen:** Instagram profil resmi hesaba yüklenir (`packaging/sosyal/profil-1080.png`, S28.6).
-- **Tarihli hatırlatmalar:** ≈2026-12-02 sohbet denemesinin sonu: `sohbet usage` ve `geri-bildirim --days 7`
-  (sunucuda `.venv/bin/python -m risale_mcp.sohbet …`; başlangıç kaydı
-  `data/interim/sohbet/deneme-baslangic-20261125.md`), kullanımdan öğrenmenin ilk turu ("Yön"). ≈2026-12-04 e-posta
-  teslim süreleri ve spam yeniden bakılır (`sohbet_hesap eposta-sure`, Postmaster Tools). ≈2026-12-10 DMARC
-  `p=quarantine`. **2026-12-13** kullanıcı mesaj gönderecek (Max 2026-12-14'te biter; D5 kuyruğu 2026-11-30'da
-  Bakara'nın sonunda kendisi durdu, hizmet kapalı: Pro kotasını yemez).
+- **Tarihli hatırlatmalar:** yok.
 - **Kendi kendine süren:** yok.
 
 | Sıra | Kimlik | İş | Eski adı |
