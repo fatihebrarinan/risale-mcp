@@ -8,7 +8,7 @@
 <title>Sohbet · {{NAME}}</title>
 <link rel="manifest" href="{{P}}manifest.webmanifest">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f9f8f4"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#141411">
-<link rel="icon" href="{{P}}static/favicon.ico?v={{V}}" sizes="any">
+<link rel="icon" href="{{P}}static/favicon.ico?v={{V}}" sizes="32x32">
 <link rel="icon" href="{{P}}static/icon-kucuk.svg?v={{V}}" type="image/svg+xml">
 <link rel="apple-touch-icon" href="{{P}}static/apple-touch-icon.png?v={{V}}">
 <link rel="stylesheet" href="{{P}}static/tasarim/ayinedar.css?v={{V}}">
@@ -29,6 +29,12 @@
       <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12"/></svg> Yeni konuşma
     </button>
     <nav id="gecmis" class="gecmis" aria-label="Geçmiş konuşmalar"></nav>
+    <!-- S17.2, S28.8: hesapsız okuyucuya hesap önerisi (üstteki şeridin yerine; sohbet.js `renderGuest`) -->
+    <div id="misafir" class="hesap-kart" hidden>
+      <p class="hesap-kart-baslik">Konuşmalarınız saklansın</p>
+      <p class="small">Hesap açmadan kullanıyorsunuz. Hesap açarsanız konuşmalarınız saklanır.</p>
+      <p class="misafir-dugmeler"><a class="dugme" href="{{P}}kayit">Hesap oluşturun</a> <a href="{{P}}giris">Giriş</a></p>
+    </div>
     <div class="sol-alt">
       <button type="button" id="ayarlar-ac" class="profil" aria-haspopup="dialog">
         <span class="avatar" aria-hidden="true">{{INITIAL}}</span>
@@ -54,12 +60,6 @@
         id="yan-sayi" class="sayi" hidden></span></button>
     </header>
 
-    <!-- S17.2: hesapsız okuyucuya şerit (sohbet.js `renderGuest`) -->
-    <div id="misafir" class="misafir-serit" hidden>
-      <span id="misafir-yazi"></span>
-      <span class="misafir-dugmeler"><a class="dugme" href="{{P}}kayit">Hesap oluşturun</a> <a href="{{P}}giris">Giriş</a></span>
-    </div>
-
     <!-- S24 (4): uygulama içi tarayıcı (sohbet.js `inAppBanner`) -->
     <div id="uygulama-ici" class="uyari-serit" role="status" hidden>
       <span id="uygulama-ici-yazi"></span>
@@ -75,11 +75,12 @@
           bağlamıyla okursunuz. Tefsir ve fetva değildir, müellife mal edilmez.</p>
       </div>
       <section id="bos" class="bos">
-        <!-- S28.4: simge (S13.23.4'ün ayna figürlerinin yerine); karşılama sözü her yeni konuşmada rastgele (sohbet.js `renderWelcome`) -->
+        <!-- S28.4: simge (S13.23.4'ün ayna figürlerinin yerine); S28.8: başlık sabit, altında sayfanın kütüphaneleri (sohbet.js `renderWelcome`) -->
         <div class="ayna" aria-hidden="true"><img class="ay-acik" src="{{P}}static/tasarim/simge/simge-acik.svg" alt=""
           width="120" height="120"><img class="ay-koyu" src="{{P}}static/tasarim/simge/simge-koyu.svg" alt="" width="120"
           height="120"></div>
-        <h2 id="karsilama">Ne sormak istersiniz?</h2>
+        <h2 id="karsilama">Kaynaklara ne sormak istersiniz?</h2>
+        <p id="karsilama-alt" class="karsilama-alt"></p>
         <div id="ornekler" class="ornekler"></div>
         <button type="button" id="baska-ornek" class="baska-ornek">
           <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M16 10a6 6 0 1 1-1.8-4.3M16 3.5v3.2h-3.2"/></svg>
@@ -99,29 +100,36 @@
     </main>
 
     <footer class="alt">
-      <!-- S13.23.3: kip açılır menüde; açık kütüphaneler küçük bir işaret (seçimi Ayarlar › Kütüphaneler'de) -->
-      <div class="secici-satir">
-        <div id="kipler" class="kip-secici" data-kipler="{{KIPLER}}" hidden>
-          <button type="button" id="kip-dugme" class="kip-dugme" aria-haspopup="listbox" aria-expanded="false"
-            aria-controls="kip-liste"><span class="kip-on">Mod</span> <span id="kip-ad"></span>
-            <svg class="ok" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 7.5 6 4.5l3 3"/></svg></button>
-          <ul id="kip-liste" class="kip-liste" role="listbox" aria-label="Mod" tabindex="-1" hidden></ul>
-        </div>
-        <!-- S13.19.6: cevabın uzunluğu; herkesin seçimi, varsayılan özlü (istekte `length`) -->
-        <div id="uzunluk" class="uzunluk-sec" role="radiogroup" aria-label="Cevabın uzunluğu" hidden>
-          <button type="button" role="radio" data-uzunluk="ozlu"
-            title="Sorunun özü, daha çabuk gelir">Özlü</button>
-          <button type="button" role="radio" data-uzunluk="ayrintili"
-            title="Daha çok kaynak okur, yaklaşık bir dakika sürer">Ayrıntılı</button>
-        </div>
-        <button type="button" id="kutuphaneler" class="kutuphane-isaret" data-kutuphaneler="{{KUTUPHANELER}}"
-          title="Cevabın dayandığı kütüphaneler; Ayarlar › Kütüphaneler'den seçilir" hidden>
-          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 3.5h3v13H4zM8.5 3.5h3v13h-3zM13 4.2l2.8-.8 3 12.4-2.8.8z"/></svg>
-          <span id="kutuphane-ad"></span></button>
-      </div>
-      <form id="soru-formu" autocomplete="off">
+      <!-- S28.8: tek parça soru kutusu; seçenekler (mod, uzunluk, kütüphaneler) ve gönder düğmesi kutunun içinde.
+           Telefonda seçenekler tek düğmenin ardında (sohbet.js `renderOptionsLabel`). -->
+      <form id="soru-formu" class="soru-kutu" autocomplete="off">
         <textarea id="soru" rows="1" maxlength="2000" placeholder="Sorunuzu yazın…" aria-label="Soru"></textarea>
-        <button type="submit" id="gonder">Sor</button>
+        <div class="kutu-alt">
+          <button type="button" id="secenek-ac" class="secenek-ac" aria-expanded="false" aria-controls="secenekler"
+            title="Mod, cevabın uzunluğu ve kütüphaneler"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 6h8M15 6h2M3 14h3M10 14h7"/><circle cx="13" cy="6" r="1.8"/><circle cx="8" cy="14" r="1.8"/></svg>
+            <span id="secenek-ozet"></span></button>
+          <div id="secenekler" class="secici-satir">
+            <!-- S13.23.3: kip açılır menüde; açık kütüphaneler küçük bir işaret (seçimi Ayarlar › Kütüphaneler'de) -->
+            <div id="kipler" class="kip-secici" data-kipler="{{KIPLER}}" hidden>
+              <button type="button" id="kip-dugme" class="kip-dugme" aria-haspopup="listbox" aria-expanded="false"
+                aria-controls="kip-liste"><span class="kip-on">Mod</span> <span id="kip-ad"></span>
+                <svg class="ok" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 7.5 6 4.5l3 3"/></svg></button>
+              <ul id="kip-liste" class="kip-liste" role="listbox" aria-label="Mod" tabindex="-1" hidden></ul>
+            </div>
+            <!-- S13.19.6: cevabın uzunluğu; herkesin seçimi, varsayılan özlü (istekte `length`) -->
+            <div id="uzunluk" class="uzunluk-sec" role="radiogroup" aria-label="Cevabın uzunluğu" hidden>
+              <button type="button" role="radio" data-uzunluk="ozlu"
+                title="Sorunun özü, daha çabuk gelir">Özlü</button>
+              <button type="button" role="radio" data-uzunluk="ayrintili"
+                title="Daha çok kaynak okur, yaklaşık bir dakika sürer">Ayrıntılı</button>
+            </div>
+            <button type="button" id="kutuphaneler" class="kutuphane-isaret" data-kutuphaneler="{{KUTUPHANELER}}"
+              title="Cevabın dayandığı kütüphaneler; Ayarlar › Kütüphaneler'den seçilir" hidden>
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 3.5h3v13H4zM8.5 3.5h3v13h-3zM13 4.2l2.8-.8 3 12.4-2.8.8z"/></svg>
+              <span id="kutuphane-ad"></span></button>
+          </div>
+          <button type="submit" id="gonder" aria-label="Sor" title="Sor"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 16V4M5 9l5-5 5 5"/></svg></button>
+        </div>
       </form>
       <p class="small not"><span>Tefsir ve fetva değildir, müellife mal edilmez.</span><span id="hak" class="hak"
         hidden></span></p>
@@ -211,11 +219,11 @@
       <fieldset>
         <legend>Tema</legend>
         <div class="secimler" id="tema">
-          <label><input type="radio" name="tema" value=""> Sistem</label>
-          <label><input type="radio" name="tema" value="acik"> Açık</label>
-          <label><input type="radio" name="tema" value="koyu"> Koyu</label>
-          <label><input type="radio" name="tema" value="sepya"> Sepya</label>
-          <label><input type="radio" name="tema" value="zumrut"> Zümrüt</label>
+          <label><input type="radio" name="tema" value=""> <span class="tema-renk tr-sistem" aria-hidden="true"></span>Sistem</label>
+          <label><input type="radio" name="tema" value="acik"> <span class="tema-renk tr-acik" aria-hidden="true"></span>Açık</label>
+          <label><input type="radio" name="tema" value="koyu"> <span class="tema-renk tr-koyu" aria-hidden="true"></span>Koyu</label>
+          <label><input type="radio" name="tema" value="sepya"> <span class="tema-renk tr-sepya" aria-hidden="true"></span>Sepya</label>
+          <label><input type="radio" name="tema" value="zumrut"> <span class="tema-renk tr-zumrut" aria-hidden="true"></span>Zümrüt</label>
         </div>
       </fieldset>
       <fieldset>
@@ -287,11 +295,11 @@
   </div>
 </dialog>
 
-<!-- S13.23.7: ilk girişte rehberi öneren bildirim (sağ üstte; rehber yalnız "Başlayın" ile açılır) -->
+<!-- S13.23.7, S28.8: rehberi öneren kart; ilk cevabın altına taşınır (sohbet.js `offerTour`; rehber yalnız "Başlayın" ile açılır) -->
 <div id="rehber-bildirim" class="rehber-bildirim" role="status" aria-labelledby="rehber-bildirim-baslik" hidden>
   <button type="button" id="rehber-bildirim-kapat" class="kapat" aria-label="Kapat" title="Kapat">×</button>
   <h2 id="rehber-bildirim-baslik">Nasıl kullanacağınızı öğrenin</h2>
-  <p>Örnek bir konuşma üzerinde beş adımda gösterelim. Sonra Ayarlar › Belgeler'den de açabilirsiniz.</p>
+  <p>Örnek bir konuşma üzerinde altı adımda gösterelim. Sonra Ayarlar › Belgeler'den de açabilirsiniz.</p>
   <div class="rehber-dugmeler"><button type="button" id="rehber-bildirim-sonra" class="ghost">Şimdi değil</button>
     <button type="button" id="rehber-bildirim-basla" class="dolu">Başlayın</button></div>
 </div>

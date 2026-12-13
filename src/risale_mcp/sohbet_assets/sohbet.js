@@ -189,7 +189,21 @@ function renderModes() {
     kipList.append(li);
   }
   renderLibraries();
+  renderOptionsLabel();
 }
+
+// S28.8: telefonda soru kutusunun seçenekleri tek düğmenin ardında; düğme seçili modu ve uzunluğu söyler
+function renderOptionsLabel() {
+  const parts = [KIPLER.length >= 2 ? kipOf(state.mode).title : "", state.short ? "Özlü" : "Ayrıntılı"].filter(Boolean);
+  $("secenek-ozet").textContent = parts.join(" · ");
+}
+function toggleOptions(open) {
+  const box = $("secenekler");
+  const on = open ?? !box.classList.contains("acik");
+  box.classList.toggle("acik", on);
+  $("secenek-ac").setAttribute("aria-expanded", String(on));
+}
+$("secenek-ac").addEventListener("click", () => toggleOptions());
 function chooseMode(id) {
   state.mode = id;
   if (id === "otomatik" || id === RISALE_ONLY) {      // S15.3: kalıcı seçimler; öbürleri tek soru
@@ -505,7 +519,8 @@ function markdown(text, refs) {
       const risale = libs.length && libs.every((l) => l === "risale") && RISALE_HAMDULLAH.test(block.join(" "));
       const quran = (nums.length && libs.every((l) => l === "kuran")) || risale;
       const body = quran ? block.map((x) => quranText(x, risale)) : block;
-      out.push(`<blockquote${quran ? ' class="kuran"' : ""}>${markdown(body.join("\n"), refs)}</blockquote>`);
+      const rtl = isArabic(block.join(" ").replace(/\[\d+\]|\[\[[^\]]+\]\]/g, "")) ? ' dir="rtl"' : "";   // S28.8
+      out.push(`<blockquote${quran ? ' class="kuran"' : ""}${rtl}>${markdown(body.join("\n"), refs)}</blockquote>`);
       continue;
     }
     if (/^\s*([-*+]|\d+[.)])\s+/.test(line)) {
@@ -626,7 +641,13 @@ function prefs() {
 const panels = { left: prefs().left, right: prefs().right };     // geniş ekranda tercih
 const drawers = { left: false, right: false };                     // dar ekranda çekmece
 
-function isOpen(which) { return docked[which].matches ? panels[which] : drawers[which]; }
+// S28.8 (kullanıcının kararı, 2026-12-13): Kaynaklar paneli konuşmada kaynak olunca açılır (yeni konuşmada boş panel
+// durmaz); okuyucunun açık ya da kapalı tercihi değişmez.
+const hasSources = () => catalog.length > 0;
+function isOpen(which) {
+  if (which === "right" && !hasSources()) return false;
+  return docked[which].matches ? panels[which] : drawers[which];
+}
 
 function layout() {
   for (const which of ["left", "right"]) {
@@ -634,7 +655,8 @@ function layout() {
     node.classList.toggle("acik", isOpen(which));
   }
   document.body.classList.toggle("sol-yerinde", docked.left.matches && panels.left);
-  document.body.classList.toggle("yan-yerinde", docked.right.matches && panels.right);
+  document.body.classList.toggle("yan-yerinde", docked.right.matches && isOpen("right"));
+  els.open.hidden = !hasSources();
   els.leftOpen.setAttribute("aria-expanded", String(isOpen("left")));
   els.open.setAttribute("aria-expanded", String(isOpen("right")));
   els.shade.hidden = !((!docked.left.matches && drawers.left) || (!docked.right.matches && drawers.right));
@@ -772,7 +794,7 @@ function sourceList(pieces) {           // bölüm başlıklarıyla gruplu; grup
       const meta = [names.size > 1 && s.source_name ? `Kaynak: ${esc(s.source_name)}` : "",
         p.members.some((m) => m.publisher_meal) ? MEAL_NOTE : "",      // K4.1 (B18)
         cur.turns.length > 1 ? turnNote(p.turns) : ""].filter(Boolean).join(" · ");
-      b.innerHTML = `<span class="no">[${p.g}]</span><span class="yol-metin">${esc(label)}</span>`
+      b.innerHTML = `<span class="no">${p.g}</span><span class="yol-metin">${esc(label)}</span>`
         + (meta ? `<span class="kaynak-adi">${meta}</span>` : "");
       li.append(b);                      // âyet ve hadis satırları listede değil, metin panelinde (S13.7)
       if (bad) li.append(el("div", "uyari", "⚠ Bu alıntı eserlerin metniyle doğrulanamadı."));
@@ -806,6 +828,7 @@ function renderSide() {                          // konuşmanın tek kaynakças�
   else els.sideList.innerHTML = SIDE_EMPTY;
   els.count.textContent = catalog.length;
   els.count.hidden = !catalog.length;
+  layout();
 }
 
 function showList() {
@@ -919,7 +942,7 @@ const EXAMPLES_GENERAL = [
 // Her açılışta bu gruplardan biri hep vardır (tamamen rastgele seçimde altı kart bazen aynı türden çıkıyordu)
 const EXAMPLES_ALWAYS = ["Bir bölümü anlamak", "Temsiller"];
 const EXAMPLES_GENERAL_ALWAYS = ["Âyetler", "Hadisler"];
-const EXAMPLE_COUNT = 6;
+const EXAMPLE_COUNT = 4;                 // S28.8: dört örnek, türü yazılmaz (kart sorunun kendisi)
 const pick = (list) => list[Math.floor(Math.random() * list.length)];
 const shuffle = (list) => {
   const a = [...list];
@@ -941,7 +964,7 @@ function renderExamples() {
     b.dataset.q = q;
     // S13.12: kipin adını taşıyan kart o kipi seçer ("Konu taraması"); öbürleri serbest soru
     b.dataset.mode = (KIPLER.find((k) => !k.hidden && (k.title === label || k.base === label)) || { id: "" }).id;   // S14.4: genel sayfada ad farklı; S15.3: yoksa okuyucunun kalıcı seçimi
-    b.append(el("span", "ornek-tur", esc(label)), el("span", "", esc(q)));
+    b.append(el("span", "", esc(q)));
     return b;
   }));
   reserveExamples(all);
@@ -965,9 +988,9 @@ function reserveExamples(all) {
   Object.assign(probe.style, { position: "absolute", visibility: "hidden", display: "flex", width: `${width}px`, left: "-9999px" });
   document.body.append(probe);
   let tallest = 0;
-  for (const [label, questions] of all) {
+  for (const [, questions] of all) {
     for (const q of questions) {
-      probe.replaceChildren(el("span", "ornek-tur", esc(label)), el("span", "", esc(q)));
+      probe.replaceChildren(el("span", "", esc(q)));
       tallest = Math.max(tallest, probe.getBoundingClientRect().height);
     }
   }
@@ -1423,28 +1446,12 @@ function setHash(id) {
   if (location.hash !== want) history.replaceState(null, "", want || location.pathname + location.search);
 }
 
-// S13.23.4 (kullanıcının fikri ve kararları, 2026-11-27): yeni konuşma sayfasında karşılama sözü her yeni konuşmada
-// rastgele; sayfa açıkken kendiliğinden değişmez. Sözler yapay zekâya vasıf yüklemez, eserlerden söz aktarmaz; zamana
-// bağlı olanlar o saatte ve günde havuza katılır. Üstündeki ayna figürlerinin yerini S28.4'te simge aldı (sohbet.html).
-const GREETINGS = ["Ne sormak istersiniz?", "Bugün hangi meseleye bakalım?", "Aklınızdaki soru nedir?",
-  "Kütüphane açık, ne arıyorsunuz?", "Hangi bahsi okumak istersiniz?", "Bir âyet, bir hadis, bir mesele…",
-  "Merak ettiğiniz bir mesele mi var?", "Hangi risaleden başlayalım?"];
-function greetings(now = new Date()) {
-  const pool = [...GREETINGS];
-  const h = now.getHours();
-  if (h >= 5 && h < 11) pool.push("Hayırlı sabahlar, bugün neyi okuyalım?");
-  if (now.getDay() === 5) pool.push("Hayırlı Cumalar, ne sormak istersiniz?");
-  return pool;
-}
-const welcomeLast = { text: null };
-const pickOther = (list, last) => {
-  const choices = list.length > 1 ? list.filter((x) => x !== last) : list;
-  return choices[Math.floor(Math.random() * choices.length)];
-};
+// S28.8 (kullanıcının kararı, 2026-12-13): karşılama başlığı sabit (S13.23.4'ün her yeni konuşmada değişen sözlerinin
+// yerine); altında sayfanın kütüphaneleri. Risale sayfasında öbür kütüphaneler okuyucunun açtıklarıdır.
 function renderWelcome() {
-  const text = pickOther(greetings(), welcomeLast.text);
-  welcomeLast.text = text;
-  $("karsilama").textContent = text;
+  $("karsilama-alt").textContent = GENEL
+    ? "Kur'ân, hadis kitapları, tefsirler, Risale-i Nur ve klasik eserlerden, her alıntı yeri ve kaynağıyla."
+    : "Risale-i Nur'dan ve açtığınız kütüphanelerden, her alıntı yeri ve kaynağıyla.";
 }
 
 function newConversation() {
@@ -1515,7 +1522,7 @@ function renderHistory() {
     els.history.append(ul);
   }
   if (GUEST) {
-    els.history.append(el("p", "small bilgi", "Hesap açmadan kullanıyorsunuz. Hesap açarsanız konuşmalarınız saklanır."));
+    /* S28.8: hesap önerisi sol panelin altındaki kartta */
   } else if (!state.keep) {
     els.history.append(el("p", "small bilgi", "Saklama kapalı: yeni konuşmalar yalnız bu tarayıcıda durur. "
       + "Ayarlardan açabilirsiniz."));
@@ -1617,14 +1624,24 @@ async function refreshHistory() {
 
 // ------------------------------------------------------------ alt satır: günün kalan hakkı
 
-// S17.2: hesapsız okuyucunun şeridi: hesap açma çağrısı; `message` sınır dolunca sunucunun iletisi. Hak sayısı
-// söylenmez (kullanıcının kararı, 2026-11-29): okuyucu sınıra varınca hesap açar, hesapta kendi hakkını görür.
-function renderGuest(message) {
-  const box = $("misafir");
-  if (!GUEST) { box.hidden = true; return; }
-  box.hidden = false;
-  box.classList.toggle("bitti", !!message);
-  $("misafir-yazi").textContent = message || "Hesap açmadan kullanıyorsunuz. Hesap açarsanız konuşmalarınız saklanır.";
+// S17.2: hesapsız okuyucuya hesap önerisi. S28.8 (kullanıcının kararı, 2026-12-13): üstteki şerit kalktı, öneri sol
+// panelin altında küçük bir kart; sınır dolunca sunucunun iletisi cevabın yerinde, hesap açma düğmesiyle
+// (`limitNotice`). Hak sayısı söylenmez (kullanıcının kararı, 2026-11-29): okuyucu sınıra varınca hesap açar, hesapta
+// kendi hakkını görür.
+function renderGuest() {
+  $("misafir").hidden = !GUEST;
+  if (GUEST) {                            // S28.8: sol alt Ayarlar'ı açar; hesap önerisi yukarıdaki kartta
+    els.settingsOpen.querySelector(".eposta").textContent = "Ayarlar";
+    els.settingsOpen.querySelector(".avatar").hidden = true;
+  }
+}
+
+function limitNotice(message) {
+  const box = el("div", "hak-doldu");
+  box.setAttribute("role", "status");
+  box.append(el("p", "", esc(message)),
+    el("p", "misafir-dugmeler", `<a class="dugme" href="${P}kayit">Hesap oluşturun</a> <a href="${P}giris">Giriş</a>`));
+  return box;
 }
 
 function renderQuota() {
@@ -2313,6 +2330,7 @@ function setBusy(on) {
 async function ask(question, resume = null) {
   if (busy || !question.trim()) return;
   hideTourNotice();                      // S13.23.7: soru sorulunca bildirim bu açılışta kalkar
+  toggleOptions(false);
   setBusy(true);
   els.empty.hidden = true;
   const owner = cur;                     // cevap bu konuşmaya yazılır
@@ -2442,6 +2460,7 @@ async function ask(question, resume = null) {
       renderSide();
       if (owner.id) { setHash(owner.id); refreshHistory(); }
       renderTitle();
+      offerTour(fresh);
     } else if (event === "error") {
       finished = true;
       dropProvisional();
@@ -2485,7 +2504,12 @@ async function ask(question, resume = null) {
       if (!r.ok || !r.body) {
         let msg = "Soru gönderilemedi.", signup = false;
         try { const d = await r.json(); msg = d.error || msg; signup = !!d.signup; } catch { /* yok */ }
-        if (signup) renderGuest(msg);                // S17.2: hesap açmaya çağrı
+        if (signup) {                                // S17.2, S28.8: hesap açmaya çağrı, cevabın yerinde
+          finished = true;
+          status.remove();
+          box.append(limitNotice(msg));
+          return;
+        }
         handle("error", { message: msg });
         return;
       }
@@ -2604,10 +2628,12 @@ const TOUR = [
       : "Cevaplar her zaman Risale-i Nur'a dayanır. Tefsir, Hadis ve Klasik eserleri, temayı ve yazı boyutunu Ayarlar'dan değiştirirsiniz. Örnek konuşma solda durur, bu rehberi Ayarlar › Belgeler'den yeniden açabilirsiniz." },
 ];
 let tourAt = -1;
+let tourReturn = null;                   // S28.8: rehberden önce açık olan konuşma; rehber bitince ona dönülür
 const tourBox = $("rehber"), tourLight = $("rehber-isik"), tourShade = $("rehber-perde");
 async function startTour() {
   if (busy) return;
   hideTourNotice();
+  tourReturn = cur && !cur.example && cur.turns.length ? cur : null;
   await openExample({ push: location.hash !== "#ornek" });
   if (!cur.example) return;
   tourAt = 0;
@@ -2624,6 +2650,13 @@ function endTour({ fresh = false } = {}) {
   tourBox.hidden = tourLight.hidden = tourShade.hidden = true;
   markTourSeen();
   if (location.hash === "#tanitim") history.replaceState(null, "", "#ornek");
+  const back = tourReturn;
+  tourReturn = null;
+  if (back) {                            // S28.8: okuyucunun kendi konuşması (geçici olsa da) kaybolmaz
+    if (back.id) { cur = { id: null, title: "", turns: [] }; openConversation(back.id); }
+    else { cur = back; setHash(null); showList(); renderAll(); }
+    return;
+  }
   if (fresh) newConversation();
 }
 function showTourStep() {
@@ -2680,12 +2713,13 @@ document.addEventListener("keydown", (ev) => { if (ev.key === "Escape" && tourAt
 $("rehber-yeniden").addEventListener("click", () => { els.settings.close(); startTour(); });
 
 const tourNotice = $("rehber-bildirim");
-// Hesapsız okuyucuda bildirim şeridin altına iner: şeridin düğmelerini örtmesin (2026-11-29, kullanıcının kararı:
-// arama motorundan ilk kez gelen okuyucu rehbere en çok muhtaç olandır).
-function showTourNotice() {
-  if (tourAt >= 0) return;
-  const strip = $("misafir");
-  tourNotice.style.top = strip && !strip.hidden ? `${Math.round(strip.getBoundingClientRect().bottom) + 8}px` : "";
+// S28.8 (kullanıcının kararı, 2026-12-13): rehber önerisi açılışta değil, ilk cevabın altında, akışın içinde çıkar
+// (açılışta sağ üstte başlığı ve Kaynaklar panelini örtüyordu). Bir açılışta bir kez; soru sorulunca kalkar.
+let tourOffered = false;
+function offerTour(turnBox) {
+  if (state.tourSeen || tourOffered || tourAt >= 0 || cur.example || !turnBox) return;
+  tourOffered = true;
+  turnBox.append(tourNotice);
   tourNotice.hidden = false;
 }
 function hideTourNotice() { tourNotice.hidden = true; }
@@ -2712,6 +2746,7 @@ function renderLength() {
       renderLength();
     };
   }
+  renderOptionsLabel();
 }
 
 // ------------------------------------------------------------ açılış
@@ -2750,8 +2785,7 @@ async function start() {
     els.input.value = arrival; grow(); els.input.focus();
     return;
   }
-  if (location.hash === "#tanitim") startTour();
-  else if (!state.tourSeen) setTimeout(() => { if (!busy) showTourNotice(); }, 700);   // sayfa yerleşsin, sonra gelsin
+  if (location.hash === "#tanitim") startTour();   // S28.8: öneri ilk cevabın altında (`offerTour`)
 }
 
 // S13.15.4 (3): PWA. Servis çalışanı yalnız bağlantı yokken "çevrimdışısınız" sayfasını gösterir (önbellek yok).

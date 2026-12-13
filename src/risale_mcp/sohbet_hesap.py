@@ -1026,7 +1026,7 @@ def head_links(config: "Config", icons: bool = True) -> str:
             f'<meta property="og:image" content="{card}"><meta property="og:image:width" content="1200">'
             f'<meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">'
             + (f'<link rel="manifest" href="{p}manifest.webmanifest">{THEME_META}'
-               f'<link rel="icon" href="{p}static/favicon.ico?v={image_version()}" sizes="any">'
+               f'<link rel="icon" href="{p}static/favicon.ico?v={image_version()}" sizes="32x32">'
                f'<link rel="icon" href="{p}static/icon-kucuk.svg?v={image_version()}" type="image/svg+xml">'
                f'<link rel="apple-touch-icon" href="{p}static/apple-touch-icon.png?v={image_version()}">'
                if icons else ""))
