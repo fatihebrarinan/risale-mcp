@@ -57,6 +57,10 @@
       <a id="paylasim-marka" class="marka paylasim-marka" href="{{P}}" ⟦title="Siz de sorun"|title="Ask your own question"⟧ hidden>
         <img class="ay-acik" src="{{P}}static/tasarim/simge/simge-acik.svg" alt="" width="22" height="22"><img class="ay-koyu" src="{{P}}static/tasarim/simge/simge-koyu.svg" alt="" width="22" height="22"><strong>{{NAME}}</strong> ⟦<span>Sohbet</span>|<span>Chat</span>⟧</a>
       ⟦<h1 id="baslik" class="baslik">Yeni konuşma</h1>|<h1 id="baslik" class="baslik">New conversation</h1>⟧
+      <!-- rehber görülene kadar Kaynaklar'ın yanında; dokununca örnek konuşma üzerinde rehber başlar (sohbet.js `renderTourButton`) -->
+      <button type="button" id="rehber-ac" class="ghost" ⟦aria-label="Nasıl kullanılır? Örnek bir konuşma üzerinde altı adımda"|aria-label="How to use it: six steps on an example conversation"⟧
+        ⟦title="Örnek bir konuşma üzerinde altı adımda gösterelim"|title="Six short steps on an example conversation"⟧ hidden><span class="uzun">⟦Nasıl kullanılır?|How to use it⟧</span><span
+        class="kisa" aria-hidden="true">?</span></button>
       <button type="button" id="yan-ac" class="ghost" aria-controls="yan" ⟦aria-expanded="false">Kaynaklar<span|aria-expanded="false">Sources<span⟧
         id="yan-sayi" class="sayi" hidden></span></button>
     </header>
@@ -312,15 +316,6 @@
     <p id="paylas-durum" class="small" aria-live="polite"></p>
   </div>
 </dialog>
-
-<!-- S13.23.7, S28.8: rehberi öneren kart; ilk cevabın altına taşınır (sohbet.js `offerTour`; rehber yalnız "Başlayın" ile açılır) -->
-<div id="rehber-bildirim" class="rehber-bildirim" role="status" aria-labelledby="rehber-bildirim-baslik" hidden>
-  <button type="button" id="rehber-bildirim-kapat" class="kapat" ⟦aria-label="Kapat" title="Kapat">×</button>|aria-label="Close" title="Close">×</button>⟧
-  <h2 id="rehber-bildirim-baslik">⟦Nasıl kullanacağınızı öğrenin|Learn how to use it⟧</h2>
-  <p>⟦Örnek bir konuşma üzerinde altı adımda gösterelim. Sonra Ayarlar › Belgeler'den de açabilirsiniz.|Six short steps on an example conversation. You can open it later from Settings › Documents.⟧</p>
-  <div class="rehber-dugmeler"><button type="button" id="rehber-bildirim-sonra" ⟦class="ghost">Şimdi değil</button>|class="ghost">Not now</button>⟧
-    <button type="button" id="rehber-bildirim-basla" ⟦class="dolu">Başlayın</button>|class="dolu">Start</button>⟧</div>
-</div>
 
 <!-- S13.23.6: rehber (sohbet.js `TOUR`) -->
 <div id="rehber-perde" class="rehber-perde" hidden><i></i><i></i><i></i><i></i></div>

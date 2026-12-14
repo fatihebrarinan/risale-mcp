@@ -990,6 +990,11 @@ ve sırası `docs/tefsir-pilot-degerlendirme.md` "Nihai adım listesi"nde.
     `siyer-ve-fikih`) yayımlanmayacak (kullanıcının kararı), silindi. Gerekirse git geçmişinden geri alınır. S28'den
     geriye yalnız başka işlere bağlı olanlar kalır: "Eklentilerin tam taşınması" (S4.7'yi bekler), Instagram profil
     resminin hesaba yüklenmesi (kullanıcıda), Instagram şablonları ("Sonra").
+  - S28.11 **Sohbette rehberin düğmesi ve eski Safari** (kullanıcının iki maddesi, 2026-12-14): rehberi öneren kart
+    ilk cevabın altında çıkıyordu, oysa rehber ilk sorudan önce görünmeli: kart kalktı, üst şeritte Kaynaklar'ın
+    yanında "Nasıl kullanılır?" düğmesi (telefonda "?"), rehber görülene kadar. Bir okuyucunun Mac'inde cevap gelince
+    arayüz kayıyor, Ayarlar sayfanın altında açık görünüyordu: Safari 15.4'ten eskisi `<dialog>` ve `dvh` bilmiyor,
+    16.2'den eskisi `color-mix`. Ayrıntı `KAYIT.md` › S28.11.
 
 **S28.10: S28'in kapanışı** (2026-12-13; yazı yayında `39a2b91`, `yayin.sh site`, canlı sayfalar depodakiyle aynı). Kullanıcının kararları: kütüphanelere renk verilmez, öbür sayfaların
 küçük değişiklikleri bitti, read. ve lab.'a arayüz değişikliği yapılmaz. Dört eklentinin iki dizinde de listede
@@ -997,6 +1002,24 @@ olduğunu duyuran Yenilikler yazısı taslakta (`docs/yenilikler/2026-12-13-clau
 S28.9'un örneğiyle aynı, eklentilerle denenmiş). Okunmayı bekleyen dört eski taslak (A4'ün lügat yazısı
 `eski-kelimelerin-anlami`, `arapca-metnin-turkcesi`, `konunun-gectigi-yerler`, `siyer-ve-fikih`) kullanıcının kararıyla
 yayımlanmayacak, silindi (geri almak için bu adımın commit'inden önceki sürüm).
+
+**S28.11: sohbette rehberin düğmesi ve eski Safari** (2026-12-14, dal `worktree-sohbet-rehber-safari`).
+- **Rehber** (kullanıcının isteği: "asıl soru sormadan önce rehber gözükmeli, üst panelde Kaynaklar'ın yanında"):
+  S28.8'in ilk cevabın altındaki kartı kalktı. Üst şeritte "Nasıl kullanılır?" düğmesi (480 pikselden dar ekranda
+  "?"), açılıştan itibaren durur, dokununca rehber başlar. Rehberin sonuna varılınca ya da geçilince görüldüğü
+  kaydedilir (hesapta ya da hesapsızsa tarayıcıda, eskisi gibi) ve düğme kalkar, sonra Ayarlar › Belgeler'den açılır.
+  Paylaşılan konuşma sayfasında görünmez, cevap yazılırken kapalıdır.
+- **Mac'te bozulan arayüz** (okuyucunun ekran görüntüsü: Ayarlar penceresi tam genişlikte, perdesiz, sayfanın altında
+  açık, soru kutusu ekranın ortasında): Safari 15.4'ten eski sürüm `<dialog>`'u tanımıyor (pencere sayfanın akışında
+  hep görünür, `width` satır içi öğeye uygulanmaz) ve `100dvh`'yi bilmiyor (çerçeve içerik kadar kısalıyor). Cevap
+  gelince `scrollIntoView` gövdeyi kaydırınca alttaki pencere ortaya çıkıyordu. Düzeltme: `100vh` yedeği,
+  `dialog:not([open])` gizli, `<dialog>` yoksa `sohbet.js` `dialogFallback` (showModal, close, open, perde, Esc).
+  `color-mix` (Safari 16.2'den önce yok) için `@supports not` ile düz renkler (panel ve alıntı zemini boş kalıyordu).
+  Betiği düşürecek söz dizimi yok (geriye bakış regex'i vb. aranıp bulunmadı).
+- **Deneme:** başsız Chromium'da (Playwright) hesapsız açılış, `HTMLDialogElement` silinmiş hâli de: düğme görünür,
+  rehber 1/6'dan başlar, geçince düğme kalkar ve yeniden açılışta gelmez, Ayarlar ortada açılıp Esc ile kapanır,
+  sayfa hatası yok. Gerçek eski Safari'de denenmedi. `test_sohbet.py`, `test_sohbet_hesap.py`, `test_tasarim.py`: 84
+  geçti, 2 veritabanı isteyen test worktree'de veri olmadığı için düştü.
 
 **S28.9: eklentiler sitesi** (2026-12-13; kullanıcının dokuz maddesi; yayında `8fc447d`, `yayin.sh site`, canlı dosyalar
 depodakiyle aynı).

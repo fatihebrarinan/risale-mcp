@@ -27,6 +27,31 @@ const PANELS = "sohbet:paneller";      // geniş ekranda panellerin açık/kapal
 const WIDTHS = "sohbet:genislik";      // geniş ekranda panellerin genişliği
 const LOOK = "sohbet:gorunum";         // tema ve yazı boyutu
 const $ = (id) => document.getElementById(id);
+
+// Safari 15.4'ten eski sürümler <dialog>'u bilmez (bir okuyucunun Mac'inde Ayarlar penceresi sayfanın altında açık
+// duruyordu): showModal, close ve open burada kurulur, pencereyi CSS'teki `.dlg-yedek` ortalar, perde ardında durur.
+(function dialogFallback() {
+  if (typeof HTMLDialogElement === "function") return;
+  for (const d of document.querySelectorAll("dialog")) {
+    const shade = document.createElement("div");
+    shade.className = "dlg-yedek-perde";
+    shade.hidden = true;
+    d.before(shade);
+    d.classList.add("dlg-yedek");
+    Object.defineProperty(d, "open", { get: () => d.hasAttribute("open") });
+    d.showModal = d.show = () => { d.setAttribute("open", ""); shade.hidden = false; };
+    d.close = () => {
+      if (!d.hasAttribute("open")) return;
+      d.removeAttribute("open");
+      shade.hidden = true;
+      d.dispatchEvent(new Event("close"));
+    };
+    shade.addEventListener("click", () => d.close());
+  }
+  document.addEventListener("keydown", (ev) => {
+    if (ev.key === "Escape") for (const d of document.querySelectorAll("dialog[open]")) d.close();
+  });
+})();
 const els = { list: $("konusma"), empty: $("bos"), form: $("soru-formu"), input: $("soru"), send: $("gonder"),
   fresh: $("yeni"), side: $("yan"), sideList: $("yan-liste"), sideText: $("yan-metin"), sideTitle: $("yan-baslik"),
   back: $("yan-geri"), close: $("yan-kapat"), open: $("yan-ac"), count: $("yan-sayi"), shade: $("perde"),
@@ -2469,6 +2494,7 @@ function setBusy(on) {
   busy = on;
   els.send.disabled = on;
   els.fresh.disabled = on;
+  tourButton.disabled = on;
 }
 
 // B13: cevap sunucuda sayfadan bağımsız sürer. Bağlantı koparsa sayfa kaldığı olaydan yeniden bağlanır
@@ -2476,7 +2502,6 @@ function setBusy(on) {
 // `resume`: sunucunun `job` bilgisi (soru, kip, kütüphaneler); verilirse soru yeniden gönderilmez.
 async function ask(question, resume = null) {
   if (busy || !question.trim()) return;
-  hideTourNotice();                      // S13.23.7: soru sorulunca bildirim bu açılışta kalkar
   toggleOptions(false);
   setBusy(true);
   els.empty.hidden = true;
@@ -2607,7 +2632,6 @@ async function ask(question, resume = null) {
       renderSide();
       if (owner.id) { setHash(owner.id); refreshHistory(); }
       renderTitle();
-      offerTour(fresh);
     } else if (event === "error") {
       finished = true;
       dropProvisional();
@@ -2730,9 +2754,9 @@ els.fresh.addEventListener("click", newConversation);
 // Kullanıcının kararı (2026-11-27): ilk girişte kısa bir tanıtım; önceden hazırlanmış bir soru ve cevap üzerinde
 // kaynağa dokunup metni okumayı gösterir. Cevap sistemin gerçek cevabıdır (`sohbet ornek`), kısaltılmaz ve düzeltilmez;
 // konuşma listesinin başında hep durur, salt okunurdur (soru sorulunca yeni konuşma açılır, geri bildirim yok).
-// Rehber kendiliğinden açılmaz (S13.23.7, kullanıcının kararı 2026-11-28): ilk girişte sağ üstte "Nasıl kullanacağınızı
-// öğrenin" bildirimi çıkar, rehber "Başlayın" ile başlar. Rehber bitince ya da bildirim kapatılınca görüldüğü hesapta
-// tutulur; bildirime dokunmadan soru sorulursa yalnız bu açılışta gizlenir, sonraki girişte yine çıkar.
+// Rehber kendiliğinden açılmaz (S13.23.7, kullanıcının kararı 2026-11-28): üst şeritte Kaynaklar'ın yanında "Nasıl
+// kullanılır?" düğmesi durur (2026-12-14), rehber ona dokununca başlar. Rehber bitince ya da geçilince görüldüğü hesapta
+// (hesapsızsa tarayıcıda) tutulur ve düğme kalkar.
 // Ayarlar › Belgeler'den ve `#tanitim` ile rehber doğrudan açılır.
 // S14.5: genel sayfanın örneği "Kişi imanını nasıl arttırır?" sorusuna bütün kütüphanelerle verilen gerçek cevap
 // S13.20: örnek konuşma sayfanın dilindedir; o dilde dosya yoksa (`data-ornek="0"`) örnek ve rehber gösterilmez
@@ -2791,7 +2815,6 @@ const tourBox = $("rehber"), tourLight = $("rehber-isik"), tourShade = $("rehber
 async function startTour() {
   if (!HAS_EXAMPLE) return;
   if (busy) return;
-  hideTourNotice();
   tourReturn = cur && !cur.example && cur.turns.length ? cur : null;
   await openExample({ push: location.hash !== "#ornek" });
   if (!cur.example) return;
@@ -2801,6 +2824,7 @@ async function startTour() {
 function markTourSeen() {
   if (state.tourSeen) return;
   state.tourSeen = true;
+  renderTourButton();
   if (GUEST) { try { localStorage.setItem(GUEST_TOUR, "1"); } catch { /* yok */ } return; }
   api("ayarlar", { tour_seen: true }).catch(() => {});
 }
@@ -2872,21 +2896,12 @@ document.addEventListener("keydown", (ev) => { if (ev.key === "Escape" && tourAt
 $("rehber-yeniden").addEventListener("click", () => { els.settings.close(); startTour(); });
 if (!HAS_EXAMPLE) $("rehber-yeniden").closest("li").hidden = true;
 
-const tourNotice = $("rehber-bildirim");
-// S28.8 (kullanıcının kararı, 2026-12-13): rehber önerisi açılışta değil, ilk cevabın altında, akışın içinde çıkar
-// (açılışta sağ üstte başlığı ve Kaynaklar panelini örtüyordu). Bir açılışta bir kez; soru sorulunca kalkar.
-let tourOffered = false;
-function offerTour(turnBox) {
-  if (!HAS_EXAMPLE || state.tourSeen || tourOffered || tourAt >= 0 || cur.example || !turnBox) return;
-  tourOffered = true;
-  turnBox.append(tourNotice);
-  tourNotice.hidden = false;
-}
-function hideTourNotice() { tourNotice.hidden = true; }
-function dismissTourNotice() { hideTourNotice(); markTourSeen(); }
-$("rehber-bildirim-basla").addEventListener("click", () => startTour());
-$("rehber-bildirim-kapat").addEventListener("click", dismissTourNotice);
-$("rehber-bildirim-sonra").addEventListener("click", dismissTourNotice);
+// Rehberin düğmesi (kullanıcının kararı, 2026-12-14): üst şeritte Kaynaklar'ın yanında, açılıştan itibaren, rehber
+// görülene (sonuna varılana ya da geçilene) kadar durur; sonra Ayarlar › Belgeler'den açılır. Önceki kart ilk cevabın
+// altında çıkıyordu (S28.8), oysa rehber ilk sorudan önce görünmeli.
+const tourButton = $("rehber-ac");
+function renderTourButton() { tourButton.hidden = !HAS_EXAMPLE || !!SHARED || state.tourSeen; }
+tourButton.addEventListener("click", () => startTour());
 
 // ------------------------------------------------------------ cevabın uzunluğu
 
@@ -2931,6 +2946,7 @@ async function start() {
     }
   } catch { /* varsayılanlarla sürer */ }
   if (GUEST) prepareGuestSettings();
+  renderTourButton();
   renderQuota();
   await refreshHistory();
   const m = location.hash.match(/^#k\/([\w-]+)$/);
@@ -2946,7 +2962,7 @@ async function start() {
     els.input.value = arrival; grow(); els.input.focus();
     return;
   }
-  if (location.hash === "#tanitim") startTour();   // S28.8: öneri ilk cevabın altında (`offerTour`)
+  if (location.hash === "#tanitim") startTour();   // öneri üst şeritte (`renderTourButton`)
 }
 
 // S13.15.4 (3): PWA. Servis çalışanı yalnız bağlantı yokken "çevrimdışısınız" sayfasını gösterir (önbellek yok).
