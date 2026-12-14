@@ -10,6 +10,9 @@ gelir. Gündemden çıkan yön kararları "Yönün eski kararları"nda, fikirler
 Biten her iş aynı değişiklikte buraya tek satır iner, en yeni üstte; ayrıntısı aşağıda ("Kimlikli işler")
 ya da belgesindedir. 2026-12-14'e kadar `PLANLAR.md`'nin "Biten" bölümüydü (kullanıcının kararı).
 
+- S28.11 Sohbette rehberin düğmesi ve eski Safari (2026-12-14, yayında `a56b529`): rehber ilk sorudan önce, üst şeritte
+  Kaynaklar'ın yanında "Nasıl kullanılır?" düğmesiyle. Safari 15.4'ten eskisinde bozulan arayüz (`<dialog>`, `dvh`,
+  `color-mix` yedekleri). Ayrıntı `KAYIT.md` › S28.11.
 - B12 Anlamsal dizini sıkıştırmak (2026-12-14, yayında `f4a449f`): sunucuların belleği tefsir 1,76 → 0,67 GB, klasik
   822 → 343 MB, risale 378 → 250 MB; anlamsal arama 4–6 kat hızlı; araç çıktıları aynı. Ayrıntı `KAYIT.md` › B12.
 - S13.20 İngilizce arayüz (2026-12-13, yayında `4b29195`): sohbet `chat.ayinedar.org/en/` (dil çerezi, sayfa, hesap,
@@ -994,7 +997,8 @@ ve sırası `docs/tefsir-pilot-degerlendirme.md` "Nihai adım listesi"nde.
     ilk cevabın altında çıkıyordu, oysa rehber ilk sorudan önce görünmeli: kart kalktı, üst şeritte Kaynaklar'ın
     yanında "Nasıl kullanılır?" düğmesi (telefonda "?"), rehber görülene kadar. Bir okuyucunun Mac'inde cevap gelince
     arayüz kayıyor, Ayarlar sayfanın altında açık görünüyordu: Safari 15.4'ten eskisi `<dialog>` ve `dvh` bilmiyor,
-    16.2'den eskisi `color-mix`. Ayrıntı `KAYIT.md` › S28.11.
+    16.2'den eskisi `color-mix`. **Yayında** (2026-12-14, `a56b529`; kullanıcı "mastera al ve yayınla"). Ayrıntı
+    `KAYIT.md` › S28.11.
 
 **S28.10: S28'in kapanışı** (2026-12-13; yazı yayında `39a2b91`, `yayin.sh site`, canlı sayfalar depodakiyle aynı). Kullanıcının kararları: kütüphanelere renk verilmez, öbür sayfaların
 küçük değişiklikleri bitti, read. ve lab.'a arayüz değişikliği yapılmaz. Dört eklentinin iki dizinde de listede
@@ -1003,7 +1007,8 @@ S28.9'un örneğiyle aynı, eklentilerle denenmiş). Okunmayı bekleyen dört es
 `eski-kelimelerin-anlami`, `arapca-metnin-turkcesi`, `konunun-gectigi-yerler`, `siyer-ve-fikih`) kullanıcının kararıyla
 yayımlanmayacak, silindi (geri almak için bu adımın commit'inden önceki sürüm).
 
-**S28.11: sohbette rehberin düğmesi ve eski Safari** (2026-12-14, dal `worktree-sohbet-rehber-safari`).
+**S28.11: sohbette rehberin düğmesi ve eski Safari** (2026-12-14; yayında `a56b529`, `yayin.sh sohbet`, canlı
+`sohbet.js`, `sohbet.css` ve sayfa yeni hâliyle).
 - **Rehber** (kullanıcının isteği: "asıl soru sormadan önce rehber gözükmeli, üst panelde Kaynaklar'ın yanında"):
   S28.8'in ilk cevabın altındaki kartı kalktı. Üst şeritte "Nasıl kullanılır?" düğmesi (480 pikselden dar ekranda
   "?"), açılıştan itibaren durur, dokununca rehber başlar. Rehberin sonuna varılınca ya da geçilince görüldüğü
