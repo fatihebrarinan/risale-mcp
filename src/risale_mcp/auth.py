@@ -118,6 +118,7 @@ DEBUG_URLS = {"genel": "https://mcp.risalemcp.com/mcp", "hadis": "https://hadis.
 DEBUG_USER = "(debug)"                 # açık kipte hata ayıklama adresinden gelen isteklerin kayıttaki kullanıcısı
 DEBUG_HEADER = b"x-risale-debug"       # OpenGate'in hata ayıklama isteğine eklediği başlık (dışarıdan geleni siler)
 INTERNAL_HEADER = b"x-risale-internal" # OpenGate'in iç erişim isteğine eklediği başlık, değeri anahtarın adı
+REPORT_KEY = "rapor"                   # S29: bu adlı iç erişim anahtarı yalnız `/kullanim/<anahtar>`'ı açar, /mcp'yi açmaz
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS users (
@@ -733,11 +734,13 @@ class OpenGate:
             return await self.app(scope, receive, send)
         headers = [(k, v) for k, v in scope.get("headers", []) if k not in (DEBUG_HEADER, INTERNAL_HEADER)]
         path = scope.get("path", "")
+        if path.startswith("/kullanim/") and scope.get("method") == "GET":
+            return await self._usage(scope, send, path[len("/kullanim/"):].strip("/"))
         if path.startswith("/mcp/"):
             key = path[len("/mcp/"):].strip("/")
             if self.store.is_debug_key(key):
                 added = (DEBUG_HEADER, b"1")
-            elif name := self.store.internal_key_name(key):
+            elif (name := self.store.internal_key_name(key)) and name != REPORT_KEY:
                 added = (INTERNAL_HEADER, name.encode())
             else:
                 return await AnonymousGate._reply(send, 404, {"error": "not_found"}, [])
@@ -752,6 +755,22 @@ class OpenGate:
                     "error": "too_many_requests", "error_description": "Public access is busy; try again shortly."},
                     [(b"retry-after", b"30")])
         await self.app(scope, receive, send)
+
+    async def _usage(self, scope, send, key: str) -> None:
+        """S29: bu sunucunun gün başına kullanım sayıları (`kullanim_raporu.remote_payload`); yalnız `rapor` adlı iç
+        erişim anahtarıyla, yoksa 404. Parametre, kullanıcı ve adres yoktur, yalnız sayılar."""
+        if self.store.internal_key_name(key) != REPORT_KEY:
+            return await AnonymousGate._reply(send, 404, {"error": "not_found"}, [])
+        from urllib.parse import parse_qs
+        from risale_mcp.kullanim_raporu import remote_payload
+        days = (parse_qs(scope.get("query_string", b"").decode()).get("gun") or ["7"])[0]
+        try:
+            days = int(days)
+        except ValueError:
+            days = 7
+        with self.store._lock:
+            payload = remote_payload(self.store.conn, self.store.server, days)
+        await AnonymousGate._reply(send, 200, payload, [])
 
 
 class AnonymousGate:

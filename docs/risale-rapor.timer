@@ -1,0 +1,11 @@
+# S29: her sabah 08.00'de (Türkiye saati); sunucu o saatte kapalıysa açılınca (Persistent). Bkz. risale-rapor.service.
+[Unit]
+Description=Âyinedâr: sabah kullanım raporu, günlük
+
+[Timer]
+OnCalendar=*-*-* 08:00:00 Europe/Istanbul
+Persistent=true
+RandomizedDelaySec=2min
+
+[Install]
+WantedBy=timers.target

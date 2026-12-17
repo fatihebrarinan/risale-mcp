@@ -584,7 +584,7 @@ class LogMailer:
     path: Path = INTERIM_DIR / "sohbet" / "eposta.log"
     sent: list = field(default_factory=list)
 
-    def send(self, to: str, subject: str, text: str) -> str:
+    def send(self, to: str, subject: str, text: str, html: str | None = None) -> str:
         self.sent.append((to, subject, text))
         self.path.parent.mkdir(parents=True, exist_ok=True)
         with self.path.open("a", encoding="utf-8") as f:
@@ -605,9 +605,11 @@ class ScalewayMailer:
     reply_to: str = ""
     region: str = "fr-par"
 
-    def send(self, to: str, subject: str, text: str) -> None:
+    def send(self, to: str, subject: str, text: str, html: str | None = None) -> None:
         body = {"from": {"email": self.sender, "name": self.name}, "to": [{"email": to}], "subject": subject,
                 "text": text, "project_id": self.project}
+        if html:                    # S29: kullanım raporu tablolu gider (metin yedektir)
+            body["html"] = html
         if self.reply_to:           # gönderen noreply: okuyucunun cevabı destek adresine gitsin
             body["additional_headers"] = [{"key": "Reply-To", "value": self.reply_to}]
         req = urllib.request.Request(

@@ -180,12 +180,15 @@ def answers_line(conn: sqlite3.Connection, since_day: str) -> str:
             f"hayır {got.get(-1, 0)}")
 
 
-def returns(conn: sqlite3.Connection, now: float | None = None) -> str:
-    """S26 (2): hesaplı okuyucuların geri gelişi, kullanım kaydından (saklandığı kadar geriye, 90 gün)."""
+def returns(conn: sqlite3.Connection, now: float | None = None, exclude: set[str] = frozenset()) -> str:
+    """S26 (2): hesaplı okuyucuların geri gelişi, kullanım kaydından (saklandığı kadar geriye, 90 gün). S29:
+    `exclude`'daki hesaplar (kullanıcının kendi hesapları) sayılmaz."""
     now = time.time() if now is None else now
     days: dict[str, set] = {}
     for ts, email in conn.execute("SELECT ts, email FROM usage WHERE outcome = 'done' AND email IS NOT NULL "
                                   "AND email NOT LIKE 'misafir%'"):
+        if email in exclude:
+            continue
         days.setdefault(email, set()).add(datetime.fromtimestamp(ts, TZ).date())
     today_ = datetime.fromtimestamp(now, TZ).date()
     week = timedelta(days=7)
@@ -198,7 +201,7 @@ def returns(conn: sqlite3.Connection, now: float | None = None) -> str:
     recent = [d for d in days.values() if max(d) > today_ - week]
     again = sum(min(d) <= today_ - week for d in recent)
     return "\n".join([
-        "Geri gelme (yalnız hesaplı okuyucular, kullanım kaydının saklandığı 90 gün; hesapsızın kimliği ertesi gün "
+        "Geri gelme (yalnız hesaplı okuyucular, kullanım kaydının saklandığı 90 gün, hesapsızın kimliği ertesi gün "
         "silinir, geri gelişi ölçülmez):",
         f"- Soru soran hesap: {len(days)}, birden çok günde soran: {many} ({pct(many, len(days))})",
         f"- İlk sorusundan en az 7 gün geçmiş hesap: {len(old)}, ilk haftasından sonra yeniden soran: {back} "

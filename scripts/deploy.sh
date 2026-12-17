@@ -23,7 +23,7 @@
 # `.env`'den yalnızca VOYAGE_API_KEY ve sohbetin anahtarları (ANTHROPIC_API_KEY, SCW_SECRET_KEY, SCW_PROJECT_ID), sınırsız
 # hesapları (SOHBET_SINIRSIZ), model seçen hesaplar ve onların anahtarları (SOHBET_MODEL_SECEN, DEEPSEEK_API_KEY,
 # OPENAI_API_KEY; D17.6), sohbetin modelinin anahtarı (OPENROUTER_API_KEY; D17.8) ve öbür kütüphanelerin iç erişim adresleri (SOHBET_HADIS_URL, SOHBET_TEFSIR_URL,
-# SOHBET_KLASIK_URL; S13.17; `.env.sunucu`'dan) gider.
+# SOHBET_KLASIK_URL; S13.17; `.env.sunucu`'dan) ve sabah raporunun ayarları (RAPOR_*; S29; `.env.sunucu`'dan) gider.
 # Sunucu: Hetzner CAX11 (Helsinki, Ubuntu 24.04), kullanıcı `risale`, servis `risale-mcp` (makinelerin tarifi `KAYIT.md` › S13.15).
 #
 # B17 (2026-12-02): bu betik doğrudan çalıştırılmaz, `scripts/yayin.sh <hedef>` çağırır (ortak kilit, yalnız master'ın
@@ -47,7 +47,7 @@ send_ayinedar() {
 }
 CODE_ONLY=0; HADIS=0; SITE_ONLY=0; SOHBET_ONLY=0
 # Sunucuya giden .env satırları; S13.17: sohbetin öbür kütüphanelerinin iç erişim adresleri
-ENV_KEYS='^(VOYAGE_API_KEY|ANTHROPIC_API_KEY|SCW_SECRET_KEY|SCW_PROJECT_ID|SOHBET_SINIRSIZ|SOHBET_HADIS_URL|SOHBET_TEFSIR_URL|SOHBET_KLASIK_URL|SOHBET_GOOGLE_ID|SOHBET_GOOGLE_SECRET|SOHBET_MODEL_SECEN|DEEPSEEK_API_KEY|OPENAI_API_KEY|OPENROUTER_API_KEY)='
+ENV_KEYS='^(VOYAGE_API_KEY|ANTHROPIC_API_KEY|SCW_SECRET_KEY|SCW_PROJECT_ID|SOHBET_SINIRSIZ|SOHBET_HADIS_URL|SOHBET_TEFSIR_URL|SOHBET_KLASIK_URL|SOHBET_GOOGLE_ID|SOHBET_GOOGLE_SECRET|SOHBET_MODEL_SECEN|DEEPSEEK_API_KEY|OPENAI_API_KEY|OPENROUTER_API_KEY|RAPOR_ALICI|RAPOR_HARIC|RAPOR_TEFSIR_URL|RAPOR_KLASIK_URL)='
 # Yalnız sunucuda geçerli satırlar `.env.sunucu`'dadır (git dışı; yerel `.env`'e konmaz, yoksa yerel denemeler de
 # sunucunun adreslerini kullanırdı: hadisin 127.0.0.1:8001'i yalnız orada açık)
 server_env() { grep -hE "$ENV_KEYS" .env $( [[ -f .env.sunucu ]] && echo .env.sunucu ) || true; }
@@ -223,6 +223,15 @@ rsync -az -e "${SSH[*]}" docs/risale-sohbet.service "$HOST:/etc/systemd/system/r
 "${SSH[@]}" "$HOST" "[ -f $DEST/data/sohbet-ntfy ] || { mkdir -p $DEST/data \
     && echo \"risale-sohbet-\$(head -c 12 /dev/urandom | od -An -tx1 | tr -d ' \\n')\" > $DEST/data/sohbet-ntfy \
     && chmod 600 $DEST/data/sohbet-ntfy && echo \"ntfy konusu (telefonda abone olun): \$(cat $DEST/data/sohbet-ntfy)\"; }"
+
+# S29: sabah kullanım raporu (docs/risale-rapor.{service,timer}): birimler değiştiyse kurulur, zamanlayıcı açılır
+for unit in risale-rapor.service risale-rapor.timer; do
+    rsync -az -e "${SSH[*]}" "docs/$unit" "$HOST:/etc/systemd/system/$unit.new"
+    "${SSH[@]}" "$HOST" "cmp -s /etc/systemd/system/$unit.new /etc/systemd/system/$unit \
+        && rm /etc/systemd/system/$unit.new \
+        || { mv /etc/systemd/system/$unit.new /etc/systemd/system/$unit && systemctl daemon-reload && echo '$unit kuruldu'; }"
+done
+"${SSH[@]}" "$HOST" "systemctl is-enabled -q risale-rapor.timer 2>/dev/null || systemctl enable --now -q risale-rapor.timer"
 
 "${SSH[@]}" "$HOST" "chown -R risale:risale $DEST && su - risale -c 'cd $DEST && ~/.local/bin/uv sync --no-dev --frozen --extra sohbet -q' \
     && systemctl restart risale-mcp 2>/dev/null; systemctl is-active risale-mcp || true"

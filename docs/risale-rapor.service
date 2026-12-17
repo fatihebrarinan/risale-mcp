@@ -1,0 +1,20 @@
+# S29: sabah kullanım raporu (src/risale_mcp/kullanim_raporu.py): dünün ve son 7 günün sayıları RAPOR_ALICI'ya
+# e-postayla. Ortam .env'den (RAPOR_ALICI, RAPOR_HARIC, RAPOR_TEFSIR_URL, RAPOR_KLASIK_URL, SCW_*; `env.py` okur).
+# Zamanlayıcı risale-rapor.timer; deploy.sh kurar. Elle: scripts/sunucu.sh rapor [--gonder]
+# Günlük: journalctl -u risale-rapor
+[Unit]
+Description=Âyinedâr: sabah kullanım raporu (S29)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=risale
+WorkingDirectory=/home/risale/risale-mcp
+Environment="SOHBET_NAME=Âyinedâr"
+Environment=SOHBET_FROM=noreply@ayinedar.org
+ExecStart=/home/risale/risale-mcp/.venv/bin/python -m risale_mcp.kullanim_raporu --gun 7 --gonder
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/home/risale/risale-mcp/data
+PrivateTmp=true
