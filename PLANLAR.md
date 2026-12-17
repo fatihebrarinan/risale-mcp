@@ -77,11 +77,13 @@ Haber ve kararlar ilgili işin maddesine ya da "Bekleyen"e yazılır. `tests/tes
 **A7. Kaynak havuzunun mimarisi** (kullanıcının kararı, 2026-12-18: önde. **Taslak: son hâli verilmedi, tartışma
 sürüyor.**) Ayrıntı `docs/a7-kaynak-havuzu-plani.md`. Yön: "Âyinedâr bu alanın standardı olmalı" (yukarıda). İlke:
 model kaynak seçmez, ihtiyacını söyler, havuz büyürken modelin gördüğü şey büyümez. Kök sorun bir huni: doğru yer
-aramadan geçemez, sıralamada gömülür, önüne düşse okunmaz, kayıp görünmez. Beş modül (kullanıcı onayladı,
+aramadan geçemez, sıralamada gömülür, önüne düşse okunmaz, kayıp görünmez. Yedi modül (kullanıcı onayladı,
 2026-12-18), her biri tek başına denenir ve kendi ölçüsüyle girer ya da bırakılır:
 - **Ölçü** (önce): A7.0 kayıp muhasebesi (doğru yerin hangi aşamada düştüğü), hatanın yeri, test setleri (paralel
   metinler, yeniden ifade, nakiller, göndermeler, soru türleri, negatif set), gürültü testi, tuzak soruları, tek
-  ölçü düzeneği. **İlk somut iş:** bugünkü aramanın fotoğrafı.
+  ölçü düzeneği, gerçek sorular (kullanıcının kendi hesaplarından sorulanlar bütün ayrıntılarıyla kendiliğinden
+  incelemeye gelir, okuyucuların konuşmaları okunmaz), ehil okuyucular (karar kullanıcıda). **İlk somut iş:** bugünkü
+  aramanın fotoğrafı.
 - **Fihrist:** A7.2 (kartlardan genişledi) her bölüm için kurulumda bir kez: cevapladığı sorular, üç dilde
   kavramları, naklettiği sözlerin kaynakları, kartı. Yalnız bulmak için, model damgalı.
 - **Bulma hattı:** A7.12 anlama › toplama (birçok yol, paralel) › eleme (çeşitlilik kotası, adayları tek tek okuyan
@@ -90,6 +92,10 @@ aramadan geçemez, sıralamada gömülür, önüne düşse okunmaz, kayıp gör�
 - **Güvence** (kaynakta sıfır hata): A7.6 yapılı cevap (tartışılıyor), A7.7 tek adres katmanı.
 - **Genişlik:** A7.1 ortak biçim, A7.10 kaynak paketi, A7.5 yeni kaynak kapısı (ikincil kaynağa yalnız asıl metnin
   adresinden), A7.8 tek sorgu çekirdeği. Bakım: A7.9 kural kaydı.
+- **Veri güvencesi:** A7.13 kaynak başına otomatik denetimler, araçlarda görünen güven derecesi (elle, otomatik,
+  denetlenmemiş).
+- **Cevap tarafı:** A7.14 okuyucu profili (öğrenen, günlük fıkıh, araştırmacı), süre bütçesi (hızlı ve derin yol),
+  dil (izinli tercüme ya da damgalı yapay zekâ tercümesi).
 - **Şart:** süre ve maliyet bugünkünü geçmez. Bedel ve riskler belgede.
 
 

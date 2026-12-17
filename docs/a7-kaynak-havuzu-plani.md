@@ -49,9 +49,11 @@ modelin o an yazdığı sorguya bağlıdır, ilk 20'nin dışı model için yokt
 kayıp hem büyük hem görünmez. Tek tek köprüler (yamalar) deliği kapatır, huniyi değiştirmez (kullanıcı: "var ama
 bulamama"nın onlarca örneği bulunur, köklü ve modüler bir yapı gerekir).
 
-## Beş modül (kullanıcı onayladı, 2026-12-18)
+## Yedi modül (kullanıcı onayladı, 2026-12-18)
 
-Kimlikler değişmez. A7.2 "kartlar"dan "fihrist"e genişledi, A7.12 bulma hattı yeni.
+Kimlikler değişmez. A7.2 "kartlar"dan "fihrist"e genişledi, A7.12 bulma hattı, A7.13 veri güvencesi, A7.14 cevap
+tarafı yeni. İlk beşi bulma ve alıntı güvencesini çözer, son ikisi dürüst değerlendirmede görülen açıklardan çıktı
+(aşağıda "Dürüst değerlendirme").
 
 | Modül | Kimlikler | Özü |
 |---|---|---|
@@ -60,6 +62,8 @@ Kimlikler değişmez. A7.2 "kartlar"dan "fihrist"e genişledi, A7.12 bulma hatt�
 | Bulma hattı | A7.12 (içinde A7.11, A7.4, A7.3) | Anlama › toplama › eleme › okuma |
 | Güvence | A7.6, A7.7 | Kaynakta sıfır hata |
 | Genişlik | A7.1, A7.10, A7.5, A7.8 | Yüzlerce kaynak, model karışmadan |
+| Veri güvencesi | A7.13 | Kütüphanenin kendisinin doğruluğu, kaynak başına güven derecesi |
+| Cevap tarafı | A7.14 | Okuyucu profili, süre bütçesi, dil |
 
 Bakım: A7.9 kural kaydı.
 
@@ -95,6 +99,17 @@ Bütün modüllerin karşılaştırılacağı zemin. Ölçü kullanıcının yan
   katmanı.
 - **Tek ölçü düzeneği:** bugünkü altı değerlendirme aracı (`golden`, `search_eval`, `tool_snapshot`, `okuma_olc`,
   `hadis_eval`, B16 turları) tek soru biçimi ve tek koşucuda birleşir.
+- **Gerçek soruların sesi: kullanıcının kendi hesapları** (kullanıcının kararı, 2026-12-18). Yapay setler gerçek
+  sorulardan kolaydır, gerçek kayıplar gerçek sorularda olur. Gerçek soruları kullanıcı kendisi sorar. Altyapı:
+  kullanıcının hesaplarından (`RAPOR_HARIC`, S29) sorulan sorular soru, cevap ve bütün ayrıntılarıyla (araç
+  çağrıları ve sonuçları, okunan yerler, bulma hattının aşamaları ve kayıpları, süre, maliyet, doğrulama) kendiliğinden
+  incelemeye gelir. Okuyucuların konuşmaları okunmaz, değişmez. Kullanıcının hesapsız soruları ayrılamaz: incelenecek
+  sorular hesaplı sorulur. Gizliliği koruyan öbür iki yol (okuyuculardan içeriksiz kayıp sayıları, okuyucunun izniyle
+  soru paylaşımı) **şimdilik yok** (kullanıcının kararı, 2026-12-18).
+- **Ehil okuyucular:** yüzlerce kaynak ve ihtisas isteyen alanlarda (fıkıh, hadis) tek kişinin okuması darboğaz.
+  Bir mezhebin görüşünün yanlış aktarılmasını ancak ehli görür. Alan başına davetli okuyucular ölçüye katılır (davet
+  altyapısı lab'da). Bu dondurulan denetçi ve heyet akışı değildir: bağ kurmazlar, ölçüye katılırlar. Ne zaman ve
+  kimle: kullanıcının kararı.
 - **İlk somut iş** (kullanıcı onayladı): paralel metinler ve yeniden ifade setleriyle bugünkü aramanın fotoğrafı,
   kayıp muhasebesiyle birlikte.
 
@@ -199,6 +214,33 @@ bak" sinyaline çevirir. Eşik A7.0'ın setleriyle ayarlanır.
   yerel ya da uzak olması taşıma ayrıntısı. Bugün sohbet Risale'yi süreç içinde, öbür kütüphaneleri MCP üzerinden HTTP
   ile okuyor, MCP araçları `library.py`'nin üstünde ayrı katman. Bulma hattı bu çekirdeğin üstünde durur.
 
+### 6. Veri güvencesi: A7.13
+
+Sıfır kaynak hatası yalnız cevaba değil kütüphanenin kendisine bağlı. Bazı kaynak hataları veriden gelir: yanlış
+ayrıştırılmış başlık (cümle yanlış bölüme düşer, adres yanlış olur), yanlış bağlanmış hâşiye, kaynağın dizgi hatası,
+yanlış yazar ya da katman bilgisi, mecmua eşleme hatası. Risale'de bunlar aylar içinde elle denetlendi (taksimat
+kontrol arayüzü, kimlik manifestosu, testler). Yüzlerce kaynakta elle denetim imkânsız.
+
+- **Kaynak başına otomatik denetimler:** başlık ağacının tutarlılığı, boş ya da aşırı uzun birimler, dil karışması,
+  baskının içindekileriyle ve sayılarıyla karşılaştırma, yazar ve katman bilgisinin tutarlılığı. Kaynak paketi
+  (A7.10) denetimlerini kendisi getirir.
+- **Güven derecesi:** her kaynağın (gerekirse bölümün) araçlarda görünen derecesi: elle denetlenmiş, otomatik
+  denetlenmiş, denetlenmemiş. Model ve okuyucu bunu bilir. Ortak biçime (A7.1) baştan alan olarak girer.
+
+### 7. Cevap tarafı: A7.14
+
+A7'nin ilk beş modülü neyi bulacağımızı çözer, kime nasıl yazacağımızı değil.
+
+- **Okuyucu profili:** İslâm'ı öğrenmek isteyen, günlük fıkıh soran, araştırmacı. Öğrenene Arapça terimlerle dolu
+  cevap, araştırmacıya özet yetmez. Profil anlama aşamasının (A7.12) çıktısına girer, cevabın biçimi ona göre
+  (bugünkü Özlü · Ayrıntılı ve modlar bunun bir kısmı).
+- **Süre bütçesi:** "Günlük fıkıh soran cevabını hemen almalı" (vizyon), bugünkü ≈68 sn "hemen" değil. Soru türüne
+  göre bütçe: **hızlı yol** (az yol, okuyucu yok, kısa cevap) ve **derin yol** (araştırmacı). Anlama aşaması seçer.
+  Mimari karar, sonradan eklemek zor: hattın iskeletiyle birlikte.
+- **Dil:** cevap okuyucunun dilinde. İngilizce soran birine Risale'yi Türkçe alıntılamak yetmez: izinli yayımlanmış
+  tercüme (risaleoku'nun öbür dillerdeki kitapları, "Sonra") ya da damgalı yapay zekâ tercümesi. Hangi dilde hangi
+  tercümenin bulunduğu veriden gelir.
+
 ### Bakım
 
 - **A7.9 Kural kaydı.** Talimat kuralları tek kaynaktan, yüze göre derlenir (MCP talimatı, sohbet, eklentinin
@@ -224,6 +266,26 @@ bak" sinyaline çevirir. Eşik A7.0'ın setleriyle ayarlanır.
   tanımları ve `tool_snapshot` değişir, dizin listelemeleri yeniden incelemeye girebilir (A5.6'daki not).
 - **Dürüst sınır:** var olanı kaçırmamak tam garanti edilemez, yokluk ispat edilemez. Garanti edilebilen: bulma oranı
   her soru türü için ölçülür ve yükseltilir, cevap nerelere bakıldığını söyler ("şu raflara baktım, bulamadım").
+
+## Dürüst değerlendirme (2026-12-18)
+
+Vizyondaki hedeflere göre ilk beş modül:
+
+| Hedef | A7'den sonra | Kalan açık |
+|---|---|---|
+| Var olanı doğru göstermek | Alıntı düzeyinde büyük ölçüde yapısal | "Aynı söz" ile "yakın kaynağı" ayrımı bir hüküm. Verinin kendi doğruluğu (A7.13) |
+| Var olanı kaçırmamak | Teoride çok daha iyi, ilk kez ölçülebilir | Garanti yok, yapay setler gerçek sorulardan kolay (kullanıcının kendi soruları) |
+| Yüzlerce kaynakta model karışmasın | Yapısal olarak evet | Karışıklık modelden hatta taşınır (aşağıda) |
+| Her soru, her dil, üç okuyucu | Neredeyse dokunmuyor | A7.14 |
+| "Kütüphanenin arayüzü" hissi | Veriyi verir (nerelere bakıldı) | Görünüm ayrı iş (S30 ve sohbet) |
+
+**Hattın kendi karmaşıklığı:** yollar, kotalar, eşikler her yeni kaynakla yeniden ayar isteyebilir. Çaresi: her
+kaynak paketiyle kendi fihristini ve test maddelerini getirir, kayıp muhasebesi her kaynak eklenişinde kendiliğinden
+koşar. Yeni kaynak kapısı (A7.5) yalnız ölçü değil, otomatik gerileme testidir.
+
+**Şimdi, hat kurulurken baştan girecekler** (sonradan eklemek pahalı): güven derecesi ortak biçime (A7.1, A7.13),
+süre bütçesi ve okuyucu profili anlama aşamasının çıktısına (A7.12, A7.14), kayıp muhasebesinin kayıt noktaları
+hattın her aşamasına (A7.0).
 
 ## Arızalar ve neyin engellediği
 
@@ -273,22 +335,23 @@ bulunuyor, sıralamada gömülüyor.
 1. A7.0: kayıp muhasebesi bugünkü sisteme, paralel metinler ve yeniden ifade setleriyle aramanın fotoğrafı.
 2. Fotoğrafa göre: bulma hattının iskeleti (anlama, toplama, eleme, okuma) bugünkü yollarla, sonra yollar ve fihrist
    teker teker, her biri katkısını sayıyla göstererek.
-3. A7.6, A7.7, A7.1, A7.10, A7.5, A7.8, A7.9 kendi ölçüleriyle, bağımlılıklarına göre (aşağıda).
+3. A7.6, A7.7, A7.1, A7.10, A7.5, A7.8, A7.9, A7.13, A7.14 kendi ölçüleriyle, bağımlılıklarına göre (aşağıda).
+   Kullanıcının kendi hesaplarının inceleme altyapısı erken gelir: gerçek sorular ilk fotoğraftan itibaren ölçüye
+   girer.
 
 ## Bağımlılık
 
 A7.0 önce. A7.12'nin iskeleti A7.0'ın kayıp muhasebesine dayanır. A7.2 (fihrist) ve A7.11'in yolları A7.12'ye takılır.
 A7.4 A7.12'nin eleme aşamasıdır, A7.3 derine inme araçlarıdır. A7.6 bağımsız başlayabilir. A7.5 A7.1'e dayanır. A7.7
 A7.1 ile birlikte gider. A7.8 A7.12'den önce iyi olur. A7.10 A7.1 ve A7.5'in altyapısı. S30'un API'si A7.6 ve A7.8'e
-dayanır.
+dayanır. A7.13'ün güven derecesi A7.1 ile, denetimleri A7.10 ile gider. A7.14'ün profili ve süre bütçesi A7.12'nin
+anlama aşamasıyla gider.
 
 ## Vizyonun A7 dışında kalan parçaları (kimlik almadı)
 
 - **Kaynak edinme:** yüzlerce kitap. Hangisinin önce geleceğine A7.0'ın kaçırma ölçüsü yol gösterir. Her yeni kaynak
   için önce izin.
-- **Üç okuyucu:** öğrenen, günlük fıkıh soran, araştırmacı. Bugünkü Özlü · Ayrıntılı seçimi ve modlar bunun bir
-  kısmı.
-- **Her dil:** cevap okuyucunun dilinde. Öbür dillerdeki Risale tercümeleri ("Sonra") bunun bir ayağı.
+- **Öbür dillerdeki Risale tercümeleri** ("Sonra"): A7.14'ün dil ayağı onlara dayanır.
 - **"Kütüphanenin arayüzü" hissi:** cevapta hangi raflara bakıldığı, ne bulunduğu ve ne bulunamadığı görünür (bulma
   hattı bu bilgiyi verir). S30'un ekranları da buna göre.
 - **Doğrudan kaynağın önemi:** tanıtımın ana sözü.
@@ -298,5 +361,4 @@ dayanır.
 - A7.3'ün araçları ve MCP'ye ne zaman gideceği, bulma hattının MCP'de araç olup olmayacağı.
 - Fihristi ve eleme okuyucusunu hangi modelin yapacağı.
 - Okuyucu doğrudan bir çalışmayı sorarsa A7.5'in kapısı nasıl işler.
-- Gerçek kullanımda "bulunamadı"ların sayılması: konuşmalar ekip tarafından okunmuyor. Bulunamayan sözün kendisini
-  saklamak sorunun içeriğini saklamak demek: kullanıcının kararı ve gizlilik sayfaları gerekir.
+- Ehil okuyucuların ne zaman ve kimle ölçüye katılacağı.
