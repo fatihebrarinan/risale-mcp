@@ -46,7 +46,7 @@ durur, `KAYIT.md`'deki geçmiş onlarla okunur.
 | **D** | Deneme ve araştırma |
 | **B** | Bakım: kontrol ve küçük açıklar |
 
-Son verilen kimlikler: E10, S29, A6, D18, B22 (yeni iş bir sonrakini alır).
+Son verilen kimlikler: E10, S30, A7, D18, B22 (yeni iş bir sonrakini alır).
 
 ## Sıradaki
 
@@ -57,13 +57,51 @@ Sıra kullanıcının kararıdır. Sıranın ve "Sıradaki"nin tarihli geçmiş 
 süren**. Biten adım buraya yazılmaz ("Son adım", "Önceki adım" yok): `KAYIT.md` › "Biten işler"e tek satır, ayrıntısı da `KAYIT.md`'ye.
 Haber ve kararlar ilgili işin maddesine ya da "Bekleyen"e yazılır. `tests/test_planlar.py` denetler. Eski notlar
 `KAYIT.md` › "Sıradaki'nin notları".
-- **Şu an:** S29 kapandı (2026-12-17). Önde iş yok, E8 "Sonra"da.
+- **Şu an:** A7 (kaynak havuzunun mimarisi): plan taslağı yazıldı, kullanıcıyla tartışılıyor, son hâli verilmedi.
 - **Kullanıcıdan beklenen:** Instagram profil resmi hesaba yüklenir (`packaging/sosyal/profil-1080.png`, S28.6).
 - **Tarihli hatırlatmalar:** yok.
 - **Kendi kendine süren:** yok.
 
 | Sıra | Kimlik | İş | Eski adı |
 |---:|---|---|---|
+| 1 | A7 | Kaynak havuzunun mimarisi: kaynak çoğaldıkça modelin kafası karışmasın (taslak, tartışılıyor) | |
+
+**A7. Kaynak havuzunun mimarisi** (kullanıcının kararı, 2026-12-18: önde. **Taslak: son hâli verilmedi, tartışma
+sürüyor.**) Âyinedâr'ı ayıran şey cevabın doğrudan kaynaktan gelmesi, kaynak havuzunu büyütmek de büyük kazanç. Ama
+kaynak, kaynaklar hakkındaki çalışmalar ve kitaplar eklendikçe modelin kafası hiçbir şekilde karışmamalı. Bugün her
+kütüphane modele kendi araçlarını önekle getiriyor, aday listeleri tek listede yarışıyor (günümüz Türkçesi eski dilli
+asıl metnin önüne geçer), bağlam dolar. İlke: **model kaynak seçmez, ihtiyacını söyler.** Havuz büyürken modelin
+gördüğü şey (araç sayısı, aday sayısı, bağlamın boyu) büyümez. Bağlar (âyet, hadis) taşıyıcı değildir, soruların
+azında işe yarar (kullanıcı). Köklü değişikliğe açık (kullanıcı). **Düzen:** modüller birbirinden olabildiğince
+bağımsızdır, her biri tek başına denenir, tek başına değer verir, kendi ölçüsüyle girer ya da bırakılır.
+- A7.0 **Ölçü zemini** (önce): bütün modüllerin karşılaştırılacağı sabit soru seti (B16 turları ve altın sorulardan,
+  soru türlerine yayılmış) ve bugünkü sohbetin cevapları, maliyeti, süresi (ayrıntılı cevap ≈68 sn), araç çağrısı
+  sayısı. "Kafa karışıklığı" ayrıca ölçülür: yanlış araç ya da kütüphane, okunmadan dayanılan yer, gereksiz çağrı.
+  Ölçü kullanıcının yan yana okumasıdır, sayılar yardımcıdır.
+- A7.1 **Ortak biçim:** her kaynak, türü ne olursa olsun, aynı arayüze uyar: birim ve kalıcı adres (cümle, parça,
+  rivayet, âyet), üst düğüm zinciri (koleksiyon › raf › eser › bölüm › birim), sahibi, dili, çağı, rolü. Yeni kaynak =
+  bağdaştırıcı + kart. İlk adımı veriye dokunmayan bir yüz (`library.py` ve kütüphanelerin üstünde), kimlikler
+  değişmez.
+- A7.2 **Kartlar:** her raf, eser ve bölüm için kurulumda bir kez üretilen kısa tanıtım (neyi işler, hangi kavramlar,
+  hangi sorulara cevap olabilir). Yalnız bulmak içindir: metin diye gösterilmez, alıntılanmaz, atıf almaz, model
+  damgalı. Arama önce bölümü bulur, sonra cümleye iner. Ölçüsü `search_eval` ve A7.0. Bugünkü araçlarla da denenebilir
+  (`semantic_search`'ün `sections` çıktısı).
+- A7.3 **Az ve sabit araç:** model kaynak sayısından bağımsız hep aynı birkaç aracı görür (konuşulan: katalog, ara,
+  oku, ilgili, atıf). Kaynak araç değil, katalogda raf olur. Önce sohbette denenir. MCP tarafı ayrı karar: araç
+  yüzeyi değişirse eklentilerin talimatları, ChatGPT tanımları ve `tool_snapshot` değişir, dizin listelemeleri yeniden
+  incelemeye girebilir (A5.6'daki not).
+- A7.4 **Ana model ve işçiler** (koşullu, en son; kullanıcı soğuk bakıyor): ana model rollerle bir araştırma planı
+  yapar, işçiler kendi bağlamlarında arar ve okur, özet değil doğrulanmış kanıt paketi döner (kimlik, tam alıntı, bir
+  satır gerekçe; `cite` ile denetlenmeyen düşer). Kötü kurulursa süre ve maliyet katlanır, iyi kurulursa azalabilir
+  (ana modelin bağlamı kısalır, işçiler paralel ve ucuz modelle). **Şart:** süre ve maliyet bugünkünü geçmez. Basit
+  soruda işçi yok, işçi sayısı ve çağrısı sınırlı. Önce 15–20 soruluk prototip, A7.0 ile.
+- A7.5 **Yeni kaynak kapısı ve çalışmalar:** yeni kaynak önce kapalı gelir, yalnız adıyla çağrılınca açılır,
+  varsayılana A7.0 düşmezse girer. Kaynaklar hakkındaki çalışmalar ayrı rol ("çalışma"): asıl metnin önüne geçmez,
+  dipnotlarındaki göndermeler mekanik olarak bağa dönebilir.
+- **Bağımlılık:** A7.0 önce. A7.1, A7.2, A7.3 birbirinden bağımsız başlayabilir. A7.4 A7.3'ün araçlarına dayanır,
+  A7.2'den güç alır. A7.5 A7.1'e dayanır.
+- **Açık sorular:** modüllerin sırası, A7.3'ün araçları ve MCP'ye ne zaman gideceği, A7.4'ün yapılıp yapılmayacağı,
+  kartları hangi modelin üreteceği.
 
 
 ## Bekleyen (başkasının cevabı)
@@ -82,6 +120,26 @@ kaynağı (A2'nin ön şartı değil).
 
 "Sonra" 2026-11-22'de baştan gözden geçirildi (kullanıcının kararı: her iş tek tek; sıraya girenler "Sıradaki"nde,
 fikir olanlar "Fikirler"de, gereği kalmayanlar "Dondurulan"da). Kalanlar:
+
+- S30 **Telefon uygulaması (Play Store)** (kullanıcının kararı, 2026-12-18: "Sonra"nın başında, önce A7). İnsanlar
+  Âyinedâr'ı Play Store'da arıyor, bulamayınca "öyle bir uygulama yok" diyor. Dindar çevre web uygulamasına aşina
+  değil, telefon uygulamalarını seviyor (yüzlerce ezan vakti, vecize, Risale okuma uygulaması). Ana ekrana ekleme
+  (PWA, S13.15.4) yetmiyor. İstenen web sayfasını telefona taşımak (TWA) değil, sağlam, akıcı, kullanıcı dostu gerçek
+  bir uygulama. Bu, 2026-11-25'in "mağaza ancak PWA yetmezse, ince kabukla" kararının yerine geçer.
+  **Konuşulan yol (karar değil):** React Native ve Expo (TypeScript): yerel bileşenler, harekeli Arapçayı telefonun
+  kendi yazı motoru dizer, tek koddan önce Android, sonra iOS, ekran hatası mağaza beklemeden düzelir.
+  **Sunucu:** sohbetin API'si (`api/sor`, `api/konusmalar`, `api/metin`, `api/paylas`, `api/paylasim/bildir`, `hesap`)
+  uygulamanın da arka yüzü olur. Gerekenler: sürümlü ve geriye uyumlu API (mağazadaki eski sürümler aylarca yaşar),
+  uygulamaya uygun giriş (telefonun Google girişi, oturum anahtarı), cevabın yerel çizimi (alıntı, Arapça, [1],
+  Kaynaklar, kaynağa dokununca bağlamıyla okuma). A7 araç yüzeyini ve cevabın biçimini değiştirebilir, API ondan sonra
+  kesinleşir.
+  **İlk sürüm:** soru ve cevap (Özlü · Ayrıntılı), kaynaktan bağlamla okuma, geçmiş, paylaşım, karanlık mod, yazı
+  boyutu, hesapsız soru, giriş ve hesap silme. **Sonraki sürümler:** çevrimdışı külliyat (metni uygulamada dağıtmak:
+  önce e-Risale ve risaleoku'ya haber), bildirim, widget, iOS (yıllık 99 $).
+  **Play Store şartları** (başlarken yeniden bakılır): bir kerelik 25 $ ve kimlik doğrulaması, yeni kişisel hesapta en
+  az 12 kişiyle 14 gün kapalı test, yapay zekâ cevabını uygulama içinden bildirme, hesabı uygulamadan ve web'den
+  silme, veri güvenliği formu, her yıl hedef Android sürümü. Mağazadaki ad sonradan zor değişir (ad ve alan adı
+  kesinleşti: Âyinedâr). Gizlilik sayfaları uygulamaya göre güncellenir.
 
 - **Risale sayfasının İngilizce örnek konuşması** (S13.20'den, 2026-12-13): genel sayfanınki yayında.
   `ornek-konusma-en.json` yalnız `SOHBET_GENEL` kapanırsa gerekir: `sohbet ornek --dil en --soru …`.
@@ -197,13 +255,6 @@ fikir olanlar "Fikirler"de, gereği kalmayanlar "Dondurulan"da). Kalanlar:
   Yeni sürümler seyrek, şimdilik bırakıldı. Çözüm yolu: notun sürümü ve seçicisiyle (`secici`) yeni sürümde en yakın
   paragrafı bulup notu orada "önceki sürüme yazılmıştı" diye göstermek. (Söz paragrafta bulunamazsa not paragrafın
   altında açık durur, "bu sürümde bulunamadı" der: bu yapıldı.)
-- **Telefon uygulaması: Android ve iOS** (kullanıcının kararı, 2026-11-25: S13.15'ten sonra, koşullu ve iki basamaklı).
-  Ad ve alan adı kesinleşti, PWA (ana ekrana eklenen web uygulaması; mağaza ve ayrı kod yok) S13.15.4'te yapıldı; birkaç hafta
-  ölçülür (kaç kişi ekledi). Mağaza uygulaması ancak PWA yetmezse (iOS'ta ekleyemeyenler, bildirim isteği, mağazada
-  görünmek): önce Android (aynı sayfa ince kabukla, TWA; Play Store bir kerelik 25 $, alan adı doğrulaması), iOS en
-  son ve gerekirse (yıllık 99 $; Apple web sarmalayan uygulamayı "asgari işlev" kuralıyla sık reddeder, kabul için
-  bildirim ya da çevrimdışı okuma gibi yerel bir şey gerekir: gerçek geliştirme ve bakım). Mağazadaki ad sonradan zor
-  değişir: ad ve alan adı önce kesinleşir.
 - **Öbür dillerdeki tercümeler** (kullanıcının kararı, 2026-11-23: E8'in Arapça hattı oturduktan sonra, aynı yoldan):
   risaleoku'nun "Other Languages" rafı izne dahil. Tam ya da büyük takımlar: Almanca (14 kitap), İngilizce (11),
   İspanyolca (33), Rusça (20), Urduca (15), Özbekçe (≈97, iki alfabe), Macarca (15); öbürleri küçük kitaplar
