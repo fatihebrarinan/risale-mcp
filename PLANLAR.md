@@ -46,7 +46,7 @@ durur, `KAYIT.md`'deki geçmiş onlarla okunur.
 | **D** | Deneme ve araştırma |
 | **B** | Bakım: kontrol ve küçük açıklar |
 
-Son verilen kimlikler: E10, S28, A6, D18, B22 (yeni iş bir sonrakini alır).
+Son verilen kimlikler: E10, S29, A6, D18, B22 (yeni iş bir sonrakini alır).
 
 ## Sıradaki
 
