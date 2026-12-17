@@ -57,21 +57,14 @@ Sıra kullanıcının kararıdır. Sıranın ve "Sıradaki"nin tarihli geçmiş 
 süren**. Biten adım buraya yazılmaz ("Son adım", "Önceki adım" yok): `KAYIT.md` › "Biten işler"e tek satır, ayrıntısı da `KAYIT.md`'ye.
 Haber ve kararlar ilgili işin maddesine ya da "Bekleyen"e yazılır. `tests/test_planlar.py` denetler. Eski notlar
 `KAYIT.md` › "Sıradaki'nin notları".
-- **Şu an:** S29 sabah kullanım raporu: kod ve testler hazır (`worktree-s29-kullanim-raporu`), yayın ve tefsir
-  makinesinin rapor anahtarları kaldı.
+- **Şu an:** S29 kapandı (2026-12-17). Önde iş yok, E8 "Sonra"da.
 - **Kullanıcıdan beklenen:** Instagram profil resmi hesaba yüklenir (`packaging/sosyal/profil-1080.png`, S28.6).
 - **Tarihli hatırlatmalar:** yok.
 - **Kendi kendine süren:** yok.
 
 | Sıra | Kimlik | İş | Eski adı |
 |---:|---|---|---|
-| 1 | S29 | Sabah kullanım raporu (e-posta) | |
 
-**S29. Sabah kullanım raporu** (kullanıcının kararı, 2026-12-17): her sabah 08.00'de dünün ve son 7 günün sayıları
-kullanıcıya e-postayla (sohbet, siteler, dört eklenti). Kullanıcının iki hesabı okuyucu sayılarına girmez, ayrı
-sütunda sayılır (`RAPOR_HARIC`, `.env.sunucu`). Yeni veri saklanmaz, soru ve cevap girmez. Eklentilerde kendi
-kullanımını ayıran gizli adres şimdilik yok (kullanıcının kararı). Ayrıntı `kullanim_raporu.py` başında. Kalan:
-yayın (`risale-kod`, `tefsir-kod`, `klasik-kod`), tefsir ve klasik için `rapor` anahtarı, `.env.sunucu`'ya `RAPOR_*`.
 
 ## Bekleyen (başkasının cevabı)
 

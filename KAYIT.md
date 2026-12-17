@@ -10,6 +10,8 @@ gelir. Gündemden çıkan yön kararları "Yönün eski kararları"nda, fikirler
 Biten her iş aynı değişiklikte buraya tek satır iner, en yeni üstte; ayrıntısı aşağıda ("Kimlikli işler")
 ya da belgesindedir. 2026-12-14'e kadar `PLANLAR.md`'nin "Biten" bölümüydü (kullanıcının kararı).
 
+- S29 Sabah kullanım raporu (2026-12-17, yayında `f5357a0`): her sabah 08.00'de dünün ve son 7 günün sayıları
+  kullanıcıya e-postayla, kullanıcının iki hesabı ayrı. Ayrıntı `KAYIT.md` › S29.
 - S28.11 Sohbette rehberin düğmesi ve eski Safari (2026-12-14, yayında `a56b529`): rehber ilk sorudan önce, üst şeritte
   Kaynaklar'ın yanında "Nasıl kullanılır?" düğmesiyle. Safari 15.4'ten eskisinde bozulan arayüz (`<dialog>`, `dvh`,
   `color-mix` yedekleri). Ayrıntı `KAYIT.md` › S28.11.
@@ -6364,6 +6366,15 @@ eserlik bir küme, 90 değil. Abduh ve Menâr kaynak alınmaz (`catalog/excluded
   `docs/yenilikler/2026-11-13-klasik-eserler.md` (iki örnek soru eklentide denendi).
 
 Biten kimlikli işin ayrıntısı "Sıradaki"den buraya taşınır (tek satırı yukarıda, "Biten işler"de).
+
+**S29: sabah kullanım raporu** (2026-12-17; yayında `f5357a0`, `yayin.sh risale-kod tefsir-kod klasik-kod`, araç
+çıktısında fark yok). Kullanıcı Âyinedâr'ın kullanımını her seferinde sormadan görmek istedi (kullanıcının kararı:
+sabah e-postası, hesapları ayrı, eklentilerde kendi kullanımını ayıran gizli adres şimdilik yok). `kullanim_raporu.py`
+sohbet, siteler ve dört eklentinin sayılarını toplar, ana makinedeki `risale-rapor.timer` 08.00'de (Europe/Istanbul)
+protonmail adresine gönderir. Tefsir ve klasik sayıları tefsir makinesinden Tailscale üzerinden
+`/kullanim/<anahtar>` ile (`rapor` adlı iç erişim anahtarları, `/mcp`'yi açmaz). Ayarlar `.env.sunucu`'da (`RAPOR_*`).
+İlk raporun bulgusu: kullanıcının hesapları ayrılınca hesaplı okuyucu günde ≈1, son 7 günün 84 sorusunun 27'si
+kullanıcının, okuyucularınkinin 33/57'si hesapsız. Deneme e-postası gönderildi.
 
 **S1. Yenilikler sayfası.** Sitede tarihli kısa yazılar (ilki: hadis ve tefsir bağdaştırıcıları), her yazının
 sonunda WhatsApp'a kopyalanacak metin; paylaşılınca önizleme çıksın diye bütün sayfalara Open Graph etiketleri.
