@@ -19,6 +19,13 @@ Projenin bütün planları, sırası, bekleyen ve dondurulan işleri bu belgeded
 Projenin gidişatı üzerine güncel kararlar. Geçersiz olan ya da bir işe inen karar tarihiyle `KAYIT.md` ›
 "Yönün eski kararları"na taşınır (kullanıcının kararı, 2026-12-14).
 
+**Âyinedâr bu alanın standardı olmalı** (kullanıcının vizyonu, 2026-12-18; ayrıntı ve kullanıcının sözü
+`docs/a7-kaynak-havuzu-plani.md` › Vizyon). Arkada yüzlerce kitaplık bir kütüphane, sohbet onun arayüzü. Herhangi bir
+dinî soru, herhangi bir dilde: cevabı hemen veremese bile okuyana bir şey katan bir cevap. Üç okuyucu: İslâm'ı
+öğrenmek isteyen, günlük fıkıh sorusu soran, ciddi araştırma yapan. Bilgiyi doğrudan kaynaktan almanın önemi
+vurgulanır. **Kaynak konusunda sıfır hata:** varsa doğru gösterilir, yoksa "bulamadım" denir. Var olanı kaçırmak da
+kaynak hatasıdır. Modelin kendi hatası sıfırlanamaz, azaltılır. İlk iş A7.
+
 **Öne erişilebilirlik ve tanıtım** (kullanıcının kararı, 2026-12-11). B20'nin ilk iki turunda ciddi hata
 çıkmadı, kullanıcının kendi soruları (fıkıh dahil) iyi cevaplandı. Cevapların geliştirilmesi arka plana alınır, öne
 okuyucuya ulaşmak geçer: kullanıcı sayısı çok az (son 30 günde 27 kullanıcı, soru sormuş 25 hesabın 19'u yalnız bir
@@ -67,71 +74,17 @@ Haber ve kararlar ilgili işin maddesine ya da "Bekleyen"e yazılır. `tests/tes
 | 1 | A7 | Kaynak havuzunun mimarisi: kaynak çoğaldıkça modelin kafası karışmasın (taslak, tartışılıyor) | |
 
 **A7. Kaynak havuzunun mimarisi** (kullanıcının kararı, 2026-12-18: önde. **Taslak: son hâli verilmedi, tartışma
-sürüyor.**) Âyinedâr'ı ayıran şey cevabın doğrudan kaynaktan gelmesi, kaynak havuzunu büyütmek de büyük kazanç. Ama
-kaynak, kaynaklar hakkındaki çalışmalar ve kitaplar eklendikçe modelin kafası hiçbir şekilde karışmamalı. Bugün her
-kütüphane modele kendi araçlarını önekle getiriyor, aday listeleri tek listede yarışıyor (günümüz Türkçesi eski dilli
-asıl metnin önüne geçer), bağlam dolar. İlke: **model kaynak seçmez, ihtiyacını söyler.** Havuz büyürken modelin
-gördüğü şey (araç sayısı, aday sayısı, bağlamın boyu) büyümez. Bağlar (âyet, hadis) taşıyıcı değildir, soruların
-azında işe yarar (kullanıcı). Köklü değişikliğe açık (kullanıcı). **Düzen:** modüller birbirinden olabildiğince
-bağımsızdır, her biri tek başına denenir, tek başına değer verir, kendi ölçüsüyle girer ya da bırakılır.
-**Arızalar ve neyin engellediği** (2026-12-18): yanlış araç ya da kütüphane (A7.3, yapısal), kalabalık: ikincil ya da
-ilgisiz aday asıl metni iter (katman kotası yapısal, kartlar yalnız olasılığı azaltır), bağlam taşması (işçiler ve
-bütçe, yapısal), **göz boyanması**: akıcı ikincil açıklama metnin yerine geçer ya da müellife mal edilir (yazma anında
-olur, arama modülleri engellemez: A7.5'in kapısı ve A7.6), ezber: alıntısız iddia (hiçbir modül tam engellemez).
-- A7.0 **Ölçü zemini** (önce): bütün modüllerin karşılaştırılacağı sabit soru seti (B16 turları ve altın sorulardan,
-  soru türlerine yayılmış) ve bugünkü sohbetin cevapları, maliyeti, süresi (ayrıntılı cevap ≈68 sn), araç çağrısı
-  sayısı. "Kafa karışıklığı" ayrıca ölçülür: yanlış araç ya da kütüphane, okunmadan dayanılan yer, gereksiz çağrı.
-  Ölçü kullanıcının yan yana okumasıdır, sayılar yardımcıdır. "Kafası karışmıyor"un ölçülebilir tanımı iki test:
-  **gürültü testi** (havuza soruyla ilgisiz ya da ikincil gerçek metinler eklenir, cevabın dayandığı asıl yerler
-  değişmemeli) ve **tuzak soruları** (ikincil bir kaynağın cazip, hazır cevabı olan sorular: asıl metin yine önde mi,
-  ikincil olan müellife mal ediliyor mu). **Tek ölçü düzeneği:** bugünkü altı değerlendirme aracı (`golden`,
-  `search_eval`, `tool_snapshot`, `okuma_olc`, `hadis_eval`, B16 turları) tek soru biçimi ve tek koşucuda birleşir.
-- A7.1 **Ortak biçim:** her kaynak, türü ne olursa olsun, aynı arayüze uyar: birim ve kalıcı adres (cümle, parça,
-  rivayet, âyet), üst düğüm zinciri (koleksiyon › raf › eser › bölüm › birim), sahibi, dili, çağı, rolü. Yeni kaynak =
-  bağdaştırıcı + kart. İlk adımı veriye dokunmayan bir yüz (`library.py` ve kütüphanelerin üstünde), kimlikler
-  değişmez.
-- A7.2 **Kartlar:** her raf, eser ve bölüm için kurulumda bir kez üretilen kısa tanıtım (neyi işler, hangi kavramlar,
-  hangi sorulara cevap olabilir). Yalnız bulmak içindir: metin diye gösterilmez, alıntılanmaz, atıf almaz, model
-  damgalı. Arama önce bölümü bulur, sonra cümleye iner. Ölçüsü `search_eval` ve A7.0. Bugünkü araçlarla da denenebilir
-  (`semantic_search`'ün `sections` çıktısı).
-- A7.3 **Az ve sabit araç:** model kaynak sayısından bağımsız hep aynı birkaç aracı görür (konuşulan: katalog, ara,
-  oku, ilgili, atıf). Kaynak araç değil, katalogda raf olur. Önce sohbette denenir. MCP tarafı ayrı karar: araç
-  yüzeyi değişirse eklentilerin talimatları, ChatGPT tanımları ve `tool_snapshot` değişir, dizin listelemeleri yeniden
-  incelemeye girebilir (A5.6'daki not).
-- A7.4 **Ana model ve işçiler** (koşullu, en son; kullanıcı soğuk bakıyor): ana model rollerle bir araştırma planı
-  yapar, işçiler kendi bağlamlarında arar ve okur, özet değil doğrulanmış kanıt paketi döner (kimlik, tam alıntı, bir
-  satır gerekçe; `cite` ile denetlenmeyen düşer). Kötü kurulursa süre ve maliyet katlanır, iyi kurulursa azalabilir
-  (ana modelin bağlamı kısalır, işçiler paralel ve ucuz modelle). **Şart:** süre ve maliyet bugünkünü geçmez. Basit
-  soruda işçi yok, işçi sayısı ve çağrısı sınırlı. Önce 15–20 soruluk prototip, A7.0 ile. **Program işçi de
-  denenir** (kullanıcının kararı, 2026-12-18): işçinin model olması gerekmez. Araştırma adımlarının çoğu (bir âyeti
-  işleyen birimleri getirmek, bir kavramın geçtiği bölümleri kartlarla süzmek) model çağırmayan programdır, model işçi
-  yalnız hüküm gereken yerde (okumak, elemek). Prototip ikisini yan yana ölçer.
-- A7.5 **Yeni kaynak kapısı ve çalışmalar:** yeni kaynak önce kapalı gelir, yalnız adıyla çağrılınca açılır,
-  varsayılana A7.0 düşmezse girer. Kaynaklar hakkındaki çalışmalar ayrı rol ("çalışma"): asıl metnin önüne geçmez,
-  dipnotlarındaki göndermeler mekanik olarak bağa dönebilir. **İkincil kaynağa yalnız asıl metnin adresinden
-  ulaşılır** (kullanıcının kararı, 2026-12-18): model bir metnin aslını okumadan o metinle ilgili yazılmış bir
-  makaleye, şerhe ya da çalışmaya erişemez. Çalışma serbest arama sonucu olarak gelmez, okunmuş bir asıl yere bağlı
-  gelir (okuyucu doğrudan çalışmayı sorarsa ayrı durum, açık soru).
-- A7.6 **Yapılı cevap** (tartışılıyor): model düz metin değil bloklar yazar (alıntı: kimlik ve sınırları, kendi
-  sözü, şu metnin tercümesi). Alıntının metnini veritabanı koyar, sahibini veri yazar, Kaynaklar'ı sistem kurar.
-  Bugün `sohbet.py`'nin ≈1500 satırı (569–2106) yazılmış cevabı sonradan denetliyor ve onarıyor. Yalnız sohbet ve
-  uygulama için (MCP'de cevabı istemcinin modeli yazar). S30'un cevabın yerel çizimi buna dayanır.
-- A7.7 **Tek adres katmanı:** kimliklerle ilgili her iş (ad alanı, takma ad, aralık, `ref`, atıf satırı) tek
-  modülde. Bugün `kimlik_esleme`, `citations`, `sohbet`'in yabancı işaret fonksiyonları ve `wrong_library_hint`
-  arasında dağınık.
-- A7.8 **Tek sorgu çekirdeği, ince yüzler:** MCP sunucusu, sohbet ve uygulamanın API'si aynı iç arayüzü çağırır,
-  yerel ya da uzak olması taşıma ayrıntısı. Bugün sohbet Risale'yi süreç içinde, öbür kütüphaneleri MCP üzerinden
-  HTTP ile okuyor, MCP araçları `library.py`'nin üstünde ayrı katman.
-- A7.9 **Kural kaydı:** talimat kuralları tek kaynaktan, yüze göre derlenir (MCP talimatı, sohbet, eklentinin
-  `instructions.md`'si, ChatGPT, sitenin talimatı). Bugün eklentiye geçecek değişiklik elle taşınıyor. `kipler.py`
-  aynı fikri modlar için amaçlıyor.
-- A7.10 **Kaynak paketi:** yeni kaynağın izni, sahibi, rolü, bağdaştırıcısı ve profili tek tarifte. Bugün katalog,
-  izinler, kontrol listesi, profiller ve ayrıştırıcı arasında dağınık.
-- **Bağımlılık:** A7.0 önce. A7.1, A7.2, A7.3, A7.6 birbirinden bağımsız başlayabilir. A7.4 A7.3'ün araçlarına
-  dayanır, A7.2'den güç alır. A7.5 A7.1'e dayanır. A7.7 A7.1 ile birlikte gider. A7.8 A7.3'ten önce iyi olur. A7.10
-  A7.1 ve A7.5'in altyapısı. S30'un API'si A7.6 ve A7.8'e dayanır.
-- **Açık sorular:** modüllerin sırası, A7.3'ün araçları ve MCP'ye ne zaman gideceği, A7.4'ün yapılıp yapılmayacağı,
-  kartları hangi modelin üreteceği.
+sürüyor.**) Ayrıntı `docs/a7-kaynak-havuzu-plani.md`. Yön: "Âyinedâr bu alanın standardı olmalı" (yukarıda). İlke:
+model kaynak seçmez, ihtiyacını söyler, havuz büyürken modelin gördüğü şey büyümez. Modüller bağımsız, her biri tek
+başına denenir ve kendi ölçüsüyle girer ya da bırakılır. Dört öbek:
+- **Ölçü** (önce): A7.0 sabit soru seti, gürültü testi, tuzak soruları, kaçırma ölçüsü (Risale'nin naklettiği
+  sözlerin kaynağına ulaşma), tek ölçü düzeneği.
+- **Güvence** (kaynakta sıfır hata): A7.6 yapılı cevap (tartışılıyor, prototip önerildi), A7.7 tek adres katmanı.
+- **Bulma** (var olanı kaçırmamak): A7.11 köprü ve "bulamadım"ın dürüstlüğü, A7.2 kartlar, A7.4 ana model ve
+  işçiler (koşullu, program işçi de denenir).
+- **Genişlik** (yüzlerce kaynak, model karışmadan): A7.1 ortak biçim, A7.10 kaynak paketi, A7.3 az ve sabit
+  araç, A7.5 yeni kaynak kapısı (ikincil kaynağa yalnız asıl metnin adresinden), A7.8 tek sorgu çekirdeği. Bakım: A7.9
+  kural kaydı.
 
 
 ## Bekleyen (başkasının cevabı)
