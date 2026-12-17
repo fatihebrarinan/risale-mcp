@@ -1,7 +1,7 @@
 # A7 Kaynak havuzunun mimarisi
 
-Durum ve sıra `PLANLAR.md` › A7'dedir. Bu belge ayrıntıdır. **Taslak: son hâli verilmedi, tartışma sürüyor**
-(2026-12-18'den beri).
+Durum ve sıra `PLANLAR.md` › A7'dedir. Bu belge ayrıntıdır. **Son hâl: 2026-12-18** (kullanıcı onayladı). Sıra
+aşağıda "Sıra (son hâl)": bütünü tek proje değil, ölçüye bağlı basamaklar.
 
 ## Vizyon (kullanıcının sözüyle, 2026-12-18)
 
@@ -330,14 +330,36 @@ kullandım, namazım bozuldu mu?" Doğru bâba gitti (amel-i kesîr, namazı boz
 (Behûtî, Keşşâfü'l-Kınâ', Hanbelî), Hanefî kaynaktan (İbn Âbidîn) 2, Şâfiî ve Mâlikî eserlerinden hiç yok. Doğru yer
 bulunuyor, sıralamada gömülüyor.
 
-## Sıra
+## A7 işe yarar mı? (2026-12-18)
 
-1. A7.0: kayıp muhasebesi bugünkü sisteme, paralel metinler ve yeniden ifade setleriyle aramanın fotoğrafı.
-2. Fotoğrafa göre: bulma hattının iskeleti (anlama, toplama, eleme, okuma) bugünkü yollarla, sonra yollar ve fihrist
-   teker teker, her biri katkısını sayıyla göstererek.
-3. A7.6, A7.7, A7.1, A7.10, A7.5, A7.8, A7.9, A7.13, A7.14 kendi ölçüleriyle, bağımlılıklarına göre (aşağıda).
-   Kullanıcının kendi hesaplarının inceleme altyapısı erken gelir: gerçek sorular ilk fotoğraftan itibaren ölçüye
-   girer.
+Bir kısmı kesin işe yarar, bütünü belirsiz. Tek proje olarak ele alınırsa işe yaramama riski yüksek.
+
+- **Kesin değerli:** ölçü (A7.0) ve kullanıcının kendi sorularının incelemesi (geri kalanı hiç yapılmasa da, her
+  kararı tahminden sayıya taşır), görülmüş kusurlara doğrudan çözümler (eleme aşamasında çeşitlilik kotası, pencere
+  araması), hız (hızlı yol: okuyucunun doğrudan hissedeceği kazanç).
+- **Belirsiz:** bugünkü kalite zaten iyi (B20'de ciddi hata yok, doğrulanamayan alıntı 147 cevapta 6) ve Yön
+  "cevapların geliştirilmesi arka plana, öne okuyucuya ulaşmak" diyor. Okuyucu iç düzen kazancının çoğunu görmez
+  (fihrist, ortak biçim, kaynak paketi, kural kaydı, adres katmanı). "Yüzlerce kaynak" henüz yok, genişlik
+  modülleri kaynaklar gelmeden erken. Yedi modül, ≈15 alt iş bir kişi ve Claude için aylar: eski sistem çalışır,
+  yenisi yarım kalır tuzağı. Modeller hızla gelişiyor: eleme okuyucusu ve hipotez köprüsü gibi parçaları güçlü
+  modeller kendiliğinden yapabilir. Kalıcı olanlar modelden bağımsızdır: ölçü, fihrist, veri güvencesi, yapılı cevap.
+- Plan konuşma boyunca her soruyla büyüdü: biriktirmek değil karar vermek için sıra ölçüye bağlandı.
+
+## Sıra (son hâl, kullanıcı onayladı, 2026-12-18)
+
+1. **A7.0'ın fotoğrafı ve kullanıcının kendi sorularının incelemesi** (birkaç günlük iş): paralel metinler ve
+   yeniden ifade setleriyle bugünkü arama, kayıp muhasebesiyle. Kullanıcının hesaplarından sorulan sorular bütün
+   ayrıntılarıyla incelemeye gelir.
+2. **Karar noktası, fotoğrafa göre:**
+   - **"Çok kayıp var"** (kullanıcının sezgisi bu yönde): A7'nin çekirdeği. Bulma hattının iskeleti (A7.12), eleme
+     (çeşitlilik kotası, okuyucu), hızlı yol (A7.14). Fihrist (A7.2) önce yalnız Risale. Yollar ve aşamalar teker
+     teker, her biri katkısını sayıyla göstererek.
+   - **"Kayıp az":** ağırlık S30'a ve hıza kayar. A7'nin geri kalanı kaynaklar çoğaldıkça gerektiği kadar.
+3. **Her iki durumda:** A7.6 (yapılı cevap, önce prototip) ve A7.8 (tek sorgu çekirdeği). Telefon uygulaması (S30)
+   bunlara dayandığı için boşa gitmez.
+4. **Kaynaklar çoğaldıkça:** A7.1, A7.10, A7.5, A7.13 (genişlik ve veri güvencesi), A7.7, A7.9.
+
+Şimdi, hat kurulurken baştan girecekler ("Dürüst değerlendirme") bu sırada da geçerlidir.
 
 ## Bağımlılık
 

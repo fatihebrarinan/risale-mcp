@@ -64,8 +64,8 @@ Sıra kullanıcının kararıdır. Sıranın ve "Sıradaki"nin tarihli geçmiş 
 süren**. Biten adım buraya yazılmaz ("Son adım", "Önceki adım" yok): `KAYIT.md` › "Biten işler"e tek satır, ayrıntısı da `KAYIT.md`'ye.
 Haber ve kararlar ilgili işin maddesine ya da "Bekleyen"e yazılır. `tests/test_planlar.py` denetler. Eski notlar
 `KAYIT.md` › "Sıradaki'nin notları".
-- **Şu an:** A7 (kaynak havuzunun mimarisi): plan taslağı tartışılıyor, son hâli verilmedi. İlk somut iş onaylandı:
-  A7.0'da bugünkü aramanın fotoğrafı (paralel metinler ve yeniden ifade setleri).
+- **Şu an:** A7'nin son hâli yazıldı (2026-12-18). Sıradaki adım: A7.0'ın fotoğrafı ve kullanıcının kendi
+  sorularının incelemesi. Kullanıcı S30'u A7'nin önüne almayı düşünüyor, konuşuluyor.
 - **Kullanıcıdan beklenen:** Instagram profil resmi hesaba yüklenir (`packaging/sosyal/profil-1080.png`, S28.6).
 - **Tarihli hatırlatmalar:** yok.
 - **Kendi kendine süren:** yok.
@@ -74,8 +74,8 @@ Haber ve kararlar ilgili işin maddesine ya da "Bekleyen"e yazılır. `tests/tes
 |---:|---|---|---|
 | 1 | A7 | Kaynak havuzunun mimarisi: kaynak çoğaldıkça modelin kafası karışmasın (taslak, tartışılıyor) | |
 
-**A7. Kaynak havuzunun mimarisi** (kullanıcının kararı, 2026-12-18: önde. **Taslak: son hâli verilmedi, tartışma
-sürüyor.**) Ayrıntı `docs/a7-kaynak-havuzu-plani.md`. Yön: "Âyinedâr bu alanın standardı olmalı" (yukarıda). İlke:
+**A7. Kaynak havuzunun mimarisi** (kullanıcının kararı, 2026-12-18: önde. **Son hâl, 2026-12-18:** bütünü tek
+proje değil, ölçüye bağlı basamaklar.) Ayrıntı `docs/a7-kaynak-havuzu-plani.md`. Yön: "Âyinedâr bu alanın standardı olmalı" (yukarıda). İlke:
 model kaynak seçmez, ihtiyacını söyler, havuz büyürken modelin gördüğü şey büyümez. Kök sorun bir huni: doğru yer
 aramadan geçemez, sıralamada gömülür, önüne düşse okunmaz, kayıp görünmez. Yedi modül (kullanıcı onayladı,
 2026-12-18), her biri tek başına denenir ve kendi ölçüsüyle girer ya da bırakılır:
@@ -97,6 +97,10 @@ aramadan geçemez, sıralamada gömülür, önüne düşse okunmaz, kayıp gör�
 - **Cevap tarafı:** A7.14 okuyucu profili (öğrenen, günlük fıkıh, araştırmacı), süre bütçesi (hızlı ve derin yol),
   dil (izinli tercüme ya da damgalı yapay zekâ tercümesi).
 - **Şart:** süre ve maliyet bugünkünü geçmez. Bedel ve riskler belgede.
+- **Sıra (son hâl):** (1) A7.0'ın fotoğrafı ve kullanıcının kendi sorularının incelemesi. (2) Karar noktası:
+  fotoğraf "çok kayıp" derse A7'nin çekirdeği (A7.12 iskeleti, eleme, hızlı yol, yalnız Risale için fihrist), "kayıp
+  az" derse ağırlık S30'a ve hıza. (3) Her iki durumda A7.6 (önce prototip) ve A7.8, S30 bunlara dayanır. (4) Kalanı
+  kaynaklar çoğaldıkça.
 
 
 ## Bekleyen (başkasının cevabı)
