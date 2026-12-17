@@ -64,7 +64,8 @@ Sıra kullanıcının kararıdır. Sıranın ve "Sıradaki"nin tarihli geçmiş 
 süren**. Biten adım buraya yazılmaz ("Son adım", "Önceki adım" yok): `KAYIT.md` › "Biten işler"e tek satır, ayrıntısı da `KAYIT.md`'ye.
 Haber ve kararlar ilgili işin maddesine ya da "Bekleyen"e yazılır. `tests/test_planlar.py` denetler. Eski notlar
 `KAYIT.md` › "Sıradaki'nin notları".
-- **Şu an:** A7 (kaynak havuzunun mimarisi): plan taslağı yazıldı, kullanıcıyla tartışılıyor, son hâli verilmedi.
+- **Şu an:** A7 (kaynak havuzunun mimarisi): plan taslağı tartışılıyor, son hâli verilmedi. İlk somut iş onaylandı:
+  A7.0'da bugünkü aramanın fotoğrafı (paralel metinler ve yeniden ifade setleri).
 - **Kullanıcıdan beklenen:** Instagram profil resmi hesaba yüklenir (`packaging/sosyal/profil-1080.png`, S28.6).
 - **Tarihli hatırlatmalar:** yok.
 - **Kendi kendine süren:** yok.
@@ -78,9 +79,11 @@ sürüyor.**) Ayrıntı `docs/a7-kaynak-havuzu-plani.md`. Yön: "Âyinedâr bu a
 model kaynak seçmez, ihtiyacını söyler, havuz büyürken modelin gördüğü şey büyümez. Modüller bağımsız, her biri tek
 başına denenir ve kendi ölçüsüyle girer ya da bırakılır. Dört öbek:
 - **Ölçü** (önce): A7.0 sabit soru seti, gürültü testi, tuzak soruları, kaçırma ölçüsü (Risale'nin naklettiği
-  sözlerin kaynağına ulaşma), tek ölçü düzeneği.
+  sözlerin kaynağına ulaşma), tek ölçü düzeneği, hatanın yeri (arama, model, kütüphane), aramanın test setleri
+  (paralel metinler, yeniden ifade, nakiller, göndermeler, negatif set), güvensizlik sinyali. **İlk somut iş:**
+  paralel metinler ve yeniden ifadeyle bugünkü aramanın fotoğrafı.
 - **Güvence** (kaynakta sıfır hata): A7.6 yapılı cevap (tartışılıyor, prototip önerildi), A7.7 tek adres katmanı.
-- **Bulma** (var olanı kaçırmamak): A7.11 köprü ve "bulamadım"ın dürüstlüğü, A7.2 kartlar, A7.4 ana model ve
+- **Bulma** (var olanı kaçırmamak): A7.11 köprü (yedi parça, kalbi "model hatırlar, kütüphane doğrular") ve "bulamadım"ın dürüstlüğü, A7.2 kartlar, A7.4 ana model ve
   işçiler (koşullu, program işçi de denenir).
 - **Genişlik** (yüzlerce kaynak, model karışmadan): A7.1 ortak biçim, A7.10 kaynak paketi, A7.3 az ve sabit
   araç, A7.5 yeni kaynak kapısı (ikincil kaynağa yalnız asıl metnin adresinden), A7.8 tek sorgu çekirdeği. Bakım: A7.9

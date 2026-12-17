@@ -68,6 +68,27 @@ Vizyona göre dört öbek. Kimlikler değişmez, öbekler yalnız okumayı kolay
     kaçının kaynağına ulaşılıyor. Hadiste bunun karşılığı zaten var (`hadith_support`).
   - **Tek ölçü düzeneği:** bugünkü altı değerlendirme aracı (`golden`, `search_eval`, `tool_snapshot`, `okuma_olc`,
     `hadis_eval`, B16 turları) tek soru biçimi ve tek koşucuda birleşir.
+  - **Hatanın yeri ayrılır** (kullanıcı onayladı, 2026-12-18): **arama kaçırdı** (doğru yer sonuçlara hiç girmedi),
+    **model kaçırdı** (sonuçlardaydı, okumadı ya da kullanmadı), **kütüphanede yok**. Ayrılmazsa yanlış şey düzeltilir.
+  - **Aramanın test setleri** (elle etiketlemeden doğru cevabı belli olanlar):
+
+    | Set | Doğru cevap nereden belli | Neyi ölçer |
+    |---|---|---|
+    | Paralel metinler | İşârât, Mesnevî, Ta'likat, Hutbe: Arapça ve Türkçenin bölüm kimlikleri paralel. Türkçe cümleyle aranır, Arapçadaki karşılık bölüm bulunmalı | Dil köprüsü. Binlerce madde, bedava |
+    | Yeniden ifade | Model bir pasajı aslının kelimelerini kullanmadan günümüz Türkçesiyle, İngilizceyle ya da soru olarak yazar, arama aslını bulmalı | Anlamsal aramanın kendisi, her kütüphanede ve dilde |
+    | Risale'nin nakilleri | Hadis eşleşmelerinde bulunmuş olanlar hazır. Âlim sözleri ve beyitler için küçük elle set: Şâfiî örneği ve kullanıcının günlük kullanımda kaçırdıkları | A7.11'in bütünü |
+    | Risale'nin göndermeleri | "Tafsilen şurada izah edilmiştir" yerlerinin hedefi veride (`points_to`) | Konu aramasının hedefi bulması |
+    | Negatif set | Kütüphanede olmadığı bilinen sözler | Ters hata: yakın bir metin "kaynağı budur" diye sunuluyor mu |
+
+    Kaçırmak bir hata, yakın bir metni kaynak diye göstermek daha büyük bir hata: negatif set sıfır hata vizyonunun
+    öbür yüzü.
+  - **Ölçülenler:** doğru yer ilk 10'da ve ilk 50'de mi (kütüphaneye, dile ve soru türüne göre ayrı), uçtan uca
+    denemelerde hatanın katmanı.
+  - **Güvensizlik sinyali:** Türkçe aramada en yüksek benzerlik 0,40'tı ("yakın bir şey yok"), model yine de sonuçları
+    aday diye görüyor. Kütüphane başına bir eşik, düşük benzerliği "sonuçlara güvenme, köprü sırasını başlat"
+    sinyaline çevirir. Eşik bu setlerle ayarlanır.
+  - **İlk somut iş** (kullanıcı onayladı, 2026-12-18): paralel metinler ve yeniden ifade setleriyle bugünkü aramanın
+    fotoğrafı (neredeyse bedava, otomatik). Hangi köprünün önce kurulacağına ondan sonra sayıyla karar verilir.
 
 ### Güvence: kaynak konusunda sıfır hata
 
@@ -104,11 +125,38 @@ Vizyona göre dört öbek. Kimlikler değişmez, öbekler yalnız okumayı kolay
 
 ### Bulma: var olanı kaçırmamak
 
-- **A7.11 Köprü ve "bulamadım"ın dürüstlüğü** (2026-12-18, vizyondan). Bir söz başka dilde ya da başka sözlerle
-  aranınca (Türkçe nakil, Arapça asıl) kaynağa ulaşmak. Bugün konu taraması Arapça kelimeyi modelden istiyor
-  (`tarama_kutuphaneler.py`), serbest soruda sistemli bir köprü yok. "Bulamadım" demeden önce sistemli bir arama
-  sırası. Bulunamadığında da okuyana bir şey katan cevap: nerelere bakıldı, en yakın ne bulundu, hangi eserde olması
-  beklenir (kütüphanede yoksa adıyla), ilgili ne var. Okuyucuya "yok" denmez.
+- **A7.11 Köprü ve "bulamadım"ın dürüstlüğü** (2026-12-18, vizyondan, kullanıcı yedi parçayı onayladı). Bir söz
+  başka dilde ya da başka sözlerle aranınca (Türkçe nakil, Arapça asıl) kaynağa ulaşmak. Bugün konu taraması Arapça
+  kelimeyi modelden istiyor (`tarama_kutuphaneler.py`), serbest soruda sistemli bir köprü yok.
+  - **Deneme (2026-12-18), Şâfiî'nin beyti bugün nasıl kaçıyor:**
+
+    | Arama (klasik kütüphane) | Sonuç |
+    |---|---|
+    | Anlamsal, Türkçe: "İmam Şafii: haram nazar nisyan verir" | İlk 10'da yok. Alakasız fıkıh metinleri, en yüksek benzerlik ≈0,40 ("nisyan" fıkıhtaki "nesîe"ye yaklaştı, "Şâfiî" mezhep görüşlerini getirdi) |
+    | Anlamsal, Arapça: "قال الشافعي النظر إلى الحرام يورث النسيان" | Konu doğru (İhyâ'da harama bakış, Şâfiî'nin başka sözleri), beyit ilk 10'da yok |
+    | Kelime: "الشافعي حفظي" | Bulamadı: Mevâhib'de ad bir cümlede (`c042`, "وللإمام الشافعى"), beyit sonrakinde (`c043`), kelime araması hepsini aynı cümlede arıyor |
+    | Kelime: "وكيع حفظي المعاصي" | Buldu, ama kelimeleri beyti hatırlayan model (oturum) yazdı |
+
+    Ders: köprüyü modelin hafızası kurdu, kütüphane doğruladı. Arama üç yerde kendi kusuruyla kaçırdı: dil farkı,
+    cümle sınırı, fıkıh gürültüsü.
+  - **Yedi parça:**
+    1. **Hipotez köprüsü: model hatırlar, kütüphane doğrular** (A7.11'in kalbi). Model hafızasını kaynak olarak değil
+       arama fikri olarak kullanır: sözün muhtemel aslı (Arapça ifade, beyit), âlimi, eseri. Her fikir kütüphanede
+       kelimeyle aranır, yalnız bulunan okuyucuya ulaşır. Hafıza hiçbir zaman kaynak gösterilmez. Bedeli ucuz bir
+       model çağrısı.
+    2. **Ad çapası:** "X'in dediği gibi" naklinde önce adın Arapça biçimleri (الشافعي, الإمام الشافعي), sonra adın
+       çevresindeki birkaç cümlede içerik.
+    3. **Pencere araması:** kelime araması ardışık birkaç cümlelik pencerede de arayabilir (arama motorunda
+       değişiklik).
+    4. **Mekanik dil köprüsü:** Osmanlıcadaki Arapça kökenli kelimeler Arapça yazıya döner (nisyan → نسيان, nazar →
+       نظر, haram → حرام). Lügat ve Osmanlıca ciltler yardım eder.
+    5. **Her kütüphaneye kendi dilinde sorgu:** Türkçe sorgu Arapça metinde anlamsal aramada gürültü getirdi,
+       Arapça sorgu konuyu doğru buldu.
+    6. **Önceden kurulmuş köprüler:** Risale'nin naklettiği sözler bir kez, çevrimdışı aranır, bulunanlar kanıtıyla
+       kaydedilir (bugünkü hadis eşleşmeleri gibi). Soru geldiğinde cevap hazır.
+    7. **"Bulamadım" sırası:** yukarıdakiler sırayla denenmeden "bulamadım" denmez. Denince nerelere bakıldığı, en
+       yakın ne bulunduğu, hangi eserde olması beklendiği (kütüphanede yoksa adıyla) söylenir. Yakın kaynak "aynı
+       söz değil, yakın kaynağı" diye iki metin yan yana gösterilir, "kaynağı budur" denmez. Okuyucuya "yok" denmez.
 - **A7.2 Kartlar.** Her raf, eser ve bölüm için kurulumda bir kez üretilen kısa tanıtım (neyi işler, hangi kavramlar,
   hangi sorulara cevap olabilir). Yalnız bulmak içindir: metin diye gösterilmez, alıntılanmaz, atıf almaz, model
   damgalı. Arama önce bölümü bulur, sonra cümleye iner. Ölçüsü `search_eval` ve A7.0. Bugünkü araçlarla da denenebilir
