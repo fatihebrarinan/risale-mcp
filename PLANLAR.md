@@ -94,7 +94,10 @@ bağımsızdır, her biri tek başına denenir, tek başına değer verir, kendi
   yapar, işçiler kendi bağlamlarında arar ve okur, özet değil doğrulanmış kanıt paketi döner (kimlik, tam alıntı, bir
   satır gerekçe; `cite` ile denetlenmeyen düşer). Kötü kurulursa süre ve maliyet katlanır, iyi kurulursa azalabilir
   (ana modelin bağlamı kısalır, işçiler paralel ve ucuz modelle). **Şart:** süre ve maliyet bugünkünü geçmez. Basit
-  soruda işçi yok, işçi sayısı ve çağrısı sınırlı. Önce 15–20 soruluk prototip, A7.0 ile.
+  soruda işçi yok, işçi sayısı ve çağrısı sınırlı. Önce 15–20 soruluk prototip, A7.0 ile. **Program işçi de
+  denenir** (kullanıcının kararı, 2026-12-18): işçinin model olması gerekmez. Araştırma adımlarının çoğu (bir âyeti
+  işleyen birimleri getirmek, bir kavramın geçtiği bölümleri kartlarla süzmek) model çağırmayan programdır, model işçi
+  yalnız hüküm gereken yerde (okumak, elemek). Prototip ikisini yan yana ölçer.
 - A7.5 **Yeni kaynak kapısı ve çalışmalar:** yeni kaynak önce kapalı gelir, yalnız adıyla çağrılınca açılır,
   varsayılana A7.0 düşmezse girer. Kaynaklar hakkındaki çalışmalar ayrı rol ("çalışma"): asıl metnin önüne geçmez,
   dipnotlarındaki göndermeler mekanik olarak bağa dönebilir.
