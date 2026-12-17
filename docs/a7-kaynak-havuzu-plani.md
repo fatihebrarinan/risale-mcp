@@ -347,7 +347,10 @@ Bir kısmı kesin işe yarar, bütünü belirsiz. Tek proje olarak ele alınırs
 
 ## Sıra (son hâl, kullanıcı onayladı, 2026-12-18)
 
-1. **A7.0'ın fotoğrafı ve kullanıcının kendi sorularının incelemesi** (birkaç günlük iş): paralel metinler ve
+0. **S30 önde** (kullanıcının kararı, 2026-12-18): telefon uygulaması A7'nin önüne alındı. Uygulamanın API'si
+   yapılı cevap biçimiyle başlar (S30.1), A7.6 ileride aynı biçimi içeriden üretir.
+1. **A7.0'ın fotoğrafı ve kullanıcının kendi sorularının incelemesi** (birkaç günlük iş, S30'un kapalı testi
+   sırasında, S30.2): paralel metinler ve
    yeniden ifade setleriyle bugünkü arama, kayıp muhasebesiyle. Kullanıcının hesaplarından sorulan sorular bütün
    ayrıntılarıyla incelemeye gelir.
 2. **Karar noktası, fotoğrafa göre:**

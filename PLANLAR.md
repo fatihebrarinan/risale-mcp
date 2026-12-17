@@ -64,17 +64,50 @@ Sıra kullanıcının kararıdır. Sıranın ve "Sıradaki"nin tarihli geçmiş 
 süren**. Biten adım buraya yazılmaz ("Son adım", "Önceki adım" yok): `KAYIT.md` › "Biten işler"e tek satır, ayrıntısı da `KAYIT.md`'ye.
 Haber ve kararlar ilgili işin maddesine ya da "Bekleyen"e yazılır. `tests/test_planlar.py` denetler. Eski notlar
 `KAYIT.md` › "Sıradaki'nin notları".
-- **Şu an:** A7'nin son hâli yazıldı (2026-12-18). Sıradaki adım: A7.0'ın fotoğrafı ve kullanıcının kendi
-  sorularının incelemesi. Kullanıcı S30'u A7'nin önüne almayı düşünüyor, konuşuluyor.
+- **Şu an:** S30 (telefon uygulaması) önde, A7 ikinci (2026-12-18). S30'un ilk adımı plan belgesi: ekranlar, API
+  ve yapılı cevap sözleşmesi, giriş, ilk sürümün sınırı. A7.0'ın fotoğrafı S30'un kapalı testi sırasında.
 - **Kullanıcıdan beklenen:** Instagram profil resmi hesaba yüklenir (`packaging/sosyal/profil-1080.png`, S28.6).
 - **Tarihli hatırlatmalar:** yok.
 - **Kendi kendine süren:** yok.
 
 | Sıra | Kimlik | İş | Eski adı |
 |---:|---|---|---|
-| 1 | A7 | Kaynak havuzunun mimarisi: kaynak çoğaldıkça modelin kafası karışmasın (taslak, tartışılıyor) | |
+| 1 | S30 | Telefon uygulaması (Play Store): gerçek, yerel bir uygulama, API yapılı cevap biçimiyle | |
+| 2 | A7 | Kaynak havuzunun mimarisi: ölçüye bağlı basamaklar, fotoğraf S30'un kapalı testi sırasında | |
 
-**A7. Kaynak havuzunun mimarisi** (kullanıcının kararı, 2026-12-18: önde. **Son hâl, 2026-12-18:** bütünü tek
+**S30. Telefon uygulaması (Play Store)** (kullanıcının kararı, 2026-12-18: önce "Sonra"nın başına yazıldı, aynı gün
+A7'nin önüne alındı: kullanıcılar uygulamaya hemen alışmaya başlasın, kullanıcı sayısı artsın, arka planda Âyinedâr
+büyüsün. Yön'deki "öne okuyucuya ulaşmak" kararıyla uyumlu.) İnsanlar Âyinedâr'ı Play Store'da arıyor, bulamayınca "öyle bir uygulama yok" diyor. Dindar çevre web uygulamasına aşina
+değil, telefon uygulamalarını seviyor (yüzlerce ezan vakti, vecize, Risale okuma uygulaması). Ana ekrana ekleme
+(PWA, S13.15.4) yetmiyor. İstenen web sayfasını telefona taşımak (TWA) değil, sağlam, akıcı, kullanıcı dostu gerçek
+bir uygulama. Bu, 2026-11-25'in "mağaza ancak PWA yetmezse, ince kabukla" kararının yerine geçer.
+**Konuşulan yol (karar değil):** React Native ve Expo (TypeScript): yerel bileşenler, harekeli Arapçayı telefonun
+kendi yazı motoru dizer, tek koddan önce Android, sonra iOS, ekran hatası mağaza beklemeden düzelir.
+**Sunucu:** sohbetin API'si (`api/sor`, `api/konusmalar`, `api/metin`, `api/paylas`, `api/paylasim/bildir`, `hesap`)
+uygulamanın da arka yüzü olur. Gerekenler: sürümlü ve geriye uyumlu API (mağazadaki eski sürümler aylarca yaşar),
+uygulamaya uygun giriş (telefonun Google girişi, oturum anahtarı), cevabın yerel çizimi (alıntı, Arapça, [1],
+Kaynaklar, kaynağa dokununca bağlamıyla okuma). Cevabın biçimi baştan sözleşme olarak sabitlenir (S30.1), A7 onu
+içeriden üretir.
+**İlk sürüm:** soru ve cevap (Özlü · Ayrıntılı), kaynaktan bağlamla okuma, geçmiş, paylaşım, karanlık mod, yazı
+boyutu, hesapsız soru, giriş ve hesap silme. **Sonraki sürümler:** çevrimdışı külliyat (metni uygulamada dağıtmak:
+önce e-Risale ve risaleoku'ya haber), bildirim, widget, iOS (yıllık 99 $).
+**Play Store şartları** (başlarken yeniden bakılır): bir kerelik 25 $ ve kimlik doğrulaması, yeni kişisel hesapta en
+az 12 kişiyle 14 gün kapalı test, yapay zekâ cevabını uygulama içinden bildirme, hesabı uygulamadan ve web'den
+silme, veri güvenliği formu, her yıl hedef Android sürümü. Mağazadaki ad sonradan zor değişir (ad ve alan adı
+kesinleşti: Âyinedâr). Gizlilik sayfaları uygulamaya göre güncellenir.
+- S30.1 **API yapılı cevap biçimiyle başlar** (2026-12-18): uygulama A7.6'yı beklemez. Sunucu bugünkü denetlenmiş
+  cevabı (alıntıların kimliği denetimden sonra belli) bloklara çevirip gönderir: alıntı, kendi sözü, tercüme,
+  Kaynaklar. Cevap biçimi baştan sözleşme olarak sabitlenir, uygulama ilk günden blokları yerel çizer. A7.6 ileride
+  aynı biçimi sunucunun içinde kendi yoluyla üretir: uygulama değişmez, mağazadaki eski sürümler bozulmaz.
+- S30.2 **A7.0'ın fotoğrafı kapalı test sırasında** (kullanıcının kararı, 2026-12-18): Play Store'un 12 kişiyle 14
+  günlük kapalı testi doğal bekleme aralığı. Fotoğrafın kodu S30'a dokunmaz. Kullanıcının kendi sorularının
+  inceleme altyapısı uygulamanın denemelerinde de kullanılır. S30 bitince A7'nin karar noktası için sayılar hazır.
+- S30.3 **Yayından önce bütçe:** kullanıcı artınca model maliyeti artar, bugünkü sınırlara (kişi günde 10, servis
+  günde 5 $, ayda 100 $) yeniden bakılır.
+- **Büyüklük:** A7'den küçük ama birkaç haftalık iş (uygulama, giriş, sürümlü API, hesap silme ve bildirme, gizlilik
+  sayfaları, veri güvenliği formu, mağaza süreci).
+
+**A7. Kaynak havuzunun mimarisi** (kullanıcının kararı, 2026-12-18: S30'dan sonra ikinci. **Son hâl, 2026-12-18:** bütünü tek
 proje değil, ölçüye bağlı basamaklar.) Ayrıntı `docs/a7-kaynak-havuzu-plani.md`. Yön: "Âyinedâr bu alanın standardı olmalı" (yukarıda). İlke:
 model kaynak seçmez, ihtiyacını söyler, havuz büyürken modelin gördüğü şey büyümez. Kök sorun bir huni: doğru yer
 aramadan geçemez, sıralamada gömülür, önüne düşse okunmaz, kayıp görünmez. Yedi modül (kullanıcı onayladı,
@@ -97,7 +130,8 @@ aramadan geçemez, sıralamada gömülür, önüne düşse okunmaz, kayıp gör�
 - **Cevap tarafı:** A7.14 okuyucu profili (öğrenen, günlük fıkıh, araştırmacı), süre bütçesi (hızlı ve derin yol),
   dil (izinli tercüme ya da damgalı yapay zekâ tercümesi).
 - **Şart:** süre ve maliyet bugünkünü geçmez. Bedel ve riskler belgede.
-- **Sıra (son hâl):** (1) A7.0'ın fotoğrafı ve kullanıcının kendi sorularının incelemesi. (2) Karar noktası:
+- **Sıra (son hâl):** (1) A7.0'ın fotoğrafı ve kullanıcının kendi sorularının incelemesi (S30'un kapalı testi
+  sırasında, S30.2). (2) Karar noktası:
   fotoğraf "çok kayıp" derse A7'nin çekirdeği (A7.12 iskeleti, eleme, hızlı yol, yalnız Risale için fihrist), "kayıp
   az" derse ağırlık S30'a ve hıza. (3) Her iki durumda A7.6 (önce prototip) ve A7.8, S30 bunlara dayanır. (4) Kalanı
   kaynaklar çoğaldıkça.
@@ -119,26 +153,6 @@ kaynağı (A2'nin ön şartı değil).
 
 "Sonra" 2026-11-22'de baştan gözden geçirildi (kullanıcının kararı: her iş tek tek; sıraya girenler "Sıradaki"nde,
 fikir olanlar "Fikirler"de, gereği kalmayanlar "Dondurulan"da). Kalanlar:
-
-- S30 **Telefon uygulaması (Play Store)** (kullanıcının kararı, 2026-12-18: "Sonra"nın başında, önce A7). İnsanlar
-  Âyinedâr'ı Play Store'da arıyor, bulamayınca "öyle bir uygulama yok" diyor. Dindar çevre web uygulamasına aşina
-  değil, telefon uygulamalarını seviyor (yüzlerce ezan vakti, vecize, Risale okuma uygulaması). Ana ekrana ekleme
-  (PWA, S13.15.4) yetmiyor. İstenen web sayfasını telefona taşımak (TWA) değil, sağlam, akıcı, kullanıcı dostu gerçek
-  bir uygulama. Bu, 2026-11-25'in "mağaza ancak PWA yetmezse, ince kabukla" kararının yerine geçer.
-  **Konuşulan yol (karar değil):** React Native ve Expo (TypeScript): yerel bileşenler, harekeli Arapçayı telefonun
-  kendi yazı motoru dizer, tek koddan önce Android, sonra iOS, ekran hatası mağaza beklemeden düzelir.
-  **Sunucu:** sohbetin API'si (`api/sor`, `api/konusmalar`, `api/metin`, `api/paylas`, `api/paylasim/bildir`, `hesap`)
-  uygulamanın da arka yüzü olur. Gerekenler: sürümlü ve geriye uyumlu API (mağazadaki eski sürümler aylarca yaşar),
-  uygulamaya uygun giriş (telefonun Google girişi, oturum anahtarı), cevabın yerel çizimi (alıntı, Arapça, [1],
-  Kaynaklar, kaynağa dokununca bağlamıyla okuma). A7 araç yüzeyini ve cevabın biçimini değiştirebilir, API ondan sonra
-  kesinleşir.
-  **İlk sürüm:** soru ve cevap (Özlü · Ayrıntılı), kaynaktan bağlamla okuma, geçmiş, paylaşım, karanlık mod, yazı
-  boyutu, hesapsız soru, giriş ve hesap silme. **Sonraki sürümler:** çevrimdışı külliyat (metni uygulamada dağıtmak:
-  önce e-Risale ve risaleoku'ya haber), bildirim, widget, iOS (yıllık 99 $).
-  **Play Store şartları** (başlarken yeniden bakılır): bir kerelik 25 $ ve kimlik doğrulaması, yeni kişisel hesapta en
-  az 12 kişiyle 14 gün kapalı test, yapay zekâ cevabını uygulama içinden bildirme, hesabı uygulamadan ve web'den
-  silme, veri güvenliği formu, her yıl hedef Android sürümü. Mağazadaki ad sonradan zor değişir (ad ve alan adı
-  kesinleşti: Âyinedâr). Gizlilik sayfaları uygulamaya göre güncellenir.
 
 - **Risale sayfasının İngilizce örnek konuşması** (S13.20'den, 2026-12-13): genel sayfanınki yayında.
   `ornek-konusma-en.json` yalnız `SOHBET_GENEL` kapanırsa gerekir: `sohbet ornek --dil en --soru …`.
