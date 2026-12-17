@@ -74,10 +74,18 @@ asıl metnin önüne geçer), bağlam dolar. İlke: **model kaynak seçmez, ihti
 gördüğü şey (araç sayısı, aday sayısı, bağlamın boyu) büyümez. Bağlar (âyet, hadis) taşıyıcı değildir, soruların
 azında işe yarar (kullanıcı). Köklü değişikliğe açık (kullanıcı). **Düzen:** modüller birbirinden olabildiğince
 bağımsızdır, her biri tek başına denenir, tek başına değer verir, kendi ölçüsüyle girer ya da bırakılır.
+**Arızalar ve neyin engellediği** (2026-12-18): yanlış araç ya da kütüphane (A7.3, yapısal), kalabalık: ikincil ya da
+ilgisiz aday asıl metni iter (katman kotası yapısal, kartlar yalnız olasılığı azaltır), bağlam taşması (işçiler ve
+bütçe, yapısal), **göz boyanması**: akıcı ikincil açıklama metnin yerine geçer ya da müellife mal edilir (yazma anında
+olur, arama modülleri engellemez: A7.5'in kapısı ve A7.6), ezber: alıntısız iddia (hiçbir modül tam engellemez).
 - A7.0 **Ölçü zemini** (önce): bütün modüllerin karşılaştırılacağı sabit soru seti (B16 turları ve altın sorulardan,
   soru türlerine yayılmış) ve bugünkü sohbetin cevapları, maliyeti, süresi (ayrıntılı cevap ≈68 sn), araç çağrısı
   sayısı. "Kafa karışıklığı" ayrıca ölçülür: yanlış araç ya da kütüphane, okunmadan dayanılan yer, gereksiz çağrı.
-  Ölçü kullanıcının yan yana okumasıdır, sayılar yardımcıdır.
+  Ölçü kullanıcının yan yana okumasıdır, sayılar yardımcıdır. "Kafası karışmıyor"un ölçülebilir tanımı iki test:
+  **gürültü testi** (havuza soruyla ilgisiz ya da ikincil gerçek metinler eklenir, cevabın dayandığı asıl yerler
+  değişmemeli) ve **tuzak soruları** (ikincil bir kaynağın cazip, hazır cevabı olan sorular: asıl metin yine önde mi,
+  ikincil olan müellife mal ediliyor mu). **Tek ölçü düzeneği:** bugünkü altı değerlendirme aracı (`golden`,
+  `search_eval`, `tool_snapshot`, `okuma_olc`, `hadis_eval`, B16 turları) tek soru biçimi ve tek koşucuda birleşir.
 - A7.1 **Ortak biçim:** her kaynak, türü ne olursa olsun, aynı arayüze uyar: birim ve kalıcı adres (cümle, parça,
   rivayet, âyet), üst düğüm zinciri (koleksiyon › raf › eser › bölüm › birim), sahibi, dili, çağı, rolü. Yeni kaynak =
   bağdaştırıcı + kart. İlk adımı veriye dokunmayan bir yüz (`library.py` ve kütüphanelerin üstünde), kimlikler
@@ -100,9 +108,28 @@ bağımsızdır, her biri tek başına denenir, tek başına değer verir, kendi
   yalnız hüküm gereken yerde (okumak, elemek). Prototip ikisini yan yana ölçer.
 - A7.5 **Yeni kaynak kapısı ve çalışmalar:** yeni kaynak önce kapalı gelir, yalnız adıyla çağrılınca açılır,
   varsayılana A7.0 düşmezse girer. Kaynaklar hakkındaki çalışmalar ayrı rol ("çalışma"): asıl metnin önüne geçmez,
-  dipnotlarındaki göndermeler mekanik olarak bağa dönebilir.
-- **Bağımlılık:** A7.0 önce. A7.1, A7.2, A7.3 birbirinden bağımsız başlayabilir. A7.4 A7.3'ün araçlarına dayanır,
-  A7.2'den güç alır. A7.5 A7.1'e dayanır.
+  dipnotlarındaki göndermeler mekanik olarak bağa dönebilir. **İkincil kaynağa yalnız asıl metnin adresinden
+  ulaşılır** (kullanıcının kararı, 2026-12-18): model bir metnin aslını okumadan o metinle ilgili yazılmış bir
+  makaleye, şerhe ya da çalışmaya erişemez. Çalışma serbest arama sonucu olarak gelmez, okunmuş bir asıl yere bağlı
+  gelir (okuyucu doğrudan çalışmayı sorarsa ayrı durum, açık soru).
+- A7.6 **Yapılı cevap** (tartışılıyor): model düz metin değil bloklar yazar (alıntı: kimlik ve sınırları, kendi
+  sözü, şu metnin tercümesi). Alıntının metnini veritabanı koyar, sahibini veri yazar, Kaynaklar'ı sistem kurar.
+  Bugün `sohbet.py`'nin ≈1500 satırı (569–2106) yazılmış cevabı sonradan denetliyor ve onarıyor. Yalnız sohbet ve
+  uygulama için (MCP'de cevabı istemcinin modeli yazar). S30'un cevabın yerel çizimi buna dayanır.
+- A7.7 **Tek adres katmanı:** kimliklerle ilgili her iş (ad alanı, takma ad, aralık, `ref`, atıf satırı) tek
+  modülde. Bugün `kimlik_esleme`, `citations`, `sohbet`'in yabancı işaret fonksiyonları ve `wrong_library_hint`
+  arasında dağınık.
+- A7.8 **Tek sorgu çekirdeği, ince yüzler:** MCP sunucusu, sohbet ve uygulamanın API'si aynı iç arayüzü çağırır,
+  yerel ya da uzak olması taşıma ayrıntısı. Bugün sohbet Risale'yi süreç içinde, öbür kütüphaneleri MCP üzerinden
+  HTTP ile okuyor, MCP araçları `library.py`'nin üstünde ayrı katman.
+- A7.9 **Kural kaydı:** talimat kuralları tek kaynaktan, yüze göre derlenir (MCP talimatı, sohbet, eklentinin
+  `instructions.md`'si, ChatGPT, sitenin talimatı). Bugün eklentiye geçecek değişiklik elle taşınıyor. `kipler.py`
+  aynı fikri modlar için amaçlıyor.
+- A7.10 **Kaynak paketi:** yeni kaynağın izni, sahibi, rolü, bağdaştırıcısı ve profili tek tarifte. Bugün katalog,
+  izinler, kontrol listesi, profiller ve ayrıştırıcı arasında dağınık.
+- **Bağımlılık:** A7.0 önce. A7.1, A7.2, A7.3, A7.6 birbirinden bağımsız başlayabilir. A7.4 A7.3'ün araçlarına
+  dayanır, A7.2'den güç alır. A7.5 A7.1'e dayanır. A7.7 A7.1 ile birlikte gider. A7.8 A7.3'ten önce iyi olur. A7.10
+  A7.1 ve A7.5'in altyapısı. S30'un API'si A7.6 ve A7.8'e dayanır.
 - **Açık sorular:** modüllerin sırası, A7.3'ün araçları ve MCP'ye ne zaman gideceği, A7.4'ün yapılıp yapılmayacağı,
   kartları hangi modelin üreteceği.
 
