@@ -6783,6 +6783,18 @@ talimatına künyenin iki cümlesi, C5, C6). Beklenmeyen farklar kullanıcıya g
 betiği düşürüyordu, düzeltildi (de6c8db). Kişisel profil B16'nın klasik kimlik değişiklikleriyle kuruldu
 (`--accept-id-changes`). Kalıp kuralı ertelendi (PLANLAR › E7).
 
+**A7 Ölçme, ilk koşu** (2026-12-23; sürüyor). 26 genel soru ve kullanıcının kendi hesaplarından 18 gerçek soru, özlü cevap
+(`or-flash+kisa`, `--kip otomatik`, B24'ün koduyla, kütüphaneler süreç içinde). Dökümler `data/interim/golden/20261223-2347…`,
+soru seti ve kullanıcının eski cevapları `data/interim/a7/` (kişisel, git'e girmez), sayfa `scripts/a7-okuma.py`.
+- 44 sorunun 44'ü cevaplandı, bağlantı kopmadı (yeniden deneme yolu bu koşuda hiç çalışmadı), toplam 0,13 $.
+- Beklenen yerler (26 genel soru, 118 yer): cevapta 62 (%53), okundu ama kullanılmadı 2, çıktı ama okunmadı 14 (%12), hiç
+  gelmedi 40 (%34). 11 Aralık'ın özlü koşularıyla aynı düzeyde (%49).
+- Kullanıcı okumadan kütüphaneden ve metinden doğrulanan üç kusur: K12 "Buda adı yalnızca bir yerde geçiyor" diyor, ad iki eserde daha
+  var (`isaratul-icaz` ve `nurun-ilk-kapisi`, ecnebi feylesoflar bölümü, müellifin sözü değil). K18'de bir Arapça alıntının
+  tercümesi olumsuz cümleyi olumlu çeviriyor, ardından doğrusunu söylüyor. K03'te iki kaynak tek ayraçta yazılınca
+  (`[[a, b]]`) okuyucuya "[[klasik:, klasik:]]" sızıyor (taranan 536 kayıtlı cevapta 1). Hiçbiri düzeltilmedi: A7 yalnız ölçer.
+- Cevapların tamamı böyle denetlenmedi, yalnız göze çarpan iddialara bakıldı.
+
 **B24 Sohbette iki kusur** (2026-12-23; A7'nin ilk hesabında görüldü, kod `sohbet.py`, testler `test_sohbet.py` ve
 `test_kutuphaneler.py`).
 - **B24.1 Kopan bağlantı:** SDK akış ortasında kopan bağlantıyı kendi hatasına çevirmiyor, `httpx2.ReadError` geliyor.
@@ -6792,8 +6804,9 @@ betiği düşürüyordu, düzeltildi (de6c8db). Kişisel profil B16'nın klasik 
   denetlenmiyordu. G1'de Beyzâvî'nin "ولا كرسي في الحقيقة، ولا قاعد" sözü Râzî'nin numarasını taşıdı (söz Râzî'de yok,
   `beyzavi/2/255/c011`'de). `_quotes_of_other_works`: araçların gösterdiği metinlerde söz işaretin eserinde yoksa ve tek bir
   başka eserde aynen varsa, işaretin eserinde de tam ifade aranıp bulunmazsa, o yerin kendi işareti sözün ardına konur
-  (sayısı `checks.other_work`). Kayıtlı 476 cevapta ağ olmadan denendi: iki yere dokunuyor, biri bu hata, öbürü eserin kendi
-  aramasıyla elenecek türden. Yani seyrek bir kusur. Düzeltme numarayı doğrular, cümledeki "Râzî der ki"yi değiştirmez.
+  (sayısı `checks.other_work`). Kayıtlı 476 cevapta ağ olmadan denendi: iki yere dokunuyor, biri bu hata, öbürü (RH132) eserin kendi
+  aramasıyla elenmesi beklenen, ama gerçek aramayla denenmemiş bir yer. Yani seyrek bir kusur. Düzeltme numarayı
+  doğrular, cümledeki "Râzî der ki"yi değiştirmez.
 
 **B23 Altyapı temizliği** (2026-12-23; kullanıcının isteği: "A7'den önce altyapımızda gereksiz ve olmasa da olur şeyler
 var mı"). Envanter: canlı servisler ve kurulum dışında kalan kod 50 bin satırın 3.300'ü, çoğu ölçü aracı. Yani silinince
