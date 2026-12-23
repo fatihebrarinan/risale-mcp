@@ -21,7 +21,8 @@ Kullanıcının kararları (2026-11-25, `PLANLAR.md` S12): yalnız Risale, model
 - **Akış:** cevap Server-Sent Events ile gelir (`status`: ne yapıldığı; araç adımında `step`, sayfa onları dizer; `delta`: metin, `clear`: araçtan önceki ara
   metin silinir, `restart`: düzeltme başladı, `done`: denetlenmiş cevap ve kaynaklar, `error`). **Cevap sayfadan bağımsız
   sürer** (B13, `Job`): sayfa kapansa ya da bağlantı kopsa da biter ve saklanan konuşmaya yazılır; sayfa
-  `api/sor/devam?from=N` ile kaldığı olaydan yeniden bağlanır, açılışta süren ya da ulaşmamış cevabı alır. Servis
+  `api/sor/devam?from=N` ile kaldığı olaydan yeniden bağlanır, açılışta süren ya da ulaşmamış cevabı alır, cevabın
+  tamamını alınca bildirir (`api/sor/alindi`): bellekten yazılınca değil o zaman silinir. Servis
   kapanırken süren cevaplar beklenir (`DRAIN_SECONDS`). Hak yalnız biten cevaptan düşer.
 - **Telefon uygulaması** (S30.1): `api/v1/…` (`sohbet_v1.py`) buradaki işleyicileri çağırır (`home.handlers`), cevap
   `bloklar.py`'de bloklara çevrilir. Çizim kuralı değişirse (`sohbet.js`) `bloklar.py` de değişir.
@@ -3727,13 +3728,13 @@ class Job:
     2026-11-27: telefonda tarayıcı arkada kapanınca model yarıda kesiliyor, hak düşüyor, cevap kayboluyordu).
 
     Olaylar sırayla birikir (SSE satırları); sayfa baştan ya da kaldığı yerden (`follow(start)`) okur, bağlantı
-    kopsa da iş biter ve saklanan konuşmaya yazılır. Biten iş sayfaya bir kez baştan sona ulaşınca ya da `JOB_KEEP`
-    saniye sonra bellekten silinir; diske yazılmaz (saklama kapalı hesapta cevap yalnız bu süre bellekte bekler)."""
+    kopsa da iş biter ve saklanan konuşmaya yazılır. Biten iş sayfa "aldım" deyince (`id`) ya da `JOB_KEEP` saniye
+    sonra bellekten silinir: arkaya geçen telefonun bağlantısına yazılan cevap ulaşmamış olabilir (S30.5); diske yazılmaz (saklama kapalı hesapta cevap yalnız bu süre bellekte bekler)."""
 
     def __init__(self, question: str, mode: str, libraries: list[str], conversation: str | None,
                  app: bool = False) -> None:
         self.app = app               # S30.1: uygulamanın sorusu; sitede açık sayfa onu almaz (alınca silinir), tersi de
-        self.id = secrets.token_hex(8)   # uygulama "aldım" derken söyler (`sohbet_v1` › `ask/received`)
+        self.id = secrets.token_hex(8)   # sayfa ya da uygulama "aldım" derken söyler (`api/sor/alindi`, `api/v1/ask/received`)
         self.question, self.mode, self.libraries, self.conversation = question, mode, libraries, conversation
         self.events: list[str] = []
         self.finished = False
@@ -3750,7 +3751,7 @@ class Job:
         self.changed.set()
 
     def meta(self) -> dict:
-        return {"question": self.question, "mode": self.mode, "libraries": self.libraries,
+        return {"id": self.id, "question": self.question, "mode": self.mode, "libraries": self.libraries,
                 "conversation": self.conversation, "finished": self.finished, "events": len(self.events)}
 
     async def follow(self, start: int = 0) -> AsyncIterator[str]:
@@ -4128,7 +4129,7 @@ def routes(chat: Chat, store: Store, config: Config, limits: Limits = Limits()):
 
     async def ask(request: Request):
         started = await start(request)
-        return started if isinstance(started, Response) else deliver(*started, 0)
+        return started if isinstance(started, Response) else deliver(started[1], 0)
 
     def refused(email: str, message: str) -> JSONResponse:
         today, month = spent(store)
@@ -4230,8 +4231,10 @@ def routes(chat: Chat, store: Store, config: Config, limits: Limits = Limits()):
                 for text in alerts(before, spent(store), limits):
                     notify(text)
 
-    def delivered(email: str, job: Job) -> None:       # cevap sonuna kadar alındı: bellekte tutulmaz
-        if jobs.get(email) is job:
+    def delivered(email: str, app: bool, ident: object) -> None:
+        """Cevabın tamamı alındı: bellekte tutulmaz. Başka ya da süren işin cevabına dokunmaz."""
+        job = waiting(email, app)
+        if job is not None and job.finished and job.id == ident:
             del jobs[email]
 
     def waiting(email: str, app: bool) -> Job | None:
@@ -4241,14 +4244,9 @@ def routes(chat: Chat, store: Store, config: Config, limits: Limits = Limits()):
             return None
         return job
 
-    def deliver(email: str, job: Job, start: int):
-        async def stream():
-            async for line in job.follow(start):
-                yield line
-            delivered(email, job)
-
-        return StreamingResponse(stream(), media_type="text/event-stream",
-                                 headers={**headers, "X-Accel-Buffering": "no"})
+    def deliver(job: Job, start: int):
+        return StreamingResponse(job.follow(start), media_type="text/event-stream",
+                                 headers={**headers, "X-Accel-Buffering": "no", "X-Cevap": job.id})
 
     async def resume(request: Request):
         """B13: sayfa yeniden açılınca ya da bağlantı kopunca süren ya da bitip ulaşmamış cevabı alır. `from`: sayfanın
@@ -4264,7 +4262,19 @@ def routes(chat: Chat, store: Store, config: Config, limits: Limits = Limits()):
             start = 0
         if request.query_params.get("peek"):
             return reply(job.meta())
-        return deliver(email, job, start)
+        return deliver(job, start)
+
+    async def received(request: Request):
+        """Sayfa cevabın tamamını aldı (`X-Cevap` başlığındaki kimlikle)."""
+        email = actor(request)
+        if not email:
+            return reply(signed_out(), 401)
+        try:
+            ident = (await request.json()).get("id")
+        except (ValueError, AttributeError):
+            return reply({"error": L("geçersiz istek", "invalid request")}, 400)
+        delivered(email, False, ident)
+        return reply({"ok": True})
 
     async def feedback(request: Request):
         email = actor(request)
@@ -4461,6 +4471,7 @@ def routes(chat: Chat, store: Store, config: Config, limits: Limits = Limits()):
                      "translate": translate_chat, "share": share, "unshare": unshare, "shares": share_listing,
                      "feedback": feedback, "conversations": convs}
     return home, [Route(f"{p}api/sor", ask, methods=["POST"]), Route(f"{p}api/sor/devam", resume),
+                  Route(f"{p}api/sor/alindi", received, methods=["POST"]),
                   Route(f"{p}p/{{ident}}", shared_page), Route(f"{p}api/paylas", share, methods=["POST"]),
                   Route(f"{p}api/paylasim/sil", unshare, methods=["POST"]),
                   Route(f"{p}api/paylasimlar", share_listing),

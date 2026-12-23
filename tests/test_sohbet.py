@@ -1189,7 +1189,13 @@ def test_answer_survives_and_resumes(library, tmp_path):
         again.join(5)
         assert "event: done" in first["r"].text and "event: done" in second["r"].text
         assert '"conversation": "' in second["r"].text      # yeniden bağlanan sayfa konuşmayı da öğrenir
-        assert web.get("/sohbet/api/sor/devam").status_code == 204          # ulaştı: bellekte tutulmaz
+        # yazıldı ama ulaşmamış olabilir (telefon arkadaydı): sayfa "aldım" diyene kadar yeniden alınır
+        late = web.get("/sohbet/api/sor/devam", params={"from": 1})
+        ident = first["r"].headers["x-cevap"]
+        assert "event: done" in late.text and late.headers["x-cevap"] == ident == meta["id"]
+        for given, status in (("baska", 200), (ident, 204)):
+            assert web.post("/sohbet/api/sor/alindi", json={"id": given}).json() == {"ok": True}
+            assert web.get("/sohbet/api/sor/devam").status_code == status
         assert store._run("SELECT outcome FROM usage")[0][0] == "done"
         assert len(web.get("/sohbet/api/konusmalar").json()["conversations"]) == 1
 

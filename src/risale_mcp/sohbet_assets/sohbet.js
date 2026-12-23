@@ -2499,6 +2499,19 @@ function setBusy(on) {
 
 // B13: cevap sunucuda sayfadan bağımsız sürer. Bağlantı koparsa sayfa kaldığı olaydan yeniden bağlanır
 // (`api/sor/devam?from=N`); sayfa kapanıp yeniden açılınca süren ya da bitip ulaşmamış cevabı alır (`resumePending`).
+// Cevabın tamamı gelince sunucuya bildirilir (`gotAnswer`), o zamana kadar bellekte bekler (S30.5: arkaya geçen
+// telefonun bağlantısına yazılan cevap ulaşmadan siliniyordu). Sayfa arkadayken deneme harcanmaz (`waitFront`).
+const gotAnswer = (id) => {
+  if (id) fetch(`${P}api/sor/alindi`, { method: "POST", credentials: "same-origin",
+    headers: { "Content-Type": "application/json", ...DIL }, body: JSON.stringify({ id }) }).catch(() => {});
+};
+const waitFront = (ms) => new Promise((ok) => {    // önde `ms` bekler, arkada öne gelmeyi; öne gelince hemen döner
+  const end = () => { clearTimeout(timer); document.removeEventListener("visibilitychange", shown); ok(); };
+  const shown = () => { if (!document.hidden) end(); };
+  const timer = setTimeout(() => { if (!document.hidden) end(); }, ms);
+  document.addEventListener("visibilitychange", shown);
+});
+const LONG_AWAY = 20000;                 // bu kadar arkada kalan sayfanın bağlantısı ölü sayılır, yenisi açılır
 // `resume`: sunucunun `job` bilgisi (soru, kip, kütüphaneler); verilirse soru yeniden gönderilmez.
 async function ask(question, resume = null) {
   if (busy || !question.trim()) return;
@@ -2641,8 +2654,15 @@ async function ask(question, resume = null) {
   };
 
   let received = 0;                      // sunucudan alınan olay sayısı: yeniden bağlanınca oradan sürer
+  let job = null, reader = null, hiddenAt = 0, arrived = false;
+  const away = () => {
+    if (document.hidden) hiddenAt = Date.now();
+    else if (hiddenAt && Date.now() - hiddenAt > LONG_AWAY && reader) reader.cancel().catch(() => {});
+  };
+  document.addEventListener("visibilitychange", away);
   const read = async (r) => {            // akışı okur; bağlantı koparsa hata atar
-    const reader = r.body.getReader();
+    job = r.headers.get("X-Cevap") || job;
+    reader = r.body.getReader();
     const dec = new TextDecoder();
     let buf = "";
     for (;;) {
@@ -2658,6 +2678,7 @@ async function ask(question, resume = null) {
           else if (l.startsWith("data: ")) data += l.slice(6);
         }
         received += 1;
+        if (event === "done" || event === "error") arrived = true;
         try { handle(event, JSON.parse(data || "{}")); } catch { /* bozuk parça */ }
       }
     }
@@ -2687,11 +2708,12 @@ async function ask(question, resume = null) {
       try { await read(r); } catch { /* bağlantı koptu: aşağıda yeniden bağlanılır */ }
     }
     // cevap bitmeden akış kesildiyse (ya da sayfa yeniden açıldıysa) sunucudaki işe yeniden bağlan
-    for (let attempt = 0; !finished && attempt < 6; attempt++) {
-      if (attempt || !resume) {
+    // ilk deneme hemen ve okuyucuya söylenmeden (arkadan dönen telefonda çoğu ilkinde bağlanır)
+    for (let attempt = 0; !finished && attempt < 7; attempt++) {
+      if (attempt) {
         status.textContent = L("Bağlantı koptu, cevap yeniden alınıyor…", "The connection dropped; receiving the answer again…"); status.hidden = false;
-        await new Promise((ok) => setTimeout(ok, 1000 * 2 ** Math.min(attempt, 4)));
       }
+      if (attempt || !resume) await waitFront(attempt ? 1000 * 2 ** Math.min(attempt - 1, 4) : 300);
       let r;
       try { r = await fetch(`${P}api/sor/devam?from=${received}`, { credentials: "same-origin", headers: DIL }); }
       catch { continue; }                // ağ yok: biraz sonra yeniden
@@ -2704,6 +2726,8 @@ async function ask(question, resume = null) {
   } catch {
     if (!finished) handle("error", { message: lost });
   } finally {
+    document.removeEventListener("visibilitychange", away);
+    if (arrived) gotAnswer(job);
     setBusy(false);
     focusInput();
   }
@@ -2718,9 +2742,9 @@ async function resumePending() {
     meta = await r.json();
   } catch { return; }
   if (meta.conversation && meta.finished) {
-    // cevap konuşmaya yazıldı: konuşmayı aç, işi kapat (sunucu bellekten siler)
+    // cevap konuşmaya yazıldı: konuşmayı aç, alındığını bildir (sunucu bellekten siler)
     if (!cur || cur.id !== meta.conversation) await openConversation(meta.conversation, { push: true });
-    fetch(`${P}api/sor/devam?from=${meta.events}`, { credentials: "same-origin", headers: DIL }).catch(() => {});
+    gotAnswer(meta.id);
     return;
   }
   if (meta.conversation && (!cur || cur.id !== meta.conversation)) await openConversation(meta.conversation, { push: true });

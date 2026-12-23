@@ -6393,8 +6393,10 @@ Sebep sunucuda: cevap bağlantıya yazılınca "ulaştı" sayılıp siliniyordu,
 uygulama aldığını bildirince silinir (`ask/received`, `job.id`), bildirilmezse en çok bir saat bellekte bekler (gizlilik
 sayfasındaki süre). Uygulamada: arkada geçen süre deneme sayılmaz, öne gelince beklemeden bağlanır, ilk deneme okuyucuya
 söylenmez, 40 saniye sessiz bağlantı ölü sayılır, hesapsızın eskiyen anahtarı sessizce yenilenir. Ölçü: yazılanları yutup
-bağlantıyı koparan bir vekille, uygulama arkadayken biten cevap dönünce bir saniyede uyarısız geldi. Sitenin akışında
-(`sohbet.py` › `deliver`) aynı zaaf duruyor.
+bağlantıyı koparan bir vekille, uygulama arkadayken biten cevap dönünce bir saniyede uyarısız geldi. Aynı zaaf
+sitede de vardı, aynı düzeltme oraya da yapıldı (kullanıcının isteği): sayfa `api/sor/alindi` ile bildirir, arkadayken
+deneme harcamaz, 20 saniyeden uzun arkada kalınca bağlantıyı yeniler. Tarayıcıda aynı vekille: cevap kaybolduktan sonra
+sayfaya dönünce ve sayfa yenilenince yarım saniyeden kısa sürede geldi, bir daha gösterilmedi.
 
 **S29: sabah kullanım raporu** (2026-12-17; yayında `f5357a0`, `yayin.sh risale-kod tefsir-kod klasik-kod`, araç
 çıktısında fark yok). Kullanıcı Âyinedâr'ın kullanımını her seferinde sormadan görmek istedi (kullanıcının kararı:

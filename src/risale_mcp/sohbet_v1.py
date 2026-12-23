@@ -18,7 +18,7 @@ geçer, `ayinedar.app` işareti konur), yanıtı sözleşmenin biçimine. Cevap 
   gelir. 15 saniyelik sessizlikte yorum satırı gider (mobil ağ bağlantıyı kapatmasın).
 - **Cevap "aldım" denince silinir** (`ask/received`, `job` olayının `id`'siyle), yazılınca değil: arkaya geçen
   telefonun bağlantısına yazılan cevap ulaşmamış olabilir (S30.5, kullanıcının telefonunda görüldü). Denmezse
-  sitedeki gibi en çok `sohbet.JOB_KEEP` bellekte bekler.
+  en çok `sohbet.JOB_KEEP` bellekte bekler.
 - **Saklanmayan konuşma** (hesapsız ya da saklama kapalı): cevapla gelen `turn` telefonda durur, uygulama içine bakmaz;
   devam sorusunda (`turns`), paylaşmada, geri bildirimde ve bildirmede geri gönderilir (imzalı, `paylasim.seal`).
 - **Bildirme** (`report`; Google Play'in yapay zekâ içeriği şartı): soru ve cevap `reports`'a yazılır, ekibe yalnız
@@ -526,11 +526,9 @@ def routes(chat, store, config, handlers: dict, codes) -> list:
         return streaming(job, int(after) if after.isdecimal() and len(after) < 9 else 0)
 
     async def received(request: Request):
-        """Uygulama cevabın tamamını aldı: bellekten silinir. Başka ya da süren işin cevabına dokunmaz."""
+        """Uygulama cevabın tamamını aldı: bellekten silinir."""
         who, body = reader(request), await body_of(request)
-        job = handlers["waiting"](who, True)
-        if job is not None and job.finished and job.id == body.get("job"):
-            handlers["delivered"](who, job)
+        handlers["delivered"](who, True, body.get("job"))
         return reply({"ok": True})
 
     # -------------------------------------------------------- konuşmalar
