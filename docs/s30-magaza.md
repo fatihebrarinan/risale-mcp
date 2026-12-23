@@ -130,26 +130,22 @@ yaş 16–17 ve 18 üstü. Finans özelliği yok. Harici pazarlama için öneri 
 
 ## Google Cloud (Google ile giriş)
 
-Sitenin girişindeki projede yeni bir "Android" istemcisi açılır: paket adı `org.ayinedar.app`, SHA-1 parmak izi. Parmak izi Play'in
-**uygulama imzasınındır** (Play Console › Google Play ile korunanlar › Google Play Uygulama İmzalama'yı yönet, gizli değildir):
-`80:89:CB:D3:D0:E2:20:5D:E4:72:77:BD:CF:9C:F9:7C:8F:17:40:C4`. **Telefona kurulan paketin
-imzası bundan farklı çıktı** (2026-12-23, 0.4.1'in ekranı, Google'ın hatası "[16] Account reauth failed"):
-`15:8C:D6:77:5B:EE:5B:B3:5C:22:D5:FF:EF:C0:11:FB:A0:07:71:B9`. Bunun için ikinci bir Android istemcisi açılır, ilki de kalır. Sebebi:
-Play iki anahtarla imzalıyor, `80:89…` klasik anahtar, `15:8C…` kuantum sonrası anahtar, kullanıcının telefonu ikincisini aldı. İki kayıt
-da gereklidir, anahtar değişirse yenisi eklenir. Giriş tutmazsa ekrandaki `[1]` satırı kurulu
-imzayı gösterir. Yükleme anahtarınınki `2A:B2:19:FF:…` ile başlar, telefona kurulan
-paketi Google yeniden imzaladığı için gerekmez. Elden kurulan deneme paketinde Google girişi çalışmaz (şablonun deneme imzası).
-Sebep yalnız eksik kayıtsa sunucuda ve uygulamada değişiklik gerekmez.
+**Çalışıyor (2026-12-23).** Sitenin girişindeki projede, web istemcisinin yanında **üç** "Android" istemcisi var: hepsinin paket adı
+`org.ayinedar.app`, SHA-1'leri Play'in üç uygulama imzası anahtarının (gizli değildir):
 
-**Durum (2026-12-23, 18.54): çalışmıyor.** İkinci kayıt 17.30'a doğru açıldı, 10 dakika sonra ve akşam denendi. Google'ın
-kayıtları birkaç saatte geçerli olabiliyor, kesin sebep henüz belli değil. E-posta ve parolayla giriş çalışıyor. Yeniden
-denendiğinde tutmazsa sırayla bakılacaklar:
+1. Android 16 ve öncesinin klasik anahtarı: `80:89:CB:D3:D0:E2:20:5D:E4:72:77:BD:CF:9C:F9:7C:8F:17:40:C4`
+2. Android 17'nin kuantum sonrası anahtarı: `15:8C:D6:77:5B:EE:5B:B3:5C:22:D5:FF:EF:C0:11:FB:A0:07:71:B9`
+3. Android 17'nin ikinci klasik anahtarı: Play Console'dan alınır (aşağıda), değeri buraya yazılmadı
 
-1. Ekrandaki hata: hâlâ `[16]` mi, `[1]` satırının altındaki paket adı ve imza ikinci kayıtla birebir aynı mı.
-2. İki Android kaydı da yerinde mi, paket adı `org.ayinedar.app` (boşluksuz), SHA-1'ler yukarıdaki gibi mi.
-3. Android kayıtları web istemcisiyle **aynı projede** mi: uygulama sunucunun verdiği web istemcisinin kimliğini kullanır
-   (`config.google_client_id`, `SOHBET_GOOGLE_ID`).
-4. Hata `[16]` değilse sebep imza olmayabilir: `GoogleGirisModule.kt` ve sunucunun belirteç denetimi (`google_app_email`).
+**Üçüncü anahtar nerede:** Play Console › Google Play ile korunanlar › Google Play Uygulama İmzalama'yı yönet. Sayfada ayrı bir
+kopyalama yeri yok, **"bütün anahtarları kopyala"** üçünü birden verir. Yeni uygulamalar karma imzaya kendiliğinden girer, Android 17
+paketi 2 ve 3 ile birlikte doğrular (Google'ın yardım sayfası: üç parmak izi de kaydedilir). Biri eksikse giriş "[16] Account reauth
+failed" der. Hata ekranındaki `[1]` satırı imzaların **yalnız birini** gösterir, eksik olanı söylemez.
+
+Anahtar değişirse yeni parmak izleri de eklenir, uygulamada ve sunucuda değişiklik gerekmez. Uygulama sunucunun verdiği web
+istemcisinin kimliğini kullanır (`config.google_client_id`, `SOHBET_GOOGLE_ID`), kayıtlar onunla aynı projede olmalı. Yükleme
+anahtarı (`2A:B2:19:FF:…`) kaydedilmez, telefona giden paketi Google yeniden imzalar. Elden kurulan deneme paketinde Google girişi
+çalışmaz (şablonun deneme imzası).
 
 ## Sıra
 
@@ -160,8 +156,9 @@ denendiğinde tutmazsa sırayla bakılacaklar:
 
 ## Kapalı test (S30.8)
 
-- Alpha kanalı, testçiler Google Grubu'ndan (adres yazılmaz, kişiler kendileri katılır). İncelemeye gönderildi: 0.4.1, 2026-12-23, aynı akşam
-  hâlâ incelemede. Onaydan önce katılım bağlantısı çalışmaz, davet gönderilmez.
+- Alpha kanalı, testçiler Google Grubu'ndan (adres yazılmaz, kişiler kendileri katılır). 0.4.1, incelemeye 2026-12-23'te
+  gönderildi, aynı gün **yayında**. Üretim erişimi için sayaç: en az 12 kişi kayıtlı, 14 gün kesintisiz (başta 0 kayıtlı).
+- **Dahili teste katılan kişi kapalı teste giremez**, önce dahiliden çıkar. Dahili testin katılımcısı 12'ye sayılmaz.
 - Grup ayarları: arama ve ileti görüntüleme "Web'deki herkes" (görüntüleme yalnız üyelere açıkken bağlantı dışarıdan "izniniz yok"
   dedi), katılım "Herkes katılabilir", yayın ve **üye listesi yalnız sahiplere**. Duyurular herkese açık olduğundan özel şey yazılmaz.
 - Testçi üç adım atar, hepsi aynı Google hesabıyla: gruba katılır, teste katılır, Play'den kurar. En az 12 kişi 14 gün aralıksız

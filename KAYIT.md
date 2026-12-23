@@ -6388,7 +6388,13 @@ künyeyle birebir). Düzen sağdan sola yazılan telefonlarda ters dönecek şek
 (`uygulama/plugins/soldan-saga.js`), Arapça metin bozulmadı. Öykünücüde Türkçe, Almanca, Arapça ve İngilizce ayarla denendi. Âyetin
 altında İngilizcede yalnız adres durur (kullanıcının kararı, 2026-12-06).
 
-**S30.7: Google girişi ve incelemeye gönderme** (2026-12-23, giriş açık kaldı). Dahili testteki 0.4.0'da "Google ile devam et"
+**S30.7: Google girişi çözüldü, kapalı test yayında** (2026-12-23). Sebep eksik kayıttı: Play'in iki değil üç imza anahtarı var
+(Android 16 ve öncesinin klasik anahtarı, Android 17'nin kuantum sonrası ve ikinci klasik anahtarı). Google'ın yardım sayfası üçünün de
+kaydedilmesini ister, bizde ilk ikisi vardı. Uygulamanın hata ekranı imzaların yalnız birini gösterdiği için üçüncüsü görülmemişti.
+Kullanıcı onu Play Console'da "bütün anahtarları kopyala" ile buldu, Google Cloud'a ekledi, giriş çalıştı. Yeni sürüm gerekmedi.
+Aynı gün 0.4.1'in incelemesi bitti, kapalı test yayında.
+
+**S30.7: Google girişi ve incelemeye gönderme** (2026-12-23, giriş o gün sonradan çözüldü, yukarıda). Dahili testteki 0.4.0'da "Google ile devam et"
 tutmadı. 0.4.1 hatanın kodunu ve kurulu paketin imzasını ekranda gösterir: "[16] Account reauth failed" ve `15:8C:D6:77…`. Google
 Cloud'daki kayıt ise `80:89:CB:D3…` idi. Kullanıcı sebebi Play Console'da buldu: Play iki anahtarla imzalıyor (klasik ve kuantum
 sonrası), telefona ikincisiyle imzalanan paket gelmiş. İkinci Android kaydı açıldı, giriş aynı akşam hâlâ çalışmıyordu. Kullanıcı
