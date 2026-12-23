@@ -102,6 +102,7 @@ Feedback and problems: destek@ayinedar.org
 | Haber, sağlık, finans, devlet | Hayır |
 | Tacir beyanı (AB, İngiltere) | Tacir değil: ücretsiz, reklamsız, satış yok. **Hesabın sahibi beyan eder**, son gün 1 Şubat 2027 |
 | Hesap silme adresi | https://chat.ayinedar.org/gizlilik#hesap-silme |
+| Hesabı silmeden veri silme adresi | https://chat.ayinedar.org/gizlilik#veri-silme |
 
 ## Veri güvenliği formu
 

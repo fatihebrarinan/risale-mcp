@@ -207,6 +207,8 @@ def test_policy_pages_are_public(tmp_path):
     assert 'href="/sohbet/en/privacy"' in web.get("/sohbet/gizlilik").text
     assert "Anthropic" in web.get("/sohbet/en/privacy").text
     # S30.7: Google Play hesap silmenin web adresini ister; mağaza formu bu çapalara bağlanır
+    assert 'id="veri-silme"' in web.get("/sohbet/gizlilik").text            # S30.7: Play'in "veri silme URL'si"
+    assert 'id="delete-data"' in web.get("/sohbet/en/privacy").text
     assert 'id="hesap-silme"' in web.get("/sohbet/gizlilik").text and 'id="uygulama"' in web.get("/sohbet/gizlilik").text
     login = web.get("/sohbet/giris").text
     assert 'href="/sohbet/gizlilik"' in login and "/gizlilik.html" not in login
