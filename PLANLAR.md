@@ -64,8 +64,8 @@ Sıra kullanıcının kararıdır. Sıranın ve "Sıradaki"nin tarihli geçmiş 
 süren**. Biten adım buraya yazılmaz ("Son adım", "Önceki adım" yok): `KAYIT.md` › "Biten işler"e tek satır, ayrıntısı da `KAYIT.md`'ye.
 Haber ve kararlar ilgili işin maddesine ya da "Bekleyen"e yazılır. `tests/test_planlar.py` denetler. Eski notlar
 `KAYIT.md` › "Sıradaki'nin notları".
-- **Şu an:** S30 (telefon uygulaması) önde, A7 ikinci (2026-12-18). S30.6 bitti,
-  sıradaki S30.7 (mağaza hazırlığı).
+- **Şu an:** S30 (telefon uygulaması) önde, A7 ikinci (2026-12-18). S30.7 (mağaza hazırlığı)
+  sürüyor: taslaklar (`docs/s30-magaza.md`, gizlilik sayfaları) kullanıcının okumasını, yükleme hesabın açılmasını bekliyor.
   Plan `docs/s30-uygulama-plani.md`. A7.0'ın fotoğrafı S30'un kapalı testi sırasında.
 - **Kullanıcıdan beklenen:** Instagram profil resmi hesaba yüklenir (`packaging/sosyal/profil-1080.png`, S28.6).
   S30: mağazadaki geliştirici adı, Play Console hesabı, 12'den fazla testçi.
@@ -118,6 +118,10 @@ kesinleşti: Âyinedâr). Gizlilik sayfaları uygulamaya göre güncellenir.
   paylaşma, geri bildirim, bildirme, ayarlar. Kullanıcı 0.3.0'ı denedi: "çok daha iyi", ufak arayüz istekleri
   ileride gelebilir. Ayrıntı `KAYIT.md` › S30.6. S30.7'ye kalan: Google girişi için Google Cloud'da Android istemcisi (paket adı ve
   mağaza imzasının parmak izi), gizlilik sayfasına telefonda duran son konuşma ve paylaşım anahtarları.
+- S30.7 **Mağaza hazırlığı** (2026-12-23, sürüyor). Hazır: yükleme anahtarı (`~/Android/ayinedar-imza/`, depoda değil), imzalı
+  paket (`uygulama-derle.sh magaza`), mağaza metni, görseller (`packaging/play/`), formların cevapları
+  (`docs/s30-magaza.md`), gizlilik ve şartlar sayfalarının uygulama bölümü. Kalan: kullanıcının onayı ve yayın, Play Console hesabı,
+  Google girişinin Android istemcisi, bütçe (S30.3), hedef yaş kararı.
 - **Büyüklük:** A7'den küçük ama birkaç haftalık iş (uygulama, giriş, sürümlü API, hesap silme ve bildirme, gizlilik
   sayfaları, veri güvenliği formu, mağaza süreci).
 

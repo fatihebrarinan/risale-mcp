@@ -1425,8 +1425,10 @@ def test_guest_questions(library, tmp_path):
     blocked = web.post("/sohbet/api/sor", json={"question": "soru", "history": []})
     assert blocked.status_code == 429 and blocked.json()["error"] == sohbet.GUEST_DONE
     # ertesi gün çerezin özeti silinir, yalnız "misafir" kalır
+    store._run("INSERT INTO reports (ts, email, reason) VALUES (?, 'misafir:abc', 'other')", (time.time(),))
     sohbet.forget_guests(store, now=time.time() + 2 * 86400)
-    assert {r["email"] for r in store._run("SELECT email FROM usage")} == {"misafir"}
+    for table in ("usage", "reports"):
+        assert {r["email"] for r in store._run(f"SELECT email FROM {table}")} == {"misafir"}
 
 
 def test_guest_budget_share(tmp_path):

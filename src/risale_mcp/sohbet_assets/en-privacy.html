@@ -1,7 +1,8 @@
 <h1>Chat page: Privacy Policy</h1>
 <p class="lead">Last updated: {{DATE_EN}}</p>
 
-<p>This page describes what data the <a href="{{P}}">chat page</a> ({{HOST}}{{P}}) processes. On the chat page you
+<p>This page describes what data the <a href="{{P}}">chat page</a> ({{HOST}}{{P}}) and Âyinedâr's phone app process.
+The app uses the same service; its differences are under <a href="#app">Phone app</a>. On the chat page you
 converse with an AI that answers your questions from the Qur'an, the hadith collections, the classical tafsirs, the
 Risale-i Nur and the classical works. The answer is written by
 DeepSeek's open model DeepSeek V4.1 Flash (run by hosts in the United States, see below); it reads the works with the tools on this server, and the server checks the quotations
@@ -49,7 +50,7 @@ sent no other e-mail.</p>
 <p>Your conversations (your questions, the answers, their sources, the list of places read while preparing them and your answer to "Did you find what you were looking for?") are stored in your account,
 so they stay in the list on the left and open from another device too. Stored conversations are <strong>shown only to
 you</strong>: the project team does not read them and uses them for nothing else. The team reads only what you choose
-to send with feedback (below).</p>
+to send with feedback or with "Report this answer" in the app (below).</p>
 <p>You delete a conversation from the list on the left, and all of them with "Settings › Delete all my conversations"; a deleted conversation is removed from the server at once and for good. Until
 you delete them, conversations are kept; deleting your account deletes them all.</p>
 <p>You can turn storing off with the "Settings › Keep my conversations in my account" box. While it is off, new conversations are <strong>not stored</strong> on the server; they stay in your own
@@ -148,6 +149,32 @@ button, and closing the page while an answer is being written. Only the event's 
 sent, never your question, the answer, a source or your account, and the event is not tied to your account. Only the
 day, the event's name and two numbers (the total and an approximate number of people) are stored.</p>
 
+<h2 id="app">Phone app</h2>
+<p>Âyinedâr's Android app sends your question to the same server. What this page says about the account, conversations,
+how questions are answered, the usage log and share links applies to the app too. The differences are:</p>
+<ul>
+  <li><strong>There are no cookies.</strong> When you sign in, a session key and your e-mail address are kept in the
+    phone's encrypted storage. The session lasts 90 days, is extended as you use the app and ends at once when you sign
+    out. Without an account, a random key takes the place of the cookie, also only to count your daily questions.</li>
+  <li><strong>Kept on your phone:</strong> your last conversation when you use the app without an account (you delete it
+    from the left panel; a question in a new conversation replaces it), the share links you opened without an account and
+    the keys that remove them, your appearance and text size choices. These are not in the Google backup and are deleted
+    when you uninstall the app.</li>
+  <li><strong>Sign-in with Google</strong> uses the phone's own account picker. We still receive and store only your
+    e-mail address.</li>
+  <li><strong>"Bu cevabı bildir" (Report this answer)</strong> sends an answer you find objectionable or wrong to the
+    team: the time, your account (without an account, that day's random id), the reason you chose, your note, the question
+    and that answer. The team reads them to examine the answer; they are deleted after <strong>one year</strong>. If you
+    delete your account, your address, note, the question and the answer are deleted at once.</li>
+  <li>The app states its version with every request (for example "android/1.0.0"), only so that very old versions can be
+    told to update; it is not stored.</li>
+  <li>The app asks for no permission other than internet access: it does not reach your location, contacts, photos,
+    camera or microphone. It contains no advertising, tracking or third-party crash reporting tool.</li>
+  <li>If you install the app from Google Play, Google collects installs, updates and, depending on your phone's settings,
+    crash reports under its own <a href="https://policies.google.com/privacy">privacy policy</a>. In Play Console we see
+    figures that identify no one, and the crash reports.</li>
+</ul>
+
 <h2>Sharing</h2>
 <p>Data is not sold and not used for advertising or profiling. What a share link shows is what you chose to share
 (above). It is shared with no one other than OpenRouter, DeepInfra, Pareto Inference, Anthropic, Scaleway,
@@ -158,10 +185,13 @@ Voyage AI and (if you sign in with Google) Google as described above; each recei
 (<a href="https://www.hetzner.com/legal/privacy-policy/">Hetzner privacy policy</a>). The domain's DNS records are at
 Cloudflare; traffic does not pass through Cloudflare.</p>
 
-<h2>Deleting your account and your rights</h2>
-<p>"Settings › Delete my account" deletes your account yourself. Your account, sessions, codes,
-all your stored conversations and the share links you opened with your account are deleted; your address is removed from your usage log rows and your feedback; your notes and any questions and
-answers you sent are deleted, only the answers to "Did you find what you were looking for?" remain, anonymous.</p>
+<h2 id="delete-account">Deleting your account and your rights</h2>
+<p>You delete your account yourself: in the app, "Ayarlar" (Settings) at the bottom of the left panel, then "Hesabımı sil"
+(Delete my account). On the site the way is the same, or, without the app installed, sign in at
+<a href="{{P}}hesap">{{HOST}}{{P}}hesap</a>. If you cannot sign in, write to
+<a href="mailto:{{SUPPORT}}">{{SUPPORT}}</a> from your account's address. Your account, sessions, codes,
+all your stored conversations and the share links you opened with your account are deleted; your address is removed from your usage log rows, your feedback and the answers you reported; your notes and any questions and
+answers you sent are deleted, only the answers to "Did you find what you were looking for?", the reasons of reports and the usage figures remain, anonymous.</p>
 <p>To learn what data is held about you, or to have it corrected or deleted, write to
 <a href="mailto:{{SUPPORT}}">{{SUPPORT}}</a>.</p>
 

@@ -3495,6 +3495,7 @@ def forget_guests(store: Store, now: float | None = None) -> None:
     day, _ = _starts(time.time() if now is None else now)
     store._run("UPDATE usage SET email = 'misafir' WHERE email LIKE 'misafir:%' AND ts < ?", (day,))
     store._run("UPDATE feedback SET email = 'misafir' WHERE email LIKE 'misafir:%' AND ts < ?", (day,))
+    store._run("UPDATE reports SET email = 'misafir' WHERE email LIKE 'misafir:%' AND ts < ?", (day,))
 
 
 class GuestIps:

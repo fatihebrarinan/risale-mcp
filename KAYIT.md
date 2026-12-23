@@ -6379,6 +6379,13 @@ bağlanmıyor (Arapçası cümlenin içinde), paragraf olarak kalıyor. Yan yana
 buldu: art arda gelen nâşir meallerinin yalnız ilki alıntıya bağlanıyordu, kütüphanesine ulaşılamayan kaynağın etiketi
 boştu. Yerelde üç gerçek soru: kopan bağlantı kaldığı yerden sürdü, bütün kaynakların metni açıldı.
 
+**S30.7: mağaza hazırlığı, ilk bölüm** (2026-12-23). Google'ın yardım sayfaları okundu: Türkiye'de bireysel hesapta kimlik ve son
+90 günden adres belgesi, telefonun Play Console uygulamasıyla doğrulanması, 25 $, tacir beyanı (herkes, son gün
+1 Şubat 2027). İmzanın ilk hâli yanlıştı: parolayı Gradle'a taşıyan ortam değişkenleri adında nokta olduğu için kabukta
+düşüyor, paket sessizce deneme anahtarıyla imzalanıyordu. İmza artık derlemeden sonra atılıyor, betik imzacıyı denetliyor.
+Gizlilik sayfasını yazarken bulunan eksik: hesapsızın bildirdiği cevapta günlük kimliğin özeti ertesi gün silinmiyordu
+(`forget_guests`). Parmak izi ve biyometri izinleri (kullanmadığımız, `expo-secure-store`'dan) pakette kapatıldı.
+
 **S30.6: arayüz siteye benzetildi** (2026-12-23, paket 0.3.0). Kullanıcı 0.2.0'ı denedi: "her şey çalışıyor", ama arayüz
 S28.8'in kararlarını taşımıyordu ("websitedeki profesyonelliği yakalamalıyız"). Yapılanlar: soldan açılan panel (tam ekran
 sayfa kalktı; yeni konuşma, güne göre geçmiş, altta hesap ve ayarlar dişlisi), üst şeritte konuşmanın adı, yeni konuşma için
