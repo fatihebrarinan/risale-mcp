@@ -121,7 +121,8 @@ kesinleşti: Âyinedâr). Gizlilik sayfaları uygulamaya göre güncellenir.
 - S30.7 **Mağaza hazırlığı** (2026-12-23, sürüyor). Hazır: yükleme anahtarı (`~/Android/ayinedar-imza/`, depoda değil), imzalı
   paket (`uygulama-derle.sh magaza`), mağaza metni, görseller (`packaging/play/`), formların cevapları
   (`docs/s30-magaza.md`), gizlilik ve şartlar sayfalarının uygulama bölümü. Kullanıcı onayladı, yayında. Kalan: Play Console hesabı (adres belgesi aranıyor),
-  Google girişinin Android istemcisi, bütçe (S30.3), hedef yaş kararı.
+  Google girişinin Android istemcisi, hedef yaş kararı. Bütçe
+  gerçek kullanımla hesaplandı (plan belgesi), öneri: sınırlar şimdilik değişmesin.
 - **Büyüklük:** A7'den küçük ama birkaç haftalık iş (uygulama, giriş, sürümlü API, hesap silme ve bildirme, gizlilik
   sayfaları, veri güvenliği formu, mağaza süreci).
 

@@ -208,7 +208,11 @@ sınırlar buna göre yaklaşık şu kadar cevap kaldırır:
 | Hesapsız, günde 2 $ | 500–650 |
 
 Darlık günlükte değil aylık tavanda. Bugünkü kullanımla (30 günde 27 kullanıcı) çok uzak, tanıtımla birlikte yeniden
-bakılır. Sayılar ölçü setlerindendir, yayından önce gerçek kullanım satırlarıyla (`sohbet usage`) yenilenir.
+bakılır.
+
+**Gerçek kullanımla (sunucudan, 2026-12-23):** son 30 günde 390 cevap, 2,42 $. Son 14 günde özlü cevap ortalama 0,0025 $,
+ayrıntılı 0,0060 $. En yoğun gün 40 soru, 0,17 $. Bu ortalamalarla ayda 100 $ yaklaşık 16–40 bin, günde 5 $ yaklaşık
+830–2000 cevap kaldırır. Öneri: sınırlar kapalı testte ve ilk yayında değişmesin (günde 2 $'ı geçince bildirim zaten geliyor).
 
 ## Adımlar
 
