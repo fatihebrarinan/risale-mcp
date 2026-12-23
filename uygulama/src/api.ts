@@ -54,7 +54,7 @@ async function bearer(): Promise<string> {
 }
 
 async function send(path: string, body?: object, auth = true, signal?: AbortSignal, again = false): ReturnType<typeof fetch> {
-  const headers: Record<string, string> = { 'X-Ayinedar-App': APP, 'Accept-Language': 'tr' };
+  const headers: Record<string, string> = { 'X-Ayinedar-App': APP, 'X-Dil': M.dil };
   if (auth) headers.Authorization = `Bearer ${await bearer()}`;
   if (body) headers['Content-Type'] = 'application/json';
   let r;

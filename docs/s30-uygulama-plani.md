@@ -157,7 +157,7 @@ sistemin yazı büyütmesi baştan gözetilir.
 | Geçmiş, paylaşım, geri bildirim, bildirme | Paylaşılan bağlantının uygulamada açılması |
 | Arapçanın Türkçesi | Çevrimdışı külliyat (önce e-Risale ve risaleoku'ya haber) |
 | Açık ve koyu tema, yazı boyutu | Bildirim, widget, iOS |
-| Türkçe arayüz, metinler ayrı dosyada | İngilizce arayüz |
+| Türkçe arayüz, metinler ayrı dosyada | İngilizce arayüz (0.4.0'da geldi, S30.9) |
 | Hesap silme | |
 
 ## Teknik seçim

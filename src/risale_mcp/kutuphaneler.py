@@ -531,6 +531,23 @@ class Kutuphaneler:
         return {"id": ident, "cite_as": ref, "section": True, "source_name": "OpenITI"} if ref else None
 
     async def text(self, kutuphane: str, ident: str, direction: str = "") -> dict:
+        """`_text`, başlığındaki eser adı okuyucunun dilinde (S30.9: İngilizce sayfada Türkçe ad kalıyordu)."""
+        from risale_mcp import cite_dili, dil
+        data = await self._text(kutuphane, ident, direction)
+        if (lang := dil.current()) != "tr":
+            local = cite_dili.localize_report if kutuphane == "hadis" else (
+                lambda ref, i, to: cite_dili.localize_root(ref, i.split("/", 1)[0], to))
+            if data.get("section_ref"):
+                data["section_ref"] = local(data["section_ref"], ident, lang)
+            if kutuphane == "hadis":                     # komşu rivayetin künyesi kendi başlığındadır
+                for s in data.get("sentences", []):
+                    if s.get("heading"):
+                        s["heading"] = [local(h, s["id"], lang) for h in s["heading"]]
+                if data.get("anchor_heading"):
+                    data["anchor_heading"] = [local(h, ident, lang) for h in data["anchor_heading"]]
+        return data
+
+    async def _text(self, kutuphane: str, ident: str, direction: str = "") -> dict:
         """Sayfanın metin paneli için: Risale'ninkiyle aynı biçim (section_ref, sentences: id, text, target; S13.19.3:
         p, node, heading, more_before, more_after). Tefsir ve klasikte iç araç `read_on`; sunucu onu henüz
         tanımıyorsa (kod gönderilmeden önce) ilk görünüm eski yoldan, devamsız gelir."""

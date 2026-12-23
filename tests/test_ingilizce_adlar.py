@@ -81,3 +81,14 @@ def test_risale_citation_in_english():
     assert checker.localize("Sözler › Otuzüçüncü Söz › Onbirinci Pencere › 2. cümle › Hâşiye",
                             "sozler/33/pencere-11", "en") == \
         "The Words › The Thirty-Third Word › Eleventh Window › 2. cümle › Hâşiye"
+
+
+def test_report_heading_in_english():
+    """S30.9: açılan rivayetin başlığı. Kaynaklar'daki İngilizce künyeyle aynı söz (`hadis_library._cite`)."""
+    tr = "Sahîh-i Buhârî (Muhammed b. İsmâil el-Buhârî), no. 1400, 2/534"
+    assert cite_dili.localize_report(tr, "bukhari/1400", "en").endswith("), no. 1400, 2/534")
+    assert "Sahih al-Bukhari (" in cite_dili.localize_report(tr, "bukhari/1400", "en")
+    assert cite_dili.localize_report(tr, "bukhari/1400", "tr") == tr
+    tail = cite_dili.hadith_number("s00007", "tr") + cite_dili.hadith_page(12, "tr")
+    english = cite_dili.hadith_number("s00007", "en") + cite_dili.hadith_page(12, "en")
+    assert cite_dili.localize_report(f"eş-Şifâ (Kadı İyâz), {tail}", "sifa/s00007", "en").endswith("), " + english)

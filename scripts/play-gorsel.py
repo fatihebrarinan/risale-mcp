@@ -15,12 +15,12 @@ from playwright.async_api import async_playwright
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "packaging/play"
-SHOTS = [   # (ham, çıktı, başlık, koyu mu)
-    ("2", "1-cevap", "Eserlerden alıntılarla cevap", False),
-    ("3", "2-kaynaklar", "Her alıntının yeri ve kaynağı", False),
-    ("4", "3-metin", "Dokunun, yerinde okuyun", False),
-    ("1", "4-karsilama", "Bugünün diliyle sorun", False),
-    ("5", "5-koyu", "Gece için koyu görünüm", True),
+SHOTS = [   # (ham, çıktı, başlık, İngilizcesi, koyu mu)
+    ("2", "1-cevap", "Eserlerden alıntılarla cevap", "Answers that quote the sources", False),
+    ("3", "2-kaynaklar", "Her alıntının yeri ve kaynağı", "The place and source of every quotation", False),
+    ("4", "3-metin", "Dokunun, yerinde okuyun", "Tap to read and translate", False),
+    ("1", "4-karsilama", "Bugünün diliyle sorun", "Ask in everyday words", False),
+    ("5", "5-koyu", "Gece için koyu görünüm", "Dark mode for the night", True),
 ]
 CSS = """<link rel="stylesheet" href="{root}/tasarim/ayinedar.css"><style>
 * {{ margin: 0; box-sizing: border-box; }} body {{ overflow: hidden; }}
@@ -35,8 +35,12 @@ CSS = """<link rel="stylesheet" href="{root}/tasarim/ayinedar.css"><style>
 </style>"""
 
 
-def picture(name: str) -> str:
-    return "data:image/png;base64," + base64.b64encode((OUT / f"ham/{name}.png").read_bytes()).decode()
+TAGLINE = {"tr": "Kur'ân, hadis, tefsir ve Risale-i Nur'dan, yeri ve kaynağı gösterilen cevaplar",
+           "en": "Answers from the Qur'an, hadith, tafsir and the Risale-i Nur, with their sources"}
+
+
+def picture(folder: Path, name: str) -> str:
+    return "data:image/png;base64," + base64.b64encode((folder / f"ham/{name}.png").read_bytes()).decode()
 
 
 async def main() -> None:
@@ -51,13 +55,15 @@ async def main() -> None:
             await page.goto(page_file.as_uri())
             await page.evaluate("document.fonts.ready")
             await page.wait_for_timeout(200)
-            await page.screenshot(path=OUT / f"{name}.png")           # saydam değil: Google alfa kanalı istemiyor
+            await page.screenshot(path=f"{name}.png")           # saydam değil: Google alfa kanalı istemiyor
             await page.close()
 
-        for raw, name, title, dark in SHOTS:
-            await draw(f'<div class="ekran"><h1>{title}</h1><div class="tel"><img src="{picture(raw)}"></div></div>', name, (1080, 1920), dark)
-        await draw(f'<div class="one"><img src="{(ROOT / "tasarim/simge/simge-acik.svg").as_uri()}"><div><h1>Âyinedâr</h1>'
-                   "<p>Kur'ân, hadis, tefsir ve Risale-i Nur'dan, yeri ve kaynağı gösterilen cevaplar</p></div></div>", "one-cikan", (1024, 500))
+        for lang, folder in (("tr", OUT), ("en", OUT / "en")):              # S30.9: İngilizce sayfanınkiler `en/`'de
+            for raw, name, tr, en, dark in SHOTS:
+                await draw(f'<div class="ekran"><h1>{tr if lang == "tr" else en}</h1><div class="tel"><img src="{picture(folder, raw)}"></div></div>',
+                           str(folder / name), (1080, 1920), dark)
+            await draw(f'<div class="one"><img src="{(ROOT / "tasarim/simge/simge-acik.svg").as_uri()}"><div><h1>Âyinedâr</h1>'
+                       f"<p>{TAGLINE[lang]}</p></div></div>", str(folder / "one-cikan"), (1024, 500))
         await browser.close()
     page_file.unlink()
     shutil.copy(ROOT / "site-ayinedar/icon-maskable-512.png", OUT / "simge-512.png")

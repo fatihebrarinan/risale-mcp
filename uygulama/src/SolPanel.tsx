@@ -100,7 +100,7 @@ export function SidePanel(p: Props) {
       )}
       <Pressable onPress={p.settings} accessibilityRole="button" accessibilityLabel={M.ayarlar} android_ripple={{ color: c.line }}
         style={{ minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 16, borderTopWidth: 1, borderColor: c.line }}>
-        {!!p.email && <View style={{ width: 30, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center', backgroundColor: c.primary }}><Ui size={14} bold color={c.onPrimary}>{p.email[0].toLocaleUpperCase('tr')}</Ui></View>}
+        {!!p.email && <View style={{ width: 30, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center', backgroundColor: c.primary }}><Ui size={14} bold color={c.onPrimary}>{p.email[0].toLocaleUpperCase(M.dil)}</Ui></View>}
         <Ui size={15} color={c.text} lines={1} style={{ flex: 1 }}>{p.email ?? M.ayarlar}</Ui>
         <Icon name="disli" size={22} color={c.muted} />
       </Pressable>

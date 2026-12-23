@@ -1,5 +1,6 @@
 """S30.1: telefon uygulamasının API'si (`sohbet_v1.py`)."""
 
+import re
 import json
 import threading
 import time
@@ -82,6 +83,12 @@ def test_config_and_minimum_version(world, monkeypatch):
     c = world.web.get(API + "config").json()
     assert c["v"] == 1 and c["google_client_id"] == "web-istemci" and len(c["examples"]) > 5
     assert c["links"]["delete_account"].endswith("/hesap")
+    assert c["links"]["privacy"].endswith("/gizlilik")
+    english = world.web.get(API + "config", headers={"X-Dil": "en"}).json()                # S30.9
+    assert [english["links"][k].rsplit("/en/")[-1] for k in ("privacy", "terms", "about")] == ["privacy", "terms", "about"]
+    assert len(english["examples"]) > 5 and english["examples"] != c["examples"]
+    r = world.web.post(API + "auth/login", headers={"X-Dil": "en"}, json={"email": "yok@ornek.org", "password": "x" * 12})
+    assert r.status_code >= 400 and not re.search("[çğışİ]", r.json()["error"]["message"])
     monkeypatch.setenv("SOHBET_APP_MIN", "1.2.0")
     old, new = {"X-Ayinedar-App": "android/1.1.9"}, {"X-Ayinedar-App": "android/1.10.0"}
     r = world.web.post(API + "guest", headers=old)

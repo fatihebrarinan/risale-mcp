@@ -5,7 +5,8 @@ ve Google'ın yardım sayfaları (2026-12-23'te okundu). Biri değişirse öbür
 
 ## Mağaza sayfası (Türkçe)
 
-- **Ad** (en çok 30): Âyinedâr: İslâmî Kaynaklar
+- **Ad** (en çok 30): Âyinedâr
+  (kullanıcının önerisi, 2026-12-23. Herkese açılırken "Âyinedâr: İslâmî Kaynaklar" yeniden konuşulur: aramada konuyu söyler)
 - **Kısa açıklama** (en çok 80): Kur'ân, hadis, tefsir ve Risale-i Nur'dan, yeri ve kaynağı gösterilen cevaplar.
 - **Tam açıklama** (en çok 4000):
 
@@ -44,7 +45,51 @@ Görüş ve hata bildirimi: destek@ayinedar.org
 
 - **Kategori:** Kitaplar ve Referans. **E-posta:** destek@ayinedar.org. **Web sitesi:** https://ayinedar.org
 - **Gizlilik politikası:** https://chat.ayinedar.org/gizlilik
-- **Görseller:** `packaging/play/` (simge 512, öne çıkan görsel 1024×500, telefon ekranları).
+- **Görseller:** `packaging/play/` (simge 512, öne çıkan görsel 1024×500, telefon ekranları), İngilizce sayfanınkiler
+  `packaging/play/en/`. Yüklenecek kopyaları paketlerle birlikte `~/Android/play/`'de.
+
+## Mağaza sayfası (İngilizce, S30.9)
+
+Varsayılan dil test boyunca Türkçedir. İngilizce arayüzlü sürüm yüklenince bu sayfa çeviri olarak eklenir, herkese açılmadan önce
+varsayılan dil İngilizceye çevrilir (kullanıcının isteği). Türkçe telefon Türkçe sayfayı görmeyi sürdürür.
+
+- **App name:** Âyinedâr
+- **Short description:** Answers from the Qur'an, hadith, tafsir and the Risale-i Nur, with sources.
+- **Full description:**
+
+<!-- description -->
+Ask your question in everyday words, and read the answer in the words of the works themselves, with the place of every quotation.
+
+Âyinedâr is a research tool for Islamic sources. For each question, AI searches the works, reads the passages it finds and writes an answer with quotations. Every quotation carries its source. Tap it to read the passage with what comes before and after.
+
+THE SOURCES
+• The Qur'an, with the Turkish translation of the Türkiye Diyanet Vakfı
+• The Six Books and other hadith collections
+• Classical tafsirs, from al-Tabari to Elmalılı
+• The Risale-i Nur collection
+• Works on rhetoric, theology, Sufism, the life of the Prophet and law
+
+WHAT YOU CAN DO
+• Ask a question and go deeper with follow-ups
+• Choose a concise or a detailed answer
+• Open the place of each quotation from the Sources panel
+• Translate Arabic and Turkish passages into English
+• Share an answer with a link
+• Enlarge the text, with a separate setting for Arabic
+• Read in light or dark mode
+
+GOOD TO KNOW
+• Answers are written by AI and can be wrong. Quotations are checked against the text of the works, and any that cannot be verified are marked.
+• The works are in Arabic and Turkish. Quotations are shown in the original, and English translations are made by AI and labelled as such.
+• Âyinedâr does not write tafsir, give fatwas or rule on hadiths. For religious rulings, ask a qualified scholar.
+• What it says is not to be attributed to the authors of the works.
+• You can report a wrong or inappropriate answer from within the app.
+
+FREE, WITHOUT ADS
+Âyinedâr is an independent volunteer project. You can try it without an account. With an account, your conversations are kept, only you see them, and you can delete them whenever you like. There are no ads and no trackers.
+
+Feedback and problems: destek@ayinedar.org
+<!-- /description -->
 
 ## Uygulama içeriği
 
@@ -85,7 +130,7 @@ denenecek paketler için yükleme anahtarınınki (`keytool -list -v`). Sunucuda
 
 ## Sıra
 
-1. Hesap doğrulanır, uygulama açılır (ad, dil Türkçe, uygulama, ücretsiz).
+1. Hesap doğrulanır, uygulama açılır (ad Âyinedâr, dil Türkçe, uygulama, ücretsiz).
 2. Paket iç teste yüklenir (`scripts/uygulama-derle.sh magaza`), Google girişi için parmak izi alınır.
 3. Mağaza sayfası, uygulama içeriği ve veri güvenliği doldurulur. Önce gizlilik sayfası yayında olmalı.
 4. Kapalı test: en az 12 kişi, 14 gün kesintisiz (S30.8).

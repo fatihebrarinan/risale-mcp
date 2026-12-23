@@ -65,10 +65,10 @@ süren**. Biten adım buraya yazılmaz ("Son adım", "Önceki adım" yok): `KAYI
 Haber ve kararlar ilgili işin maddesine ya da "Bekleyen"e yazılır. `tests/test_planlar.py` denetler. Eski notlar
 `KAYIT.md` › "Sıradaki'nin notları".
 - **Şu an:** S30 (telefon uygulaması) önde, A7 ikinci (2026-12-18). S30.7 (mağaza hazırlığı)
-  sürüyor: kullanıcı taslakları onayladı, gizlilik sayfaları yayında, yükleme Play Console hesabının doğrulanmasını bekliyor.
+  sürüyor: kullanıcı taslakları onayladı, gizlilik sayfaları yayında, Play Console hesabı açıldı, ilk paket dahili teste yükleniyor.
   Plan `docs/s30-uygulama-plani.md`. A7.0'ın fotoğrafı S30'un kapalı testi sırasında.
 - **Kullanıcıdan beklenen:** Instagram profil resmi hesaba yüklenir (`packaging/sosyal/profil-1080.png`, S28.6).
-  S30: mağazadaki geliştirici adı, Play Console hesabı, 12'den fazla testçi.
+  S30: paketin dahili teste yüklenmesi, uygulama imzasının SHA-1'i, 12'den fazla testçi.
 - **Tarihli hatırlatmalar:** yok.
 - **Kendi kendine süren:** yok.
 
@@ -120,9 +120,13 @@ kesinleşti: Âyinedâr). Gizlilik sayfaları uygulamaya göre güncellenir.
   mağaza imzasının parmak izi), gizlilik sayfasına telefonda duran son konuşma ve paylaşım anahtarları.
 - S30.7 **Mağaza hazırlığı** (2026-12-23, sürüyor). Hazır: yükleme anahtarı (`~/Android/ayinedar-imza/`, depoda değil), imzalı
   paket (`uygulama-derle.sh magaza`), mağaza metni, görseller (`packaging/play/`), formların cevapları
-  (`docs/s30-magaza.md`), gizlilik ve şartlar sayfalarının uygulama bölümü. Kullanıcı onayladı, yayında. Kalan: Play Console hesabı (adres belgesi aranıyor),
-  Google girişinin Android istemcisi, hedef yaş kararı. Bütçe
+  (`docs/s30-magaza.md`), gizlilik ve şartlar sayfalarının uygulama bölümü. Kullanıcı onayladı, yayında. Play Console hesabı
+  onaylandı, uygulamanın adı şimdilik "Âyinedâr" (herkese açılırken yeniden bakılır). Kalan: dahili test, Google girişinin Android
+  istemcisi, inceleme için deneme hesabı, formlar, hedef yaş kararı. Bütçe
   gerçek kullanımla hesaplandı (plan belgesi), öneri: sınırlar şimdilik değişmesin.
+- S30.9 **İngilizce arayüz** (kullanıcının kararı, 2026-12-23: "sonra"dan öne alındı, herkese açılmadan önce mağazanın varsayılan
+  dili İngilizce olsun diye). Yapıldı, sürüm 0.4.0: dil telefondan (Türkçe değilse İngilizce), Ayarlar'dan değişir. Kalan:
+  yayın, mağazaya İngilizce sayfa, açılıştan önce varsayılan dilin çevrilmesi. Ayrıntı `KAYIT.md` › S30.9.
 - **Büyüklük:** A7'den küçük ama birkaç haftalık iş (uygulama, giriş, sürümlü API, hesap silme ve bildirme, gizlilik
   sayfaları, veri güvenliği formu, mağaza süreci).
 

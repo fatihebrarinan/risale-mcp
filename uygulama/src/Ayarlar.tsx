@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { Linking, Pressable, Switch, Text, View } from 'react-native';
 import { deleteAccount, deleteConversation, getMe, getShares, logout, setKeep, unshare, type Config, type Me } from './api';
 import { Ui, useScript } from './Bloklar';
-import { M } from './metin';
+import { M, type LangChoice } from './metin';
 import { ask, Button, Fault, Field, Group, IconButton, Page, Row, Segment } from './Parca';
 import { SCALES, useTheme, type Mode } from './tema';
 import { localShares, saveLocalShares } from './yerel';
@@ -28,6 +28,7 @@ function Body({ email, config, signIn, left, wiped, kept }: Props) {
         </Group>
       )}
       <Group title={M.gorunum}><Appearance /></Group>
+      <Group title={M.dilSec}><Language /></Group>
       <Shares email={email} />
       {config && (
         <Group title={M.belgeler}>
@@ -50,7 +51,7 @@ function Appearance() {
     <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 10 }} accessibilityLabel={`${label} ${Math.round(SCALES[value] * 100)}`}>
       <Ui size={15} color={c.text} style={{ flex: 1 }}>{label}</Ui>
       <Button label="−" press={() => set(value - 1)} off={value === 0} kind="sade" />
-      <Ui size={15} color={c.text} style={{ minWidth: 60, paddingHorizontal: 6, textAlign: 'center' }}>{`%${Math.round(SCALES[value] * 100)}`}</Ui>
+      <Ui size={15} color={c.text} style={{ minWidth: 60, paddingHorizontal: 6, textAlign: 'center' }}>{M.yuzde(Math.round(SCALES[value] * 100))}</Ui>
       <Button label="+" press={() => set(value + 1)} off={value === SCALES.length - 1} kind="sade" />
     </View>
   );
@@ -63,6 +64,15 @@ function Appearance() {
         <Text style={script('quran')}>بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّح۪يمِ</Text>
         <Text style={script('latin')}>{M.ornekYazi}</Text>
       </View>
+    </View>
+  );
+}
+
+function Language() {
+  const { choice, change } = useTheme();
+  return (
+    <View style={{ padding: 16 }}>
+      <Segment wide label={M.dilSec} options={Object.entries(M.diller) as [LangChoice, string][]} value={choice} pick={(l) => change({ choice: l })} />
     </View>
   );
 }

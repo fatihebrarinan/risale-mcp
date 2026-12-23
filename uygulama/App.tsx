@@ -41,7 +41,7 @@ export default function App() {
 }
 
 function Screen() {
-  const { c, dark } = useTheme();
+  const { c, dark, lang } = useTheme();
   const inset = useSafeAreaInsets();
   const [entries, setEntries] = useState<Entry[]>([]);
   const [conversation, setConversation] = useState<string | null>(null);   // hesapta saklanan konuşma
@@ -129,8 +129,8 @@ function Screen() {
     run(detached ? [] : base, { question, detailed, turns: detached ? [] : turns, conversation: conversation ?? undefined }, email);
   };
 
+  useEffect(() => { readConfig(); }, [lang]);                              // örnek sorular ve belgeler dile göre
   useEffect(() => {
-    readConfig();
     onSignedOut(() => { setEmail(null); setConversation(null); say(M.oturumKapandi); });
     (async () => {
       const who = await session().catch(() => null);

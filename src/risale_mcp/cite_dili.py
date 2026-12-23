@@ -78,6 +78,18 @@ def localize_root(ref: str, work: str, lang: str) -> str:
     return title + sep + rest
 
 
+def localize_report(ref: str, ident: str, lang: str) -> str:
+    """Rivayetin Türkçe künyesi ("Sahîh-i Buhârî (…), no. 1400, 2/534") okuyucunun dilinde (S30.9)."""
+    book, _, sequence = ident.split("#", 1)[0].partition("/")
+    name, start = hadith_book(book, lang), re.match(r"^.*?\), (?=no\. |sıra )", ref)
+    if name is None or start is None:
+        return ref
+    tail = ref[start.end():].replace(hadith_number(sequence, "tr"), hadith_number(sequence, lang))
+    if m := re.search(r", s\. (\S+) \(cilt bilinmiyor\)$", tail):
+        tail = tail[:m.start()] + hadith_page(m[1], lang)
+    return f"{name[0]} ({name[1]}), {tail}"
+
+
 # ------------------------------------------------------------ aralık ve yol
 
 _UNITS = {"cümle": {"en": ("sentence", "sentences"), "ar": ("الجملة", "جملتان", "جمل", "أولها", "أولاهما")},

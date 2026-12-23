@@ -20,10 +20,15 @@ def test_theme_comes_from_the_palette():
 
 
 def test_interface_text_lives_in_one_file():
-    """Metinler `metin.ts`'te: kullanılmayan ya da orada olmayan anahtar yok, noktalı virgül yok (kullanıcının kararı)."""
+    """Metinler `metin.ts`'te, iki dilde: kullanılmayan ya da orada olmayan anahtar yok, noktalı virgül yok (kullanıcının
+    kararı), İngilizcede çevrilmemiş Türkçe yok."""
     import re
     text = (APP / "src" / "metin.ts").read_text(encoding="utf-8")
-    keys = set(re.findall(r"^  (\w+):", text, re.M))
+    keys, english = (set(re.findall(r"^  (\w+):", part, re.M)) for part in text.split("\nconst en: typeof tr = {"))
+    assert keys == english
+    names = ("ad:", "diller:", "surum:")                        # özel adlar ve dillerin kendi adı
+    lines = [x for x in text.split("\nconst en: typeof tr = {")[1].split("\n};")[0].split("\n") if not x.strip().startswith(names)]
+    assert not [x for x in lines if re.search("[çğıöşüâîûÇĞİÖŞÜ]", x)]
     used = set()
     for path in [APP / "App.tsx", *(APP / "src").glob("*.ts*")]:
         used |= set(re.findall(r"\bM\.(\w+)", path.read_text(encoding="utf-8")))

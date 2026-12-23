@@ -261,7 +261,7 @@ async def follow(job, start: int = 0):
 
 # ------------------------------------------------------------ sayfanın örnek soruları
 
-@functools.lru_cache(maxsize=2)
+@functools.lru_cache(maxsize=4)
 def examples(name: str = "EXAMPLES_GENERAL") -> tuple[tuple[str, tuple[str, ...]], ...]:
     """Örnek sorular tek yerdedir (`sohbet.js`); biçimi `[["tür", ["soru", …]], …]`."""
     js = (sohbet_hesap.ASSETS / "sohbet.js").read_text(encoding="utf-8")
@@ -384,11 +384,12 @@ def routes(chat, store, config, handlers: dict, codes) -> list:
 
     async def configuration(request: Request):
         page = config.site + config.prefix
-        name = "EXAMPLES_GENERAL" if chat.settings.general else "EXAMPLES"
+        name = ("EXAMPLES_GENERAL" if chat.settings.general else "EXAMPLES") + L("", "_EN")
         return reply({"v": 1, "min_version": os.environ.get("SOHBET_APP_MIN", "0"),
                       "notice": os.environ.get("SOHBET_APP_DUYURU") or None,
                       "google_client_id": config.google_id or None, "support": config.support,
-                      "links": {"privacy": f"{page}gizlilik", "terms": f"{page}sartlar", "about": f"{page}hakkinda",
+                      "links": {"privacy": page + L("gizlilik", "en/privacy"), "terms": page + L("sartlar", "en/terms"),
+                                "about": page + L("hakkinda", "en/about"),
                                 "delete_account": f"{page}hesap"},
                       "max_question": sohbet.MAX_QUESTION, "max_turns": sohbet.MAX_TURNS,
                       "min_password": sohbet_hesap.MIN_PASSWORD, "report_reasons": list(REASONS),

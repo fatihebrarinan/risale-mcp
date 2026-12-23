@@ -6379,6 +6379,15 @@ bağlanmıyor (Arapçası cümlenin içinde), paragraf olarak kalıyor. Yan yana
 buldu: art arda gelen nâşir meallerinin yalnız ilki alıntıya bağlanıyordu, kütüphanesine ulaşılamayan kaynağın etiketi
 boştu. Yerelde üç gerçek soru: kopan bağlantı kaldığı yerden sürdü, bütün kaynakların metni açıldı.
 
+**S30.9: uygulamanın İngilizce arayüzü** (2026-12-23, 0.4.0). Metinler `uygulama/src/metin.ts`'te iki dilde, eksik anahtarı
+TypeScript yakalar. İngilizcesi sitenin sözcükleriyle aynı. Kural sitedeki gibi: telefon Türkçeyse Türkçe, başka her dilde İngilizce,
+seçim Ayarlar › Dil'de. İstek dili `X-Dil` ile gider. Seçim ilk çizimden önce okunur (eskiden tema bir an sonra oturuyordu).
+Sunucudaki eksikler: `config`in örnek soruları ve belge bağlantıları hep Türkçeydi. İngilizce sayfada açılan hadis, tefsir ve klasik
+metnin başlığında kitabın adı Türkçe kalıyordu, sitede de (`cite_dili.localize_report`, 4135 gerçek rivayette İngilizce
+künyeyle birebir). Düzen sağdan sola yazılan telefonlarda ters dönecek şekilde açıktı, kapatıldı
+(`uygulama/plugins/soldan-saga.js`), Arapça metin bozulmadı. Öykünücüde Türkçe, Almanca, Arapça ve İngilizce ayarla denendi. Âyetin
+altında İngilizcede yalnız adres durur (kullanıcının kararı, 2026-12-06).
+
 **S30.7: mağaza hazırlığı, ilk bölüm** (2026-12-23). Google'ın yardım sayfaları okundu: Türkiye'de bireysel hesapta kimlik ve son
 90 günden adres belgesi, telefonun Play Console uygulamasıyla doğrulanması, 25 $, tacir beyanı (herkes, son gün
 1 Şubat 2027). İmzanın ilk hâli yanlıştı: parolayı Gradle'a taşıyan ortam değişkenleri adında nokta olduğu için kabukta
