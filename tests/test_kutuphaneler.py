@@ -346,9 +346,9 @@ def remote_server(small_db, tmp_path):
     public = "https://tefsir.example"
     store = AuthStore(tmp_path / "auth.db", server="tefsir")
     key = store.new_internal_key("sohbet")
-    server = create_server(Library(small_db[0]), public, store, open_access=True, profile="genel")
+    server = create_server(Library(small_db[0]), public, store, profile="genel")
     port = _free_port()
-    config = uvicorn.Config(http_app(server, public, open_store=store), host="127.0.0.1", port=port, log_level="error")
+    config = uvicorn.Config(http_app(server, public, store), host="127.0.0.1", port=port, log_level="error")
     running = uvicorn.Server(config)
     thread = threading.Thread(target=running.run, daemon=True)
     thread.start()

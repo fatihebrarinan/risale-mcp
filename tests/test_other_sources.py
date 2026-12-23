@@ -2,7 +2,7 @@
 
 import gzip
 
-from risale_mcp.books import kastamonur, risale_online, risaleoku, yeniasya
+from risale_mcp.books import kastamonur, risale_online, risaleoku
 from risale_mcp.books.model import Text
 from risale_mcp.catalog import Group, Site, SourceRef, Work
 
@@ -63,28 +63,6 @@ def test_risaleoku_page_blocks_and_toc():
         "<li><a href='/oku/ksozler/40'>Dokuzuncu Söz</a><ul><li><a href='/oku/ksozler/41'>Birinci Nükte</a></li></ul></li>"
         "</ul></li></ul>")
     assert [(e.depth, e.title, e.page) for e in toc] == [(1, "Birinci Söz", 5), (1, "Dokuzuncu Söz", 40), (2, "Birinci Nükte", 41)]
-
-
-def test_yeniasya_repairs():
-    assert yeniasya.repair_capitals("Bundan ibret alınız. pencerenin kapatılması. zira hürriyet var.") == \
-        "Bundan ibret alınız. Pencerenin kapatılması. Zira hürriyet var."
-    assert yeniasya.clean_label("BirinCi CinaYET") == "Birinci Cinayet"
-    assert yeniasya.clean_label("İk i n c i s i :") == "İkincisi:"
-    para = yeniasya.Paragraph()
-    for piece in ["zira mevcudiyet-i kav-", "miyeyi gösterir."]:
-        para.add(piece)
-    assert para.text == "Zira mevcudiyet-i kavmiyeyi gösterir."            # tire kalktı, baş harf büyüdü
-
-
-def test_yeniasya_work_boundaries():
-    toc = [yeniasya.TocEntry(t, p) for t, p in [
-        ("Makalât", 17), ("Bu Esere Ait Takdim", 18), ("Hamidiye Alaylarına Dair", 19),
-        ("Divan-ı Harb-i Örfî ve Said Nursî", 111), ("Bu Esere Ait Takdim", 112), ("Mukaddime", 117),
-        ("Nutuk", 167), ("Bu Esere Ait Takdim", 168), ("İfade-i Meram", 169), ("Münazarat", 199), ("İfade-i Meram", 201)]]
-    entries, end = yeniasya.work_entries(toc, "makalat", title_pages={17, 167, 199})
-    assert [e.title for e in entries] == ["Hamidiye Alaylarına Dair"] and end == 111
-    entries, end = yeniasya.work_entries(toc, "nutuk", title_pages={17, 167, 199})
-    assert [e.title for e in entries] == ["İfade-i Meram"] and end == 199       # Münazarat'ta takdim yok
 
 
 KASTAMONUR_PAGE = """<html><body><div class="a2a">paylaş</div>

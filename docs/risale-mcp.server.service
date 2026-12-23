@@ -1,5 +1,5 @@
 [Unit]
-Description=Risale-i Nur MCP sunucusu (açık kip: OAuth askıda, hesapsız erişim; Caddy arkasında: mcp.risalemcp.com)
+Description=Risale-i Nur MCP sunucusu (açık kip: hesapsız erişim; Caddy arkasında: mcp.risalemcp.com)
 After=network-online.target
 Wants=network-online.target
 

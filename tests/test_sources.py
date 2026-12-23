@@ -1,11 +1,11 @@
-"""risale.online, risaleoku ve Yeni Asya indiricilerinin ağ gerektirmeyen kısımları."""
+"""risale.online ve risaleoku indiricilerinin ağ gerektirmeyen kısımları."""
 
 import gzip
 import json
 
 import pytest
 
-from risale_mcp.sources import risale_online, risaleoku, yeniasya
+from risale_mcp.sources import risale_online, risaleoku
 from risale_mcp.sources.archive import fetch_cached, read_raw
 
 
@@ -57,15 +57,6 @@ def test_risaleoku_page_count_and_text():
     assert risaleoku.page_text("<span class='ortali'>Hizb-ül Kur&#039;an</span> <br />") == "Hizb-ül Kur'an"
     with pytest.raises(ValueError):
         risaleoku.page_count("<html></html>")
-
-
-def test_yeniasya_check_requires_decodable_pages(tmp_path):
-    book = tmp_path / "eski"
-    (book / "pages").mkdir(parents=True)
-    (book / "manifest.json").write_text(json.dumps({"page_count": 2}))
-    (book / "pages" / "0001.html.gz").write_bytes(gzip.compress("bafllar›z".encode(yeniasya.ENCODING)))
-    lines, ok = yeniasya.check_book("eski", tmp_path)
-    assert not ok and "[2]" in lines[1]  # 2. sayfa eksik
 
 
 def test_polite_client_retries_read_timeouts(monkeypatch):

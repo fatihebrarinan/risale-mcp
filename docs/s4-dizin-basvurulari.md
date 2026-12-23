@@ -15,12 +15,12 @@ Tefsir `…6b03590daba88191b6355f6ac6fa6cb4`, Klasik `…6b035882d97081918442c9d
 | 1 | Claude | Risale-i Nur Library (önce Risale-i Nur, Risale MCP) | **kabul edildi, listede "Risale-i Nur Library"** (kullanıcı bildirdi, 2026-12-13) | §2a, §2f |
 | 2 | Claude | Hadis | yayında, listede hâlâ "Risale MCP Hadis"; "Hadith Library" adı incelemede (kullanıcı, 2026-12-23). Metin ve adres değişikliği bu kabul edilince (§10c) | §2b |
 | 3 | Claude | Tefsir | yayında, listede "Tafsir Library" (kullanıcı, 2026-12-23) | §2c |
-| 4 | OpenAI | Risale | kabul edildi (2026-11-30; ilk başvuru kimlik yüzünden reddedilmişti); **1.1.0 güncellemesi incelemede** (gönderildi, 2026-12-23) | §5–§6: kişisel kimliğe geçiş, düzeltilmiş paket, yeniden başvuru |
-| 5 | OpenAI | Hadis | kabul edildi (2026-11-30); **1.1.0 güncellemesi incelemede** (gönderildi, 2026-12-23) | §7 |
-| 6 | OpenAI | Tefsir | kabul edildi (2026-11-30); **1.1.0 güncellemesi incelemede** (gönderildi, 2026-12-23) | §7 |
+| 4 | OpenAI | Risale | kabul edildi (2026-11-30; ilk başvuru kimlik yüzünden reddedilmişti); **1.1.0 yayında** (onaylandı, kullanıcı yayımladı, 2026-12-23) | §5–§6: kişisel kimliğe geçiş, düzeltilmiş paket, yeniden başvuru |
+| 5 | OpenAI | Hadis | kabul edildi (2026-11-30); **1.1.0 yayında** (onaylandı, kullanıcı yayımladı, 2026-12-23) | §7 |
+| 6 | OpenAI | Tefsir | kabul edildi (2026-11-30); **1.1.0 yayında** (onaylandı, kullanıcı yayımladı, 2026-12-23) | §7 |
 | 7 | Claude | Klasik Eserler | yayında, listede "Classical Islamic Library" (kullanıcı, 2026-12-23) | §2d |
-| 9 | Claude | Plugin Âyinedâr (`risale-library`, dört bağdaştırıcı) | **yayında, 1.1.0** (`3c15481`; kullanıcı, 2026-12-23) | §9, §10b |
-| 8 | OpenAI | Klasik Eserler | **kabul edildi** (kullanıcı bildirdi, 2026-12-13); **1.1.0 güncellemesi incelemede** (gönderildi, 2026-12-23) | §7 |
+| 9 | Claude | Plugin Âyinedâr (`risale-library`, dört bağdaştırıcı) | **yayında, 1.1.0** (`3c15481`; kullanıcı, 2026-12-23); 1.1.1 (Âyinedâr logosu) açık depoda (`b10b029`) | §9, §10b |
+| 8 | OpenAI | Klasik Eserler | **kabul edildi** (kullanıcı bildirdi, 2026-12-13); **1.1.0 yayında** (onaylandı, kullanıcı yayımladı, 2026-12-23) | §7 |
 
 Önerilen sıra: §1 (ortak hazırlık; sitedeki yayıncı adı OpenAI için şart) → §2 (Claude formu) → §2a → §2b, §2c, §2d
 (Claude, aynı gün olabilir) → §5 ve §6 (OpenAI Risale) → kabul ya da ilk geri dönüt gelince §7 (OpenAI'de
@@ -743,6 +743,8 @@ Tefsir 13 eser). Claude eklentisi de "Directory policy failed" ile döndü. S14.
 dört bağdaştırıcının listelemesi. Sunucu bilgisindeki adres (`server.py`) sıradaki kod yayınıyla gider, başvuruları bekletmez.
 
 ### 10a. ChatGPT (https://platform.openai.com/plugins)
+
+**Bitti:** dördünün 1.1.0 sürümü aynı gün onaylandı ve kullanıcı yayımladı (2026-12-23).
 
 Paketler: `scripts/chatgpt-paket.sh risale hadis tefsir klasik` → `data/interim/chatgpt/<ad>-1.1.0.zip`. Her eklentide: eklentiyi açın › **Upload new
 version** › ZIP › **Metadata & skills**'te sürüm 1.1.0 › bulgular › gönderin › onaylanınca **Publish**. İnceleme sürerken bugünkü listeleme

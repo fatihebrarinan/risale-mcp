@@ -95,8 +95,8 @@ def test_report_text_and_html(tmp_path):
 
 def test_remote_usage_needs_the_report_key(small_db, tmp_path):
     store, _ = auth_db(tmp_path / "auth.db")
-    server = create_server(Library(small_db[0]), "https://mcp.example", store, anonymous_semantic=0, open_access=True)
-    with TestClient(http_app(server, "https://mcp.example", open_store=store), base_url="https://mcp.example") as client:
+    server = create_server(Library(small_db[0]), "https://mcp.example", store, anonymous_semantic=0)
+    with TestClient(http_app(server, "https://mcp.example", store), base_url="https://mcp.example") as client:
         key = store.new_internal_key("rapor")
         other = store.new_internal_key("sohbet")
         got = client.get(f"/kullanim/{key}?gun=3").json()

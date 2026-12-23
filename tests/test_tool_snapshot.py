@@ -30,7 +30,7 @@ def test_call_set_names_are_unique_and_tools_exist():
             assert call["prompt"] in prompts, call["name"]
         else:
             assert kind == "resource" and call["uri"].startswith("risale://"), call["name"]
-    assert tools - {"sign_in"} <= {c["tool"] for c in calls if c.get("kind", "tool") == "tool"}, "her araç sette olmalı"
+    assert tools <= {c["tool"] for c in calls if c.get("kind", "tool") == "tool"}, "her araç sette olmalı"
 
 
 def test_json_diff_gives_field_paths():

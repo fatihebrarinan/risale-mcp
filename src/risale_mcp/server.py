@@ -3,11 +3,10 @@
 Kullanım:
     uv run risale-mcp                                # stdio: Claude Desktop ve Claude Code başlatır
     uv run risale-mcp --db yol/risale.db
-    uv run risale-mcp --transport streamable-http --public-url https://<adres> --open   # açık HTTP (OAuth askıda)
-    uv run risale-mcp --transport streamable-http --public-url https://<adres>   # OAuth'lu HTTP (Aşama 12; askıda)
+    uv run risale-mcp --transport streamable-http --public-url https://<adres> --open   # açık HTTP (genel sunucular)
     uv run risale-mcp --transport streamable-http --no-auth   # yerel HTTP (127.0.0.1:8000/mcp), kimlik doğrulamasız
     uv run risale-mcp auth debug-url --new           # açık kipin gizli hata ayıklama adresi
-    uv run risale-mcp auth usage                     # kullanım kaydı; hesaplar ve oturumlar (OAuth kipi) (bkz. auth.py)
+    uv run risale-mcp auth usage                     # kullanım kaydı (bkz. auth.py)
     npx @modelcontextprotocol/inspector uv run risale-mcp   # MCP Inspector ile elle deneme
 
 Araçlar `library.Library` üzerinden veritabanını salt okunur kullanır; veritabanı yeniden
@@ -28,32 +27,23 @@ from typing import Annotated
 from urllib.parse import urlparse
 
 import uvicorn
-from mcp.server.auth.middleware.auth_context import get_access_token
-from mcp.server.auth.middleware.bearer_auth import RequireAuthMiddleware
-from mcp.server.auth.routes import build_resource_metadata_url
 from mcp.server.mcpserver import MCPServer
 from mcp.server.mcpserver.exceptions import ToolError
 from mcp.server.transport_security import TransportSecuritySettings
 from mcp_types import Icon, ToolAnnotations
 from pydantic import BaseModel, Field
-from starlette.applications import Starlette
 from starlette.responses import Response
 
 from risale_mcp.auth import (
     ANON_SEMANTIC_PER_DAY,
-    AnonymousGate,
     OpenGate,
     is_unlimited_request,
     is_outside_request,
     AuthStore,
-    Provider,
-    login_endpoint,
     start_of_day,
     usage_middleware,
-    hide_sign_in_middleware,
 )
 from risale_mcp.auth import main as auth_main
-from risale_mcp.auth import settings as auth_settings
 from risale_mcp.catalog.klasik import KLASIK_WORKS
 from risale_mcp.catalog.tefsir import TEFSIR_WORKS
 from risale_mcp.citations import CitationChecker
@@ -711,20 +701,15 @@ def _internal_only(name: str) -> None:
 
 
 def create_server(library: Library, public_url: str | None = None, store: AuthStore | None = None,
-                  anonymous: bool = False, anonymous_semantic: int = ANON_SEMANTIC_PER_DAY,
-                  warm: bool = False, open_access: bool = False, profile: str = "kisisel") -> MCPServer:
-    """`public_url` verilirse sunucu OAuth ile korunur (giriş sayfası `/login`) ve her istek kaydedilir.
-    `anonymous`: hesapsızlar da kullanır (`http_app` kapıyı kurar); anlamsal aramaları günde `anonymous_semantic`
-    ile sınırlıdır, hesabı olan `sign_in` aracıyla giriş yapar."""
-    protected = {}
-    if public_url and open_access:                 # açık kip: OAuth yok, kayıt ve sınırlar sürer (http_app kapıyı kurar)
+                  anonymous_semantic: int = ANON_SEMANTIC_PER_DAY, warm: bool = False,
+                  profile: str = "kisisel") -> MCPServer:
+    """`public_url` verilirse açık HTTP sunucusudur: her istek kaydedilir (`usage_middleware`), herkes hesapsızdır ve
+    anlamsal aramaları günde toplam `anonymous_semantic` ile sınırlıdır; dakika sınırını ve gizli adresleri `http_app`'in
+    kapısı koyar (`auth.OpenGate`)."""
+    logged = {}
+    if public_url:
         store = store or AuthStore()
-        protected = {"middleware": [usage_middleware(store)]}
-    elif public_url:
-        store = store or AuthStore()
-        provider = Provider(store, public_url)
-        protected = {"auth": auth_settings(public_url), "auth_server_provider": provider,
-                     "middleware": [usage_middleware(store), *([hide_sign_in_middleware()] if anonymous else [])]}
+        logged = {"middleware": [usage_middleware(store)]}
     try:                                                       # veritabanı olmadan da kurulur (testler, ilk açılış)
         classical = library.has_classical()
     except Exception:
@@ -745,32 +730,30 @@ def create_server(library: Library, public_url: str | None = None, store: AuthSt
     if hadis:
         server = MCPServer("hadis", title=VARIANTS["hadis"][0], instructions=HADIS_INSTRUCTIONS,
                            description="Report-level, citable access to hadith collections and the Qur'an.",
-                           icons=_icons(public_url, "hadis"), **meta, **protected)
+                           icons=_icons(public_url, "hadis"), **meta, **logged)
     elif tefsir:
         from risale_mcp.catalog.tefsir import SEARCH_EXCLUDED as _TEFSIR_EXCLUDED
         library.search_excluded = library.search_excluded | _TEFSIR_EXCLUDED     # E6: Türkçe Elmalılı eser verilmeden aranmaz
         server = MCPServer("tefsir", title=VARIANTS["tefsir"][0], instructions=TEFSIR_INSTRUCTIONS,
                            description="Citable access to classical tafsir works and the Qur'an.",
-                           icons=_icons(public_url, "tefsir"), **meta, **protected)
+                           icons=_icons(public_url, "tefsir"), **meta, **logged)
     elif klasik:
         server = MCPServer("klasik", title=VARIANTS["klasik"][0], instructions=KLASIK_INSTRUCTIONS,
                            description="Citable access to classical Arabic works on rhetoric, theology, Sufism, "
                                        "the Prophet's life and law, and the Qur'an.",
-                           icons=_icons(public_url, "klasik"), **meta, **protected)
+                           icons=_icons(public_url, "klasik"), **meta, **logged)
     else:
         server = MCPServer(NAME, title=RISALE_TITLE,
                            instructions=INSTRUCTIONS + (LUGAT_INSTRUCTIONS if has_lugat else "")
                            + (CLASSICAL_INSTRUCTIONS if classical else ""),
                            description="Sentence-level, citable access to the works of Bediüzzaman Said Nursî.",
-                           icons=_icons(public_url), **meta, **protected)
+                           icons=_icons(public_url), **meta, **logged)
     _hide_internal_tools(server)
     variant = profile if profile in VARIANTS else ""
     for path, (name, media) in _own_static(variant).items():    # ikon: istemciler sunucu adresinden de alabilir
         server.custom_route(path, methods=["GET"], include_in_schema=False)(_static(name, media))
     if variant:
         server.custom_route("/", methods=["GET"], include_in_schema=False)(_landing(variant))
-    if public_url and not open_access:
-        server.custom_route("/login", methods=["GET", "POST"], include_in_schema=False)(login_endpoint(provider))
     if hadis:
         _hadis_tools(server, library)
         return server
@@ -910,22 +893,11 @@ def create_server(library: Library, public_url: str | None = None, store: AuthSt
         For exact words, phrases or terms use search. A query naming a treatise also returns named_sections. Read a
         result in context before relying on it."""
         with _tool_errors():
-            limited = open_access or (anonymous and get_access_token() is None)
-            if limited and not is_unlimited_request() \
+            if public_url and not is_unlimited_request() \
                     and store.anonymous_calls("semantic_search", start_of_day()) >= anonymous_semantic:
                 raise ToolError("The shared daily limit of semantic searches on this server is reached. Use search "
-                                "with the text's own words instead; semantic_search works again tomorrow."
-                                + ("" if open_access else " A user with an account can sign in for unlimited use."))
+                                "with the text's own words instead; semantic_search works again tomorrow.")
             return _json(library.semantic_search(query, work, group, limit, offset, include_related))
-
-    if anonymous:
-        @server.tool(title="Sign in", annotations=read_only("Sign in"), structured_output=False)
-        def sign_in() -> str:
-            """Sign in to this server with an account (only if the user asks to sign in or has an account): without
-            an account, semantic_search has a shared daily limit. Calling this without being signed in makes Claude
-            show the user a sign-in card; afterwards it reports who is signed in."""
-            token = get_access_token()
-            return _json({"signed_in_as": token.subject if token else None})
 
     if tefsir:
         @server.tool(title="Commentary on a word of a verse", annotations=read_only("Commentary on a word of a verse"),
@@ -1286,22 +1258,9 @@ def http_security(public_url: str, extra_hosts: Sequence[str] = ()) -> Transport
                          "http://127.0.0.1:*", "http://localhost:*"])
 
 
-def http_app(server: MCPServer, public_url: str, anonymous: bool = False, open_store: AuthStore | None = None,
-             extra_hosts: Sequence[str] = ()):
-    """OAuth'lu HTTP uygulaması; `anonymous` ise `/mcp` önüne hesapsız erişim kapısı (`auth.AnonymousGate`) konur.
-    `open_store` verilirse açık kip: OAuth'suz uygulamanın önüne `auth.OpenGate` (dakika sınırı, hata ayıklama adresi)."""
-    app = server.streamable_http_app(transport_security=http_security(public_url, extra_hosts))
-    if open_store is not None:
-        return OpenGate(app, open_store)
-    if anonymous:
-        for route in app.router.routes:
-            if getattr(route, "path", None) == "/mcp" and isinstance(route.app, RequireAuthMiddleware):
-                metadata = str(build_resource_metadata_url(server.settings.auth.resource_server_url))
-                route.app = AnonymousGate(route.app, route.app.app, metadata)
-                break
-        else:
-            raise RuntimeError("/mcp route not found")
-    return app
+def http_app(server: MCPServer, public_url: str, store: AuthStore, extra_hosts: Sequence[str] = ()) -> OpenGate:
+    """Açık HTTP uygulaması: önünde `auth.OpenGate` (dakika sınırı, hata ayıklama ve iç erişim adresleri)."""
+    return OpenGate(server.streamable_http_app(transport_security=http_security(public_url, extra_hosts)), store)
 
 
 def main() -> None:
@@ -1314,12 +1273,10 @@ def main() -> None:
     parser.add_argument("--transport", choices=("stdio", "streamable-http"), default="stdio")
     parser.add_argument("--host", default="127.0.0.1", help="HTTP için dinlenen adres (tünel aynı makinede)")
     parser.add_argument("--port", type=int, default=8000)
-    parser.add_argument("--public-url", help="HTTP: sunucunun dışarıdan adresi (https://…); OAuth'u açar")
+    parser.add_argument("--public-url", help="HTTP: sunucunun dışarıdan adresi (https://…); --open ile")
     parser.add_argument("--no-auth", action="store_true", help="HTTP: kimlik doğrulamasız, yalnızca 127.0.0.1")
-    parser.add_argument("--anonymous", action="store_true",
-                        help="HTTP + --public-url: hesapsızlar da kullanır (anlamsal arama sınırlı), hesaplılar sınırsız")
     parser.add_argument("--open", action="store_true",
-                        help="HTTP + --public-url: OAuth'suz, herkes hesapsız (sınırlı); gizli hata ayıklama adresi")
+                        help="HTTP + --public-url: sunucuyu herkese aç (hesapsız, sınırlı); yanlışlıkla açılmasın diye ayrıca istenir")
     parser.add_argument("--extra-host", action="append", default=[],
                         help="HTTP: sunucuya ulaşan öbür dış ad (Host başlığı), ör. eski yol için mcp.risalemcp.com")
     parser.add_argument("--anonymous-semantic", type=int, default=ANON_SEMANTIC_PER_DAY,
@@ -1336,35 +1293,22 @@ def main() -> None:
     if args.transport == "stdio":
         create_server(library, warm=True, profile=args.profile).run("stdio")
         return
-    if not (args.public_url or args.no_auth):
-        sys.exit("HTTP için --public-url https://… (OAuth) ya da --no-auth (yalnızca bu bilgisayar) verin.")
-    if args.no_auth and args.host != "127.0.0.1":
-        sys.exit("--no-auth yalnızca 127.0.0.1'de çalışır: metinler kimlik doğrulamasız dışarı açılmaz.")
-    security = None
-    if args.public_url:
-        if not args.public_url.startswith("https://"):
-            sys.exit("--public-url https:// ile başlamalı.")
-        if not args.open and not AuthStore().users():
-            sys.exit("Henüz hesap yok: önce `risale-mcp auth add-user <ad>`.")
-        security = http_security(args.public_url, args.extra_host)
     if args.no_auth:
-        create_server(library, warm=True, profile=args.profile).run("streamable-http", host=args.host, port=args.port, transport_security=security)
+        if args.host != "127.0.0.1" or args.public_url:
+            sys.exit("--no-auth yalnızca 127.0.0.1'de çalışır: metinler kayıtsız ve sınırsız dışarı açılmaz.")
+        create_server(library, warm=True, profile=args.profile).run("streamable-http", host=args.host, port=args.port)
         return
-    if (args.anonymous or args.open) and not args.public_url:
-        sys.exit("--anonymous ve --open yalnızca --public-url ile kullanılır.")
-    if args.open:
-        store = AuthStore(server=args.profile)
-        server = create_server(library, args.public_url, store, anonymous_semantic=args.anonymous_semantic,
-                               warm=True, open_access=True, profile=args.profile)
-        uvicorn.run(http_app(server, args.public_url, open_store=store, extra_hosts=args.extra_host),
-                    host=args.host, port=args.port,
-                    access_log=False)
-        return
-    server = create_server(library, args.public_url, anonymous=args.anonymous,
-                           anonymous_semantic=args.anonymous_semantic, warm=True, profile=args.profile)
+    if not (args.public_url and args.open):
+        sys.exit("HTTP için --public-url https://… --open (herkese açık) ya da --no-auth (yalnızca bu bilgisayar) verin.")
+    if not args.public_url.startswith("https://"):
+        sys.exit("--public-url https:// ile başlamalı.")
+    store = AuthStore(server=args.profile)
+    server = create_server(library, args.public_url, store, anonymous_semantic=args.anonymous_semantic, warm=True,
+                           profile=args.profile)
     # Erişim günlüğü kapalı: istemcinin IP adresini sistem günlüğüne yazıyordu; kullanım kaydı (auth.py) yeter
     # (gizlilik politikası: IP adresi kaydedilmez).
-    uvicorn.run(http_app(server, args.public_url, args.anonymous, extra_hosts=args.extra_host), host=args.host, port=args.port, access_log=False)
+    uvicorn.run(http_app(server, args.public_url, store, args.extra_host), host=args.host, port=args.port,
+                access_log=False)
 
 
 if __name__ == "__main__":

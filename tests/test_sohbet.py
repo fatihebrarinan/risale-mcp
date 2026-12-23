@@ -260,26 +260,6 @@ def test_thinking_setting(library):
     assert calls("kapali") == [off, off]
 
 
-def test_prefetch_reads():
-    """S13.19.6: ön aramadan okunacaklar: Risale'de farklı bölümlerden üç yer, Türkçesi seçilen eserin Arapça
-    paraleli atlanır; genel sayfada öbür kütüphanelerin her birinden bir yer, kendi okuma aracıyla."""
-    risale = json.dumps({"results": [{"id": "hutbe-i-samiye/a/c016"}, {"id": "hutbe-i-samiye-arabi/z/c018"},
-                                     {"id": "hutbe-i-samiye/a/c017"}, {"id": "munazarat/b/c002"},
-                                     {"id": "mektubat/26/m/c009"}, {"id": "lemalar/2/n/c001"}]})
-    assert sohbet.prefetch_reads(risale) == [
-        ("get_passage", {"id": i, "context": sohbet.SHORT_CONTEXT})
-        for i in ("hutbe-i-samiye/a/c016", "munazarat/b/c002", "mektubat/26/m/c009")]
-    general = json.dumps({"Tafsir Library": {"results": [{"id": "tefsir:razi/2/3/p012"}, {"id": "tefsir:durr/2/p1"}]},
-                          "Risale-i Nur Library": {"results": [{"id": "sozler/10/x/c032"}]},
-                          "Hadith Library": {"results": [{"id": "hadis:bukhari/1"}]},
-                          "Classical Islamic Library": {"error": "not reachable now"}, "note": "…"})
-    assert sohbet.prefetch_reads(general, general=True) == [
-        ("tefsir_get_passage", {"id": "razi/2/3/p012", "context": 0}),
-        ("risale_get_passage", {"id": "sozler/10/x/c032", "context": sohbet.SHORT_CONTEXT}),
-        ("hadis_get_hadith", {"id": "bukhari/1"})]
-    assert sohbet.prefetch_reads("bozuk") == []
-
-
 def short_run(chat, question):
     async def go():
         return [e async for e in chat.ask([], question, model=f"{sohbet.MODEL}+{sohbet.SHORT}")]
@@ -287,10 +267,8 @@ def short_run(chat, question):
 
 
 @needs_db
-def test_short_answer(library, monkeypatch):
-    """S13.19.6: kısa cevapta okuyucunun isteği sorunun önünde (`SHORT_NOTE`), düşünme açık, tur sınırı yok. Ön arama
-    (`SHORT_PREFETCH`, kapalı) açılırsa sayfa modelden önce arar ve okur (modelin araç turları gibi; okunan yer atıf
-    denetiminde okunmuş sayılır); devam sorusunda ön arama yok."""
+def test_short_answer(library):
+    """S13.19.6: kısa cevapta okuyucunun isteği sorunun önünde (`SHORT_NOTE`), düşünme açık, tur sınırı yok."""
     client = FakeClient([reply(text_block("Cevap."))])
     short_run(sohbet.Chat(library, client), "soru")
     call = client.calls[0]
@@ -299,32 +277,6 @@ def test_short_answer(library, monkeypatch):
     client = FakeClient([reply(text_block("Cevap."))])
     run(sohbet.Chat(library, client), "soru")
     assert sohbet.SHORT_NOTE not in client.calls[0]["messages"][-1]["content"]
-
-    monkeypatch.setattr(sohbet, "SHORT_PREFETCH", True)
-    original = sohbet.Chat._call_tool
-
-    async def call_tool(self, block, chosen=(), closed=sohbet.Closed()):
-        if block.name == "semantic_search":            # sorgu vektörü Voyage'dan gelir: sonuç sabit
-            return {"type": "tool_result", "tool_use_id": block.id, "content": json.dumps({"results": [{"id": C32}]})}
-        return await original(self, block, chosen, closed)
-    monkeypatch.setattr(sohbet.Chat, "_call_tool", call_tool)
-    client = FakeClient([reply(tool_block("t1", "list_works", {}), stop="tool_use"),
-                         reply(text_block(f'> "{TEXT_32}" [[{C32}]]'))])
-    events = short_run(sohbet.Chat(library, client), "soru")
-    done = events[-1][1]
-    assert events[-1][0] == "done" and done["problems"] == 0
-    first, last = client.calls
-    pre = [b for m in first["messages"] if m["role"] == "assistant" for b in m["content"]]
-    assert [(b["id"], b["name"]) for b in pre] == [("toolu_sayfa_1", "semantic_search"), ("toolu_sayfa_2", "get_passage")]
-    assert "tools" in first and "tools" in last
-    client = FakeClient([reply(text_block("Cevap."))])
-    asyncio.run(_collect(sohbet.Chat(library, client).ask([{"q": "ilk", "a": "cevap"}], "devam",
-                                                          model=f"{sohbet.MODEL}+{sohbet.SHORT}")))
-    assert not any(isinstance(m["content"], list) for m in client.calls[0]["messages"])
-
-
-async def _collect(gen):
-    return [e async for e in gen]
 
 
 @needs_db

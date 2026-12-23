@@ -69,7 +69,7 @@ SOURCE_LABELS = {
 SITE_PERMISSION = {
     Site.ERISALE: "erisale", Site.RISALEOKU_APP: "risaleoku", Site.RISALEOKU: "risaleoku", Site.KESIF: "kesif",
     Site.KASTAMONUR: "kastamonur", Site.KULLANICI: "kullanici", Site.RISALE_ONLINE: "risale-online",
-    Site.RASAELALNOUR: "rasaelalnour", Site.YENIASYA: "yeniasya", Site.NURPEDIA: "nurpedia",
+    Site.RASAELALNOUR: "rasaelalnour", Site.NURPEDIA: "nurpedia",
     Site.OPENITI: "openiti", Site.ARCHIVE_ORG: "archive-org-elmalili",
 }
 

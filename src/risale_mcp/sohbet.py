@@ -51,7 +51,7 @@ Kullanıcının kararları (2026-11-25, `PLANLAR.md` S12): yalnız Risale, model
   Ayrıntılı cevap bugünkü cevaptır, izinli hesabın düşünme seçimi yalnız onda. Özlü cevap: sorunun
   önünde okuyucunun isteği (`SHORT_NOTE`: sorunun sorduğunu cevapla, her noktayı bir kez söyle, dayandığını oku, yalnız
   onu; sayı yok), düşünme açık. Sistem talimatı ve MCP talimatı değişmez. Denenip bırakılanlar: tur sınırı, ön arama
-  (`SHORT_PREFETCH`, kapalı), kapalı ya da yalnız ilk turda düşünme; `KAYIT.md` › S13.19.6.
+  (S13.19.6; kodu 2026-12-23'te silindi), kapalı ya da yalnız ilk turda düşünme; `KAYIT.md` › S13.19.6.
 - **Hesapsız soru** (S17.2): girişsiz kök adres sohbeti açar; kimlik rastgele çerez `sohbet_misafir` (30 gün),
   `usage.email` o gün `misafir:<özet>`, sonra `misafir` (`forget_guests`). Sınırlar `Limits.guest_*`: tarayıcı başına
   3 soru, bağlantı başına 10 (yalnız bellekte, günlük tuzla: `GuestIps`), hesapsız soruların hepsi günde 2 $ (`.env`
@@ -165,17 +165,15 @@ CACHE_WRITE, CACHE_READ = 1.25, 0.10
 # sayısız) + düşünme açık; tur sınırı yok. 26 genel soruda toplam medyan 68 -> 38,5 sn, cevap ≈980 -> ≈465 kelime,
 # 12 soruluk okumada iyi cevap 10'a karşı 9. Bırakılanlar: (1) tur sınırı (bir tur araç, sonra araçsız): model eksik
 # malzemeyle ezberden yazıyor, kendi hükmünü veriyordu; (2) ön arama (sayfa modelden önce soruyla arar ve en yakın
-# yerleri okur, `Chat._prefetch`, `prefetch_reads`; atıf denetimi okunmuş sayar): tek başına hız getirmedi (68 -> 62,5
-# sn), `SHORT_PREFETCH` ile kapalı; (3) kapalı ya da yalnız ilk turda düşünme: daha hızlı (26 ve 29,5 sn) ama yanlış
+# yerleri okur; atıf denetimi okunmuş sayar): tek başına hız getirmedi (68 -> 62,5 sn), kodu 2026-12-23'te silindi
+# (git: 1e8e0d5); (3) kapalı ya da yalnız ilk turda düşünme: daha hızlı (26 ve 29,5 sn) ama yanlış
 # tercüme, yanlış nispet ve bozuk Türkçe arttı. Ayrıntı `KAYIT.md` › S13.19.6.
 SHORT = "kisa"
-SHORT_PREFETCH = False
 # Notun ilk hâlindeki "the one source that says it best" (ölçüsüz, birden çok görüş isteyen soruyla çatışıyordu),
 # alıntı ve işaret tekrarı ve "Read only what this answer needs" (açılmayan arama sonucuna dayanma) çıktı.
 SHORT_NOTE = ("[Page note, not the reader's words: the reader chose a short answer and wants its heart quickly. "
               "Answer what the question asks and say each point once. Read what you rely on, and only that. "
               "Everything else in your instructions holds.]")
-SHORT_RISALE_READS, SHORT_OTHER_READS, SHORT_CONTEXT = 3, 1, 2
 # Kullanıcının kararı (2026-12-12): özlü cevap herkesin varsayılanı, ayrıntılı cevap seçilir (istekte `length`); adı
 # "kısa" değil (okuyucu kapsamı dar sanıp beklemeyi seçmesin).
 DETAILED = "ayrintili"
@@ -2738,12 +2736,6 @@ class Chat:
         tools, missing = await self.tools(kip.id, chosen, general, risale_off)
         system = self.system_for(chosen, missing, general, risale_off, groups)
         tally.libraries = chosen
-        # S13.19.6: kısa cevabın ön araması; yalnız konuşmanın ilk sorusunda (devam sorusu tek başına arama olmaz) ve
-        # serbest soruda (âyet, hadis ve tarama kiplerinin kendi dosyaları var)
-        if (SHORT_PREFETCH and split_model(tally.model)[1] == SHORT and not history
-                and kip.id in (kipler.DEFAULT, "risale")):
-            async for event in self._prefetch(question, messages, tally, chosen, closed, general):
-                yield event
         loop = asyncio.get_running_loop()
 
         def foreign(kutuphane: str, items: list[dict], lang: str = "tr") -> list[dict]:      # denetim iş parçacığından
@@ -2861,42 +2853,6 @@ class Chat:
             from risale_mcp.kutuphaneler import status_line as library_status
             return library_status(owner[0], owner[1], block.input or {})
         return status_line(self.library, block.name, block.input or {})
-
-    async def _prefetch(self, question: str, messages: list[dict], tally: Tally, chosen: tuple[str, ...] = (),
-                        closed: Closed = Closed(), general: bool = False):
-        """S13.19.6: kısa cevapta sayfa modelden önce soruyla anlamca arar (genel sayfada `search_all`), sonra en yakın
-        yerleri okur (`prefetch_reads`). İki tur, modelin kendi araç turları gibi konuşmaya girer (`tool_use` ve
-        `tool_result`, kimlikler `toolu_sayfa_N`): model onları okumuş bilir, atıf denetimi de okunmuş sayar
-        (`read_ids`). Arama hata verirse okuma yapılmaz, model bugünkü gibi kendisi arar."""
-        from types import SimpleNamespace
-        query = " ".join(question.split())[:500]
-        stage = [("search_all", {"query": query}) if general
-                 else ("semantic_search", {"query": query, "limit": 8})]
-        n = 0
-        for step in range(2):
-            uses = []
-            for name, args in stage:
-                n += 1
-                uses.append(SimpleNamespace(id=f"toolu_sayfa_{n}", name=name, input=args))
-            inner = [SimpleNamespace(id=b.id, name=internal_name(b.name), input=b.input) for b in uses]
-            for b in inner:
-                line = self._tool_line(b, chosen)
-                tally.steps.append(line)
-                yield "status", {"text": line, "step": True}
-            began = time.monotonic()
-            results = list(await asyncio.gather(*(self._call_tool(b, chosen, closed) for b in inner)))
-            tally.tool_seconds += time.monotonic() - began
-            for b, result in zip(inner, results):
-                result.pop(PAGE_ONLY, None)
-                result.pop(PAGE_LIBRARIES, None)
-                tally.tools += 1
-                tally.calls.append((b.name, b.input or {}, result["content"], bool(result.get("is_error"))))
-            messages.append({"role": "assistant", "content": [
-                {"type": "tool_use", "id": b.id, "name": b.name, "input": b.input} for b in uses]})
-            messages.append({"role": "user", "content": results})
-            if step or results[0].get("is_error") or not (stage := prefetch_reads(str(results[0]["content"]),
-                                                                                  general)):
-                return
 
     async def _loop(self, tools: list[dict], messages: list[dict], tally: Tally, system: str | None = None,
                     chosen: tuple[str, ...] = (), closed: Closed = Closed()):
@@ -3331,47 +3287,6 @@ def foreign_read_ids(calls: list) -> set[str]:
             out.add(f"{head}:{place}")
     return out
 _RESULT_ID = re.compile(r'"id"\s*:\s*"([^"]+/[cp]\d{3,}(?:/[hs]\d+/c\d{3})?)"')
-
-
-def prefetch_reads(result: str, general: bool = False) -> list[tuple[str, dict]]:
-    """S13.19.6: ön aramanın sonucundan okunacaklar, aramanın sırasıyla (araç adı, girdi; adlar modelin gördüğü
-    adlardır). Risale'den farklı bölümlerden `SHORT_RISALE_READS` yer, öncesi ve sonrasıyla (`SHORT_CONTEXT`);
-    Türkçesi seçilen eserin Arapça paraleli (`-arabi`) aynı söz olduğu için atlanır, Arapça yer ancak Türkçe yetmezse.
-    Öbür kütüphanelerin her birinden `SHORT_OTHER_READS` yer (tefsirin parçası zaten uzun: bağlamsız; hadiste
-    rivayetin kendisi)."""
-    try:
-        data = json.loads(result)
-    except ValueError:
-        return []
-    groups = ([v.get("results") or [] for v in data.values() if isinstance(v, dict)] if general
-              else [data.get("results") or []])
-    out = []
-    for items in groups:
-        ids = [str(x["id"]) for x in items if isinstance(x, dict) and x.get("id")]
-        if not ids:
-            continue
-        lib, _, own = ids[0].partition(":") if ":" in ids[0] else ("risale", "", ids[0])
-        if lib != "risale":
-            for ident in ids[:SHORT_OTHER_READS]:
-                own = ident.partition(":")[2]
-                out.append(("hadis_get_hadith", {"id": own}) if lib == "hadis"
-                           else (f"{lib}_get_passage", {"id": own, "context": 0 if lib == "tefsir" else 1}))
-            continue
-        work = lambda i: i.split("/", 1)[0]                                   # noqa: E731
-        ordered = [i for i in ids if not work(i).endswith("-arabi")] + [i for i in ids if work(i).endswith("-arabi")]
-        picked, nodes = [], set()
-        for ident in ordered:
-            node = ident.rsplit("/", 1)[0]
-            twin = work(ident).removesuffix("-arabi")
-            if node in nodes or (twin != work(ident) and any(work(p) == twin for p in picked)):
-                continue
-            picked.append(ident)
-            nodes.add(node)
-            if len(picked) == SHORT_RISALE_READS:
-                break
-        name = "risale_get_passage" if general else "get_passage"
-        out += [(name, {"id": i, "context": SHORT_CONTEXT}) for i in picked]
-    return out
 
 
 def read_ids(calls: list) -> set[str]:

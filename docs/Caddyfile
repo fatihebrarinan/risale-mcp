@@ -1,8 +1,8 @@
-# Uzak sunucunun /etc/caddy/Caddyfile'ı (kopyası; asıl sunucuda). scripts/gecis.sh yazar.
+# Uzak sunucunun /etc/caddy/Caddyfile'ı (kopyası; asıl sunucuda). scripts/deploy.sh yazar.
 # Sertifikaları Caddy Let's Encrypt'ten kendisi alır ve yeniler; Cloudflare'de kayıtlar "DNS only" (gri bulut):
 # proxy uzun MCP bağlantılarını 100 sn'de keser ve Anthropic'in isteklerine bot doğrulaması gösterebilir.
 
-# Bağlayıcı: MCP sunucusu, giriş sayfası ve OAuth uç noktaları (uygulama yalnızca 127.0.0.1:8000'de dinler).
+# Bağlayıcı: MCP sunucusu (uygulama yalnızca 127.0.0.1:8000'de dinler).
 mcp.risalemcp.com {
 	# Ana adres tanıtım sitesine gider: simge servisleri (Claude, dizin) ana sayfada simge bağlantısını arar.
 	redir / https://risalemcp.com/ 302

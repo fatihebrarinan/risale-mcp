@@ -1,15 +1,13 @@
 #!/usr/bin/env bash
 # Uzak sunucuyu bu bilgisayardan yönetir (Aşama 12). SSH yalnızca Tailscale ağından açıktır.
 #
-#   scripts/sunucu.sh auth add-user <ad> --generate   # hesap aç (parolayı gösterir)
-#   scripts/sunucu.sh auth users | sessions | usage [--user <ad>] [--params] | revoke --user <ad> | passwd <ad> | remove-user <ad>
+#   scripts/sunucu.sh auth usage [--limit 50]              # kullanım kaydı (kim yok: hesapsız)
 #   scripts/sunucu.sh auth debug-url --new | --revoke    # gizli hata ayıklama adresi (açık kip; araç girdileri, 7 gün)
 #   scripts/sunucu.sh auth --server hadis debug-url --new  # hadis bağdaştırıcısının ayrı adresi (hadis.risalemcp.com/mcp/<anahtar>)
 #   scripts/sunucu.sh auth usage --user '(debug)' --params [--only genel|hadis]  # o adresten gelen isteklerin kaydı
 #   (tefsir ayrı makinede: scripts/tefsir-sunucu.sh auth debug-url --new)
 #   scripts/sunucu.sh taslak add-user <e-posta> --generate [--name <ad>] | set-name <e-posta> <ad> | passwd <e-posta> | remove-user <e-posta> | users | sessions | revoke <e-posta>
 #                                                     # read. ve lab.ayinedar.org hesapları (MCP hesapları değil)
-#   scripts/sunucu.sh auth debug <ad> on|off              # hesabın ayrıntılı kaydı (OAuth kipi; askıda)
 #   scripts/sunucu.sh openai-challenge <jeton> [hadis|tefsir|klasik]  # OpenAI'nin alan adı doğrulama jetonu
 #   scripts/sunucu.sh status | restart | stop | start  # servis
 #   scripts/sunucu.sh sohbet eposta-engel [kaldir <e-posta>]  # sohbetin e-posta engelleri (Scaleway); users, eposta-sure
@@ -62,5 +60,5 @@ case "${1:-}" in
     ssh)
         "${SSH[@]}" "$HOST" ;;
     *)
-        sed -n '2,17p' "$0"; exit 1 ;;
+        sed -n '2,16p' "$0"; exit 1 ;;
 esac

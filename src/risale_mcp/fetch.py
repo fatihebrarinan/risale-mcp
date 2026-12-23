@@ -25,7 +25,7 @@ from typing import Callable
 from risale_mcp.catalog import WORKS, Site, Status, Work, get_work, works_from
 from risale_mcp.paths import INTERIM_DIR, RAW_DIR, ROOT
 from risale_mcp.sources import (erisale, hadis, kastamonur, kesif, klasik, kullanici, nurpedia, rasaelalnour, risale_online,
-                                risaleoku, risaleoku_app, tanzil, tefsir, yeniasya)
+                                risaleoku, risaleoku_app, tanzil, tefsir)
 from risale_mcp.sources.http import PoliteClient
 
 DEFAULT_DELAY = 5.0                                 # saniye; siteleri yormamak için
@@ -132,7 +132,6 @@ HANDLERS: dict[Site, Handler] = {
     Site.RISALE_ONLINE: _plain_handler(Site.RISALE_ONLINE, risale_online),
     Site.RISALEOKU: _plain_handler(Site.RISALEOKU, risaleoku),
     Site.RISALEOKU_APP: _plain_handler(Site.RISALEOKU_APP, risaleoku_app),
-    Site.YENIASYA: _plain_handler(Site.YENIASYA, yeniasya),
     Site.KASTAMONUR: _plain_handler(Site.KASTAMONUR, kastamonur),
     Site.RASAELALNOUR: _plain_handler(Site.RASAELALNOUR, rasaelalnour),
     Site.KESIF: _plain_handler(Site.KESIF, kesif),

@@ -29,7 +29,6 @@ from risale_mcp.books import risaleoku as risaleoku_parser
 from risale_mcp.books import risaleoku_app as risaleoku_app_parser
 from risale_mcp.books import nurpedia as nurpedia_parser
 from risale_mcp.books import beyzavi, elmalili, klasik_openiti, printed, rumuzat, saykal, tefsir_openiti, telif
-from risale_mcp.books import yeniasya as yeniasya_parser
 from risale_mcp.books.mecmua import CanonicalIndex, MappingReport, map_to_canonical
 from risale_mcp.books.model import Book
 from risale_mcp.catalog import WORKS, Collection, Group, Site, Status, Work, get_work
@@ -142,8 +141,6 @@ def parse(work: Work) -> tuple[Book, list[str]]:
         if work.slug in ARABIC_OUTLINES:
             return risaleoku_app_parser.parse_with_outline(work, root, *ARABIC_OUTLINES[work.slug])
         return risaleoku_app_parser.parse_work(work, root), []
-    if work.source.site is Site.YENIASYA:
-        return yeniasya_parser.parse_work(work, RAW_DIR / Site.YENIASYA), []
     if work.source.site is Site.KASTAMONUR:
         return kastamonur_parser.parse_work(work, RAW_DIR / Site.KASTAMONUR), []
     if work.source.site is Site.RASAELALNOUR:
