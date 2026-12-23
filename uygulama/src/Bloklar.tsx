@@ -4,6 +4,7 @@ import { memo, useState, type ReactNode } from 'react';
 import { Pressable, Text, ToastAndroid, View, type TextStyle } from 'react-native';
 import type { Answer, Block, Source, Span } from './api-v1';
 import { M } from './metin';
+import { Icon } from './Parca';
 import { FONT, useTheme } from './tema';
 
 type OpenSource = (id: string) => void;
@@ -27,9 +28,9 @@ export function useScript() {
 // Arapçayla başlayan Türkçe satır ("“وليتذكر…” ile başlayan 2 parça") soldan sağa dizilsin
 const ARABIC_FIRST = /^[^\p{L}]*\p{Script=Arabic}/u;
 
-export function Ui({ children, size = 14, bold, color, style }: { children: ReactNode; size?: number; bold?: boolean; color?: string; style?: TextStyle }) {
+export function Ui({ children, size = 14, bold, color, style, lines }: { children: ReactNode; size?: number; bold?: boolean; color?: string; style?: TextStyle; lines?: number }) {
   const { c } = useTheme();
-  return <Text style={[{ fontFamily: FONT.arayuz, fontWeight: bold ? '600' : '400', fontSize: size, lineHeight: size * 1.45, color: color ?? c.muted }, style]}>{typeof children === 'string' && ARABIC_FIRST.test(children) ? `\u200e${children}` : children}</Text>;
+  return <Text numberOfLines={lines} style={[{ fontFamily: FONT.arayuz, fontWeight: bold ? '600' : '400', fontSize: size, lineHeight: size * 1.45, color: color ?? c.muted }, style]}>{typeof children === 'string' && ARABIC_FIRST.test(children) ? `\u200e${children}` : children}</Text>;
 }
 
 function RefMark({ n, id, open }: { n: number; id: string; open: OpenSource }) {
@@ -69,9 +70,10 @@ function QuoteBlock({ b, sources, open }: { b: Quote; sources: Source[]; open: O
   return (
     <Pressable onPress={target ? () => open(target) : undefined} onLongPress={copy}
       android_ripple={{ color: c.soft }}
-      style={{ marginVertical: 8, padding: 14, borderRadius: 12, borderWidth: 1, borderColor: bad ? c.bad : c.line, backgroundColor: c.card }}>
+      style={{ marginVertical: 10, paddingVertical: 11, paddingHorizontal: 15, backgroundColor: c.card, borderColor: bad ? c.bad : c.primary, overflow: 'hidden',
+        ...(b.script === 'latin' ? { borderLeftWidth: 3, borderTopRightRadius: 8, borderBottomRightRadius: 8 } : { borderRightWidth: 3, borderTopLeftRadius: 8, borderBottomLeftRadius: 8 }) }}>
       <Ui size={12} color={bad ? c.bad : undefined}>
-        {[b.layer && M.katman[b.layer], b.publisher_translation && M.nasirMeali, bad && M.dogrulanamadi].filter(Boolean).join(' · ')}
+        {[b.layer && M.katman[b.layer], b.layer === 'kuran' && b.script === 'latin' && M.meali, b.publisher_translation && M.nasirMeali, bad && M.dogrulanamadi].filter(Boolean).join(' · ')}
       </Ui>
       <Text style={[script(b.script, 17, b.spans), { marginTop: 4 }]}>
         <Spans spans={b.spans} open={open} />
@@ -93,11 +95,11 @@ function Fold({ title, children }: { title: string; children: ReactNode }) {
   const { c } = useTheme();
   const [shown, setShown] = useState(false);
   return (
-    <View style={{ marginVertical: 8, borderRadius: 12, borderWidth: 1, borderColor: c.line }}>
-      <Pressable onPress={() => setShown(!shown)} accessibilityRole="button" accessibilityState={{ expanded: shown }} style={{ padding: 14 }}>
-        <Ui bold color={c.text}>{`${shown ? '▾' : '▸'}  ${title}`}</Ui>
+    <View style={{ marginVertical: 4 }}>
+      <Pressable onPress={() => setShown(!shown)} accessibilityRole="button" accessibilityState={{ expanded: shown }} style={{ minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+        <Icon name={shown ? 'asagi' : 'ileri'} size={14} color={c.muted} /><Ui size={14.5} style={{ flex: 1 }}>{title}</Ui>
       </Pressable>
-      {shown && <View style={{ paddingHorizontal: 14, paddingBottom: 12 }}>{children}</View>}
+      {shown && <View style={{ paddingLeft: 22, paddingBottom: 8 }}>{children}</View>}
     </View>
   );
 }
@@ -177,7 +179,7 @@ export function Sources({ answer, open }: { answer: Answer; open: OpenSource }) 
           <Ui size={13} bold>{header}</Ui>
           {items.map((s) => (
             <Pressable key={s.n} onPress={() => open(s.id)} android_ripple={{ color: c.soft }} accessibilityRole="button"
-              style={{ flexDirection: 'row', minHeight: 44, alignItems: 'center', gap: 8 }}>
+              style={{ flexDirection: 'row', minHeight: 44, alignItems: 'flex-start', paddingVertical: 11, gap: 8 }}>
               <Ui bold color={c.primary}>{`[${s.n}]`}</Ui>
               <Ui size={15} color={s.verified ? c.text : c.bad} style={{ flex: 1 }}>{s.label + (s.verified ? '' : ` · ${M.dogrulanamadi}`)}</Ui>
             </Pressable>

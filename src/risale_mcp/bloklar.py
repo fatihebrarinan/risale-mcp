@@ -65,7 +65,7 @@ def arabic(text: str) -> bool:
 def script_of(text: str, layer: str | None) -> tuple[str, str]:
     """(görüntü metni, `quran` | `arabic` | `latin`). Kur'ân'ın yazı tipi yalnız âyette ve Risale'nin Kur'ân
     işaretleri taşıyan Arapçasında."""
-    if layer == "kuran":
+    if layer == "kuran" and arabic(text):          # âyetin meali tek başına alıntılanmışsa Türkçe metindir
         return quran_text(text), "quran"
     if layer == "risale" and RISALE_HAMDULLAH.search(text):
         return quran_text(text, True), "quran" if arabic(text) else "latin"

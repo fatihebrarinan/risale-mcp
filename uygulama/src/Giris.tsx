@@ -10,13 +10,13 @@ import { useTheme } from './tema';
 
 type Step = 'giris' | 'register' | 'reset' | 'kod';
 
-export function SignIn({ open, close, config, entered }: { open: boolean; close: () => void; config: Config | null; entered: (email: string) => void }) {
-  return <Page title={M.giris} open={open} close={close}>{open && <Form config={config} entered={entered} />}</Page>;
+export function SignIn({ open, close, register, config, entered }: { open: boolean; close: () => void; register: boolean; config: Config | null; entered: (email: string) => void }) {
+  return <Page title={M.giris} open={open} close={close}>{open && <Form first={register ? 'register' : 'giris'} config={config} entered={entered} />}</Page>;
 }
 
-function Form({ config, entered }: { config: Config | null; entered: (email: string) => void }) {
+function Form({ first, config, entered }: { first: Step; config: Config | null; entered: (email: string) => void }) {
   const { c } = useTheme();
-  const [step, setStep] = useState<Step>('giris');
+  const [step, setStep] = useState<Step>(first);
   const [purpose, setPurpose] = useState<'register' | 'reset'>('register');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -63,6 +63,8 @@ function Form({ config, entered }: { config: Config | null; entered: (email: str
   const mail = <Field label={M.eposta} value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" autoCorrect={false} autoComplete="email" maxLength={200} />;
   const link = (label: string, press: () => void) => <Pressable onPress={press} accessibilityRole="button" style={{ paddingVertical: 14 }}><Ui size={15} bold color={c.primary}>{label}</Ui></Pressable>;
 
+  const withGoogle = !!GoogleGiris && !!config?.google_client_id && <Button label={M.google} press={google} busy={busy === 'google'} off={!!busy} kind="sade" style={{ marginTop: 18 }} />;
+
   if (step === 'kod') {
     return (
       <View>
@@ -80,6 +82,7 @@ function Form({ config, entered }: { config: Config | null; entered: (email: str
     return (
       <View>
         <Ui size={15} color={c.text}>{step === 'register' ? M.kayitNotu : M.yenileNotu}</Ui>
+        {step === 'register' && withGoogle}
         {mail}
         <Fault text={error} />
         <Button label={M.kodGonder} press={() => ask(step)} busy={busy === 'kod'} off={!!busy || !email.includes('@')} style={{ marginTop: 18 }} />
@@ -90,7 +93,7 @@ function Form({ config, entered }: { config: Config | null; entered: (email: str
   return (
     <View>
       <Ui size={15} color={c.text}>{M.girisNotu}</Ui>
-      {!!GoogleGiris && !!config?.google_client_id && <Button label={M.google} press={google} busy={busy === 'google'} off={!!busy} kind="sade" style={{ marginTop: 18 }} />}
+      {withGoogle}
       {mail}
       <Field label={M.parola} value={password} onChangeText={setPassword} secureTextEntry autoCapitalize="none" autoComplete="current-password" onSubmitEditing={enter} />
       <Fault text={error} />

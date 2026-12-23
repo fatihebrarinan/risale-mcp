@@ -64,11 +64,11 @@ Sıra kullanıcının kararıdır. Sıranın ve "Sıradaki"nin tarihli geçmiş 
 süren**. Biten adım buraya yazılmaz ("Son adım", "Önceki adım" yok): `KAYIT.md` › "Biten işler"e tek satır, ayrıntısı da `KAYIT.md`'ye.
 Haber ve kararlar ilgili işin maddesine ya da "Bekleyen"e yazılır. `tests/test_planlar.py` denetler. Eski notlar
 `KAYIT.md` › "Sıradaki'nin notları".
-- **Şu an:** S30 (telefon uygulaması) önde, A7 ikinci (2026-12-18). S30.6'nın paketi
-  (0.2.0) kullanıcının telefonunda denenmeyi bekliyor, sonra S30.7 (mağaza hazırlığı).
+- **Şu an:** S30 (telefon uygulaması) önde, A7 ikinci (2026-12-18). S30.6'nın arayüzü
+  siteye benzetildi (0.3.0), kullanıcının telefonunda denenmeyi bekliyor, sonra S30.7 (mağaza hazırlığı).
   Plan `docs/s30-uygulama-plani.md`. A7.0'ın fotoğrafı S30'un kapalı testi sırasında.
 - **Kullanıcıdan beklenen:** Instagram profil resmi hesaba yüklenir (`packaging/sosyal/profil-1080.png`, S28.6).
-  S30: mağazadaki geliştirici adı, Play Console hesabı, 12'den fazla testçi, 0.2.0 paketinin denenmesi.
+  S30: mağazadaki geliştirici adı, Play Console hesabı, 12'den fazla testçi, 0.3.0 paketinin denenmesi.
 - **Tarihli hatırlatmalar:** yok.
 - **Kendi kendine süren:** yok.
 
@@ -114,8 +114,8 @@ kesinleşti: Âyinedâr). Gizlilik sayfaları uygulamaya göre güncellenir.
   hazırlığı, S30.8 kapalı test ve yayın.
 - S30.5 **Prototip yapıldı** (2026-12-23): `uygulama/`, kullanıcı telefonunda denedi, Arapça rahat okunuyor, çerçeve
   kesinleşti (React Native, Expo). Ayrıntı `KAYIT.md` › S30.5.
-- S30.6 **İlk sürümün ekranları yapıldı** (2026-12-23, paket 0.2.0): giriş, konuşmalar, paylaşma, geri bildirim, bildirme,
-  ayarlar. Ayrıntı `KAYIT.md` › S30.6. S30.7'ye kalan: Google girişi için Google Cloud'da Android istemcisi (paket adı ve
+- S30.6 **İlk sürümün ekranları yapıldı** (2026-12-23, paket 0.2.0, arayüzü 0.3.0'da siteye benzetildi): giriş, konuşmalar,
+  paylaşma, geri bildirim, bildirme, ayarlar. Dal `s30-ilk-surum`, kullanıcı arayüzü onaylayınca master'a alınır. Ayrıntı `KAYIT.md` › S30.6. S30.7'ye kalan: Google girişi için Google Cloud'da Android istemcisi (paket adı ve
   mağaza imzasının parmak izi), gizlilik sayfasına telefonda duran son konuşma ve paylaşım anahtarları.
 - **Büyüklük:** A7'den küçük ama birkaç haftalık iş (uygulama, giriş, sürümlü API, hesap silme ve bildirme, gizlilik
   sayfaları, veri güvenliği formu, mağaza süreci).

@@ -6379,6 +6379,17 @@ bağlanmıyor (Arapçası cümlenin içinde), paragraf olarak kalıyor. Yan yana
 buldu: art arda gelen nâşir meallerinin yalnız ilki alıntıya bağlanıyordu, kütüphanesine ulaşılamayan kaynağın etiketi
 boştu. Yerelde üç gerçek soru: kopan bağlantı kaldığı yerden sürdü, bütün kaynakların metni açıldı.
 
+**S30.6: arayüz siteye benzetildi** (2026-12-23, paket 0.3.0). Kullanıcı 0.2.0'ı denedi: "her şey çalışıyor", ama arayüz
+S28.8'in kararlarını taşımıyordu ("websitedeki profesyonelliği yakalamalıyız"). Yapılanlar: soldan açılan panel (tam ekran
+sayfa kalktı; yeni konuşma, güne göre geçmiş, altta hesap ve ayarlar dişlisi), üst şeritte konuşmanın adı, yeni konuşma için
++ yerine yazma işareti, sağ üstte sayılı "Kaynaklar" düğmesi ve sağdan açılan panel, tek parça soru kutusu (içinde
+Özlü · Ayrıntılı, yuvarlak ok düğmesi), ortalı karşılama ve "Başka örnekler", kenar çizgili alıntılar, geri bildirim yalnız
+son cevapta. Paneller yana kaydırarak da açılıp kapanır (`src/Cekmece.tsx`, ek paket yok). Farklar bilerek: satır işlemleri "…"
+düğmesinde (parmakla kalem ve çöpe basmak zor), ayarlar pencere değil sayfa.
+Sunucuda bulunan hata (`bloklar.script_of`): Kur'ân'a dayanan alıntı Türkçe mealse de âyet yazısı sayılıyor, uygulamada sağa
+yaslı çiziliyordu. Artık `latin`, uygulamada "Kur'ân-ı Kerîm · meali" diye. Yayına arayüz onayıyla birlikte gider.
+Öykünücüde Android 17 ve 9'da, açık ve koyu temada, büyük yazıda bakıldı.
+
 **S30.6: ilk sürümün ekranları** (2026-12-23, paket 0.2.0). Eklenenler: Google (telefonun hesap seçicisi, kendi küçük
 modülümüz `modules/google-giris`, üçüncü taraf paket yok) ve e-postayla giriş, hesap açma, parola yenileme. Konuşmalar
 (açma, ad, silme), hesapsızda telefondaki son konuşma. Cevabın altında "Aradığınızı buldunuz mu?", paylaşma, bildirme.

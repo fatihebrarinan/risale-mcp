@@ -7,24 +7,49 @@ import { Ui } from './Bloklar';
 import { M } from './metin';
 import { FONT, useTheme } from './tema';
 
+// sitenin simgeleri (20 birimlik), çizgi kalınlığı aynı
 const ICONS = {
-  gecmis: 'M4 6h16M4 12h16M4 18h10',
-  yeni: 'M12 5v14M5 12h14',
-  ayar: 'M4 7h9M17 7h3M4 17h3M11 17h9M15 4.5v5M9 14.5v5',
-  paylas: 'M12 3v12M7.5 7.5 12 3l4.5 4.5M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7',
-  bildir: 'M5 21V4M5 4h11l-2 4 2 4H5',
-  geri: 'M15 5l-7 7 7 7',
-  duzenle: 'M4 20h4L19 9l-4-4L4 16v4z',
-  sil: 'M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13',
+  panel: 'M4.5 3.5h11a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-11a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2zM7.5 3.5v13',
+  yaz: 'M9.5 3.7H5.2a2 2 0 0 0-2 2v9.1a2 2 0 0 0 2 2h9.1a2 2 0 0 0 2-2v-4.3M15.1 2.9l2 2-7.2 7.2-2.7.7.7-2.7z',
+  gonder: 'M10 16V4M5 9l5-5 5 5',
+  kapat: 'M5 5l10 10M15 5L5 15',
+  daha: 'M4.5 10h.01M10 10h.01M15.5 10h.01',
+  yenile: 'M16 10a6 6 0 1 1-1.8-4.3M16 3.5v3.2h-3.2',
+  disli: 'M10 7.4a2.6 2.6 0 1 0 0 5.2a2.6 2.6 0 0 0 0-5.2zM10 2.5v2.2M10 15.3v2.2M2.5 10h2.2M15.3 10h2.2M4.7 4.7l1.6 1.6M13.7 13.7l1.6 1.6M4.7 15.3l1.6-1.6M13.7 6.3l1.6-1.6',
+  paylas: 'M10 2.5v10M6.3 6.2 10 2.5l3.7 3.7M4.2 10v5.8a1.7 1.7 0 0 0 1.7 1.7h8.2a1.7 1.7 0 0 0 1.7-1.7V10',
+  bildir: 'M4.5 17.5V3.3M4.5 3.3h9.2l-1.7 3.4 1.7 3.3H4.5',
+  geri: 'M12.5 4.2 6.7 10l5.8 5.8',
+  ileri: 'M7.5 4.2l5.8 5.8-5.8 5.8',
+  asagi: 'M4.2 7.5l5.8 5.8 5.8-5.8',
+  sil: 'M4 6h12M8 6V4h4v2M6 6l1 10h6l1-10',
 };
-export function Icon({ name, size = 24, color }: { name: keyof typeof ICONS; size?: number; color: string }) {
-  return <Svg width={size} height={size} viewBox="0 0 24 24"><Path d={ICONS[name]} stroke={color} strokeWidth={1.8} fill="none" strokeLinecap="round" strokeLinejoin="round" /></Svg>;
+export type IconName = keyof typeof ICONS;
+export function Icon({ name, size = 22, color }: { name: IconName; size?: number; color: string }) {
+  return <Svg width={size} height={size} viewBox="0 0 20 20"><Path d={ICONS[name]} stroke={color} strokeWidth={name === 'daha' ? 2.4 : name === 'gonder' ? 2 : 1.5} fill="none" strokeLinecap="round" strokeLinejoin="round" /></Svg>;
 }
-export function IconButton({ name, label, press, color, size }: { name: keyof typeof ICONS; label: string; press: () => void; color?: string; size?: number }) {
+export function IconButton({ name, label, press, color, size, small }: { name: IconName; label: string; press: () => void; color?: string; size?: number; small?: boolean }) {
   const { c } = useTheme();
   return (
-    <Pressable onPress={press} accessibilityRole="button" accessibilityLabel={label} android_ripple={{ color: c.soft, borderless: true, radius: 22 }}
-      style={{ width: 48, height: 48, alignItems: 'center', justifyContent: 'center' }}><Icon name={name} size={size} color={color ?? c.primary} /></Pressable>
+    <Pressable onPress={press} accessibilityRole="button" accessibilityLabel={label} android_ripple={{ color: c.line, borderless: true, radius: 21 }}
+      style={{ width: small ? 42 : 48, height: small ? 44 : 48, alignItems: 'center', justifyContent: 'center' }}><Icon name={name} size={size} color={color ?? c.text} /></Pressable>
+  );
+}
+
+/** Yan yana seçenekler, seçili olan kabarık (sitede Özlü · Ayrıntılı). */
+export function Segment<T extends string | boolean>({ options, value, pick, label, wide }: { options: [T, string][]; value: T; pick: (v: T) => void; label: string; wide?: boolean }) {
+  const { c, dark } = useTheme();
+  return (
+    <View accessibilityRole="radiogroup" accessibilityLabel={label} style={{ flexDirection: 'row', padding: 3, gap: 2, borderRadius: 999, backgroundColor: c.soft }}>
+      {options.map(([v, text]) => {
+        const on = v === value;
+        return (
+          <Pressable key={String(v)} onPress={() => pick(v)} accessibilityRole="radio" accessibilityState={{ checked: on }} hitSlop={{ top: 6, bottom: 6 }}
+            style={{ flex: wide ? 1 : undefined, minHeight: 34, paddingHorizontal: 13, alignItems: 'center', justifyContent: 'center', borderRadius: 999, backgroundColor: on ? (dark ? c.line : c.card) : 'transparent', boxShadow: on ? '0px 1px 2px rgba(0,0,0,0.12)' : undefined }}>
+            <Ui size={13.5} bold={on} color={on ? c.text : c.muted}>{text}</Ui>
+          </Pressable>
+        );
+      })}
+    </View>
   );
 }
 
@@ -40,12 +65,12 @@ export function Button({ label, press, busy, off, kind = 'dolu', style }: { labe
   );
 }
 
-export function Field({ label, ...props }: { label: string } & TextInputProps) {
+export function Field({ label, name, ...props }: { label: string; name?: string } & TextInputProps) {
   const { c } = useTheme();
   return (
     <View style={{ marginTop: 14 }}>
-      <Ui bold color={c.text}>{label}</Ui>
-      <TextInput accessibilityLabel={label} placeholderTextColor={c.muted} cursorColor={c.primary} selectionColor={c.primary} {...props}
+      {!!label && <Ui bold color={c.text}>{label}</Ui>}
+      <TextInput accessibilityLabel={name ?? label} placeholderTextColor={c.muted} cursorColor={c.primary} selectionColor={c.primary} {...props}
         style={{ marginTop: 6, minHeight: 48, borderRadius: 12, borderWidth: 1, borderColor: c.line, backgroundColor: c.card, paddingHorizontal: 14, paddingVertical: 11, color: c.text, fontFamily: FONT.arayuz, fontSize: 16, textAlignVertical: props.multiline ? 'top' : 'center' }} />
     </View>
   );
@@ -56,36 +81,47 @@ export const Fault = ({ text }: { text: string }) => {
   return text ? <View accessibilityLiveRegion="polite" style={{ marginTop: 14, padding: 12, borderRadius: 12, backgroundColor: c.badBg }}><Ui size={14.5} color={c.bad}>{text}</Ui></View> : null;
 };
 
-export const Title = ({ children }: { children: string }) => {
-  const { c } = useTheme();
-  return <View accessibilityRole="header" style={{ marginTop: 26, marginBottom: 4 }}><Ui size={16} bold color={c.text}>{children}</Ui></View>;
-};
 
-type Choice = { text: string; press?: () => void; danger?: boolean };
-type Question = { title: string; note?: string; choices: Choice[] };
+type Choice = { text: string; press?: () => void; danger?: boolean; plain?: boolean };
+type Question = { title: string; note?: string; choices: Choice[]; field?: { most: number; save: (text: string) => void } };
 let show: (q: Question | null) => void = () => {};
 /** Uygulamanın kendi penceresi; seçenek verilmezse yalnız "Tamam". Geri düğmesi vazgeçer. */
 export const ask = (title: string, note?: string, choices: Choice[] = [{ text: M.tamam }]) => show({ title, note, choices });
+/** Tek satırlık yazı isteyen pencere. */
+export const askText = (title: string, value: string, most: number, save: (text: string) => void) => { start = value; show({ title, choices: [], field: { most, save } }); };
+let start = '';
 
 /** Uygulamada bir tane, kökte durur. */
 export function DialogHost() {
   const { c } = useTheme();
   const [q, setQ] = useState<Question | null>(null);
+  const [text, setText] = useState('');
+  useEffect(() => { if (q?.field) setText(start); }, [q]);
   useEffect(() => { show = setQ; return () => { show = () => {}; }; }, []);
   const close = () => setQ(null);
+  const save = () => { const t = text.trim(); if (t && q?.field) { q.field.save(t); close(); } };
   return (
     <Modal visible={!!q} transparent animationType="fade" onRequestClose={close} statusBarTranslucent navigationBarTranslucent>
-      <View style={{ flex: 1, justifyContent: 'center', padding: 24, backgroundColor: '#0007' }}>
+      <KeyboardAvoidingView behavior="padding" style={{ flex: 1, justifyContent: 'center', padding: 24, backgroundColor: '#0007' }}>
         <View accessibilityViewIsModal style={{ maxHeight: '86%', borderRadius: 18, backgroundColor: c.bg, padding: 20 }}>
           <ScrollView style={{ flexGrow: 0 }}>
             <View accessibilityRole="header"><Ui size={17} bold color={c.text}>{q?.title ?? ''}</Ui></View>
             {!!q?.note && <Ui size={14.5} style={{ marginTop: 8 }}>{q.note}</Ui>}
           </ScrollView>
-          <View style={{ gap: 8, marginTop: 18 }}>
-            {q?.choices.map((x) => <Button key={x.text} label={x.text} kind={x.danger ? 'tehlike' : x.press || q.choices.length === 1 ? 'dolu' : 'sade'} press={() => { close(); x.press?.(); }} />)}
+          {q?.field && (
+            <View>
+              <Field label="" name={q.title} value={text} onChangeText={setText} maxLength={q.field.most} autoFocus onSubmitEditing={save} />
+              <View style={{ flexDirection: 'row', gap: 8, marginTop: 16 }}>
+                <Button label={M.vazgec} press={close} kind="sade" style={{ flex: 1 }} />
+                <Button label={M.kaydet} press={save} off={!text.trim()} style={{ flex: 1 }} />
+              </View>
+            </View>
+          )}
+          <View style={{ gap: 8, marginTop: q?.field ? 0 : 18 }}>
+            {q?.choices.map((x) => <Button key={x.text} label={x.text} kind={x.danger ? 'tehlike' : (x.press && !x.plain) || q.choices.length === 1 ? 'dolu' : 'sade'} press={() => { close(); x.press?.(); }} />)}
           </View>
         </View>
-      </View>
+      </KeyboardAvoidingView>
     </Modal>
   );
 }
@@ -97,12 +133,32 @@ export function Page({ title, open, close, children }: { title: string; open: bo
   return (
     <Modal visible={open} animationType="slide" onRequestClose={close} statusBarTranslucent navigationBarTranslucent>
       <KeyboardAvoidingView behavior="padding" style={{ flex: 1, backgroundColor: c.bg }}>
-        <View style={{ paddingTop: inset.top, flexDirection: 'row', alignItems: 'center', borderBottomWidth: 1, borderColor: c.line }}>
+        <View style={{ paddingTop: inset.top, flexDirection: 'row', alignItems: 'center', minHeight: 52, borderBottomWidth: 1, borderColor: c.line }}>
           <IconButton name="geri" label={M.geri} press={close} />
-          <View accessibilityRole="header"><Ui size={18} bold color={c.text}>{title}</Ui></View>
+          <View accessibilityRole="header"><Ui size={17} bold color={c.text}>{title}</Ui></View>
         </View>
         <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 16, paddingBottom: inset.bottom + 32 }}>{children}</ScrollView>
       </KeyboardAvoidingView>
     </Modal>
+  );
+}
+
+/** Ayarların öbeği: başlık ve kart; satırları `Row`. */
+export function Group({ title, children }: { title: string; children: ReactNode }) {
+  const { c } = useTheme();
+  return (
+    <View style={{ marginBottom: 22 }}>
+      <View accessibilityRole="header" style={{ marginLeft: 4, marginBottom: 7 }}><Ui size={13} bold>{title}</Ui></View>
+      <View style={{ borderRadius: 16, borderWidth: 1, borderColor: c.line, backgroundColor: c.card, overflow: 'hidden' }}>{children}</View>
+    </View>
+  );
+}
+export function Row({ label, press, danger, first, icon = 'ileri', role = 'button' }: { label: string; press: () => void; danger?: boolean; first?: boolean; icon?: IconName; role?: 'button' | 'link' }) {
+  const { c } = useTheme();
+  return (
+    <Pressable onPress={press} accessibilityRole={role} android_ripple={{ color: c.soft }} style={{ minHeight: 52, flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 16, paddingVertical: 8, borderTopWidth: first ? 0 : 1, borderColor: c.line }}>
+      <Ui size={15.5} color={danger ? c.bad : c.text} style={{ flex: 1 }}>{label}</Ui>
+      <Icon name={icon} size={16} color={danger ? c.bad : c.muted} />
+    </Pressable>
   );
 }

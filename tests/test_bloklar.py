@@ -72,6 +72,11 @@ def test_verse_block():
                                               "spans": 0, "ref": "Enfâl Sûresi, 8:2"}
 
 
+def test_a_verse_quoted_only_in_turkish_is_latin():
+    assert bloklar.script_of("Ey iman edenler! Sabır ve namaz ile yardım isteyin.", "kuran")[1] == "latin"
+    assert bloklar.script_of("إِنَّ اللَّهَ مَعَ الصَّابِرِينَ", "kuran")[1] == "quran"
+
+
 def test_paragraphs_inside_a_quote_are_kept():
     (q,), _ = one('> "Bir."\n>\n> "İki." [1]', RISALE)
     assert q["text"] == '"Bir."\n\n"İki."' and "\n\n" in "".join(s.get("t", "") for s in q["spans"])

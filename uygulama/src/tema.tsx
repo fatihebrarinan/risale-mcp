@@ -11,6 +11,9 @@ const NORMAL = 2;
 export type Mode = 'sistem' | 'acik' | 'koyu';
 type Look = { mode: Mode; text: number; arabic: number };
 type Theme = Look & { c: typeof acik; dark: boolean; scale: number; arScale: number; change: (part: Partial<Look>) => void };
+/** İki rengin karışımı (sitedeki `color-mix`): `part` ilkinin payı. */
+export const mix = (a: string, b: string, part: number) =>
+  '#' + [1, 3, 5].map((i) => Math.round(parseInt(a.slice(i, i + 2), 16) * part + parseInt(b.slice(i, i + 2), 16) * (1 - part)).toString(16).padStart(2, '0')).join('');
 const START: Look = { mode: 'sistem', text: NORMAL, arabic: NORMAL };
 const Ctx = createContext<Theme>({ ...START, c: acik, dark: false, scale: 1, arScale: 1, change: () => {} });
 export const useTheme = () => useContext(Ctx);
