@@ -1,0 +1,185 @@
+/** Cevabın blokları. Tanınmayan blok `text` ile gösterilir (sözleşmenin uyum kuralı). */
+import * as Clipboard from 'expo-clipboard';
+import { memo, useState, type ReactNode } from 'react';
+import { Pressable, Text, ToastAndroid, View, type TextStyle } from 'react-native';
+import type { Answer, Block, Source, Span } from './api-v1';
+import { M } from './metin';
+import { FONT, useTheme } from './tema';
+
+type OpenSource = (id: string) => void;
+type Quote = Extract<Block, { type: 'quote' }>;
+type Places = Extract<Block, { type: 'places' }>;
+type Script = 'quran' | 'arabic' | 'latin';
+
+/** Yazıya göre yazı tipi, boy ve satır. Arapça satır aralığı harekeler kesilmesin diye geniştir. */
+export function useScript() {
+  const { c, scale } = useTheme();
+  return (script: Script, size = 17): TextStyle => {
+    const s = size * scale;
+    if (script === 'latin') return { fontFamily: FONT.metin, fontSize: s, lineHeight: s * 1.6, color: c.text };
+    const big = s * (script === 'quran' ? 1.5 : 1.4);
+    return { fontFamily: script === 'quran' ? FONT.kuran : FONT.arapca, fontSize: big, lineHeight: big * 1.9, color: c.text, textAlign: 'right' };
+  };
+}
+
+export function Ui({ children, size = 14, bold, color, style }: { children: ReactNode; size?: number; bold?: boolean; color?: string; style?: TextStyle }) {
+  const { c } = useTheme();
+  return <Text style={[{ fontFamily: FONT.arayuz, fontWeight: bold ? '600' : '400', fontSize: size, lineHeight: size * 1.45, color: color ?? c.muted }, style]}>{children}</Text>;
+}
+
+function RefMark({ n, id, open }: { n: number; id: string; open: OpenSource }) {
+  const { c, scale } = useTheme();
+  return (
+    <Text onPress={() => open(id)} accessibilityRole="link" accessibilityLabel={`${M.kaynak} ${n}`}
+      style={{ fontFamily: FONT.arayuz, fontWeight: '600', fontSize: 12.5 * scale, color: c.primary }}>{`\u00a0[${n}]`}</Text>
+  );
+}
+
+export function Spans({ spans, open, size = 17 }: { spans: Span[]; open: OpenSource; size?: number }) {
+  const { c, scale } = useTheme();
+  return spans.map((s, i) => {
+    if ('ref' in s) return <RefMark key={i} n={s.ref} id={s.id} open={open} />;
+    return (
+      <Text key={i} style={{
+        ...(s.b && { fontWeight: '700' as const }), ...(s.i && { fontStyle: 'italic' as const }),
+        ...(s.ar && { fontFamily: FONT.arapca, fontStyle: 'normal' as const, fontSize: size * scale * 1.25 }),
+        ...((s.mark || s.code) && { backgroundColor: c.mark }),
+      }}>{s.t}</Text>
+    );
+  });
+}
+
+function QuoteBlock({ b, sources, open }: { b: Quote; sources: Source[]; open: OpenSource }) {
+  const { c } = useTheme();
+  const script = useScript();
+  const target = b.refs[0]?.id;
+  const copy = async () => {
+    const from = b.refs.map((r) => sources.find((s) => s.n === r.n)).filter((s) => !!s).map((s) => `${s.header} › ${s.label}`);
+    const tr = b.translation && `${b.translation.label}: ${b.translation.text}`;
+    await Clipboard.setStringAsync([b.text, tr, from.join('\n')].filter(Boolean).join('\n\n'));
+    ToastAndroid.show(M.kopyalandi, ToastAndroid.SHORT);
+  };
+  const bad = b.verified === false;
+  const inline = b.spans.some((s) => 'ref' in s);
+  return (
+    <Pressable onPress={target ? () => open(target) : undefined} onLongPress={copy}
+      android_ripple={{ color: c.soft }}
+      style={{ marginVertical: 8, padding: 14, borderRadius: 12, borderWidth: 1, borderColor: bad ? c.bad : c.line, backgroundColor: c.card }}>
+      <Ui size={12} color={bad ? c.bad : undefined}>
+        {[b.layer && M.katman[b.layer], b.publisher_translation && M.nasirMeali, bad && M.dogrulanamadi].filter(Boolean).join(' · ')}
+      </Ui>
+      <Text style={[script(b.script), { marginTop: 4 }]}>
+        <Spans spans={b.spans} open={open} />
+        {!inline && b.refs.map((r) => <RefMark key={r.n} n={r.n} id={r.id} open={open} />)}
+      </Text>
+      {b.translation && (
+        <View style={{ marginTop: 10, paddingTop: 10, borderTopWidth: 1, borderColor: c.line }}>
+          <Ui size={12}>{[b.translation.ref, b.translation.label].filter(Boolean).join(' · ')}</Ui>
+          <Text style={[script('latin', 16), { marginTop: 2 }]}>
+            {b.translation.spans ? <Spans spans={b.translation.spans} open={open} size={16} /> : b.translation.text}
+          </Text>
+        </View>
+      )}
+    </Pressable>
+  );
+}
+
+function Fold({ title, children }: { title: string; children: ReactNode }) {
+  const { c } = useTheme();
+  const [shown, setShown] = useState(false);
+  return (
+    <View style={{ marginVertical: 8, borderRadius: 12, borderWidth: 1, borderColor: c.line }}>
+      <Pressable onPress={() => setShown(!shown)} accessibilityRole="button" accessibilityState={{ expanded: shown }} style={{ padding: 14 }}>
+        <Ui bold color={c.text}>{`${shown ? '▾' : '▸'}  ${title}`}</Ui>
+      </Pressable>
+      {shown && <View style={{ paddingHorizontal: 14, paddingBottom: 12 }}>{children}</View>}
+    </View>
+  );
+}
+
+function PlaceList({ list, open }: { list: Places['lists'][number]; open: OpenSource }) {
+  const { c } = useTheme();
+  const [count, setCount] = useState(10);
+  const left = list.rows.length - count;
+  return (
+    <View style={{ marginTop: 10 }}>
+      <Ui bold color={c.text}>{list.title}</Ui>
+      {!!list.summary && <Ui size={13}>{list.summary}</Ui>}
+      {list.rows.slice(0, count).map((r, i) => (
+        <Pressable key={i} onPress={() => r.ids[0] && open(r.ids[0])} style={{ paddingVertical: 7 }}>
+          <Ui size={15} color={c.primary}>{r.ref}</Ui>
+          {r.why.length > 0 && <Ui size={12.5}>{r.why.join(' · ')}</Ui>}
+        </Pressable>
+      ))}
+      {left > 0 && (
+        <Pressable onPress={() => setCount(count + 10)} style={{ paddingVertical: 10 }}>
+          <Ui bold color={c.primary}>{M.yerDaha(Math.min(10, left))}</Ui>
+        </Pressable>
+      )}
+    </View>
+  );
+}
+
+export const BlockView = memo(function BlockView({ b, sources, open }: { b: Block; sources: Source[]; open: OpenSource }) {
+  const { c, scale } = useTheme();
+  const text = useScript()('latin');
+  switch (b.type) {
+    case 'paragraph':
+      return <Text selectable style={[text, { marginVertical: 6 }]}><Spans spans={b.spans} open={open} /></Text>;
+    case 'heading':
+      return (
+        <Text accessibilityRole="header" style={{ fontFamily: FONT.arayuz, fontWeight: '600', fontSize: 17 * scale, lineHeight: 24 * scale, color: c.text, marginTop: 16, marginBottom: 4 }}>
+          <Spans spans={b.spans} open={open} />
+        </Text>
+      );
+    case 'list':
+      return (
+        <View style={{ marginVertical: 4 }}>
+          {b.items.map((x, i) => (
+            <View key={i} style={{ flexDirection: 'row', marginVertical: 3 }}>
+              <Text style={[text, { width: (b.ordered ? 26 : 18) * scale, color: c.muted }]}>{b.ordered ? `${i + 1}.` : '•'}</Text>
+              <Text selectable style={[text, { flex: 1 }]}><Spans spans={x.spans} open={open} /></Text>
+            </View>
+          ))}
+        </View>
+      );
+    case 'quote': return <QuoteBlock b={b} sources={sources} open={open} />;
+    case 'fold': return <Fold title={b.title}>{b.blocks.map((x, i) => <BlockView key={i} b={x} sources={sources} open={open} />)}</Fold>;
+    case 'places':
+      return (
+        <Fold title={b.title}>
+          {!!b.note && <Ui size={13}>{b.note}</Ui>}
+          {b.lists.map((l, i) => <PlaceList key={i} list={l} open={open} />)}
+        </Fold>
+      );
+    case 'divider': return <View style={{ height: 1, backgroundColor: c.line, marginVertical: 14 }} />;
+    default: return <Text selectable style={text}>{(b as { text?: string }).text ?? ''}</Text>;
+  }
+});
+
+export function Sources({ answer, open }: { answer: Answer; open: OpenSource }) {
+  const { c } = useTheme();
+  if (!answer.sources.length) return null;
+  const groups = new Map<string, Source[]>();
+  for (const s of answer.sources) groups.set(s.header, [...(groups.get(s.header) ?? []), s]);
+  const names = [...new Set(answer.sources.map((s) => s.source_name).filter(Boolean))];
+  return (
+    <View style={{ marginTop: 18, paddingTop: 12, borderTopWidth: 1, borderColor: c.line }}>
+      <Ui size={16} bold color={c.text}>{M.kaynaklar}</Ui>
+      {[...groups].map(([header, items]) => (
+        <View key={header} style={{ marginTop: 10 }}>
+          <Ui size={13} bold>{header}</Ui>
+          {items.map((s) => (
+            <Pressable key={s.n} onPress={() => open(s.id)} android_ripple={{ color: c.soft }} accessibilityRole="button"
+              style={{ flexDirection: 'row', minHeight: 44, alignItems: 'center', gap: 8 }}>
+              <Ui bold color={c.primary}>{`[${s.n}]`}</Ui>
+              <Ui size={15} color={s.verified ? c.text : c.bad} style={{ flex: 1 }}>{s.label + (s.verified ? '' : ` · ${M.dogrulanamadi}`)}</Ui>
+            </Pressable>
+          ))}
+        </View>
+      ))}
+      {names.length > 0 && <Ui size={12.5} style={{ marginTop: 10 }}>{`${M.kaynak}: ${names.join(', ')}`}</Ui>}
+      {!!answer.credit && <Ui size={12.5}>{answer.credit}</Ui>}
+    </View>
+  );
+}

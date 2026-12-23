@@ -1,0 +1,127 @@
+{
+  "expo": {
+    "name": "Âyinedâr",
+    "slug": "ayinedar",
+    "version": "0.1.0",
+    "orientation": "default",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "scheme": "ayinedar",
+    "platforms": [
+      "android",
+      "ios"
+    ],
+    "android": {
+      "package": "org.ayinedar.app",
+      "versionCode": 1,
+      "allowBackup": false,
+      "blockedPermissions": [
+        "android.permission.SYSTEM_ALERT_WINDOW",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.VIBRATE"
+      ],
+      "adaptiveIcon": {
+        "backgroundColor": "#f1efe8",
+        "foregroundImage": "./assets/android-icon-foreground.png"
+      }
+    },
+    "ios": {
+      "bundleIdentifier": "org.ayinedar.app"
+    },
+    "updates": {
+      "enabled": false
+    },
+    "plugins": [
+      "expo-secure-store",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "backgroundColor": "#f9f8f4",
+          "imageWidth": 160,
+          "dark": {
+            "image": "./assets/splash-icon-koyu.png",
+            "backgroundColor": "#141411"
+          }
+        }
+      ],
+      [
+        "expo-font",
+        {
+          "android": {
+            "fonts": [
+              {
+                "fontFamily": "AyinedarMetin",
+                "fontDefinitions": [
+                  {
+                    "path": "./assets/fonts/AyinedarMetin-Regular.ttf",
+                    "weight": 400
+                  },
+                  {
+                    "path": "./assets/fonts/AyinedarMetin-Bold.ttf",
+                    "weight": 700
+                  },
+                  {
+                    "path": "./assets/fonts/AyinedarMetin-Italic.ttf",
+                    "weight": 400,
+                    "style": "italic"
+                  },
+                  {
+                    "path": "./assets/fonts/AyinedarMetin-BoldItalic.ttf",
+                    "weight": 700,
+                    "style": "italic"
+                  }
+                ]
+              },
+              {
+                "fontFamily": "AyinedarArayuz",
+                "fontDefinitions": [
+                  {
+                    "path": "./assets/fonts/AyinedarArayuz-Regular.ttf",
+                    "weight": 400
+                  },
+                  {
+                    "path": "./assets/fonts/AyinedarArayuz-SemiBold.ttf",
+                    "weight": 600
+                  }
+                ]
+              },
+              {
+                "fontFamily": "AyinedarAd",
+                "fontDefinitions": [
+                  {
+                    "path": "./assets/fonts/AyinedarAd-Regular.ttf",
+                    "weight": 400
+                  }
+                ]
+              },
+              {
+                "fontFamily": "AyinedarArapca",
+                "fontDefinitions": [
+                  {
+                    "path": "./assets/fonts/AyinedarArapca-Regular.ttf",
+                    "weight": 400
+                  },
+                  {
+                    "path": "./assets/fonts/AyinedarArapca-Bold.ttf",
+                    "weight": 700
+                  }
+                ]
+              },
+              {
+                "fontFamily": "AyinedarKuran",
+                "fontDefinitions": [
+                  {
+                    "path": "./assets/fonts/AyinedarKuran-Regular.ttf",
+                    "weight": 400
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    ]
+  }
+}

@@ -29,10 +29,14 @@ değiştirilmeden). Bu modül tek kaynaktır; `tasarim/` klasörü buradan üret
 - **Yeşil bant ve parıltı** (S28.7, kullanıcının seçtiği G taslağı, 2026-12-13): `--ay-band` (zemin; koyu temada koyu
   yeşil, açık temada açık yeşil), `--ay-band-glow` (bandın köşesindeki açık ton), `--ay-band-muted` (bantta ikincil
   metin); bantta metin `--ay-text`, vurgu `--ay-primary`. `--ay-glow` sayfa başının saydam yeşil parıltısıdır.
+- **Telefon uygulaması** (S30.5): `uygulama` komutu renkleri `uygulama/src/tema.uretilen.ts`'ye, yazı tiplerini
+  `uygulama/assets/fonts/`'a yazar. Android woff2 ve değişken ağırlık yüklemez: `fonts/`'takiler ttf'ye çevrilir, her
+  ağırlık ayrı sabit dosyadır (`APP_FONTS`). Harfler ve düzeltmeler sitedekiyle aynıdır.
 """
 from __future__ import annotations
 
 import argparse
+import json
 import hashlib
 import io
 import re
@@ -500,14 +504,59 @@ def build() -> None:
     write_icons()
 
 
+# telefon uygulamasının dosyası: (fonts/ altındaki kaynak, sabitlenen eksenler)
+APP_FONTS = {
+    "AyinedarMetin-Regular.ttf": ("ayinedar-metin.woff2", {"wght": 400, "opsz": 14}),
+    "AyinedarMetin-Bold.ttf": ("ayinedar-metin.woff2", {"wght": 700, "opsz": 14}),
+    "AyinedarMetin-Italic.ttf": ("ayinedar-metin-italik.woff2", {"wght": 400, "opsz": 14}),
+    "AyinedarMetin-BoldItalic.ttf": ("ayinedar-metin-italik.woff2", {"wght": 700, "opsz": 14}),
+    "AyinedarArayuz-Regular.ttf": ("ayinedar-arayuz.woff2", {"wght": 400, "opsz": 14}),
+    "AyinedarArayuz-SemiBold.ttf": ("ayinedar-arayuz.woff2", {"wght": 600, "opsz": 14}),
+    "AyinedarAd-Regular.ttf": ("ayinedar-ad.woff2", {}),
+    "AyinedarArapca-Regular.ttf": ("ayinedar-arapca.woff2", {}),
+    "AyinedarArapca-Bold.ttf": ("ayinedar-arapca-kalin.woff2", {}),
+    "AyinedarKuran-Regular.ttf": ("kuran.woff2", {}),
+}
+
+
+def app_theme() -> str:
+    """Uygulamanın renkleri; CSS'teki adlar deve yazımıyla (`on-primary` → `onPrimary`)."""
+    def camel(name: str) -> str:
+        return re.sub(r"-(\w)", lambda m: m[1].upper(), name)
+    out = ["// `python -m risale_mcp.tasarim uygulama` üretir, elle düzenlenmez.", ""]
+    for theme, pal in PALETTE.items():
+        out.append(f"export const {theme} = {json.dumps({camel(k): v for k, v in pal.items()}, indent=2)};\n")
+    return "\n".join(out)
+
+
+def app() -> None:
+    from fontTools.ttLib import TTFont
+    from fontTools.varLib import instancer
+    dst = ROOT / "uygulama" / "assets" / "fonts"
+    dst.mkdir(parents=True, exist_ok=True)
+    for name, (src, axes) in APP_FONTS.items():
+        font = TTFont(OUT / "fonts" / src, recalcTimestamp=False)
+        if axes:
+            font = instancer.instantiateVariableFont(font, axes)
+        font.flavor = None
+        font.save(dst / name)
+        print(f"{name}: {(dst / name).stat().st_size // 1024} KB")
+    for lic in (OUT / "fonts").glob("OFL-*.txt"):
+        (dst / lic.name).write_bytes(lic.read_bytes())
+    (ROOT / "uygulama" / "src").mkdir(exist_ok=True)
+    (ROOT / "uygulama" / "src" / "tema.uretilen.ts").write_text(app_theme(), encoding="utf-8")
+
+
 def main(argv: list[str] | None = None) -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("komut", choices=["indir", "uret", "simgeler", "kontrast"])
+    ap.add_argument("komut", choices=["indir", "uret", "simgeler", "uygulama", "kontrast"])
     a = ap.parse_args(argv)
     if a.komut == "indir":
         download()
     elif a.komut == "uret":
         build()
+    elif a.komut == "uygulama":
+        app()
     elif a.komut == "simgeler":
         write_icons()
     else:
