@@ -11,10 +11,10 @@ Yöntem (program): iki metin aynı bölümde, aynı sırayla gider; tercüme Ara
 kalemin Arapça cümlelerinin eşlendiği Türkçe cümlelerden biri kalemin Türkçe cümlelerindense "tutar".
 Kalemler nükte düzeyindedir, cümle düzeyinde birebir değildir: ölçü bir alt sınırdır, örneklem kullanıcıya.
 
-    uv run python scripts/isarat-esleme.py 13 28 30          # rapor + data/d1/masa/isarat-esleme.html (örneklem)
-    uv run python scripts/isarat-esleme.py --hepsi
-    uv run python scripts/isarat-esleme.py --model 13 28 30   # model ile (Opus, araçsız); d1-arka.sh ile başlatılır
-    uv run python scripts/isarat-esleme.py --butun            # Fâtiha ve Bakara'nın bütün bölümleri, model ile
+    uv run python scripts/taslak/isarat-esleme.py 13 28 30          # rapor + data/d1/masa/isarat-esleme.html (örneklem)
+    uv run python scripts/taslak/isarat-esleme.py --hepsi
+    uv run python scripts/taslak/isarat-esleme.py --model 13 28 30   # model ile (Opus, araçsız); d1-arka.sh ile başlatılır
+    uv run python scripts/taslak/isarat-esleme.py --butun            # Fâtiha ve Bakara'nın bütün bölümleri, model ile
                                                               # (kullanıcının kararı, 2026-11-21) → esleme.json
 
 `esleme.json`: {Arapça cümle kimliği: [Türkçe cümle kimlikleri]} (karşılığı olmayan cümle listede yok). Masa ve platform
@@ -34,7 +34,7 @@ import sys
 from collections import Counter
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 
 
 def _load(name: str, file: str):
@@ -47,7 +47,7 @@ def _load(name: str, file: str):
     return mod
 
 
-Y = _load("d1_yz", "d1-yz.py")
+Y = _load("d1_yz", "taslak/d1-yz.py")
 P = Y.P
 OUT = P.KEEP / "isarat-esleme"
 HAR = re.compile(r"[ً-ٰٟۖ-ۭـ]")

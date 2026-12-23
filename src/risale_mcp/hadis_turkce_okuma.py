@@ -139,7 +139,7 @@ def prepare(seed: int = 7) -> Counter:
 # ------------------------------------------------------------------ okuma (model)
 
 def _d1_prova():
-    spec = importlib.util.spec_from_file_location("d1_prova", ROOT / "scripts" / "d1-prova.py")
+    spec = importlib.util.spec_from_file_location("d1_prova", ROOT / "scripts" / "taslak" / "d1-prova.py")
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     return mod

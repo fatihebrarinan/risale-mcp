@@ -37,8 +37,8 @@ def _load(name: str, file: str):
     return mod
 
 
-P = _load("d1_prova", "d1-prova.py")
-DUR = _load("d1_durum", "d1-durum.py")
+P = _load("d1_prova", "taslak/d1-prova.py")
+DUR = _load("d1_durum", "taslak/d1-durum.py")
 MASA = ROOT / "data" / "interim" / "oku-masa"   # yeniden üretilir, git'e girmez (S7d: iki makine yazıyordu)
 DOCS = ROOT / "docs" / "d1"
 KAYIT = ROOT / "KAYIT.md"
@@ -227,7 +227,7 @@ def kayma() -> list[dict]:
 
 def search_index() -> list[dict]:
     """Bütün taslakların Türkçe paragrafları ve okuma gerekçeleri: [{b, n, s, c, t}] (birim, taslak, sürüm, çapa, metin)."""
-    Y = _load("d1_yz", "d1-yz.py")
+    Y = _load("d1_yz", "taslak/d1-yz.py")
     out = []
     for d in sorted(p for p in P.DRAFTS.iterdir() if p.is_dir() and p.name.replace("-", "").isdigit()):
         for t in DUR.drafts(d.name):
@@ -363,7 +363,7 @@ def yaz() -> list[Path]:
     exps = deneyler()
     data = {"sema": "deneyler/1", "uretildi": time.time(), "surumler": surumler(), "deneyler": exps,
             "asamalar": asamalar(), "ayar": ayar(exps), "kayma": kayma()}
-    S = _load("d1_d5_sayfa", "d1-d5-sayfa.py")
+    S = _load("d1_d5_sayfa", "taslak/d1-d5-sayfa.py")
     MASA.mkdir(parents=True, exist_ok=True)
     out = [MASA / "deneyler.json", MASA / "deneyler-ara.json", MASA / "deneyler.html"]
     out[0].write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")

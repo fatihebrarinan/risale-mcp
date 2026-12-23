@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """İşârât'ın usul özetinin okur sürümü (PLANLAR.md D1.1): site sayfası ve PDF.
 
-    python3 scripts/d1-okur.py          # site/isarat-usul/index.html ve isarat-usulu.pdf (PDF için uvx weasyprint; Arapça için sistemde
+    python3 scripts/taslak/d1-okur.py          # site/isarat-usul/index.html ve isarat-usulu.pdf (PDF için uvx weasyprint; Arapça için sistemde
                                         # Noto Naskh Arabic gerekir: sitenin amiri-hadis.woff2'si alt kümedir)
     python3 scripts/site-uret.py        # sayfanın menüsü, alt bilgisi ve Open Graph etiketleri
     scripts/deploy.sh --code
@@ -26,7 +26,7 @@ import tempfile
 from datetime import date
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parents[2]
 SOURCE = ROOT / "docs" / "d1" / "usul-ozeti.md"
 OUT = ROOT / "site-ayinedar" / "isarat-usul"   # ayinedar.org/isarat-usul/ (S13.15.6; önce risalemcp.com/isarat-usul/, 2026-11-14.e kadar /taslak/)
 NAME = "isarat-usulu"

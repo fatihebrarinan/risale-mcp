@@ -1,9 +1,9 @@
 """D7 yapay zekâ karşılaştırıcısı (PLANLAR.md D7): taslakları İşârât'ın gizlenen metniyle eşleştiren iki kör okuyucu.
 
-    uv run python scripts/d1-yz.py envanter 11-12 [--model fable] [--denetci opus]   # D7.2 cevap anahtarı
-    uv run python scripts/d1-yz.py eslestir 11-12 [--taslak 1 2 3] [--modeller fable opus] [--paralel 3]   # D7.3
-    uv run python scripts/d1-yz.py rapor 11-12       # D7.4 denetim ve birleştirme, D7.5 rapor
-    uv run python scripts/d1-prova.py okuma          # D7.6: sonuç varsa data/d1/okuma-yz.html de yazılır
+    uv run python scripts/taslak/d1-yz.py envanter 11-12 [--model fable] [--denetci opus]   # D7.2 cevap anahtarı
+    uv run python scripts/taslak/d1-yz.py eslestir 11-12 [--taslak 1 2 3] [--modeller fable opus] [--paralel 3]   # D7.3
+    uv run python scripts/taslak/d1-yz.py rapor 11-12       # D7.4 denetim ve birleştirme, D7.5 rapor
+    uv run python scripts/taslak/d1-prova.py okuma          # D7.6: sonuç varsa data/d1/okuma-yz.html de yazılır
 
 İstem `docs/d1/karsilastirma-istemi.md` (sürümlü). Model istemi `claude -p` ile proje dışında, yerleşik araçlar, web ve
 eklentiler kapalı alır: girdilerin hepsi istemdedir. Gizlenen metnin cümleleri istemde `a001` (Arapça asıl, veritabanında
@@ -37,7 +37,7 @@ from pathlib import Path
 from risale_mcp.normalize import search_words
 from risale_mcp.paths import ROOT
 
-_spec = importlib.util.spec_from_file_location("d1_prova", ROOT / "scripts" / "d1-prova.py")
+_spec = importlib.util.spec_from_file_location("d1_prova", ROOT / "scripts" / "taslak" / "d1-prova.py")
 P = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(P)
 
@@ -316,7 +316,7 @@ def envanter_md(unit: str, env: dict, h: dict) -> str:
     cfg = P.UNITS[unit]
     lines = [f"# Prova {unit}: İşârât'ın nükte envanteri (D7.2)", "",
              "Yapay zekâ çıkarımıdır; cevap anahtarı olarak kullanılır, İşârât'ın kendisi değildir. "
-             f"`uv run python scripts/d1-yz.py envanter {unit}` üretir; düzeltme `envanter.json`'da yapılır.", "",
+             f"`uv run python scripts/taslak/d1-yz.py envanter {unit}` üretir; düzeltme `envanter.json`'da yapılır.", "",
              f"Çıkaran {env['cikaran']}, denetleyen {env['denetci']}; istem `{env['istem_sha']}`; "
              f"{len(env['kalemler'])} kalem. Kimlikler: Arapça asılda `c…`, tercümede `c… (tr)` "
              f"({cfg['nodes'][1]}, {cfg['nodes'][0]}).", ""]
@@ -497,7 +497,7 @@ def rapor(unit: str) -> None:
          "> Yapay zekâ karşılaştırmasıdır, hüküm değildir: bir nüktenin taslakta bulunup bulunmadığını ve İşârât'la "
          "çelişip çelişmediğini söyler; fazladan söylenenin doğruluğu ehlinindir. Okuyuculara gösterilmez (D6 "
          "okumaları ondan bağımsız kalsın).", "",
-         f"`uv run python scripts/d1-yz.py rapor {unit}` üretir; elle düzenlenmez. Envanter (cevap anahtarı) "
+         f"`uv run python scripts/taslak/d1-yz.py rapor {unit}` üretir; elle düzenlenmez. Envanter (cevap anahtarı) "
          f"`yz/envanter.md`: {N} kalem; çıkaran {env['cikaran']}, denetleyen {env['denetci']}. Okuyucular: "
          + ", ".join(f"{m} ({MODELS[m]})" for m in models) + ", birbirini görmeden. İstem `docs/d1/karsilastirma-istemi.md` "
          f"(`{env['istem_sha']}`).", "",
@@ -802,7 +802,7 @@ def d2_veri(unit: str, d1: list[int], d2: list[int], info: list[int] = ()) -> No
         return all(row["durum"].get(x) in FOUND for x in ms)
 
     L = [f"# Prova {unit}: D2'nin verisi (D1 ile karşılaştırma)", "",
-         f"`uv run python scripts/d1-yz.py d2-veri {unit}` üretir. Taban D1: taslak {', '.join(map(str, d1))} (istem "
+         f"`uv run python scripts/taslak/d1-yz.py d2-veri {unit}` üretir. Taban D1: taslak {', '.join(map(str, d1))} (istem "
          f"v1-ince); D2: taslak {', '.join(map(str, d2))} (v1-ince-klasik: aynı istem, me'hazda klasik eserler); "
          f"yalnız bilgi için: taslak {', '.join(map(str, info)) or '—'} (tam istem, tabana girmez). "
          f"Envanter {N} kalem; \"ikisi de\": iki okuyucunun ({' ve '.join(models)}) da bulduğu dediği.", ""]

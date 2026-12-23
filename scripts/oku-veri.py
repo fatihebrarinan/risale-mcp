@@ -7,7 +7,7 @@ PLANLAR S7). Tek veri biçimi, iki görünüm: ikisi de yayın dosyasından (`d1
   yerleri (müellifin sözüyle), müfessirler (Arapça, istek üzerine), künye, işaretler, indirme ve atıf satırı.
   Çıktı `data/interim/oku/` (yeniden üretilir, git'e girmez); sitede `/var/www/ozel/taslak/oku/` (Caddy
   `read.ayinedar.org`'un kökünü oraya bağlar; D5 sunucusunun kısıtlı anahtarı yalnız taslak klasörüne yazabildiği için).
-- **Ar-ge masası:** birim sayfası eski âyet masasıdır (`scripts/d1-masa.py`; S7b, kullanıcının kararı 2026-11-21);
+- **Ar-ge masası:** birim sayfası eski âyet masasıdır (`scripts/taslak/d1-masa.py`; S7b, kullanıcının kararı 2026-11-21);
   bu betiğin `masa_data`'sı ona kapı, nisbet ve alarm verir. Önceki `/taslak/birim.html` emekli. Eski not:
   karşılaştırma, kapı ve eleştirmen notları (ham), nisbet hükümleri, alarmlar, eski sayfalar. Çıktı
   `data/interim/oku-masa/` → `/var/www/ozel/taslak/` (`birim.html`, `birim/<birim>.json`).
@@ -46,10 +46,10 @@ def _load(name: str, file: str):
     return mod
 
 
-P = _load("d1_prova", "d1-prova.py")
-Y = _load("d1_yz", "d1-yz.py")
-YAY = _load("d1_yayin", "d1-yayin.py")
-DUR = _load("d1_durum", "d1-durum.py")
+P = _load("d1_prova", "taslak/d1-prova.py")
+Y = _load("d1_yz", "taslak/d1-yz.py")
+YAY = _load("d1_yayin", "taslak/d1-yayin.py")
+DUR = _load("d1_durum", "taslak/d1-durum.py")
 
 from risale_mcp.library import Library          # noqa: E402
 from risale_mcp.paths import DIST_DIR           # noqa: E402
@@ -75,8 +75,8 @@ def tasarim_kopyala(dest: Path) -> str:
             out.write_bytes(src.read_bytes())
     return hashlib.sha256((TASARIM / "ayinedar.css").read_bytes()).hexdigest()[:10]
 TERCUME = P.KEEP / "tercume" / "kaynaklar.json"
-ISARAT = _load("isarat_esleme", "isarat-esleme.py")
-ALINTI = _load("alinti", "alinti.py")        # S7f: alıntının kaynaktaki cümlesi ve İşârât'ta Abdülmecid tercümesi
+ISARAT = _load("isarat_esleme", "taslak/isarat-esleme.py")
+ALINTI = _load("alinti", "taslak/alinti.py")        # S7f: alıntının kaynaktaki cümlesi ve İşârât'ta Abdülmecid tercümesi
 CHOICE = P.KEEP / "oku" / "secim.json"          # ar-ge birimlerinde platforma giden taslak (yoksa en son taslak)
 SITE_HOST = os.environ.get("D5_SITE_HOST", "root@100.108.174.19")
 SITE_KEY = Path.home() / ".ssh" / "site_gonder"                 # sunucuda (rrsync, kök /var/www/ozel/taslak)

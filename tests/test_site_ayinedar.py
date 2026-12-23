@@ -18,5 +18,5 @@ def test_home_links_back_from_chat_read_lab():
     root = Path(__file__).resolve().parents[1]
     assert 'class="marka" href="{{HOME}}/"' in (root / "src/risale_mcp/sohbet_assets/sohbet.html").read_text(encoding="utf-8")
     for f in ("scripts/oku-app.html", "scripts/masa-giris.py",
-              "scripts/d1-masa-sablon.html", "src/risale_mcp/site_auth.py"):
+              "scripts/taslak/d1-masa-sablon.html", "src/risale_mcp/site_auth.py"):
         assert "ayinedar.org" in (root / f).read_text(encoding="utf-8"), f

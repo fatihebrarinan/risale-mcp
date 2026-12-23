@@ -7,7 +7,7 @@ D6, D7, D9 ölçme düzeni, D8 döngünün 2. turu (D3 ona katıldı), D5 asıl 
 
 | Dosya | Ne |
 |---|---|
-| `usul-ozeti.md` | İşârât'ın bir âyette ne yaptığının kendi metninden dökümü (ikinci sürüm, Arapça asla dayanır). Okur sürümü `python3 scripts/d1-okur.py` → `site/taslak/isarat-usulu.html` ve `.pdf` |
+| `usul-ozeti.md` | İşârât'ın bir âyette ne yaptığının kendi metninden dökümü (ikinci sürüm, Arapça asla dayanır). Okur sürümü `python3 scripts/taslak/d1-okur.py` → `site/taslak/isarat-usulu.html` ve `.pdf` |
 | `birim-cizelgesi.md` | Arapça aslın birim birim çizelgesi (239 adres) |
 | `okuma-notlari.md` | Tam okumanın notları, birim birim |
 | `dongu.md` | Taslak döngüsü: kurallar, durma ölçütü, tur çizelgesi, birimlerin durumu |
@@ -16,7 +16,7 @@ D6, D7, D9 ölçme düzeni, D8 döngünün 2. turu (D3 ona katıldı), D5 asıl 
 | `karsilastirma-istemi.md` | D7 yapay zekâ karşılaştırıcısının istemi (sürümlü): envanter, denetim, eşleştirme |
 | `elestiri-istemi.md` | D9 yapay zekâ eleştirmeninin istemi (sürümlü; açık kitap, dört eklenti) |
 
-Alıntılar ve adresler veritabanıyla denetlenir: `python3 scripts/d1-usul-denetim.py [dosya]`.
+Alıntılar ve adresler veritabanıyla denetlenir: `python3 scripts/taslak/d1-usul-denetim.py [dosya]`.
 
 ## Kapalı olanlar: `data/d1/`
 
@@ -26,11 +26,11 @@ durur (`data/d1/.git`; ana depo onu görmez), uzak kopyası özel depodadır. Ay
 ## Akış
 
 ```
-uv run python scripts/d1-prova.py hazirla 11-12 --istem ince   # prova veritabanları, ekler, istem, sızıntı testi (data/interim/d1-prova/)
-uv run python scripts/d1-prova.py yazdir 11-12 --istem ince    # bir taslak daha (data/d1/provalar/11-12/taslak-<n>)
-uv run python scripts/d1-prova.py karsilastir 11-12            # ortak diziler, gizlenen metin
-uv run python scripts/d1-prova.py okuma                        # data/d1/okuma.html: bütün birimler ve taslaklar
-uv run python scripts/d1-prova.py notlar ~/İndirilenler/d1-notlar-*.json   # okuyucuların notları → notlar.md
+uv run python scripts/taslak/d1-prova.py hazirla 11-12 --istem ince   # prova veritabanları, ekler, istem, sızıntı testi (data/interim/d1-prova/)
+uv run python scripts/taslak/d1-prova.py yazdir 11-12 --istem ince    # bir taslak daha (data/d1/provalar/11-12/taslak-<n>)
+uv run python scripts/taslak/d1-prova.py karsilastir 11-12            # ortak diziler, gizlenen metin
+uv run python scripts/taslak/d1-prova.py okuma                        # data/d1/okuma.html: bütün birimler ve taslaklar
+uv run python scripts/taslak/d1-prova.py notlar ~/İndirilenler/d1-notlar-*.json   # okuyucuların notları → notlar.md
 ```
 
 ## Yapay zekâ karşılaştırıcısı (D7)
@@ -39,10 +39,10 @@ Taslakları İşârât'ın gizlenen metniyle eşleştiren iki kör okuyucu (Fabl
 vermez; fazladan söyleneni "ehline sor"a koyar. Okuyuculara gösterilmez.
 
 ```
-uv run python scripts/d1-yz.py envanter 11-12      # cevap anahtarı: Fable çıkarır, Opus denetler → yz/envanter.md
-uv run python scripts/d1-yz.py eslestir 11-12      # 3 taslak × 2 model, birbirini görmeden (var olanı atlar; --yeniden)
-uv run python scripts/d1-yz.py rapor 11-12         # alıntı denetimi, birleştirme → provalar/11-12/yz-karsilastirma.md
-uv run python scripts/d1-prova.py okuma            # okuma.html (okuyuculara) ve okuma-yz.html (yalnız kullanıcıya)
+uv run python scripts/taslak/d1-yz.py envanter 11-12      # cevap anahtarı: Fable çıkarır, Opus denetler → yz/envanter.md
+uv run python scripts/taslak/d1-yz.py eslestir 11-12      # 3 taslak × 2 model, birbirini görmeden (var olanı atlar; --yeniden)
+uv run python scripts/taslak/d1-yz.py rapor 11-12         # alıntı denetimi, birleştirme → provalar/11-12/yz-karsilastirma.md
+uv run python scripts/taslak/d1-prova.py okuma            # okuma.html (okuyuculara) ve okuma-yz.html (yalnız kullanıcıya)
 ```
 
 ## D2: klasik eserlerle aynı prova
@@ -52,18 +52,18 @@ D1'in istemi (`v1-ince`) ve me'hazda klasik eserler satırı (`v1-ince-klasik`; 
 değişiklikleri de girer, D1 ile birebirlik bozulur). Prova sunucularına `klasik` profili eklenir (`mcp-klasik.json`).
 
 ```
-uv run python scripts/d1-prova.py yazdir 11-12 --istem ince-klasik --kez 3   # taslak 4–6
-uv run python scripts/d1-yz.py eslestir 11-12 --taslak 4 5 6                 # D7'nin envanteriyle eşleştirme
-uv run python scripts/d1-yz.py kaynak 11-12 --taslak 4 5 6                   # klasik esere dayanış denetimi
-uv run python scripts/d1-yz.py rapor 11-12 && uv run python scripts/d1-yz.py d2-veri 11-12   # veri; rapor d2-rapor.md
+uv run python scripts/taslak/d1-prova.py yazdir 11-12 --istem ince-klasik --kez 3   # taslak 4–6
+uv run python scripts/taslak/d1-yz.py eslestir 11-12 --taslak 4 5 6                 # D7'nin envanteriyle eşleştirme
+uv run python scripts/taslak/d1-yz.py kaynak 11-12 --taslak 4 5 6                   # klasik esere dayanış denetimi
+uv run python scripts/taslak/d1-yz.py rapor 11-12 && uv run python scripts/taslak/d1-yz.py d2-veri 11-12   # veri; rapor d2-rapor.md
 ```
 
-D9 (eleştirmen ve mekanik denetimler, `scripts/d1-elestiri.py`):
+D9 (eleştirmen ve mekanik denetimler, `scripts/taslak/d1-elestiri.py`):
 
 ```
-uv run python scripts/d1-elestiri.py mekanik 11-12    # D9.1: tırnak, âyet lafzı, kendi tespiti, kaçırılan nüktelerin ipucu → d9-mekanik.md
-uv run python scripts/d1-elestiri.py elestir 11-12    # D9.2: eleştirmen (Opus 5.5), taslak başına → d9-elestiri.md
-uv run python scripts/d1-elestiri.py rapor 11-12      # notların alıntı ve dayanak denetimi, rapor (model çağırmadan)
+uv run python scripts/taslak/d1-elestiri.py mekanik 11-12    # D9.1: tırnak, âyet lafzı, kendi tespiti, kaçırılan nüktelerin ipucu → d9-mekanik.md
+uv run python scripts/taslak/d1-elestiri.py elestir 11-12    # D9.2: eleştirmen (Opus 5.5), taslak başına → d9-elestiri.md
+uv run python scripts/taslak/d1-elestiri.py rapor 11-12      # notların alıntı ve dayanak denetimi, rapor (model çağırmadan)
 ```
 
 `okuma-yz.html`'de "YZ karşılaştırması" kutusu her paragrafın altına eşleşmeleri ve fazlaları açar; "YZ örneklemi"

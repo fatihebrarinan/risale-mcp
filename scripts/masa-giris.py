@@ -37,8 +37,8 @@ def _load(name: str, file: str):
     return mod
 
 
-P = _load("d1_prova", "d1-prova.py")
-DUR = _load("d1_durum", "d1-durum.py")
+P = _load("d1_prova", "taslak/d1-prova.py")
+DUR = _load("d1_durum", "taslak/d1-durum.py")
 MASA = P.KEEP / "masa"                      # okunan sayfalar (tur, D5 okuma sayfaları; git'te)
 OUT = ROOT / "data" / "interim" / "oku-masa"  # yazılanlar: yeniden üretilir, git'e girmez (iki makine yazıyordu, S7d)
 STOP = Path.home() / ".d5-dur"
@@ -286,7 +286,7 @@ load();
 
 
 def yaz() -> list[Path]:
-    S = _load("d1_d5_sayfa", "d1-d5-sayfa.py")
+    S = _load("d1_d5_sayfa", "taslak/d1-d5-sayfa.py")
     MASA.mkdir(parents=True, exist_ok=True)
     OUT.mkdir(parents=True, exist_ok=True)
     index, data = OUT / "index.html", OUT / "pano.json"

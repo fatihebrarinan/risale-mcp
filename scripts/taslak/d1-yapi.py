@@ -1,7 +1,7 @@
 """D14.2'nin hazırlığı: İşârât'ın Bakara 9'dan 31–33'e kadarki birimlerinde üç vecihten başka neler var (PLANLAR.md D14).
 
-    uv run python scripts/d1-yapi.py oku [birim…]     # birim başına model okuması (araçsız): data/d1/isarat-yapi/<birim>.json
-    uv run python scripts/d1-yapi.py rapor            # tablo ve özet: data/d1/isarat-yapi/rapor.md
+    uv run python scripts/taslak/d1-yapi.py oku [birim…]     # birim başına model okuması (araçsız): data/d1/isarat-yapi/<birim>.json
+    uv run python scripts/taslak/d1-yapi.py rapor            # tablo ve özet: data/d1/isarat-yapi/rapor.md
 
 Kararlar (kullanıcı, 2026-11-17): mukaddime ve mesele, ders ve irşad, soru–cevap, tenbih ve tezyîl, müellifin Türkçe
 hâşiyeleri; her birinin yeri, dayandığı lafız, hitap, uzunluğu; ders ne zaman geliyor. Model kısımları ve cümle
@@ -27,7 +27,7 @@ def _load(name: str, file: str):
     return mod
 
 
-Y = _load("d1_yz", "d1-yz.py")
+Y = _load("d1_yz", "taslak/d1-yz.py")
 P = Y.P
 
 PROMPT = ROOT / "docs" / "d1" / "yapi-istemi.md"

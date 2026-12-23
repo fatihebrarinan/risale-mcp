@@ -2,7 +2,7 @@
 tercümesi ve izahı; kalite kapısının yaptıkları (karşılanan ve reddedilen notlar); eleştirmenin eksik notları
 (düzeltmeye girmedi). İşârât yok (D5 birimlerinde İşârât'ın bu âyetleri yok). S7'nin okuma platformunun ilk hâli.
 
-    uv run python scripts/d1-d5-sayfa.py 34 [--taslak 4]     # data/d1/masa/d5-<birim>.html
+    uv run python scripts/taslak/d1-d5-sayfa.py 34 [--taslak 4]     # data/d1/masa/d5-<birim>.html
 """
 from __future__ import annotations
 
@@ -15,7 +15,7 @@ import sys
 from datetime import datetime
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 
 
 def _load(name: str, file: str):
@@ -26,8 +26,8 @@ def _load(name: str, file: str):
     return mod
 
 
-P = _load("d1_prova", "d1-prova.py")
-Y = _load("d1_yz", "d1-yz.py")
+P = _load("d1_prova", "taslak/d1-prova.py")
+Y = _load("d1_yz", "taslak/d1-yz.py")
 MASA = P.KEEP / "masa"
 STAMP_RE = re.compile(r"Yapay zekâ tercümesi(?: \(alıntının\))?: ?$")
 

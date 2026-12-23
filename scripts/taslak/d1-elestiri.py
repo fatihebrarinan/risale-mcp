@@ -1,10 +1,10 @@
 """D9 yapay zekâ eleştirmeni ve mekanik denetimler (PLANLAR.md D9).
 
-    uv run python scripts/d1-elestiri.py mekanik 11-12 [--taslak 1 2 …]   # D9.1: model gerekmez
-    uv run python scripts/d1-elestiri.py elestir 11-12 [--taslak 1 …] [--model opus] [--paralel 3] [--yeniden]  # D9.2
-    uv run python scripts/d1-elestiri.py rapor 11-12                      # D9.2 notlarının denetimi ve raporu
-    uv run python scripts/d1-elestiri.py bilirkisi 11-12 [--kisim A|B]    # D6.2 örneklemi (A sabit, B süzgeçten)
-    uv run python scripts/d1-elestiri.py orneklem 11-12 [--yeniden]       # D9.3 süzgeç örneklemi (10 not, sabit)
+    uv run python scripts/taslak/d1-elestiri.py mekanik 11-12 [--taslak 1 2 …]   # D9.1: model gerekmez
+    uv run python scripts/taslak/d1-elestiri.py elestir 11-12 [--taslak 1 …] [--model opus] [--paralel 3] [--yeniden]  # D9.2
+    uv run python scripts/taslak/d1-elestiri.py rapor 11-12                      # D9.2 notlarının denetimi ve raporu
+    uv run python scripts/taslak/d1-elestiri.py bilirkisi 11-12 [--kisim A|B]    # D6.2 örneklemi (A sabit, B süzgeçten)
+    uv run python scripts/taslak/d1-elestiri.py orneklem 11-12 [--yeniden]       # D9.3 süzgeç örneklemi (10 not, sabit)
 
 D9.1 mekanik denetimleri hüküm vermez, aday ve sayı verir; eleştirmen (D9.2) ve kullanıcı (D9.3) bakar. Girdiler:
 taslak (`provalar/<birim>/taslak-<n>.md`), yazarın dökümü (`.jsonl`: araçlardan dönen her metin), yazarın istemi (Ek 1–3:
@@ -58,10 +58,10 @@ from risale_mcp.normalize import search_words
 from risale_mcp.paths import ROOT
 from risale_mcp.quran import skeleton
 
-_spec = importlib.util.spec_from_file_location("d1_prova", ROOT / "scripts" / "d1-prova.py")
+_spec = importlib.util.spec_from_file_location("d1_prova", ROOT / "scripts" / "taslak" / "d1-prova.py")
 P = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(P)
-_spec = importlib.util.spec_from_file_location("d1_yz", ROOT / "scripts" / "d1-yz.py")
+_spec = importlib.util.spec_from_file_location("d1_yz", ROOT / "scripts" / "taslak" / "d1-yz.py")
 Y = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(Y)
 
@@ -578,7 +578,7 @@ def _s(text: str, k: int = 160) -> str:
 
 def report(unit: str, results: dict) -> None:
     L = [f"# Prova {unit}: D9.1 mekanik denetimler", "",
-         f"`uv run python scripts/d1-elestiri.py mekanik {unit}` üretir. Hüküm değil aday ve sayıdır; ayrıntı "
+         f"`uv run python scripts/taslak/d1-elestiri.py mekanik {unit}` üretir. Hüküm değil aday ve sayıdır; ayrıntı "
          "`yz/mekanik-taslak-<n>.json`. \"Okunan\": yazarın o oturumda gördüğü metin (istem ve araç sonuçları).", ""]
     L += ["## Özet", "", "| Taslak | Okunan | Numara sorunu | Ar. tırnak: kaynakta / okunan / bulunmadı (nisbetli) | "
           "Tr. tırnak bulunmadı (nisbetli) | Damgasız Tr. blok | Âyet: aynen / iskelet / yok | Kendi tespiti adayı | "
@@ -1131,10 +1131,10 @@ def rapor(unit: str) -> None:
     d = Y.out_dir(unit)
     decisions = suzgec(unit)
     L = [f"# Prova {unit}: D9.2 yapay zekâ eleştirmeni", "",
-         f"`uv run python scripts/d1-elestiri.py elestir {unit}` üretir (istem `docs/d1/elestiri-istemi.md`). Notlar "
+         f"`uv run python scripts/taslak/d1-elestiri.py elestir {unit}` üretir (istem `docs/d1/elestiri-istemi.md`). Notlar "
          "eleştirmenindir, hüküm değil: süzgeç kullanıcıdadır (D9.3). Denetim: ✓ taslak alıntısı çapasında, "
          "↷ başka çapada, ✗ taslakta yok; dayanak ✗ veritabanında yok, ◌ eleştirmen o oturumda okumamış. Süzgeç "
-         "kararları `data/d1/notlar/` altındaki dışa aktarımlardan (`scripts/d1-prova.py notlar <dosya>`); kabul "
+         "kararları `data/d1/notlar/` altındaki dışa aktarımlardan (`scripts/taslak/d1-prova.py notlar <dosya>`); kabul "
          "oranı kalsın / (kalsın + atılsın), eleştirmenin isabet ölçüsüdür.", ""]
     rows, bodies = [], []
     for path in sorted(d.glob("elestiri-taslak-*.json"), key=lambda p: int(re.search(r"(\d+)", p.stem).group(1))):

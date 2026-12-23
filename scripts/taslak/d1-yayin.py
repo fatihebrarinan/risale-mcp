@@ -1,8 +1,8 @@
 """S7.1 veri katmanı: bir birimin yayın dosyası (kullanıcının kararı, 2026-11-21; PLANLAR S7). Ar-ge masası da okuma
 platformu da bu dosyadan çizilir; ileride okuyucu ve ehil notları bunun kimliklerine bağlanır.
 
-    uv run python scripts/d1-yayin.py yayinla 34 [--taslak 4]   # data/d1/yayin/bakara/<birim>/v<k>.json (değişmez)
-    uv run python scripts/d1-yayin.py goster 34                  # son sürümün özeti
+    uv run python scripts/taslak/d1-yayin.py yayinla 34 [--taslak 4]   # data/d1/yayin/bakara/<birim>/v<k>.json (değişmez)
+    uv run python scripts/taslak/d1-yayin.py goster 34                  # son sürümün özeti
 
 Kurallar:
 - **Sürümler değişmez.** Bir sürüm yazıldıktan sonra dokunulmaz, silinmez. İçerik (blokların metni, kaynaklar, izah,
@@ -28,7 +28,7 @@ import sys
 from datetime import datetime
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 SCHEMA = "d1-yayin/1"
 
 
@@ -40,8 +40,8 @@ def _load(name: str, file: str):
     return mod
 
 
-P = _load("d1_prova", "d1-prova.py")
-Y = _load("d1_yz", "d1-yz.py")
+P = _load("d1_prova", "taslak/d1-prova.py")
+Y = _load("d1_yz", "taslak/d1-yz.py")
 YAYIN = P.KEEP / "yayin"
 STAMP_RE = re.compile(r"Yapay zekâ tercümesi(?: \(alıntının\))?: ?$")
 
@@ -134,7 +134,7 @@ def build(unit: str, n: int | None = None) -> dict:
         pid_of[anchor] = pid
         out_blocks.append(blk)
     # bölüm içi alt başlıklar ("### Ders: …", "### Dersin sonu"): ardından gelen paragrafın `ust_baslik`'ı
-    DZ = sys.modules.get("d1_duzelt") or _load("d1_duzelt", "d1-duzelt.py")
+    DZ = sys.modules.get("d1_duzelt") or _load("d1_duzelt", "taslak/d1-duzelt.py")
     pending = None
     for raw_blk in DZ._blocks((keep / f"taslak-{son}.md").read_text(encoding="utf-8")):
         if raw_blk["anchor"] is None and raw_blk["raw"].startswith("### "):

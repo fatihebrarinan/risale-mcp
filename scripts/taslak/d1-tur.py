@@ -1,12 +1,12 @@
 """D12.5 turları (PLANLAR.md D12.5; plan `docs/d1/d12-rapor-ve-plan.md` 4.3–4.10): yeni kolların hattı, ölçüm, okuma.
 
-    uv run python scripts/d1-tur.py hazirla 9-10          # T1 kolunun okuma istemi ve sızıntı testi (c1)
-    uv run python scripts/d1-tur.py yaz 9-10              # T1 kolu: okuma (araçlı) → denetim → tamamla → yazım (yalnız cite)
-    uv run python scripts/d1-tur.py kapsam 9-10 --taslak 1 2   # âyetin kelime ve harflerinin taslakta ele alınma oranı
-    uv run python scripts/d1-tur.py olc 9-10 --tur T1 --taban 1 --yeni 2   # eşleştirme (tek okuyucu), D9.1, kör A/B, sayılar
-    uv run python scripts/d1-tur.py okuma 9-10 --tur T1 --taban 1 --yeni 2 --yerler yerler.json   # okuma sayfası (standart)
-    uv run python scripts/d1-tur.py okuma-tek 21-22 --taslak 1 --tur D15.1 --yerler yerler.json   # D15: tek taslak ve İşârât
-    uv run python scripts/d1-tur.py sonuc 9-10 --tur T1 ~/İndirilenler/d1-notlar-*.json   # kullanıcının A/B'si
+    uv run python scripts/taslak/d1-tur.py hazirla 9-10          # T1 kolunun okuma istemi ve sızıntı testi (c1)
+    uv run python scripts/taslak/d1-tur.py yaz 9-10              # T1 kolu: okuma (araçlı) → denetim → tamamla → yazım (yalnız cite)
+    uv run python scripts/taslak/d1-tur.py kapsam 9-10 --taslak 1 2   # âyetin kelime ve harflerinin taslakta ele alınma oranı
+    uv run python scripts/taslak/d1-tur.py olc 9-10 --tur T1 --taban 1 --yeni 2   # eşleştirme (tek okuyucu), D9.1, kör A/B, sayılar
+    uv run python scripts/taslak/d1-tur.py okuma 9-10 --tur T1 --taban 1 --yeni 2 --yerler yerler.json   # okuma sayfası (standart)
+    uv run python scripts/taslak/d1-tur.py okuma-tek 21-22 --taslak 1 --tur D15.1 --yerler yerler.json   # D15: tek taslak ve İşârât
+    uv run python scripts/taslak/d1-tur.py sonuc 9-10 --tur T1 ~/İndirilenler/d1-notlar-*.json   # kullanıcının A/B'si
 
 Taban kol `d1-hat.py yazdir` (o anki en iyi hat; T1'de h2). Yeni kol bu betikte. Kararlar:
 - **T1, okuma ve yazım ayrı** (`docs/d1/cizelge-istemi.md` c1): iki kol arasındaki tek fark işin bölünmesi ve kelime
@@ -44,7 +44,7 @@ def _load(name: str, file: str):
     return mod
 
 
-D = _load("d1_duzelt", "d1-duzelt.py")
+D = _load("d1_duzelt", "taslak/d1-duzelt.py")
 H, M, Y, P, E = D.H, D.M, D.Y, D.P, D.E
 
 CIZELGE_PROMPT = ROOT / "docs" / "d1" / "cizelge-istemi.md"
@@ -119,7 +119,7 @@ def yazim_prompt(unit: str, cizelge_md: str) -> str:
 def hazirla(unit: str) -> str:
     cfg = P.UNITS[unit]
     if not (P.OUT / unit / "dosya.md").exists():
-        raise SystemExit(f"önce: uv run python scripts/d1-hat.py hazirla {unit}")
+        raise SystemExit(f"önce: uv run python scripts/taslak/d1-hat.py hazirla {unit}")
     prompt = okuma_prompt(unit)
     path = P.OUT / unit / f"istem-cizelge-okuma-{SURUM}.md"
     path.write_text(prompt, encoding="utf-8")
@@ -428,10 +428,10 @@ def run_cmd(args: list[str]) -> None:
 
 
 def olc(unit: str, tur: str, taban: int, yeni: int) -> None:
-    run_cmd(["scripts/d1-yz.py", "eslestir", unit, "--taslak", str(taban), str(yeni), "--modeller", "opus"])
-    run_cmd(["scripts/d1-yz.py", "rapor", unit])
-    run_cmd(["scripts/d1-elestiri.py", "mekanik", unit, "--taslak", str(taban), str(yeni)])
-    run_cmd(["scripts/d1-duzelt.py", "olc", unit, "--cift", f"{taban}-{yeni}"])
+    run_cmd(["scripts/taslak/d1-yz.py", "eslestir", unit, "--taslak", str(taban), str(yeni), "--modeller", "opus"])
+    run_cmd(["scripts/taslak/d1-yz.py", "rapor", unit])
+    run_cmd(["scripts/taslak/d1-elestiri.py", "mekanik", unit, "--taslak", str(taban), str(yeni)])
+    run_cmd(["scripts/taslak/d1-duzelt.py", "olc", unit, "--cift", f"{taban}-{yeni}"])
     sayilar(unit, tur, taban, yeni)
 
 
@@ -917,7 +917,7 @@ def main() -> None:
         okuma(a.unit, a.tur, a.taban, a.yeni, json.loads(Path(a.yerler).read_text(encoding="utf-8")), a.sari)
     elif a.cmd == "okuma-tek":
         okuma_tek(a.unit, a.taslak, a.tur, json.loads(Path(a.yerler).read_text(encoding="utf-8")), not a.gorevsiz)
-        run_cmd(["scripts/d1-masa.py", a.unit])
+        run_cmd(["scripts/taslak/d1-masa.py", a.unit])
     elif a.cmd == "sayilar":
         sayilar(a.unit, a.tur, a.taban, a.yeni)
 

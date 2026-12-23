@@ -1,7 +1,7 @@
 """D12.4 üslûp belgesi (PLANLAR.md D12): İşârâtü'l-İ'câz'ın Arapça aslından, programla çıkarılan anlatım kalıpları.
 
-    uv run python scripts/d1-uslup.py                 # docs/d1/uslup-belgesi.md (bütün eser; D5 için)
-    uv run python scripts/d1-uslup.py --prova 31-33   # data/interim/d1-prova/31-33/ek-uslup.md (sınanan birim hariç) + sızıntı testi
+    uv run python scripts/taslak/d1-uslup.py                 # docs/d1/uslup-belgesi.md (bütün eser; D5 için)
+    uv run python scripts/taslak/d1-uslup.py --prova 31-33   # data/interim/d1-prova/31-33/ek-uslup.md (sınanan birim hariç) + sızıntı testi
 
 Kararlar (kullanıcı, 2026-11-16): üslûp belgesi İşârât'ın kendi Arapçasından **mekanik** çıkarılır: kalıp, sıklık,
 cümle kimlikli örnek; yorum yok, yorum gereken yer "[Çıkarım]" diye ayrılır. Belge yazımın biçimine yardım eder
@@ -25,7 +25,7 @@ from pathlib import Path
 
 from risale_mcp.paths import ROOT
 
-_spec = importlib.util.spec_from_file_location("d1_prova", ROOT / "scripts" / "d1-prova.py")
+_spec = importlib.util.spec_from_file_location("d1_prova", ROOT / "scripts" / "taslak" / "d1-prova.py")
 P = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(P)
 

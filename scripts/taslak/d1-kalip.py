@@ -1,10 +1,10 @@
 """D14.7 İşârât'ın soru kalıpları (PLANLAR.md D14.7; kullanıcının kararı, 2026-11-18).
 
-    uv run python scripts/d1-kalip.py liste            # geliştirme birimlerinden kalıp listesi (tek model çağrısı)
-    uv run python scripts/d1-kalip.py sizinti          # listeyi yasak birimlere karşı dener
-    uv run python scripts/d1-kalip.py yaz              # docs/d1/soru-kaliplari.md (kullanıcının okuması, istemin eki)
-    uv run python scripts/d1-kalip.py tablo 14-15      # birimin tarama tablosu (h10; âyetin metninden, İşârât'sız)
-    uv run python scripts/d1-kalip.py kontrol 14-15 7  # taslağın Tarama'sı: cevapsız satırlar, taşıyor/taşımıyor
+    uv run python scripts/taslak/d1-kalip.py liste            # geliştirme birimlerinden kalıp listesi (tek model çağrısı)
+    uv run python scripts/taslak/d1-kalip.py sizinti          # listeyi yasak birimlere karşı dener
+    uv run python scripts/taslak/d1-kalip.py yaz              # docs/d1/soru-kaliplari.md (kullanıcının okuması, istemin eki)
+    uv run python scripts/taslak/d1-kalip.py tablo 14-15      # birimin tarama tablosu (h10; âyetin metninden, İşârât'sız)
+    uv run python scripts/taslak/d1-kalip.py kontrol 14-15 7  # taslağın Tarama'sı: cevapsız satırlar, taşıyor/taşımıyor
 
 Kaynak yalnız geliştirme birimleri: Fâtiha, Bakara 1–8, 9–10, 11–12, 13, 17–20, 23–24, 31–33 (Arapça metin, kişisel
 veritabanından) ve envanteri olanların (9–10, 11–12, 13, 31–33) okumayla çıkarılmış nükteleri. 14–15 (D14.7'de sınanan),
@@ -31,7 +31,7 @@ def _load(name: str, file: str):
     return mod
 
 
-Y = _load("d1_yz", "d1-yz.py")
+Y = _load("d1_yz", "taslak/d1-yz.py")
 P = Y.P
 
 PROMPT = ROOT / "docs" / "d1" / "kalip-istemi.md"

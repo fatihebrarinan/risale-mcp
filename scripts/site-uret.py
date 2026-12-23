@@ -52,7 +52,7 @@ Sonra: scripts/yayin.sh risale-kod --not "<iş>" (önizleme de onunla gider: lab
   (`library_page`); sayı kartları onun bölümlerine bağlanır (`#risale`, `#tefsir`, `#hadis`, `#klasik`).
 - Sayılar: sayfalardaki `<!-- sayi:ad -->…<!-- /sayi -->` arası yerel veritabanlarından (`data/dist/`) yazılır
   (`numbers`; İngilizce sayfalarda `ad_en`: "131,000"); veritabanı yoksa olduğu gibi kalır.
-- `sitemap.xml` iki sitede: sayfalar; yazılar yalnız çatınınkinde. Alt klasördeki sayfalar (ör. `scripts/d1-okur.py`'nin
+- `sitemap.xml` iki sitede: sayfalar; yazılar yalnız çatınınkinde. Alt klasördeki sayfalar (ör. `scripts/taslak/d1-okur.py`'nin
   ürettiği `site-ayinedar/isarat-usul/`) menü, alt bilgi ve Open Graph alır; haritaya yalnız bir Çalışmalar kaydı (`adres`)
   yayımlanmışsa girer.
 - Dışarıya istek yok kuralı sürer: "WhatsApp'ta paylaş" yalnız tıklanınca açılan bir bağlantıdır.

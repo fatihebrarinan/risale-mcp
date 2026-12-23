@@ -1,8 +1,8 @@
 """Bir birimin durumu: neler var, sıradaki eksik adım, harcanan (kullanıcının kararı, 2026-11-19: oturum devri ve
 pencere planlaması için; D5.0.1'deki tek komutla birim hattının ilk parçası). Model çağırmaz, yalnız dosyalara bakar.
 
-    uv run python scripts/d1-durum.py 21-22          # bir birim
-    uv run python scripts/d1-durum.py                # bütün birimler, kısa tablo
+    uv run python scripts/taslak/d1-durum.py 21-22          # bir birim
+    uv run python scripts/taslak/d1-durum.py                # bütün birimler, kısa tablo
 
 Sıradaki adım D15'in akışına göredir (PLANLAR.md D15). 2026-11-20'den beri hat h9, tek taslak: kurulum → envanter →
 h9 → eşleştirme → İşârât karşılaştırması → kapalı eleştirmen → nisbet → aletlerin ayarı → okuma sayfası →
@@ -92,13 +92,13 @@ def state(unit: str) -> dict:
 def next_step(unit: str, s: dict) -> str:
     """D15 akışında ilk eksik adım ve komutu."""
     if not s["kurulum"]:
-        return f"birim kaydı (`d1-prova.UNITS`) ve `uv run python scripts/d1-prova.py hazirla {unit}`"
+        return f"birim kaydı (`d1-prova.UNITS`) ve `uv run python scripts/taslak/d1-prova.py hazirla {unit}`"
     if s["envanter"] is None:
-        return f"`uv run python scripts/d1-yz.py envanter {unit}`"
+        return f"`uv run python scripts/taslak/d1-yz.py envanter {unit}`"
     by_surum = {x["surum"]: x["n"] for x in s["taslaklar"]}
     if unit != "21-22":                  # 2026-11-20'den beri hat h9, tek taslak (D15.2, D15.3)
         if "h9" not in by_surum:
-            return (f"`uv run python scripts/d1-hat.py hazirla {unit} --surum h9` ve "
+            return (f"`uv run python scripts/taslak/d1-hat.py hazirla {unit} --surum h9` ve "
                     f"`yazdir {unit} --surum h9 --yoksa`")
         n, o = by_surum["h9"], s["olcu"][by_surum["h9"]]
         for key, cmd in (("eslestirme", f"d1-yz.py eslestir {unit} --taslak {n} --modeller opus"),
@@ -114,16 +114,16 @@ def next_step(unit: str, s: dict) -> str:
             return "kullanıcının okuması (dışa aktarılan dosya `data/d1/notlar/`'a)"
         return "dilimin raporu ve PLANLAR.md"
     if "h10" not in by_surum:
-        return (f"`uv run python scripts/d1-kalip.py tablo {unit}`, `d1-hat.py hazirla {unit} --tarama`, "
+        return (f"`uv run python scripts/taslak/d1-kalip.py tablo {unit}`, `d1-hat.py hazirla {unit} --tarama`, "
                 f"`d1-hat.py yazdir {unit} --surum h10`")
     if "h9" not in by_surum:
-        return f"`uv run python scripts/d1-hat.py hazirla {unit} --surum h9` ve `yazdir {unit} --surum h9`"
+        return f"`uv run python scripts/taslak/d1-hat.py hazirla {unit} --surum h9` ve `yazdir {unit} --surum h9`"
     for surum in ("h10", "h9"):
         n, o = by_surum[surum], s["olcu"][by_surum[surum]]
         if not o["eslestirme"]:
-            return f"`uv run python scripts/d1-yz.py eslestir {unit} --taslak {n} --modeller opus` ({surum})"
+            return f"`uv run python scripts/taslak/d1-yz.py eslestir {unit} --taslak {n} --modeller opus` ({surum})"
         if not o["isarat"]:
-            return f"`uv run python scripts/d1-duzelt.py isarat {unit} --taslak {n}` ({surum})"
+            return f"`uv run python scripts/taslak/d1-duzelt.py isarat {unit} --taslak {n}` ({surum})"
     n, o = by_surum["h10"], s["olcu"][by_surum["h10"]]
     for key, cmd in (("kapali", f"d1-duzelt.py kapali {unit} --taslak {n} --butun"),
                      ("nisbet", f"d1-nisbet.py denetle {unit} --taslak {n}"),
@@ -132,7 +132,7 @@ def next_step(unit: str, s: dict) -> str:
             return f"`uv run python scripts/{cmd}` (h10)"
     a, b = sorted((by_surum["h10"], by_surum["h9"]))
     if f"{a}-{b}" not in s["kor"]:
-        return f"`uv run python scripts/d1-duzelt.py olc {unit} --cift {a}-{b}` (kör A/B)"
+        return f"`uv run python scripts/taslak/d1-duzelt.py olc {unit} --cift {a}-{b}` (kör A/B)"
     if not s["turlar"]:
         return "okuma sayfası: kartları seç (`provalar/<birim>/yerler-<tur>.json`), `d1-tur.py okuma-…`, `taslak-gonder.sh`"
     if not s["okumalar"]:

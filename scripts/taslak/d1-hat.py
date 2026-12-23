@@ -1,12 +1,12 @@
 """D11 üretim hattı (PLANLAR.md D11): birim başına tek, kısa, ucuz taslak; Arapça, tercüme ve izah.
 
-    uv run python scripts/d1-hat.py dosya 31-33            # kaynak dosyası: data/interim/d1-prova/<birim>/dosya.md
-    uv run python scripts/d1-hat.py hazirla 31-33          # kısa istem + dosya, sızıntı testi (istem-hat-h1.md)
-    uv run python scripts/d1-hat.py yazdir 31-33 [--model claude-opus-5-5]   # taslak (d1-prova.yazdir, istem "hat")
-    uv run python scripts/d1-hat.py izah 31-33 --taslak 7  # günümüz Türkçesiyle izah, paragraf paragraf
-    uv run python scripts/d1-hat.py bolum 31-33 --taslak 7 3   # bölüm bölüm eleştiri (eleştirmen v1.2'nin soruları)
-    uv run python scripts/d1-hat.py orneklem 31-33 --taslak 3 7  # D11.3 süzgeci: iki biçimden eşit, sabit tohumlu
-    uv run python scripts/d1-hat.py oran                   # İşârât'ın Bakara birimlerinde âyet kelimesi başına harf
+    uv run python scripts/taslak/d1-hat.py dosya 31-33            # kaynak dosyası: data/interim/d1-prova/<birim>/dosya.md
+    uv run python scripts/taslak/d1-hat.py hazirla 31-33          # kısa istem + dosya, sızıntı testi (istem-hat-h1.md)
+    uv run python scripts/taslak/d1-hat.py yazdir 31-33 [--model claude-opus-5-5]   # taslak (d1-prova.yazdir, istem "hat")
+    uv run python scripts/taslak/d1-hat.py izah 31-33 --taslak 7  # günümüz Türkçesiyle izah, paragraf paragraf
+    uv run python scripts/taslak/d1-hat.py bolum 31-33 --taslak 7 3   # bölüm bölüm eleştiri (eleştirmen v1.2'nin soruları)
+    uv run python scripts/taslak/d1-hat.py orneklem 31-33 --taslak 3 7  # D11.3 süzgeci: iki biçimden eşit, sabit tohumlu
+    uv run python scripts/taslak/d1-hat.py oran                   # İşârât'ın Bakara birimlerinde âyet kelimesi başına harf
 (pilotun raporu elle yazıldı: provalar/<birim>/d11-rapor.md)
 
 Kararlar (kullanıcıyla, 2026-11-15):
@@ -44,10 +44,10 @@ def _load(name: str, file: str):
     return mod
 
 
-M = _load("d1_masa", "d1-masa.py")          # Y (d1-yz) ve P (d1-prova) onun içinde
+M = _load("d1_masa", "taslak/d1-masa.py")          # Y (d1-yz) ve P (d1-prova) onun içinde
 Y = M.Y
 P = Y.P
-E = _load("d1_elestiri", "d1-elestiri.py")
+E = _load("d1_elestiri", "taslak/d1-elestiri.py")
 
 HAT_PROMPT = ROOT / "docs" / "d1" / "hat-istemi.md"
 IZAH_PROMPT = ROOT / "docs" / "d1" / "izah-istemi.md"
@@ -576,7 +576,7 @@ def tarama_parcalari(unit: str | None) -> dict:
     """h10: tarama-istemi.md'nin bölümleri ve birimin tablosu; h9 (unit None): boş, cevap cümlesi h9'unki."""
     if unit is None:
         return {k: "" for k in TARAMA_ALANLAR} | {"cevap": CEVAP_H9}
-    K = _load("d1_kalip", "d1-kalip.py")
+    K = _load("d1_kalip", "taslak/d1-kalip.py")
     raw = TARAMA_PROMPT.read_text(encoding="utf-8")
     out = {}
     for k in TARAMA_ALANLAR:
@@ -665,7 +665,7 @@ def hazirla(unit: str, surum: str | None = None, tarama: bool = False) -> Path:
     cfg = P.UNITS[unit]
     out = out_dir(unit)
     if not (out / "risale.db").exists():
-        sys.exit("önce: uv run python scripts/d1-prova.py hazirla <birim> (prova veritabanları)")
+        sys.exit("önce: uv run python scripts/taslak/d1-prova.py hazirla <birim> (prova veritabanları)")
     dosya_path = dosya(unit)
     ozet = P.apply_edits(P.OZET.read_text(encoding="utf-8"), cfg["ozet"], "özet")
     cizelge = P.apply_edits(P.CIZELGE.read_text(encoding="utf-8"), cfg["cizelge"], "çizelge")

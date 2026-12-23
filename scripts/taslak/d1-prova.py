@@ -1,11 +1,11 @@
 """D1 provası (PLANLAR.md D1, D4): sınanan birimi gizleyen prova profili, istem, yazdırma, okuma sayfası, notlar.
 
-    uv run python scripts/d1-prova.py hazirla 11-12 [--istem tam|ince] [--db-yenile]   # veritabanları, ekler, istem, sızıntı testi
-    uv run python scripts/d1-prova.py yazdir 11-12 [--istem tam|ince] [--kez 2] [--model claude-fable-5-2] [--effort high]
+    uv run python scripts/taslak/d1-prova.py hazirla 11-12 [--istem tam|ince] [--db-yenile]   # veritabanları, ekler, istem, sızıntı testi
+    uv run python scripts/taslak/d1-prova.py yazdir 11-12 [--istem tam|ince] [--kez 2] [--model claude-fable-5-2] [--effort high]
     (hazirla ve yazdir `--surum v1|v2` alır: v1 `docs/d1/prova-istemi.md`, v2 `prova-istemi-v2.md`; D8, döngünün 2. turu)
-    uv run python scripts/d1-prova.py karsilastir 11-12    # taslaklar gizlenen metinle, ortak diziler
-    uv run python scripts/d1-prova.py okuma                # okuma ve not sayfası: bütün birimler, data/d1/okuma.html
-    uv run python scripts/d1-prova.py notlar [dosya.json…] # okuyucuların notlarını al, birim başına notlar.md
+    uv run python scripts/taslak/d1-prova.py karsilastir 11-12    # taslaklar gizlenen metinle, ortak diziler
+    uv run python scripts/taslak/d1-prova.py okuma                # okuma ve not sayfası: bütün birimler, data/d1/okuma.html
+    uv run python scripts/taslak/d1-prova.py notlar [dosya.json…] # okuyucuların notlarını al, birim başına notlar.md
 
 Gizleme kurulumda yapılır (çalışma anında süzgeç değil): yayındaki `genel` ve `tefsir` veritabanlarının kopyasından
 sınanan birimin düğümleri (Türkçe ve Arapça İşârât) ve onlara bağlı her satır silinir; Osmanlıca İşârât bütünüyle
@@ -629,9 +629,9 @@ def drop_block(text: str, marker: str, name: str) -> str:
 ISTEM = {"tam": ("istem.md", "sizinti.md"), "ince": ("istem-ince.md", "sizinti-ince.md"),
          # D2: ince istem ve me'hazda klasik eserler eklentisi (yalnız `@klasik` satırı farklı)
          "ince-klasik": ("istem-ince-klasik.md", "sizinti-ince-klasik.md"),
-         # D11: üretim hattının kısa istemi ve kaynak dosyası (`scripts/d1-hat.py hazirla`; sürümü h1, h2…)
+         # D11: üretim hattının kısa istemi ve kaynak dosyası (`scripts/taslak/d1-hat.py hazirla`; sürümü h1, h2…)
          "hat": ("istem-hat.md", "sizinti-hat.md"),
-         # D12.5 T1: okuma ve yazım ayrı (`scripts/d1-tur.py`; sürümü c1…); istem kaydı iki istemin birleşiği
+         # D12.5 T1: okuma ve yazım ayrı (`scripts/taslak/d1-tur.py`; sürümü c1…); istem kaydı iki istemin birleşiği
          "cizelge": ("istem-cizelge.md", "sizinti-cizelge.md")}
 VARIANT_TAGS = {"tam": {"tam"}, "ince": {"ince"}, "ince-klasik": {"ince", "klasik"}, "hat": {"ince", "klasik"},
                 "cizelge": {"ince", "klasik"}}
@@ -1500,7 +1500,7 @@ def okuma() -> None:
     print(f"{PAGE_OUT.relative_to(ROOT)} ({counts})")
     # D7.6: yapay zekâ karşılaştırması yalnız kullanıcının sayfasında (okuyuculara giden okuma.html'de yok)
     import importlib.util
-    spec = importlib.util.spec_from_file_location("d1_yz", ROOT / "scripts" / "d1-yz.py")
+    spec = importlib.util.spec_from_file_location("d1_yz", ROOT / "scripts" / "taslak" / "d1-yz.py")
     yz = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(yz)
     layers = {u: layer for u in units if (layer := yz.page_data(u))}
@@ -1551,7 +1551,7 @@ def notes_report(unit: str, notes: list[dict], scores: dict) -> str:
     drafts = sorted({n["draft"] for n in notes} | {k[1] for k in scores}, key=lambda d: int(d.split("-")[1]))
     readers = sorted({n["reader"] for n in notes} | {k[2] for k in scores})
     lines = [f"# Prova {unit}: okuma notları", "",
-             f"`uv run python scripts/d1-prova.py notlar` ile `data/d1/notlar/` dosyalarından üretilir; elle "
+             f"`uv run python scripts/taslak/d1-prova.py notlar` ile `data/d1/notlar/` dosyalarından üretilir; elle "
              f"düzenlenmez. Okuyucular: {', '.join(readers)}.", ""]
     lines += ["## Sayılar", "", "| Taslak | " + " | ".join(NOTE_TYPES.values()) + " | ehline sor |",
               "|---|" + "---:|" * (len(NOTE_TYPES) + 1)]

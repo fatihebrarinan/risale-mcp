@@ -1,7 +1,7 @@
 """D14.5b nisbet denetçisi (PLANLAR.md D14.5b; kullanıcının kararı, 2026-11-18).
 
-    uv run python scripts/d1-nisbet.py denetle 9-10 --taslak 1 8     # her taslak için tek model çağrısı (araçsız)
-    uv run python scripts/d1-nisbet.py rapor 9-10 13                   # data/d1/nisbet-raporu.md
+    uv run python scripts/taslak/d1-nisbet.py denetle 9-10 --taslak 1 8     # her taslak için tek model çağrısı (araçsız)
+    uv run python scripts/taslak/d1-nisbet.py rapor 9-10 13                   # data/d1/nisbet-raporu.md
 
 Taslakta bir kaynağa atıf veren her Türkçe tercüme cümlesi, o kaynağın atıf verilen cümleleri ve iki yanındaki dörder
 cümleyle birlikte modele gider; model her cümlenin nisbetini tartar (istem `docs/d1/nisbet-istemi.md` n1): doğru,
@@ -28,7 +28,7 @@ def _load(name: str, file: str):
     return mod
 
 
-Y = _load("d1_yz", "d1-yz.py")
+Y = _load("d1_yz", "taslak/d1-yz.py")
 P = Y.P
 
 PROMPT = ROOT / "docs" / "d1" / "nisbet-istemi.md"

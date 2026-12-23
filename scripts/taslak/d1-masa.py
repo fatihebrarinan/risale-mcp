@@ -1,6 +1,6 @@
 """Âyet masası (kullanıcının tasarımı, 2026-11-14): âyet üstte, lafızları tıklanır; altında yanlar.
 
-    uv run python scripts/d1-masa.py [11-12 …]    # data/d1/masa/<birim>.html (kapalı depo)
+    uv run python scripts/taslak/d1-masa.py [11-12 …]    # data/d1/masa/<birim>.html (kapalı depo)
 
 **İkinci hâli (S6, 2026-11-16, kullanıcının tasarımı):** yan sayısı dinamik ("+ yan ekle", en çok 4; bir yan tam,
 iki yan ikiye, üç yan üçe; telefonda alt alta); her yan kendi seçicisiyle Kaynaklar, İşârât'ın metni ya da bir
@@ -46,7 +46,7 @@ from pathlib import Path
 from risale_mcp.library import Library
 from risale_mcp.paths import ROOT
 
-_spec = importlib.util.spec_from_file_location("d1_yz", ROOT / "scripts" / "d1-yz.py")
+_spec = importlib.util.spec_from_file_location("d1_yz", ROOT / "scripts" / "taslak" / "d1-yz.py")
 Y = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(Y)
 P = Y.P
@@ -466,13 +466,13 @@ def risale(unit: str) -> list[dict]:
 
 # ---------------------------------------------------------------- taslaklar ve yapay zekâ katmanı
 
-_al = importlib.util.spec_from_file_location("alinti", ROOT / "scripts" / "alinti.py")
+_al = importlib.util.spec_from_file_location("alinti", ROOT / "scripts" / "taslak" / "alinti.py")
 ALINTI = sys.modules.get("alinti") or importlib.util.module_from_spec(_al)
 if "alinti" not in sys.modules:
     sys.modules["alinti"] = ALINTI
     _al.loader.exec_module(ALINTI)
 TERCUME = P.KEEP / "tercume" / "kaynaklar.json"     # S7c.5: andığı tefsir ve klasik yerlerin Türkçesi (yapay zekâ)
-_ie = importlib.util.spec_from_file_location("isarat_esleme", ROOT / "scripts" / "isarat-esleme.py")
+_ie = importlib.util.spec_from_file_location("isarat_esleme", ROOT / "scripts" / "taslak" / "isarat-esleme.py")
 ISARAT = sys.modules.get("isarat_esleme") or importlib.util.module_from_spec(_ie)
 if "isarat_esleme" not in sys.modules:
     sys.modules["isarat_esleme"] = ISARAT

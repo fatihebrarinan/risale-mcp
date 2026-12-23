@@ -1,11 +1,11 @@
 """D5'in tek komutla birim hattı ve kuyruğu (PLANLAR D5.0.1; kullanıcının kararı, 2026-11-21: D5.1'den önce üretimin
 hepsi hazır olsun).
 
-    uv run python scripts/d1-birim.py yaz 34                 # bir birim, baştan sona (biteni atlar)
-    uv run python scripts/d1-birim.py kuyruk [--kadar 60]    # Bakara sırasıyla, bitmemiş ilk birimden; tavan ve bildirimle
-    uv run python scripts/d1-birim.py durum                  # birimlerin kaydı: son taslak, maliyet, süre
+    uv run python scripts/taslak/d1-birim.py yaz 34                 # bir birim, baştan sona (biteni atlar)
+    uv run python scripts/taslak/d1-birim.py kuyruk [--kadar 60]    # Bakara sırasıyla, bitmemiş ilk birimden; tavan ve bildirimle
+    uv run python scripts/taslak/d1-birim.py durum                  # birimlerin kaydı: son taslak, maliyet, süre
 
-Uzun iş olduğu için `scripts/d1-arka.sh baslat <ad> uv run python scripts/d1-birim.py …` ile (sunucuda
+Uzun iş olduğu için `scripts/d1-arka.sh baslat <ad> uv run python scripts/taslak/d1-birim.py …` ile (sunucuda
 `scripts/taslak-sunucu.sh calistir scripts/d1-arka.sh baslat …`).
 
 Bir birimin adımları (her biri dosyası varsa atlanır; kesintiden sonra kaldığı yerden):
@@ -31,7 +31,7 @@ import time
 from datetime import datetime
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 SURUM = os.environ.get("D5_SURUM", "h9")       # kabul birimi 30: kullanıcının kararı h9 (2026-11-21)
 
 
@@ -43,10 +43,10 @@ def _load(name: str, file: str):
     return mod
 
 
-P = _load("d1_prova", "d1-prova.py")
-Y = _load("d1_yz", "d1-yz.py")
+P = _load("d1_prova", "taslak/d1-prova.py")
+Y = _load("d1_yz", "taslak/d1-yz.py")
 
-S = _load("d1_d5_sayfa", "d1-d5-sayfa.py")
+S = _load("d1_d5_sayfa", "taslak/d1-d5-sayfa.py")
 GARAZ_D5 = P.KEEP / "garaz" / "d5-bakara.json"
 GARAZ_ISTEM = """Aşağıda Bakara Sûresi {ayahs}. âyetler için yazılmış bir yapay zekâ taslağı var (İşârâtü'l-İ'câz usulüyle;
 Arapça). **İki cümleyi geçmeyen Türkçe bir özet** yaz: bu âyetler neyi anlatıyor ve taslağa göre **asıl garazı**
@@ -139,10 +139,10 @@ def kapi(unit: str, n: int) -> int:
     """Kalite kapısı d3: kapalı eleştirmen (tek çağrı), nisbet denetçisi, düzeltme, gerekirse ikinci tur. Son taslak;
     `<birim>/kapi-son-<n>.txt`'ye de yazılır (iş dosyaları okur)."""
     if not (Y.out_dir(unit) / f"kapali-elestiri-taslak-{n}.json").exists():
-        run("scripts/d1-duzelt.py", "kapali", unit, "--taslak", str(n), "--butun")
+        run("scripts/taslak/d1-duzelt.py", "kapali", unit, "--taslak", str(n), "--butun")
     if not (Y.out_dir(unit) / f"nisbet-taslak-{n}.json").exists():
-        run("scripts/d1-nisbet.py", "denetle", unit, "--taslak", str(n))
-    out = run("scripts/d1-duzelt.py", "kapi", unit, "--taslak", str(n))
+        run("scripts/taslak/d1-nisbet.py", "denetle", unit, "--taslak", str(n))
+    out = run("scripts/taslak/d1-duzelt.py", "kapi", unit, "--taslak", str(n))
     son = int(next(l.split(":")[1] for l in out.splitlines() if l.startswith("kapının son taslağı:")))
     (P.DRAFTS / unit / f"kapi-son-{n}.txt").write_text(f"{son}\n", encoding="utf-8")
     return son
@@ -158,7 +158,7 @@ def notlarla(unit: str, deneme: bool = False) -> int | None:
     reddedilenler gerekçesiyle açık kalır (masada görünür). Sonraki birimler eski sürümü görerek yazılmış kalır.
     `deneme`: model çağırmadan not dosyasını yazar ve neyin gideceğini gösterir."""
     G = _load("masa_gorev", "masa-gorev.py")
-    YAY = _load("d1_yayin", "d1-yayin.py")
+    YAY = _load("d1_yayin", "taslak/d1-yayin.py")
     idx = json.loads((YAY.YAYIN / "index.json").read_text(encoding="utf-8"))
     if unit not in idx["birimler"]:
         raise SystemExit(f"{unit}: yayımlanmış sürüm yok")
@@ -183,9 +183,9 @@ def notlarla(unit: str, deneme: bool = False) -> int | None:
         for i, x in enumerate(rows, 1):
             print(f"  O{i} {x['capa']}: {x['metin'][:120]}")
         return None
-    out = run("scripts/d1-duzelt.py", "okuyucu", unit, "--taslak", str(n))
+    out = run("scripts/taslak/d1-duzelt.py", "okuyucu", unit, "--taslak", str(n))
     son = int(next(l.split(":")[1] for l in out.splitlines() if l.startswith("okuyucu turunun son taslağı:")))
-    run("scripts/d1-hat.py", "izah", unit, "--taslak", str(son))
+    run("scripts/taslak/d1-hat.py", "izah", unit, "--taslak", str(son))
     d5 = bool(P.UNITS[unit].get("d5"))
     if d5:
         save_state(unit, son_taslak=son)
@@ -195,9 +195,9 @@ def notlarla(unit: str, deneme: bool = False) -> int | None:
         ch[unit] = son
         choice.parent.mkdir(parents=True, exist_ok=True)
         choice.write_text(json.dumps(ch, ensure_ascii=False, indent=1), encoding="utf-8")
-    run("scripts/d1-yayin.py", "yayinla", unit, "--taslak", str(son))
+    run("scripts/taslak/d1-yayin.py", "yayinla", unit, "--taslak", str(son))
     if d5:
-        run("scripts/d1-d5-sayfa.py", unit)
+        run("scripts/taslak/d1-d5-sayfa.py", unit)
         yayimla(P.KEEP / "masa" / f"d5-{unit}.html")
     subprocess.run(["uv", "run", "python", "scripts/oku-veri.py", "--birim", unit, "--gonder"], cwd=ROOT)
     new_ver = json.loads((YAY.YAYIN / "index.json").read_text(encoding="utf-8"))["birimler"][unit]["son"]
@@ -231,10 +231,10 @@ def yaz(unit: str, surum: str = SURUM) -> int:
         print(f"{unit}: bitti (son taslak {st['son_taslak']})")
         return st["son_taslak"]
     save_state(unit, surum=surum, basladi=st.get("basladi") or datetime.now().isoformat())
-    run("scripts/d1-prova.py", "hazirla", unit)
+    run("scripts/taslak/d1-prova.py", "hazirla", unit)
     if not (P.OUT / unit / f"istem-hat-{surum}.md").exists():
-        run("scripts/d1-hat.py", "hazirla", unit, "--surum", surum)
-    run("scripts/d1-hat.py", "yazdir", unit, "--surum", surum, "--yoksa")
+        run("scripts/taslak/d1-hat.py", "hazirla", unit, "--surum", surum)
+    run("scripts/taslak/d1-hat.py", "yazdir", unit, "--surum", surum, "--yoksa")
     n = draft_of_version(unit, surum)
     if n is None:
         raise SystemExit("taslak yazılamadı")
@@ -242,10 +242,10 @@ def yaz(unit: str, surum: str = SURUM) -> int:
     son = kapi(unit, n)
     save_state(unit, son_taslak=son)
     print(f"garaz: {garaz(unit, son)}")
-    run("scripts/d1-hat.py", "izah", unit, "--taslak", str(son))
+    run("scripts/taslak/d1-hat.py", "izah", unit, "--taslak", str(son))
     save_state(unit, alarmlar=alarmlar(unit, n, son))          # yayın dosyası künyesine girsin
-    run("scripts/d1-yayin.py", "yayinla", unit)                 # S7.1: değişmez sürüm (okuma platformu buradan)
-    run("scripts/d1-d5-sayfa.py", unit)
+    run("scripts/taslak/d1-yayin.py", "yayinla", unit)                 # S7.1: değişmez sürüm (okuma platformu buradan)
+    run("scripts/taslak/d1-d5-sayfa.py", unit)
     yayimla(P.KEEP / "masa" / f"d5-{unit}.html")
     save_state(unit, bitti=datetime.now().isoformat(), maliyet=unit_cost(unit), alarmlar=alarmlar(unit, n, son),
                sure_dk=round((time.monotonic() - started) / 60 + (st.get("sure_dk") or 0)))
@@ -255,8 +255,8 @@ def yaz(unit: str, surum: str = SURUM) -> int:
     # S7: andığı tefsir ve klasik yerlerin Türkçesi (S7c.5), masanın birim sayfası (eski âyet masası, d1-masa.py) ve
     # okuma platformu (/oku/); hata kuyruğu durdurmaz
     if os.environ.get("D5_TERCUME", "1") != "0":     # kota sıkışırsa D5_TERCUME=0; eksikler sonra --hepsi ile
-        subprocess.run(["uv", "run", "python", "scripts/kaynak-tercume.py", unit], cwd=ROOT)
-    subprocess.run(["uv", "run", "python", "scripts/d1-masa.py", unit], cwd=ROOT)
+        subprocess.run(["uv", "run", "python", "scripts/taslak/kaynak-tercume.py", unit], cwd=ROOT)
+    subprocess.run(["uv", "run", "python", "scripts/taslak/d1-masa.py", unit], cwd=ROOT)
     p = subprocess.run(["uv", "run", "python", "scripts/oku-veri.py", "--birim", unit, "--gonder"], cwd=ROOT)
     if p.returncode:
         print(f"okuma platformu yenilenemedi (çıkış {p.returncode}); elle: uv run python scripts/oku-veri.py --gonder")

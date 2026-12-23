@@ -18,7 +18,7 @@ import sqlite3
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src"))
 from risale_mcp.normalize import search_words      # noqa: E402
 from risale_mcp.paths import DIST_DIR               # noqa: E402
@@ -36,7 +36,7 @@ def _isarat():
         if "isarat_esleme" in sys.modules:
             _ISARAT = sys.modules["isarat_esleme"]
         else:
-            spec = importlib.util.spec_from_file_location("isarat_esleme", ROOT / "scripts" / "isarat-esleme.py")
+            spec = importlib.util.spec_from_file_location("isarat_esleme", ROOT / "scripts" / "taslak" / "isarat-esleme.py")
             _ISARAT = importlib.util.module_from_spec(spec)
             sys.modules["isarat_esleme"] = _ISARAT
             spec.loader.exec_module(_ISARAT)

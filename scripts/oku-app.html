@@ -954,7 +954,7 @@ function nisbetHTML() {
   return L.join('');
 }
 function notesTabHTML() {
-  const how = '<p class="small muted">Notlarla düzeltme elle, yalnız bu birimde: <code>uv run python scripts/d1-birim.py notlarla ' + esc(U.birim) + '</code> (önce <code>--deneme</code>). Yayımlanan son sürüme bağlı açık notlar (soru hariç) kapı d3\'ün kurallarıyla düzeltmeye gider; karşılananlar "işlendi" olur, reddedilenler gerekçesiyle açık kalır; yeni sürüm açılır, eskisi silinmez.</p>';
+  const how = '<p class="small muted">Notlarla düzeltme elle, yalnız bu birimde: <code>uv run python scripts/taslak/d1-birim.py notlarla ' + esc(U.birim) + '</code> (önce <code>--deneme</code>). Yayımlanan son sürüme bağlı açık notlar (soru hariç) kapı d3\'ün kurallarıyla düzeltmeye gider; karşılananlar "işlendi" olur, reddedilenler gerekçesiyle açık kalır; yeni sürüm açılır, eskisi silinmez.</p>';
   if (!NOTES.length) return '<p class="muted">Bu birimde okuyucu notu yok.</p>' + how;
   return '<p class="small muted">Okuyucu notları ve hayatı: açık → işlendi (işleyen sürümle) → kapandı; not silinmez, yazan geri çeker.</p>' + how
     + NOTES.map(n => `<div class="blk">${n.paragraf ? `<a href="#/${esc(U.birim)}/${esc(n.paragraf)}" class="small">${esc(n.paragraf)}</a>` : ''}${noteHTML(n)}</div>`).join('');

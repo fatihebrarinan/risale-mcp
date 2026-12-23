@@ -1,11 +1,11 @@
 """D5.0 (4) birim bölümlemesi: İşârât âyetleri neden birleştiriyor, neden ayırıyor (PLANLAR.md D5; kullanıcının
 kararı, 2026-11-19: önce İşârât'ın mantığı, sonra bütün Kur'ân).
 
-    uv run python scripts/d1-bolme.py tablo     # Bakara 1–33'ün 32 geçişi, mekanik özellikler: data/d1/bolme/gecisler.json
-    uv run python scripts/d1-bolme.py oku       # her geçişte müellifin sözü (tek model çağrısı): okuma.json
-    uv run python scripts/d1-bolme.py rapor     # gecisler.md: tablo, müellifin sözü, alıntı denetimi
-    uv run python scripts/d1-bolme.py sina      # kuralın işlenebilirlik sınaması (Bakara 1–33, İşârât görülmeden)
-    uv run python scripts/d1-bolme.py bol       # b4 ile Bakara 34–286: bakara/bolme.md (üç koşu, çoğunluk, inceleme listesi)
+    uv run python scripts/taslak/d1-bolme.py tablo     # Bakara 1–33'ün 32 geçişi, mekanik özellikler: data/d1/bolme/gecisler.json
+    uv run python scripts/taslak/d1-bolme.py oku       # her geçişte müellifin sözü (tek model çağrısı): okuma.json
+    uv run python scripts/taslak/d1-bolme.py rapor     # gecisler.md: tablo, müellifin sözü, alıntı denetimi
+    uv run python scripts/taslak/d1-bolme.py sina      # kuralın işlenebilirlik sınaması (Bakara 1–33, İşârât görülmeden)
+    uv run python scripts/taslak/d1-bolme.py bol       # b4 ile Bakara 34–286: bakara/bolme.md (üç koşu, çoğunluk, inceleme listesi)
 
 Geçiş `k|k+1`: İşârât k ile k+1'i ayrı birimde (`sinir`) ya da aynı birimde (`birlikte`) tahlil eder. Müellifin bağ
 hakkındaki sözü iki yerde aranır: sınırda sonraki birimin birinci vechi (mâkabliyle irtibat), birlikte olanda birimin
@@ -34,7 +34,7 @@ def _load(name: str, file: str):
     return mod
 
 
-Y = _load("d1_yz", "d1-yz.py")
+Y = _load("d1_yz", "taslak/d1-yz.py")
 GENEL_DB = ROOT / "data" / "dist" / "genel" / "risale.db"
 CIZELGE = ROOT / "docs" / "d1" / "birim-cizelgesi.md"
 QURAN = ROOT / "data" / "library" / "kuran" / "quran.json"

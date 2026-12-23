@@ -9,8 +9,8 @@
 - Depo: `data/d1/tercume/kaynaklar.json` {kimlik: {ar, tr, model, at}} (kimliğe göre ortak; aynı yer başka taslakta ya
   da birimde anılırsa yeniden çevrilmez). Yeniden üretilebilir ama ücretlidir: taslak deposunda durur.
 
-    uv run python scripts/kaynak-tercume.py 28 30          # eksikleri çevir (model; d1-arka.sh ile başlatılır)
-    uv run python scripts/kaynak-tercume.py --hepsi --say  # model çağırmadan: kaç yer eksik
+    uv run python scripts/taslak/kaynak-tercume.py 28 30          # eksikleri çevir (model; d1-arka.sh ile başlatılır)
+    uv run python scripts/taslak/kaynak-tercume.py --hepsi --say  # model çağırmadan: kaç yer eksik
 """
 from __future__ import annotations
 
@@ -21,7 +21,7 @@ import sys
 from datetime import datetime
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 
 
 def _load(name: str, file: str):
@@ -34,7 +34,7 @@ def _load(name: str, file: str):
     return mod
 
 
-Y = _load("d1_yz", "d1-yz.py")
+Y = _load("d1_yz", "taslak/d1-yz.py")
 P = Y.P
 STORE = P.KEEP / "tercume" / "kaynaklar.json"
 SERVERS = ("tefsir", "klasik")

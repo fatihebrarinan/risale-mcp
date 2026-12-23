@@ -1,14 +1,14 @@
 """D12.1 düzeltme deneyi (PLANLAR.md D12): kapalı kitap eleştiri, düzeltme, kör ölçü, iki eleştirmenin karşılaştırması.
 
-    uv run python scripts/d1-duzelt.py kapali 31-33 --taslak 7          # kapalı kitap bölüm eleştirisi (prova sunucuları)
-    uv run python scripts/d1-duzelt.py duzelt 31-33 --taslak 7 --notlar kapali   # yeni taslak (8): düzeltilmiş 7
-    uv run python scripts/d1-duzelt.py duzelt 31-33 --taslak 7 --notlar acik     # yeni taslak (9): D11'in açık notlarıyla
-    uv run python scripts/d1-duzelt.py olc 31-33 --cift 7-8 7-9 8-9     # kör A/B, açık kitap, bütün
-    uv run python scripts/d1-duzelt.py notlar 31-33 --taslak 7          # iki eleştirmenin notları (araçsız)
-    uv run python scripts/d1-duzelt.py rapor 31-33                      # provalar/<birim>/d12-1-sayilar.md
-    uv run python scripts/d1-duzelt.py fark 31-33 --eski 7 --yeni 8     # D12.2 fark kartları (masa klasöründe)
-    uv run python scripts/d1-duzelt.py ikinci 9-10 --taslak 3           # D turu (d2): düzeltmenin değiştirdiği yerlere ikinci eleştiri
-    uv run python scripts/d1-duzelt.py duzelt 9-10 --taslak 3 --notlar ikinci   # d2'nin ikinci geçişi
+    uv run python scripts/taslak/d1-duzelt.py kapali 31-33 --taslak 7          # kapalı kitap bölüm eleştirisi (prova sunucuları)
+    uv run python scripts/taslak/d1-duzelt.py duzelt 31-33 --taslak 7 --notlar kapali   # yeni taslak (8): düzeltilmiş 7
+    uv run python scripts/taslak/d1-duzelt.py duzelt 31-33 --taslak 7 --notlar acik     # yeni taslak (9): D11'in açık notlarıyla
+    uv run python scripts/taslak/d1-duzelt.py olc 31-33 --cift 7-8 7-9 8-9     # kör A/B, açık kitap, bütün
+    uv run python scripts/taslak/d1-duzelt.py notlar 31-33 --taslak 7          # iki eleştirmenin notları (araçsız)
+    uv run python scripts/taslak/d1-duzelt.py rapor 31-33                      # provalar/<birim>/d12-1-sayilar.md
+    uv run python scripts/taslak/d1-duzelt.py fark 31-33 --eski 7 --yeni 8     # D12.2 fark kartları (masa klasöründe)
+    uv run python scripts/taslak/d1-duzelt.py ikinci 9-10 --taslak 3           # D turu (d2): düzeltmenin değiştirdiği yerlere ikinci eleştiri
+    uv run python scripts/taslak/d1-duzelt.py duzelt 9-10 --taslak 3 --notlar ikinci   # d2'nin ikinci geçişi
 
 Kararlar (kullanıcı, 2026-11-16; PLANLAR.md D12):
 - **Kapalı kitap eleştirmen** (`docs/d1/elestiri-kapali-istemi.md`) D5'in şartıyla çalışır: prova sunucuları
@@ -56,7 +56,7 @@ def _load(name: str, file: str):
     return mod
 
 
-H = _load("d1_hat", "d1-hat.py")
+H = _load("d1_hat", "taslak/d1-hat.py")
 M, Y, P, E = H.M, H.Y, H.P, H.E
 
 KAPALI_PROMPT = ROOT / "docs" / "d1" / "elestiri-kapali-istemi.md"
@@ -363,7 +363,7 @@ def kapi(unit: str, n: int) -> int | None:
     if m is None:
         return None
     if not (Y.out_dir(unit) / f"nisbet-taslak-{m}.json").exists():
-        subprocess.run(["uv", "run", "python", str(ROOT / "scripts/d1-nisbet.py"), "denetle", unit, "--taslak", str(m)],
+        subprocess.run(["uv", "run", "python", str(ROOT / "scripts/taslak/d1-nisbet.py"), "denetle", unit, "--taslak", str(m)],
                        check=True, cwd=ROOT)
     if not kapi2_notlari(unit, n, m):
         print(f"kapının son taslağı: {m}")
@@ -382,7 +382,7 @@ def okuyucu(unit: str, n: int) -> int | None:
     if m is None:
         return None
     if not (Y.out_dir(unit) / f"nisbet-taslak-{m}.json").exists():
-        subprocess.run(["uv", "run", "python", str(ROOT / "scripts/d1-nisbet.py"), "denetle", unit, "--taslak", str(m)],
+        subprocess.run(["uv", "run", "python", str(ROOT / "scripts/taslak/d1-nisbet.py"), "denetle", unit, "--taslak", str(m)],
                        check=True, cwd=ROOT)
     f = duzelt(unit, m, "kapi2") if kapi2_notlari(unit, n, m) else m
     print(f"okuyucu turunun son taslağı: {f}")
@@ -763,7 +763,7 @@ def coverage(unit: str, n: int, model: str = "opus") -> dict | None:
 
 def rapor(unit: str) -> None:
     reg = json.loads(registry(unit).read_text(encoding="utf-8")) if registry(unit).exists() else {}
-    L = [f"# D12.1 sayıları: {unit}", "", "`uv run python scripts/d1-duzelt.py rapor` üretir; yorum `d12-1-rapor.md`'de.", ""]
+    L = [f"# D12.1 sayıları: {unit}", "", "`uv run python scripts/taslak/d1-duzelt.py rapor` üretir; yorum `d12-1-rapor.md`'de.", ""]
     L += ["## Taslaklar", "", "| Taslak | Ne | Arapça harf | Kapsama (opus) | Mukaddimesiz | Aynen | Fazla | Çelişki | "
           "Not karşılandı / reddedildi / anılmadı | Değişiklik | Maliyet |", "|---|---|---:|---:|---:|---:|---:|---:|---|---|---:|"]
     for n in Y.drafts_of(unit):

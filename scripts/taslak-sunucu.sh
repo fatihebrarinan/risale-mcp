@@ -65,7 +65,10 @@ gonder)
     git ls-files -z | rsync -az --from0 --files-from=- -e "${SSH[*]}" ./ "$HOST:$DEST/"
     grep '^VOYAGE_API_KEY=' .env | "${SSH[@]}" "$HOST" "cat > $DEST/.env && chmod 600 $DEST/.env"
     "${SSH[@]}" "$HOST" "chown -R $U:$U $DEST"
+    # Hattın betikleri 2026-12-23'te scripts/taslak/'a taşındı: rsync silmez, eski yerdeki kopyalar kalkar (hepsi git'te)
+    as_u "cd $DEST/scripts && rm -f d1-*.py d1-*.html alinti.py isarat-esleme.py kaynak-tercume.py"
     as_u "cd $DEST && ~/.local/bin/uv sync --frozen -q && echo kod hazır"
+    [[ $("${SSH[@]}" "$HOST" "[ -f /home/$U/.config/systemd/user/d1-kuyruk.service ] && echo var") != var ]] || "$0" kuyruk-kur   # birim dosyası yeni yolu göstersin
     ;;
 veri)
     # Veri sunucudan sunucuya: tefsir, klasik ve quran.json bu makinedeki genel hizmetten (risale kullanıcısı), genel
@@ -118,7 +121,7 @@ WorkingDirectory=$DEST
 Environment=PATH=/home/$U/.local/bin:/usr/local/bin:/usr/bin:/bin
 Environment=LANG=C.UTF-8
 Environment=PYTHONUNBUFFERED=1
-ExecStart=/bin/bash $DEST/scripts/d1-arka-is.sh kuyruk uv run python scripts/d1-birim.py kuyruk
+ExecStart=/bin/bash $DEST/scripts/d1-arka-is.sh kuyruk uv run python scripts/taslak/d1-birim.py kuyruk
 StandardOutput=append:$DEST/data/interim/d1-isler/kuyruk.log
 StandardError=append:$DEST/data/interim/d1-isler/kuyruk.log
 Nice=10
@@ -153,7 +156,7 @@ durum)
         e=0.9; u=; [ -f ~/.d5-hafta-esik ] && read e u < ~/.d5-hafta-esik
         if [ -n \"\$u\" ] && [ \"\$u\" -le \"\$(date +%s)\" ]; then e=0.9; u=; fi
         echo \"haftalık eşik: \$e\$( [ -n \"\$u\" ] && date -d @\$u '+ (%d.%m %H:%M sıfırlanmasına kadar, sonra 0.9)')\"
-        uv run python scripts/d1-birim.py durum 2>/dev/null | head -3
+        uv run python scripts/taslak/d1-birim.py durum 2>/dev/null | head -3
         tail -n 3 data/interim/d1-isler/kuyruk.log 2>/dev/null
         (scripts/d1-arka.sh liste 2>/dev/null | head -6 || true)"
     ;;

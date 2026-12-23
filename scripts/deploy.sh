@@ -138,7 +138,7 @@ git ls-files -z | rsync -az --from0 --files-from=- -e "${SSH[*]}" ./ "$HOST:$DES
 "${SSH[@]}" "$HOST" "mkdir -p /var/www/risalemcp"
 rsync -az --delete -e "${SSH[*]}" site/ "$HOST:/var/www/risalemcp/"
 send_ayinedar
-# S5: ar-ge masası (lab.ayinedar.org, girişli; S13.15.5, önce risalemcp.com/taslak/): âyet masası kapalı depodan (data/d1, `scripts/d1-masa.py`)
+# S5: ar-ge masası (lab.ayinedar.org, girişli; S13.15.5, önce risalemcp.com/taslak/): âyet masası kapalı depodan (data/d1, `scripts/taslak/d1-masa.py`)
 # /var/www/ozel/taslak/'a; site/ klasörüne girmez, yalnız Caddy okur, giriş servisi (aşağıda) kapıdır
 # Birim başına bir sayfa (<birim>.html; index.html son birim)
 if [[ -d data/d1/masa ]]; then
