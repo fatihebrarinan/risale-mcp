@@ -64,13 +64,13 @@ Sıra kullanıcının kararıdır. Sıranın ve "Sıradaki"nin tarihli geçmiş 
 süren**. Biten adım buraya yazılmaz ("Son adım", "Önceki adım" yok): `KAYIT.md` › "Biten işler"e tek satır, ayrıntısı da `KAYIT.md`'ye.
 Haber ve kararlar ilgili işin maddesine ya da "Bekleyen"e yazılır. `tests/test_planlar.py` denetler. Eski notlar
 `KAYIT.md` › "Sıradaki'nin notları".
-- **Şu an:** S30 (telefon uygulaması) önde, A7 ikinci (2026-12-18). 0.4.1 kapalı testte yayında
-  (2026-12-23, S30.8), 12 kişinin katılması bekleniyor. Google girişi çalışıyor.
-  Plan `docs/s30-uygulama-plani.md`. A7.0'ın fotoğrafı S30'un kapalı testi sırasında.
+- **Şu an:** S30'un kapalı testi başladı (2026-12-23, S30.8), test sürerken ağırlık öbür adımlarda (kullanıcının kararı,
+  2026-12-23). Sıradaki **A7.0**: bugünkü aramanın fotoğrafı ve kullanıcının kendi sorularının incelemesi (S30.2,
+  `docs/a7-kaynak-havuzu-plani.md`). Uygulamada yalnız testçilerin bildirdiği hatalar düzeltilir.
 - **Kullanıcıdan beklenen:** Instagram profil resmi hesaba yüklenir (`packaging/sosyal/profil-1080.png`, S28.6).
-  S30: üç adım bir yakının telefonunda denenir, sonra testçilere davet (15–20 kişi). 12 kişi katılınca haber: 14 gün o
-  gün başlar.
-- **Tarihli hatırlatmalar:** yok.
+  S30: davetler sürüyor (15–20 kişi, ilk gün 3 kişi katıldı). 12. kişi katılınca haber, testçilerin görüşleri not edilir.
+- **Tarihli hatırlatmalar:** 2026-12-30 testçi sayısına bakılır, testçilere haftanın küçük görevi. Üretim erişimi
+  başvurusu 12. kişinin katıldığı günden 14 gün sonra, en erken 2027-01-06 (S30.8).
 - **Kendi kendine süren:** yok.
 
 | Sıra | Kimlik | İş | Eski adı |
@@ -127,8 +127,8 @@ kesinleşti: Âyinedâr). Gizlilik sayfaları uygulamaya göre güncellenir.
   gerçek kullanımla hesaplandı (plan belgesi), öneri: sınırlar şimdilik değişmesin.
   **Google girişi çözüldü** (2026-12-23): Play'in üç imza anahtarı var, üçü de Google Cloud'da kayıtlı olmalı, üçüncüsü eksikti.
   Ayrıntı `docs/s30-magaza.md` › "Google Cloud".
-- S30.8 **Kapalı test** (2026-12-23, yayında): 0.4.1, Alpha kanalı, testçiler Google Grubu'ndan. Katılım
-  bağlantısı alınır, üç adım bir yakının telefonunda denenir, sonra davet gider. Ayrıntı `docs/s30-magaza.md` ›
+- S30.8 **Kapalı test** (2026-12-23, yayında): 0.4.1, Alpha kanalı, testçiler Google Grubu'ndan. Davetler
+  gidiyor, ilk gün 3 kişi katıldı. Başvurunun şartı 12 kişinin 14 gün kesintisiz kayıtlı kalması. Ayrıntı `docs/s30-magaza.md` ›
   "Kapalı test". A7.0'ın fotoğrafı bu sırada (S30.2).
 - S30.9 **İngilizce arayüz** (kullanıcının kararı, 2026-12-23: "sonra"dan öne alındı, herkese açılmadan önce mağazanın varsayılan
   dili İngilizce olsun diye). Yapıldı, sürüm 0.4.0: dil telefondan (Türkçe değilse İngilizce), Ayarlar'dan değişir. Sunucu

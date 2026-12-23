@@ -157,7 +157,10 @@ anahtarı (`2A:B2:19:FF:…`) kaydedilmez, telefona giden paketi Google yeniden 
 ## Kapalı test (S30.8)
 
 - Alpha kanalı, testçiler Google Grubu'ndan (adres yazılmaz, kişiler kendileri katılır). 0.4.1, incelemeye 2026-12-23'te
-  gönderildi, aynı gün **yayında**. Üretim erişimi için sayaç: en az 12 kişi kayıtlı, 14 gün kesintisiz (başta 0 kayıtlı).
+  gönderildi, aynı gün **yayında**. Üretim erişimi için sayaç: en az 12 kişi kayıtlı, 14 gün kesintisiz (ilk gün 3 kişi). Yani
+  süre 12. kişi katılınca dolmaya başlar, başvuru en erken ondan 14 gün sonra.
+- **Davet:** mesajda iki bağlantı, önce grup, sonra test. Test bağlantısı grupta da ileti olarak durur. Grupta yalnız sahipler
+  yazabildiği için görüşler destek adresine istenir.
 - **Dahili teste katılan kişi kapalı teste giremez**, önce dahiliden çıkar. Dahili testin katılımcısı 12'ye sayılmaz.
 - Grup ayarları: arama ve ileti görüntüleme "Web'deki herkes" (görüntüleme yalnız üyelere açıkken bağlantı dışarıdan "izniniz yok"
   dedi), katılım "Herkes katılabilir", yayın ve **üye listesi yalnız sahiplere**. Duyurular herkese açık olduğundan özel şey yazılmaz.
