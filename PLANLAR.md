@@ -68,7 +68,7 @@ Haber ve kararlar ilgili işin maddesine ya da "Bekleyen"e yazılır. `tests/tes
   sürüyor: kullanıcı taslakları onayladı, gizlilik sayfaları yayında, 0.4.0 dahili testte, kullanıcı telefonunda denedi, çalışıyor.
   Plan `docs/s30-uygulama-plani.md`. A7.0'ın fotoğrafı S30'un kapalı testi sırasında.
 - **Kullanıcıdan beklenen:** Instagram profil resmi hesaba yüklenir (`packaging/sosyal/profil-1080.png`, S28.6).
-  S30: Google girişinin telefonda denenmesi, Google Grubu, kapalı test için 12'den fazla testçi.
+  S30: Google Cloud'da ikinci Android kaydı (kuantum sonrası anahtar) ve girişin denenmesi, Google Grubu, kapalı test için 12'den fazla testçi.
 - **Tarihli hatırlatmalar:** yok.
 - **Kendi kendine süren:** yok.
 

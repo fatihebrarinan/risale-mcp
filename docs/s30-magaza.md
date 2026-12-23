@@ -134,8 +134,9 @@ Sitenin girişindeki projede yeni bir "Android" istemcisi açılır: paket adı 
 **uygulama imzasınındır** (Play Console › Google Play ile korunanlar › Google Play Uygulama İmzalama'yı yönet, gizli değildir):
 `80:89:CB:D3:D0:E2:20:5D:E4:72:77:BD:CF:9C:F9:7C:8F:17:40:C4`. **Telefona kurulan paketin
 imzası bundan farklı çıktı** (2026-12-23, 0.4.1'in ekranı, Google'ın hatası "[16] Account reauth failed"):
-`15:8C:D6:77:5B:EE:5B:B3:5C:22:D5:FF:EF:C0:11:FB:A0:07:71:B9`. Bunun için ikinci bir Android istemcisi açılır, ilki de kalır. Farkın
-sebebi bilinmiyor, Play Console'un imza sayfasında başka parmak izi varsa o da eklenir. Giriş tutmazsa ekrandaki `[1]` satırı kurulu
+`15:8C:D6:77:5B:EE:5B:B3:5C:22:D5:FF:EF:C0:11:FB:A0:07:71:B9`. Bunun için ikinci bir Android istemcisi açılır, ilki de kalır. Sebebi:
+Play iki anahtarla imzalıyor, `80:89…` klasik anahtar, `15:8C…` kuantum sonrası anahtar, kullanıcının telefonu ikincisini aldı. İki kayıt
+da gereklidir, anahtar değişirse yenisi eklenir. Giriş tutmazsa ekrandaki `[1]` satırı kurulu
 imzayı gösterir. Yükleme anahtarınınki `2A:B2:19:FF:…` ile başlar, telefona kurulan
 paketi Google yeniden imzaladığı için gerekmez. Elden kurulan deneme paketinde Google girişi çalışmaz (şablonun deneme imzası).
 Sunucuda ve uygulamada değişiklik gerekmez.
