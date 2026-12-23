@@ -104,6 +104,11 @@ Feedback and problems: destek@ayinedar.org
 | Hesap silme adresi | https://chat.ayinedar.org/gizlilik#hesap-silme |
 | Hesabı silmeden veri silme adresi | https://chat.ayinedar.org/gizlilik#veri-silme |
 
+Formlar 2026-12-23'te dolduruldu. İçerik derecelendirmesinde "Online içerik" evet (yapay zekâ içeriğini açıkça sayıyor), öbürleri hayır:
+paylaşım yalnız web bağlantısı üretir, kullanıcılar uygulamada birbirini görmez (tarifi açık sayfalarda bulunamadı, yorumumuz). Hedef
+yaş 16–17 ve 18 üstü. Finans özelliği yok. Harici pazarlama için öneri kapalı. **Yapay zekâ etiketi:** simge ve öne çıkan görsel evet
+(logoyu Claude çizdi), ekran görüntüleri hayır (uygulamanın gerçek ekranı). Yeni görsel yüklenince aynı ayrım.
+
 ## Veri güvenliği formu
 
 - Veri toplanıyor mu: **evet**. Aktarımda şifreli mi: **evet** (yalnız https). Silme istenebilir mi: **evet**.

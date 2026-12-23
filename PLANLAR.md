@@ -68,7 +68,7 @@ Haber ve kararlar ilgili işin maddesine ya da "Bekleyen"e yazılır. `tests/tes
   sürüyor: kullanıcı taslakları onayladı, gizlilik sayfaları yayında, 0.4.0 dahili testte, kullanıcı telefonunda denedi, çalışıyor.
   Plan `docs/s30-uygulama-plani.md`. A7.0'ın fotoğrafı S30'un kapalı testi sırasında.
 - **Kullanıcıdan beklenen:** Instagram profil resmi hesaba yüklenir (`packaging/sosyal/profil-1080.png`, S28.6).
-  S30: Google Cloud'da Android istemcisi, Play Console formları, kapalı test için 12'den fazla testçi.
+  S30: Google girişinin telefonda denenmesi, Google Grubu, kapalı test için 12'den fazla testçi.
 - **Tarihli hatırlatmalar:** yok.
 - **Kendi kendine süren:** yok.
 
@@ -122,7 +122,8 @@ kesinleşti: Âyinedâr). Gizlilik sayfaları uygulamaya göre güncellenir.
   paket (`uygulama-derle.sh magaza`), mağaza metni, görseller (`packaging/play/`), formların cevapları
   (`docs/s30-magaza.md`), gizlilik ve şartlar sayfalarının uygulama bölümü. Kullanıcı onayladı, yayında. Play Console hesabı
   onaylandı, uygulamanın adı şimdilik "Âyinedâr" (herkese açılırken yeniden bakılır). 0.4.0 dahili testte
-  çalışıyor. Kalan: Google girişinin Android istemcisi, formlar (inceleme hesabı açıldı), hedef yaş kararı. Bütçe
+  çalışıyor. Kalan: Google girişinin Android istemcisi, kapalı test (S30.8). Formlar ve
+  mağaza sayfası dolduruldu, inceleme hesabı açıldı. Bütçe
   gerçek kullanımla hesaplandı (plan belgesi), öneri: sınırlar şimdilik değişmesin.
 - S30.9 **İngilizce arayüz** (kullanıcının kararı, 2026-12-23: "sonra"dan öne alındı, herkese açılmadan önce mağazanın varsayılan
   dili İngilizce olsun diye). Yapıldı, sürüm 0.4.0: dil telefondan (Türkçe değilse İngilizce), Ayarlar'dan değişir. Sunucu
