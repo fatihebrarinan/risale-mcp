@@ -245,7 +245,10 @@ Sunucu kapatılacaksa önce kullanıcıya hatırlatılır.
 
 ## Çalışma kuralları
 
-- Aşamaları sırayla yap. Her aşamanın sonunda **dur**, bulguları özetle ve onay bekle.
+- Adımları sırayla yap, her adımın sonunda bulguları özetle. Geri alınabilir işte onay beklemeden sonraki adıma geç.
+  Şunlardan önce dur ve onay al, çünkü geri alınmaları zor ya da başkalarını etkiliyorlar: dalı master'a almak, yayın,
+  ana depoya push, yeniden üretilemeyen veriyi silmek ya da üzerine yazmak, kalıcı kimlikleri değiştirmek
+  (`--accept-id-changes`), yeni kaynak indirmek, ücretli toplu iş (vektör, model okuması). Onay yalnız adı geçen işi kapsar.
 - Ayrıştırma kurallarını tahmine dayanarak yazma. Önce kaynağın ham verisini incele, örnekleri göster.
 - Her aşamada kullanıcının elle doğrulayabileceği bir çıktı üret (örnek JSON, başlık ağacı, sayım tablosu).
 - Belirsiz durumlarda en makul varsayımı yap, ama bunu açıkça belirt.
@@ -276,13 +279,13 @@ Her alt sistemin işleyişi, ayarları ve kuralları belirtilen modülün başı
 |---|---|
 | Eser, baskı, izin, hariç tutulan yazarlar | `catalog/model.py`, `editions.py`, `permissions.py` (izin kapısı), `excluded.py` |
 | Bağlar ve denetim kaydı | `links.py`, `link_reviews.py`, `links_tefsir.py` |
-| Tefsir (15 eser; atıf birimi **parça**, `razi/2/3/p012`) | `books/tefsir_openiti.py`, `beyzavi.py`, `elmalili.py`, `tefsir_lemma.py` |
+| Tefsir (15 eser; atıf birimi **parça**, `razi/2/3/p012`) | `books/tefsir_openiti.py`, `books/beyzavi.py`, `books/elmalili.py`, `src/risale_mcp/tefsir_lemma.py` |
 | Hadis kütüphanesi | `hadis_db.py`, `hadis_library.py`, `hadis_kutub.py`, `hadis_openiti.py`, `rivayet_kunye.py` |
 | Klasik eserler (hüküm ve tercih yok, kişiye özel soruda müftüye) | `catalog/klasik.py`, `books/klasik_*.py` |
 | Lügat | `lugat.py` |
 | Sohbet (`chat.`) | `sohbet.py`, `sohbet_hesap.py`, `kipler.py`, `kutuphaneler.py`, `saglayici.py`, `sohbet_assets/sohbet.js` |
 | Telefon uygulaması | `uygulama/`, `sohbet_v1.py`, `bloklar.py`, `docs/s30-uygulama-plani.md` |
-| Okuma platformu ve masa (`read.`, `lab.`; açık, yeni iş almıyor) | `scripts/oku-veri.py`, `oku-app.html`, `masa-giris.py`, `site_auth.py`, `masa.py` |
+| Okuma platformu ve masa (`read.`, `lab.`; açık, yeni iş almıyor) | `scripts/` altında `oku-veri.py`, `oku-app.html`, `masa-giris.py`; `src/risale_mcp/` altında `site_auth.py`, `masa.py` |
 | Taslak hattı (donduruldu) | `scripts/taslak/README.md`, `docs/d1/`, `data/d1` |
 | Görsel kimlik | `tasarim.py` (tek kaynak), `scripts/site-uret.py` dağıtır |
 | Sabah kullanım raporu, ziyaret sayacı | `kullanim_raporu.py`, `sayac.py` |
@@ -293,7 +296,7 @@ Her alt sistemin işleyişi, ayarları ve kuralları belirtilen modülün başı
 
 Bütün planlar, sıra, bekleyen ve dondurulan işler **`PLANLAR.md`**'dedir; başındaki **"Şimdi"** bloğu her adımda güncellenir (oturum devri) ve yalnız dört başlık taşır: Şu an, Kullanıcıdan
 beklenen, Tarihli hatırlatmalar, Kendi kendine süren; biten adım oraya yazılmaz (kullanıcının kararı, 2026-11-30;
-`tests/test_planlar.py` denetler). Adım kaydı (biten işlerin ayrıntısı, ölçümler, kararların gerekçesi) **`KAYIT.md`**'dedir. Yeni plan, karar ve biten
-adım oraya tarihli yazılır; buraya yalnız kalıcı bağlam (ilke, veri modeli, komut, kural) girer. `docs/` altındaki
+`tests/test_planlar.py` denetler). Adım kaydı (biten işlerin ayrıntısı, ölçümler, kararların gerekçesi) **`KAYIT.md`**'dedir. Yeni plan ve karar `PLANLAR.md`'ye,
+biten adım `KAYIT.md`'ye tarihli yazılır; buraya yalnız kalıcı bağlam (ilke, veri modeli, komut, kural) girer. `docs/` altındaki
 plan belgeleri ayrıntı ve geçmiştir. İşler kimlikle anılır: alan harfi (E eserler, S sunum, A araç ve veri, D deneme,
 B bakım) ve artan numara (`E2`, alt adım `E2.1`); kimlik değişmez, sıra ayrı tablodadır (`PLANLAR.md` "Adlandırma").

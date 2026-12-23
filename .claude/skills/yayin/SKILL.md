@@ -38,7 +38,7 @@ Betik üç şeyi garanti eder:
    | `taslak` | taslak sunucusunun kodu | `taslak-sunucu.sh gonder` |
 
    Birden çok hedef tek çağrıda sırayla gider (`scripts/yayin.sh risale-kod tefsir-kod klasik-kod --not "B16"`).
-   Beklenen araç farkları eskisi gibi ortamdan: `DEPLOY_EXPECT`, `HADIS_EXPECT`, `TEFSIR_EXPECT`.
+   Beklenen araç farkları ortam değişkeniyle verilir: `DEPLOY_EXPECT`, `HADIS_EXPECT`, `TEFSIR_EXPECT`.
    Uzun sürecek gönderimi (veri giden hedefler) Bash aracının `run_in_background`'ı ile başlat.
 5. **Çıktıyı oku:** betik gönderilmeden önce sunucudakinden bu yana yayına girecek commit'leri listeler. Listede başka
    oturumların commit'leri de olabilir (master ortaktır): kullanıcıya söyle. Araç çıktısı karşılaştırması
