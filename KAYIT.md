@@ -6367,7 +6367,8 @@ eserlik bir küme, 90 değil. Abduh ve Menâr kaynak alınmaz (`catalog/excluded
 
 Biten kimlikli işin ayrıntısı "Sıradaki"den buraya taşınır (tek satırı yukarıda, "Biten işler"de).
 
-**S30.1: telefon uygulamasının API'si** (2026-12-23, dal `s30-api`). Sözleşme `docs/s30-uygulama-plani.md` ve
+**S30.1: telefon uygulamasının API'si** (2026-12-23, yayında `92a03d0`, `yayin.sh risale-kod`, araç çıktısında fark
+yok; kullanıcı yan yana sayfayı okudu, bloklar doğru). Sözleşme `docs/s30-uygulama-plani.md` ve
 `uygulama/api-v1.schema.json`. `bloklar.py` denetlenmiş cevabı bloklara çevirir (sitenin `sohbet.js` kuralları sunucuda),
 `sohbet_v1.py` `/api/v1` uçlarını sitenin işleyicilerini çağırarak kurar: soru hattı, kota ve denetim tek yerde.
 Kararlar: yorum ayrı blok değil (kullanıcı). Varsayımlar: kaynak numarası cevap başına, uygulama oturumu 90 gün ve
@@ -6377,6 +6378,15 @@ denetlenir. Site uygulamanın süren cevabını almaz, uygulama da siteninkini.
 bağlanmıyor (Arapçası cümlenin içinde), paragraf olarak kalıyor. Yan yana sayfa (`scripts/s30-yan-yana.py`) iki kusur
 buldu: art arda gelen nâşir meallerinin yalnız ilki alıntıya bağlanıyordu, kütüphanesine ulaşılamayan kaynağın etiketi
 boştu. Yerelde üç gerçek soru: kopan bağlantı kaldığı yerden sürdü, bütün kaynakların metni açıldı.
+
+**S30.5: prototip** (2026-12-23, dal `s30-prototip`; kullanıcının telefonundaki denemesi bekleniyor). `uygulama/`: tek
+ekran (soru, akan cevap, devam sorusu, Özlü ve Ayrıntılı, yazı boyutu, dört hazır cevap), alttan açılan kaynak sayfası
+(öncesi, devamı, Türkçesi). Yazı tipleri ve renkler `tasarim.py uygulama` ile ortak tasarımdan (Android woff2 ve değişken
+ağırlık almaz, sabit ttf). Derleme yerelde: ilk derleme 11 dakika, sonrakiler 2–3, telefon APK'sı 34 MB (arm64 ve armv7),
+herkesçe bilinen deneme anahtarıyla imzalı. Öykünücüde Android 17 ve 9'da bakıldı: harekeler kesilmiyor, [1] sağdan sola
+satırın sonunda, âyet en büyük yazıda düzgün, koyu tema, kopyalama, uçak kipinde kopan cevabın sürmesi çalışıyor. Bulunan
+ve düzeltilenler: Türkçe cümle içindeki Arapçanın harekesi üst satıra değiyordu (öyle satırların aralığı 2 kat), soru
+gönderilince klavye kapanmıyordu.
 
 **S29: sabah kullanım raporu** (2026-12-17; yayında `f5357a0`, `yayin.sh risale-kod tefsir-kod klasik-kod`, araç
 çıktısında fark yok). Kullanıcı Âyinedâr'ın kullanımını her seferinde sormadan görmek istedi (kullanıcının kararı:

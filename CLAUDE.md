@@ -118,6 +118,7 @@ risale-mcp/
 │   ├── fetch, build, build_db, db, sentences, normalize, quran, arabic_kinds, ayah_links, links*, hadis*, …
 │   ├── library.py, server.py, citations.py, auth.py   # araçların veri işi, MCP katmanı, atıf, erişim
 │   └── sohbet*.py, kipler.py, dosya.py, …, sohbet_assets/   # sohbet sayfası
+├── uygulama/              # telefon uygulaması (S30; Expo, TypeScript): App.tsx, src/, api-v1.schema.json (sözleşme); derleme scripts/uygulama-derle.sh
 └── tests/                 # pytest; golden/ altında altın sorular, çağrı setleri, ölçü setleri, cümle örnekleri
 ```
 

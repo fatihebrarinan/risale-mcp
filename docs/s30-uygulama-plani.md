@@ -161,9 +161,10 @@ sistemin yazı büyütmesi baştan gözetilir.
 
 ## Teknik seçim
 
-- **React Native ve Expo, TypeScript.** Kararlı sürüm Expo SDK 58 (React Native 0.88, 2026-10-15), 59 beta. Kesinleşme
-  prototipten sonra.
-- **Derleme bu bilgisayarda** (Android SDK ve JDK kurulur, bugün ikisi de yok). Expo hesabı ve bulutu gerekmez.
+- **React Native ve Expo, TypeScript.** Prototip Expo SDK 58 ile (React Native 0.88). Çerçevenin kesinleşmesi
+  kullanıcının telefondaki denemesinden sonra.
+- **Derleme bu bilgisayarda**, `scripts/uygulama-derle.sh` (gerekenler başında: JDK 17 ve Android SDK `~/Android`
+  altında). Expo hesabı ve bulutu gerekmez. Yazı tipleri ve renkler `risale_mcp.tasarim uygulama` ile üretilir.
 - **Üçüncü taraf SDK yok:** reklam, analitik, çökme servisi konmaz. Çökmeler Play Console'un kendi raporundan izlenir.
 - **Mağaza beklemeden güncelleme ilk sürümde kapalı** (varsayımım): Expo'nun sunucusuna istek göndermek gizlilik
   sayfasını değiştirir. Gerekirse kendi sunucumuzdan verilir. İnce uygulama ilkesi ihtiyacı zaten azaltır.

@@ -84,7 +84,7 @@ function Reader({ id, open, bottom }: { id: string; open: (id: string) => void; 
       {data.published && <Pressable onPress={() => open(data.published!.id)} style={{ paddingVertical: 10 }}><Ui bold color={c.primary}>{data.published.ref}</Ui></Pressable>}
       {data.more_before && <More label={M.once} busy={busy === 'before'} press={() => more('before')} />}
       {paragraphs(data.sentences).map((group, i) => <Paragraph key={group[0].id ?? i} group={group} turkish={turkish} open={open} />)}
-      {toTranslate.length > 0 && <More label={busy === 'tr' ? M.cevriliyor : M.turkcesi} busy={busy === 'tr'} press={doTranslate} />}
+      {toTranslate.length > 0 && <More label={first.length || !Object.keys(turkish).length ? M.turkcesi : M.kalaninTurkcesi} busy={busy === 'tr'} press={doTranslate} />}
       {!!error && <Ui color={c.bad}>{error}</Ui>}
       {data.more_after && <More label={M.sonra} busy={busy === 'after'} press={() => more('after')} />}
     </ScrollView>

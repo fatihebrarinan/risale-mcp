@@ -1,6 +1,6 @@
 /** S30.5 prototipi: soru, akan cevap, Kaynaklar, kaynak sayfası. Hesapsız çalışır. */
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, KeyboardAvoidingView, Pressable, ScrollView, Text, TextInput, View, type ScrollViewInstance } from 'react-native';
+import { ActivityIndicator, Keyboard, KeyboardAvoidingView, Pressable, ScrollView, Text, TextInput, View, type ScrollViewInstance } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ApiError, ask, getConfig } from './src/api';
@@ -44,7 +44,7 @@ function Screen() {
     const change = (f: (e: Entry) => Entry) => setEntries((all) => all.map((e, i) => (i === at ? f(e) : e)));
     const stop = running.current = new AbortController();
     setEntries([...entries, { question: q, blocks: [], steps: [], status: '' }]);
-    setText(''); setBusy(true);
+    setText(''); setBusy(true); Keyboard.dismiss();
     try {
       const answer = await ask(q, detailed, turns, {
         status: (t, step) => change((e) => ({ ...e, status: t, steps: step ? [...e.steps, t] : e.steps })),

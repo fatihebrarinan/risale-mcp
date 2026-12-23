@@ -14,9 +14,11 @@ type Script = 'quran' | 'arabic' | 'latin';
 /** Yazıya göre yazı tipi, boy ve satır. Arapça satır aralığı harekeler kesilmesin diye geniştir. */
 export function useScript() {
   const { c, scale } = useTheme();
-  return (script: Script, size = 17): TextStyle => {
+  // `spans` verilirse: Türkçe cümlenin içinde Arapça varsa satır açılır, yoksa harekeler üst satıra değer
+  return (script: Script, size = 17, spans?: Span[]): TextStyle => {
     const s = size * scale;
-    if (script === 'latin') return { fontFamily: FONT.metin, fontSize: s, lineHeight: s * 1.6, color: c.text };
+    const mixed = spans?.some((x) => 't' in x && x.ar);
+    if (script === 'latin') return { fontFamily: FONT.metin, fontSize: s, lineHeight: s * (mixed ? 2 : 1.6), color: c.text };
     const big = s * (script === 'quran' ? 1.5 : 1.4);
     return { fontFamily: script === 'quran' ? FONT.kuran : FONT.arapca, fontSize: big, lineHeight: big * 1.9, color: c.text, textAlign: 'right' };
   };
@@ -68,14 +70,14 @@ function QuoteBlock({ b, sources, open }: { b: Quote; sources: Source[]; open: O
       <Ui size={12} color={bad ? c.bad : undefined}>
         {[b.layer && M.katman[b.layer], b.publisher_translation && M.nasirMeali, bad && M.dogrulanamadi].filter(Boolean).join(' · ')}
       </Ui>
-      <Text style={[script(b.script), { marginTop: 4 }]}>
+      <Text style={[script(b.script, 17, b.spans), { marginTop: 4 }]}>
         <Spans spans={b.spans} open={open} />
         {!inline && b.refs.map((r) => <RefMark key={r.n} n={r.n} id={r.id} open={open} />)}
       </Text>
       {b.translation && (
         <View style={{ marginTop: 10, paddingTop: 10, borderTopWidth: 1, borderColor: c.line }}>
           <Ui size={12}>{[b.translation.ref, b.translation.label].filter(Boolean).join(' · ')}</Ui>
-          <Text style={[script('latin', 16), { marginTop: 2 }]}>
+          <Text style={[script('latin', 16, b.translation.spans), { marginTop: 2 }]}>
             {b.translation.spans ? <Spans spans={b.translation.spans} open={open} size={16} /> : b.translation.text}
           </Text>
         </View>
@@ -122,10 +124,11 @@ function PlaceList({ list, open }: { list: Places['lists'][number]; open: OpenSo
 
 export const BlockView = memo(function BlockView({ b, sources, open }: { b: Block; sources: Source[]; open: OpenSource }) {
   const { c, scale } = useTheme();
-  const text = useScript()('latin');
+  const script = useScript();
+  const text = script('latin');
   switch (b.type) {
     case 'paragraph':
-      return <Text selectable style={[text, { marginVertical: 6 }]}><Spans spans={b.spans} open={open} /></Text>;
+      return <Text selectable style={[script('latin', 17, b.spans), { marginVertical: 6 }]}><Spans spans={b.spans} open={open} /></Text>;
     case 'heading':
       return (
         <Text accessibilityRole="header" style={{ fontFamily: FONT.arayuz, fontWeight: '600', fontSize: 17 * scale, lineHeight: 24 * scale, color: c.text, marginTop: 16, marginBottom: 4 }}>
@@ -138,7 +141,7 @@ export const BlockView = memo(function BlockView({ b, sources, open }: { b: Bloc
           {b.items.map((x, i) => (
             <View key={i} style={{ flexDirection: 'row', marginVertical: 3 }}>
               <Text style={[text, { width: (b.ordered ? 26 : 18) * scale, color: c.muted }]}>{b.ordered ? `${i + 1}.` : '•'}</Text>
-              <Text selectable style={[text, { flex: 1 }]}><Spans spans={x.spans} open={open} /></Text>
+              <Text selectable style={[script('latin', 17, x.spans), { flex: 1 }]}><Spans spans={x.spans} open={open} /></Text>
             </View>
           ))}
         </View>

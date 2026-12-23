@@ -1,7 +1,7 @@
 /** Uygulamanın yazıları tek yerde (İngilizce arayüz sonra buraya eklenir). */
 export const M = {
   ad: 'Âyinedâr',
-  karsilama: 'Kur’ân’a, hadislere ve Risale-i Nur’a sorun, kaynağıyla okuyun.',
+  karsilama: 'Kaynaklara ne sormak istersiniz?',
   uyari: 'Cevapları yapay zekâ yazar, kaynağından denetleyin.',
   kutu: 'Sorunuzu yazın',
   devam: 'Devam sorusu',
@@ -22,7 +22,7 @@ export const M = {
   once: 'Öncesini oku',
   sonra: 'Devamını oku',
   turkcesi: 'Türkçesi',
-  cevriliyor: 'Çevriliyor…',
+  kalaninTurkcesi: 'Kalanın Türkçesi',
   kapat: 'Kapat',
   buyut: 'Tam ekran',
   kucult: 'Küçült',
