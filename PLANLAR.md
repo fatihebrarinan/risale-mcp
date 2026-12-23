@@ -24,7 +24,7 @@ Projenin gidişatı üzerine güncel kararlar. Geçersiz olan ya da bir işe ine
 dinî soru, herhangi bir dilde: cevabı hemen veremese bile okuyana bir şey katan bir cevap. Üç okuyucu: İslâm'ı
 öğrenmek isteyen, günlük fıkıh sorusu soran, ciddi araştırma yapan. Bilgiyi doğrudan kaynaktan almanın önemi
 vurgulanır. **Kaynak konusunda sıfır hata:** varsa doğru gösterilir, yoksa "bulamadım" denir. Var olanı kaçırmak da
-kaynak hatasıdır. Modelin kendi hatası sıfırlanamaz, azaltılır. İlk iş A7.
+kaynak hatasıdır. Modelin kendi hatası sıfırlanamaz, azaltılır. İlk iş ölçmek (A7).
 
 **Öne erişilebilirlik ve tanıtım** (kullanıcının kararı, 2026-12-11). B20'nin ilk iki turunda ciddi hata
 çıkmadı, kullanıcının kendi soruları (fıkıh dahil) iyi cevaplandı. Cevapların geliştirilmesi arka plana alınır, öne
@@ -53,7 +53,7 @@ durur, `KAYIT.md`'deki geçmiş onlarla okunur.
 | **D** | Deneme ve araştırma |
 | **B** | Bakım: kontrol ve küçük açıklar |
 
-Son verilen kimlikler: E10, S30, A7, D18, B23 (yeni iş bir sonrakini alır).
+Son verilen kimlikler: E10, S30, A7, D18, B24 (yeni iş bir sonrakini alır).
 
 ## Sıradaki
 
@@ -64,9 +64,8 @@ Sıra kullanıcının kararıdır. Sıranın ve "Sıradaki"nin tarihli geçmiş 
 süren**. Biten adım buraya yazılmaz ("Son adım", "Önceki adım" yok): `KAYIT.md` › "Biten işler"e tek satır, ayrıntısı da `KAYIT.md`'ye.
 Haber ve kararlar ilgili işin maddesine ya da "Bekleyen"e yazılır. `tests/test_planlar.py` denetler. Eski notlar
 `KAYIT.md` › "Sıradaki'nin notları".
-- **Şu an:** A7'den önce altyapı temizliği bitti (B23, `KAYIT.md`), sırada **A7 planının kullanıcıyla yeniden konuşulması**
-  (öneri: önce küçük A7.0, sonra ortak aramanın iki bilinen kusuru, sonra yeniden ölçüm ve karar; ayrıntı `KAYIT.md` › B23).
-  S30'un kapalı testi sürüyor (S30.8), uygulamada yalnız testçilerin bildirdiği hatalar düzeltilir.
+- **Şu an:** önce B24 (sohbette iki kusur: kopan bağlantı, yanlış kaynak numarası), ardından **A7 ölçme**: hangi cevap zayıf,
+  neden (`docs/a7-asamalar.md`). S30'un kapalı testi sürüyor (S30.8), uygulamada yalnız testçilerin bildirdiği hatalar düzeltilir.
 - **Kullanıcıdan beklenen:** eklentiler: Claude'da Hadis'in ad değişikliği ("Hadith Library") kabul edilince haber: **dört listelemenin
   metni ve adresleri o gün topluca** girilir, sitedeki Hadis adı değişir (kullanıcının kararı, 2026-12-23).
   Instagram profil resmi hesaba yüklenir (`packaging/sosyal/profil-1080.png`, S28.6).
@@ -79,7 +78,8 @@ Haber ve kararlar ilgili işin maddesine ya da "Bekleyen"e yazılır. `tests/tes
 | Sıra | Kimlik | İş | Eski adı |
 |---:|---|---|---|
 | 1 | S30 | Telefon uygulaması (Play Store): gerçek, yerel bir uygulama, API yapılı cevap biçimiyle | |
-| 2 | A7 | Kaynak havuzunun mimarisi: ölçüye bağlı basamaklar, fotoğraf S30'un kapalı testi sırasında | |
+| 2 | B24 | Sohbette iki kusur: kopan bağlantıda boş cevap, alıntının yanlış kaynak numarası | |
+| 3 | A7 | Ölçme: hangi cevap zayıf, neden | |
 
 **S30. Telefon uygulaması (Play Store)** (kullanıcının kararı, 2026-12-18: önce "Sonra"nın başına yazıldı, aynı gün
 A7'nin önüne alındı: kullanıcılar uygulamaya hemen alışmaya başlasın, kullanıcı sayısı artsın, arka planda Âyinedâr
@@ -108,7 +108,7 @@ kesinleşti: Âyinedâr). Gizlilik sayfaları uygulamaya göre güncellenir.
   **Yapıldı (2026-12-23, yayında `92a03d0`):** `bloklar.py`, `sohbet_v1.py`, sözleşmenin şeması
   `uygulama/api-v1.schema.json`. Ayrıntı `KAYIT.md` › S30.1. Uygulama yayımlanmadan gizlilik sayfaları
   bildirilen cevapları (`reports`) anmalı (S30.7).
-- S30.2 **A7.0'ın fotoğrafı kapalı test sırasında** (kullanıcının kararı, 2026-12-18): Play Store'un 12 kişiyle 14
+- S30.2 **A7'nin ölçmesi kapalı test sırasında** (kullanıcının kararı, 2026-12-18): Play Store'un 12 kişiyle 14
   günlük kapalı testi doğal bekleme aralığı. Fotoğrafın kodu S30'a dokunmaz. Kullanıcının kendi sorularının
   inceleme altyapısı uygulamanın denemelerinde de kullanılır. S30 bitince A7'nin karar noktası için sayılar hazır.
 - S30.3 **Yayından önce bütçe:** kullanıcı artınca model maliyeti artar, bugünkü sınırlara (kişi günde 10, servis
@@ -132,42 +132,26 @@ kesinleşti: Âyinedâr). Gizlilik sayfaları uygulamaya göre güncellenir.
   Ayrıntı `docs/s30-magaza.md` › "Google Cloud".
 - S30.8 **Kapalı test** (2026-12-23, yayında): 0.4.1, Alpha kanalı, testçiler Google Grubu'ndan. Davetler
   gidiyor, ilk gün 3 kişi katıldı. Başvurunun şartı 12 kişinin 14 gün kesintisiz kayıtlı kalması. Ayrıntı `docs/s30-magaza.md` ›
-  "Kapalı test". A7.0'ın fotoğrafı bu sırada (S30.2).
+  "Kapalı test". A7'nin ölçmesi bu sırada (S30.2).
 - S30.9 **İngilizce arayüz** (kullanıcının kararı, 2026-12-23: "sonra"dan öne alındı, herkese açılmadan önce mağazanın varsayılan
   dili İngilizce olsun diye). Yapıldı, sürüm 0.4.0: dil telefondan (Türkçe değilse İngilizce), Ayarlar'dan değişir. Sunucu
   tarafı yayında. Kalan: mağazaya İngilizce sayfa, açılıştan önce varsayılan dilin çevrilmesi. Ayrıntı `KAYIT.md` › S30.9.
 - **Büyüklük:** A7'den küçük ama birkaç haftalık iş (uygulama, giriş, sürümlü API, hesap silme ve bildirme, gizlilik
   sayfaları, veri güvenliği formu, mağaza süreci).
 
-**A7. Kaynak havuzunun mimarisi** (kullanıcının kararı, 2026-12-18: S30'dan sonra ikinci. **Son hâl, 2026-12-18:** bütünü tek
-proje değil, ölçüye bağlı basamaklar.) Ayrıntı `docs/a7-kaynak-havuzu-plani.md`. Yön: "Âyinedâr bu alanın standardı olmalı" (yukarıda). İlke:
-model kaynak seçmez, ihtiyacını söyler, havuz büyürken modelin gördüğü şey büyümez. Kök sorun bir huni: doğru yer
-aramadan geçemez, sıralamada gömülür, önüne düşse okunmaz, kayıp görünmez. Yedi modül (kullanıcı onayladı,
-2026-12-18), her biri tek başına denenir ve kendi ölçüsüyle girer ya da bırakılır:
-- **Ölçü** (önce): A7.0 kayıp muhasebesi (doğru yerin hangi aşamada düştüğü), hatanın yeri, test setleri (paralel
-  metinler, yeniden ifade, nakiller, göndermeler, soru türleri, negatif set), gürültü testi, tuzak soruları, tek
-  ölçü düzeneği, gerçek sorular (kullanıcının kendi hesaplarından sorulanlar bütün ayrıntılarıyla kendiliğinden
-  incelemeye gelir, okuyucuların konuşmaları okunmaz), ehil okuyucular (karar kullanıcıda). **İlk somut iş:** bugünkü
-  aramanın fotoğrafı.
-- **Fihrist:** A7.2 (kartlardan genişledi) her bölüm için kurulumda bir kez: cevapladığı sorular, üç dilde
-  kavramları, naklettiği sözlerin kaynakları, kartı. Yalnız bulmak için, model damgalı.
-- **Bulma hattı:** A7.12 anlama › toplama (birçok yol, paralel) › eleme (çeşitlilik kotası, adayları tek tek okuyan
-  ucuz okuyucu) › okuma ve yazma. İçinde A7.11 köprünün yedi parçası, A7.4 (eleme aşaması, program işçi de), A7.3
-  (derine inme araçları).
-- **Güvence** (kaynakta sıfır hata): A7.6 yapılı cevap (tartışılıyor), A7.7 tek adres katmanı.
-- **Genişlik:** A7.1 ortak biçim, A7.10 kaynak paketi, A7.5 yeni kaynak kapısı (ikincil kaynağa yalnız asıl metnin
-  adresinden), A7.8 tek sorgu çekirdeği. Bakım: A7.9 kural kaydı.
-- **Veri güvencesi:** A7.13 kaynak başına otomatik denetimler, araçlarda görünen güven derecesi (elle, otomatik,
-  denetlenmemiş).
-- **Cevap tarafı:** A7.14 okuyucu profili (öğrenen, günlük fıkıh, araştırmacı), süre bütçesi (hızlı ve derin yol),
-  dil (izinli tercüme ya da damgalı yapay zekâ tercümesi).
-- **Şart:** süre ve maliyet bugünkünü geçmez. Bedel ve riskler belgede.
-- **Sıra (son hâl):** (1) A7.0'ın fotoğrafı ve kullanıcının kendi sorularının incelemesi (S30'un kapalı testi
-  sırasında, S30.2). (2) Karar noktası:
-  fotoğraf "çok kayıp" derse A7'nin çekirdeği (A7.12 iskeleti, eleme, hızlı yol, yalnız Risale için fihrist), "kayıp
-  az" derse ağırlık S30'a ve hıza. (3) Her iki durumda A7.6 (önce prototip) ve A7.8, S30 bunlara dayanır. (4) Kalanı
-  kaynaklar çoğaldıkça.
+**B24. Sohbette iki kusur** (2026-12-23, A7'nin ilk hesabında görüldü, kullanıcının kararı: ölçmeden önce).
+- B24.1 Model sağlayıcısının bağlantısı akış ortasında kopunca (`ReadError`) tur yeniden denenmiyordu, okuyucu boş cevap
+  görüyordu (11 Aralık denemelerinde 208 cevabın 5'i).
+- B24.2 Alıntı bir eserin sözü, yanındaki numara başka eserin olabiliyor, denetim yakalamıyor (G1'de Beyzâvî'nin sözü Râzî'nin
+  numarasıyla, `KAYIT.md` › S13.19.6 "Ayrıca bulunan").
 
+**A7. Ölçme: hangi cevap zayıf, neden** (kullanıcının kararı, 2026-12-23: eski A7 tek başlıkta beş ayrı işti, ayrıldı. Aşamalar,
+ölçütleri ve eski A7.x parçalarının yeri `docs/a7-asamalar.md`, fikir deposu `docs/a7-kaynak-havuzu-plani.md`.)
+- **Yapılacak:** 26 genel soru ve kullanıcının kendi hesaplarından gerçek soruları bugünkü özlü sohbete sorulur. Ölçü
+  kullanıcının okumasıdır (iyi, zayıf, başarısız ve sebebi), dökümden sebebin yeri bulunur.
+- **Biter:** en sık sebep belli olunca. Kaçan yerin yüzdesi eşik değildir (B23'teki %20 ve %10 eşikleri kalktı).
+- **Sonraki aşamalar** (bulmayı iyileştirme, cevabı iyileştirme, altyapı, yeni kaynaklar) kimliğini sırası gelince alır, hangisinin
+  önce geleceğini ölçmenin sonucu söyler.
 
 ## Bekleyen (başkasının cevabı)
 

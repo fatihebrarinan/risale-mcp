@@ -1,6 +1,6 @@
 # A7 Kaynak havuzunun mimarisi
 
-> **2026-12-23:** bu belge fikir deposudur. İşlerin ayrı aşamalara bölünmüş hâli (öneri) `docs/a7-asamalar.md`'dedir.
+> **2026-12-23:** bu belge fikir deposudur. İşlerin ayrı aşamalara bölünmüş hâli `docs/a7-asamalar.md`'dedir.
 
 Durum ve sıra `PLANLAR.md` › A7'dedir. Bu belge ayrıntıdır. **Son hâl: 2026-12-18** (kullanıcı onayladı). Sıra
 aşağıda "Sıra (son hâl)": bütünü tek proje değil, ölçüye bağlı basamaklar.

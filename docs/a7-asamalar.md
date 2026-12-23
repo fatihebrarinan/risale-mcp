@@ -1,4 +1,4 @@
-# A7'nin aşamalara ayrılması (öneri, 2026-12-23)
+# A7'nin aşamalara ayrılması (kullanıcı onayladı, 2026-12-23)
 
 `docs/a7-kaynak-havuzu-plani.md` tek başlık altında beş ayrı işi topluyordu: ölçmek, bulmayı iyileştirmek, cevabı
 iyileştirmek, altyapıyı düzenlemek, yeni kaynaklara hazırlanmak. Bu belge onları ayırır. Eski belge fikir deposu
@@ -40,7 +40,7 @@ hiçbiri başarısız değildi. Fark şuradan geliyor:
 - G9 (Allah'ın sıfatları) gerçek kayıp: Ebû Hanîfe'nin, Teftâzânî'nin ve Mevâkıf'ın tasnifleri cevapta yok, okuyucu
   farklı tasnifler olduğunu tam öğrenemiyor.
 
-Bu yüzden B23'te önerilen eşik (kayıp %20'yi geçerse büyük bulma hattı, %10'un altında A7 kapanır) **kaldırılmalı**. O
+Bu yüzden B23'te önerilen eşik (kayıp %20'yi geçerse büyük bulma hattı, %10'un altında A7 kapanır) **kalktı**. O
 eşikle bugünkü sayı bizi aylar sürecek işe sokardı, oysa cevapların çoğu iyi. Ölçü kayıp yer değil, **zayıf cevaptır**. Kayıp
 hesabı yalnız zayıf cevabın sebebini bulmaya yarar.
 
