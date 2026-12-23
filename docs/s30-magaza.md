@@ -147,3 +147,11 @@ Sunucuda ve uygulamada değişiklik gerekmez.
 2. Paket iç teste yüklenir (`scripts/uygulama-derle.sh magaza`), Google girişi için parmak izi alınır.
 3. Mağaza sayfası, uygulama içeriği ve veri güvenliği doldurulur. Önce gizlilik sayfası yayında olmalı.
 4. Kapalı test: en az 12 kişi, 14 gün kesintisiz (S30.8).
+
+## Kapalı test (S30.8)
+
+- Alpha kanalı, testçiler Google Grubu'ndan (adres yazılmaz, kişiler kendileri katılır). İncelemeye gönderildi: 0.4.1, 2026-12-23.
+- Grup ayarları: arama ve ileti görüntüleme "Web'deki herkes" (görüntüleme yalnız üyelere açıkken bağlantı dışarıdan "izniniz yok"
+  dedi), katılım "Herkes katılabilir", yayın ve **üye listesi yalnız sahiplere**. Duyurular herkese açık olduğundan özel şey yazılmaz.
+- Testçi üç adım atar, hepsi aynı Google hesabıyla: gruba katılır, teste katılır, Play'den kurar. En az 12 kişi 14 gün aralıksız
+  kalmalı. Gelen görüşler not edilir, herkese açma başvurusunda sorulur.

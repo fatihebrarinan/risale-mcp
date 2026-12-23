@@ -65,10 +65,10 @@ süren**. Biten adım buraya yazılmaz ("Son adım", "Önceki adım" yok): `KAYI
 Haber ve kararlar ilgili işin maddesine ya da "Bekleyen"e yazılır. `tests/test_planlar.py` denetler. Eski notlar
 `KAYIT.md` › "Sıradaki'nin notları".
 - **Şu an:** S30 (telefon uygulaması) önde, A7 ikinci (2026-12-18). S30.7 (mağaza hazırlığı)
-  sürüyor: kullanıcı taslakları onayladı, gizlilik sayfaları yayında, 0.4.0 dahili testte, kullanıcı telefonunda denedi, çalışıyor.
+  sürüyor: kullanıcı taslakları onayladı, gizlilik sayfaları yayında, 0.4.1 kapalı teste gönderildi, Google'ın incelemesinde (2026-12-23).
   Plan `docs/s30-uygulama-plani.md`. A7.0'ın fotoğrafı S30'un kapalı testi sırasında.
 - **Kullanıcıdan beklenen:** Instagram profil resmi hesaba yüklenir (`packaging/sosyal/profil-1080.png`, S28.6).
-  S30: Google Cloud'da ikinci Android kaydı (kuantum sonrası anahtar) ve girişin denenmesi, Google Grubu, kapalı test için 12'den fazla testçi.
+  S30: Google Cloud'da ikinci Android kaydı (kuantum sonrası anahtar) ve girişin denenmesi, sürüm onaylanınca testçilere davet (15–20 kişi).
 - **Tarihli hatırlatmalar:** yok.
 - **Kendi kendine süren:** yok.
 
