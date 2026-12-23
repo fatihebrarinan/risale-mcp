@@ -1,0 +1,821 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "Âyinedâr API v1",
+ "description": "S30.1 sözleşmesi (docs/s30-uygulama-plani.md). Uygulamanın tipleri buradan üretilir. additionalProperties sunucunun testi içindir (belgesiz alan çıkmasın): uygulama tanımadığı alanı yok sayar.",
+ "$ref": "#/$defs/Answer",
+ "$defs": {
+  "Span": {
+   "oneOf": [
+    {
+     "description": "Metin parçası. ar: Latin metnin içindeki Arapça. mark: aranan kelime.",
+     "type": "object",
+     "properties": {
+      "t": {
+       "type": "string"
+      },
+      "b": {
+       "type": "boolean"
+      },
+      "i": {
+       "type": "boolean"
+      },
+      "code": {
+       "type": "boolean"
+      },
+      "ar": {
+       "type": "boolean"
+      },
+      "mark": {
+       "type": "boolean"
+      }
+     },
+     "required": [
+      "t"
+     ],
+     "additionalProperties": false
+    },
+    {
+     "description": "Kaynak numarası. id: atfın kendi cümleleri, metin ucuna gider.",
+     "type": "object",
+     "properties": {
+      "ref": {
+       "type": "integer"
+      },
+      "id": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "ref",
+      "id"
+     ],
+     "additionalProperties": false
+    }
+   ]
+  },
+  "Ref": {
+   "type": "object",
+   "properties": {
+    "n": {
+     "type": "integer"
+    },
+    "id": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "n",
+    "id"
+   ],
+   "additionalProperties": false
+  },
+  "Translation": {
+   "description": "Etiketi sunucu yazar, üç tür karıştırılmaz.",
+   "type": "object",
+   "properties": {
+    "by": {
+     "enum": [
+      "ai",
+      "vakif",
+      "publisher"
+     ]
+    },
+    "label": {
+     "type": "string"
+    },
+    "text": {
+     "type": "string"
+    },
+    "spans": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/Span"
+     }
+    },
+    "ref": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "by",
+    "label",
+    "text"
+   ],
+   "additionalProperties": false
+  },
+  "ListItem": {
+   "type": "object",
+   "properties": {
+    "text": {
+     "type": "string"
+    },
+    "spans": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/Span"
+     }
+    }
+   },
+   "required": [
+    "text",
+    "spans"
+   ],
+   "additionalProperties": false
+  },
+  "PlaceRow": {
+   "type": "object",
+   "properties": {
+    "ref": {
+     "type": "string"
+    },
+    "ids": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "why": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "verse": {
+     "type": "string"
+    },
+    "closest": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "read": {
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "ref",
+    "ids",
+    "why"
+   ],
+   "additionalProperties": false
+  },
+  "PlaceList": {
+   "type": "object",
+   "properties": {
+    "layer": {
+     "type": "string"
+    },
+    "title": {
+     "type": "string"
+    },
+    "summary": {
+     "type": "string"
+    },
+    "words": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "query": {
+     "type": "string"
+    },
+    "opens": {
+     "enum": [
+      "text",
+      "places"
+     ]
+    },
+    "total": {
+     "type": "integer"
+    },
+    "rows": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/PlaceRow"
+     }
+    }
+   },
+   "required": [
+    "layer",
+    "title",
+    "summary",
+    "words",
+    "query",
+    "opens",
+    "total",
+    "rows"
+   ],
+   "additionalProperties": false
+  },
+  "Block": {
+   "description": "Tanınmayan blok `text` ile gösterilir.",
+   "oneOf": [
+    {
+     "type": "object",
+     "properties": {
+      "type": {
+       "const": "paragraph"
+      },
+      "text": {
+       "type": "string"
+      },
+      "spans": {
+       "type": "array",
+       "items": {
+        "$ref": "#/$defs/Span"
+       }
+      }
+     },
+     "required": [
+      "type",
+      "text",
+      "spans"
+     ],
+     "additionalProperties": false
+    },
+    {
+     "type": "object",
+     "properties": {
+      "type": {
+       "const": "heading"
+      },
+      "text": {
+       "type": "string"
+      },
+      "level": {
+       "type": "integer"
+      },
+      "spans": {
+       "type": "array",
+       "items": {
+        "$ref": "#/$defs/Span"
+       }
+      }
+     },
+     "required": [
+      "type",
+      "text",
+      "level",
+      "spans"
+     ],
+     "additionalProperties": false
+    },
+    {
+     "type": "object",
+     "properties": {
+      "type": {
+       "const": "list"
+      },
+      "text": {
+       "type": "string"
+      },
+      "ordered": {
+       "type": "boolean"
+      },
+      "items": {
+       "type": "array",
+       "items": {
+        "$ref": "#/$defs/ListItem"
+       }
+      }
+     },
+     "required": [
+      "type",
+      "text",
+      "ordered",
+      "items"
+     ],
+     "additionalProperties": false
+    },
+    {
+     "description": "verified akıştaki taslakta yoktur.",
+     "type": "object",
+     "properties": {
+      "type": {
+       "const": "quote"
+      },
+      "text": {
+       "type": "string"
+      },
+      "spans": {
+       "type": "array",
+       "items": {
+        "$ref": "#/$defs/Span"
+       }
+      },
+      "script": {
+       "enum": [
+        "quran",
+        "arabic",
+        "latin"
+       ]
+      },
+      "refs": {
+       "type": "array",
+       "items": {
+        "$ref": "#/$defs/Ref"
+       }
+      },
+      "verified": {
+       "type": "boolean"
+      },
+      "layer": {
+       "enum": [
+        "kuran",
+        "hadis",
+        "tefsir",
+        "risale",
+        "klasik"
+       ]
+      },
+      "translation": {
+       "$ref": "#/$defs/Translation"
+      },
+      "publisher_translation": {
+       "type": "boolean"
+      }
+     },
+     "required": [
+      "type",
+      "text",
+      "spans",
+      "script",
+      "refs"
+     ],
+     "additionalProperties": false
+    },
+    {
+     "type": "object",
+     "properties": {
+      "type": {
+       "const": "fold"
+      },
+      "text": {
+       "type": "string"
+      },
+      "title": {
+       "type": "string"
+      },
+      "blocks": {
+       "type": "array",
+       "items": {
+        "$ref": "#/$defs/Block"
+       }
+      }
+     },
+     "required": [
+      "type",
+      "text",
+      "title",
+      "blocks"
+     ],
+     "additionalProperties": false
+    },
+    {
+     "type": "object",
+     "properties": {
+      "type": {
+       "const": "places"
+      },
+      "text": {
+       "type": "string"
+      },
+      "title": {
+       "type": "string"
+      },
+      "lists": {
+       "type": "array",
+       "items": {
+        "$ref": "#/$defs/PlaceList"
+       }
+      },
+      "note": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "type",
+      "text",
+      "title",
+      "lists"
+     ],
+     "additionalProperties": false
+    },
+    {
+     "type": "object",
+     "properties": {
+      "type": {
+       "const": "divider"
+      },
+      "text": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "type",
+      "text"
+     ],
+     "additionalProperties": false
+    }
+   ]
+  },
+  "Source": {
+   "type": "object",
+   "properties": {
+    "n": {
+     "type": "integer"
+    },
+    "id": {
+     "type": "string"
+    },
+    "layer": {
+     "enum": [
+      "kuran",
+      "hadis",
+      "tefsir",
+      "risale",
+      "klasik"
+     ]
+    },
+    "header": {
+     "type": "string"
+    },
+    "label": {
+     "type": "string"
+    },
+    "verified": {
+     "type": "boolean"
+    },
+    "source_name": {
+     "type": "string"
+    },
+    "publisher_translation": {
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "n",
+    "id",
+    "layer",
+    "header",
+    "label",
+    "verified"
+   ],
+   "additionalProperties": false
+  },
+  "Turn": {
+   "description": "Saklanmayan konuşmanın turu. Uygulama içine bakmaz, olduğu gibi geri gönderir.",
+   "type": "object",
+   "properties": {
+    "seal": {
+     "type": "string"
+    },
+    "sig": {
+     "type": "string"
+    },
+    "a": {
+     "type": "string"
+    },
+    "r": {
+     "type": "array"
+    }
+   },
+   "required": [
+    "seal",
+    "sig",
+    "a",
+    "r"
+   ],
+   "additionalProperties": false
+  },
+  "Answer": {
+   "type": "object",
+   "properties": {
+    "v": {
+     "const": 1
+    },
+    "lang": {
+     "type": "string"
+    },
+    "blocks": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/Block"
+     }
+    },
+    "sources": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/Source"
+     }
+    },
+    "mode": {
+     "type": "string"
+    },
+    "steps": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "corrected": {
+     "type": "boolean"
+    },
+    "credit": {
+     "type": "string"
+    },
+    "remaining": {
+     "type": "integer"
+    },
+    "conversation": {
+     "type": "string"
+    },
+    "n": {
+     "type": "integer"
+    },
+    "turn": {
+     "$ref": "#/$defs/Turn"
+    }
+   },
+   "required": [
+    "v",
+    "lang",
+    "blocks",
+    "sources",
+    "mode",
+    "steps",
+    "corrected"
+   ],
+   "additionalProperties": false
+  },
+  "Note": {
+   "type": "object",
+   "properties": {
+    "label": {
+     "type": "string"
+    },
+    "text": {
+     "type": "string"
+    },
+    "commentary": {
+     "type": "boolean"
+    },
+    "target": {
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "label",
+    "text",
+    "commentary",
+    "target"
+   ],
+   "additionalProperties": false
+  },
+  "Sentence": {
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "text": {
+     "type": "string"
+    },
+    "script": {
+     "enum": [
+      "quran",
+      "arabic",
+      "latin"
+     ]
+    },
+    "target": {
+     "type": "boolean"
+    },
+    "translatable": {
+     "type": "boolean"
+    },
+    "paragraph": {
+     "type": "string"
+    },
+    "heading": {
+     "type": "string"
+    },
+    "spans": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/Span"
+     }
+    },
+    "refs": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "notes": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/Note"
+     }
+    },
+    "translation": {
+     "$ref": "#/$defs/Translation"
+    }
+   },
+   "required": [
+    "id",
+    "text",
+    "script",
+    "target",
+    "translatable"
+   ],
+   "additionalProperties": false
+  },
+  "Passage": {
+   "type": "object",
+   "properties": {
+    "ref": {
+     "type": "string"
+    },
+    "layer": {
+     "enum": [
+      "kuran",
+      "hadis",
+      "tefsir",
+      "risale",
+      "klasik"
+     ]
+    },
+    "sentences": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/Sentence"
+     }
+    },
+    "more_before": {
+     "type": "boolean"
+    },
+    "more_after": {
+     "type": "boolean"
+    },
+    "note": {
+     "type": "string"
+    },
+    "published": {
+     "type": "object",
+     "properties": {
+      "id": {
+       "type": "string"
+      },
+      "ref": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "id",
+      "ref"
+     ],
+     "additionalProperties": false
+    }
+   },
+   "required": [
+    "ref",
+    "layer",
+    "sentences",
+    "more_before",
+    "more_after"
+   ],
+   "additionalProperties": false
+  },
+  "Error": {
+   "type": "object",
+   "properties": {
+    "error": {
+     "type": "object",
+     "properties": {
+      "code": {
+       "enum": [
+        "signed_out",
+        "invalid",
+        "not_found",
+        "busy",
+        "quota",
+        "guest_quota",
+        "budget",
+        "limit",
+        "refused",
+        "upgrade",
+        "exists",
+        "missing",
+        "too_soon",
+        "mail",
+        "wrong_password",
+        "server"
+       ]
+      },
+      "message": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "code",
+      "message"
+     ],
+     "additionalProperties": false
+    }
+   },
+   "required": [
+    "error"
+   ],
+   "additionalProperties": false
+  },
+  "EventJob": {
+   "type": "object",
+   "properties": {
+    "question": {
+     "type": "string"
+    },
+    "conversation": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "mode": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "question",
+    "conversation",
+    "mode"
+   ],
+   "additionalProperties": false
+  },
+  "EventStatus": {
+   "type": "object",
+   "properties": {
+    "text": {
+     "type": "string"
+    },
+    "step": {
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "text",
+    "step"
+   ],
+   "additionalProperties": false
+  },
+  "EventBlock": {
+   "description": "i'nci bloğun son hâli; count: o anki blok sayısı, fazlası silinir.",
+   "type": "object",
+   "properties": {
+    "i": {
+     "type": "integer"
+    },
+    "count": {
+     "type": "integer"
+    },
+    "block": {
+     "$ref": "#/$defs/Block"
+    }
+   },
+   "required": [
+    "i",
+    "count",
+    "block"
+   ],
+   "additionalProperties": false
+  },
+  "EventReset": {
+   "description": "Yazılanlar silinir.",
+   "type": "object",
+   "properties": {},
+   "required": [],
+   "additionalProperties": false
+  },
+  "EventError": {
+   "type": "object",
+   "properties": {
+    "code": {
+     "type": "string"
+    },
+    "message": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "code",
+    "message"
+   ],
+   "additionalProperties": false
+  }
+ }
+}

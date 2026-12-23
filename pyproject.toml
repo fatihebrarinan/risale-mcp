@@ -20,6 +20,7 @@ risale-mcp = "risale_mcp.server:main"
 [project.optional-dependencies]
 sohbet = [
     "anthropic>=2.14.0",
+    "pyjwt[crypto]>=2.15",   # S30.1: uygulamanın Google belirtecinin imzası
 ]
 
 [build-system]

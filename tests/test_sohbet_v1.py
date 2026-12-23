@@ -41,11 +41,24 @@ def events(text):
     return out
 
 
+def conforms(name, data):
+    from jsonschema import Draft202012Validator
+    from risale_mcp.paths import ROOT
+    schema = json.loads((ROOT / "uygulama" / "api-v1.schema.json").read_text(encoding="utf-8"))
+    Draft202012Validator({**schema, "$ref": f"#/$defs/{name}"}).validate(data)
+
+
+EVENTS = {"job": "EventJob", "status": "EventStatus", "block": "EventBlock", "reset": "EventReset", "done": "Answer",
+          "error": "EventError"}
+
+
 def ask(w, headers, answer=QUOTED, **body):
     w.client.replies.append(reply(text_block(answer)))
     r = w.web.post(API + "ask", json={"question": "Soru?", **body}, headers=headers)
     assert r.status_code == 200, r.text
-    return events(r.text)
+    for name, data, _ in (got := events(r.text)):
+        conforms(EVENTS[name], data)
+    return got
 
 
 def test_errors_have_codes(world):
@@ -53,6 +66,7 @@ def test_errors_have_codes(world):
                                        ("post", "ask", "signed_out", 401), ("get", "yok", "not_found", 404)):
         r = getattr(world.web, method)(API + path, **({"json": {"question": "x"}} if method == "post" else {}))
         assert (r.status_code, r.json()["error"]["code"]) == (status, code), path
+        conforms("Error", r.json())
     assert world.web.post(API + "auth/login", content="x").json()["error"]["code"] == "invalid"
     assert set(sohbet_v1.BY_STATUS.values()) <= set(sohbet_v1.CODES)
 
@@ -151,7 +165,7 @@ def test_dropped_connection_resumes_and_site_does_not_take_the_answer(world):
     thread = threading.Thread(target=lambda: first.update(r=world.web.post(API + "ask", json={"question": "S?"}, headers=head)))
     thread.start()
     deadline = time.time() + 5
-    while time.time() < deadline and world.web.post(API + "ask", json={"question": "x"}, headers=head).status_code != 429:
+    while time.time() < deadline and not world.client.calls:       # soruyla yoklanmaz: önce varan yoklama kapıda kalırdı
         time.sleep(0.01)
     assert world.web.post(API + "ask", json={"question": "x"}, headers=head).json()["error"]["code"] == "busy"
     world.web.cookies.set("sohbet_oturum", world.store.open_session("a@b.co"))
@@ -195,6 +209,8 @@ def test_text_and_reading_on(world):
     more = world.web.get(API + "text", params={"id": page["sentences"][-1]["id"], "dir": "after"}, headers=head).json()
     assert more["sentences"] and more["sentences"][0]["id"] != page["sentences"][-1]["id"]
     verse = world.web.get(API + "text", params={"id": "kuran:2:255"}, headers=head).json()
+    for data in (page, more, verse):
+        conforms("Passage", data)
     assert verse["layer"] == "kuran" and verse["sentences"][0]["script"] == "quran"
     assert world.web.get(API + "text", params={"id": "yok/1"}, headers=head).json()["error"]["code"] == "not_found"
 

@@ -43,7 +43,7 @@ Sitenin bugünkü uçları (`/api/…`) değişmez, v1 onların yanına gelir ve
 3. Uygulama her istekte sürümünü söyler (`X-Ayinedar-App: android/1.0.0`). `config` en eski desteklenen sürümü verir,
    daha eskisi "Güncelleyin" ekranı görür.
 4. Hatanın sabit bir kodu vardır (`quota`, `guest_quota`, `budget`, `busy`, `signed_out`, `not_found`, `invalid`,
-   `server`), yanında okuyucuya gösterilecek ileti. Uygulama iletiye değil koda bakar.
+   `upgrade`, `server` …, tamamı `sohbet_v1.CODES`), yanında okuyucuya gösterilecek ileti. Uygulama iletiye değil koda bakar.
 5. Alan adları İngilizcedir.
 
 ### Cevap
@@ -53,9 +53,9 @@ Sitenin bugünkü uçları (`/api/…`) değişmez, v1 onların yanına gelir ve
   "v": 1,
   "lang": "tr",
   "blocks": [
-    {"type": "paragraph", "text": "Sabır üç kısımdır. [1]",
-     "spans": [{"t": "Sabır "}, {"t": "üç kısımdır", "b": true}, {"t": ". "}, {"ref": 1}]},
-    {"type": "quote", "layer": "tefsir", "lang": "ar", "dir": "rtl", "verified": true, "refs": [2],
+    {"type": "paragraph", "text": "Sabır üç kısımdır.",
+     "spans": [{"t": "Sabır "}, {"t": "üç kısımdır", "b": true}, {"t": ". "}, {"ref": 1, "id": "lemalar/2/…/c010"}]},
+    {"type": "quote", "layer": "tefsir", "script": "arabic", "verified": true, "refs": [{"n": 2, "id": "…"}],
      "text": "…", "spans": [{"t": "…"}],
      "translation": {"by": "ai", "label": "Yapay zekâ tercümesi", "text": "…"}},
     {"type": "fold", "title": "…", "text": "…", "blocks": []},
@@ -68,6 +68,9 @@ Sitenin bugünkü uçları (`/api/…`) değişmez, v1 onların yanına gelir ve
 }
 ```
 
+- **Biçimin tamamı** `uygulama/api-v1.schema.json`'dadır, sunucunun testi onunla denetler. `text` numarasızdır,
+  içindeki satır arası korunur. Bir alıntının birkaç yerinin art arda gelen mealleri tek `translation`'dadır.
+- **`script`:** `quran`, `arabic`, `latin`. Yazı tipi ve yönü buna göre.
 - **`layer`:** `kuran`, `hadis`, `tefsir`, `risale`, `klasik`. Rengi ve yazı tipini uygulama buna göre seçer.
 - **`translation.by`:** `ai` (yapay zekâ), `publisher` (nâşirin meali), `vakif` (Türkiye Diyanet Vakfı). Üçü
   karıştırılmaz, etiketi sunucu yazar.
@@ -81,14 +84,16 @@ Server-Sent Events sürer, olaylar numaralıdır (`id:`), kopan bağlantı kald�
 
 | Olay | İşi |
 |---|---|
-| `step` | Ne yapılıyor ("Hadis kitaplarında aranıyor") |
-| `block` | `{i, block}`: i'nci bloğun son hâli. Yazılan blok saniyede en çok 4 kez yenilenir |
+| `job` | İlk olay: soru, konuşma, mod (yeniden bağlanan uygulama ekranı bundan kurar) |
+| `status` | Ne yapılıyor ("Hadis kitaplarında aranıyor"), `step` doğruysa adımlar listesine girer |
+| `block` | `{i, count, block}`: i'nci bloğun son hâli, `count` o anki blok sayısı. Yazılan blok saniyede en çok 4 kez yenilenir |
 | `reset` | Ara metin silindi, yeniden yazılıyor |
 | `done` | Denetlenmiş cevabın tamamı. Numaralar burada kesinleşir |
 | `error` | Kod ve ileti |
 
-Akış sırasında da blok gittiği için uygulamada markdown okuyan kod hiç olmaz. `Job` bugün olayları sitenin SSE satırı
-olarak saklıyor. Olay ve veri olarak saklanacak, sitenin aldığı satırlar bayt bayt aynı kalacak.
+Akış sırasında da blok gittiği için uygulamada markdown okuyan kod hiç olmaz. İşin olayları sitenin SSE satırı olarak
+saklanır, v1 onları okuyup kendi olaylarına çevirir, sitenin aldığı satırlara dokunulmaz. Kopan bağlantı
+`ask/stream?from=<son id>` ile döner: önce `reset` ve blokların o anki hâli gelir, sonra yenileri.
 
 ### Uçlar
 
@@ -96,10 +101,10 @@ olarak saklıyor. Olay ve veri olarak saklanacak, sitenin aldığı satırlar ba
 |---|---|---|
 | `GET config` | yeni | en eski sürüm, kütüphaneler, örnek sorular, duyuru |
 | `POST guest` | yeni | hesapsız cihaz anahtarı |
-| `POST auth/google`, `auth/login`, `auth/code`, `auth/redeem`, `auth/logout` | `google`, `giris`, `kayit`, `parola`, `cikis` | JSON |
+| `POST auth/google/nonce`, `auth/google`, `auth/login`, `auth/code`, `auth/redeem`, `auth/logout`, `GET auth/code/status` | `google`, `giris`, `kayit`, `parola`, `cikis` | JSON |
 | `GET me`, `POST me/settings`, `POST me/delete` | `api/durum`, `api/ayarlar`, `hesap` | |
 | `POST ask`, `GET ask/stream` | `api/sor`, `api/sor/devam` | |
-| `GET conversations`, `conversation`, `POST …/rename`, `…/delete` | `api/konusma…` | eski cevaplar da okunurken bloğa çevrilir |
+| `GET conversations`, `conversation`, `POST conversation/rename`, `conversation/delete` | `api/konusma…` | eski cevaplar da okunurken bloğa çevrilir |
 | `GET text`, `GET places`, `POST translate` | `api/metin`, `api/yerler`, `api/tercume` | |
 | `POST share`, `share/delete`, `GET shares` | `api/paylas…` | bağlantı yine `chat.ayinedar.org/p/…` |
 | `POST feedback`, `POST report` | `api/geri-bildirim`, yeni | bildirme aşağıda |

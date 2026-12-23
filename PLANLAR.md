@@ -64,8 +64,9 @@ Sıra kullanıcının kararıdır. Sıranın ve "Sıradaki"nin tarihli geçmiş 
 süren**. Biten adım buraya yazılmaz ("Son adım", "Önceki adım" yok): `KAYIT.md` › "Biten işler"e tek satır, ayrıntısı da `KAYIT.md`'ye.
 Haber ve kararlar ilgili işin maddesine ya da "Bekleyen"e yazılır. `tests/test_planlar.py` denetler. Eski notlar
 `KAYIT.md` › "Sıradaki'nin notları".
-- **Şu an:** S30 (telefon uygulaması) önde, A7 ikinci (2026-12-18). Plan belgesi yazıldı
-  (`docs/s30-uygulama-plani.md`), sıradaki adım S30.1 (API). A7.0'ın fotoğrafı S30'un kapalı testi sırasında.
+- **Şu an:** S30 (telefon uygulaması) önde, A7 ikinci (2026-12-18). S30.1 (API) `s30-api`
+  dalında hazır, kullanıcının yan yana okuması ve master'a alma onayı bekleniyor, ardından S30.5 (prototip).
+  Plan `docs/s30-uygulama-plani.md`. A7.0'ın fotoğrafı S30'un kapalı testi sırasında.
 - **Kullanıcıdan beklenen:** Instagram profil resmi hesaba yüklenir (`packaging/sosyal/profil-1080.png`, S28.6).
   S30: mağazadaki geliştirici adı, Play Console hesabı, 12'den fazla testçi, deneme için bir Android telefon.
 - **Tarihli hatırlatmalar:** yok.
@@ -100,6 +101,9 @@ kesinleşti: Âyinedâr). Gizlilik sayfaları uygulamaya göre güncellenir.
   cevabı (alıntıların kimliği denetimden sonra belli) bloklara çevirip gönderir: metin, alıntı, tercüme, Kaynaklar
   (yorum ayrı blok olmaz, kullanıcının kararı, 2026-12-23). Cevap biçimi baştan sözleşme olarak sabitlenir, uygulama ilk günden blokları yerel çizer. A7.6 ileride
   aynı biçimi sunucunun içinde kendi yoluyla üretir: uygulama değişmez, mağazadaki eski sürümler bozulmaz.
+  **Yapıldı (2026-12-23, `s30-api` dalı, yayında değil):** `bloklar.py`, `sohbet_v1.py`, sözleşmenin şeması
+  `uygulama/api-v1.schema.json`. Ayrıntı `KAYIT.md` › S30.1. Uygulama yayımlanmadan gizlilik sayfaları
+  bildirilen cevapları (`reports`) anmalı (S30.7).
 - S30.2 **A7.0'ın fotoğrafı kapalı test sırasında** (kullanıcının kararı, 2026-12-18): Play Store'un 12 kişiyle 14
   günlük kapalı testi doğal bekleme aralığı. Fotoğrafın kodu S30'a dokunmaz. Kullanıcının kendi sorularının
   inceleme altyapısı uygulamanın denemelerinde de kullanılır. S30 bitince A7'nin karar noktası için sayılar hazır.

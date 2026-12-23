@@ -6367,6 +6367,17 @@ eserlik bir küme, 90 değil. Abduh ve Menâr kaynak alınmaz (`catalog/excluded
 
 Biten kimlikli işin ayrıntısı "Sıradaki"den buraya taşınır (tek satırı yukarıda, "Biten işler"de).
 
+**S30.1: telefon uygulamasının API'si** (2026-12-23, dal `s30-api`). Sözleşme `docs/s30-uygulama-plani.md` ve
+`uygulama/api-v1.schema.json`. `bloklar.py` denetlenmiş cevabı bloklara çevirir (sitenin `sohbet.js` kuralları sunucuda),
+`sohbet_v1.py` `/api/v1` uçlarını sitenin işleyicilerini çağırarak kurar: soru hattı, kota ve denetim tek yerde.
+Kararlar: yorum ayrı blok değil (kullanıcı). Varsayımlar: kaynak numarası cevap başına, uygulama oturumu 90 gün ve
+kullandıkça uzar, hesapsızda bağlantı sınırı uygulamada 100. Google belirtecinin imzası Google'ın anahtarlarıyla
+denetlenir. Site uygulamanın süren cevabını almaz, uygulama da siteninkini.
+Ölçü: 827 kayıtlı cevapta kayıp kelime 0, kaynağa gitmeyen numara 0, hepsi şemaya uyuyor. 15 tercüme satırı alıntıya
+bağlanmıyor (Arapçası cümlenin içinde), paragraf olarak kalıyor. Yan yana sayfa (`scripts/s30-yan-yana.py`) iki kusur
+buldu: art arda gelen nâşir meallerinin yalnız ilki alıntıya bağlanıyordu, kütüphanesine ulaşılamayan kaynağın etiketi
+boştu. Yerelde üç gerçek soru: kopan bağlantı kaldığı yerden sürdü, bütün kaynakların metni açıldı.
+
 **S29: sabah kullanım raporu** (2026-12-17; yayında `f5357a0`, `yayin.sh risale-kod tefsir-kod klasik-kod`, araç
 çıktısında fark yok). Kullanıcı Âyinedâr'ın kullanımını her seferinde sormadan görmek istedi (kullanıcının kararı:
 sabah e-postası, hesapları ayrı, eklentilerde kendi kullanımını ayıran gizli adres şimdilik yok). `kullanim_raporu.py`

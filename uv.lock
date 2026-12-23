@@ -1239,6 +1239,7 @@ dependencies = [
 [package.optional-dependencies]
 sohbet = [
     { name = "anthropic" },
+    { name = "pyjwt", extra = ["crypto"] },
 ]
 
 [package.dev-dependencies]
@@ -1253,6 +1254,7 @@ requires-dist = [
     { name = "libarchive-c", specifier = ">=5.3" },
     { name = "mcp", extras = ["cli"], specifier = ">=2.3.0" },
     { name = "numpy", specifier = ">=2.4.6" },
+    { name = "pyjwt", extras = ["crypto"], marker = "extra == 'sohbet'", specifier = ">=2.15" },
     { name = "pymupdf", specifier = ">=2.0" },
 ]
 provides-extras = ["sohbet"]

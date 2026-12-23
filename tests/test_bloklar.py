@@ -58,11 +58,23 @@ def test_translation_in_parentheses_loses_its_shell():
     assert q["translation"]["text"] == '"Din nasihattir."'
 
 
+def test_several_publisher_translations_belong_to_one_quote():
+    for gap in ("\n\n", "\n"):                                 # ayrı paragrafta ya da alt alta
+        (q, p), _ = one(f'> "Söz لَا تَقْنَطُوا ve مَا لَا يُدْرَكُ" [1]\n\nnâşirin meali: Ümid kesmeyin!{gap}nâşirin meali: Terk edilmez.\n\nDevam.', RISALE)
+        assert (q["translation"]["by"], q["translation"]["text"]) == ("publisher", "Ümid kesmeyin!\nTerk edilmez.")
+        assert p["text"] == "Devam."
+
+
 def test_verse_block():
     (q,), _ = one("> اِنَّمَا الْمُؤْمِنُونَ ﴿٢﴾ [3]\n\nEnfâl Sûresi, 8:2 · Türkiye Diyanet Vakfı meali: “Müminler ancak…”", AYAH)
     assert (q["script"], q["layer"]) == ("quran", "kuran")
     assert q["translation"] | {"spans": 0} == {"by": "vakif", "label": "Türkiye Diyanet Vakfı meali", "text": "“Müminler ancak…”",
                                               "spans": 0, "ref": "Enfâl Sûresi, 8:2"}
+
+
+def test_paragraphs_inside_a_quote_are_kept():
+    (q,), _ = one('> "Bir."\n>\n> "İki." [1]', RISALE)
+    assert q["text"] == '"Bir."\n\n"İki."' and "\n\n" in "".join(s.get("t", "") for s in q["spans"])
 
 
 def test_quote_without_source_is_not_verified():
@@ -121,3 +133,21 @@ def test_quran_text_matches_the_page():
         return re.sub(r"\\u\{([0-9A-F]+)\}|\\u([0-9A-F]{4})", lambda m: chr(int(m[1] or m[2], 16)), text)
     page = {char(a): char(b) for a, b in re.findall(r'"([^"]+)": "([^"]*)"', table)}
     assert page == {chr(k): v or "" for k, v in bloklar._HAMDULLAH.items()}
+
+
+def test_the_contract_schema_covers_the_answer():
+    """Sözleşme `uygulama/api-v1.schema.json`: belgesiz alan ve `null` çıkmaz."""
+    import json
+    from jsonschema import Draft202012Validator
+    from risale_mcp.paths import ROOT
+    schema = json.loads((ROOT / "uygulama" / "api-v1.schema.json").read_text(encoding="utf-8"))
+    unreachable = {"n": 6, "id": "tefsir:razi/2/255/c004", "cite_as": None, "library": "tefsir", "library_title": "Tefsir",
+                   "problem": "The library could not check this source.", "unverified": True}
+    md = ('# B\n\nSöz **k** `x` [1] [6] لَا تَقْنَطُوا مِنْ\n\n> «الدين» [4]\n\nYapay zekâ tercümesi: "Din."\n\n> Kaynaksız\n\n- a\n\n---\n\n'
+          ':::ek E\n1. b\n:::\n\n:::yerler\n{"v":1,"title":"Y","lists":[{"lib":"risale","title":"R","query":"q","total":1,'
+          '"rows":[{"ref":"S","id":"sozler/10","why":["1 kez"]}]}]}\n:::')
+    got = bloklar.convert(md, [RISALE, HADITH, unreachable])
+    Draft202012Validator(schema).validate({**got, "mode": "serbest", "steps": [], "corrected": False})
+    assert {b["type"] for b in got["blocks"]} == {"heading", "paragraph", "quote", "list", "divider", "fold", "places"}
+    lost_one = next(s for s in got["sources"] if s["layer"] == "tefsir")
+    assert lost_one["label"] == "Kaynağa ulaşılamadı" and "source_name" not in lost_one and not lost_one["verified"]

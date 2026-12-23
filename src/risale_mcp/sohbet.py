@@ -23,6 +23,8 @@ Kullanıcının kararları (2026-11-25, `PLANLAR.md` S12): yalnız Risale, model
   sürer** (B13, `Job`): sayfa kapansa ya da bağlantı kopsa da biter ve saklanan konuşmaya yazılır; sayfa
   `api/sor/devam?from=N` ile kaldığı olaydan yeniden bağlanır, açılışta süren ya da ulaşmamış cevabı alır. Servis
   kapanırken süren cevaplar beklenir (`DRAIN_SECONDS`). Hak yalnız biten cevaptan düşer.
+- **Telefon uygulaması** (S30.1): `api/v1/…` (`sohbet_v1.py`) buradaki işleyicileri çağırır (`home.handlers`), cevap
+  `bloklar.py`'de bloklara çevrilir. Çizim kuralı değişirse (`sohbet.js`) `bloklar.py` de değişir.
 - **Konuşmalar** (S13.1, kullanıcının kararları 2026-11-25): hesapta saklanır (`Conversations`; ayar
   `users.keep_history`, varsayılan açık). Saklanan konuşmanın geçmişi sunucudan okunur, tarayıcının gönderdiği
   geçmişe güvenilmez; konuşma ilk cevap bitince açılır (hatalı soru boş konuşma bırakmaz), başlığı ilk sorudan

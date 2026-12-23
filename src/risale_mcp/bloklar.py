@@ -7,18 +7,19 @@ biri değişirse öbürü de değişir.
 
 - **Bloklar:** `paragraph`, `heading` (`level`), `list` (`ordered`, `items`), `quote`, `fold` (kapalı ek, `blocks`),
   `places` (konunun geçtiği yerler, `lists`), `divider`. Yorum ayrı blok değildir (kullanıcının kararı, 2026-12-23).
-  Her blok `text` taşır (düz metin, numarasız): eski sürüm tanımadığı bloğu onunla gösterir.
+  Her blok `text` taşır (düz metin, numarasız): eski sürüm tanımadığı bloğu onunla gösterir. Metindeki `\n` satır,
+  `\n\n` paragraf arasıdır (iki paragraflı alıntı), uygulama onları korur.
 - **`spans`:** parçalar `{"t": …}`, isteğe bağlı `b`, `i`, `code`, `ar` (Latin metnin içindeki Arapça); kaynak numarası
   `{"ref": n, "id": …}` (`n` cevabın Kaynaklar'ındaki numara, `id` atfın kendi cümleleri).
 - **`quote`:** `layer` (kuran, hadis, tefsir, risale, klasik; numarasızsa yok), `script` (quran, arabic, latin), `refs`,
   `verified`, `translation` (`by`: ai, vakif, publisher; `label`, `text`, varsa `ref`), `publisher_translation`
-  (tırnaktaki söz nâşirin meali).
+  (tırnaktaki söz nâşirin meali). Alıntının birkaç yerinin art arda gelen mealleri tek `translation`dadır, `\n` ile.
 - **Kaynaklar** cevap başına numaralanır (sitede konuşma boyunca): bitişik ya da örtüşen cümleler tek kaynakta birleşir,
   en çok 8 cümle.
 - Akışta da kullanılır (`draft`): denetlenmemiş taslaktaki işaretler geçici numarayla, bitmemişi gizlenerek.
 
 Saf fonksiyonlar, veritabanı istemez. Ölçüsü kayıp olmamasıdır: `words` cevabın bütün kelimelerini, `lost` bloklarda
-bulunmayanları verir (`tests/test_bloklar.py`, kayıtlı cevaplarda `scripts/s30-blok-denetim.py`).
+bulunmayanları verir (`tests/test_bloklar.py`; biçimin şeması `uygulama/api-v1.schema.json`; kayıtlı cevaplarda `scripts/s30-blok-denetim.py`).
 """
 
 from __future__ import annotations
@@ -137,7 +138,7 @@ def _source(n: int, piece: dict) -> dict:
     layer = layer_of(first)
     if first.get("library") and " › " not in cite:              # künyesi tek parça (hadis, âyet): başlık kütüphanenin adı
         head = L(*KURAN_TITLES) if layer == "kuran" else first.get("library_title") or layer
-        label = cite
+        label = cite or L("Kaynağa ulaşılamadı", "The source could not be reached")
     elif not piece["node"]:
         label = tail or L("Bölümün tamamı", "The whole section")
     else:
@@ -153,7 +154,8 @@ def _source(n: int, piece: dict) -> dict:
         if piece["end"] > piece["start"]:
             ident += f"..{mark(piece['end'])}"
     return {"n": n, "id": ident, "layer": layer, "header": head, "label": label,
-            "source_name": first.get("source_name"), "verified": not any(_bad(m) for m in piece["members"]),
+            "verified": not any(_bad(m) for m in piece["members"]),
+            **({"source_name": first["source_name"]} if first.get("source_name") else {}),
             **({"publisher_translation": True} if any(m.get("publisher_meal") for m in piece["members"]) else {})}
 
 
@@ -310,13 +312,20 @@ def blocks(markdown: str, refs: _Refs) -> list[dict]:
         if not para:
             return
         rest, para = para, []
-        last = out[-1] if out and out[-1]["type"] == "quote" and "translation" not in out[-1] else None
+        quote = out[-1] if out and out[-1]["type"] == "quote" else None
+        last = quote if quote and "translation" not in quote else None
         # alıntının numarası boş satırdan sonra ya da tercümenin başında kaldıysa alıntınındır
         if last and not last["refs"] and (m := _LEAD_REFS.match(rest[0])):
             last.update(_cited([int(n) for n in re.findall(r"\d+", m[0])], refs))
             rest = [rest[0][m.end():], *rest[1:]] if m.end() < len(rest[0].rstrip()) else rest[1:]
         if last and rest and (t := _translation(rest[0], refs)):
             last["translation"] = t
+            rest = rest[1:]
+        # aynı alıntının birden çok yerinin meali art arda satırlarla gelir: hepsi alıntınındır, satırları ayrı kalır
+        while quote and rest and (have := quote.get("translation")) and (t := _translation(rest[0], refs)) \
+                and (t["by"], t["label"], t.get("ref")) == (have["by"], have["label"], have.get("ref")):
+            have["text"] += "\n" + t["text"]
+            have["spans"] = [*have["spans"], {"t": "\n"}, *t["spans"]]
             rest = rest[1:]
         if rest:
             out.append(_paragraph("\n".join(rest), refs))
@@ -458,7 +467,7 @@ def shown_words(items: list[dict]) -> Counter:
             continue
         parts = [x["text"] for x in b["items"]] if b["type"] == "list" else [b["text"]]
         if t := b.get("translation"):
-            parts += [t["label"], t["text"], t.get("ref", "")]
+            parts += [t["label"]] * (t["text"].count("\n") + 1) + [t["text"], t.get("ref", "")]   # birleşen meallerin ortak etiketi
         for part in parts:
             out.update(_WORD.findall(quran_text(re.sub(r"[*`]", "", re.sub(r"\[\d+\]", " ", part)), True)))
     return out
