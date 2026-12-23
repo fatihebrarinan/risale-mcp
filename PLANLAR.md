@@ -125,8 +125,8 @@ kesinleşti: Âyinedâr). Gizlilik sayfaları uygulamaya göre güncellenir.
   istemcisi, inceleme için deneme hesabı, formlar, hedef yaş kararı. Bütçe
   gerçek kullanımla hesaplandı (plan belgesi), öneri: sınırlar şimdilik değişmesin.
 - S30.9 **İngilizce arayüz** (kullanıcının kararı, 2026-12-23: "sonra"dan öne alındı, herkese açılmadan önce mağazanın varsayılan
-  dili İngilizce olsun diye). Yapıldı, sürüm 0.4.0: dil telefondan (Türkçe değilse İngilizce), Ayarlar'dan değişir. Kalan:
-  yayın, mağazaya İngilizce sayfa, açılıştan önce varsayılan dilin çevrilmesi. Ayrıntı `KAYIT.md` › S30.9.
+  dili İngilizce olsun diye). Yapıldı, sürüm 0.4.0: dil telefondan (Türkçe değilse İngilizce), Ayarlar'dan değişir. Sunucu
+  tarafı yayında. Kalan: mağazaya İngilizce sayfa, açılıştan önce varsayılan dilin çevrilmesi. Ayrıntı `KAYIT.md` › S30.9.
 - **Büyüklük:** A7'den küçük ama birkaç haftalık iş (uygulama, giriş, sürümlü API, hesap silme ve bildirme, gizlilik
   sayfaları, veri güvenliği formu, mağaza süreci).
 
