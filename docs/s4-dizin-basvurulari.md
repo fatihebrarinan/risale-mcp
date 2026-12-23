@@ -15,12 +15,12 @@ Tefsir `…6b03590daba88191b6355f6ac6fa6cb4`, Klasik `…6b035882d97081918442c9d
 | 1 | Claude | Risale-i Nur Library (önce Risale-i Nur, Risale MCP) | **kabul edildi, listede "Risale-i Nur Library"** (kullanıcı bildirdi, 2026-12-13) | §2a, §2f |
 | 2 | Claude | Hadis | yayında, listede hâlâ "Risale MCP Hadis"; "Hadith Library" adı incelemede (kullanıcı, 2026-12-23). Metin ve adres değişikliği bu kabul edilince (§10c) | §2b |
 | 3 | Claude | Tefsir | yayında, listede "Tafsir Library" (kullanıcı, 2026-12-23) | §2c |
-| 4 | OpenAI | Risale | kabul edildi (2026-11-30; ilk başvuru kimlik yüzünden reddedilmişti) | §5–§6: kişisel kimliğe geçiş, düzeltilmiş paket, yeniden başvuru |
-| 5 | OpenAI | Hadis | kabul edildi (2026-11-30) | §7 |
-| 6 | OpenAI | Tefsir | kabul edildi (2026-11-30) | §7 |
+| 4 | OpenAI | Risale | kabul edildi (2026-11-30; ilk başvuru kimlik yüzünden reddedilmişti); **1.1.0 güncellemesi incelemede** (gönderildi, 2026-12-23) | §5–§6: kişisel kimliğe geçiş, düzeltilmiş paket, yeniden başvuru |
+| 5 | OpenAI | Hadis | kabul edildi (2026-11-30); **1.1.0 güncellemesi incelemede** (gönderildi, 2026-12-23) | §7 |
+| 6 | OpenAI | Tefsir | kabul edildi (2026-11-30); **1.1.0 güncellemesi incelemede** (gönderildi, 2026-12-23) | §7 |
 | 7 | Claude | Klasik Eserler | yayında, listede "Classical Islamic Library" (kullanıcı, 2026-12-23) | §2d |
-| 9 | Claude | Plugin (Risale-i Nur Library, dört bağdaştırıcı) | yayın isteği denetimden döndü ("needs changes", 2026-12-23); 1.1.0 hazır, gönderilecek | §9 |
-| 8 | OpenAI | Klasik Eserler | **kabul edildi** (kullanıcı bildirdi, 2026-12-13) | §7 |
+| 9 | Claude | Plugin (Risale-i Nur Library, dört bağdaştırıcı) | yayın isteği denetimden döndü ("needs changes", 2026-12-23); 1.1.0 aynı gün yeniden gönderildi (`3c15481`), görünen adı "Âyinedâr" | §9 |
+| 8 | OpenAI | Klasik Eserler | **kabul edildi** (kullanıcı bildirdi, 2026-12-13); **1.1.0 güncellemesi incelemede** (gönderildi, 2026-12-23) | §7 |
 
 Önerilen sıra: §1 (ortak hazırlık; sitedeki yayıncı adı OpenAI için şart) → §2 (Claude formu) → §2a → §2b, §2c, §2d
 (Claude, aynı gün olabilir) → §5 ve §6 (OpenAI Risale) → kabul ya da ilk geri dönüt gelince §7 (OpenAI'de
@@ -768,8 +768,8 @@ Adımlar: `python3 scripts/claude-plugin.py build`, herkese açık depoda commit
 
 Aynı portalda dört listeleme. Değişen alanlar: tek satır, açıklama, dokümantasyon ve gizlilik adresi (`https://connect.ayinedar.org/en/…`), destek
 (`destek@ayinedar.org`), yazar "Âyinedâr", URL `https://connect.ayinedar.org/en/`. Değişiklik onaylanana kadar beklemede görünür. Adlar değişti:
-Risale-i Nur Library, Tafsir Library, Classical Islamic Library (kullanıcı, 2026-12-23), site bu adlarla aratıyor. **Hadis en sonda:** ad değişikliği
-("Hadith Library") incelemede, kabul edilince Hadis'in metni girilir ve sitedeki "Risale MCP Hadis" (`site/`'ta 8 yer) değişir.
+Risale-i Nur Library, Tafsir Library, Classical Islamic Library (kullanıcı, 2026-12-23), site bu adlarla aratıyor. **Dördü birlikte** (kullanıcının kararı, 2026-12-23): Hadis'in ad değişikliği
+("Hadith Library") incelemede, kabul edilince dört listelemenin metni topluca girilir ve sitedeki "Risale MCP Hadis" (`site/`'ta 8 yer) değişir.
 
 **Risale-i Nur Library** (dokümantasyon `https://connect.ayinedar.org/en/risale.html`)
 
