@@ -6388,6 +6388,13 @@ künyeyle birebir). Düzen sağdan sola yazılan telefonlarda ters dönecek şek
 (`uygulama/plugins/soldan-saga.js`), Arapça metin bozulmadı. Öykünücüde Türkçe, Almanca, Arapça ve İngilizce ayarla denendi. Âyetin
 altında İngilizcede yalnız adres durur (kullanıcının kararı, 2026-12-06).
 
+**S30.7: Google girişi ve incelemeye gönderme** (2026-12-23, giriş açık kaldı). Dahili testteki 0.4.0'da "Google ile devam et"
+tutmadı. 0.4.1 hatanın kodunu ve kurulu paketin imzasını ekranda gösterir: "[16] Account reauth failed" ve `15:8C:D6:77…`. Google
+Cloud'daki kayıt ise `80:89:CB:D3…` idi. Kullanıcı sebebi Play Console'da buldu: Play iki anahtarla imzalıyor (klasik ve kuantum
+sonrası), telefona ikincisiyle imzalanan paket gelmiş. İkinci Android kaydı açıldı, giriş aynı akşam hâlâ çalışmıyordu. Kullanıcı
+beklemeden kapalı teste geçti: formlar ve mağaza sayfası dolduruldu, Google Grubu kuruldu, 0.4.1 Alpha kanalından incelemeye
+gönderildi. Bakılacaklar `docs/s30-magaza.md`'de.
+
 **S30.7: mağaza hazırlığı, ilk bölüm** (2026-12-23). Google'ın yardım sayfaları okundu: Türkiye'de bireysel hesapta kimlik ve son
 90 günden adres belgesi, telefonun Play Console uygulamasıyla doğrulanması, 25 $, tacir beyanı (herkes, son gün
 1 Şubat 2027). İmzanın ilk hâli yanlıştı: parolayı Gradle'a taşıyan ortam değişkenleri adında nokta olduğu için kabukta

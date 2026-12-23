@@ -139,7 +139,17 @@ Play iki anahtarla imzalıyor, `80:89…` klasik anahtar, `15:8C…` kuantum son
 da gereklidir, anahtar değişirse yenisi eklenir. Giriş tutmazsa ekrandaki `[1]` satırı kurulu
 imzayı gösterir. Yükleme anahtarınınki `2A:B2:19:FF:…` ile başlar, telefona kurulan
 paketi Google yeniden imzaladığı için gerekmez. Elden kurulan deneme paketinde Google girişi çalışmaz (şablonun deneme imzası).
-Sunucuda ve uygulamada değişiklik gerekmez.
+Sebep yalnız eksik kayıtsa sunucuda ve uygulamada değişiklik gerekmez.
+
+**Durum (2026-12-23, 18.54): çalışmıyor.** İkinci kayıt 17.30'a doğru açıldı, 10 dakika sonra ve akşam denendi. Google'ın
+kayıtları birkaç saatte geçerli olabiliyor, kesin sebep henüz belli değil. E-posta ve parolayla giriş çalışıyor. Yeniden
+denendiğinde tutmazsa sırayla bakılacaklar:
+
+1. Ekrandaki hata: hâlâ `[16]` mi, `[1]` satırının altındaki paket adı ve imza ikinci kayıtla birebir aynı mı.
+2. İki Android kaydı da yerinde mi, paket adı `org.ayinedar.app` (boşluksuz), SHA-1'ler yukarıdaki gibi mi.
+3. Android kayıtları web istemcisiyle **aynı projede** mi: uygulama sunucunun verdiği web istemcisinin kimliğini kullanır
+   (`config.google_client_id`, `SOHBET_GOOGLE_ID`).
+4. Hata `[16]` değilse sebep imza olmayabilir: `GoogleGirisModule.kt` ve sunucunun belirteç denetimi (`google_app_email`).
 
 ## Sıra
 
@@ -150,7 +160,8 @@ Sunucuda ve uygulamada değişiklik gerekmez.
 
 ## Kapalı test (S30.8)
 
-- Alpha kanalı, testçiler Google Grubu'ndan (adres yazılmaz, kişiler kendileri katılır). İncelemeye gönderildi: 0.4.1, 2026-12-23.
+- Alpha kanalı, testçiler Google Grubu'ndan (adres yazılmaz, kişiler kendileri katılır). İncelemeye gönderildi: 0.4.1, 2026-12-23, aynı akşam
+  hâlâ incelemede. Onaydan önce katılım bağlantısı çalışmaz, davet gönderilmez.
 - Grup ayarları: arama ve ileti görüntüleme "Web'deki herkes" (görüntüleme yalnız üyelere açıkken bağlantı dışarıdan "izniniz yok"
   dedi), katılım "Herkes katılabilir", yayın ve **üye listesi yalnız sahiplere**. Duyurular herkese açık olduğundan özel şey yazılmaz.
 - Testçi üç adım atar, hepsi aynı Google hesabıyla: gruba katılır, teste katılır, Play'den kurar. En az 12 kişi 14 gün aralıksız

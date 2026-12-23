@@ -64,11 +64,12 @@ Sıra kullanıcının kararıdır. Sıranın ve "Sıradaki"nin tarihli geçmiş 
 süren**. Biten adım buraya yazılmaz ("Son adım", "Önceki adım" yok): `KAYIT.md` › "Biten işler"e tek satır, ayrıntısı da `KAYIT.md`'ye.
 Haber ve kararlar ilgili işin maddesine ya da "Bekleyen"e yazılır. `tests/test_planlar.py` denetler. Eski notlar
 `KAYIT.md` › "Sıradaki'nin notları".
-- **Şu an:** S30 (telefon uygulaması) önde, A7 ikinci (2026-12-18). S30.7 (mağaza hazırlığı)
-  sürüyor: kullanıcı taslakları onayladı, gizlilik sayfaları yayında, 0.4.1 kapalı teste gönderildi, Google'ın incelemesinde (2026-12-23).
+- **Şu an:** S30 (telefon uygulaması) önde, A7 ikinci (2026-12-18). 0.4.1 kapalı test için Google'ın incelemesinde
+  (2026-12-23, S30.8). **Uygulamada "Google ile devam et" çalışmıyor** (S30.7), e-posta ve parolayla giriş çalışıyor.
   Plan `docs/s30-uygulama-plani.md`. A7.0'ın fotoğrafı S30'un kapalı testi sırasında.
 - **Kullanıcıdan beklenen:** Instagram profil resmi hesaba yüklenir (`packaging/sosyal/profil-1080.png`, S28.6).
-  S30: Google Cloud'da ikinci Android kaydı (kuantum sonrası anahtar) ve girişin denenmesi, sürüm onaylanınca testçilere davet (15–20 kişi).
+  S30: Google girişi 2026-12-24'te yeniden denenir, tutmazsa kırmızı kutunun ekran görüntüsü. İncelemenin sonucu gelince
+  haber, onaylanınca testçilere davet (15–20 kişi, Google girişi çözüldükten sonra).
 - **Tarihli hatırlatmalar:** yok.
 - **Kendi kendine süren:** yok.
 
@@ -121,10 +122,15 @@ kesinleşti: Âyinedâr). Gizlilik sayfaları uygulamaya göre güncellenir.
 - S30.7 **Mağaza hazırlığı** (2026-12-23, sürüyor). Hazır: yükleme anahtarı (`~/Android/ayinedar-imza/`, depoda değil), imzalı
   paket (`uygulama-derle.sh magaza`), mağaza metni, görseller (`packaging/play/`), formların cevapları
   (`docs/s30-magaza.md`), gizlilik ve şartlar sayfalarının uygulama bölümü. Kullanıcı onayladı, yayında. Play Console hesabı
-  onaylandı, uygulamanın adı şimdilik "Âyinedâr" (herkese açılırken yeniden bakılır). 0.4.0 dahili testte
-  çalışıyor. Kalan: Google girişinin Android istemcisi, kapalı test (S30.8). Formlar ve
+  onaylandı, uygulamanın adı şimdilik "Âyinedâr" (herkese açılırken yeniden bakılır). Formlar ve
   mağaza sayfası dolduruldu, inceleme hesabı açıldı. Bütçe
   gerçek kullanımla hesaplandı (plan belgesi), öneri: sınırlar şimdilik değişmesin.
+  **Kalan: Google girişi.** Play'in iki imza anahtarı için Google Cloud'da iki Android kaydı var, ikincisi 2026-12-23'te
+  17.30'a doğru açıldı, 18.54'te giriş hâlâ çalışmıyordu. Kaydın yayılması mı sürüyor, başka bir sebep mi var, belli değil.
+  Bakılacaklar `docs/s30-magaza.md` › "Google Cloud", geçmişi `KAYIT.md` › S30.7.
+- S30.8 **Kapalı test** (2026-12-23, Google'ın incelemesinde): 0.4.1, Alpha kanalı, testçiler Google Grubu'ndan. Onaylanınca
+  katılım bağlantısı alınır, üç adım bir yakının telefonunda denenir, sonra davet gider. Ayrıntı `docs/s30-magaza.md` ›
+  "Kapalı test". A7.0'ın fotoğrafı bu sırada (S30.2).
 - S30.9 **İngilizce arayüz** (kullanıcının kararı, 2026-12-23: "sonra"dan öne alındı, herkese açılmadan önce mağazanın varsayılan
   dili İngilizce olsun diye). Yapıldı, sürüm 0.4.0: dil telefondan (Türkçe değilse İngilizce), Ayarlar'dan değişir. Sunucu
   tarafı yayında. Kalan: mağazaya İngilizce sayfa, açılıştan önce varsayılan dilin çevrilmesi. Ayrıntı `KAYIT.md` › S30.9.
