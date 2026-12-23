@@ -10,6 +10,9 @@ gelir. Gündemden çıkan yön kararları "Yönün eski kararları"nda, fikirler
 Biten her iş aynı değişiklikte buraya tek satır iner, en yeni üstte; ayrıntısı aşağıda ("Kimlikli işler")
 ya da belgesindedir. 2026-12-14'e kadar `PLANLAR.md`'nin "Biten" bölümüydü (kullanıcının kararı).
 
+- B23 A7'den önce altyapı temizliği (2026-12-23): kapalı denemeler ve hesaplı giriş (OAuth) silindi, taslak hattı `scripts/taslak/`'a
+  alınıp donduruldu (hiçbir şey silinmedi), `CLAUDE.md` 57 KB'den 41 KB'ye indi, ayrıntısı `docs/calisma-rehberi.md`'de.
+- S4 dört ChatGPT eklentisinin 1.1.0 sürümü onaylandı ve yayında (2026-12-23, gönderildiği gün).
 - S4.7 Claude eklentisi yayında (2026-12-23): 1.0.x denetimden döndü (README'de kurulum adımları, skill'lerde web adresi), 1.1.0
   (`3c15481`) aynı gün kabul edildi ve yayımlandı, dizinde "Ayinedar" diye aranınca çıkıyor. Portalın yönetim sayfası eski adı
   gösteriyor (kullanıcı: onların hatası). Adresi `https://claude.ai/customize/plugins/id/541aec56-8043-4d9b-bcde-cf4d0331afc4%40anthropic-plugin-directory`. Kurulum sayfalarına
@@ -6777,6 +6780,27 @@ talimatına künyenin iki cümlesi, C5, C6). Beklenmeyen farklar kullanıcıya g
 `find_ayah`'taki İhyâ kimliği; hadiste `tools` ve `instructions`). `yayin.sh`'de 15'ten uzun commit listesi SIGPIPE ile
 betiği düşürüyordu, düzeltildi (de6c8db). Kişisel profil B16'nın klasik kimlik değişiklikleriyle kuruldu
 (`--accept-id-changes`). Kalıp kuralı ertelendi (PLANLAR › E7).
+
+**B23 Altyapı temizliği** (2026-12-23; kullanıcının isteği: "A7'den önce altyapımızda gereksiz ve olmasa da olur şeyler
+var mı"). Envanter: canlı servisler ve kurulum dışında kalan kod 50 bin satırın 3.300'ü, çoğu ölçü aracı. Yani silinince
+rahatlatacak büyük bir fazlalık yok, yük bitmiş işlerin gündemde yer tutması.
+- **Silindi** (son hâlleri `1e8e0d5`): `hadis_kutuphane.py` (HA2 ölçümü), `rivayet_kunye_okuma.py` (E7.2'nin eşik okuması), Yeni
+  Asya'nın indiricisi ve ayrıştırıcısı (ham verisi durur), sohbetin kapalı ön araması (S13.19.6), `scripts/gecis.sh`, evdeki
+  bilgisayarın servis birimi (`docs/risale-mcp.service`), hesaplı giriş (`Provider`, giriş sayfası, `sign_in`, `AnonymousGate`,
+  `--anonymous`). `--public-url` yalnız `--open` ile çalışır. Dört profilin talimatı ve araçları bayt bayt aynı kaldı. Sunucudaki
+  `auth.db`'nin eski hesap tablolarına dokunulmaz.
+- **Kalması gerekenler:** `books/risaleoku.py`, `rasaelalnour.py`, `kastamonur.py`, `saykal.py`, `mesnevi_arabi.py` bugünkü
+  ayrıştırıcılarca kullanılıyor. `hadis_ornek.py` hadisçinin okumasını bekliyor.
+- **Taslak hattı:** 25 dosya taşındı, yol satırları dışında bayt bayt aynı. Eski ve yeni kod `data/d1`'in iki ayrı kopyasında
+  çalıştırıldı (durum, masa, D5 sayfası, okuma verisi, yayın, raporlar, pano): üretim saati dışında fark yok. İstem belgelerine
+  dokunulmadı (özetleri taslakların kaydında). Sunucudaki kopya sıradaki `yayin.sh taslak` ile yeni yere geçer.
+- **Kullanım** (2026-12-23): son 7 günde sohbete 68 soru, eklentilere ≈15 bin araç çağrısı (denemeler dahil). Kayıtlı 269 cevapta mod:
+  serbest 210, hadis 17, tarama 15, yalnız Risale 5, âyet 1. 30 günde 405 cevabın 15'inde doğrulanamayan alıntı. Özlü cevap
+  ortalama 18 sn, ilk metin 10 sn. Okuma platformunda 2 hesap, son 30 günde biri girmiş.
+- **A7 için öneri** (kullanıcı "uygun" dedi, plan bu işten sonra yeniden konuşulacak, plan belgesi henüz değişmedi): (1) küçük A7.0,
+  (2) ortak aramada iki bilinen kusur: tek eserin ilk sıraları doldurması, iki cümleye bölünen söz, (3) yeniden ölçüm, eşik: doğru yer
+  ilk 50'de yoksa kayıp, kayıp %20'yi geçerse büyük bulma hattı, %10'un altında A7 kapanır, arasında en zayıf soru türü, (4) geri
+  kalan modüller ihtiyaç doğana kadar bekler.
 
 ## Eski fikirler
 

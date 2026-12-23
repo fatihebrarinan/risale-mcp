@@ -53,7 +53,7 @@ durur, `KAYIT.md`'deki geçmiş onlarla okunur.
 | **D** | Deneme ve araştırma |
 | **B** | Bakım: kontrol ve küçük açıklar |
 
-Son verilen kimlikler: E10, S30, A7, D18, B22 (yeni iş bir sonrakini alır).
+Son verilen kimlikler: E10, S30, A7, D18, B23 (yeni iş bir sonrakini alır).
 
 ## Sıradaki
 
@@ -64,11 +64,10 @@ Sıra kullanıcının kararıdır. Sıranın ve "Sıradaki"nin tarihli geçmiş 
 süren**. Biten adım buraya yazılmaz ("Son adım", "Önceki adım" yok): `KAYIT.md` › "Biten işler"e tek satır, ayrıntısı da `KAYIT.md`'ye.
 Haber ve kararlar ilgili işin maddesine ya da "Bekleyen"e yazılır. `tests/test_planlar.py` denetler. Eski notlar
 `KAYIT.md` › "Sıradaki'nin notları".
-- **Şu an:** eklentilerin 1.1.0 sürümü (kullanıcının kararı, 2026-12-23: önce OpenAI, sonra Claude; "Eklentilerin tam taşınması",
-  adımlar `docs/s4-dizin-basvurulari.md` §10). S30'un kapalı testi sürüyor (S30.8). Ardından **A7.0**: bugünkü aramanın fotoğrafı ve kullanıcının kendi sorularının incelemesi (S30.2,
-  `docs/a7-kaynak-havuzu-plani.md`). Uygulamada yalnız testçilerin bildirdiği hatalar düzeltilir.
-- **Kullanıcıdan beklenen:** eklentiler: (1) dört ChatGPT güncellemesinin sonucu gelince haber
-  (onaydan sonra **Publish**), (2) Claude'da Hadis'in ad değişikliği ("Hadith Library") kabul edilince haber: **dört listelemenin
+- **Şu an:** A7'den önce altyapı temizliği bitti (B23, `KAYIT.md`), sırada **A7 planının kullanıcıyla yeniden konuşulması**
+  (öneri: önce küçük A7.0, sonra ortak aramanın iki bilinen kusuru, sonra yeniden ölçüm ve karar; ayrıntı `KAYIT.md` › B23).
+  S30'un kapalı testi sürüyor (S30.8), uygulamada yalnız testçilerin bildirdiği hatalar düzeltilir.
+- **Kullanıcıdan beklenen:** eklentiler: Claude'da Hadis'in ad değişikliği ("Hadith Library") kabul edilince haber: **dört listelemenin
   metni ve adresleri o gün topluca** girilir, sitedeki Hadis adı değişir (kullanıcının kararı, 2026-12-23).
   Instagram profil resmi hesaba yüklenir (`packaging/sosyal/profil-1080.png`, S28.6).
   S30: davetler sürüyor (15–20 kişi, ilk gün 3 kişi katıldı). 12. kişi katılınca haber, testçilerin görüşleri not edilir.
@@ -277,7 +276,7 @@ fikir olanlar "Fikirler"de, gereği kalmayanlar "Dondurulan"da). Kalanlar:
   `sualar/14/zeyl` ve Tarihçe'deki `…/mektub-16/zeyl`, 107–109 cümle). Mecmualar ana cilde eşleniyor, ana ciltlerin
   kendi aralarındaki tekrarlar eşlenmiyor.
 
-- **Taslak hattının Bakara'dan sonrası** (kullanıcının kararı, 2026-12-01: hat geliştirilir; odak şimdilik Âyinedâr'da
+- **Taslak hattının Bakara'dan sonrası** (hat 2026-12-23'te donduruldu, betikler `scripts/taslak/`, B23) (kullanıcının kararı, 2026-12-01: hat geliştirilir; odak şimdilik Âyinedâr'da
   olduğu için "Sonra"nın başında). Üç parça, sırayla:
   (a) **Hattı genellemek:** birim kimliği bugün sûresiz âyet aralığı (`174-176`); kayıt (`d5/bakara.json`), garaz
   özeti, yayın dosyaları, masa, okuma platformu ve bölme betiği (`d1-bolme.py`) kodda ≈175 yerde Bakara'ya bağlı.
@@ -311,7 +310,7 @@ fikir olanlar "Fikirler"de, gereği kalmayanlar "Dondurulan"da). Kalanlar:
   Abdürrezzâk'ın Musannef'leri (nüshalar seçilirken bakılır). E7'nin (a) ve (c)'si "Sıradaki"nde.
 - **Eklentilerin tam taşınması** (S13.22'nin artığı ve S14.1 K4'ün (2). maddesi; kullanıcının kararı, 2026-11-29:
   dizin başvuruları (S4.1, S4.3, S4.7) sonuçlanınca, incelemedeki başvurular değişmesin diye). **2026-12-23'te başladı**
-  (kullanıcının kararı: önce OpenAI, sonra Claude): dört ChatGPT paketi ve Claude eklentisi 1.1.0 gönderildi (Claude'unki aynı gün yayında), site ve destek adresi
+  (kullanıcının kararı: önce OpenAI, sonra Claude): dört ChatGPT paketi ve Claude eklentisi 1.1.0 aynı gün onaylandı ve yayında, site ve destek adresi
   yayında (`c5b0a08`), sunucu bilgisindeki adres sıradaki kod yayınıyla gider, adımlar `docs/s4-dizin-basvurulari.md` §10. Kalan: Claude'daki dört listeleme, paylaşım resmi, sayfalardaki görünen ad,
   301 kararı (yeni listelemeler onaylanınca). `count_places` ve `get_lemma` herkese açılmaz (A5.6 kapandı, `KAYIT.md`). Bütün liste:
   - Dizinlerdeki yayıncı adı "Nur Hadimleri" ve Claude eklentisinin genel adı "Risale-i Nur Library" "Âyinedâr" olur
@@ -475,7 +474,7 @@ Kod, veri ve belgeler yerinde durur; ileride bir heyet çıkarsa altyapı hazır
 
 - **Kendi yapay zekâ modeli ve üyelik (2026-11-09):** model eğitmek ya da ince ayar önerilmedi: kaynağa bağlılık
   ilkesine ters (model metni ezberler, atfı hafızadan verir). Claude API'si ve bu bağdaştırıcılarla kendi sohbet
-  uygulaması teknik olarak mümkün; eksikleri hesap (OAuth kodu askıda), ödeme, arayüz, kötüye kullanım sınırı, KVKK,
+  uygulaması teknik olarak mümkün; eksikleri hesap (OAuth kodu silindi, son hâli git'te `1e8e0d5`), ödeme, arayüz, kötüye kullanım sınırı, KVKK,
   API maliyeti (altın soru çalıştırmalarından ölçülebilir: M6'da soru başına ≈0,31 $). Asıl engel izinler: risaleoku
   "kazanç olmaması", OpenITI CC BY-NC-SA, Tanzil'in Diyanet mealleri ticari olmayan kullanım; ücretli üyelik bunlarla
   çatışır, önce her kaynaktan yeni izin gerekir. Öneri: düşünülecekse ücretsiz ve bağış destekli, kaynaklara sorarak.
