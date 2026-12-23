@@ -10,6 +10,10 @@ gelir. Gündemden çıkan yön kararları "Yönün eski kararları"nda, fikirler
 Biten her iş aynı değişiklikte buraya tek satır iner, en yeni üstte; ayrıntısı aşağıda ("Kimlikli işler")
 ya da belgesindedir. 2026-12-14'e kadar `PLANLAR.md`'nin "Biten" bölümüydü (kullanıcının kararı).
 
+- S4.7 Claude eklentisi yayında (2026-12-23): 1.0.x denetimden döndü (README'de kurulum adımları, skill'lerde web adresi), 1.1.0
+  (`3c15481`) aynı gün kabul edildi ve yayımlandı, dizinde "Ayinedar" diye aranınca çıkıyor. Portalın yönetim sayfası eski adı
+  gösteriyor (kullanıcı: onların hatası). Adresi `https://claude.ai/customize/plugins/id/541aec56-8043-4d9b-bcde-cf4d0331afc4%40anthropic-plugin-directory`. Kurulum sayfalarına
+  "dördü bir arada" yolu eklendi.
 - A5.6 `count_places`'i eklentilerde açmak (2026-12-23): bırakıldı, `get_lemma` da kapalı kalır (kullanıcının sorusu: "şu anki hale
   çok şey katar mı?"). Sayımı `search` zaten veriyor (`total`, `by_work`), aracın sohbetteki işi tıklanan listeyi beslemek; `get_lemma`'nın
   işi dar (uzun tefsirde bir kelimenin şerhi), katkısı ölçülmedi. İkisinin çıktısı 40 bin karakter sınırını aşıyor (en çok 85 bin). Okuma

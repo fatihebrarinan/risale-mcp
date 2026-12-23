@@ -67,8 +67,8 @@ Haber ve kararlar ilgili işin maddesine ya da "Bekleyen"e yazılır. `tests/tes
 - **Şu an:** eklentilerin 1.1.0 sürümü (kullanıcının kararı, 2026-12-23: önce OpenAI, sonra Claude; "Eklentilerin tam taşınması",
   adımlar `docs/s4-dizin-basvurulari.md` §10). S30'un kapalı testi sürüyor (S30.8). Ardından **A7.0**: bugünkü aramanın fotoğrafı ve kullanıcının kendi sorularının incelemesi (S30.2,
   `docs/a7-kaynak-havuzu-plani.md`). Uygulamada yalnız testçilerin bildirdiği hatalar düzeltilir.
-- **Kullanıcıdan beklenen:** eklentiler: (1) dört ChatGPT güncellemesinin ve Claude eklentisinin sonucu gelince haber
-  (ChatGPT'de onaydan sonra **Publish**), (2) Claude'da Hadis'in ad değişikliği ("Hadith Library") kabul edilince haber: **dört listelemenin
+- **Kullanıcıdan beklenen:** eklentiler: (1) dört ChatGPT güncellemesinin sonucu gelince haber
+  (onaydan sonra **Publish**), (2) Claude'da Hadis'in ad değişikliği ("Hadith Library") kabul edilince haber: **dört listelemenin
   metni ve adresleri o gün topluca** girilir, sitedeki Hadis adı değişir (kullanıcının kararı, 2026-12-23).
   Instagram profil resmi hesaba yüklenir (`packaging/sosyal/profil-1080.png`, S28.6).
   S30: davetler sürüyor (15–20 kişi, ilk gün 3 kişi katıldı). 12. kişi katılınca haber, testçilerin görüşleri not edilir.
@@ -176,7 +176,6 @@ aramadan geçemez, sıralamada gömülür, önüne düşse okunmaz, kayıp gör�
 |---|---|---|---|
 | HA4 | Hadis Veritabanı (hadisveritabani.info, Meridyen Derneği): hadisler, onaylı Türkçe tercümeler ve rical bilgileri için izin e-postası gönderildi (2026-12-02; `docs/hadisveritabani-izin-epostasi.md`). Sitenin kullanım koşulları otomatik veri çekmeyi "izinsiz" olarak yasaklıyor: izin gelmeden veri alınmaz, gelince de yol (dosya ya da çekme) cevaba göre. İzin gelirse `docs/izinler.md`, eşleme ve tercüme katmanı (HA4 dondurulandan çıkar) | Meridyen Derneği | |
 | E6.1 | Elmalılı: Türkiye Yazma Eserler Kurumu'na izin e-postası gönderildi (2026-11-23; `docs/yek-izin-epostasi.md`): Hak Dini Kur'an Dili neşrinin (haz. Köksal, Kaya) ticari olmayan kullanımının yazılı teyidi ve dijital dosyası. İzin gelirse `docs/izinler.md`'ye, neşir C adayı olur; gelmezse yedek yol A (archive.org Mürşit metni). Birkaç hafta cevap yoksa telefon (0212 514 46 35, dahili 281–282) | Türkiye Yazma Eserler Kurumu | |
-| S4.7 | Claude dizini: eklenti (plugin) "Risale-i Nur Library" 1.0.1 gönderildi (2026-11-23; depo `fatihebrarinan/risale-library-plugin` `54ebcd6`, yazar "Nur Hadimleri"). Taramadan geçti (≈2026-11-25), yayın isteği gönderildi (2026-11-30), **2026-12-23'te denetim geri çevirdi** ("Directory policy failed": README'deki kurulum adımları, skill'lerde web adresi). 1.1.0 aynı gün yeniden gönderildi (`3c15481`), metinler düzeltildi, görünen adı "Âyinedâr" (`docs/s4-dizin-basvurulari.md` §10b). Dört bağdaştırıcı ayrı ayrı dizinde (S28.9'da kurulum sayfaları buna göre). Yayına girince: Claude kurulum sayfalarına (`site/claude.html`, `en/`) eklentiyi tek seferde kurma yolu eklenir | Anthropic | |
 
 Kapananlar (2026-11-12): E4 Kızıl İcaz'ın Türkçesi (gerek yok, `KAYIT.md` › "Biten işler"); Diyanet (izin yok, orada); Osmanlıcanın
 kaynağı (A2'nin ön şartı değil).
@@ -312,7 +311,7 @@ fikir olanlar "Fikirler"de, gereği kalmayanlar "Dondurulan"da). Kalanlar:
   Abdürrezzâk'ın Musannef'leri (nüshalar seçilirken bakılır). E7'nin (a) ve (c)'si "Sıradaki"nde.
 - **Eklentilerin tam taşınması** (S13.22'nin artığı ve S14.1 K4'ün (2). maddesi; kullanıcının kararı, 2026-11-29:
   dizin başvuruları (S4.1, S4.3, S4.7) sonuçlanınca, incelemedeki başvurular değişmesin diye). **2026-12-23'te başladı**
-  (kullanıcının kararı: önce OpenAI, sonra Claude): dört ChatGPT paketi ve Claude eklentisi 1.1.0 gönderildi, site ve destek adresi
+  (kullanıcının kararı: önce OpenAI, sonra Claude): dört ChatGPT paketi ve Claude eklentisi 1.1.0 gönderildi (Claude'unki aynı gün yayında), site ve destek adresi
   yayında (`c5b0a08`), sunucu bilgisindeki adres sıradaki kod yayınıyla gider, adımlar `docs/s4-dizin-basvurulari.md` §10. Kalan: Claude'daki dört listeleme, paylaşım resmi, sayfalardaki görünen ad,
   301 kararı (yeni listelemeler onaylanınca). `count_places` ve `get_lemma` herkese açılmaz (A5.6 kapandı, `KAYIT.md`). Bütün liste:
   - Dizinlerdeki yayıncı adı "Nur Hadimleri" ve Claude eklentisinin genel adı "Risale-i Nur Library" "Âyinedâr" olur

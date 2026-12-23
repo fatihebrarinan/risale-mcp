@@ -19,7 +19,7 @@ Tefsir `…6b03590daba88191b6355f6ac6fa6cb4`, Klasik `…6b035882d97081918442c9d
 | 5 | OpenAI | Hadis | kabul edildi (2026-11-30); **1.1.0 güncellemesi incelemede** (gönderildi, 2026-12-23) | §7 |
 | 6 | OpenAI | Tefsir | kabul edildi (2026-11-30); **1.1.0 güncellemesi incelemede** (gönderildi, 2026-12-23) | §7 |
 | 7 | Claude | Klasik Eserler | yayında, listede "Classical Islamic Library" (kullanıcı, 2026-12-23) | §2d |
-| 9 | Claude | Plugin (Risale-i Nur Library, dört bağdaştırıcı) | yayın isteği denetimden döndü ("needs changes", 2026-12-23); 1.1.0 aynı gün yeniden gönderildi (`3c15481`), görünen adı "Âyinedâr" | §9 |
+| 9 | Claude | Plugin Âyinedâr (`risale-library`, dört bağdaştırıcı) | **yayında, 1.1.0** (`3c15481`; kullanıcı, 2026-12-23) | §9, §10b |
 | 8 | OpenAI | Klasik Eserler | **kabul edildi** (kullanıcı bildirdi, 2026-12-13); **1.1.0 güncellemesi incelemede** (gönderildi, 2026-12-23) | §7 |
 
 Önerilen sıra: §1 (ortak hazırlık; sitedeki yayıncı adı OpenAI için şart) → §2 (Claude formu) → §2a → §2b, §2c, §2d
