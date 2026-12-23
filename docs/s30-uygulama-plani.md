@@ -27,8 +27,8 @@ hata bir yayınla düzelir, telefondaki düzelmez.
 
 - 2630 alıntının 810'unun hemen ardında "Yapay zekâ tercümesi:", 44'ünün ardında meal satırı var. Etiket sabit, çevirici
   onu alıntıya bağlayabilir.
-- **Ayrılamayan:** modelin yorumu ile metni özetlemesi bugünkü cevapta işaretli değil. Çevirici bunu tahmin etmez, ikisi
-  de `paragraph` olur. Ayrım A7.6 ile gelir, sözleşmede yeri ayrılır (`role`).
+- **Yorum ayrı blok değildir** (kullanıcının kararı, 2026-12-23: "cevap bir olsun"). Modelin sözü `paragraph`'tır,
+  sözleşmede yorum için ayrı tür ya da alan açılmaz.
 - **Numarasız 65 alıntı** numarasız gösterilir, kaynak uydurulmaz.
 
 ## API sözleşmesi (`/api/v1/`)
@@ -230,11 +230,12 @@ Geçmezse çerçeve kararı yeniden açılır.
 | Eski sürüm mağazada kalır | Uyum kuralları, en eski sürüm sınırı |
 | Aynı hesap sitede ve uygulamada aynı anda sorar | Bugün hesap başına tek süren cevap var, biri "sürüyor" iletisi alır. Bir cihazın aldığı cevabın öbüründen silinmemesi S30.1'de denetlenir |
 
-## Kullanıcının kararları (bekliyor)
+## Kullanıcının kararları (2026-12-23)
 
-1. **Paket adı** `org.ayinedar.app`. Yayından sonra hiç değişmez.
-2. **Mağazada görünen kimlik.** Yasal ad ve ülke zaten görünür. Geliştirici adı "Âyinedâr" mı, dizinlerdeki gibi "Nur
-   Hadimleri" mi. E-posta için öneri `destek@ayinedar.org`.
-3. **Kodun yeri.** Öneri bu depoda `uygulama/`: sözleşme ve uygulama birlikte değişir. Depo herkese açık, kod da açık
-   olur.
-4. **İlk sürümün sınırı** yukarıdaki tabloyla uygun mu, özellikle lügatın ve İngilizcenin sonraya kalması.
+1. **Paket adı** `org.ayinedar.app`: uygulamanın Play Store'daki değişmez kimliği, okuyucu görmez.
+2. **Mağazada görünen e-posta** `destek@ayinedar.org`. **Geliştirici adı bekliyor** ("Âyinedâr" ya da "Nur Hadimleri").
+   Hesap açılırken gerekir, sonradan değiştirilebilir.
+3. **Kodun yeri** bu depoda `uygulama/`.
+4. **İlk sürümün sınırı** yukarıdaki tablodur.
+5. **Yorum ayrı blok olmaz**, cevap tek parçadır.
+6. **Bütçe** şimdilik iş değil, yayından önce bir kez bakılır (S30.3).

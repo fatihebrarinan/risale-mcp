@@ -67,7 +67,7 @@ Haber ve kararlar ilgili işin maddesine ya da "Bekleyen"e yazılır. `tests/tes
 - **Şu an:** S30 (telefon uygulaması) önde, A7 ikinci (2026-12-18). Plan belgesi yazıldı
   (`docs/s30-uygulama-plani.md`), sıradaki adım S30.1 (API). A7.0'ın fotoğrafı S30'un kapalı testi sırasında.
 - **Kullanıcıdan beklenen:** Instagram profil resmi hesaba yüklenir (`packaging/sosyal/profil-1080.png`, S28.6).
-  S30: plan belgesinin sonundaki dört karar, Play Console hesabı, 12'den fazla testçi, deneme için bir Android telefon.
+  S30: mağazadaki geliştirici adı, Play Console hesabı, 12'den fazla testçi, deneme için bir Android telefon.
 - **Tarihli hatırlatmalar:** yok.
 - **Kendi kendine süren:** yok.
 
@@ -97,15 +97,15 @@ az 12 kişiyle 14 gün kapalı test, yapay zekâ cevabını uygulama içinden bi
 silme, veri güvenliği formu, her yıl hedef Android sürümü. Mağazadaki ad sonradan zor değişir (ad ve alan adı
 kesinleşti: Âyinedâr). Gizlilik sayfaları uygulamaya göre güncellenir.
 - S30.1 **API yapılı cevap biçimiyle başlar** (2026-12-18): uygulama A7.6'yı beklemez. Sunucu bugünkü denetlenmiş
-  cevabı (alıntıların kimliği denetimden sonra belli) bloklara çevirip gönderir: alıntı, kendi sözü, tercüme,
-  Kaynaklar. Cevap biçimi baştan sözleşme olarak sabitlenir, uygulama ilk günden blokları yerel çizer. A7.6 ileride
+  cevabı (alıntıların kimliği denetimden sonra belli) bloklara çevirip gönderir: metin, alıntı, tercüme, Kaynaklar
+  (yorum ayrı blok olmaz, kullanıcının kararı, 2026-12-23). Cevap biçimi baştan sözleşme olarak sabitlenir, uygulama ilk günden blokları yerel çizer. A7.6 ileride
   aynı biçimi sunucunun içinde kendi yoluyla üretir: uygulama değişmez, mağazadaki eski sürümler bozulmaz.
 - S30.2 **A7.0'ın fotoğrafı kapalı test sırasında** (kullanıcının kararı, 2026-12-18): Play Store'un 12 kişiyle 14
   günlük kapalı testi doğal bekleme aralığı. Fotoğrafın kodu S30'a dokunmaz. Kullanıcının kendi sorularının
   inceleme altyapısı uygulamanın denemelerinde de kullanılır. S30 bitince A7'nin karar noktası için sayılar hazır.
 - S30.3 **Yayından önce bütçe:** kullanıcı artınca model maliyeti artar, bugünkü sınırlara (kişi günde 10, servis
   günde 5 $, ayda 100 $) yeniden bakılır.
-- S30.4 **Plan belgesi** (2026-12-23): `docs/s30-uygulama-plani.md`, kullanıcının dört kararını bekliyor. Adım sırası:
+- S30.4 **Plan belgesi** (2026-12-23): `docs/s30-uygulama-plani.md`, kullanıcının kararları sonunda. Adım sırası:
   S30.1 API, S30.5 prototip (kullanıcının telefonunda, Arapça dizgi burada sınanır), S30.6 ilk sürüm, S30.7 mağaza
   hazırlığı, S30.8 kapalı test ve yayın.
 - **Büyüklük:** A7'den küçük ama birkaç haftalık iş (uygulama, giriş, sürümlü API, hesap silme ve bildirme, gizlilik
