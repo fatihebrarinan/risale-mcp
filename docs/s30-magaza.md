@@ -124,9 +124,11 @@ Feedback and problems: destek@ayinedar.org
 
 ## Google Cloud (Google ile giriş)
 
-Sitenin girişindeki projede yeni bir "Android" istemcisi açılır: paket adı `org.ayinedar.app`, SHA-1 parmak izi. İki parmak izi
-gerekir: Play Console'un **uygulama imzası** (Test ve yayın › Uygulama bütünlüğü, ilk yüklemeden sonra görünür) ve elden
-denenecek paketler için yükleme anahtarınınki (`keytool -list -v`). Sunucuda değişiklik gerekmez.
+Sitenin girişindeki projede yeni bir "Android" istemcisi açılır: paket adı `org.ayinedar.app`, SHA-1 parmak izi. Parmak izi Play'in
+**uygulama imzasınındır** (Play Console › Google Play ile korunanlar › Google Play Uygulama İmzalama'yı yönet, gizli değildir):
+`80:89:CB:D3:D0:E2:20:5D:E4:72:77:BD:CF:9C:F9:7C:8F:17:40:C4`. Yükleme anahtarınınki `2A:B2:19:FF:…` ile başlar, telefona kurulan
+paketi Google yeniden imzaladığı için gerekmez. Elden kurulan deneme paketinde Google girişi çalışmaz (şablonun deneme imzası).
+Sunucuda ve uygulamada değişiklik gerekmez.
 
 ## Sıra
 
