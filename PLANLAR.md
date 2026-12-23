@@ -122,7 +122,7 @@ kesinleşti: Âyinedâr). Gizlilik sayfaları uygulamaya göre güncellenir.
   paket (`uygulama-derle.sh magaza`), mağaza metni, görseller (`packaging/play/`), formların cevapları
   (`docs/s30-magaza.md`), gizlilik ve şartlar sayfalarının uygulama bölümü. Kullanıcı onayladı, yayında. Play Console hesabı
   onaylandı, uygulamanın adı şimdilik "Âyinedâr" (herkese açılırken yeniden bakılır). 0.4.0 dahili testte
-  çalışıyor. Kalan: Google girişinin Android istemcisi, inceleme için deneme hesabı, formlar, hedef yaş kararı. Bütçe
+  çalışıyor. Kalan: Google girişinin Android istemcisi, formlar (inceleme hesabı açıldı), hedef yaş kararı. Bütçe
   gerçek kullanımla hesaplandı (plan belgesi), öneri: sınırlar şimdilik değişmesin.
 - S30.9 **İngilizce arayüz** (kullanıcının kararı, 2026-12-23: "sonra"dan öne alındı, herkese açılmadan önce mağazanın varsayılan
   dili İngilizce olsun diye). Yapıldı, sürüm 0.4.0: dil telefondan (Türkçe değilse İngilizce), Ayarlar'dan değişir. Sunucu

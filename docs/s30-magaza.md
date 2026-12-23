@@ -95,7 +95,7 @@ Feedback and problems: destek@ayinedar.org
 
 | Soru | Cevap |
 |---|---|
-| Uygulama erişimi | Bütün özellikler hesapsız açılır. Hesap isteyen kısım (saklanan konuşmalar) için inceleme hesabı verilir, kapalı test öncesinde açılır |
+| Uygulama erişimi | Bütün özellikler hesapsız açılır. Hesap isteyen kısım (saklanan konuşmalar) için "Evet, kısıtlı bölüm var" denir ve inceleme hesabı verilir. Açıldı (2026-12-23), bilgileri `~/Android/play/inceleme-hesabi.txt`'de, depoda değil. Parolası değişirse formda da değişir |
 | Reklam | Yok |
 | Hedef yaş | **Öneri: 16–17 ve 18 üstü.** 13 altını seçmek aile politikasını getirir. Kullanıcının kararı |
 | İçerik derecelendirmesi | Tür: referans. Şiddet, cinsellik, kumar, uyuşturucu yok. Kullanıcılar birbirine yazamaz. Yapay zekâ içerik üretir, içeride bildirme var. Paylaşım bağlantısı sorulursa: evet, kullanıcı kendi cevabını bağlantıyla paylaşabilir |
