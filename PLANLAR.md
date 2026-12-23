@@ -64,9 +64,10 @@ Sıra kullanıcının kararıdır. Sıranın ve "Sıradaki"nin tarihli geçmiş 
 süren**. Biten adım buraya yazılmaz ("Son adım", "Önceki adım" yok): `KAYIT.md` › "Biten işler"e tek satır, ayrıntısı da `KAYIT.md`'ye.
 Haber ve kararlar ilgili işin maddesine ya da "Bekleyen"e yazılır. `tests/test_planlar.py` denetler. Eski notlar
 `KAYIT.md` › "Sıradaki'nin notları".
-- **Şu an:** S30 (telefon uygulaması) önde, A7 ikinci (2026-12-18). S30'un ilk adımı plan belgesi: ekranlar, API
-  ve yapılı cevap sözleşmesi, giriş, ilk sürümün sınırı. A7.0'ın fotoğrafı S30'un kapalı testi sırasında.
+- **Şu an:** S30 (telefon uygulaması) önde, A7 ikinci (2026-12-18). Plan belgesi yazıldı
+  (`docs/s30-uygulama-plani.md`), sıradaki adım S30.1 (API). A7.0'ın fotoğrafı S30'un kapalı testi sırasında.
 - **Kullanıcıdan beklenen:** Instagram profil resmi hesaba yüklenir (`packaging/sosyal/profil-1080.png`, S28.6).
+  S30: plan belgesinin sonundaki dört karar, Play Console hesabı, 12'den fazla testçi, deneme için bir Android telefon.
 - **Tarihli hatırlatmalar:** yok.
 - **Kendi kendine süren:** yok.
 
@@ -104,6 +105,9 @@ kesinleşti: Âyinedâr). Gizlilik sayfaları uygulamaya göre güncellenir.
   inceleme altyapısı uygulamanın denemelerinde de kullanılır. S30 bitince A7'nin karar noktası için sayılar hazır.
 - S30.3 **Yayından önce bütçe:** kullanıcı artınca model maliyeti artar, bugünkü sınırlara (kişi günde 10, servis
   günde 5 $, ayda 100 $) yeniden bakılır.
+- S30.4 **Plan belgesi** (2026-12-23): `docs/s30-uygulama-plani.md`, kullanıcının dört kararını bekliyor. Adım sırası:
+  S30.1 API, S30.5 prototip (kullanıcının telefonunda, Arapça dizgi burada sınanır), S30.6 ilk sürüm, S30.7 mağaza
+  hazırlığı, S30.8 kapalı test ve yayın.
 - **Büyüklük:** A7'den küçük ama birkaç haftalık iş (uygulama, giriş, sürümlü API, hesap silme ve bildirme, gizlilik
   sayfaları, veri güvenliği formu, mağaza süreci).
 
