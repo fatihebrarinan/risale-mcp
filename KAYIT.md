@@ -10,6 +10,10 @@ gelir. Gündemden çıkan yön kararları "Yönün eski kararları"nda, fikirler
 Biten her iş aynı değişiklikte buraya tek satır iner, en yeni üstte; ayrıntısı aşağıda ("Kimlikli işler")
 ya da belgesindedir. 2026-12-14'e kadar `PLANLAR.md`'nin "Biten" bölümüydü (kullanıcının kararı).
 
+- A5.6 `count_places`'i eklentilerde açmak (2026-12-23): bırakıldı, `get_lemma` da kapalı kalır (kullanıcının sorusu: "şu anki hale
+  çok şey katar mı?"). Sayımı `search` zaten veriyor (`total`, `by_work`), aracın sohbetteki işi tıklanan listeyi beslemek; `get_lemma`'nın
+  işi dar (uzun tefsirde bir kelimenin şerhi), katkısı ölçülmedi. İkisinin çıktısı 40 bin karakter sınırını aşıyor (en çok 85 bin). Okuma
+  turlarında kelime kelime tefsir sorusunda zorlanma görülürse `get_lemma` denenir.
 - S29 Sabah kullanım raporu (2026-12-17, yayında `f5357a0`): her sabah 08.00'de dünün ve son 7 günün sayıları
   kullanıcıya e-postayla, kullanıcının iki hesabı ayrı. Ayrıntı `KAYIT.md` › S29.
 - S28.11 Sohbette rehberin düğmesi ve eski Safari (2026-12-14, yayında `a56b529`): rehber ilk sorudan önce, üst şeritte

@@ -691,7 +691,7 @@ def _version() -> str:
 
 # A5.1: yalnız sohbetin iç erişimiyle (ya da süreç içinde) çağrılan araçlar. Hiçbir araç listesinde görünmez (MCP
 # `tools/list`, araç çıktısı kaydı, sohbetin model listesi): dizin listelemeleri ve ChatGPT'nin önbelleğe aldığı
-# tanımlar değişmez. Dışarıdan gelen çağrı bilinmeyen araç gibi reddedilir. Herkese açmak A5.6.
+# tanımlar değişmez. Dışarıdan gelen çağrı bilinmeyen araç gibi reddedilir. Eklentilerde açılmaz (2026-12-23, A5.6).
 INTERNAL_TOOLS = frozenset({"count_places", "get_lemma", "read_on"})   # get_lemma: A6.4, tefsir sunucusunda
 # read_on: S13.19.3, sohbetin Kaynaklar panelinde metnin ilk görünümü ve "devamını oku" (Risale, tefsir, klasik;
 # hadiste E7.6: aynı bâbın önceki ve sonraki rivayeti)

@@ -13,13 +13,13 @@ Tefsir `…6b03590daba88191b6355f6ac6fa6cb4`, Klasik `…6b035882d97081918442c9d
 | # | Dizin | Eklenti | Durum | Bu belgede |
 |---|---|---|---|---|
 | 1 | Claude | Risale-i Nur Library (önce Risale-i Nur, Risale MCP) | **kabul edildi, listede "Risale-i Nur Library"** (kullanıcı bildirdi, 2026-12-13) | §2a, §2f |
-| 2 | Claude | Hadis | yayında, listede "Risale MCP Hadis" (kullanıcı, 2026-12-13); "Hadith Library" adı 2026-11-30'da incelemedeydi | §2b |
-| 3 | Claude | Tefsir | yayında, listede "Risale MCP Tefsir" (kullanıcı, 2026-12-13); "Tafsir Library" adı 2026-11-30'da incelemedeydi | §2c |
+| 2 | Claude | Hadis | yayında, listede hâlâ "Risale MCP Hadis"; "Hadith Library" adı incelemede (kullanıcı, 2026-12-23). Metin ve adres değişikliği bu kabul edilince (§10c) | §2b |
+| 3 | Claude | Tefsir | yayında, listede "Tafsir Library" (kullanıcı, 2026-12-23) | §2c |
 | 4 | OpenAI | Risale | kabul edildi (2026-11-30; ilk başvuru kimlik yüzünden reddedilmişti) | §5–§6: kişisel kimliğe geçiş, düzeltilmiş paket, yeniden başvuru |
 | 5 | OpenAI | Hadis | kabul edildi (2026-11-30) | §7 |
 | 6 | OpenAI | Tefsir | kabul edildi (2026-11-30) | §7 |
-| 7 | Claude | Klasik Eserler | yayında, listede "Risale MCP Klasik Eserler" (kullanıcı, 2026-12-13); "Classical Islamic Library" adı 2026-11-30'da incelemedeydi | §2d |
-| 9 | Claude | Plugin (Risale-i Nur Library, dört bağdaştırıcı) | taramadan geçti (≈2026-11-25), yayın istendi (2026-11-30); henüz yayında değil (kullanıcı, 2026-12-13) | §9 |
+| 7 | Claude | Klasik Eserler | yayında, listede "Classical Islamic Library" (kullanıcı, 2026-12-23) | §2d |
+| 9 | Claude | Plugin (Risale-i Nur Library, dört bağdaştırıcı) | yayın isteği denetimden döndü ("needs changes", 2026-12-23); 1.1.0 hazır, gönderilecek | §9 |
 | 8 | OpenAI | Klasik Eserler | **kabul edildi** (kullanıcı bildirdi, 2026-12-13) | §7 |
 
 Önerilen sıra: §1 (ortak hazırlık; sitedeki yayıncı adı OpenAI için şart) → §2 (Claude formu) → §2a → §2b, §2c, §2d
@@ -767,8 +767,9 @@ Adımlar: `python3 scripts/claude-plugin.py build`, herkese açık depoda commit
 ### 10c. Claude bağdaştırıcılarının listelemesi
 
 Aynı portalda dört listeleme. Değişen alanlar: tek satır, açıklama, dokümantasyon ve gizlilik adresi (`https://connect.ayinedar.org/en/…`), destek
-(`destek@ayinedar.org`), yazar "Âyinedâr", URL `https://connect.ayinedar.org/en/`. Değişiklik onaylanana kadar beklemede görünür. Listedeki ad da
-değişecekse (Hadis, Tefsir, Klasik hâlâ "Risale MCP …") sitenin kurulum sayfalarındaki arama adı aynı gün değişir.
+(`destek@ayinedar.org`), yazar "Âyinedâr", URL `https://connect.ayinedar.org/en/`. Değişiklik onaylanana kadar beklemede görünür. Adlar değişti:
+Risale-i Nur Library, Tafsir Library, Classical Islamic Library (kullanıcı, 2026-12-23), site bu adlarla aratıyor. **Hadis en sonda:** ad değişikliği
+("Hadith Library") incelemede, kabul edilince Hadis'in metni girilir ve sitedeki "Risale MCP Hadis" (`site/`'ta 8 yer) değişir.
 
 **Risale-i Nur Library** (dokümantasyon `https://connect.ayinedar.org/en/risale.html`)
 
