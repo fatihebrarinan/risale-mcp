@@ -64,11 +64,11 @@ Sıra kullanıcının kararıdır. Sıranın ve "Sıradaki"nin tarihli geçmiş 
 süren**. Biten adım buraya yazılmaz ("Son adım", "Önceki adım" yok): `KAYIT.md` › "Biten işler"e tek satır, ayrıntısı da `KAYIT.md`'ye.
 Haber ve kararlar ilgili işin maddesine ya da "Bekleyen"e yazılır. `tests/test_planlar.py` denetler. Eski notlar
 `KAYIT.md` › "Sıradaki'nin notları".
-- **Şu an:** S30 (telefon uygulaması) önde, A7 ikinci (2026-12-18). S30.5 (prototip)
-  `s30-prototip` dalında yapılıyor, kullanıcı kendi telefonunda deneyecek.
+- **Şu an:** S30 (telefon uygulaması) önde, A7 ikinci (2026-12-18). S30.6 (ilk sürümün
+  tamamı) sırada, S30.5'in kopan cevap düzeltmesi yayın onayı bekliyor.
   Plan `docs/s30-uygulama-plani.md`. A7.0'ın fotoğrafı S30'un kapalı testi sırasında.
 - **Kullanıcıdan beklenen:** Instagram profil resmi hesaba yüklenir (`packaging/sosyal/profil-1080.png`, S28.6).
-  S30: mağazadaki geliştirici adı, Play Console hesabı, 12'den fazla testçi, prototipin telefonda denenmesi (Arapça dizgi).
+  S30: mağazadaki geliştirici adı, Play Console hesabı, 12'den fazla testçi, kopan cevap düzeltmesinin yayını.
 - **Tarihli hatırlatmalar:** yok.
 - **Kendi kendine süren:** yok.
 
@@ -112,6 +112,9 @@ kesinleşti: Âyinedâr). Gizlilik sayfaları uygulamaya göre güncellenir.
 - S30.4 **Plan belgesi** (2026-12-23): `docs/s30-uygulama-plani.md`, kullanıcının kararları sonunda. Adım sırası:
   S30.1 API, S30.5 prototip (kullanıcının telefonunda, Arapça dizgi burada sınanır), S30.6 ilk sürüm, S30.7 mağaza
   hazırlığı, S30.8 kapalı test ve yayın.
+- S30.5 **Prototip yapıldı** (2026-12-23): `uygulama/`, kullanıcı telefonunda denedi, Arapça rahat okunuyor, çerçeve
+  kesinleşti (React Native, Expo). Ayrıntı `KAYIT.md` › S30.5. S30.6'ya kalan: uygulama tümden kapanınca süren cevabın
+  açılışta alınması (`ask/stream`).
 - **Büyüklük:** A7'den küçük ama birkaç haftalık iş (uygulama, giriş, sürümlü API, hesap silme ve bildirme, gizlilik
   sayfaları, veri güvenliği formu, mağaza süreci).
 

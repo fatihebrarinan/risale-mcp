@@ -16,6 +16,9 @@ geçer, `ayinedar.app` işareti konur), yanıtı sözleşmenin biçimine. Cevap 
 - **Akış** (`ask`, `ask/stream?from=N`): `job`, `status`, `block` (`i`, `count`, `block`), `reset`, `done`, `error`.
   Her olayın `id`'si işin iç olay sırasıdır: kopan bağlantı `from` ile döner, önce `reset` ve blokların o anki hâli
   gelir. 15 saniyelik sessizlikte yorum satırı gider (mobil ağ bağlantıyı kapatmasın).
+- **Cevap "aldım" denince silinir** (`ask/received`, `job` olayının `id`'siyle), yazılınca değil: arkaya geçen
+  telefonun bağlantısına yazılan cevap ulaşmamış olabilir (S30.5, kullanıcının telefonunda görüldü). Denmezse
+  sitedeki gibi en çok `sohbet.JOB_KEEP` bellekte bekler.
 - **Saklanmayan konuşma** (hesapsız ya da saklama kapalı): cevapla gelen `turn` telefonda durur, uygulama içine bakmaz;
   devam sorusunda (`turns`), paylaşmada, geri bildirimde ve bildirmede geri gönderilir (imzalı, `paylasim.seal`).
 - **Bildirme** (`report`; Google Play'in yapay zekâ içeriği şartı): soru ve cevap `reports`'a yazılır, ekibe yalnız
@@ -222,7 +225,7 @@ def _parse(line: str) -> tuple[str, dict]:
 async def follow(job, start: int = 0):
     """İşin v1 akışı. `start` > 0: kopan bağlantı; önce o ana kadarki durum, sonra yeni olaylar."""
     stream, i = Stream(), 0
-    yield sse("job", {"question": job.question, "conversation": job.conversation, "mode": job.mode})
+    yield sse("job", {"id": job.id, "question": job.question, "conversation": job.conversation, "mode": job.mode})
     events = job.follow(0)
     pending = None
     behind = min(max(0, start), len(job.events))
@@ -491,12 +494,8 @@ def routes(chat, store, config, handlers: dict, codes) -> list:
 
     # -------------------------------------------------------- soru
 
-    def streaming(email: str, job, start: int) -> StreamingResponse:
-        async def lines():
-            async for line in follow(job, start):
-                yield line
-            handlers["delivered"](email, job)
-        return StreamingResponse(lines(), media_type="text/event-stream", headers={**headers, "X-Accel-Buffering": "no"})
+    def streaming(job, start: int) -> StreamingResponse:
+        return StreamingResponse(follow(job, start), media_type="text/event-stream", headers={**headers, "X-Accel-Buffering": "no"})
 
     async def ask(request: Request):
         body = await body_of(request)
@@ -516,7 +515,7 @@ def routes(chat, store, config, handlers: dict, codes) -> list:
         started = await handlers["start"](_inner(request, body=inner))
         if isinstance(started, Response):
             raise failed(started)
-        return streaming(*started, 0)
+        return streaming(started[1], 0)
 
     async def stream(request: Request):
         who = reader(request)
@@ -524,7 +523,15 @@ def routes(chat, store, config, handlers: dict, codes) -> list:
         if job is None:
             return Response(status_code=204, headers=headers)
         after = request.query_params.get("from") or request.headers.get("last-event-id") or "0"
-        return streaming(who, job, int(after) if after.isdecimal() and len(after) < 9 else 0)
+        return streaming(job, int(after) if after.isdecimal() and len(after) < 9 else 0)
+
+    async def received(request: Request):
+        """Uygulama cevabın tamamını aldı: bellekten silinir. Başka ya da süren işin cevabına dokunmaz."""
+        who, body = reader(request), await body_of(request)
+        job = handlers["waiting"](who, True)
+        if job is not None and job.finished and job.id == body.get("job"):
+            handlers["delivered"](who, job)
+        return reply({"ok": True})
 
     # -------------------------------------------------------- konuşmalar
 
@@ -656,6 +663,7 @@ def routes(chat, store, config, handlers: dict, codes) -> list:
            "conversations": conversations, "conversation": conversation, "text": text, "places": places, "shares": shares}
     post = {"guest": guest, "auth/google/nonce": google_nonce, "auth/google": google, "auth/login": login, "auth/code": code,
             "auth/redeem": redeem, "auth/logout": logout, "me/settings": settings, "me/delete": delete, "ask": ask,
+            "ask/received": received,
             "conversation/rename": rename, "conversation/delete": remove, "translate": translate, "share": share,
             "share/delete": unshare, "feedback": feedback, "report": report}
     return [*(Route(base + path, guarded(h, path == "config"), methods=["GET"]) for path, h in get.items()),

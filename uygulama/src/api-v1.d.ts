@@ -40,7 +40,7 @@ export type Passage = { ref: string; layer: "kuran" | "hadis" | "tefsir" | "risa
 
 export type Error = { error: { code: "signed_out" | "invalid" | "not_found" | "busy" | "quota" | "guest_quota" | "budget" | "limit" | "refused" | "upgrade" | "exists" | "missing" | "too_soon" | "mail" | "wrong_password" | "server"; message: string } };
 
-export type EventJob = { question: string; conversation: string | null; mode: string };
+export type EventJob = { id: string; question: string; conversation: string | null; mode: string };
 
 export type EventStatus = { text: string; step: boolean };
 

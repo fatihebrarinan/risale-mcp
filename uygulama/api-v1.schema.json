@@ -737,6 +737,9 @@
   "EventJob": {
    "type": "object",
    "properties": {
+    "id": {
+     "type": "string"
+    },
     "question": {
      "type": "string"
     },
@@ -751,6 +754,7 @@
     }
    },
    "required": [
+    "id",
     "question",
     "conversation",
     "mode"

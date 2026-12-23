@@ -2,11 +2,12 @@
 import Constants from 'expo-constants';
 import { fetch } from 'expo/fetch';
 import * as SecureStore from 'expo-secure-store';
-import { Platform } from 'react-native';
+import { AppState, Platform } from 'react-native';
 import type { Answer, Block, Passage, Turn } from './api-v1';
 import { M } from './metin';
 
-const BASE = 'https://chat.ayinedar.org/api/v1/';
+// öbür adres yalnız öykünücüde, yereldeki servisle deneme için (`scripts/uygulama-derle.sh emulator`)
+const BASE = process.env.EXPO_PUBLIC_SUNUCU || 'https://chat.ayinedar.org/api/v1/';
 const APP = `${Platform.OS}/${Constants.expoConfig?.version ?? '0'}`;
 
 export class ApiError extends Error {
@@ -24,7 +25,7 @@ async function bearer(): Promise<string> {
   return token;
 }
 
-async function send(path: string, body?: object, auth = true, signal?: AbortSignal) {
+async function send(path: string, body?: object, auth = true, signal?: AbortSignal, again = false): ReturnType<typeof fetch> {
   const headers: Record<string, string> = { 'X-Ayinedar-App': APP, 'Accept-Language': 'tr' };
   if (auth) headers.Authorization = `Bearer ${await bearer()}`;
   if (body) headers['Content-Type'] = 'application/json';
@@ -37,7 +38,12 @@ async function send(path: string, body?: object, auth = true, signal?: AbortSign
   }
   if (!r.ok) {
     const error = await r.json().then((d) => d?.error, () => null);
-    if (error?.code === 'signed_out') { token = null; await SecureStore.deleteItemAsync('anahtar'); }
+    if (error?.code === 'signed_out') {
+      const guest = token?.startsWith('misafir.');
+      token = null;
+      await SecureStore.deleteItemAsync('anahtar');
+      if (guest && auth && !again) return send(path, body, auth, signal, true);   // hesapsızın anahtarı eskimiş: yenisi alınır
+    }
     throw new ApiError(error?.code ?? 'server', error?.message ?? M.kayip);
   }
   return r;
@@ -61,44 +67,70 @@ export type AskEvents = {
   offline: () => void;
 };
 
-/** Soruyu sorar ve cevabı akıtır. Bağlantı koparsa cevap sunucuda sürer: son olaydan yeniden bağlanır. */
+const SILENT = 40_000;       // sunucu 15 saniyede bir yoklar: bu kadar sessiz bağlantı ölüdür
+const SILENT_BACK = 17_000;  // arkadan dönünce aynı ölçü, beklemeden
+
+/** Uygulama öndeyse `ms` bekler, arkadaysa öne gelmesini; öne gelince hemen döner. */
+function pause(ms: number): Promise<void> {
+  return new Promise((ok) => {
+    const end = () => { clearTimeout(timer); sub.remove(); ok(); };
+    const sub = AppState.addEventListener('change', (s) => { if (s === 'active') end(); });
+    const timer = setTimeout(() => { if (AppState.currentState === 'active') end(); }, ms);
+  });
+}
+
+/** Soruyu sorar ve cevabı akıtır. Cevap sunucuda bağlantıdan bağımsız sürer: bağlantı koparsa ya da uygulama arkaya
+ *  geçerse son olaydan yeniden bağlanılır. Arkada geçen süre deneme sayılmaz, ilk deneme okuyucuya söylenmez. Cevabın
+ *  tamamı alınınca sunucuya bildirilir (`ask/received`), o zamana kadar bellekte bekler. */
 export async function ask(question: string, detailed: boolean, turns: Turn[], on: AskEvents, signal: AbortSignal): Promise<Answer> {
-  let last = 0;
-  let response = await send('ask', { question, length: detailed ? 'detailed' : 'short', turns }, true, signal);
-  for (let failures = 0; ;) {
-    try {
-      for await (const { id, event, data } of events(response)) {
-        if (id) { last = id; failures = 0; }
-        if (event === 'status') on.status(data.text, data.step);
-        else if (event === 'block') on.block(data.i, data.count, data.block);
-        else if (event === 'reset') on.reset();
-        else if (event === 'done') return data as Answer;
-        else if (event === 'error') throw new ApiError(data.code, data.message);
-      }
-    } catch (e) {
-      if (signal.aborted || e instanceof ApiError) throw e;
-    }
-    for (; ;) {
-      if (++failures > 12) throw new ApiError('offline', M.baglanti);
-      on.offline();
-      await new Promise((ok) => setTimeout(ok, Math.min(1000 * failures, 8000)));
+  let last = 0, job: string | null = null, failures = 0, seen = Date.now();
+  let link = new AbortController();
+  const cut = () => link.abort();
+  const connect = (path: string, body?: object) => { link = new AbortController(); seen = Date.now(); return send(path, body, true, link.signal); };
+  const watch = setInterval(() => { if (AppState.currentState === 'active' && Date.now() - seen > SILENT) cut(); }, 5000);
+  const back = AppState.addEventListener('change', (s) => { if (s === 'active' && Date.now() - seen > SILENT_BACK) cut(); });
+  const received = () => { if (job) call('ask/received', { job }).catch(() => {}); };
+  signal.addEventListener('abort', cut);
+  try {
+    for (let first = true; ; first = false) {
       try {
-        response = await send(`ask/stream?from=${Math.max(last, 1)}`, undefined, true, signal);
-        break;
+        const response = first
+          ? await connect('ask', { question, length: detailed ? 'detailed' : 'short', turns })
+          : await connect(`ask/stream?from=${Math.max(last, 1)}`);
+        // soru sunucuya hiç varmamış ya da cevap artık bellekte değil (servis yeniden başlamış, bir saat geçmiş)
+        if (response.status === 204) throw new ApiError('lost', job === null ? M.baglanti : M.kayip);
+        for await (const { id, event, data } of events(response, () => { seen = Date.now(); })) {
+          if (id) { last = id; failures = 0; }
+          if (event === 'job') {
+            if (job === null && data.question !== question) throw new ApiError('lost', M.baglanti);   // eski bir sorunun cevabı
+            job = data.id ?? '';
+          } else if (event === 'status') on.status(data.text, data.step);
+          else if (event === 'block') on.block(data.i, data.count, data.block);
+          else if (event === 'reset') on.reset();
+          else if (event === 'done') { received(); return data as Answer; }
+          else if (event === 'error') { received(); throw new ApiError(data.code, data.message); }
+        }
       } catch (e) {
-        if (!(e instanceof ApiError) || e.code !== 'offline') throw e;
+        if (signal.aborted) throw e;
+        if (e instanceof ApiError && e.code !== 'offline' && !(e.code === 'server' && !first)) throw e;
       }
+      if (AppState.currentState === 'active' && ++failures > (job === null ? 5 : 15)) throw new ApiError('offline', M.baglanti);
+      if (failures > 1) on.offline();
+      await pause(failures < 2 ? 300 : Math.min(1000 * failures, 8000));
+      if (signal.aborted) throw new ApiError('lost', M.kayip);
     }
-    if (response.status === 204) throw new ApiError('lost', M.kayip);
+  } finally {
+    clearInterval(watch); back.remove(); signal.removeEventListener('abort', cut);
   }
 }
 
-async function* events(r: Awaited<ReturnType<typeof send>>): AsyncGenerator<{ id: number; event: string; data: any }> {
+async function* events(r: Awaited<ReturnType<typeof send>>, alive: () => void): AsyncGenerator<{ id: number; event: string; data: any }> {
   const reader = r.body!.getReader();
   const decoder = new TextDecoder();
   let buffer = '';
   for (; ;) {
     const { value, done } = await reader.read();
+    alive();
     if (done) return;
     buffer += decoder.decode(value, { stream: true });
     for (let end; (end = buffer.indexOf('\n\n')) >= 0; buffer = buffer.slice(end + 2)) {

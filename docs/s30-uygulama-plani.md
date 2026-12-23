@@ -93,7 +93,8 @@ Server-Sent Events sürer, olaylar numaralıdır (`id:`), kopan bağlantı kald�
 
 Akış sırasında da blok gittiği için uygulamada markdown okuyan kod hiç olmaz. İşin olayları sitenin SSE satırı olarak
 saklanır, v1 onları okuyup kendi olaylarına çevirir, sitenin aldığı satırlara dokunulmaz. Kopan bağlantı
-`ask/stream?from=<son id>` ile döner: önce `reset` ve blokların o anki hâli gelir, sonra yenileri.
+`ask/stream?from=<son id>` ile döner: önce `reset` ve blokların o anki hâli gelir, sonra yenileri. Uygulama `done` ya da
+`error` olayını alınca `ask/received` ile bildirir, cevap o zaman bellekten silinir (bildirilmezse en çok bir saat).
 
 ### Uçlar
 
@@ -103,7 +104,7 @@ saklanır, v1 onları okuyup kendi olaylarına çevirir, sitenin aldığı satı
 | `POST guest` | yeni | hesapsız cihaz anahtarı |
 | `POST auth/google/nonce`, `auth/google`, `auth/login`, `auth/code`, `auth/redeem`, `auth/logout`, `GET auth/code/status` | `google`, `giris`, `kayit`, `parola`, `cikis` | JSON |
 | `GET me`, `POST me/settings`, `POST me/delete` | `api/durum`, `api/ayarlar`, `hesap` | |
-| `POST ask`, `GET ask/stream` | `api/sor`, `api/sor/devam` | |
+| `POST ask`, `GET ask/stream`, `POST ask/received` | `api/sor`, `api/sor/devam` | |
 | `GET conversations`, `conversation`, `POST conversation/rename`, `conversation/delete` | `api/konusma…` | eski cevaplar da okunurken bloğa çevrilir |
 | `GET text`, `GET places`, `POST translate` | `api/metin`, `api/yerler`, `api/tercume` | |
 | `POST share`, `share/delete`, `GET shares` | `api/paylas…` | bağlantı yine `chat.ayinedar.org/p/…` |

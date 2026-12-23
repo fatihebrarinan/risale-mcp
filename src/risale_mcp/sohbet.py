@@ -98,6 +98,7 @@ import functools
 import json
 import os
 import re
+import secrets
 import time
 import unicodedata
 from dataclasses import dataclass, field, replace
@@ -3732,6 +3733,7 @@ class Job:
     def __init__(self, question: str, mode: str, libraries: list[str], conversation: str | None,
                  app: bool = False) -> None:
         self.app = app               # S30.1: uygulamanın sorusu; sitede açık sayfa onu almaz (alınca silinir), tersi de
+        self.id = secrets.token_hex(8)   # uygulama "aldım" derken söyler (`sohbet_v1` › `ask/received`)
         self.question, self.mode, self.libraries, self.conversation = question, mode, libraries, conversation
         self.events: list[str] = []
         self.finished = False

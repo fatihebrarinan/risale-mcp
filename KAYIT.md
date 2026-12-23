@@ -6379,7 +6379,8 @@ bağlanmıyor (Arapçası cümlenin içinde), paragraf olarak kalıyor. Yan yana
 buldu: art arda gelen nâşir meallerinin yalnız ilki alıntıya bağlanıyordu, kütüphanesine ulaşılamayan kaynağın etiketi
 boştu. Yerelde üç gerçek soru: kopan bağlantı kaldığı yerden sürdü, bütün kaynakların metni açıldı.
 
-**S30.5: prototip** (2026-12-23, dal `s30-prototip`; kullanıcının telefonundaki denemesi bekleniyor). `uygulama/`: tek
+**S30.5: prototip** (2026-12-23; kullanıcı kendi telefonunda denedi: Arapça rahat okunuyor, kaynak sayfası güzel. Çerçeve kararı
+kesinleşti: React Native ve Expo). `uygulama/`: tek
 ekran (soru, akan cevap, devam sorusu, Özlü ve Ayrıntılı, yazı boyutu, dört hazır cevap), alttan açılan kaynak sayfası
 (öncesi, devamı, Türkçesi). Yazı tipleri ve renkler `tasarim.py uygulama` ile ortak tasarımdan (Android woff2 ve değişken
 ağırlık almaz, sabit ttf). Derleme yerelde: ilk derleme 11 dakika, sonrakiler 2–3, telefon APK'sı 34 MB (arm64 ve armv7),
@@ -6387,6 +6388,13 @@ herkesçe bilinen deneme anahtarıyla imzalı. Öykünücüde Android 17 ve 9'da
 satırın sonunda, âyet en büyük yazıda düzgün, koyu tema, kopyalama, uçak kipinde kopan cevabın sürmesi çalışıyor. Bulunan
 ve düzeltilenler: Türkçe cümle içindeki Arapçanın harekesi üst satıra değiyordu (öyle satırların aralığı 2 kat), soru
 gönderilince klavye kapanmıyordu.
+Kullanıcının bulduğu: cevap gelirken başka uygulamaya geçip dönünce "Bağlantı koptu", bir kez de "Cevap alınamadı".
+Sebep sunucuda: cevap bağlantıya yazılınca "ulaştı" sayılıp siliniyordu, arkadaki telefona ulaşmamış olabilir. Artık
+uygulama aldığını bildirince silinir (`ask/received`, `job.id`), bildirilmezse en çok bir saat bellekte bekler (gizlilik
+sayfasındaki süre). Uygulamada: arkada geçen süre deneme sayılmaz, öne gelince beklemeden bağlanır, ilk deneme okuyucuya
+söylenmez, 40 saniye sessiz bağlantı ölü sayılır, hesapsızın eskiyen anahtarı sessizce yenilenir. Ölçü: yazılanları yutup
+bağlantıyı koparan bir vekille, uygulama arkadayken biten cevap dönünce bir saniyede uyarısız geldi. Sitenin akışında
+(`sohbet.py` › `deliver`) aynı zaaf duruyor.
 
 **S29: sabah kullanım raporu** (2026-12-17; yayında `f5357a0`, `yayin.sh risale-kod tefsir-kod klasik-kod`, araç
 çıktısında fark yok). Kullanıcı Âyinedâr'ın kullanımını her seferinde sormadan görmek istedi (kullanıcının kararı:

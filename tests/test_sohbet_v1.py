@@ -179,7 +179,12 @@ def test_dropped_connection_resumes_and_site_does_not_take_the_answer(world):
     other.join(5)
     a, b = events(first["r"].text), events(again["r"].text)
     assert a[-1][0] == b[-1][0] == "done" and a[-1][1]["blocks"] == b[-1][1]["blocks"]
-    assert world.web.get(API + "ask/stream", headers=head).status_code == 204
+    # yazıldı ama ulaşmamış olabilir (telefon arkadaydı): "aldım" denene kadar yeniden alınır
+    late = events(world.web.get(API + "ask/stream", params={"from": 1}, headers=head).text)
+    assert late[-1][0] == "done" and late[-1][1]["blocks"] == a[-1][1]["blocks"] and late[0][1]["id"] == a[0][1]["id"]
+    for job, status in (("baska", 200), (a[0][1]["id"], 204)):
+        assert world.web.post(API + "ask/received", json={"job": job}, headers=head).json() == {"ok": True}
+        assert world.web.get(API + "ask/stream", headers=head).status_code == status
 
 
 def test_follow_replays_the_current_state():
