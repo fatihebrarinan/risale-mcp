@@ -26,3 +26,20 @@ def test_skill_names_are_unique_and_referenced():
     assert all(f"`{s}`" in readme for s in skills), "README her skill'i anmalı"
     for prompt in json.loads(plugin.PROMPTS.read_text()):
         assert set(prompt["expect"]) <= skills
+
+
+def test_policy_words_are_caught():
+    """Dizinin denetimi (2026-12-23) kurulum adımını ve skill'deki web adresini reddetti: ikisi de burada yakalanır."""
+    for text in ("/plugin install x", "npm run", "see .mcp.json", "<https://a.b>", "use --flag"):
+        assert plugin.FLAGGED.search(text), text
+    assert plugin.ADDRESS.search("risaleoku.com's dictionary")
+    assert not plugin.FLAGGED.search("Call `cite` once, with `first` set to the next number.")
+
+
+def test_listings_agree_with_the_libraries():
+    """Dizindeki tanıtımlar kütüphanenin gerisinde kalmıştı (Klasik 5 eser diyordu, 26 vardı)."""
+    from risale_mcp.catalog import klasik, tefsir
+    words = {15: ("Fourteen", "one in Turkish"), 26: ("Twenty-six",)}
+    for package, works in (("tefsir", tefsir.TEFSIR_WORKS), ("klasik", klasik.KLASIK_WORKS)):
+        text = json.loads((ROOT / f"packaging/chatgpt-{package}/plugin.json").read_text())["description"]
+        assert all(w in text for w in words[len(works)]), f"{package}: eser sayısı değişti, tanıtımı güncelleyin"

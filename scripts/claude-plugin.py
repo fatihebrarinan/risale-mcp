@@ -43,14 +43,24 @@ ICON = ROOT / "src" / "risale_mcp" / "static" / "icon.png"
 REPLACEMENTS = [
     ('In this project, answer every question about the Risale-i Nur with the tools of the "Risale-i Nur" connector.',
      "Answer every question about the Risale-i Nur with the tools of the Risale-i Nur Library connector."),
-    ("Hadith and Tafsir connectors (if you added them):",
+    ("Hadith, Tafsir and Classical Works connectors (if you added them):",
      "Hadith, Tafsir and Classical connectors:"),
-    ('Use the "Hadis" connector for hadith collections and the "Tefsir" connector for classical tafsir works.',
+    ('Use the "Hadis" connector for hadith collections, the "Tefsir" connector for classical tafsir works and the '
+     '"Klasik Eserler" connector for classical works',
      "Use the Hadith Library for hadith collections, the Tafsir Library for classical tafsir works and the Classical "
-     "Islamic Library for classical works on rhetoric, language and terms."),
+     "Islamic Library for classical works"),
 ]
 SECTION_LINES = ["Workflow:", "Citations and quotations:", "Text and interpretation:",
                  "Hadith, Tafsir and Classical connectors:"]
+
+
+# Dizinin denetimi (2026-12-23, "Directory policy failed") metindeki kelimelere bakar: kurulum adımı, indirme ve kabuk
+# komutu, paket yöneticisi, değişken, ayar ve anahtar dosyasının adı. Web adresi ilk sürümü durdurmaz ama yayındaki
+# eklentinin güncellemesini durdurabilir: adres yalnız README'de ve plugin.json'un bağlantı alanlarında durur.
+FLAGGED = re.compile(r"\binstall|\bdownload|\bnpm\b|\bnpx\b|\buvx?\b|\bpip\b|\bcurl\b|\bsudo\b|\bbash\b|git clone|"
+                     r"marketplace add|\$[A-Z_]{2,}|\$\{|\.mcp\.json|\.env\b|CLAUDE\.md|credential|\btoken\b|SessionStart|"
+                     r"(?<![\w-])--[a-z]|&#\d+;|<https?:", re.I)
+ADDRESS = re.compile(r"https?://|\bwww\.|\b[\w-]+\.(?:com|org|net|info)\b", re.I)
 
 
 def instructions_markdown() -> str:
@@ -97,6 +107,14 @@ def validate(out: dict[str, bytes]) -> None:
     plugin = json.loads(out[".claude-plugin/plugin.json"])
     if json.loads(out[".claude-plugin/marketplace.json"])["plugins"][0]["name"] != plugin["name"]:
         errors.append("marketplace.json eklentinin adını taşımıyor")
+    for path in ("README.md", ".claude-plugin/plugin.json", ".claude-plugin/marketplace.json",
+                 *(p for p in out if p.startswith("skills/"))):
+        text = out[path].decode("utf-8")
+        found = {m.group(0) for m in FLAGGED.finditer(text)}
+        if path.startswith("skills/"):
+            found |= {m.group(0) for m in ADDRESS.finditer(text)}
+        if found:
+            errors.append(f"{path}: dizinin denetimine takılan metin {sorted(found)}")
     for path, data in out.items():
         if not path.endswith(".png") and len(data) > 256 * 1024:
             errors.append(f"{path} 256 KiB'tan büyük")

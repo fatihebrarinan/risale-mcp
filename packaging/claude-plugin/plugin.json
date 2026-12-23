@@ -1,20 +1,20 @@
 {
   "name": "risale-library",
-  "displayName": "Risale-i Nur Library",
-  "version": "1.0.2",
-  "description": "Answer from the complete works of Bediüzzaman Said Nursî, the Qur'an, the hadith collections, classical tafsir and the classical works the Risale-i Nur relies on, with every quotation tied to a cited sentence. Bundles the four read-only Risale MCP libraries and the skills that teach Claude how to search, read, quote and cite them.",
+  "displayName": "Âyinedâr",
+  "version": "1.1.0",
+  "description": "Answer from the complete works of Bediüzzaman Said Nursî, the Qur'an, nineteen hadith collections, fifteen tafsirs and twenty-six classical works of the Islamic sciences, with every quotation tied to a cited passage. Bundles four read-only libraries and the skills that teach Claude how to search, read, quote and cite them.",
   "author": {
-    "name": "Nur Hadimleri",
-    "email": "destek@risalemcp.com",
-    "url": "https://risalemcp.com/en/"
+    "name": "Âyinedâr",
+    "email": "destek@ayinedar.org",
+    "url": "https://connect.ayinedar.org/en/"
   },
-  "homepage": "https://risalemcp.com/en/",
+  "homepage": "https://connect.ayinedar.org/en/",
   "repository": "https://github.com/fatihebrarinan/risale-library-plugin",
   "license": "MIT",
   "keywords": ["risale-i-nur", "said-nursi", "quran", "hadith", "tafsir", "islam", "citations"],
   "icon": "./assets/icon.png",
-  "documentationUrl": "https://risalemcp.com/en/claude.html",
-  "supportUrl": "https://risalemcp.com/en/docs.html#contact",
-  "privacyPolicyUrl": "https://risalemcp.com/en/privacy.html",
-  "termsOfServiceUrl": "https://risalemcp.com/en/terms.html"
+  "documentationUrl": "https://connect.ayinedar.org/en/claude.html",
+  "supportUrl": "https://connect.ayinedar.org/en/docs.html#contact",
+  "privacyPolicyUrl": "https://connect.ayinedar.org/en/privacy.html",
+  "termsOfServiceUrl": "https://connect.ayinedar.org/en/terms.html"
 }

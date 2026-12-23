@@ -13,7 +13,7 @@ Follow the `risale-library` rules.
    - **Aim:** what the listeners should take away, in one or two sentences.
    - **Passages to read aloud,** in order: each as a block quotation (or, for a long passage, its opening words and the number of sentences) with its source number.
    - **Main points of each passage,** each with the sentence it rests on.
-   - **Difficult words** and their meaning in this context. Look them up with `lookup_word` (risaleoku.com's dictionary): give the meaning in your own words, name the dictionary, and keep it out of the Kaynaklar list.
+   - **Difficult words** and their meaning in this context. Look them up with `lookup_word` (Risaleoku's dictionary): give the meaning in your own words, name the dictionary, and keep it out of the Kaynaklar list.
    - **Questions for discussion,** answerable from the passages.
 3. Include nothing the text does not support; outside examples or applications go under a separate heading, marked as yours.
 4. Call `cite` once with every passage you quote or rely on and finish with the "Kaynaklar" list it returns, unchanged.

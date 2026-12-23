@@ -309,7 +309,7 @@ async def test_texts_only_servers_describe_their_own_tools(library, profile):
             assert word not in text, word
         assert all(t.annotations.read_only_hint and t.title for t in tools)
         info = client.server_info
-        assert info.version and info.website_url.startswith("https://risalemcp.com/en/")
+        assert info.version and info.website_url.startswith("https://connect.ayinedar.org/en/")
 
 
 async def test_server_tool_returns_compact_json_and_readable_errors(library):

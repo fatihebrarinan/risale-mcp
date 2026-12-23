@@ -516,7 +516,7 @@ STATIC = {"/icon.png": ("icon.png", "image/png"), "/icon.svg": ("icon.svg", "ima
 # alan adındadır (hadis.risalemcp.com); o sunucu /icon.png ve /favicon.ico'da kendi simgesini, kökte simge bağlantılı
 # küçük bir sayfa verir (MCP `icons` ve alan adına bakan istemciler için; Claude'un arayüzü kök alan adınınkini alır). Bütün dosyalar her sunucuda durur.
 # Dizindeki ve sunucu bilgisindeki adlar (kullanıcının kararı, 2026-11-22; önceden "Risale MCP …"). Proje ve
-# yayıncının adı "Risale MCP" kalır (alan adı risalemcp.com).
+# sunucuların alan adı risalemcp.com kalır, tanıtım ve yayıncı adı Âyinedâr'dır (2026-12-23, S14.1 K4).
 RISALE_TITLE = "Risale-i Nur Library"
 VARIANTS = {"hadis": ("Hadith Library", "hadis.html"), "tefsir": ("Tafsir Library", "tefsir.html"),
             "klasik": ("Classical Islamic Library", "klasik.html")}
@@ -563,7 +563,7 @@ def _landing(variant: str):
             '<link rel="apple-touch-icon" href="/icon.png"></head><body style="font-family:sans-serif;margin:2rem">'
             f'<p><img src="/icon.png" alt="" width="64" height="64"></p><h1>{title}</h1>'
             '<p>This is an MCP server; add it to your assistant with the address <code>/mcp</code> on this domain.</p>'
-            f'<p><a href="https://risalemcp.com/{page}">risalemcp.com</a></p></body></html>').encode()
+            f'<p><a href="https://connect.ayinedar.org/{page}">connect.ayinedar.org</a></p></body></html>').encode()
 
     async def endpoint(_request) -> Response:
         return Response(body, media_type="text/html; charset=utf-8", headers={"Cache-Control": "public, max-age=3600"})
@@ -741,7 +741,7 @@ def create_server(library: Library, public_url: str | None = None, store: AuthSt
     which = 1 if tefsir else 2 if klasik else 0
     helps = {key: values[which] for key, values in PARAM_HELP.items()}
     meta = {"version": _version(),
-            "website_url": f"https://risalemcp.com/en/{SITE_DOCS['hadis' if hadis else profile if texts_only else 'risale']}"}
+            "website_url": f"https://connect.ayinedar.org/en/{SITE_DOCS['hadis' if hadis else profile if texts_only else 'risale']}"}
     if hadis:
         server = MCPServer("hadis", title=VARIANTS["hadis"][0], instructions=HADIS_INSTRUCTIONS,
                            description="Report-level, citable access to hadith collections and the Qur'an.",
@@ -750,12 +750,12 @@ def create_server(library: Library, public_url: str | None = None, store: AuthSt
         from risale_mcp.catalog.tefsir import SEARCH_EXCLUDED as _TEFSIR_EXCLUDED
         library.search_excluded = library.search_excluded | _TEFSIR_EXCLUDED     # E6: Türkçe Elmalılı eser verilmeden aranmaz
         server = MCPServer("tefsir", title=VARIANTS["tefsir"][0], instructions=TEFSIR_INSTRUCTIONS,
-                           description="Sentence-level, citable access to classical tafsir works and the Qur'an.",
+                           description="Citable access to classical tafsir works and the Qur'an.",
                            icons=_icons(public_url, "tefsir"), **meta, **protected)
     elif klasik:
         server = MCPServer("klasik", title=VARIANTS["klasik"][0], instructions=KLASIK_INSTRUCTIONS,
-                           description="Sentence-level, citable access to classical Arabic works on rhetoric, "
-                                       "language and terms, and the Qur'an.",
+                           description="Citable access to classical Arabic works on rhetoric, theology, Sufism, "
+                                       "the Prophet's life and law, and the Qur'an.",
                            icons=_icons(public_url, "klasik"), **meta, **protected)
     else:
         server = MCPServer(NAME, title=RISALE_TITLE,

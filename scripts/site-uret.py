@@ -406,7 +406,7 @@ FOOTER = footer("/", "Âyinedâr'ın eklentileri: gönüllü ve bağımsız bir 
                  ("/katki.html", "Hata bildirin")]),
     ("Âyinedâr", [(CATI_BASE + "/", "ayinedar.org"), (CHAT, "Sohbet"), (CATI_BASE + "/yenilikler.html", "Yenilikler"),
                   (CATI_BASE + "/calismalar.html", "Çalışmalar")]),
-    ("İletişim", [("mailto:destek@risalemcp.com", "destek@risalemcp.com"), ("/gizlilik.html", "Gizlilik"),
+    ("İletişim", [("mailto:destek@ayinedar.org", "destek@ayinedar.org"), ("/gizlilik.html", "Gizlilik"),
                   ("/kullanim-sartlari.html", "Kullanım şartları")]),
 ], tag="Eklentiler")
 
@@ -423,7 +423,7 @@ FOOTER_EN = footer("/en/", "The connectors of Âyinedâr: a volunteer, independe
                ("/en/contribute.html", "Report a mistake")]),
     ("Âyinedâr", [(CATI_BASE + "/en/", "ayinedar.org"), (CHAT_EN, "Chat"),
                   (CATI_BASE + "/yenilikler.html", "News (Turkish)")]),
-    ("Contact", [("mailto:destek@risalemcp.com", "destek@risalemcp.com"), ("/en/privacy.html", "Privacy"),
+    ("Contact", [("mailto:destek@ayinedar.org", "destek@ayinedar.org"), ("/en/privacy.html", "Privacy"),
                  ("/en/terms.html", "Terms of use")]),
 ], tag="Connectors")
 

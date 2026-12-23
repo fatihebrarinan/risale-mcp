@@ -1,19 +1,19 @@
 ---
 name: risale-library
-description: "Core rules for answering from the Risale MCP libraries (Risale-i Nur Library, Hadith Library, Tafsir Library, Classical Islamic Library) - search, read before relying, quote exactly, end with the list of sources cite returns, keep text and interpretation apart. Use for any question about Bediüzzaman Said Nursî or the Risale-i Nur (Sözler, Mektubat, Lem'alar, Şualar, Lâhikalar, Mesnevî-i Nuriye, İşârâtü'l-İ'câz and the other works), about what the Qur'an, a hadith, a classical tafsir or a classical Arabic work says, in Turkish, English or Arabic - e.g. \"Risale-i Nur'da tevekkül nasıl anlatılır?\", \"Bediüzzaman kader hakkında ne der?\", \"Haşir hakkında Sözler'den alıntı yap\"."
+description: "Core rules for answering from the Âyinedâr libraries (Risale-i Nur Library, Hadith Library, Tafsir Library, Classical Islamic Library) - search, read before relying, quote exactly, end with the list of sources cite returns, keep text and interpretation apart. Use for any question about Bediüzzaman Said Nursî or the Risale-i Nur (Sözler, Mektubat, Lem'alar, Şualar, Lâhikalar, Mesnevî-i Nuriye, İşârâtü'l-İ'câz and the other works), about what the Qur'an, a hadith, a classical tafsir or a classical Arabic work says, in Turkish, English or Arabic - e.g. \"Risale-i Nur'da tevekkül nasıl anlatılır?\", \"Bediüzzaman kader hakkında ne der?\", \"Haşir hakkında Sözler'den alıntı yap\"."
 license: MIT
 ---
 
-# Answering from the Risale MCP libraries
+# Answering from the Âyinedâr libraries
 
 This plugin connects four read-only libraries. Each serves its own texts; another library's text appears only as an id and a citation, never copied. The Qur'an (vowelled Arabic and the Türkiye Diyanet Vakfı translation) is on all four.
 
 | Connector | What it holds | Main tools |
 |---|---|---|
-| Risale-i Nur Library | The complete works of Bediüzzaman Said Nursî, sentence by sentence; where the works quote a verse or a hadith; risaleoku.com's dictionary | `semantic_search`, `search`, `read_section`, `get_passage`, `find_ayah`, `get_ayah`, `find_hadith`, `lookup_word`, `cite` |
-| Hadith Library | The Six Books, the Muwatta, Ahmad's Musnad, al-Mustadrak and other collections, with grades where the books hold them | `search_hadith`, `semantic_search`, `find_by_citation`, `get_hadith`, `cite` |
-| Tafsir Library | Thirteen classical tafsirs (al-Tabari to al-Alusi), divided into verse units | `find_ayah`, `read_section`, `get_passage`, `search`, `semantic_search`, `cite` |
-| Classical Islamic Library | The classics the Risale-i Nur refers to and relies on: rhetoric and language (al-Jurjani, al-Sakkaki, al-Raghib, al-Sayyid al-Sharif's Ta'rifat), kalam and usul (Sharh al-Mawaqif, Sharh al-Maqasid, al-Talwih, al-Fiqh al-Akbar, al-Munqidh), Sufism (the Ihya', with al-'Iraqi's takhrij), the Prophet's life (al-Mawahib); `list_works` gives where the Risale names each (`risale_refs`) | `search`, `semantic_search`, `read_section`, `find_ayah`, `cite` |
+| Risale-i Nur Library | The complete works of Bediüzzaman Said Nursî, sentence by sentence; where the works quote a verse or a hadith; Risaleoku's dictionary | `semantic_search`, `search`, `read_section`, `get_passage`, `find_ayah`, `get_ayah`, `find_hadith`, `lookup_word`, `cite` |
+| Hadith Library | Nineteen collections: the Six Books, the Muwatta, Ahmad's Musnad, al-Mustadrak and others, with scholars' grades where the sources hold them | `search_hadith`, `semantic_search`, `find_by_citation`, `get_hadith`, `get_parallels`, `cite` |
+| Tafsir Library | Fourteen classical Arabic tafsirs (al-Tabari to al-Alusi) and Elmalılı's Turkish one (searched only when named in `work`), divided into verse units | `find_ayah`, `read_section`, `get_passage`, `search`, `semantic_search`, `cite` |
+| Classical Islamic Library | Twenty-six works, many of them classics the Risale-i Nur refers to: rhetoric and language (al-Jurjani, al-Sakkaki, al-Raghib, al-Sayyid al-Sharif's Ta'rifat), kalam and usul (Sharh al-Mawaqif, Sharh al-Maqasid, al-Talwih, al-Fiqh al-Akbar), Sufism (the Ihya', with al-'Iraqi's takhrij, and al-Munqidh), the Prophet's life (Ibn Hisham, Ibn Sa'd, Ibn Kathir, al-Mawahib), and law books of the four schools, each with its `madhhab`; `group` limits a search to one field; `list_works` gives where the Risale names each (`risale_refs`) | `search`, `semantic_search`, `read_section`, `find_ayah`, `cite` |
 
 Each connector's own instructions add the rules for its texts; follow them too. If the question needs a library whose connector is not connected, say which one the user can connect (the plugin's Connectors tab in Claude's settings) instead of answering from memory or from the web.
 

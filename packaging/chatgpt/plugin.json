@@ -1,14 +1,14 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "risale-i-nur",
-  "version": "1.0.0",
-  "description": "The complete works of Bediüzzaman Said Nursî (1878–1960).\n\nIncludes the Risale-i Nur Collection (Sözler, Mektubat, Lem'alar, Şualar, the Lâhikas, Tarihçe-i Hayat), the works of his early period, the compilations and the Hizbs, in Turkish and, for the works he wrote in Arabic, in Arabic too. About 131,000 sentences across 53 works, besides 16 volumes in Ottoman script, together with the Qur'an's vowelled Arabic text and the Türkiye Diyanet Foundation's Turkish translation.\n\nEvery sentence has a stable address, so ChatGPT can ground what it says in the text itself:\n- Search by the text's own words, or by meaning in today's language.\n- Read any section in book order, with the author's footnotes (hâşiye) and the sources of the verses and hadiths he quotes.\n- Quote the text exactly and end the answer with a list of sources giving work › section › the sentence's opening words. Quotations are checked against the cited sentences before the answer is sent.\n- Find where a Qur'anic verse is quoted in the works, and read the verse itself.\n\nWhen something is not in the works, ChatGPT is told to say so instead of filling the gap. All tools are read-only and work without an account. A volunteer, non-commercial project.",
+  "version": "1.1.0",
+  "description": "The complete works of Bediüzzaman Said Nursî (1878–1960).\n\nIncludes the Risale-i Nur Collection (Sözler, Mektubat, Lem'alar, Şualar, the Lâhikas, Tarihçe-i Hayat), the works of his early period, the compilations and the Hizbs, in Turkish and, for the works he wrote in Arabic, in Arabic too. About 131,000 sentences across 53 works, besides 16 volumes in Ottoman script, together with the Qur'an's vowelled Arabic text and the Türkiye Diyanet Foundation's Turkish translation.\n\nEvery sentence has a stable address, so ChatGPT can ground what it says in the text itself:\n- Search by the text's own words, or by meaning in today's language.\n- Read any section in book order, with the author's footnotes (hâşiye) and the sources of the verses and hadiths he quotes.\n- Quote the text exactly and end the answer with a list of sources giving work › section › the sentence's opening words. Quotations are checked against the cited sentences before the answer is sent.\n- Find where a Qur'anic verse or a hadith is quoted in the works, read the verse itself and see the evidence for the hadith.\n- Look up old words in Risaleoku's Turkish dictionary.\n\nThe publishers' translations of verses and hadiths are kept apart from the author's words. When something is not in the works, ChatGPT is told to say so instead of filling the gap.\n\nThe texts are served with the permission of their sources, among them e-Risale and Risaleoku, which the list of sources names. All tools are read-only and work without an account. A volunteer, non-commercial project, part of Âyinedâr (ayinedar.org).",
   "author": {
     "name": "Fatih Ebrar İnan",
-    "email": "destek@risalemcp.com",
-    "url": "https://risalemcp.com/en/"
+    "email": "destek@ayinedar.org",
+    "url": "https://connect.ayinedar.org/en/"
   },
-  "homepage": "https://risalemcp.com/en/",
+  "homepage": "https://connect.ayinedar.org/en/risale.html",
   "keywords": [
     "Risale-i Nur",
     "Said Nursi",
@@ -21,13 +21,13 @@
       "interface": {
         "displayName": "Risale-i Nur Library",
         "shortDescription": "Cite the Risale-i Nur exactly",
-        "longDescription": "The complete works of Bediüzzaman Said Nursî (1878–1960).\n\nIncludes the Risale-i Nur Collection (Sözler, Mektubat, Lem'alar, Şualar, the Lâhikas, Tarihçe-i Hayat), the works of his early period, the compilations and the Hizbs, in Turkish and, for the works he wrote in Arabic, in Arabic too. About 131,000 sentences across 53 works, besides 16 volumes in Ottoman script, together with the Qur'an's vowelled Arabic text and the Türkiye Diyanet Foundation's Turkish translation.\n\nEvery sentence has a stable address, so ChatGPT can ground what it says in the text itself:\n- Search by the text's own words, or by meaning in today's language.\n- Read any section in book order, with the author's footnotes (hâşiye) and the sources of the verses and hadiths he quotes.\n- Quote the text exactly and end the answer with a list of sources giving work › section › the sentence's opening words. Quotations are checked against the cited sentences before the answer is sent.\n- Find where a Qur'anic verse is quoted in the works, and read the verse itself.\n\nWhen something is not in the works, ChatGPT is told to say so instead of filling the gap. All tools are read-only and work without an account. A volunteer, non-commercial project.",
+        "longDescription": "The complete works of Bediüzzaman Said Nursî (1878–1960).\n\nIncludes the Risale-i Nur Collection (Sözler, Mektubat, Lem'alar, Şualar, the Lâhikas, Tarihçe-i Hayat), the works of his early period, the compilations and the Hizbs, in Turkish and, for the works he wrote in Arabic, in Arabic too. About 131,000 sentences across 53 works, besides 16 volumes in Ottoman script, together with the Qur'an's vowelled Arabic text and the Türkiye Diyanet Foundation's Turkish translation.\n\nEvery sentence has a stable address, so ChatGPT can ground what it says in the text itself:\n- Search by the text's own words, or by meaning in today's language.\n- Read any section in book order, with the author's footnotes (hâşiye) and the sources of the verses and hadiths he quotes.\n- Quote the text exactly and end the answer with a list of sources giving work › section › the sentence's opening words. Quotations are checked against the cited sentences before the answer is sent.\n- Find where a Qur'anic verse or a hadith is quoted in the works, read the verse itself and see the evidence for the hadith.\n- Look up old words in Risaleoku's Turkish dictionary.\n\nThe publishers' translations of verses and hadiths are kept apart from the author's words. When something is not in the works, ChatGPT is told to say so instead of filling the gap.\n\nThe texts are served with the permission of their sources, among them e-Risale and Risaleoku, which the list of sources names. All tools are read-only and work without an account. A volunteer, non-commercial project, part of Âyinedâr (ayinedar.org).",
         "developerName": "Fatih Ebrar İnan",
         "category": "Education & Research",
-        "websiteURL": "https://risalemcp.com/en/",
-        "supportURL": "https://risalemcp.com/en/docs.html#contact",
-        "privacyPolicyURL": "https://risalemcp.com/en/privacy.html",
-        "termsOfServiceURL": "https://risalemcp.com/en/terms.html",
+        "websiteURL": "https://connect.ayinedar.org/en/risale.html",
+        "supportURL": "https://connect.ayinedar.org/en/docs.html#contact",
+        "privacyPolicyURL": "https://connect.ayinedar.org/en/privacy.html",
+        "termsOfServiceURL": "https://connect.ayinedar.org/en/terms.html",
         "defaultPrompt": [
           "Kader her şeyi yazmışsa cüz'î irade neden var? Risale-i Nur'dan alıntılarla anlat.",
           "Which parable explains the importance of Bismillah in the Risale-i Nur?",
@@ -87,11 +87,11 @@
         "commerce": false
       },
       "publication": {
-        "release_notes": "First public release: search, reading, verse lookup and citation checking over the complete works of Bediüzzaman Said Nursî and the Qur'an's text; read-only, no account needed.",
+        "release_notes": "Updated description (hadith lookup and the dictionary are now mentioned) and new addresses for the website, support, privacy policy and terms. The server, its address and its publisher are the same.",
         "translations": {
           "tr-TR": {
             "subtitle": "Risale-i Nur'dan tam alıntı",
-            "description": "Bediüzzaman Said Nursî'nin (1878–1960) bütün eserleri.\n\nRisale-i Nur Külliyatı (Sözler, Mektubat, Lem'alar, Şualar, Lâhikalar, Tarihçe-i Hayat), Eski Said dönemi eserleri, mecmualar ve Hizbler; Türkçe ve aslı Arapça olan eserlerde Arapçası da. 53 eserde yaklaşık 131 bin cümle, 16 Osmanlıca cilt, ayrıca Kur'ân-ı Kerîm'in harekeli Arapça metni ve Türkiye Diyanet Vakfı'nın Türkçe meali.\n\nHer cümlenin kalıcı bir adresi vardır, böylece ChatGPT söylediğini metnin kendisine dayandırabilir:\n- Metnin kendi kelimeleriyle ya da günümüz Türkçesiyle anlama göre arama.\n- Her bölümü kitap sırasıyla, müellifin hâşiyeleriyle ve alıntıladığı âyet ve hadislerin kaynaklarıyla okuma.\n- Metni aynen alıntılama ve cevabın sonunda eser › bölüm › cümlenin ilk kelimeleriyle kaynakça. Alıntılar cevap gönderilmeden önce atıf verilen cümlelerle karşılaştırılır.\n- Bir âyetin eserlerde nerede geçtiğini bulma ve âyetin kendisini okuma.\n\nEserlerde bulunmayan bir şey için ChatGPT'ye boşluğu doldurmak yerine bunu söylemesi talimatı verilir. Araçların hepsi salt okunurdur ve hesapsız çalışır. Gönüllü ve ticari olmayan bir projedir."
+            "description": "Bediüzzaman Said Nursî'nin (1878–1960) bütün eserleri.\n\nRisale-i Nur Külliyatı (Sözler, Mektubat, Lem'alar, Şualar, Lâhikalar, Tarihçe-i Hayat), Eski Said dönemi eserleri, mecmualar ve Hizbler, Türkçe olarak, aslı Arapça olan eserlerde Arapçasıyla birlikte. 53 eserde yaklaşık 131 bin cümle, 16 Osmanlıca cilt, ayrıca Kur'ân-ı Kerîm'in harekeli Arapça metni ve Türkiye Diyanet Vakfı'nın Türkçe meali.\n\nHer cümlenin kalıcı bir adresi vardır, böylece ChatGPT söylediğini metnin kendisine dayandırabilir:\n- Metnin kendi kelimeleriyle ya da günümüz Türkçesiyle anlama göre arama.\n- Her bölümü kitap sırasıyla, müellifin hâşiyeleriyle ve alıntıladığı âyet ve hadislerin kaynaklarıyla okuma.\n- Metni aynen alıntılama ve cevabın sonunda eser › bölüm › cümlenin ilk kelimeleriyle kaynakça. Alıntılar cevap gönderilmeden önce atıf verilen cümlelerle karşılaştırılır.\n- Bir âyetin ya da hadisin eserlerde nerede geçtiğini bulma, âyetin kendisini okuma, hadisin dayanağını görme.\n- Eski kelimelere Risaleoku'nun Türkçe lügatından bakma.\n\nNâşirlerin âyet ve hadis mealleri müellifin sözünden ayrı tutulur. Eserlerde bulunmayan bir şey için ChatGPT'ye boşluğu doldurmak yerine bunu söylemesi talimatı verilir.\n\nMetinler, aralarında e-Risale ve Risaleoku'nun bulunduğu kaynakların izniyle sunulur, kaynakçada adları yazılır. Araçların hepsi salt okunurdur ve hesapsız çalışır. Âyinedâr'ın (ayinedar.org) gönüllü ve ticari olmayan bir projesidir."
           }
         }
       }

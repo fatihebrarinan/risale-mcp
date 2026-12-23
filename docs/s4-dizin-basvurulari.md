@@ -732,3 +732,119 @@ Ek not önerisi (portal sorarsa):
 > lesson plan). The plugin holds no texts and runs no code. Test prompts: "Risale-i Nur'da tevekkül nasıl anlatılır?",
 > "Âyetü'l-Kürsî'yi Risale-i Nur nasıl ele alıyor, müfessirler ne diyor?", "\"Ümmetimin ihtilafı rahmettir\" sözü
 > hadis mi?".
+
+## 10. Güncelleme: 1.1.0 (2026-12-23)
+
+Yayımlanmış dört ChatGPT eklentisinin tanıtımı eskimişti (Klasik 5 eser diyordu, 26 var, Hadis 18 kitap ve Elbânî'nin notları diyordu,
+Tefsir 13 eser). Claude eklentisi de "Directory policy failed" ile döndü. S14.1 K4'ün taşıması aynı sürümde: adresler
+`connect.ayinedar.org`, destek `destek@ayinedar.org`, Claude eklentisinin adı ve yazarı "Âyinedâr". MCP adresleri değişmez.
+
+**Sıra:** (1) site yayına çıkar (gizlilik sayfası yeni adresi ve yayıncıyı söyler), (2) dört ChatGPT paketi, (3) Claude eklentisi, (4) Claude'daki
+dört bağdaştırıcının listelemesi. Sunucu bilgisindeki adres (`server.py`) sıradaki kod yayınıyla gider, başvuruları bekletmez.
+
+### 10a. ChatGPT (https://platform.openai.com/plugins)
+
+Paketler: `scripts/chatgpt-paket.sh risale hadis tefsir klasik` → `data/interim/chatgpt/<ad>-1.1.0.zip`. Her eklentide: eklentiyi açın › **Upload new
+version** › ZIP › **Metadata & skills**'te sürüm 1.1.0 › bulgular › gönderin › onaylanınca **Publish**. İnceleme sürerken bugünkü listeleme
+yayında kalır, eklenti başına tek inceleme olur, dördü birlikte gönderilebilir. Yayıncı adı doğrulanmış kimliktir, değişmez. MCP adresine
+dokunulmaz (değişirse ayrıca "Stage Update" ister). Test istemleri aynı bırakıldı (eski tanıtım videoları geçerli kalsın), yalnız iki beklenti
+düzeltildi. Belge güncellemede video ve alan adı doğrulamasının yeniden istenip istenmediğini söylemiyor.
+
+Hakeme not (istenirse, dördünde aynı):
+
+> This is an update of a published plugin. The MCP server, its address, its authentication (none) and the publisher (Fatih Ebrar İnan) are
+> unchanged. What changes: the description now matches what the library holds today, and the website, support, privacy and terms links move to
+> connect.ayinedar.org. That site belongs to the same project and publisher; it serves the same pages as risalemcp.com, where our MCP servers
+> stay, and its privacy policy and terms name the publisher.
+
+### 10b. Claude eklentisi
+
+Denetim kelimelere bakıyor: README'deki kurulum adımları, iki skill'deki "risaleoku.com" takılmıştı. İkisi de çıktı, `claude-plugin.py` artık bunları
+yakalar (`FLAGGED`, `ADDRESS`). `claude plugin validate`'in "README'ye install satırı ekleyin" önerisi dizinin denetimiyle çelişir, uyulmaz.
+Adımlar: `python3 scripts/claude-plugin.py build`, herkese açık depoda commit ve push, sonra https://claude.ai/directory/manage › eklenti ›
+**Resubmit for review** (yoksa **Check for new commits**).
+
+### 10c. Claude bağdaştırıcılarının listelemesi
+
+Aynı portalda dört listeleme. Değişen alanlar: tek satır, açıklama, dokümantasyon ve gizlilik adresi (`https://connect.ayinedar.org/en/…`), destek
+(`destek@ayinedar.org`), yazar "Âyinedâr", URL `https://connect.ayinedar.org/en/`. Değişiklik onaylanana kadar beklemede görünür. Listedeki ad da
+değişecekse (Hadis, Tefsir, Klasik hâlâ "Risale MCP …") sitenin kurulum sayfalarındaki arama adı aynı gün değişir.
+
+**Risale-i Nur Library** (dokümantasyon `https://connect.ayinedar.org/en/risale.html`)
+
+> Read and cite the complete works of Bediüzzaman Said Nursî, the Risale-i Nur, sentence by sentence, with the Qur'an's text alongside.
+
+Açıklama:
+
+> The complete works of Bediüzzaman Said Nursî (1878–1960).
+>
+> Includes the Risale-i Nur Collection (Sözler, Mektubat, Lem'alar, Şualar, the Lâhikas, Tarihçe-i Hayat), the works of his early period, the compilations and the Hizbs, in Turkish and, for the works he wrote in Arabic, in Arabic too. About 131,000 sentences across 53 works, besides 16 volumes in Ottoman script, together with the Qur'an's vowelled Arabic text and the Türkiye Diyanet Foundation's Turkish translation.
+>
+> Every sentence has a stable address, so Claude can ground what it says in the text itself:
+> - Search by the text's own words, or by meaning in today's language.
+> - Read any section in book order, with the author's footnotes (hâşiye) and the sources of the verses and hadiths he quotes.
+> - Quote the text exactly and end the answer with a list of sources giving work › section › the sentence's opening words. Quotations are checked against the cited sentences before the answer is sent.
+> - Find where a Qur'anic verse or a hadith is quoted in the works, read the verse itself and see the evidence for the hadith.
+> - Look up old words in Risaleoku's Turkish dictionary.
+>
+> The publishers' translations of verses and hadiths are kept apart from the author's words. When something is not in the works, Claude is told to say so instead of filling the gap.
+>
+> The texts are served with the permission of their sources, among them e-Risale and Risaleoku, which the list of sources names. All tools are read-only and work without an account. A volunteer, non-commercial project, part of Âyinedâr (ayinedar.org).
+
+**Hadith Library** (dokümantasyon `https://connect.ayinedar.org/en/hadith.html`)
+
+> Read and cite nineteen classical hadith collections in Arabic, report by report, with grades only as the sources give them.
+
+Açıklama:
+
+> Nineteen classical hadith collections in their original Arabic: the Six Books (al-Bukhari, Muslim, Abu Dawud, al-Tirmidhi, al-Nasa'i, Ibn Majah) and the Muwatta, Ahmad's Musnad, al-Darimi, al-Tabarani's al-Mu'jam al-Saghir, al-Hakim's al-Mustadrak with al-Dhahabi's notes, Ibn Hibban (al-Ihsan) with Shu'ayb al-Arna'ut's grading, al-Haythami's Majma' al-Zawa'id, Kanz al-'Ummal, al-Munawi's Fayd al-Qadir, al-'Ajluni's Kashf al-Khafa, al-Tirmidhi's al-Shama'il, Qadi 'Iyad's al-Shifa and al-Bayhaqi's Dala'il al-Nubuwwa: about 169,000 reports, together with the Qur'an's text.
+>
+> The unit of citation is the report, with its book, the edition's number and the printed page:
+> - Search by Arabic words (forms with attached particles match), by a narrator's name in the chain, or by meaning in any language.
+> - Go from a reference such as "Bukhari, Adhan: 148" or "Musnad 14870" to the report, or browse books and chapters.
+> - Read a report with its chain and text, the scholars' notes as a separate layer, other reports that share its wording, and the places in the Risale-i Nur that quote it.
+> - Quote the Arabic exactly and end the answer with a numbered list of sources, checked against the reports.
+>
+> Claude is told never to rule on a report's soundness: grades are shown only as the sources give them, with the scholar's name. Notes by al-Dhahabi, Shu'ayb al-Arna'ut and other scholars are never attributed to the book's author. Claude's own translations are labelled as AI translations.
+>
+> The books come from OpenITI (CC BY-NC-SA 4.0), the international numbers and grades of the Six Books and the Muwatta from Hadith API, the Qur'an's text from the Tanzil Project. All tools are read-only and work without an account. A volunteer, non-commercial project, part of Âyinedâr (ayinedar.org).
+
+**Tafsir Library** (dokümantasyon `https://connect.ayinedar.org/en/tafsir.html`)
+
+> Read and cite fourteen classical Arabic tafsirs, from al-Tabari to al-Alusi, and Elmalılı's Turkish tafsir, verse by verse.
+
+Açıklama:
+
+> Fourteen classical works of Qur'anic exegesis (tafsir) in their original Arabic and one in Turkish, in order of their authors' deaths: al-Tabari, al-Maturidi, al-Zamakhshari, Fakhr al-Din al-Razi, al-Qurtubi, al-Baydawi, al-Nasafi, Abu Hayyan's al-Bahr al-Muhit, Ibn Kathir, al-Jalalayn, al-Suyuti's al-Durr al-Manthur, Abu al-Su'ud, Isma'il Haqqi Bursawi, al-Alusi and Elmalılı Hamdi Yazır's Turkish Hak Dini Kur'an Dili: about 830,000 citable passages, together with the Qur'an's text.
+>
+> Each work is divided into verse units and every passage has a stable address:
+> - Ask about a verse and see, work by work, the unit that treats it and the passages that quote it.
+> - Search by the works' own Arabic words or by meaning in any language.
+> - Read a unit or a passage in context and quote it exactly, with a numbered list of sources checked against the text.
+>
+> Each work belongs to its author: editors' introductions are a separate layer, and two exegetes treating the same verse is never presented as one following another unless a link is recorded. The Arabic in Elmalılı's edition could not be read, so where he quotes the Qur'an the verse's address stands in its place. Claude's own translations are labelled as AI translations, and nothing Claude writes is called tafsir.
+>
+> The Arabic texts come from OpenITI (KITAB project, CC BY-NC-SA 4.0), each in its chosen edition, Elmalılı's from archive.org, the Qur'an's text from the Tanzil Project. All tools are read-only and work without an account. A volunteer, non-commercial project, part of Âyinedâr (ayinedar.org).
+
+**Classical Islamic Library** (dokümantasyon `https://connect.ayinedar.org/en/classical.html`)
+
+> Read and cite twenty-six classical works of rhetoric, theology, Sufism, the Prophet's life and the law of the four schools.
+
+Açıklama:
+
+> Twenty-six classical Arabic works of the Islamic sciences in their original Arabic, about 331,000 citable passages, together with the Qur'an's text. Many of them are works that Bediüzzaman Said Nursî's Risale-i Nur refers its reader to.
+>
+> - Rhetoric, language and terms: 'Abd al-Qahir al-Jurjani's Dala'il al-I'jaz and Asrar al-Balagha, al-Raghib al-Isfahani's al-Mufradat, al-Sakkaki's Miftah al-'Ulum, al-Sayyid al-Sharif al-Jurjani's al-Ta'rifat.
+> - Theology: Abu Hanifa's al-Fiqh al-Akbar, al-Taftazani's Sharh al-Maqasid, al-Sayyid al-Sharif's Sharh al-Mawaqif.
+> - Sufism: al-Ghazali's Ihya' 'Ulum al-Din and al-Munqidh min al-Dalal.
+> - The Prophet's life: Ibn Hisham, Ibn Sa'd's al-Tabaqat, Ibn Sayyid al-Nas, Ibn Kathir's al-Sira, al-Qastallani's al-Mawahib al-Laduniyya.
+> - Law, with each book's school: Ibn 'Abidin, Damad Efendi and al-Shurunbulali (Hanafi), al-Shirbini and al-Malibari (Shafi'i), Ibn Abi Zayd and al-Dasuqi (Maliki), two works by al-Buhuti (Hanbali), Ibn Rushd's comparative Bidayat al-Mujtahid, al-Taftazani's al-Talwih on legal theory.
+>
+> Every passage has a stable address in the sections of its edition:
+> - Search by the works' own Arabic words and terms, or by meaning in any language, in one field or in all.
+> - Read a section or a passage in context and quote it exactly, with a numbered list of sources checked against the text.
+> - Find where a Qur'anic verse is quoted.
+>
+> Each work belongs to its author: a commented text and an editor's introduction are separate layers. On law Claude is told to say what each book says with its school, to prefer none, to give no ruling, and to refer a personal case to a mufti. Claude's own translations are labelled as AI translations.
+>
+> The texts come from OpenITI (KITAB project, CC BY-NC-SA 4.0), each in its chosen edition, the Qur'an's text from the Tanzil Project. All tools are read-only and work without an account. A volunteer, non-commercial project, part of Âyinedâr (ayinedar.org).

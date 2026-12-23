@@ -1,15 +1,15 @@
 {
   "name": "risale-library",
   "owner": {
-    "name": "Nur Hadimleri",
-    "email": "destek@risalemcp.com"
+    "name": "Âyinedâr",
+    "email": "destek@ayinedar.org"
   },
-  "description": "Risale MCP's Claude plugin: the Risale-i Nur, hadith, tafsir and classical Arabic libraries with skills for cited answers.",
+  "description": "Âyinedâr's Claude plugin: the Risale-i Nur, hadith, tafsir and classical Arabic libraries with skills for cited answers.",
   "plugins": [
     {
       "name": "risale-library",
       "source": "./",
-      "description": "The Risale-i Nur, hadith, tafsir and classical Arabic libraries of Risale MCP, with skills for cited answers."
+      "description": "The Risale-i Nur, hadith, tafsir and classical Arabic libraries of Âyinedâr, with skills for cited answers."
     }
   ]
 }

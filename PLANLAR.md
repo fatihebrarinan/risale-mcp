@@ -172,7 +172,7 @@ aramadan geçemez, sıralamada gömülür, önüne düşse okunmaz, kayıp gör�
 |---|---|---|---|
 | HA4 | Hadis Veritabanı (hadisveritabani.info, Meridyen Derneği): hadisler, onaylı Türkçe tercümeler ve rical bilgileri için izin e-postası gönderildi (2026-12-02; `docs/hadisveritabani-izin-epostasi.md`). Sitenin kullanım koşulları otomatik veri çekmeyi "izinsiz" olarak yasaklıyor: izin gelmeden veri alınmaz, gelince de yol (dosya ya da çekme) cevaba göre. İzin gelirse `docs/izinler.md`, eşleme ve tercüme katmanı (HA4 dondurulandan çıkar) | Meridyen Derneği | |
 | E6.1 | Elmalılı: Türkiye Yazma Eserler Kurumu'na izin e-postası gönderildi (2026-11-23; `docs/yek-izin-epostasi.md`): Hak Dini Kur'an Dili neşrinin (haz. Köksal, Kaya) ticari olmayan kullanımının yazılı teyidi ve dijital dosyası. İzin gelirse `docs/izinler.md`'ye, neşir C adayı olur; gelmezse yedek yol A (archive.org Mürşit metni). Birkaç hafta cevap yoksa telefon (0212 514 46 35, dahili 281–282) | Türkiye Yazma Eserler Kurumu | |
-| S4.7 | Claude dizini: eklenti (plugin) "Risale-i Nur Library" 1.0.1 gönderildi (2026-11-23; depo `fatihebrarinan/risale-library-plugin` `54ebcd6`, yazar "Nur Hadimleri"). Taramadan geçti (≈2026-11-25), yayın isteği gönderildi (2026-11-30), **henüz yayında değil** (kullanıcı, 2026-12-13). Dört bağdaştırıcı ayrı ayrı dizinde (S28.9'da kurulum sayfaları buna göre). Yayına girince: Claude kurulum sayfalarına (`site/claude.html`, `en/`) eklentiyi tek seferde kurma yolu eklenir | Anthropic | |
+| S4.7 | Claude dizini: eklenti (plugin) "Risale-i Nur Library" 1.0.1 gönderildi (2026-11-23; depo `fatihebrarinan/risale-library-plugin` `54ebcd6`, yazar "Nur Hadimleri"). Taramadan geçti (≈2026-11-25), yayın isteği gönderildi (2026-11-30), **2026-12-23'te denetim geri çevirdi** ("Directory policy failed": README'deki kurulum adımları, skill'lerde web adresi). 1.1.0 hazır, metinler düzeltildi, adı "Âyinedâr" (`docs/s4-dizin-basvurulari.md` §10b). Dört bağdaştırıcı ayrı ayrı dizinde (S28.9'da kurulum sayfaları buna göre). Yayına girince: Claude kurulum sayfalarına (`site/claude.html`, `en/`) eklentiyi tek seferde kurma yolu eklenir | Anthropic | |
 | A5.6 | `count_places`'i (iç sayım aracı: kelimenin geçtiği yerler, tefsirde âyete toplanmış) herkese açmak. Bugün yalnız sohbetin iç erişimiyle çağrılır, hiçbir araç listesinde yok (`server.INTERNAL_TOOLS`). Dizin başvuruları sonuçlanınca bakılır: yayımlanmış listelemenin araç listesi değişince yeniden inceleme gerekebilir. Açılırsa model de "bu kavram bu eserde en çok nerede" sorusunu sayfa sayfa aramadan cevaplar (konu taraması skill'i, MCP kullanıcıları); açıklaması İngilizce yazılır, tool_snapshot beklenen farkıyla | Anthropic, OpenAI (dizin kararları) | |
 
 Kapananlar (2026-11-12): E4 Kızıl İcaz'ın Türkçesi (gerek yok, `KAYIT.md` › "Biten işler"); Diyanet (izin yok, orada); Osmanlıcanın
@@ -308,8 +308,10 @@ fikir olanlar "Fikirler"de, gereği kalmayanlar "Dondurulan"da). Kalanlar:
 - **E7 (b) Yeni hadis kitapları**, OpenITI'de aynı lisansla: Beyhakî'nin es-Sünenü'l-Kübrâ'sı, İbn Ebî Şeybe ve
   Abdürrezzâk'ın Musannef'leri (nüshalar seçilirken bakılır). E7'nin (a) ve (c)'si "Sıradaki"nde.
 - **Eklentilerin tam taşınması** (S13.22'nin artığı ve S14.1 K4'ün (2). maddesi; kullanıcının kararı, 2026-11-29:
-  dizin başvuruları (S4.1, S4.3, S4.7) sonuçlanınca, incelemedeki başvurular değişmesin diye; 2026-12-13'te yalnız S4.7
-  kaldı). Birlikte yapılacaklar:
+  dizin başvuruları (S4.1, S4.3, S4.7) sonuçlanınca, incelemedeki başvurular değişmesin diye). **2026-12-23'te başladı**
+  (kullanıcının kararı: önce OpenAI, sonra Claude): dört ChatGPT paketi ve Claude eklentisi 1.1.0, destek adresi, sunucu bilgisindeki
+  adres hazır, gönderim adımları `docs/s4-dizin-basvurulari.md` §10. Kalan: gönderimler, paylaşım resmi, sayfalardaki görünen ad,
+  301 kararı. Bütün liste:
   - Dizinlerdeki yayıncı adı "Nur Hadimleri" ve Claude eklentisinin genel adı "Risale-i Nur Library" "Âyinedâr" olur
     (K4).
   - Destek adresi `destek@risalemcp.com` yerine `destek@ayinedar.org`: eklenti sayfalarının alt bilgisi

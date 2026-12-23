@@ -1,19 +1,21 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "classical-islamic-library",
-  "version": "1.0.0",
-  "description": "Classical Arabic works on rhetoric (balagha), language and terms in their original Arabic: 'Abd al-Qahir al-Jurjani's Dala'il al-I'jaz and Asrar al-Balagha, al-Raghib al-Isfahani's al-Mufradat fi Gharib al-Qur'an, al-Sakkaki's Miftah al-'Ulum and al-Sayyid al-Sharif al-Jurjani's al-Ta'rifat: about 15,000 sentences, together with the Qur'an's text. These are the masters of rhetoric that Bediüzzaman Said Nursî names in his Isharat al-I'jaz.\n\nEvery sentence has a stable address in the sections of its edition (the Dala'il in its editor's numbered paragraphs, al-Mufradat by root, al-Ta'rifat by chapter):\n- Search by the works' own Arabic words and terms, or by meaning in any language.\n- Read a section or a passage in context and quote it exactly, with a numbered list of sources checked against the text.\n- Find where a Qur'anic verse is quoted, for example in al-Mufradat's explanation of a word.\n\nEach work belongs to its author: the editor's introduction is a separate layer, and a link between these works and the Isharat is never presented as recorded unless ChatGPT has read both. ChatGPT's own translations are labelled as AI translations.\n\nThe texts come from OpenITI (KITAB project; CC BY-NC-SA 4.0), each in its chosen edition; the Qur'an's text from the Tanzil Project. All tools are read-only and work without an account. A volunteer, non-commercial project.",
+  "version": "1.1.0",
+  "description": "Twenty-six classical Arabic works of the Islamic sciences in their original Arabic, about 331,000 citable passages, together with the Qur'an's text. Many of them are works that Bediüzzaman Said Nursî's Risale-i Nur refers its reader to.\n\n- Rhetoric, language and terms: 'Abd al-Qahir al-Jurjani's Dala'il al-I'jaz and Asrar al-Balagha, al-Raghib al-Isfahani's al-Mufradat, al-Sakkaki's Miftah al-'Ulum, al-Sayyid al-Sharif al-Jurjani's al-Ta'rifat.\n- Theology: Abu Hanifa's al-Fiqh al-Akbar, al-Taftazani's Sharh al-Maqasid, al-Sayyid al-Sharif's Sharh al-Mawaqif.\n- Sufism: al-Ghazali's Ihya' 'Ulum al-Din and al-Munqidh min al-Dalal.\n- The Prophet's life: Ibn Hisham, Ibn Sa'd's al-Tabaqat, Ibn Sayyid al-Nas, Ibn Kathir's al-Sira, al-Qastallani's al-Mawahib al-Laduniyya.\n- Law, with each book's school: Ibn 'Abidin, Damad Efendi and al-Shurunbulali (Hanafi), al-Shirbini and al-Malibari (Shafi'i), Ibn Abi Zayd and al-Dasuqi (Maliki), two works by al-Buhuti (Hanbali), Ibn Rushd's comparative Bidayat al-Mujtahid, al-Taftazani's al-Talwih on legal theory.\n\nEvery passage has a stable address in the sections of its edition:\n- Search by the works' own Arabic words and terms, or by meaning in any language, in one field or in all.\n- Read a section or a passage in context and quote it exactly, with a numbered list of sources checked against the text.\n- Find where a Qur'anic verse is quoted.\n\nEach work belongs to its author: a commented text and an editor's introduction are separate layers. On law ChatGPT is told to say what each book says with its school, to prefer none, to give no ruling, and to refer a personal case to a mufti. ChatGPT's own translations are labelled as AI translations.\n\nThe texts come from OpenITI (KITAB project, CC BY-NC-SA 4.0), each in its chosen edition, the Qur'an's text from the Tanzil Project. All tools are read-only and work without an account. A volunteer, non-commercial project, part of Âyinedâr (ayinedar.org).",
   "author": {
     "name": "Fatih Ebrar İnan",
-    "email": "destek@risalemcp.com",
-    "url": "https://risalemcp.com/en/"
+    "email": "destek@ayinedar.org",
+    "url": "https://connect.ayinedar.org/en/"
   },
-  "homepage": "https://risalemcp.com/en/classical.html",
+  "homepage": "https://connect.ayinedar.org/en/classical.html",
   "keywords": [
+    "Islamic studies",
+    "fiqh",
+    "kalam",
+    "sira",
     "balagha",
-    "Arabic rhetoric",
-    "Jurjani",
-    "Qur'an",
+    "Ghazali",
     "Islam",
     "citations"
   ],
@@ -22,17 +24,17 @@
       "interface": {
         "displayName": "Classical Islamic Library",
         "shortDescription": "Cite classical Arabic works",
-        "longDescription": "Classical Arabic works on rhetoric (balagha), language and terms in their original Arabic: 'Abd al-Qahir al-Jurjani's Dala'il al-I'jaz and Asrar al-Balagha, al-Raghib al-Isfahani's al-Mufradat fi Gharib al-Qur'an, al-Sakkaki's Miftah al-'Ulum and al-Sayyid al-Sharif al-Jurjani's al-Ta'rifat: about 15,000 sentences, together with the Qur'an's text. These are the masters of rhetoric that Bediüzzaman Said Nursî names in his Isharat al-I'jaz.\n\nEvery sentence has a stable address in the sections of its edition (the Dala'il in its editor's numbered paragraphs, al-Mufradat by root, al-Ta'rifat by chapter):\n- Search by the works' own Arabic words and terms, or by meaning in any language.\n- Read a section or a passage in context and quote it exactly, with a numbered list of sources checked against the text.\n- Find where a Qur'anic verse is quoted, for example in al-Mufradat's explanation of a word.\n\nEach work belongs to its author: the editor's introduction is a separate layer, and a link between these works and the Isharat is never presented as recorded unless ChatGPT has read both. ChatGPT's own translations are labelled as AI translations.\n\nThe texts come from OpenITI (KITAB project; CC BY-NC-SA 4.0), each in its chosen edition; the Qur'an's text from the Tanzil Project. All tools are read-only and work without an account. A volunteer, non-commercial project.",
+        "longDescription": "Twenty-six classical Arabic works of the Islamic sciences in their original Arabic, about 331,000 citable passages, together with the Qur'an's text. Many of them are works that Bediüzzaman Said Nursî's Risale-i Nur refers its reader to.\n\n- Rhetoric, language and terms: 'Abd al-Qahir al-Jurjani's Dala'il al-I'jaz and Asrar al-Balagha, al-Raghib al-Isfahani's al-Mufradat, al-Sakkaki's Miftah al-'Ulum, al-Sayyid al-Sharif al-Jurjani's al-Ta'rifat.\n- Theology: Abu Hanifa's al-Fiqh al-Akbar, al-Taftazani's Sharh al-Maqasid, al-Sayyid al-Sharif's Sharh al-Mawaqif.\n- Sufism: al-Ghazali's Ihya' 'Ulum al-Din and al-Munqidh min al-Dalal.\n- The Prophet's life: Ibn Hisham, Ibn Sa'd's al-Tabaqat, Ibn Sayyid al-Nas, Ibn Kathir's al-Sira, al-Qastallani's al-Mawahib al-Laduniyya.\n- Law, with each book's school: Ibn 'Abidin, Damad Efendi and al-Shurunbulali (Hanafi), al-Shirbini and al-Malibari (Shafi'i), Ibn Abi Zayd and al-Dasuqi (Maliki), two works by al-Buhuti (Hanbali), Ibn Rushd's comparative Bidayat al-Mujtahid, al-Taftazani's al-Talwih on legal theory.\n\nEvery passage has a stable address in the sections of its edition:\n- Search by the works' own Arabic words and terms, or by meaning in any language, in one field or in all.\n- Read a section or a passage in context and quote it exactly, with a numbered list of sources checked against the text.\n- Find where a Qur'anic verse is quoted.\n\nEach work belongs to its author: a commented text and an editor's introduction are separate layers. On law ChatGPT is told to say what each book says with its school, to prefer none, to give no ruling, and to refer a personal case to a mufti. ChatGPT's own translations are labelled as AI translations.\n\nThe texts come from OpenITI (KITAB project, CC BY-NC-SA 4.0), each in its chosen edition, the Qur'an's text from the Tanzil Project. All tools are read-only and work without an account. A volunteer, non-commercial project, part of Âyinedâr (ayinedar.org).",
         "developerName": "Fatih Ebrar İnan",
         "category": "Education & Research",
-        "websiteURL": "https://risalemcp.com/en/classical.html",
-        "supportURL": "https://risalemcp.com/en/docs.html#contact",
-        "privacyPolicyURL": "https://risalemcp.com/en/privacy.html",
-        "termsOfServiceURL": "https://risalemcp.com/en/terms.html",
+        "websiteURL": "https://connect.ayinedar.org/en/classical.html",
+        "supportURL": "https://connect.ayinedar.org/en/docs.html#contact",
+        "privacyPolicyURL": "https://connect.ayinedar.org/en/privacy.html",
+        "termsOfServiceURL": "https://connect.ayinedar.org/en/terms.html",
         "defaultPrompt": [
           "Cürcânî, Delâilü'l-İ'câz'da i'câzın nazımda olduğunu nasıl savunuyor? Kaynaklarıyla.",
-          "How does al-Raghib explain the word \"nur\" in al-Mufradat? With sources.",
-          "What is the definition of \"الاستعارة\" in al-Ta'rifat, and how does al-Sakkaki treat it in the Miftah?"
+          "Abdesti bozan şeyler dört mezhebin kitaplarında nasıl sayılıyor? Kaynaklarıyla.",
+          "How does Ibn Hisham tell of the cave of Thawr during the Hijra? Quote him with sources."
         ],
         "logo": "./assets/logo.png"
       },
@@ -67,7 +69,7 @@
               "description": "Finds where a verse is quoted in these works and shows the verse.",
               "prompt": "Where is al-Baqara 2:255 quoted in these works? Show the verse.",
               "tools_triggered": "find_ayah, get_ayah",
-              "expected_behavior": "Reports the places (in al-Mufradat's entries such as أخذ, أيد, سنة, كرس and نوم) with citations and gives the verse's text from get_ayah, not from memory."
+              "expected_behavior": "Reports the places (most of them in al-Mufradat's entries such as أخذ, أيد, سنة, كرس and نوم) with citations and gives the verse's text from get_ayah, not from memory."
             }
           ],
           "negative": [
@@ -88,11 +90,11 @@
         "commerce": false
       },
       "publication": {
-        "release_notes": "First public release: search, reading, verse lookup and citation checking; read-only, no account needed.",
+        "release_notes": "The library grew from five works on rhetoric and language to twenty-six: theology, Sufism, the Prophet's life and the law books of the four schools were added. Updated description, starter prompts and new addresses for the website, support, privacy policy and terms. The server, its address and its publisher are the same.",
         "translations": {
           "tr-TR": {
             "subtitle": "Klasik eserlerden tam alıntı",
-            "description": "Belâgat, dil ve terim alanındaki klasik Arapça eserler, Arapça asıllarıyla: Abdülkāhir el-Cürcânî'nin Delâilü'l-İ'câz'ı ve Esrârü'l-Belâğa'sı, Râgıb el-İsfahânî'nin el-Müfredât fî Garîbi'l-Kur'ân'ı, Sekkâkî'nin Miftâhu'l-Ulûm'u ve Seyyid Şerîf el-Cürcânî'nin et-Ta'rîfât'ı: yaklaşık 15 bin cümle, ayrıca Kur'ân-ı Kerîm'in metni. Bunlar Bediüzzaman Said Nursî'nin İşârâtü'l-İ'câz'da adını andığı belâgat imamlarıdır.\n\nHer cümlenin, baskısının bölümlerinde kalıcı bir adresi vardır (Delâil muhakkikinin numaralı fıkralarında, Müfredât köke göre, Ta'rîfât bâblara göre):\n- Eserlerin kendi Arapça kelime ve terimleriyle ya da herhangi bir dilde anlamla arama.\n- Bir bölümü ya da pasajı bağlamıyla okuma ve metinle karşılaştırılmış numaralı kaynakçayla aynen alıntılama.\n- Bir âyetin nerede alıntılandığını bulma, örneğin Müfredât'ta bir kelimenin izahında.\n\nHer eser müellifinindir: muhakkikin girişi ayrı katmandır; bu eserlerle İşârât arasındaki bir bağ, ChatGPT ikisini de okumadıkça kayıtlı bir bağ diye sunulmaz. ChatGPT'nin kendi tercümeleri \"Yapay zekâ tercümesi\" diye işaretlenir.\n\nMetinler OpenITI'den (KITAB projesi; CC BY-NC-SA 4.0), her eserin seçilen baskısıyla; Kur'ân metni Tanzil Projesi'nden gelir. Araçların hepsi salt okunurdur ve hesapsız çalışır. Gönüllü ve ticari olmayan bir projedir."
+            "description": "İslâmî ilimlerin yirmi altı klasik Arapça eseri, Arapça asıllarıyla, atıf verilebilen yaklaşık 331 bin parça, ayrıca Kur'ân-ı Kerîm'in metni. Birçoğu, Bediüzzaman Said Nursî'nin Risale-i Nur'da okuyucusunu havale ettiği eserlerdir.\n\n- Belâgat, dil ve terimler: Abdülkāhir el-Cürcânî'nin Delâilü'l-İ'câz'ı ve Esrârü'l-Belâğa'sı, Râgıb el-İsfahânî'nin el-Müfredât'ı, Sekkâkî'nin Miftâhu'l-Ulûm'u, Seyyid Şerîf el-Cürcânî'nin et-Ta'rîfât'ı.\n- Kelâm: Ebû Hanîfe'nin el-Fıkhu'l-Ekber'i, Teftâzânî'nin Şerhu'l-Makāsıd'ı, Seyyid Şerîf'in Şerhu'l-Mevâkıf'ı.\n- Tasavvuf: Gazâlî'nin İhyâu Ulûmi'd-Dîn'i ve el-Munkız mine'd-Dalâl'i.\n- Siyer: İbn Hişâm, İbn Sa'd'ın et-Tabakāt'ı, İbn Seyyidinnâs, İbn Kesîr'in es-Sîre'si, Kastalânî'nin el-Mevâhibü'l-Ledünniyye'si.\n- Fıkıh, her kitabın mezhebiyle: İbn Âbidîn, Dâmad Efendi ve Şürünbülâlî (Hanefî), Şirbînî ve Melîbârî (Şâfiî), İbn Ebî Zeyd ve Desûkî (Mâlikî), Behûtî'nin iki eseri (Hanbelî), İbn Rüşd'ün mukayeseli Bidâyetü'l-Müctehid'i, fıkıh usulünde Teftâzânî'nin et-Telvîh'i.\n\nHer parçanın, baskısının bölümlerinde kalıcı bir adresi vardır:\n- Eserlerin kendi Arapça kelime ve terimleriyle ya da herhangi bir dilde anlamla, bir ilimde ya da hepsinde arama.\n- Bir bölümü ya da pasajı bağlamıyla okuma ve metinle karşılaştırılmış numaralı kaynakçayla aynen alıntılama.\n- Bir âyetin nerede alıntılandığını bulma.\n\nHer eser müellifinindir: şerh edilen metin ve muhakkikin girişi ayrı katmanlardır. Fıkıhta ChatGPT'ye her kitabın dediğini mezhebiyle söylemesi, birini tercih etmemesi, hüküm vermemesi ve kişiye özel soruda müftüye yönlendirmesi söylenir. ChatGPT'nin kendi tercümeleri \"Yapay zekâ tercümesi\" diye işaretlenir.\n\nMetinler OpenITI'den (KITAB projesi, CC BY-NC-SA 4.0), her eserin seçilen baskısıyla, Kur'ân metni Tanzil Projesi'nden gelir. Araçların hepsi salt okunurdur ve hesapsız çalışır. Âyinedâr'ın (ayinedar.org) gönüllü ve ticari olmayan bir projesidir."
           }
         }
       }
