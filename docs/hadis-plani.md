@@ -18,7 +18,8 @@ raporundadır. Son güncelleme: 2026-11-02.
 
 ## Sıra
 
-Her adımın sonunda `hadis_eval` raporu ve önceki ölçümle fark gösterilir; kullanıcı onaylamadan sonrakine geçilmez.
+Her adımın sonunda `hadis_eval` raporu ve önceki ölçümle fark gösterilir. Eşleşme kuralı ya da eşiği değişince ve genel
+sunucuya çıkmadan önce kullanıcının onayı alınır; ölçüm ve rapor işleri onay beklemez (kullanıcının kararı, 2026-12-23).
 
 | # | Adım | Durum |
 |---|---|---|

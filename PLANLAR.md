@@ -320,6 +320,11 @@ fikir olanlar "Fikirler"de, gereği kalmayanlar "Dondurulan"da). Kalanlar:
     (`plugin.json`, `marketplace.json`), dizin başvurularının metinleri.
   - Claude eklenti paketinin adresleri `connect.`'e: `plugin.json`'daki ana sayfa, belge, destek, gizlilik ve şartlar,
     `README.md` (`scripts/claude-plugin.py build`, `version` artar, yeniden taranır).
+  - Claude eklentisinin üç metni, "Hadith Library" ad değişikliğinin sürümüyle birlikte (kullanıcının onayı, 2026-12-23,
+    ayrı sürüm çıkarılmaz), `packaging/claude-plugin/instructions.md`: satır 27 tercüme etiketi `labelled "Yapay zekâ
+    tercümesi:" in Turkish ("AI translation:" in English)`, satır 4 `Use both if needed, and search again when the first
+    results do not answer the question.` (`topic-survey`'deki "Search more than once" kalır), satır 21 `Answer the
+    question directly, at the length it needs` (cümlenin devamı kalır).
   - MCP sunucularının kendi bilgisindeki site adresi (`server.py` `website_url`) ve alt alan adlarının kök sayfasındaki
     bağlantı `connect.`'e (araç çıktısında beklenen fark: `DEPLOY_EXPECT`, öbür sunucularda da).
   - Claude ve OpenAI portallarındaki belge, gizlilik ve destek adresleri `connect.`'e.

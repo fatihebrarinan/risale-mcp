@@ -1,6 +1,6 @@
 # Risale-i Nur MCP — Proje Belgesi
 
-Bu dosya projenin kalıcı bağlamıdır. Her oturumda önce bunu oku. Burada her oturumda gereken durur: amaç, ilkeler,
+Bu dosya projenin kalıcı bağlamıdır. Burada her oturumda gereken durur: amaç, ilkeler,
 kapsam, veri modelinin özü, çalışma kuralları ve "ne nerede" göstergeleri. Bir alt sistemin işleyişi kendi modülünün
 başındaki açıklamadadır ("ayrıntı `x.py` başında"), konu konu anlatım `docs/calisma-rehberi.md`'dedir; adımların geçmişi, ölçümler ve kararların gerekçesi `KAYIT.md`'de,
 sıra ve bekleyen işler `PLANLAR.md`'dedir.

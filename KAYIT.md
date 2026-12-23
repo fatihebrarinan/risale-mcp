@@ -10,6 +10,8 @@ gelir. Gündemden çıkan yön kararları "Yönün eski kararları"nda, fikirler
 Biten her iş aynı değişiklikte buraya tek satır iner, en yeni üstte; ayrıntısı aşağıda ("Kimlikli işler")
 ya da belgesindedir. 2026-12-14'e kadar `PLANLAR.md`'nin "Biten" bölümüydü (kullanıcının kararı).
 
+- Yönerge dosyalarının denetimi (`/doctor prompt-audit`, 2026-12-23): `CLAUDE.md`, yayın skill'i ve bellek düzeltildi. Her aşamada
+  durma kuralı kalktı, onay yalnız adı geçen işlerde istenir (`CLAUDE.md` › Çalışma kuralları, kullanıcının onayı).
 - B23 A7'den önce altyapı temizliği (2026-12-23): kapalı denemeler ve hesaplı giriş (OAuth) silindi, taslak hattı `scripts/taslak/`'a
   alınıp donduruldu (hiçbir şey silinmedi), `CLAUDE.md` 57 KB'den 41 KB'ye indi, ayrıntısı `docs/calisma-rehberi.md`'de.
 - S4 dört ChatGPT eklentisinin 1.1.0 sürümü onaylandı ve yayında (2026-12-23, gönderildiği gün).
