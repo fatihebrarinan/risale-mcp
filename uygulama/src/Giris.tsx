@@ -38,8 +38,14 @@ function Form({ first, config, entered }: { first: Step; config: Config | null; 
   const google = () => run('google', async () => {
     const nonce = await googleNonce();
     let token: string | null;
-    try { token = await GoogleGiris!.signIn(config!.google_client_id!, nonce); } catch { throw new Error(M.googleOlmadi); }
-    if (token) entered(await googleEnter(token, nonce));
+    // hatanın kodu yalnız ekranda durur, hiçbir yere gönderilmez: bildiren okuyucu bize yazsın diye (0.4.1)
+    try { token = await GoogleGiris!.signIn(config!.google_client_id!, nonce); } catch (e) {
+      const { code, message } = e as { code?: string; message?: string };
+      throw new Error(`${M.googleOlmadi}\n\n[1] ${code ?? ''} ${message ?? e}\n${GoogleGiris!.identity()}`);
+    }
+    if (!token) return;
+    const found = await googleEnter(token, nonce).catch((e) => { throw new Error(`${e.message}\n\n[2] ${e.code ?? ''}`); });
+    entered(found);
   });
   const enter = () => run('giris', async () => entered(await login(email.trim(), password)));
   const ask = (why: 'register' | 'reset') => run('kod', async () => {

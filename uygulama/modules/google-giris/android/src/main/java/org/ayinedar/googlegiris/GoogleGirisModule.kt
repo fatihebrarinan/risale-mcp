@@ -1,5 +1,7 @@
 package org.ayinedar.googlegiris
 
+import android.content.pm.PackageManager
+import android.os.Build
 import androidx.credentials.CredentialManager
 import androidx.credentials.CustomCredential
 import androidx.credentials.GetCredentialRequest
@@ -12,12 +14,30 @@ import expo.modules.kotlin.exception.CodedException
 import expo.modules.kotlin.functions.Coroutine
 import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
+import java.security.MessageDigest
 
 /** S30.6: telefonun kendi hesap seçicisi (Credential Manager). Kimlik belirtecini döndürür, okuyucu vazgeçerse null.
  *  Belirtecin imzasını, sahibini ve tek kullanımlık değerini (nonce) sunucu denetler. */
 class GoogleGirisModule : Module() {
   override fun definition() = ModuleDefinition {
     Name("GoogleGiris")
+
+    // Kurulu paketin adı ve imzasının SHA-1'i: Google Cloud'daki Android kaydı bunlarla eşleşmeli (gizli değildir)
+    Function("identity") {
+      val context = appContext.reactContext ?: return@Function ""
+      try {
+        @Suppress("DEPRECATION")
+        val signer = if (Build.VERSION.SDK_INT >= 28) {
+          context.packageManager.getPackageInfo(context.packageName, PackageManager.GET_SIGNING_CERTIFICATES).signingInfo?.apkContentsSigners?.firstOrNull()
+        } else {
+          context.packageManager.getPackageInfo(context.packageName, PackageManager.GET_SIGNATURES).signatures?.firstOrNull()
+        }
+        val sha1 = signer?.let { MessageDigest.getInstance("SHA-1").digest(it.toByteArray()).joinToString(":") { b -> "%02X".format(b) } }
+        "${context.packageName} $sha1"
+      } catch (e: Exception) {
+        "${context.packageName} ${e.javaClass.simpleName}"
+      }
+    }
 
     AsyncFunction("signIn") Coroutine { clientId: String, nonce: String ->
       val activity = appContext.currentActivity ?: throw CodedException("ERR_ACTIVITY", "no activity", null)
