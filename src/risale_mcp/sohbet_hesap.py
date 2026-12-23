@@ -83,6 +83,7 @@ from risale_mcp.paths import DATA_DIR, INTERIM_DIR
 DB = DATA_DIR / "sohbet.db"
 COOKIE = "sohbet_oturum"
 SESSION_DAYS = 30
+APP_SESSION_DAYS = 90                    # S30.1: telefon uygulamasının oturumu, kullandıkça uzar
 ASSETS = Path(__file__).parent / "sohbet_assets"
 MIN_PASSWORD = 10
 CODE_MINUTES = 10
@@ -227,6 +228,14 @@ CREATE TABLE IF NOT EXISTS keys (       -- S13.19.1: sunucunun gizli anahtarlar�
     name  TEXT PRIMARY KEY,
     value TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS reports (    -- S30.1: uygulamada "Bu cevabı bildir"; soru ve cevap okuyucunun gönderdiğidir
+    ts        REAL NOT NULL,
+    email     TEXT,                     -- hesap silinince NULL (not, soru ve cevap da silinir)
+    reason    TEXT NOT NULL,            -- `sohbet_v1.REASONS`
+    note      TEXT,
+    question  TEXT,
+    answer    TEXT
+);
 CREATE TABLE IF NOT EXISTS translations (   -- S21: kaynağın Arapça cümlelerinin yapay zekâ tercümesi; kişiye bağlı değil
     lib      TEXT NOT NULL,             -- risale | tefsir | hadis | klasik
     id       TEXT NOT NULL,             -- cümle (ya da rivayet parçası) kimliği
@@ -249,6 +258,8 @@ ADDED_COLUMNS = {"usage": {**{c: "INTEGER" for c in ("fixed", "dropped", "leaks"
                  # S13.1: konuşmaları hesapta sakla (varsayılan açık; kapalıyken konuşma yalnız tarayıcıda)
                  "users": {"keep_history": "INTEGER NOT NULL DEFAULT 1",
                            "tour_seen": "INTEGER NOT NULL DEFAULT 0"},   # S13.23.6: ilk girişteki rehber görüldü
+                 # S30.1: telefon uygulamasının oturumu (süresi kullandıkça uzar)
+                 "sessions": {"app": "INTEGER NOT NULL DEFAULT 0"},
                  # S13.3: cevabın adımları ("… okunuyor"), JSON; S13.4 (c): çağrılan araçlar (sonraki soruda modele), JSON
                  "turns": {"steps": "TEXT", "reads": "TEXT",
                            "mode": "TEXT",           # S13.12: turun kipi (serbest, tarama…)
@@ -314,6 +325,7 @@ class Store:
         self._run("UPDATE usage SET email = NULL WHERE email = ?", (email,))    # maliyet sayımı kalır, adsız
         self._run("UPDATE feedback SET email = NULL, note = NULL, question = NULL, answer = NULL WHERE email = ?",
                   (email,))                                                  # oy kalır, yazdıkları silinir
+        self._run("UPDATE reports SET email = NULL, note = NULL, question = NULL, answer = NULL WHERE email = ?", (email,))
 
     def login(self, email: str, password: str, now: float | None = None) -> tuple[bool, str | None]:
         now = time.time() if now is None else now
@@ -431,11 +443,12 @@ class Store:
 
     # ------------------------------------------------------------ oturumlar
 
-    def open_session(self, email: str, now: float | None = None) -> str:
+    def open_session(self, email: str, now: float | None = None, app: bool = False) -> str:
         now = time.time() if now is None else now
         token = secrets.token_urlsafe(32)
-        self._run("INSERT INTO sessions (id, email, created, expires, last_seen) VALUES (?, ?, ?, ?, ?)",
-                  (_digest(token), norm_email(email), now, now + SESSION_DAYS * 86400, now))
+        self._run("INSERT INTO sessions (id, email, created, expires, last_seen, app) VALUES (?, ?, ?, ?, ?, ?)",
+                  (_digest(token), norm_email(email), now,
+                   now + (APP_SESSION_DAYS if app else SESSION_DAYS) * 86400, now, int(app)))
         self._run("DELETE FROM sessions WHERE expires < ?", (now,))
         return token
 
@@ -443,11 +456,12 @@ class Store:
         if not token:
             return None
         now = time.time() if now is None else now
-        rows = self._run("SELECT email, expires, last_seen FROM sessions WHERE id = ?", (_digest(token),))
+        rows = self._run("SELECT email, expires, last_seen, app FROM sessions WHERE id = ?", (_digest(token),))
         if not rows or rows[0]["expires"] < now:
             return None
         if now - rows[0]["last_seen"] > 600:
-            self._run("UPDATE sessions SET last_seen = ? WHERE id = ?", (now, _digest(token)))
+            expires = now + APP_SESSION_DAYS * 86400 if rows[0]["app"] else rows[0]["expires"]
+            self._run("UPDATE sessions SET last_seen = ?, expires = ? WHERE id = ?", (now, expires, _digest(token)))
         return rows[0]["email"]
 
     def close_session(self, token: str | None) -> None:
@@ -545,6 +559,37 @@ def google_email(config: Config, token: dict, nonce: str, now: float | None = No
                                                    (isinstance(aud, list) and config.google_id in aud))
           and float(claims.get("exp", 0)) > now and claims.get("nonce") == nonce)
     if not ok:
+        raise Refused(dil.L("Google ile giriş tamamlanamadı. Yeniden deneyin.", "Signing in with Google could not be completed. Try again."))
+    email = norm_email(str(claims.get("email", "")))
+    if not EMAIL.match(email) or claims.get("email_verified") not in (True, "true"):
+        raise Refused(dil.L("Google hesabınızın e-posta adresi doğrulanmamış. E-posta koduyla hesap açabilirsiniz.",
+                            "Your Google account's e-mail address is not verified. You can open an account with an e-mail code."))
+    return email
+
+
+GOOGLE_CERTS = "https://www.googleapis.com/oauth2/v3/certs"
+
+
+@functools.lru_cache(maxsize=1)
+def _google_keys():
+    import jwt
+    return jwt.PyJWKClient(GOOGLE_CERTS, cache_keys=True, lifespan=3600, timeout=15)
+
+
+def google_app_email(config: Config, id_token: str, nonce: str, keys=None) -> str:
+    """S30.1: telefon uygulamasının getirdiği kimlik belirtecindeki doğrulanmış e-posta. `google_email`'den farkı:
+    belirteç Google'dan değil istemciden geldiği için **imzası Google'ın açık anahtarlarıyla denetlenir**; bu denetim
+    olmadan herkes başkasının adresiyle belirteç yazıp hesabına girerdi. Tutmayan her şey `Refused`."""
+    import jwt
+    try:
+        key = (keys or _google_keys()).get_signing_key_from_jwt(id_token).key
+        claims = jwt.decode(id_token, key, algorithms=["RS256"], audience=config.google_id,
+                            options={"require": ["exp", "iss", "aud", "nonce"]}, leeway=30)
+    except (jwt.PyJWTError, ValueError, TypeError) as e:
+        import logging
+        logging.warning("sohbet: uygulamanın Google belirteci tutmadı: %s", type(e).__name__)
+        raise Refused(dil.L("Google ile giriş tamamlanamadı. Yeniden deneyin.", "Signing in with Google could not be completed. Try again.")) from None
+    if claims.get("iss") not in GOOGLE_ISSUERS or not secrets.compare_digest(str(claims.get("nonce")), nonce):
         raise Refused(dil.L("Google ile giriş tamamlanamadı. Yeniden deneyin.", "Signing in with Google could not be completed. Try again."))
     email = norm_email(str(claims.get("email", "")))
     if not EMAIL.match(email) or claims.get("email_verified") not in (True, "true"):
@@ -1232,8 +1277,84 @@ DELETE_PASSWORD = '⟦<label>Parolanız<input|<label>Your password<input⟧ type
 DELETE_EMAIL = '⟦<label>Onaylamak için e-posta adresinizi yazın<input|<label>Write your e-mail address to confirm<input⟧ type="email" name="email" required></label>'
 
 
+class CodeRefused(Refused):
+    """Kod gönderilmedi; `reason`: invalid_email, exists, missing, connection, too_soon, limit, mail."""
+
+    def __init__(self, reason: str, message: str) -> None:
+        super().__init__(message)
+        self.reason = reason
+
+
+class CodeSender:
+    """Doğrulama kodunun gönderimi ve akıbeti. Sayfanın formları (`build_app`) ve telefon uygulaması (`sohbet_v1`)
+    aynı nesneyi kullanır: bağlantı başına sınır ikisinde ortaktır."""
+
+    def __init__(self, store: Store, mailer, config: Config, limiter: IpLimiter | None = None) -> None:
+        self.store, self.mailer, self.config, self.limiter = store, mailer, config, limiter or IpLimiter()
+        # S13.23.1: jeton → [iletinin kimliği, zaman, adres, sayımdaki gönderim zamanı (düşülünce None)]
+        self.sent: dict[str, list] = {}
+
+    async def send(self, email: str, reset: bool, ip: str) -> str:
+        """Kodu gönderir; akıbetinin sorulacağı jeton (iletinin kimliği yoksa boş). S16.3: kayıt (`reset` yanlış) ve
+        parola yenileme aynı gönderimi kullanır, kapıları ayrıdır."""
+        if not EMAIL.match(email):
+            raise CodeRefused("invalid_email", dil.L("Geçerli bir e-posta adresi yazın.", "Write a valid e-mail address."))
+        exists = self.store.exists(email)
+        if exists and not reset:                         # S16.3: kayıtlı adrese kayıt kodu gitmez
+            raise CodeRefused("exists", dil.L("Bu hesap zaten kayıtlı, lütfen giriş yapın.",
+                                              "This account already exists, please sign in."))
+        if reset and not exists:
+            raise CodeRefused("missing", dil.L("Bu adresle kayıtlı bir hesap yok.", "There is no account with this address."))
+        if not self.limiter.allow(ip):
+            raise CodeRefused("connection", dil.L("Bu bağlantıdan çok kod istendi. Bir saat sonra yeniden deneyin.", "Too many codes were requested from this connection. Try again in an hour."))
+        sent_at = time.time()
+        try:
+            code, existing = self.store.new_code(email, self.config.daily_codes, now=sent_at)
+        except TooSoon as e:                             # kod zaten gönderilmiş: kod sayfası açık kalsın
+            raise CodeRefused("too_soon", str(e)) from None
+        except Refused as e:
+            raise CodeRefused("limit", str(e)) from None
+        subject, text = code_message(self.config, code, existing)
+        try:
+            mail_id = await asyncio.to_thread(self.mailer.send, email, subject, text) or ""   # olay döngüsünü tıkamasın
+        except Exception:                                # servis hatası: kullanıcıya sade ileti, ayrıntı günlükte
+            import logging
+            logging.exception("sohbet: doğrulama e-postası gönderilemedi")
+            raise CodeRefused("mail", dil.L("E-posta şu an gönderilemedi. Biraz sonra yeniden deneyin.", "The e-mail could not be sent right now. Try again a little later.")) from None
+        if not mail_id:
+            return ""
+        now = time.time()
+        for k in [k for k, v in self.sent.items() if v[1] < now - 1800]:
+            del self.sent[k]
+        token = secrets.token_urlsafe(16)
+        self.sent[token] = [mail_id, now, email, sent_at]
+        return token
+
+    async def status(self, token: str) -> dict:
+        """S13.23.1: kod sayfasının sorduğu akıbet. Jeton yalnız o sayfada; adres sorulmaz, başkası öğrenemez."""
+        found = self.sent.get(token[:64])
+        if not found:
+            return {"state": "gone"}
+        try:
+            got = await asyncio.to_thread(self.mailer.status, found[0])
+        except Exception:
+            got = {"state": "waiting"}
+        support = self.config.support
+        if got.get("state") == "failed":
+            if found[3] is not None:             # ulaşmayan kod adresin günlük sayımından düşer
+                self.store.refund_send(found[2], found[3])
+                found[3] = None
+            if got.pop("blocked", False):
+                got["help"] = (dil.L(f"Gelen kutunuzda yer açtıysanız {support} adresine yazın, engeli kaldıralım. "
+                                     "Başka bir adresle de hemen deneyebilirsiniz.",
+                                     f"If you have made room in your inbox, write to {support} and we will lift the "
+                                     "block. You can also try another address right away.") if support else
+                               dil.L("Başka bir adresle yeniden deneyin.", "Try again with another address."))
+        return got
+
+
 def build_app(store: Store, mailer, config: Config = Config(), limiter: IpLimiter | None = None, extra_routes=(),
-              home_page=None, lifespan=None):
+              home_page=None, lifespan=None, codes: CodeSender | None = None):
     """`home_page(request, email)`: girişli kullanıcının ana sayfası (S12.3: sohbet); yoksa yer tutucu sayfa."""
     from starlette.applications import Starlette
     from starlette.requests import Request
@@ -1241,7 +1362,7 @@ def build_app(store: Store, mailer, config: Config = Config(), limiter: IpLimite
     from starlette.routing import Route
 
     p = config.prefix
-    limiter = limiter or IpLimiter()
+    codes = codes or CodeSender(store, mailer, config, limiter)
     esc = lambda s: html.escape(str(s), quote=True)
     from risale_mcp.sayac import Counter, event_name, page_path
     counter = Counter(store._conn)                         # S17.1: girişsiz sayfalar ve çatı, kişisiz
@@ -1347,19 +1468,8 @@ def build_app(store: Store, mailer, config: Config = Config(), limiter: IpLimite
         response.delete_cookie(GOOGLE_COOKIE, path=p)
         return response
 
-    # S13.23.1: sayfa jetonu → [iletinin kimliği, zaman, adres, sayımdaki gönderim zamanı (düşülünce None)]
-    sent_mail: dict[str, list] = {}
-
-    def code_page(email: str, message: str = "", status: int = 200, mail_id: str = "",
-                  sent_at: float | None = None, reset: bool = False) -> HTMLResponse:
-        token = ""
-        if mail_id:
-            import secrets
-            now = time.time()
-            for k in [k for k, v in sent_mail.items() if v[1] < now - 1800]:
-                del sent_mail[k]
-            token = secrets.token_urlsafe(16)
-            sent_mail[token] = [mail_id, now, email, sent_at]
+    def code_page(email: str, message: str = "", status: int = 200, token: str = "",
+                  reset: bool = False) -> HTMLResponse:
         what = (dil.L("Kodu ve yeni parolanızı yazın.", "Enter the code and your new password.") if reset
                 else dil.L("Kodu ve kendinize bir parola yazın.", "Enter the code and choose a password."))
         body = CODE_FORM.format(p=p, email=esc(email), email_text=esc(email), message=message, min=MIN_PASSWORD,
@@ -1370,25 +1480,7 @@ def build_app(store: Store, mailer, config: Config = Config(), limiter: IpLimite
         return shell(dil.L("Kod", "Code"), body, status)
 
     async def mail_status(request: Request):
-        """S13.23.1: kod sayfasının sorduğu akıbet. Jeton yalnız o sayfada; adres sorulmaz, başkası öğrenemez."""
-        found = sent_mail.get(request.query_params.get("t", "")[:64])
-        if not found:
-            return JSONResponse({"state": "gone"}, headers={"Cache-Control": "no-store"})
-        try:
-            got = await asyncio.to_thread(mailer.status, found[0])
-        except Exception:
-            got = {"state": "waiting"}
-        if got.get("state") == "failed":
-            if found[3] is not None:             # ulaşmayan kod adresin günlük sayımından düşer
-                store.refund_send(found[2], found[3])
-                found[3] = None
-            if got.pop("blocked", False):
-                got["help"] = (dil.L(f"Gelen kutunuzda yer açtıysanız {config.support} adresine yazın, engeli kaldıralım. "
-                                     "Başka bir adresle de hemen deneyebilirsiniz.",
-                                     f"If you have made room in your inbox, write to {config.support} and we will lift the "
-                                     "block. You can also try another address right away.") if config.support else
-                               dil.L("Başka bir adresle yeniden deneyin.", "Try again with another address."))
-        return JSONResponse(got, headers={"Cache-Control": "no-store"})
+        return JSONResponse(await codes.status(request.query_params.get("t", "")), headers={"Cache-Control": "no-store"})
 
     async def visit(request: Request):
         """S17.1: çatının sayfalarından gelen sayım (`site.js`; Caddy `ayinedar.org/sayac`'ı buraya geçirir)."""
@@ -1469,36 +1561,22 @@ def build_app(store: Store, mailer, config: Config = Config(), limiter: IpLimite
             return entry(reset)
         form = await request.form()
         email = norm_email(str(form.get("email", ""))[:200])
-        if not EMAIL.match(email):
-            return entry(reset, err(dil.L("Geçerli bir e-posta adresi yazın.", "Write a valid e-mail address.")), email, 400)
-        exists = store.exists(email)
-        if exists and not reset:                         # S16.3: kayıtlı adrese kayıt kodu gitmez
-            return entry(False, f'<p class="err">⟦Bu hesap zaten kayıtlı, lütfen <a href="{p}giris">giriş '
-                                     f'yapın</a>. Parolanızı unuttuysanız <a href="{p}parola">yenileyin</a>.|This account '
-                                     f'already exists, please <a href="{p}giris">sign in</a>. If you forgot your password, '
-                                     f'<a href="{p}parola">reset it</a>.⟧</p>',
-                              email, 409)
-        if reset and not exists:
-            return entry(True, f'<p class="err">⟦Bu adresle kayıtlı bir hesap yok. <a href="{p}kayit">Hesap '
-                                    f'oluşturun</a>.|There is no account with this address. <a href="{p}kayit">Create '
-                                    f'one</a>.⟧</p>', email, 404)
-        if not limiter.allow(client_ip(request)):
-            return entry(reset, err(dil.L("Bu bağlantıdan çok kod istendi. Bir saat sonra yeniden deneyin.", "Too many codes were requested from this connection. Try again in an hour.")), email, 429)
-        sent_at = time.time()
         try:
-            code, existing = store.new_code(email, config.daily_codes, now=sent_at)
-        except TooSoon as e:                             # kod zaten gönderilmiş: kod sayfası açık kalsın
-            return code_page(email, err(str(e)), 429, reset=reset)
-        except Refused as e:
-            return entry(reset, err(str(e)), email, 429)
-        subject, text = code_message(config, code, existing)
-        try:
-            mail_id = await asyncio.to_thread(mailer.send, email, subject, text) or ""   # olay döngüsünü tıkamasın
-        except Exception:                                # servis hatası: kullanıcıya sade ileti, ayrıntı günlükte
-            import logging
-            logging.exception("sohbet: doğrulama e-postası gönderilemedi")
-            return entry(reset, err(dil.L("E-posta şu an gönderilemedi. Biraz sonra yeniden deneyin.", "The e-mail could not be sent right now. Try again a little later.")), email, 502)
-        return code_page(email, mail_id=mail_id, sent_at=sent_at, reset=reset)
+            token = await codes.send(email, reset, client_ip(request))
+        except CodeRefused as e:
+            if e.reason == "exists":
+                return entry(False, f'<p class="err">⟦Bu hesap zaten kayıtlı, lütfen <a href="{p}giris">giriş '
+                                    f'yapın</a>. Parolanızı unuttuysanız <a href="{p}parola">yenileyin</a>.|This account '
+                                    f'already exists, please <a href="{p}giris">sign in</a>. If you forgot your password, '
+                                    f'<a href="{p}parola">reset it</a>.⟧</p>', email, 409)
+            if e.reason == "missing":
+                return entry(True, f'<p class="err">⟦Bu adresle kayıtlı bir hesap yok. <a href="{p}kayit">Hesap '
+                                   f'oluşturun</a>.|There is no account with this address. <a href="{p}kayit">Create '
+                                   f'one</a>.⟧</p>', email, 404)
+            if e.reason == "too_soon":
+                return code_page(email, err(str(e)), 429, reset=reset)
+            return entry(reset, err(str(e)), email, {"invalid_email": 400, "mail": 502}.get(e.reason, 429))
+        return code_page(email, token=token, reset=reset)
 
     async def register(request: Request):
         return await send_code(request, reset=False)

@@ -98,7 +98,7 @@ import os
 import re
 import time
 import unicodedata
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import AsyncIterator
 
@@ -3396,6 +3396,9 @@ class Limits:
     guest_questions: int = 3
     guest_ip: int = 10
     guest_daily: float = 2.0
+    # S30.1: uygulamada bağlantı başına: mobil operatör çok sayıda telefonu aynı adresten çıkarabilir (CGNAT), 10 ilgisiz
+    # okuyucuları birbirinin hakkından ederdi. Asıl koruma cihaz başına 3 ve günlük paydır.
+    guest_app_ip: int = 100
 
     @classmethod
     def from_env(cls) -> "Limits":
@@ -3406,6 +3409,7 @@ class Limits:
                    alert=float(os.environ.get("SOHBET_UYARI", d.alert)),
                    guest_questions=int(os.environ.get("SOHBET_MISAFIR_SORU", d.guest_questions)),
                    guest_ip=int(os.environ.get("SOHBET_MISAFIR_BAGLANTI", d.guest_ip)),
+                   guest_app_ip=int(os.environ.get("SOHBET_MISAFIR_UYGULAMA_BAGLANTI", d.guest_app_ip)),
                    guest_daily=float(os.environ.get("SOHBET_MISAFIR_BUTCE", d.guest_daily)),
                    unlimited=frozenset(sohbet_hesap.norm_email(e) for e in
                                        os.environ.get("SOHBET_SINIRSIZ", "").split(",") if e.strip()))
@@ -3723,7 +3727,9 @@ class Job:
     kopsa da iş biter ve saklanan konuşmaya yazılır. Biten iş sayfaya bir kez baştan sona ulaşınca ya da `JOB_KEEP`
     saniye sonra bellekten silinir; diske yazılmaz (saklama kapalı hesapta cevap yalnız bu süre bellekte bekler)."""
 
-    def __init__(self, question: str, mode: str, libraries: list[str], conversation: str | None) -> None:
+    def __init__(self, question: str, mode: str, libraries: list[str], conversation: str | None,
+                 app: bool = False) -> None:
+        self.app = app               # S30.1: uygulamanın sorusu; sitede açık sayfa onu almaz (alınca silinir), tersi de
         self.question, self.mode, self.libraries, self.conversation = question, mode, libraries, conversation
         self.events: list[str] = []
         self.finished = False
@@ -3948,6 +3954,10 @@ def routes(chat: Chat, store: Store, config: Config, limits: Limits = Limits()):
     def client_ip(request: Request) -> str:
         return request.client.host if request.client else "?"
 
+    def guest_link(request: Request) -> str:
+        """Hesapsız sorunun bağlantı sayımındaki anahtarı: uygulamanınki ayrı sayılır (S30.1)."""
+        return ("app:" if request.scope.get("ayinedar.app") else "") + client_ip(request)
+
     def reply(data: dict, status: int = 200) -> JSONResponse:
         return JSONResponse(data, status_code=status, headers=headers)
 
@@ -4113,6 +4123,20 @@ def routes(chat: Chat, store: Store, config: Config, limits: Limits = Limits()):
         return JSONResponse(out, headers=headers)
 
     async def ask(request: Request):
+        started = await start(request)
+        return started if isinstance(started, Response) else deliver(*started, 0)
+
+    def refused(email: str, message: str) -> JSONResponse:
+        today, month = spent(store)
+        code = ("budget" if month >= limits.monthly or today >= limits.daily
+                else "guest_quota" if email.startswith(GUEST) else "quota")
+        return JSONResponse({"error": message, "code": code, **({"signup": True} if email.startswith(GUEST) else {})},
+                            status_code=429, headers=headers)
+
+    async def start(request: Request):
+        """Soruyu denetler ve cevabı başlatır: (hesap, iş) ya da hata yanıtı. Sitenin (`ask`) ve uygulamanın
+        (`sohbet_v1`, istekte `ayinedar.app`) ortak girişi."""
+        app = bool(request.scope.get("ayinedar.app"))
         email = actor(request)
         if not email:
             return reply(signed_out(), 401)
@@ -4145,17 +4169,18 @@ def routes(chat: Chat, store: Store, config: Config, limits: Limits = Limits()):
         for key in [k for k, j in jobs.items() if j.finished and j.ended < time.time() - JOB_KEEP]:
             del jobs[key]
         if (job := jobs.get(email)) and not job.finished:
-            return JSONResponse({"error": L("Önceki sorunuzun cevabı sürüyor.", "The answer to your previous question is still being written.")}, status_code=429, headers=headers)
+            return JSONResponse({"error": L("Önceki sorunuzun cevabı sürüyor.", "The answer to your previous question is still being written."), "code": "busy"}, status_code=429, headers=headers)
         if visitor:
-            if message := guest_refusal(store, email, limits, guest_ips.asked(client_ip(request))):
-                return JSONResponse({"error": message, "signup": True}, status_code=429, headers=headers)
+            caps = replace(limits, guest_ip=limits.guest_app_ip) if app else limits
+            if message := guest_refusal(store, email, caps, guest_ips.asked(guest_link(request))):
+                return refused(email, message)
         elif message := refusal(store, email, limits):
-            return JSONResponse({"error": message}, status_code=429, headers=headers)
-        job = jobs[email] = Job(question, mode, libraries, conversation)
+            return refused(email, message)
+        job = jobs[email] = Job(question, mode, libraries, conversation, app)
         job.task = asyncio.create_task(answer(job, email, history, question, mode, libraries, conversation, keep,
-                                              client_ip(request) if visitor else None, risale_base, risale_off,
+                                              guest_link(request) if visitor else None, risale_base, risale_off,
                                               groups, model))
-        return deliver(email, job, 0)
+        return email, job
 
     async def answer(job: Job, email: str, history: list, question: str, mode: str, libraries: list,
                      conversation: str | None, keep: bool, ip: str | None = None, risale_base: bool = False,
@@ -4181,7 +4206,7 @@ def routes(chat: Chat, store: Store, config: Config, limits: Limits = Limits()):
                 job.push(event, data)
         except Refusal as e:
             outcome = "refused"
-            job.push("error", {"message": str(e)})
+            job.push("error", {"message": str(e), "code": "refused"})
         except asyncio.CancelledError:                 # servis kapanıyor: cevap yarıda kaldı, hak düşmez
             job.push("error", {"message": L(INTERRUPTED, INTERRUPTED_EN)})
             raise
@@ -4201,12 +4226,22 @@ def routes(chat: Chat, store: Store, config: Config, limits: Limits = Limits()):
                 for text in alerts(before, spent(store), limits):
                     notify(text)
 
+    def delivered(email: str, job: Job) -> None:       # cevap sonuna kadar alındı: bellekte tutulmaz
+        if jobs.get(email) is job:
+            del jobs[email]
+
+    def waiting(email: str, app: bool) -> Job | None:
+        """Süren ya da bitip ulaşmamış cevap; soruyu soran tarafın (site ya da uygulama)."""
+        job = jobs.get(email)
+        if job is None or job.app != app or (job.finished and job.ended < time.time() - JOB_KEEP):
+            return None
+        return job
+
     def deliver(email: str, job: Job, start: int):
         async def stream():
             async for line in job.follow(start):
                 yield line
-            if jobs.get(email) is job:                 # sayfa cevabı sonuna kadar aldı: bellekte tutulmaz
-                del jobs[email]
+            delivered(email, job)
 
         return StreamingResponse(stream(), media_type="text/event-stream",
                                  headers={**headers, "X-Accel-Buffering": "no"})
@@ -4217,8 +4252,7 @@ def routes(chat: Chat, store: Store, config: Config, limits: Limits = Limits()):
         email = actor(request)
         if not email:
             return reply(signed_out(), 401)
-        job = jobs.get(email)
-        if job is None or (job.finished and job.ended < time.time() - JOB_KEEP):
+        if (job := waiting(email, False)) is None:
             return Response(status_code=204, headers=headers)
         try:
             start = int(request.query_params.get("from", "0"))
@@ -4416,6 +4450,12 @@ def routes(chat: Chat, store: Store, config: Config, limits: Limits = Limits()):
             notify(f"Sohbet: paylaşılan bir sayfa bildirildi ({count}. kez): {share_url(ident)}")
         return reply({"ok": True})
 
+    # S30.1: uygulamanın API'si (`sohbet_v1`) aynı işleyicileri çağırır, kural ve kota tek yerde kalır
+    home.handlers = {"start": start, "waiting": waiting, "delivered": delivered, "actor": actor, "user": user,
+                     "client_ip": client_ip, "status": status, "settings": settings, "listing": listing,
+                     "conversation": conversation, "rename": rename, "remove": remove, "text": text, "places": places,
+                     "translate": translate_chat, "share": share, "unshare": unshare, "shares": share_listing,
+                     "feedback": feedback, "conversations": convs}
     return home, [Route(f"{p}api/sor", ask, methods=["POST"]), Route(f"{p}api/sor/devam", resume),
                   Route(f"{p}p/{{ident}}", shared_page), Route(f"{p}api/paylas", share, methods=["POST"]),
                   Route(f"{p}api/paylasim/sil", unshare, methods=["POST"]),
@@ -4434,9 +4474,12 @@ def routes(chat: Chat, store: Store, config: Config, limits: Limits = Limits()):
 
 
 def build(chat: Chat, store: Store, mailer, config: Config, limits: Limits = Limits()):
+    from risale_mcp import sohbet_v1
     home, extra = routes(chat, store, config, limits)
+    codes = sohbet_hesap.CodeSender(store, mailer, config)
+    extra = [*extra, *sohbet_v1.routes(chat, store, config, home.handlers, codes)]
     return sohbet_hesap.build_app(store, mailer, config, extra_routes=extra, home_page=home,
-                                  lifespan=_drain(home.jobs))
+                                  lifespan=_drain(home.jobs), codes=codes)
 
 
 DRAIN_SECONDS = 80            # servis kapanırken süren cevapları bekleme (systemd'nin TimeoutStopSec'i 90 sn)
