@@ -24,6 +24,10 @@ if [[ "${1:-}" == emulator && -n "${SUNUCU:-}" ]]; then
     export EXPO_PUBLIC_SUNUCU="$SUNUCU"; ad=ayinedar-yerel
     sed -i 's/<application /<application android:usesCleartextTraffic="true" /' android/app/src/main/AndroidManifest.xml
 fi
-(cd android && nice ./gradlew --console=plain -q assembleRelease -PreactNativeArchitectures="$abi" -Dorg.gradle.jvmargs="-Xmx4g -XX:MaxMetaspaceSize=1g")
+# Gradle süreçleri işten sonra saatlerce açık kalıp ≈11 GB tutuyordu, bilgisayarın belleği doldu (2026-12-23): derleyici
+# aynı süreçte çalışır, iş bitince (yarıda kalsa da) süreç kapatılır. Öykünücü açıkken derlenmez.
+trap '(cd android && ./gradlew --stop >/dev/null 2>&1) || true' EXIT
+(cd android && nice ./gradlew --console=plain -q assembleRelease -PreactNativeArchitectures="$abi" --max-workers=4 \
+    -Pkotlin.compiler.execution.strategy=in-process -Dorg.gradle.jvmargs="-Xmx4g -XX:MaxMetaspaceSize=1g")
 mkdir -p dist && cp android/app/build/outputs/apk/release/app-release.apk "dist/$ad.apk"
 ls -la "dist/$ad.apk"

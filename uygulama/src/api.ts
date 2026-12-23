@@ -14,15 +14,43 @@ export class ApiError extends Error {
   constructor(public code: string, message: string) { super(message); }
 }
 
-let token: string | null = null;
+// Anahtarlar şifreli depoda: hesabınki ve cihazın hesapsız anahtarı ayrı (çıkınca hesapsız sürer).
+const ACCOUNT = 'hesap', EMAIL = 'eposta', GUEST = 'misafir';
+let account: string | null = null, guest: string | null = null, loaded: Promise<string | null> | null = null;
+let signedOut = () => {};
+export const onSignedOut = (f: () => void) => { signedOut = f; };
+
+/** Kayıtlı oturum: hesabın e-postası ya da null. */
+export function session(): Promise<string | null> {
+  return loaded ??= (async () => {
+    account = await SecureStore.getItemAsync(ACCOUNT);
+    guest = await SecureStore.getItemAsync(GUEST);
+    return account ? SecureStore.getItemAsync(EMAIL) : null;
+  })();
+}
+export const hasKey = async () => { await session(); return !!(account ?? guest); };
+
+async function enter(d: { token: string; email: string }): Promise<string> {
+  await session();
+  account = d.token;
+  await SecureStore.setItemAsync(ACCOUNT, d.token);
+  await SecureStore.setItemAsync(EMAIL, d.email);
+  return d.email;
+}
+async function leave(): Promise<void> {
+  account = null;
+  await SecureStore.deleteItemAsync(ACCOUNT);
+  await SecureStore.deleteItemAsync(EMAIL);
+}
 
 async function bearer(): Promise<string> {
-  token ??= await SecureStore.getItemAsync('anahtar');
-  if (!token) {
-    token = (await call<{ token: string }>('guest', {}, false)).token;
-    await SecureStore.setItemAsync('anahtar', token);
+  await session();
+  if (account) return account;
+  if (!guest) {
+    guest = (await call<{ token: string }>('guest', {}, false)).token;
+    await SecureStore.setItemAsync(GUEST, guest);
   }
-  return token;
+  return guest;
 }
 
 async function send(path: string, body?: object, auth = true, signal?: AbortSignal, again = false): ReturnType<typeof fetch> {
@@ -38,11 +66,13 @@ async function send(path: string, body?: object, auth = true, signal?: AbortSign
   }
   if (!r.ok) {
     const error = await r.json().then((d) => d?.error, () => null);
-    if (error?.code === 'signed_out') {
-      const guest = token?.startsWith('misafir.');
-      token = null;
-      await SecureStore.deleteItemAsync('anahtar');
-      if (guest && auth && !again) return send(path, body, auth, signal, true);   // hesapsızın anahtarı eskimiş: yenisi alınır
+    if (error?.code === 'signed_out' && auth) {
+      if (account) { await leave(); signedOut(); }
+      else {                                            // hesapsızın anahtarı eskimiş: yenisi alınır
+        guest = null;
+        await SecureStore.deleteItemAsync(GUEST);
+        if (!again) return send(path, body, auth, signal, true);
+      }
     }
     throw new ApiError(error?.code ?? 'server', error?.message ?? M.kayip);
   }
@@ -53,14 +83,59 @@ async function call<T>(path: string, body?: object, auth = true): Promise<T> {
   return (await send(path, body, auth)).json();
 }
 
-export type Config = { examples: { title: string; questions: string[] }[]; max_question: number };
+export type Config = {
+  examples: { title: string; questions: string[] }[]; max_question: number; max_turns: number; min_password: number; notice: string | null;
+  min_version: string; google_client_id: string | null; support: string; links: { privacy: string; terms: string; about: string };
+};
 export const getConfig = () => call<Config>('config', undefined, false);
 export const getText = (id: string, dir?: 'before' | 'after') =>
   call<Passage>(`text?id=${encodeURIComponent(id)}${dir ? `&dir=${dir}` : ''}`);
 export const translate = (ids: string[]) =>
   call<{ translations: { id: string; label: string; text: string }[]; partial: boolean }>('translate', { ids });
 
+// ------------------------------------------------------------ hesap
+
+export type Me = { guest: true; keep: false } | { guest: false; email: string; keep: boolean; remaining: number | null; questions: number | null; has_password: boolean };
+type Entered = { token: string; email: string };
+export const getMe = () => call<Me>('me');
+export const setKeep = (keep: boolean) => call<{ keep: boolean }>('me/settings', { keep });
+export const login = async (email: string, password: string) => enter(await call<Entered>('auth/login', { email, password }, false));
+export const sendCode = (email: string, purpose: 'register' | 'reset') =>
+  call<{ delivery: string | null; minutes: number }>('auth/code', { email, purpose }, false);
+export const codeStatus = (delivery: string) => call<{ state: string; reason?: string; help?: string }>(`auth/code/status?delivery=${encodeURIComponent(delivery)}`, undefined, false);
+export const redeem = async (email: string, code: string, password: string) => enter(await call<Entered>('auth/redeem', { email, code, password }, false));
+export const googleNonce = async () => (await call<{ nonce: string }>('auth/google/nonce', {}, false)).nonce;
+export const googleEnter = async (id_token: string, nonce: string) => enter(await call<Entered>('auth/google', { id_token, nonce }, false));
+export const logout = async () => { await call('auth/logout', {}).catch(() => {}); await leave(); };
+export const deleteAccount = async (proof: { password: string } | { email: string }) => { await call('me/delete', proof); await leave(); };
+
+// ------------------------------------------------------------ konuşmalar
+
+export type Vote = 1 | 0 | -1;
+export type Listed = { id: string; title: string; updated: number };
+export type StoredTurn = { n: number; ts: number; question: string; feedback: Vote | null; answer: Answer };
+export const getConversations = async () => (await call<{ conversations: Listed[] }>('conversations')).conversations;
+export const getConversation = (id: string) => call<{ id: string; title: string; turns: StoredTurn[] }>(`conversation?id=${encodeURIComponent(id)}`);
+export const renameConversation = (id: string, title: string) => call('conversation/rename', { id, title });
+export const deleteConversation = (which: { id: string } | { all: true }) => call('conversation/delete', which);
+
+// ------------------------------------------------------------ paylaşım, geri bildirim, bildirme
+
+/** Cevabın yeri: saklanan konuşmada numarası, saklanmayanda sunucunun imzaladığı turu. */
+export type Where = { conversation: string; n: number } | { turn: Turn };
+export type Shared = { id: string; url: string; created: number; key?: string };
+export const share = (body: { scope: 'answer' | 'conversation' } & ({ conversation: string; n: number } | { turns: Turn[] })) => call<Shared>('share', body);
+export const getShares = async () => (await call<{ shares: { id: string; url: string; title: string; created: number }[] }>('shares')).shares;
+export const unshare = (id: string, key?: string) => call('share/delete', { id, key });
+export const sendFeedback = async (where: Where, vote: Vote, id?: number, note?: string, withText?: boolean) =>
+  (await call<{ id: number }>('feedback', { ...where, vote, id, note, share: withText || undefined })).id;
+export const sendReport = (where: Where, reason: string, note: string) => call('report', { ...where, reason, note });
+
+// ------------------------------------------------------------ soru
+
+export type Question = { question: string; detailed: boolean; turns: Turn[]; conversation?: string };
 export type AskEvents = {
+  job: (question: string, conversation: string | null) => void;
   status: (text: string, step: boolean) => void;
   block: (i: number, count: number, block: Block) => void;
   reset: () => void;
@@ -79,10 +154,10 @@ function pause(ms: number): Promise<void> {
   });
 }
 
-/** Soruyu sorar ve cevabı akıtır. Cevap sunucuda bağlantıdan bağımsız sürer: bağlantı koparsa ya da uygulama arkaya
+/** Soruyu sorar ve cevabı akıtır; soru verilmezse süren ya da alınmamış cevabı alır (uygulama kapanmıştı), yoksa null. Cevap sunucuda bağlantıdan bağımsız sürer: bağlantı koparsa ya da uygulama arkaya
  *  geçerse son olaydan yeniden bağlanılır. Arkada geçen süre deneme sayılmaz, ilk deneme okuyucuya söylenmez. Cevabın
  *  tamamı alınınca sunucuya bildirilir (`ask/received`), o zamana kadar bellekte bekler. */
-export async function ask(question: string, detailed: boolean, turns: Turn[], on: AskEvents, signal: AbortSignal): Promise<Answer> {
+export async function ask(q: Question | null, on: AskEvents, signal: AbortSignal): Promise<Answer | null> {
   let last = 0, job: string | null = null, failures = 0, seen = Date.now();
   let link = new AbortController();
   const cut = () => link.abort();
@@ -92,18 +167,20 @@ export async function ask(question: string, detailed: boolean, turns: Turn[], on
   const received = () => { if (job) call('ask/received', { job }).catch(() => {}); };
   signal.addEventListener('abort', cut);
   try {
-    for (let first = true; ; first = false) {
+    for (let first = !!q; ; first = false) {
       try {
-        const response = first
-          ? await connect('ask', { question, length: detailed ? 'detailed' : 'short', turns })
+        const response = first && q
+          ? await connect('ask', { question: q.question, length: q.detailed ? 'detailed' : 'short', ...(q.conversation ? { conversation: q.conversation } : { turns: q.turns }) })
           : await connect(`ask/stream?from=${Math.max(last, 1)}`);
         // soru sunucuya hiç varmamış ya da cevap artık bellekte değil (servis yeniden başlamış, bir saat geçmiş)
+        if (response.status === 204 && !q && job === null) return null;
         if (response.status === 204) throw new ApiError('lost', job === null ? M.baglanti : M.kayip);
         for await (const { id, event, data } of events(response, () => { seen = Date.now(); })) {
           if (id) { last = id; failures = 0; }
           if (event === 'job') {
-            if (job === null && data.question !== question) throw new ApiError('lost', M.baglanti);   // eski bir sorunun cevabı
+            if (q && job === null && data.question !== q.question) throw new ApiError('lost', M.baglanti);   // eski bir sorunun cevabı
             job = data.id ?? '';
+            on.job(data.question, data.conversation);
           } else if (event === 'status') on.status(data.text, data.step);
           else if (event === 'block') on.block(data.i, data.count, data.block);
           else if (event === 'reset') on.reset();

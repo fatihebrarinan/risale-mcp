@@ -13,20 +13,23 @@ type Script = 'quran' | 'arabic' | 'latin';
 
 /** Yazıya göre yazı tipi, boy ve satır. Arapça satır aralığı harekeler kesilmesin diye geniştir. */
 export function useScript() {
-  const { c, scale } = useTheme();
+  const { c, scale, arScale } = useTheme();
   // `spans` verilirse: Türkçe cümlenin içinde Arapça varsa satır açılır, yoksa harekeler üst satıra değer
   return (script: Script, size = 17, spans?: Span[]): TextStyle => {
     const s = size * scale;
     const mixed = spans?.some((x) => 't' in x && x.ar);
-    if (script === 'latin') return { fontFamily: FONT.metin, fontSize: s, lineHeight: s * (mixed ? 2 : 1.6), color: c.text };
-    const big = s * (script === 'quran' ? 1.5 : 1.4);
+    if (script === 'latin') return { fontFamily: FONT.metin, fontSize: s, lineHeight: s * (mixed ? 2 * Math.max(1, arScale) : 1.6), color: c.text };
+    const big = size * arScale * (script === 'quran' ? 1.5 : 1.4);
     return { fontFamily: script === 'quran' ? FONT.kuran : FONT.arapca, fontSize: big, lineHeight: big * 1.9, color: c.text, textAlign: 'right' };
   };
 }
 
+// Arapçayla başlayan Türkçe satır ("“وليتذكر…” ile başlayan 2 parça") soldan sağa dizilsin
+const ARABIC_FIRST = /^[^\p{L}]*\p{Script=Arabic}/u;
+
 export function Ui({ children, size = 14, bold, color, style }: { children: ReactNode; size?: number; bold?: boolean; color?: string; style?: TextStyle }) {
   const { c } = useTheme();
-  return <Text style={[{ fontFamily: FONT.arayuz, fontWeight: bold ? '600' : '400', fontSize: size, lineHeight: size * 1.45, color: color ?? c.muted }, style]}>{children}</Text>;
+  return <Text style={[{ fontFamily: FONT.arayuz, fontWeight: bold ? '600' : '400', fontSize: size, lineHeight: size * 1.45, color: color ?? c.muted }, style]}>{typeof children === 'string' && ARABIC_FIRST.test(children) ? `\u200e${children}` : children}</Text>;
 }
 
 function RefMark({ n, id, open }: { n: number; id: string; open: OpenSource }) {
@@ -38,13 +41,13 @@ function RefMark({ n, id, open }: { n: number; id: string; open: OpenSource }) {
 }
 
 export function Spans({ spans, open, size = 17 }: { spans: Span[]; open: OpenSource; size?: number }) {
-  const { c, scale } = useTheme();
+  const { c, scale, arScale } = useTheme();
   return spans.map((s, i) => {
     if ('ref' in s) return <RefMark key={i} n={s.ref} id={s.id} open={open} />;
     return (
       <Text key={i} style={{
         ...(s.b && { fontWeight: '700' as const }), ...(s.i && { fontStyle: 'italic' as const }),
-        ...(s.ar && { fontFamily: FONT.arapca, fontStyle: 'normal' as const, fontSize: size * scale * 1.25 }),
+        ...(s.ar && { fontFamily: FONT.arapca, fontStyle: 'normal' as const, fontSize: size * scale * arScale * 1.25 }),
         ...((s.mark || s.code) && { backgroundColor: c.mark }),
       }}>{s.t}</Text>
     );

@@ -6379,6 +6379,19 @@ bağlanmıyor (Arapçası cümlenin içinde), paragraf olarak kalıyor. Yan yana
 buldu: art arda gelen nâşir meallerinin yalnız ilki alıntıya bağlanıyordu, kütüphanesine ulaşılamayan kaynağın etiketi
 boştu. Yerelde üç gerçek soru: kopan bağlantı kaldığı yerden sürdü, bütün kaynakların metni açıldı.
 
+**S30.6: ilk sürümün ekranları** (2026-12-23, paket 0.2.0). Eklenenler: Google (telefonun hesap seçicisi, kendi küçük
+modülümüz `modules/google-giris`, üçüncü taraf paket yok) ve e-postayla giriş, hesap açma, parola yenileme. Konuşmalar
+(açma, ad, silme), hesapsızda telefondaki son konuşma. Cevabın altında "Aradığınızı buldunuz mu?", paylaşma, bildirme.
+Ayarlar: tema, yazı ve ayrı Arapça yazı boyutu, saklama, paylaşılan bağlantılar, çıkış, hesabı silme, belgeler. Uygulama
+tümden kapanınca süren cevap açılışta sürer. Eski sürüme "Güncelleyin" kartı (`min_version`).
+Öykünücüde (Android 17, hesap ve silme akışları dahil; Android 9'da ana akışlar) yerel servisle denendi. Bulunup
+düzeltilenler: hesapsız başlayan konuşma girişten sonra devam ediyormuş gibi görünüyordu, sunucu ise öncesini almıyor (artık
+yazı kutusu yeni konuşma olacağını söyler ve öyle açılır), geçmişten açılan cevapların altında düğmeler yoktu, yeni soru
+ekranın üstüne çıkmıyordu, Arapçayla başlayan kaynak satırı ters diziliyordu, telefonun penceresi "OK" diyordu (kendi
+penceremiz). Google kitaplığı 1.1.1'de: 1.2 Expo'nun Kotlin'inden yeni. Google girişi hesap seçiciye kadar denendi, sonrası
+Google Cloud'daki Android istemcisini ister (S30.7). Derleme süreçleri açık kalıp belleği doldurdu, öykünücü kapandı:
+betik artık bitince kapatır.
+
 **S30.5: prototip** (2026-12-23; kullanıcı kendi telefonunda denedi: Arapça rahat okunuyor, kaynak sayfası güzel. Çerçeve kararı
 kesinleşti: React Native ve Expo). `uygulama/`: tek
 ekran (soru, akan cevap, devam sorusu, Özlü ve Ayrıntılı, yazı boyutu, dört hazır cevap), alttan açılan kaynak sayfası
@@ -6396,7 +6409,8 @@ söylenmez, 40 saniye sessiz bağlantı ölü sayılır, hesapsızın eskiyen an
 bağlantıyı koparan bir vekille, uygulama arkadayken biten cevap dönünce bir saniyede uyarısız geldi. Aynı zaaf
 sitede de vardı, aynı düzeltme oraya da yapıldı (kullanıcının isteği): sayfa `api/sor/alindi` ile bildirir, arkadayken
 deneme harcamaz, 20 saniyeden uzun arkada kalınca bağlantıyı yeniler. Tarayıcıda aynı vekille: cevap kaybolduktan sonra
-sayfaya dönünce ve sayfa yenilenince yarım saniyeden kısa sürede geldi, bir daha gösterilmedi.
+sayfaya dönünce ve sayfa yenilenince yarım saniyeden kısa sürede geldi, bir daha gösterilmedi. Yayında `1ecc6c8` (`yayin.sh risale-kod`, 98 çağrıda
+fark yok).
 
 **S29: sabah kullanım raporu** (2026-12-17; yayında `f5357a0`, `yayin.sh risale-kod tefsir-kod klasik-kod`, araç
 çıktısında fark yok). Kullanıcı Âyinedâr'ın kullanımını her seferinde sormadan görmek istedi (kullanıcının kararı:
