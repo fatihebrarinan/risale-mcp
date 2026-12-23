@@ -506,6 +506,36 @@ def test_stream_retry_after_dropped_connection(library):
     assert events[-1][0] == "done" and ("status", {"text": "Bağlantı yenileniyor…"}) in events
 
 
+class BrokenStreamClient(FakeClient):
+    """B24.1: akış başladıktan sonra kopar: SDK bunu kendi hatasına çevirmez, `httpx2.ReadError` gelir."""
+    failed = False
+
+    def stream(self, **params):
+        inner = super().stream(**params) if self.failed else None
+        client = self
+
+        class Broken:
+            async def __aenter__(self):
+                return self
+
+            async def __aexit__(self, *exc):
+                return False
+
+            async def __aiter__(self):
+                import httpx2
+                client.failed = True
+                raise httpx2.ReadError("")
+                yield
+        return inner or Broken()
+
+
+@needs_db
+def test_stream_retry_after_read_error(library):
+    pytest.importorskip("httpx2")
+    events = run(sohbet.Chat(library, BrokenStreamClient([reply(text_block("Cevap."))])), "soru")
+    assert events[-1][0] == "done" and ("status", {"text": "Bağlantı yenileniyor…"}) in events
+
+
 def test_bare_ids_are_problems_and_dropped():
     text = ('Temsil başta verilir (sozler/1/c016). Nefse hitap eder (c033), çöl (c034–c036) diye.\n\n'
             '> "söz" [[sozler/1/c040]]')

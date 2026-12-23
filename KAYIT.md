@@ -6783,6 +6783,18 @@ talimatına künyenin iki cümlesi, C5, C6). Beklenmeyen farklar kullanıcıya g
 betiği düşürüyordu, düzeltildi (de6c8db). Kişisel profil B16'nın klasik kimlik değişiklikleriyle kuruldu
 (`--accept-id-changes`). Kalıp kuralı ertelendi (PLANLAR › E7).
 
+**B24 Sohbette iki kusur** (2026-12-23; A7'nin ilk hesabında görüldü, kod `sohbet.py`, testler `test_sohbet.py` ve
+`test_kutuphaneler.py`).
+- **B24.1 Kopan bağlantı:** SDK akış ortasında kopan bağlantıyı kendi hatasına çevirmiyor, `httpx2.ReadError` geliyor.
+  `_connection_error` yalnız SDK'nın hatalarını tanıdığı için tur yeniden denenmiyordu, okuyucu "Bir hata oldu" görüyordu
+  (11 Aralık denemelerinde 208 cevabın 5'i, canlıdaki sıklığına bakılmadı). Artık tur bir kez yeniden sorulur.
+- **B24.2 Başka eserin sözü:** düz yazıdaki Arapça sözün işareti sözün hemen ardında değil cümlenin sonundaysa söz hiç
+  denetlenmiyordu. G1'de Beyzâvî'nin "ولا كرسي في الحقيقة، ولا قاعد" sözü Râzî'nin numarasını taşıdı (söz Râzî'de yok,
+  `beyzavi/2/255/c011`'de). `_quotes_of_other_works`: araçların gösterdiği metinlerde söz işaretin eserinde yoksa ve tek bir
+  başka eserde aynen varsa, işaretin eserinde de tam ifade aranıp bulunmazsa, o yerin kendi işareti sözün ardına konur
+  (sayısı `checks.other_work`). Kayıtlı 476 cevapta ağ olmadan denendi: iki yere dokunuyor, biri bu hata, öbürü eserin kendi
+  aramasıyla elenecek türden. Yani seyrek bir kusur. Düzeltme numarayı doğrular, cümledeki "Râzî der ki"yi değiştirmez.
+
 **B23 Altyapı temizliği** (2026-12-23; kullanıcının isteği: "A7'den önce altyapımızda gereksiz ve olmasa da olur şeyler
 var mı"). Envanter: canlı servisler ve kurulum dışında kalan kod 50 bin satırın 3.300'ü, çoğu ölçü aracı. Yani silinince
 rahatlatacak büyük bir fazlalık yok, yük bitmiş işlerin gündemde yer tutması.

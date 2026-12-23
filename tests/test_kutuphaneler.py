@@ -522,3 +522,32 @@ def test_foreign_cite_gets_the_answer_language_before_it_is_verified():
     checked = sohbet.check(FakeChecker(), text, foreign=foreign)
     assert seen and set(seen) == {"en"}
     assert any("(en)" in (s.get("cite_as") or "") for s in checked.sources)
+
+
+def test_arabic_words_of_another_work_take_their_own_mark():
+    """B24.2: işaret cümlenin sonundayken araya konan söz denetlenmiyordu; Beyzâvî'nin sözü Râzî'nin numarasını aldı."""
+    words = "ولا كرسي في الحقيقة ولا قاعد"
+    calls = [("search_all", {}, json.dumps({"Tafsir": {"results": [
+                 {"id": "tefsir:beyzavi/2/255/c011", "text": f"وما قدروا الله حق قدره {words}."}]}}), False),
+             ("tefsir_get_passage", {}, json.dumps({"sentences": [
+                 {"id": "razi/2/255/p083", "text": "والقول الرابع ما اختاره القفال"}]}), False)]
+    seen = sohbet.seen_texts(calls)
+    assert set(seen) == {"tefsir:beyzavi/2/255/c011", "tefsir:razi/2/255/p083"}
+    line = f'Râzî Kaffâl\'ın yolunu verir: "{words}" — ne kürsî ne oturan vardır ([[tefsir:razi/2/255/p083]]).'
+    asked = []
+
+    def tool(found, error=False):
+        def call(library, name, args):
+            asked.append((library, name, args["work"]))
+            return json.dumps({"results": found}), error
+        return call
+    moved, count = sohbet._quotes_of_other_works(line, seen, tool([]))
+    assert count == 1 and f'"{words}" [[tefsir:beyzavi/2/255/c011]] — ne' in moved and moved.endswith("p083]]).")
+    assert asked == [("tefsir", "search", "razi")]
+    # işaretin eserinde de varsa, eser sorulamadıysa, söz iki başka eserde geçiyorsa, işaret sözün ardındaysa: dokunulmaz
+    assert sohbet._quotes_of_other_works(line, seen, tool([{"id": "razi/1"}])) == (line, 0)
+    assert sohbet._quotes_of_other_works(line, seen, tool([], error=True)) == (line, 0)
+    both = {**seen, "tefsir:ebussuud/2/255/p001": seen["tefsir:beyzavi/2/255/c011"]}
+    assert sohbet._quotes_of_other_works(line, both, tool([])) == (line, 0)
+    beside = f'Râzî: "{words}" [[tefsir:razi/2/255/p083]].'
+    assert sohbet._quotes_of_other_works(beside, seen, tool([])) == (beside, 0)

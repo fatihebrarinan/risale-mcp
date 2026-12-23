@@ -671,7 +671,7 @@ def _quote_text(text: str) -> str | None:
 
 def check(checker, text: str, read: frozenset[str] | set[str] = frozenset(), foreign=None,
           foreign_read: frozenset[str] | set[str] = frozenset(), question: str = "", foreign_tool=None,
-          own_prose: bool = False) -> Checked:
+          own_prose: bool = False, seen: dict[str, str] | None = None) -> Checked:
     """İşaretleri denetler, düzeltir ve numaralar (S12.9: düzeltmeyi sunucu yapar). Her işaret ayrı denetlenir:
 
     - tutan işaret kalır;
@@ -703,6 +703,7 @@ def check(checker, text: str, read: frozenset[str] | set[str] = frozenset(), for
         if foreign_read:
             text = _prefix_marks(checker, text, foreign_read)  # B16 Tur 7
         text = _foreign_quote_fixes(text)                      # S14.4
+    text, elsewhere = _quotes_of_other_works(text, seen or {}, foreign_tool)      # B24.2
     text, unmarked = unmarked_quotes(checker, text, read,
                                      L(UNMARKED_NOTE_LIBRARIES, UNMARKED_NOTE_LIBRARIES_EN) if foreign is not None
                                      else L(UNMARKED_NOTE, UNMARKED_NOTE_EN), question,
@@ -711,7 +712,7 @@ def check(checker, text: str, read: frozenset[str] | set[str] = frozenset(), for
     problems = [{"id": leak, "problem": "An id or sentence number written in the prose: the reader must not see ids. "
                  "Put an id only inside [[ ]] right after the words it supports, or drop it."} for leak in leaks]
     counts = {"fixed": 0, "repaired": 0, "unverified": 0, "dropped": 0, "leaks": len(leaks), **unmarked,
-              **({"cyrillic": cyrillic} if cyrillic else {})}
+              **({"cyrillic": cyrillic} if cyrillic else {}), **({"other_work": elsewhere} if elsewhere else {})}
     found = [(_risale_id(ident), quote, span) for ident, quote, span in marks(text)]
     if foreign is not None and foreign_read:
         found = [(_prefix_foreign(checker, ident, foreign_read), quote, span) for ident, quote, span in found]
@@ -1679,6 +1680,70 @@ def _foreign_quote_fixes(text: str) -> str:
     return "\n".join(out)
 
 
+def _work_of(ident: str) -> str:
+    """`tefsir:razi/2/255/p083` -> `tefsir:razi`"""
+    return ident.split("/", 1)[0]
+
+
+def _quotes_of_other_works(text: str, seen: dict[str, str], tool=None) -> tuple[str, int]:
+    """B24.2 (2026-12-23): düz yazıdaki Arapça sözün işareti sözün hemen ardında değil cümlenin sonundaysa söz hiç
+    denetlenmiyordu. Model Râzî'yi anlatırken Beyzâvî'nin "ولا كرسي في الحقيقة، ولا قاعد" sözünü araya koydu, söz Râzî'nin
+    numarasını taşıdı. Araçların gösterdiği metinlerde (`seen`: `seen_texts`) söz işaretin eserinde yoksa ve tek bir
+    başka eserde aynen varsa o yerin işareti sözün hemen ardına konur. İşaretin eserinde görülmemiş ama var olabilir:
+    önce o eserde tam ifade aranır, aranamazsa dokunulmaz. Kur'ân'ın sözüne ve çok eserde geçene dokunulmaz.
+    (yeni metin, sayı)"""
+    if not seen or tool is None:
+        return text, 0
+    lines, count = text.split("\n"), 0
+    for i, line in enumerate(lines):
+        if line.lstrip().startswith(">") or TRANSLATION_LINE.match(line) or not FOREIGN_MARK.search(line):
+            continue
+        out, last = [], 0
+        for m in _unmarked_quotes_in(line):
+            quote = m.group(2)
+            words = search_words(quote)
+            if (MARKED_AFTER.match(line, m.end()) or not ARABIC.search(quote) or len(words) < UNMARKED_WORDS
+                    or re.search(r"…|\.\.\.", quote)):
+                continue
+            after = AFTER_SENTENCE_MARK.match(line, m.end()) or LATER_IN_SENTENCE_MARK.match(line, m.end())
+            if not after:
+                continue
+            marked = _mark_run(line, after)
+            works = {_work_of(mark) for mark in marked}
+            if not all(_foreign(mark) for mark in marked):
+                continue
+            key = f" {' '.join(words)} "
+            homes = [ident for ident, body in seen.items() if key in body]
+            if not homes or any(_work_of(h) in works for h in homes) or len({_work_of(h) for h in homes}) != 1:
+                continue
+            if _verse_words(quote) or any(_in_work(tool, work, words) is not False for work in works):
+                continue
+            out.append(line[last:m.end()] + f" [[{homes[0]}]]")
+            last = m.end()
+            count += 1
+        lines[i] = "".join(out) + line[last:]
+    return "\n".join(lines), count
+
+
+def _verse_words(quote: str) -> bool:
+    from risale_mcp.quran import pieces
+    q = _quran()
+    parts = pieces(quote)
+    return bool(q and parts and all(q.find(p) for p in parts))
+
+
+def _in_work(tool, work: str, words: list[str]) -> bool | None:
+    """Söz öbür kütüphanenin eserinde aynen geçiyor mu; sorulamadıysa None."""
+    kutuphane, _, slug = work.partition(":")
+    hadis = kutuphane == "hadis"
+    try:
+        body, error = tool(kutuphane, "search_hadith" if hadis else "search",
+                           {"query": '"' + " ".join(words) + '"', "limit": 1, "book" if hadis else "work": slug})
+        return None if error else bool(json.loads(body).get("results"))
+    except Exception:
+        return None
+
+
 def _marks_before_translation(text: str) -> str:
     """S13.17: alıntı bloğunun ardından modelin tercüme satırı gelir; model işareti tercümenin sonuna ya da altındaki
     satıra yazınca işaret alıntıya değil tercümeye bağlanıyordu (alıntı denetlenmiyordu). Böyle işaretler bloğun son
@@ -2352,11 +2417,20 @@ CHECKING = ("Alıntılar eserlerle denetleniyor, Kaynaklar hazırlanıyor…", "
 # ---------------------------------------------------------------- sohbet
 
 def _connection_error(error: Exception) -> bool:
+    """Kopan bağlantı mı. SDK yalnız isteği açarken HTTP kütüphanesinin hatasını kendi hatasına çevirir, akış ortasında
+    kopan bağlantı `httpx2.ReadError` olarak gelir: tanınmıyordu, okuyucu boş cevap görüyordu (B24.1, 2026-12-23)."""
+    kinds: tuple = ()
     try:
         import anthropic
-        return isinstance(error, (anthropic.APIConnectionError, anthropic.APITimeoutError))
+        kinds += (anthropic.APIConnectionError, anthropic.APITimeoutError)
     except ImportError:
-        return False
+        pass
+    try:
+        import httpx2
+        kinds += (httpx2.TransportError,)
+    except ImportError:
+        pass
+    return isinstance(error, kinds)
 
 
 class Refusal(Exception):
@@ -2758,7 +2832,8 @@ class Chat:
             began = time.monotonic()
             checked = await asyncio.to_thread(check, self.checker, text, read_ids(tally.calls),
                                               foreign if chosen else None, foreign_seen_ids(tally.calls), question,
-                                              foreign_tool if chosen else None, self.settings.light)
+                                              foreign_tool if chosen else None, self.settings.light,
+                                              seen_texts(tally.calls) if chosen else None)
             tally.check_seconds += time.monotonic() - began
             if (self.settings.model_fix and checked.problems and not corrected and tally.rounds < MAX_ROUNDS):
                 corrected = True
@@ -3286,6 +3361,38 @@ def foreign_read_ids(calls: list) -> set[str]:
         if place := (args or {}).get("section"):         # okunan bölümün kendisi
             out.add(f"{head}:{place}")
     return out
+
+
+def seen_texts(calls: list) -> dict[str, str]:
+    """B24.2: öbür kütüphanelerin araçlarının (arama dahil) gösterdiği metinler: `tefsir:razi/2/255/p083` -> kelimeleri,
+    arama biçiminde ve iki yanı boşluklu."""
+    out: dict[str, str] = {}
+
+    def walk(node, head: str) -> None:
+        if isinstance(node, list):
+            for x in node:
+                walk(x, head)
+        elif isinstance(node, dict):
+            ident, body = node.get("id"), node.get("text") or node.get("matn")
+            if isinstance(ident, str) and isinstance(body, str) and "/" in ident:
+                ident = ident if ident.partition(":")[0] in ("tefsir", "hadis", "klasik") else head and f"{head}:{ident}"
+                if ident:
+                    out[ident] = out.get(ident, "") + f" {' '.join(search_words(body))} "
+            for x in node.values():
+                if isinstance(x, (list, dict)):
+                    walk(x, head)
+
+    for name, _, result, error in calls:
+        if error:
+            continue
+        head = name.partition("_")[0]
+        try:
+            walk(json.loads(result or ""), head if head in ("tefsir", "hadis", "klasik") else "")
+        except ValueError:
+            continue
+    return out
+
+
 _RESULT_ID = re.compile(r'"id"\s*:\s*"([^"]+/[cp]\d{3,}(?:/[hs]\d+/c\d{3})?)"')
 
 
