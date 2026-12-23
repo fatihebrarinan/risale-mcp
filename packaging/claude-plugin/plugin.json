@@ -1,7 +1,7 @@
 {
   "name": "risale-library",
   "displayName": "Âyinedâr",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Answer from the complete works of Bediüzzaman Said Nursî, the Qur'an, nineteen hadith collections, fifteen tafsirs and twenty-six classical works of the Islamic sciences, with every quotation tied to a cited passage. Bundles four read-only libraries and the skills that teach Claude how to search, read, quote and cite them.",
   "author": {
     "name": "Âyinedâr",

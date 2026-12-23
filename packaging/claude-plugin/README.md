@@ -30,7 +30,7 @@ The plugin holds no texts: it holds the addresses of the four connectors and ins
 
 ## Using it
 
-Open the plugin's Connectors tab and connect the libraries you want, the Risale-i Nur Library at least. The skills work with whichever connectors are connected. Each library can also be used on its own: see [the guide](https://connect.ayinedar.org/en/claude.html).
+The four libraries come with the plugin; its page shows which ones are connected. Keep the ones you want, the Risale-i Nur Library at least. The skills work with whichever connectors are connected. Each library can also be used on its own: see [the guide](https://connect.ayinedar.org/en/claude.html).
 
 ## Data and privacy
 

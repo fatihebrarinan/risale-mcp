@@ -4,7 +4,7 @@
 Kaynaklar `packaging/claude-plugin/`'dedir; ana skill (`risale-library`) `packaging/claude-plugin/instructions.md`'den
 üretilir. Bu dosya 2026-12-03'e kadar sitenin proje talimatıydı (`site/en/instructions.md`); kullanıcının kararıyla
 (2026-12-03) ayrıldı: sitenin talimatı değişince yayımlanmış eklenti değişmez (yeni sürüm yeniden taranır). Eklentiye
-geçmesi istenen talimat değişikliği bu dosyaya elle taşınır. Simge `src/risale_mcp/static/icon.png`.
+geçmesi istenen talimat değişikliği bu dosyaya elle taşınır. Simge `site-ayinedar/icon-512.png`.
 
     python3 scripts/claude-plugin.py build [--out DİZİN]   # deponun çalışma kopyasına yazar (.git'e dokunmaz)
     python3 scripts/claude-plugin.py check [--out DİZİN]   # çalışma kopyası kaynaklarla aynı mı (çıkış kodu 1: değil)
@@ -36,7 +36,7 @@ SRC = ROOT / "packaging" / "claude-plugin"
 DEFAULT_OUT = ROOT.parent / "risale-library-plugin"
 ZIP_DIR = ROOT / "data" / "interim" / "claude-plugin"
 INSTRUCTIONS = SRC / "instructions.md"
-ICON = ROOT / "src" / "risale_mcp" / "static" / "icon.png"
+ICON = ROOT / "site-ayinedar" / "icon-512.png"          # Âyinedâr logosu (S28); bağdaştırıcılarınki ayrı
 
 # Proje talimatı "bu projede" ve "eklediyseniz" diye yazılmış; eklentide dört bağdaştırıcı hep birliktedir.
 # Her değişiklik tam olarak bir kez geçmeli: talimat değişirse betik durur, bu liste elle güncellenir.
