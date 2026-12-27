@@ -10,6 +10,8 @@ gelir. Gündemden çıkan yön kararları "Yönün eski kararları"nda, fikirler
 Biten her iş aynı değişiklikte buraya tek satır iner, en yeni üstte; ayrıntısı aşağıda ("Kimlikli işler")
 ya da belgesindedir. 2026-12-14'e kadar `PLANLAR.md`'nin "Biten" bölümüydü (kullanıcının kararı).
 
+- B25 Tercüme ("Türkçesi") OpenRouter'dan, Anthropic anahtarı canlıda kullanılmıyor (2026-12-27, yayında `26f15cc`).
+- B24 Sohbette iki kusur: kopan bağlantı yeniden denenir, başka eserin sözü kendi numarasını alır (yayında 2026-12-27, `26f15cc`).
 - Yönerge dosyalarının denetimi (`/doctor prompt-audit`, 2026-12-23): `CLAUDE.md`, yayın skill'i ve bellek düzeltildi. Her aşamada
   durma kuralı kalktı, onay yalnız adı geçen işlerde istenir (`CLAUDE.md` › Çalışma kuralları, kullanıcının onayı).
 - B23 A7'den önce altyapı temizliği (2026-12-23): kapalı denemeler ve hesaplı giriş (OAuth) silindi, taslak hattı `scripts/taslak/`'a
@@ -6795,7 +6797,8 @@ soru seti ve kullanıcının eski cevapları `data/interim/a7/` (kişisel, git'e
   (`[[a, b]]`) okuyucuya "[[klasik:, klasik:]]" sızıyor (taranan 536 kayıtlı cevapta 1). Hiçbiri düzeltilmedi: A7 yalnız ölçer.
 - Cevapların tamamı böyle denetlenmedi, yalnız göze çarpan iddialara bakıldı.
 
-**B25 Tercüme OpenRouter'dan** (2026-12-27). Sunucudaki Anthropic anahtarı 401 veriyor. Kayıtta 17–18 Aralık'ta da "kredi yetersiz"
+**B25 Tercüme OpenRouter'dan** (2026-12-27, yayında `26f15cc`, `risale-kod` ve `site`, araç çıktısında fark yok, canlıda bir cümle
+çevrildi: 4,2 sn). `.env`'deki ölü `ANTHROPIC_API_KEY` satırı duruyor, kullanıcı silebilir. Sunucudaki Anthropic anahtarı 401 veriyor. Kayıtta 17–18 Aralık'ta da "kredi yetersiz"
 hataları var. Tercümenin kullanımı çok az: 30 Kasım'dan beri 36 istek, 71 cümle, toplam ≈0,02 $.
 - `saglayici.py`: `or-haiku` = `anthropic/claude-haiku-5.5`, yalnız metni saklamayan uçlar (`zdr`): Google Vertex, yedeği Amazon
   Bedrock. Liste fiyatı Anthropic'inkiyle aynı, üstüne %5,5 kredi komisyonu. `OpenRouterClient` akışsız çağrıyı da taşır.
