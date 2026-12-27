@@ -53,7 +53,7 @@ durur, `KAYIT.md`'deki geçmiş onlarla okunur.
 | **D** | Deneme ve araştırma |
 | **B** | Bakım: kontrol ve küçük açıklar |
 
-Son verilen kimlikler: E10, S30, A7, D18, B25 (yeni iş bir sonrakini alır).
+Son verilen kimlikler: E10, S31, A7, D18, B25 (yeni iş bir sonrakini alır).
 
 ## Sıradaki
 
@@ -69,8 +69,7 @@ Haber ve kararlar ilgili işin maddesine ya da "Bekleyen"e yazılır. `tests/tes
 - **Kullanıcıdan beklenen:** A7: `data/interim/sohbet/a7-okuma.html` okunur (iyi, zayıf, başarısız ve sebebi). Eklentiler: Claude'da Hadis'in ad değişikliği ("Hadith Library") kabul edilince haber: **dört listelemenin
   metni ve adresleri o gün topluca** girilir, sitedeki Hadis adı değişir (kullanıcının kararı, 2026-12-23).
   Instagram profil resmi hesaba yüklenir (`packaging/sosyal/profil-1080.png`, S28.6).
-  S30: testçilerin görüşleri not edilir, sayı 12'nin altına düşmesin diye birkaç yedek davet. iOS (S30.10): Apple Developer başvurusu, iPhone'lu denemeci, Google girişsiz ilk sürüm
-  kararı.
+  S30: testçilerin görüşleri not edilir, sayı 12'nin altına düşmesin diye birkaç yedek davet. S31: Apple Developer başvurusu, Expo hesabı, iPhone'lu denemeci.
 - **Tarihli hatırlatmalar:** 2027-01-06 Hadis'in adı hâlâ onaylanmadıysa Claude'daki öbür üç listeleme beklemeden güncellenir (öneri).
   2026-12-30 testçi sayısına bakılır, testçilere haftanın küçük görevi. 2027-01-10
   üretim erişimi başvurusu (12 kişi 2026-12-27'de tamamlandı, 14 gün; S30.8).
@@ -79,7 +78,8 @@ Haber ve kararlar ilgili işin maddesine ya da "Bekleyen"e yazılır. `tests/tes
 | Sıra | Kimlik | İş | Eski adı |
 |---:|---|---|---|
 | 1 | S30 | Telefon uygulaması (Play Store): gerçek, yerel bir uygulama, API yapılı cevap biçimiyle | |
-| 2 | A7 | Ölçme: hangi cevap zayıf, neden | |
+| 2 | S31 | iPhone uygulaması (App Store): önce TestFlight, Google ve Apple ile giriş | |
+| 3 | A7 | Ölçme: hangi cevap zayıf, neden | |
 
 **S30. Telefon uygulaması (Play Store)** (kullanıcının kararı, 2026-12-18: önce "Sonra"nın başına yazıldı, aynı gün
 A7'nin önüne alındı: kullanıcılar uygulamaya hemen alışmaya başlasın, kullanıcı sayısı artsın, arka planda Âyinedâr
@@ -136,11 +136,17 @@ kesinleşti: Âyinedâr). Gizlilik sayfaları uygulamaya göre güncellenir.
 - S30.9 **İngilizce arayüz** (kullanıcının kararı, 2026-12-23: "sonra"dan öne alındı, herkese açılmadan önce mağazanın varsayılan
   dili İngilizce olsun diye). Yapıldı, sürüm 0.4.0: dil telefondan (Türkçe değilse İngilizce), Ayarlar'dan değişir. Sunucu
   tarafı yayında. Kalan: mağazaya İngilizce sayfa, açılıştan önce varsayılan dilin çevrilmesi. Ayrıntı `KAYIT.md` › S30.9.
-- S30.10 **iOS** (2026-12-27; kullanıcı istiyor, en az 10 talep var). Plan `docs/s30-ios.md`: Apple Developer başvurusu (yıllık
-  99 $, Türkiye'den başvuruda takılanlar çok, önce o), uygulamada yazı tipleri, kopyalama bildirimi, yapay zekâ izni ekranı, bulutta
-  derleme, önce TestFlight. Öneri: ilk iPhone sürümünde Google girişi olmasın, Apple ile giriş şartı doğmaz.
+- S30.10 iOS ayrı iş oldu: S31.
 - **Büyüklük:** A7'den küçük ama birkaç haftalık iş (uygulama, giriş, sürümlü API, hesap silme ve bildirme, gizlilik
   sayfaları, veri güvenliği formu, mağaza süreci).
+
+**S31. iPhone uygulaması (App Store)** (2026-12-27, kullanıcının isteği: talep çok, en az 10 kullanıcı hazır). Plan
+`docs/s31-ios.md`. Google girişi iPhone'da da olur, kural 4.8 için yanına Apple ile giriş gelir (kullanıcının kararı, 2026-12-27).
+- S31.1 **Apple Developer başvurusu** (kullanıcıda; Apple hesabı da yeni açılacak, Türkiye'den takılanlar çok).
+- S31.2 **Uygulamanın iPhone'a hazırlanması:** yazı tipleri, kopyalama bildirimi, yapay zekâ izni ekranı, derleme ayarı.
+- S31.3 **Giriş:** Google'ın iPhone karşılığı, Apple ile giriş (uygulama ve sunucu, hesap silinince belirtecin iptali).
+- S31.4 **İlk derleme ve TestFlight** (hesap açılınca, Expo'nun bulutunda), gerçek iPhone'da deneme.
+- S31.5 **App Store:** metin, görseller, formlar, inceleme.
 
 **A7. Ölçme: hangi cevap zayıf, neden** (kullanıcının kararı, 2026-12-23: eski A7 tek başlıkta beş ayrı işti, ayrıldı. Aşamalar,
 ölçütleri ve eski A7.x parçalarının yeri `docs/a7-asamalar.md`, fikir deposu `docs/a7-kaynak-havuzu-plani.md`.)

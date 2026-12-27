@@ -1,4 +1,4 @@
-# S30.10: App Store (iPhone)
+# S31: App Store (iPhone)
 
 2026-12-27'de yazıldı. Kaynağı uygulamanın kodu ve Apple'ın o gün okunan sayfaları (başvuru, inceleme kuralları, TestFlight, hesap
 silme, tacir beyanı). Öneri olan yerler öneri diye yazılıdır, karar kullanıcınındır.
