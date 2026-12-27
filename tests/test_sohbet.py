@@ -125,6 +125,20 @@ def test_openrouter_cost_and_request():
     assert seen["extra_body"]["provider"]["allow_fallbacks"] is False      # tek uçta yedeğe düşmez
 
 
+def test_translation_through_openrouter():
+    """B25: tercümenin modeli OpenRouter'daki Haiku'dur, akışsız çağrı da metni saklamayan uçlarla sınırlıdır; hizmetin
+    kullandığı iki model de gizlilik sayfalarının saydığı OpenRouter'dadır (Anthropic anahtarı gerekmez)."""
+    from risale_mcp import saglayici, tercume
+    seen = {}
+    client = saglayici.OpenRouterClient(NS(messages=NS(stream=None, create=lambda **params: seen.update(params) or "ok")))
+    assert client.messages.create(model=tercume.MODEL, max_tokens=10, messages=[]) == "ok"
+    assert seen["model"] == "anthropic/claude-haiku-5.5"
+    prefs = seen["extra_body"]["provider"]
+    assert prefs["zdr"] and prefs["only"] == ["google-vertex/global", "amazon-bedrock"]
+    assert {saglayici.provider(m) for m in (sohbet.MODEL, tercume.MODEL)} == {"openrouter"}
+    assert tercume.MODEL in sohbet.PRICES
+
+
 # ------------------------------------------------------------ sahte istemciyle döngü
 
 def text_block(text):

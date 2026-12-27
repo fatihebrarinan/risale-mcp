@@ -105,10 +105,10 @@ is deleted after <strong>90 days</strong>.</p>
 <h2>Translation of the source text</h2>
 <p>When you press "Translate" in the Sources panel ("Türkçesi" on the Turkish page, where only Arabic sentences are
 translated), the ids of the sentences you chose go to the server, which takes
-their text from its own library and sends it to <a href="https://www.anthropic.com/legal/privacy">Anthropic</a>
-(Claude API, United States) for translation into the page's language. Anthropic processes it under its
-<a href="https://www.anthropic.com/legal/commercial-terms">commercial terms</a>, under which data sent through the API
-is not used to train its models. You do not type or send any text. The
+their text from its own library and sends it to <a href="https://openrouter.ai/privacy">OpenRouter</a> (United States)
+for translation into the page's language. OpenRouter passes the request to Google Cloud, which runs the model that
+translates (Claude), or to Amazon Web Services if Google Cloud does not respond. These requests are also sent with the
+"zero data retention" option described above. You do not type or send any text, and nothing about your account is sent. The
 translation is stored without any link to a person and shown to everyone who asks for the same sentence; who asked
 for which sentence is not stored. The usage log records only the time, your account (or, without an account, that
 day's random id), how many sentences were translated and the cost: this serves the daily translation allowance and is
@@ -177,7 +177,7 @@ how questions are answered, the usage log and share links applies to the app too
 
 <h2>Sharing</h2>
 <p>Data is not sold and not used for advertising or profiling. What a share link shows is what you chose to share
-(above). It is shared with no one other than OpenRouter, DeepInfra, Pareto Inference, Anthropic, Scaleway,
+(above). It is shared with no one other than OpenRouter, DeepInfra, Pareto Inference, Google Cloud, Amazon Web Services, Scaleway,
 Voyage AI and (if you sign in with Google) Google as described above; each receives only what is said there.</p>
 
 <h2>Hosting</h2>

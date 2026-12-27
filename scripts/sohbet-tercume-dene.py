@@ -1,7 +1,7 @@
 """S21.2: Kaynaklar panelindeki "Türkçesi"ni başsız tarayıcıda dener (hesapsız okuyucu, örnek konuşma).
 
 Yerel sunucu açık olmalı, genel sayfa ve öbür kütüphaneler süreç içinde (veritabanları bu makinede), `.env`'de
-`ANTHROPIC_API_KEY` (bir iki tercüme, ≈1–2 sent; önbellekteyse hiç):
+`OPENROUTER_API_KEY` (bir iki tercüme, ≈1–2 sent; önbellekteyse hiç):
 
     SOHBET_GENEL=1 uv run --extra sohbet python -m risale_mcp.sohbet serve --dev --port 8011
     uv run --no-project --with playwright python scripts/sohbet-tercume-dene.py [--url http://127.0.0.1:8011/sohbet/]

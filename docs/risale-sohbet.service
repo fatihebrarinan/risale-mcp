@@ -6,7 +6,7 @@ Wants=network-online.target
 [Service]
 User=risale
 WorkingDirectory=/home/risale/risale-mcp
-# .env: ANTHROPIC_API_KEY, SCW_SECRET_KEY, SCW_PROJECT_ID, VOYAGE_API_KEY, SOHBET_SINIRSIZ (env.py okur); bağımlılık `uv sync --extra sohbet`
+# .env: OPENROUTER_API_KEY, SCW_SECRET_KEY, SCW_PROJECT_ID, VOYAGE_API_KEY, SOHBET_SINIRSIZ (env.py okur); bağımlılık `uv sync --extra sohbet`
 # S13.15.4: adres ve ad (sohbet_hesap.Config; koddaki varsayılan yerel geliştirmenin /sohbet/ düzenidir)
 Environment=SOHBET_PREFIX=/
 Environment=SOHBET_SITE=https://chat.ayinedar.org

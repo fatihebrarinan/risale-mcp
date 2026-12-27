@@ -205,7 +205,9 @@ def test_policy_pages_are_public(tmp_path):
         if path != "hakkinda":
             assert "risalemcp.com/sohbet/" in r.text, path
     assert 'href="/sohbet/en/privacy"' in web.get("/sohbet/gizlilik").text
-    assert "Anthropic" in web.get("/sohbet/en/privacy").text
+    for path in ("gizlilik", "en/privacy"):      # B25: tercüme OpenRouter'dan, sayfalar yeni sağlayıcıları sayar
+        text = web.get(f"/sohbet/{path}").text
+        assert "Anthropic" not in text and "OpenRouter" in text and "Google Cloud" in text, path
     # S30.7: Google Play hesap silmenin web adresini ister; mağaza formu bu çapalara bağlanır
     assert 'id="veri-silme"' in web.get("/sohbet/gizlilik").text            # S30.7: Play'in "veri silme URL'si"
     assert 'id="delete-data"' in web.get("/sohbet/en/privacy").text

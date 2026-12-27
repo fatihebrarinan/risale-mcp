@@ -87,7 +87,7 @@ Kurallar:
 - Dil: Python 3.11+; ortam ve bağımlılıklar `uv`.
 - HTTP: standart kütüphane (`urllib`), `sources/http.py` içindeki nazik istemci (istekler arası bekleme, yeniden deneme).
 - Veritabanı: SQLite + FTS5 (kelime araması). Anlamsal arama: Voyage `voyage-context-4` vektörleri ayrı dosyada, benzerlik numpy ile.
-- API anahtarları proje klasöründeki `.env`'de (`VOYAGE_API_KEY`, `OPENAI_API_KEY`, sohbetinkiler: `OPENROUTER_API_KEY`, `ANTHROPIC_API_KEY`; git'e eklenmez, `env.py` okur); yalnız sunucuda geçerli satırlar git dışı `.env.sunucu`'da. Her şey internet sunucusuna taşınacakmış gibi tasarlanır: sunucuda yalnızca numpy, sağlayıcı SDK'sı yok (sohbet hariç).
+- API anahtarları proje klasöründeki `.env`'de (`VOYAGE_API_KEY`, `OPENAI_API_KEY`, sohbetinki: `OPENROUTER_API_KEY`; git'e eklenmez, `env.py` okur); yalnız sunucuda geçerli satırlar git dışı `.env.sunucu`'da. Her şey internet sunucusuna taşınacakmış gibi tasarlanır: sunucuda yalnızca numpy, sağlayıcı SDK'sı yok (sohbet hariç).
 - MCP: resmi Python SDK'sı (`mcp` paketi). `@modelcontextprotocol/sdk` TypeScript paketidir, kullanmıyoruz.
 - Test: `pytest` + MCP Inspector + Claude Code'a `claude mcp add` ile bağlayarak elle deneme.
 - Platform: Linux Mint. PDF: PyMuPDF yalnız kullanıcının PDF'leri ve Elmalılı için.

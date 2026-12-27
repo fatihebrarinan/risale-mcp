@@ -6795,6 +6795,16 @@ soru seti ve kullanıcının eski cevapları `data/interim/a7/` (kişisel, git'e
   (`[[a, b]]`) okuyucuya "[[klasik:, klasik:]]" sızıyor (taranan 536 kayıtlı cevapta 1). Hiçbiri düzeltilmedi: A7 yalnız ölçer.
 - Cevapların tamamı böyle denetlenmedi, yalnız göze çarpan iddialara bakıldı.
 
+**B25 Tercüme OpenRouter'dan** (2026-12-27). Sunucudaki Anthropic anahtarı 401 veriyor. Kayıtta 17–18 Aralık'ta da "kredi yetersiz"
+hataları var. Tercümenin kullanımı çok az: 30 Kasım'dan beri 36 istek, 71 cümle, toplam ≈0,02 $.
+- `saglayici.py`: `or-haiku` = `anthropic/claude-haiku-5.5`, yalnız metni saklamayan uçlar (`zdr`): Google Vertex, yedeği Amazon
+  Bedrock. Liste fiyatı Anthropic'inkiyle aynı, üstüne %5,5 kredi komisyonu. `OpenRouterClient` akışsız çağrıyı da taşır.
+- Deneme: ölçü setinden 3 parça iki uçta da çevrildi (2–12,5 sn, istek başına 0,0003–0,0015 $). Setin başka 3 parçası ölçülemedi:
+  `tercume_seti.json`'daki eski cümle kimlikleri bugünkü bölmede yok (`tercume olc` takma adı çözmüyor), OpenRouter'la ilgisi yok.
+- Önbelleğin anahtarında model adı olduğu için eski ≈70 cümle istenirse yeniden çevrilir.
+- Başka kullanım: `okuma_olc` (hakem modeli, kullanılmıyor) Claude modelini sohbetin istemcisiyle çağırıyor, koda göre D17.8'den beri
+  zaten çalışmaz. Dokunulmadı. `claude -p` ile çalışan her şey abonelikten.
+
 **B24 Sohbette iki kusur** (2026-12-23; A7'nin ilk hesabında görüldü, kod `sohbet.py`, testler `test_sohbet.py` ve
 `test_kutuphaneler.py`).
 - **B24.1 Kopan bağlantı:** SDK akış ortasında kopan bağlantıyı kendi hatasına çevirmiyor, `httpx2.ReadError` geliyor.

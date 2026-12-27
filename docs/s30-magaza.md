@@ -113,7 +113,7 @@ yaş 16–17 ve 18 üstü. Finans özelliği yok. Harici pazarlama için öneri 
 
 - Veri toplanıyor mu: **evet**. Aktarımda şifreli mi: **evet** (yalnız https). Silme istenebilir mi: **evet**.
 - **Paylaşılan veri: yok.** Google'ın tanımında geliştirici adına ve talimatıyla işleyen hizmet sağlayıcıya (OpenRouter ve
-  barındırıcıları, Voyage AI, Anthropic, Scaleway, Hetzner) gönderim paylaşım sayılmaz. Paylaşım bağlantısını kullanıcı
+  barındırıcıları, Voyage AI, Scaleway, Hetzner) gönderim paylaşım sayılmaz. Paylaşım bağlantısını kullanıcı
   kendisi açar, o da istisnadır.
 
 | Veri türü | Ne | Zorunlu mu | Amaç |
@@ -158,7 +158,8 @@ anahtarı (`2A:B2:19:FF:…`) kaydedilmez, telefona giden paketi Google yeniden 
 
 - Alpha kanalı, testçiler Google Grubu'ndan (adres yazılmaz, kişiler kendileri katılır). 0.4.1, incelemeye 2026-12-23'te
   gönderildi, aynı gün **yayında**. Üretim erişimi için sayaç: en az 12 kişi kayıtlı, 14 gün kesintisiz (ilk gün 3 kişi). Yani
-  süre 12. kişi katılınca dolmaya başlar, başvuru en erken ondan 14 gün sonra.
+  süre 12. kişi katılınca dolmaya başlar, başvuru en erken ondan 14 gün sonra. **12 kişi 2026-12-27'de tamamlandı**, 14 gün
+  2027-01-10'da dolar (Play Console'un sayacı esas).
 - **Davet:** mesajda iki bağlantı, önce grup, sonra test. Test bağlantısı grupta da ileti olarak durur. Grupta yalnız sahipler
   yazabildiği için görüşler destek adresine istenir.
 - **Dahili teste katılan kişi kapalı teste giremez**, önce dahiliden çıkar. Dahili testin katılımcısı 12'ye sayılmaz.

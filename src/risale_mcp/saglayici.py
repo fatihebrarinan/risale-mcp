@@ -19,12 +19,14 @@ değişmez. Sağlayıcı modelin adından seçilir (`SOHBET_MODEL`):
   `flex` katmanı yok), sıra sabit (önbellek aynı uçta kalsın), `zdr` (istemi saklamayan uç; DeepSeek'in kendisi bu
   süzgeçten geçmez). Tek uçlu adlar ölçüm içindir, yedeğe düşmez. Önbellek kendiliğindendir, `input_tokens`
   önbellekten okunanı saymaz (Anthropic'teki gibi). Fiyata OpenRouter'ın kredi komisyonu eklenir (`OPENROUTER_FEE`).
+  `or-haiku` (B25, 2026-12-27): Arapçanın Türkçesi (`tercume.py`) için Haiku 5.5, metni saklamayan iki uçtan (Google
+  Vertex, yedeği Amazon Bedrock). Sunucuda artık Anthropic anahtarı kullanılmaz.
 
 **Okuyucunun sorusu yalnız gizlilik sayfalarının saydığı sağlayıcıya gider** (`sohbet.SERVE_PROVIDERS`: Anthropic ve
 OpenRouter; D17.8, kullanıcının kararı 2026-12-06: sohbetin varsayılanı `or-flash`). Başka sağlayıcı varsayılan
 olursa sohbetin ve çatının gizlilik sayfaları değişmelidir (CLAUDE.md); DeepSeek'in kendisi veriyi Çin'de saklar.
 Öbür sağlayıcılar yalnız yerel ölçümde kullanılır (`sohbet dene`, `olc`, `sor`; `SOHBET_MODEL`); izinli hesabın
-sayfadaki seçimi (D17.6) kalktı (kullanıcının kararı, 2026-12-12). Arapçanın Türkçesi (`tercume.py`) her zaman varsayılan istemcidedir.
+sayfadaki seçimi (D17.6) kalktı (kullanıcının kararı, 2026-12-12). Arapçanın Türkçesi (`tercume.py`) kendi modelinin istemcisindedir.
 
 Fiyatlar `sohbet.PRICES`'tadır (sağlayıcıların sayfalarından, 2026-12-05); DeepSeek'in yoğun saatinde iki katı.
 """
@@ -49,7 +51,9 @@ OPENROUTER_SLUG = "deepseek/deepseek-v4.1-flash-1017"
 OPENROUTER = {"or-flash": ("deepinfra/fp8", "pareto-inference/fp8"),
               "or-flash-deepinfra": ("deepinfra/fp8",), "or-flash-pareto": ("pareto-inference/fp8",),
               "or-flash-cohere": ("cohere/fp8",), "or-flash-cloudflare": ("cloudflare",),
-              "or-flash-tenstorrent": ("tenstorrent/fp8",)}
+              "or-flash-tenstorrent": ("tenstorrent/fp8",),
+              "or-haiku": ("google-vertex/global", "amazon-bedrock")}
+OPENROUTER_SLUGS = {"or-haiku": "anthropic/claude-haiku-5.5"}      # öbürleri `OPENROUTER_SLUG`
 
 
 def provider(model: str) -> str:
@@ -84,15 +88,21 @@ class OpenRouterClient:
 
     def __init__(self, inner):
         self.inner = inner
-        self.messages = SimpleNamespace(stream=self._stream)
+        self.messages = SimpleNamespace(stream=self._stream, create=self._create)
 
     def _stream(self, **params):
+        return self.inner.messages.stream(**self._params(params))
+
+    def _create(self, **params):
+        return self.inner.messages.create(**self._params(params))
+
+    @staticmethod
+    def _params(params: dict) -> dict:
         endpoints = OPENROUTER[params["model"]]
         prefs = {"order": list(endpoints), "only": list(endpoints), "allow_fallbacks": len(endpoints) > 1,
                  "zdr": True}
-        params = {**params, "model": OPENROUTER_SLUG,
-                  "extra_body": {**params.get("extra_body", {}), "provider": prefs}}
-        return self.inner.messages.stream(**params)
+        return {**params, "model": OPENROUTER_SLUGS.get(params["model"], OPENROUTER_SLUG),
+                "extra_body": {**params.get("extra_body", {}), "provider": prefs}}
 
 
 # ---------------------------------------------------------------- OpenAI uyarlayıcısı (Responses API)

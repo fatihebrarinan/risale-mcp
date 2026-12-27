@@ -53,7 +53,7 @@ durur, `KAYIT.md`'deki geçmiş onlarla okunur.
 | **D** | Deneme ve araştırma |
 | **B** | Bakım: kontrol ve küçük açıklar |
 
-Son verilen kimlikler: E10, S30, A7, D18, B24 (yeni iş bir sonrakini alır).
+Son verilen kimlikler: E10, S30, A7, D18, B25 (yeni iş bir sonrakini alır).
 
 ## Sıradaki
 
@@ -64,22 +64,25 @@ Sıra kullanıcının kararıdır. Sıranın ve "Sıradaki"nin tarihli geçmiş 
 süren**. Biten adım buraya yazılmaz ("Son adım", "Önceki adım" yok): `KAYIT.md` › "Biten işler"e tek satır, ayrıntısı da `KAYIT.md`'ye.
 Haber ve kararlar ilgili işin maddesine ya da "Bekleyen"e yazılır. `tests/test_planlar.py` denetler. Eski notlar
 `KAYIT.md` › "Sıradaki'nin notları".
-- **Şu an:** **A7 ölçme** (`docs/a7-asamalar.md`): 44 cevap alındı, kullanıcının okuması bekleniyor. B24 (sohbette iki kusur)
-  dalda hazır (`worktree-a7-asamalar`), master'a alma ve yayın onayı bekliyor. S30'un kapalı testi sürüyor (S30.8), uygulamada yalnız testçilerin bildirdiği hatalar düzeltilir.
+- **Şu an:** **A7 ölçme** (`docs/a7-asamalar.md`): 44 cevap alındı, kullanıcının okuması bekleniyor. B24 ve B25 (tercüme
+  OpenRouter'dan) dalda hazır (`worktree-a7-asamalar`), master'a alma ve yayın onayı bekliyor. S30'un kapalı testinde 12 kişi tamam
+  (2026-12-27), uygulamada yalnız testçilerin bildirdiği hatalar düzeltilir.
 - **Kullanıcıdan beklenen:** A7: `data/interim/sohbet/a7-okuma.html` okunur (iyi, zayıf, başarısız ve sebebi). Eklentiler: Claude'da Hadis'in ad değişikliği ("Hadith Library") kabul edilince haber: **dört listelemenin
   metni ve adresleri o gün topluca** girilir, sitedeki Hadis adı değişir (kullanıcının kararı, 2026-12-23).
   Instagram profil resmi hesaba yüklenir (`packaging/sosyal/profil-1080.png`, S28.6).
-  S30: davetler sürüyor (15–20 kişi, ilk gün 3 kişi katıldı). 12. kişi katılınca haber, testçilerin görüşleri not edilir.
+  S30: testçilerin görüşleri not edilir, sayı 12'nin altına düşmesin diye birkaç yedek davet. iOS kararı (S30.10).
+  B25: gizlilik sayfalarının yeni tercüme paragrafı okunur, master'a alma ve yayın onayı.
 - **Tarihli hatırlatmalar:** 2027-01-06 Hadis'in adı hâlâ onaylanmadıysa Claude'daki öbür üç listeleme beklemeden güncellenir (öneri).
-  2026-12-30 testçi sayısına bakılır, testçilere haftanın küçük görevi. Üretim erişimi
-  başvurusu 12. kişinin katıldığı günden 14 gün sonra, en erken 2027-01-06 (S30.8).
+  2026-12-30 testçi sayısına bakılır, testçilere haftanın küçük görevi. 2027-01-10
+  üretim erişimi başvurusu (12 kişi 2026-12-27'de tamamlandı, 14 gün; S30.8).
 - **Kendi kendine süren:** yok.
 
 | Sıra | Kimlik | İş | Eski adı |
 |---:|---|---|---|
 | 1 | S30 | Telefon uygulaması (Play Store): gerçek, yerel bir uygulama, API yapılı cevap biçimiyle | |
 | 2 | B24 | Sohbette iki kusur: kopan bağlantıda boş cevap, alıntının yanlış kaynak numarası | |
-| 3 | A7 | Ölçme: hangi cevap zayıf, neden | |
+| 3 | B25 | Tercüme ("Türkçesi") OpenRouter'dan, Anthropic anahtarı kalkar | |
+| 4 | A7 | Ölçme: hangi cevap zayıf, neden | |
 
 **S30. Telefon uygulaması (Play Store)** (kullanıcının kararı, 2026-12-18: önce "Sonra"nın başına yazıldı, aynı gün
 A7'nin önüne alındı: kullanıcılar uygulamaya hemen alışmaya başlasın, kullanıcı sayısı artsın, arka planda Âyinedâr
@@ -136,6 +139,11 @@ kesinleşti: Âyinedâr). Gizlilik sayfaları uygulamaya göre güncellenir.
 - S30.9 **İngilizce arayüz** (kullanıcının kararı, 2026-12-23: "sonra"dan öne alındı, herkese açılmadan önce mağazanın varsayılan
   dili İngilizce olsun diye). Yapıldı, sürüm 0.4.0: dil telefondan (Türkçe değilse İngilizce), Ayarlar'dan değişir. Sunucu
   tarafı yayında. Kalan: mağazaya İngilizce sayfa, açılıştan önce varsayılan dilin çevrilmesi. Ayrıntı `KAYIT.md` › S30.9.
+- S30.10 **iOS** (öneri, 2026-12-27; kullanıcının kararı bekleniyor): App Store'a talep var, en az 10 kullanıcı. Yıllık 99 $.
+  Gerekenler: Google girişinin yanında Apple ile giriş ya da denk bir seçenek (kural 4.8), sorunun yapay zekâ
+  sağlayıcısına gittiğini söyleyip açık izin alma (kural 5.1.2(i)), Google girişinin iOS karşılığı (`modules/google-giris` yalnız
+  Android), Mac olmadığı için bulutta derleme (EAS), gerçek iPhone'da Arapça dizgi denemesi. Önerilen sıra: hesap şimdi
+  açılır, iş Android'in kapalı testi sürerken yapılır, önce TestFlight.
 - **Büyüklük:** A7'den küçük ama birkaç haftalık iş (uygulama, giriş, sürümlü API, hesap silme ve bildirme, gizlilik
   sayfaları, veri güvenliği formu, mağaza süreci).
 
@@ -144,6 +152,11 @@ kesinleşti: Âyinedâr). Gizlilik sayfaları uygulamaya göre güncellenir.
   görüyordu (11 Aralık denemelerinde 208 cevabın 5'i).
 - B24.2 Alıntı bir eserin sözü, yanındaki numara başka eserin olabiliyor, denetim yakalamıyor (G1'de Beyzâvî'nin sözü Râzî'nin
   numarasıyla, `KAYIT.md` › S13.19.6 "Ayrıca bulunan").
+
+**B25. Tercüme OpenRouter'dan** (2026-12-27, kullanıcının isteği: Claude API anahtarı geçersiz oldu). Canlıda anahtarı kullanan tek
+yer "Türkçesi" düğmesiydi (`tercume.py`; site, uygulama, okuma platformu), yeni cümlelerde çalışmıyor. Dalda hazır: aynı
+model (Haiku 5.5) OpenRouter'dan (`or-haiku`), gizlilik sayfaları yeni sağlayıcıya göre. Kalan: kullanıcının okuması, yayın
+(`risale-kod` ve `site`), sonra `.env`'den ölü `ANTHROPIC_API_KEY` satırının silinmesi. Ayrıntı `KAYIT.md` › B25.
 
 **A7. Ölçme: hangi cevap zayıf, neden** (kullanıcının kararı, 2026-12-23: eski A7 tek başlıkta beş ayrı işti, ayrıldı. Aşamalar,
 ölçütleri ve eski A7.x parçalarının yeri `docs/a7-asamalar.md`, fikir deposu `docs/a7-kaynak-havuzu-plani.md`.)

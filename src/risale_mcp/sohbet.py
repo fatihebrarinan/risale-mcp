@@ -37,11 +37,11 @@ Kullanıcının kararları (2026-11-25, `PLANLAR.md` S12): yalnız Risale, model
   (`MAX_TURNS`), soru ve geçmiş uzunluğu; kişi başına aynı anda tek soru. Günlük kota ve bütçe tavanı S12.4.
 
 - **Kota ve bütçe** (`Limits`, S12.4): kişi günde 10 soru; servis günde 5 $, ayda 100 $, 2 $'da ntfy (konu sunucuda
-  `data/sohbet-ntfy`). API anahtarı `ANTHROPIC_API_KEY` (Console'da ayrı çalışma alanı, aylık tavan 100 $); model
+  `data/sohbet-ntfy`). Model
   `SOHBET_MODEL` (D17.8: DeepSeek Flash OpenRouter'dan, `or-flash`, anahtarı `OPENROUTER_API_KEY`; önce Haiku 5.5),
   çaba `SOHBET_EFFORT` (low; D17.4), talimat `SOHBET_TALIMAT` (varsayılan hafif, D17.2; `bugunku` eskisi). Gizlilik
   sayfalarının saymadığı sağlayıcının modeli (`deepseek-*` doğrudan, `gpt-*`) varsayılan olamaz, `serve` reddeder
-  (`SERVE_PROVIDERS`, `saglayici.py`). Arapçanın Türkçesi Haiku'da kalır (`tercume.MODEL`). Sayfada model ya da düşünme seçimi yok
+  (`SERVE_PROVIDERS`, `saglayici.py`). Arapçanın Türkçesi Haiku'dadır, o da OpenRouter'dan (`tercume.MODEL`). Sayfada model ya da düşünme seçimi yok
   (D17.6 ve S23.2'nin seçicisi kalktı, kullanıcının kararı 2026-12-12: her hesap aynı ayarla sorar); düşünme
   `SOHBET_DUSUNME`, ölçümde ayarlı ad (`or-flash+kapali`, `split_model`). Cevabın adı (özlü cevapta `+kisa`) tura
   (`turns.model`) ve kullanım satırına yazılır. `golden` ölçümü aboneliği kullanır, anahtarı alt sürece
@@ -154,7 +154,8 @@ PRICES = {"claude-haiku-5-5": ((0.10, 0.50), (0.50, 2.50), 100_000),
           "or-flash-cohere": ((0.045, 0.27), (0.045, 0.27), 10**9),
           "or-flash-cloudflare": ((0.075, 0.30), (0.075, 0.30), 10**9),
           "or-flash-tenstorrent": ((0.051, 0.25), (0.051, 0.25), 10**9),
-          "or-flash-pareto": ((0.075, 0.30), (0.075, 0.30), 10**9)}
+          "or-flash-pareto": ((0.075, 0.30), (0.075, 0.30), 10**9),
+          "or-haiku": ((0.10, 0.50), (0.50, 2.50), 100_000)}      # B25: tercüme
 OPENROUTER_FEE = 1.055
 CACHE_WRITE, CACHE_READ = 1.25, 0.10
 # Ayarlı ad `<model>+<ayar>` (`Settings.thinking`, `split_model`; S23.2): ölçümde düşünme ayarı (`kapali`, `ilk`),

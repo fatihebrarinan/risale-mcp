@@ -25,7 +25,7 @@ Kullanıcının kararları (2026-11-30, `PLANLAR.md` S21):
   kaynaklara olduğu gibi yapay zekâ tercümesi"): panelin her cümlesi çevrilebilir (`translatable`), Risale'nin ve
   Elmalılı'nın Türkçesi dahil. Seçimde Türkçe cümle varsa istem `SYSTEM_EN_TURKISH`'tir (Risale'nin dili, içindeki
   Arapça ibareler, yayımlanmış tercüme ezberden yazılmaz). Türkçe sayfada yalnız Arapça cümleler.
-- **Model** `SOHBET_TERCUME_MODEL` (varsayılan `MODEL`, Haiku, düşük çaba). Düğme ne çevireceğini söyler; "Türkçesini
+- **Model** `SOHBET_TERCUME_MODEL` (varsayılan `MODEL`, Haiku 5.5 OpenRouter'dan, düşük çaba). Düğme ne çevireceğini söyler; "Türkçesini
   gizle" kapatır.
 - **Okuma platformu:** isteği `read.`/`lab.ayinedar.org/api/tercume[/hazir]` → Caddy → sohbet servisinin
   `/okuma/api/tercume[/hazir]`'ı, oturum girişin çereziyle (`site_auth.db`); platformun tefsir dosyaları cümle
@@ -49,7 +49,8 @@ PROMPT_VERSION = "t1"
 # S21.4: ölçüde (28 parça) iki model de hatasızdı; Sonnet biraz daha isabetli (senet, terimler), istek başına ≈1 sent,
 # Haiku ≈0,1 sent. Kullanıcının kararı (2026-11-30): Haiku; fark maliyete değmez, tercüme zaten "yapay zekâ
 # tercümesi" diye damgalı, hata payı göze alınır (`SOHBET_TERCUME_MODEL` ile değişir).
-MODEL = "claude-haiku-5-5"
+# B25 (kullanıcının isteği, 2026-12-27): aynı Haiku OpenRouter'dan (`saglayici.py`), Anthropic anahtarı kullanılmaz.
+MODEL = "or-haiku"
 MAX_SENTENCES = 8             # bir istekte en çok cümle (atıf aralığıyla aynı)
 MAX_CHARS = 6000              # bir istekte çevrilecek en çok karakter (noktalaması seyrek baskılarda cümle uzun)
 MAX_ONE = 12000               # tek başına çevrilebilecek en uzun cümle
@@ -608,7 +609,7 @@ def main(argv: list[str] | None = None) -> None:
     one.add_argument("--dil", choices=("tr", "en"), default="tr", help="sayfanın dili (en: İngilizceye, Türkçe metin de)")
     olc = sub.add_parser("olc", help="ölçü seti, modeller yan yana (S21.4)")
     olc.add_argument("--set", type=Path, default=SET)
-    olc.add_argument("--model", default="claude-haiku-5-5,claude-sonnet-5-5")
+    olc.add_argument("--model", default=MODEL, help="virgülle; claude-* için ANTHROPIC_API_KEY gerekir")
     olc.add_argument("--paralel", type=int, default=4)
     args = p.parse_args(argv)
     if args.cmd == "cevir":
