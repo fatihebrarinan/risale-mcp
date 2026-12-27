@@ -69,7 +69,8 @@ Haber ve kararlar ilgili işin maddesine ya da "Bekleyen"e yazılır. `tests/tes
 - **Kullanıcıdan beklenen:** A7: `data/interim/sohbet/a7-okuma.html` okunur (iyi, zayıf, başarısız ve sebebi). Eklentiler: Claude'da Hadis'in ad değişikliği ("Hadith Library") kabul edilince haber: **dört listelemenin
   metni ve adresleri o gün topluca** girilir, sitedeki Hadis adı değişir (kullanıcının kararı, 2026-12-23).
   Instagram profil resmi hesaba yüklenir (`packaging/sosyal/profil-1080.png`, S28.6).
-  S30: testçilerin görüşleri not edilir, sayı 12'nin altına düşmesin diye birkaç yedek davet. S31: Apple hesabı ve Developer başvurusu, Expo hesabı, iPhone'lu denemeci, Google Cloud'da iOS istemcisi (`docs/s31-ios.md`).
+  S30: testçilerin görüşleri not edilir, sayı 12'nin altına düşmesin diye birkaç yedek davet. S31: Apple desteğinin cevabı bekleniyor (ödeme geçmedi, 2026-12-27), gelince buraya aktarılır. Beklemeden yapılabilir: Expo hesabı, iPhone'lu
+  denemeci, Google Cloud'da iOS istemcisi (`docs/s31-ios.md`).
 - **Tarihli hatırlatmalar:** 2027-01-06 Hadis'in adı hâlâ onaylanmadıysa Claude'daki öbür üç listeleme beklemeden güncellenir (öneri).
   2026-12-30 testçi sayısına bakılır, testçilere haftanın küçük görevi. 2027-01-10
   üretim erişimi başvurusu (12 kişi 2026-12-27'de tamamlandı, 14 gün; S30.8).
@@ -142,7 +143,8 @@ kesinleşti: Âyinedâr). Gizlilik sayfaları uygulamaya göre güncellenir.
 
 **S31. iPhone uygulaması (App Store)** (2026-12-27, kullanıcının isteği: talep çok, en az 10 kullanıcı hazır). Plan
 `docs/s31-ios.md`. Google girişi iPhone'da da olur, kural 4.8 için yanına Apple ile giriş gelir (kullanıcının kararı, 2026-12-27).
-- S31.1 **Apple Developer başvurusu** (kullanıcıda; Apple hesabı da yeni açılacak, Türkiye'den takılanlar çok).
+- S31.1 **Apple Developer başvurusu: ödemede takıldı, iş duruyor.** Apple hesabı açıldı, web'de ödeme onayı alınamadı, uygulamadan
+  başvuru bu hesapta kapalı. Kullanıcı Apple desteğine yazdı (2026-12-27), cevap gelene kadar beklenir (denenenler `docs/s31-ios.md`).
 - S31.2 **Uygulamanın iPhone'a hazırlanması:** kod yazıldı (2026-12-27), gerçek iPhone'da denenmedi.
 - S31.3 **Giriş** (Google ve Apple): kod yazıldı (2026-12-27), anahtarlar gelene kadar kapalı. Gizlilik sayfasının iPhone satırları taslak,
   kullanıcı okur, ilk TestFlight'tan önce yayımlanır (`docs/s31-ios.md`).

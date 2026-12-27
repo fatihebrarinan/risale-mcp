@@ -18,6 +18,16 @@ silme, tacir beyanı). Öneri olan yerler öneri diye yazılıdır, karar kullan
 
 **Satıcı adı olarak kişinin gerçek adı görünür.** Proje adı ancak tüzel kişilikle (D-U-N-S numarası) görünür.
 
+**Durum (2026-12-27): ödemede takıldı, Apple desteğinin cevabı bekleniyor.**
+
+- Web formu: "kartınızla yapmak istediğiniz ödeme için onay alınamadı". Denenenler: başkasının kredi kartı (kullanıcının kredi kartı
+  yok), kendi banka kartı, noktalama işaretsiz adres. Bankaya istek hiç ulaşmamış.
+- Apple Developer uygulaması: "Enroll Now" basılmıyor, bu hesapta uygulama üzerinden olmadığı yazıyor. Sebebi bilinmiyor (web'de başlayan
+  başvuru ya da ülke olabilir).
+- Apple'ın kuralı (program-enrollment sayfası): bireysel başvuruda kişi kendi kredi kartını kullanır, başkasınınki kullanılırsa başvuru
+  gecikir ve kimlik fotoğrafı istenir. Hediye kartı bakiyesi geçmez.
+- Cevap beklenirken ikinci Apple hesabı açılmaz. Yedek fikir: yakınının kredi kartına kullanıcının adına ek kart.
+
 ### 2. Aynı sırada
 
 - **Expo hesabı** (expo.dev, ücretsiz): Mac olmadığı için paket Expo'nun bulutunda derlenir, ücretsiz planda ayda 15 iPhone derlemesi
