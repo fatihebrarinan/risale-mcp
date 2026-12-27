@@ -6797,6 +6797,13 @@ soru seti ve kullanıcının eski cevapları `data/interim/a7/` (kişisel, git'e
   (`[[a, b]]`) okuyucuya "[[klasik:, klasik:]]" sızıyor (taranan 536 kayıtlı cevapta 1). Hiçbiri düzeltilmedi: A7 yalnız ölçer.
 - Cevapların tamamı böyle denetlenmedi, yalnız göze çarpan iddialara bakıldı.
 
+**S31.2 ve S31.3 iPhone hazırlığı** (2026-12-27; ne nerede: `docs/s31-ios.md`). Kod yazıldı, gerçek iPhone'da denenmedi, sunucuda
+anahtar olmadığı için girişler kapalı.
+- Bakılanlar: tip denetimi, iki platformun paketi (`expo export`), üretilen iPhone projesi (`expo prebuild`: yazı tipleri, Apple ile giriş
+  yetkisi, diller). Android paketinde iPhone modülü yok, yazı tiplerinde harf tabloları aynı, yalnız adlar değişti.
+- Bulunanlar: iPhone açık pencerenin üstüne ikincisini açmıyor (Ayarlar'daki "silinsin mi?" hiç görünmezdi), sistemin penceresi
+  kullanıldı. Türkçe bildirilmezse Türkçe telefonda da İngilizce açılabilirdi. Anahtar Zinciri uygulama silinince silinmiyor.
+
 **B25 Tercüme OpenRouter'dan** (2026-12-27, yayında `26f15cc`, `risale-kod` ve `site`, araç çıktısında fark yok, canlıda bir cümle
 çevrildi: 4,2 sn). `.env`'deki ölü `ANTHROPIC_API_KEY` satırı duruyor, kullanıcı silebilir. Sunucudaki Anthropic anahtarı 401 veriyor. Kayıtta 17–18 Aralık'ta da "kredi yetersiz"
 hataları var. Tercümenin kullanımı çok az: 30 Kasım'dan beri 36 istek, 71 cümle, toplam ≈0,02 $.

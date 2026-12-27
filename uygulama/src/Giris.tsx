@@ -1,9 +1,9 @@
-/** Giriş, hesap açma ve parola yenileme. Google telefonun kendi hesap seçicisiyle, e-posta 6 haneli kodla. */
+/** Giriş, hesap açma ve parola yenileme. Google ve (iPhone'da) Apple telefonun kendi yoluyla (`GirisYollari`), e-posta 6 haneli kodla. */
 import { useEffect, useRef, useState } from 'react';
 import { Pressable, View } from 'react-native';
-import GoogleGiris from '../modules/google-giris';
-import { codeStatus, googleEnter, googleNonce, login, redeem, sendCode, type Config } from './api';
+import { appleEnter, appleNonce, codeStatus, googleEnter, googleNonce, login, redeem, sendCode, type Config } from './api';
 import { Ui } from './Bloklar';
+import { apple, google as googleWay } from './GirisYollari';
 import { M } from './metin';
 import { Button, Fault, Field, Page } from './Parca';
 import { useTheme } from './tema';
@@ -15,7 +15,7 @@ export function SignIn({ open, close, register, config, entered }: { open: boole
 }
 
 function Form({ first, config, entered }: { first: Step; config: Config | null; entered: (email: string) => void }) {
-  const { c } = useTheme();
+  const { c, dark } = useTheme();
   const [step, setStep] = useState<Step>(first);
   const [purpose, setPurpose] = useState<'register' | 'reset'>('register');
   const [email, setEmail] = useState('');
@@ -35,17 +35,23 @@ function Form({ first, config, entered }: { first: Step; config: Config | null; 
   };
   const go = (s: Step) => { setStep(s); setError(''); setNote(''); setPassword(''); setCode(''); };
 
+  const client = config && googleWay?.client(config);
   const google = () => run('google', async () => {
     const nonce = await googleNonce();
     let token: string | null;
     // hatanın kodu yalnız ekranda durur, hiçbir yere gönderilmez: bildiren okuyucu bize yazsın diye (0.4.1)
-    try { token = await GoogleGiris!.signIn(config!.google_client_id!, nonce); } catch (e) {
+    try { token = await googleWay!.signIn(client!, nonce); } catch (e) {
       const { code, message } = e as { code?: string; message?: string };
-      throw new Error(`${M.googleOlmadi}\n\n[1] ${code ?? ''} ${message ?? e}\n${GoogleGiris!.identity()}`);
+      throw new Error(`${M.googleOlmadi}\n\n[1] ${code ?? ''} ${message ?? e}\n${googleWay!.detail()}`);
     }
     if (!token) return;
     const found = await googleEnter(token, nonce).catch((e) => { throw new Error(`${e.message}\n\n[2] ${e.code ?? ''}`); });
     entered(found);
+  });
+  const withApple = () => run('apple', async () => {
+    const nonce = await appleNonce();
+    const key = await apple!.signIn(nonce).catch((e) => { throw new Error(`${M.appleOlmadi}\n\n[1] ${e.code ?? ''} ${e.message ?? e}`); });
+    if (key) entered(await appleEnter(key, nonce));
   });
   const enter = () => run('giris', async () => entered(await login(email.trim(), password)));
   const ask = (why: 'register' | 'reset') => run('kod', async () => {
@@ -69,7 +75,10 @@ function Form({ first, config, entered }: { first: Step; config: Config | null; 
   const mail = <Field label={M.eposta} value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" autoCorrect={false} autoComplete="email" maxLength={200} />;
   const link = (label: string, press: () => void) => <Pressable onPress={press} accessibilityRole="button" style={{ paddingVertical: 14 }}><Ui size={15} bold color={c.primary}>{label}</Ui></Pressable>;
 
-  const withGoogle = !!GoogleGiris && !!config?.google_client_id && <Button label={M.google} press={google} busy={busy === 'google'} off={!!busy} kind="sade" style={{ marginTop: 18 }} />;
+  const phone = (<>
+    {!!config && !!apple?.ready(config) && <apple.Button press={withApple} dark={dark} off={!!busy} />}
+    {!!client && <Button label={M.google} press={google} busy={busy === 'google'} off={!!busy} kind="sade" style={{ marginTop: apple ? 10 : 18 }} />}
+  </>);
 
   if (step === 'kod') {
     return (
@@ -88,7 +97,7 @@ function Form({ first, config, entered }: { first: Step; config: Config | null; 
     return (
       <View>
         <Ui size={15} color={c.text}>{step === 'register' ? M.kayitNotu : M.yenileNotu}</Ui>
-        {step === 'register' && withGoogle}
+        {step === 'register' && phone}
         {mail}
         <Fault text={error} />
         <Button label={M.kodGonder} press={() => ask(step)} busy={busy === 'kod'} off={!!busy || !email.includes('@')} style={{ marginTop: 18 }} />
@@ -99,7 +108,7 @@ function Form({ first, config, entered }: { first: Step; config: Config | null; 
   return (
     <View>
       <Ui size={15} color={c.text}>{M.girisNotu}</Ui>
-      {withGoogle}
+      {phone}
       {mail}
       <Field label={M.parola} value={password} onChangeText={setPassword} secureTextEntry autoCapitalize="none" autoComplete="current-password" onSubmitEditing={enter} />
       <Fault text={error} />

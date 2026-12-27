@@ -29,14 +29,33 @@
       }
     },
     "ios": {
-      "bundleIdentifier": "org.ayinedar.app"
+      "bundleIdentifier": "org.ayinedar.app",
+      "buildNumber": "1",
+      "supportsTablet": false,
+      "usesAppleSignIn": true,
+      "config": {
+        "usesNonExemptEncryption": false
+      },
+      "infoPlist": {
+        "CFBundleDevelopmentRegion": "en",
+        "CFBundleLocalizations": [
+          "tr",
+          "en"
+        ]
+      }
     },
     "updates": {
       "enabled": false
     },
     "plugins": [
       "./plugins/soldan-saga",
-      "expo-secure-store",
+      [
+        "expo-secure-store",
+        {
+          "faceIDPermission": false
+        }
+      ],
+      "expo-apple-authentication",
       [
         "expo-splash-screen",
         {
@@ -121,6 +140,20 @@
                   }
                 ]
               }
+            ]
+          },
+          "ios": {
+            "fonts": [
+              "./assets/fonts/AyinedarMetin-Regular.ttf",
+              "./assets/fonts/AyinedarMetin-Bold.ttf",
+              "./assets/fonts/AyinedarMetin-Italic.ttf",
+              "./assets/fonts/AyinedarMetin-BoldItalic.ttf",
+              "./assets/fonts/AyinedarArayuz-Regular.ttf",
+              "./assets/fonts/AyinedarArayuz-SemiBold.ttf",
+              "./assets/fonts/AyinedarAd-Regular.ttf",
+              "./assets/fonts/AyinedarArapca-Regular.ttf",
+              "./assets/fonts/AyinedarArapca-Bold.ttf",
+              "./assets/fonts/AyinedarKuran-Regular.ttf"
             ]
           }
         }

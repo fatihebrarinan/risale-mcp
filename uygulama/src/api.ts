@@ -5,6 +5,7 @@ import * as SecureStore from 'expo-secure-store';
 import { AppState, Platform } from 'react-native';
 import type { Answer, Block, Passage, Turn } from './api-v1';
 import { M } from './metin';
+import { CONSENT, LOOK, markInstalled, NEW_ON_IPHONE } from './yerel';
 
 // öbür adres yalnız öykünücüde, yereldeki servisle deneme için (`scripts/uygulama-derle.sh emulator`)
 const BASE = process.env.EXPO_PUBLIC_SUNUCU || 'https://chat.ayinedar.org/api/v1/';
@@ -23,6 +24,10 @@ export const onSignedOut = (f: () => void) => { signedOut = f; };
 /** Kayıtlı oturum: hesabın e-postası ya da null. */
 export function session(): Promise<string | null> {
   return loaded ??= (async () => {
+    if (NEW_ON_IPHONE) {                                // Anahtar Zinciri uygulama kaldırılınca silinmez
+      for (const key of [ACCOUNT, EMAIL, GUEST, LOOK, CONSENT]) await SecureStore.deleteItemAsync(key);
+      markInstalled();
+    }
     account = await SecureStore.getItemAsync(ACCOUNT);
     guest = await SecureStore.getItemAsync(GUEST);
     return account ? SecureStore.getItemAsync(EMAIL) : null;
@@ -85,7 +90,7 @@ async function call<T>(path: string, body?: object, auth = true): Promise<T> {
 
 export type Config = {
   examples: { title: string; questions: string[] }[]; max_question: number; max_turns: number; min_password: number; notice: string | null;
-  min_version: string; google_client_id: string | null; support: string; links: { privacy: string; terms: string; about: string };
+  min_version: string; google_client_id: string | null; google_client_id_ios?: string | null; apple_sign_in?: boolean; ai_notice?: { v: number; text: string }; support: string; links: { privacy: string; terms: string; about: string };
 };
 export const getConfig = () => call<Config>('config', undefined, false);
 export const getText = (id: string, dir?: 'before' | 'after') =>
@@ -106,6 +111,8 @@ export const codeStatus = (delivery: string) => call<{ state: string; reason?: s
 export const redeem = async (email: string, code: string, password: string) => enter(await call<Entered>('auth/redeem', { email, code, password }, false));
 export const googleNonce = async () => (await call<{ nonce: string }>('auth/google/nonce', {}, false)).nonce;
 export const googleEnter = async (id_token: string, nonce: string) => enter(await call<Entered>('auth/google', { id_token, nonce }, false));
+export const appleNonce = async () => (await call<{ nonce: string }>('auth/apple/nonce', {}, false)).nonce;
+export const appleEnter = async (key: { identity_token: string; code: string }, nonce: string) => enter(await call<Entered>('auth/apple', { ...key, nonce }, false));
 export const logout = async () => { await call('auth/logout', {}).catch(() => {}); await leave(); };
 export const deleteAccount = async (proof: { password: string } | { email: string }) => { await call('me/delete', proof); await leave(); };
 

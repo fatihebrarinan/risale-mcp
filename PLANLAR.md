@@ -69,7 +69,7 @@ Haber ve kararlar ilgili işin maddesine ya da "Bekleyen"e yazılır. `tests/tes
 - **Kullanıcıdan beklenen:** A7: `data/interim/sohbet/a7-okuma.html` okunur (iyi, zayıf, başarısız ve sebebi). Eklentiler: Claude'da Hadis'in ad değişikliği ("Hadith Library") kabul edilince haber: **dört listelemenin
   metni ve adresleri o gün topluca** girilir, sitedeki Hadis adı değişir (kullanıcının kararı, 2026-12-23).
   Instagram profil resmi hesaba yüklenir (`packaging/sosyal/profil-1080.png`, S28.6).
-  S30: testçilerin görüşleri not edilir, sayı 12'nin altına düşmesin diye birkaç yedek davet. S31: Apple Developer başvurusu, Expo hesabı, iPhone'lu denemeci.
+  S30: testçilerin görüşleri not edilir, sayı 12'nin altına düşmesin diye birkaç yedek davet. S31: Apple hesabı ve Developer başvurusu, Expo hesabı, iPhone'lu denemeci, Google Cloud'da iOS istemcisi (`docs/s31-ios.md`).
 - **Tarihli hatırlatmalar:** 2027-01-06 Hadis'in adı hâlâ onaylanmadıysa Claude'daki öbür üç listeleme beklemeden güncellenir (öneri).
   2026-12-30 testçi sayısına bakılır, testçilere haftanın küçük görevi. 2027-01-10
   üretim erişimi başvurusu (12 kişi 2026-12-27'de tamamlandı, 14 gün; S30.8).
@@ -143,8 +143,9 @@ kesinleşti: Âyinedâr). Gizlilik sayfaları uygulamaya göre güncellenir.
 **S31. iPhone uygulaması (App Store)** (2026-12-27, kullanıcının isteği: talep çok, en az 10 kullanıcı hazır). Plan
 `docs/s31-ios.md`. Google girişi iPhone'da da olur, kural 4.8 için yanına Apple ile giriş gelir (kullanıcının kararı, 2026-12-27).
 - S31.1 **Apple Developer başvurusu** (kullanıcıda; Apple hesabı da yeni açılacak, Türkiye'den takılanlar çok).
-- S31.2 **Uygulamanın iPhone'a hazırlanması:** yazı tipleri, kopyalama bildirimi, yapay zekâ izni ekranı, derleme ayarı.
-- S31.3 **Giriş:** Google'ın iPhone karşılığı, Apple ile giriş (uygulama ve sunucu, hesap silinince belirtecin iptali).
+- S31.2 **Uygulamanın iPhone'a hazırlanması:** kod yazıldı (2026-12-27), gerçek iPhone'da denenmedi.
+- S31.3 **Giriş** (Google ve Apple): kod yazıldı (2026-12-27), anahtarlar gelene kadar kapalı. Gizlilik sayfasının iPhone satırları taslak,
+  kullanıcı okur, ilk TestFlight'tan önce yayımlanır (`docs/s31-ios.md`).
 - S31.4 **İlk derleme ve TestFlight** (hesap açılınca, Expo'nun bulutunda), gerçek iPhone'da deneme.
 - S31.5 **App Store:** metin, görseller, formlar, inceleme.
 

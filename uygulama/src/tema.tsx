@@ -3,6 +3,7 @@ import { createContext, useContext, useEffect, useMemo, useState, type ReactNode
 import { AppState, useColorScheme } from 'react-native';
 import { phoneLang, setLang, type Lang, type LangChoice } from './metin';
 import { acik, koyu } from './tema.uretilen';
+import { LOOK, NEW_ON_IPHONE } from './yerel';
 
 export const FONT = { metin: 'AyinedarMetin', arayuz: 'AyinedarArayuz', ad: 'AyinedarAd', arapca: 'AyinedarArapca', kuran: 'AyinedarKuran' };
 /** Uygulamanın kendi yazı ayarı, telefonun yazı büyütmesiyle çarpılır. Arapçanınki ayrıdır. */
@@ -23,8 +24,9 @@ const step = (n: unknown) => (typeof n === 'number' && SCALES[n] ? n : NORMAL);
 
 /** Kayıtlı seçim ilk çizimden önce okunur: ekran yanlış dilde ya da temada açılıp değişmesin, ilk istek doğru dille gitsin. */
 function stored(): Look {
+  if (NEW_ON_IPHONE) return START;
   try {
-    const saved = JSON.parse(SecureStore.getItem('gorunum') ?? 'null');
+    const saved = JSON.parse(SecureStore.getItem(LOOK) ?? 'null');
     if (!saved) return START;
     return {
       mode: ['acik', 'koyu'].includes(saved.mode) ? saved.mode : 'sistem', text: step(saved.text), arabic: step(saved.arabic),
@@ -50,7 +52,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
       change: (part: Partial<Look>) => {
         const next = { ...look, ...part };
         setLook(next);
-        SecureStore.setItemAsync('gorunum', JSON.stringify(next)).catch(() => {});
+        SecureStore.setItemAsync(LOOK, JSON.stringify(next)).catch(() => {});
       },
     };
   }, [look, system, phone]);

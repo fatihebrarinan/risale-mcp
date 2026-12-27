@@ -1,4 +1,4 @@
-/** Cevabın altı: paylaşma, "Aradığınızı buldunuz mu?", bildirme (Google Play'in yapay zekâ içeriği şartı). */
+/** Cevabın altı: paylaşma, "Aradığınızı buldunuz mu?", bildirme (mağazaların yapay zekâ içeriği şartı). */
 import { useState } from 'react';
 import { Pressable, Share, Switch, View } from 'react-native';
 import { sendFeedback, sendReport, share, type Vote, type Where } from './api';

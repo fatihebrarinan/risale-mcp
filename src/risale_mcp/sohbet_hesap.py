@@ -111,6 +111,13 @@ class Config:
     daily_codes: int = 200
     google_id: str = ""                       # S18: "Google ile devam et" (OAuth istemcisi; boşsa düğme yok)
     google_secret: str = ""
+    # S31.3: iPhone uygulaması. Google'ın iOS istemcisi ayrıdır (belirtecin `aud`'u o olur). Apple ile giriş ancak dördü de
+    # doluysa açılır: anahtar olmadan hesap silinince Apple'ın verdiği izin geri alınamaz (Apple'ın şartı).
+    google_ios_id: str = ""
+    apple_id: str = ""                        # uygulamanın kimliği (org.ayinedar.app)
+    apple_team: str = ""
+    apple_key_id: str = ""
+    apple_key: str = ""                       # .p8 dosyasının içi
 
     @classmethod
     def from_env(cls) -> "Config":
@@ -124,11 +131,20 @@ class Config:
                    home=os.environ.get("SOHBET_CATI", d.home).rstrip("/"),
                    daily_codes=int(os.environ.get("SOHBET_GUNLUK_KOD", d.daily_codes)),
                    google_id=os.environ.get("SOHBET_GOOGLE_ID", "").strip(),
-                   google_secret=os.environ.get("SOHBET_GOOGLE_SECRET", "").strip())
+                   google_secret=os.environ.get("SOHBET_GOOGLE_SECRET", "").strip(),
+                   google_ios_id=os.environ.get("SOHBET_GOOGLE_IOS_ID", "").strip(),
+                   apple_id=os.environ.get("SOHBET_APPLE_ID", "").strip(),
+                   apple_team=os.environ.get("SOHBET_APPLE_TEAM", "").strip(),
+                   apple_key_id=os.environ.get("SOHBET_APPLE_KEY_ID", "").strip(),
+                   apple_key=os.environ.get("SOHBET_APPLE_KEY", "").strip().replace("\\n", "\n"))   # .env'de tek satır
 
     @property
     def google(self) -> bool:
         return bool(self.google_id and self.google_secret)
+
+    @property
+    def apple(self) -> bool:
+        return bool(self.apple_id and self.apple_team and self.apple_key_id and self.apple_key)
 
 
 SCHEMA = """
@@ -228,6 +244,12 @@ CREATE TABLE IF NOT EXISTS keys (       -- S13.19.1: sunucunun gizli anahtarlar�
     name  TEXT PRIMARY KEY,
     value TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS apple (      -- S31.3: Apple ile giriş; hesap silinince izin `refresh` ile geri alınır
+    sub     TEXT PRIMARY KEY,           -- Apple'ın bu uygulamaya verdiği kişi kimliği
+    email   TEXT NOT NULL REFERENCES users(email) ON DELETE CASCADE,
+    refresh TEXT                        -- iptal belirteci; bizim anahtarımız olmadan işe yaramaz
+);
+CREATE INDEX IF NOT EXISTS apple_email ON apple(email);
 CREATE TABLE IF NOT EXISTS reports (    -- S30.1: uygulamada "Bu cevabı bildir"; soru ve cevap okuyucunun gönderdiğidir
     ts        REAL NOT NULL,
     email     TEXT,                     -- hesap silinince NULL (not, soru ve cevap da silinir)
@@ -319,6 +341,7 @@ class Store:
         email = norm_email(email)
         self._run("DELETE FROM sessions WHERE email = ?", (email,))
         self._run("DELETE FROM codes WHERE email = ?", (email,))
+        self._run("DELETE FROM apple WHERE email = ?", (email,))
         self._run("DELETE FROM users WHERE email = ?", (email,))      # konuşmalar ve turları da (ON DELETE CASCADE)
         self._run("DELETE FROM conversations WHERE email = ?", (email,))   # yabancı anahtar kapalı eski kayıtlara karşı
         self._run("DELETE FROM shares WHERE owner = ?", (email,))           # S13.19.1: paylaşım bağlantıları da
@@ -363,6 +386,25 @@ class Store:
             return False
         self._run("INSERT INTO users (email, password, created, last_login) VALUES (?, '', ?, ?)", (email, now, now))
         return True
+
+    def apple_login(self, sub: str, email: str | None, refresh: str | None, now: float | None = None) -> str:
+        """S31.3: Apple'ın doğruladığı kişinin hesabı. Kişi `sub` ile tanınır: Apple e-postayı her girişte vermeyebilir,
+        okuyucu Apple'daki adresini sonradan değiştirebilir. İlk girişte adresle hesap açılır ya da aynı adresli hesaba
+        bağlanır (Google'daki gibi). Hesabın adresini döndürür."""
+        rows = self._run("SELECT email FROM apple WHERE sub = ?", (sub,))
+        known = rows[0]["email"] if rows and self.exists(rows[0]["email"]) else None
+        if not (known or email):
+            raise Refused(dil.L("Apple e-posta adresinizi iletmedi. E-posta koduyla hesap açabilirsiniz.",
+                                "Apple did not share your e-mail address. You can open an account with an e-mail code."))
+        email = norm_email(known or email)
+        self.google_login(email, now)
+        self._run("INSERT INTO apple (sub, email, refresh) VALUES (?, ?, ?) ON CONFLICT(sub) DO UPDATE SET "
+                  "email = excluded.email, refresh = coalesce(excluded.refresh, refresh)", (sub, email, refresh))
+        return email
+
+    def apple_tokens(self, email: str) -> list[str]:
+        return [r["refresh"] for r in self._run("SELECT refresh FROM apple WHERE email = ? AND refresh IS NOT NULL",
+                                                (norm_email(email),))]
 
     # ------------------------------------------------------------ doğrulama kodu
 
@@ -583,7 +625,8 @@ def google_app_email(config: Config, id_token: str, nonce: str, keys=None) -> st
     import jwt
     try:
         key = (keys or _google_keys()).get_signing_key_from_jwt(id_token).key
-        claims = jwt.decode(id_token, key, algorithms=["RS256"], audience=config.google_id,
+        claims = jwt.decode(id_token, key, algorithms=["RS256"],
+                            audience=[x for x in (config.google_id, config.google_ios_id) if x],   # S31.3: iPhone'un istemcisi
                             options={"require": ["exp", "iss", "aud", "nonce"]}, leeway=30)
     except (jwt.PyJWTError, ValueError, TypeError) as e:
         import logging
@@ -596,6 +639,72 @@ def google_app_email(config: Config, id_token: str, nonce: str, keys=None) -> st
         raise Refused(dil.L("Google hesabınızın e-posta adresi doğrulanmamış. E-posta koduyla hesap açabilirsiniz.",
                             "Your Google account's e-mail address is not verified. You can open an account with an e-mail code."))
     return email
+
+
+# ---------------------------------------------------------------- Apple ile giriş (S31.3, iPhone uygulaması)
+# App Store kuralı 4.8: Google girişi olan uygulama denk bir seçenek de sunar. Belirteç uygulamadan gelir, imzası Apple'ın
+# açık anahtarlarıyla denetlenir. Yanındaki tek kullanımlık kod bir iptal belirtecine çevrilir (`apple.refresh`): hesap
+# silinince Apple'ın verdiği izin de geri alınır (Apple'ın hesap silme şartı). "E-postamı gizle" diyenin adresi Apple'ın
+# yönlendirme adresidir (…@privaterelay.appleid.com).
+
+APPLE = "https://appleid.apple.com"
+
+
+@functools.lru_cache(maxsize=1)
+def _apple_keys():
+    import jwt
+    return jwt.PyJWKClient(f"{APPLE}/auth/keys", cache_keys=True, lifespan=3600, timeout=15)
+
+
+def apple_person(config: Config, identity_token: str, nonce: str, keys=None) -> tuple[str, str | None]:
+    """Belirteçteki kişi (`sub`) ve varsa doğrulanmış e-postası. Tutmayan her şey `Refused`."""
+    import jwt
+    refused = Refused(dil.L("Apple ile giriş tamamlanamadı. Yeniden deneyin.", "Signing in with Apple could not be completed. Try again."))
+    try:
+        key = (keys or _apple_keys()).get_signing_key_from_jwt(identity_token).key
+        claims = jwt.decode(identity_token, key, algorithms=["RS256"], audience=config.apple_id, issuer=APPLE,
+                            options={"require": ["exp", "iss", "aud", "sub", "nonce"]}, leeway=30)
+    except (jwt.PyJWTError, ValueError, TypeError) as e:
+        import logging
+        logging.warning("sohbet: Apple belirteci tutmadı: %s", type(e).__name__)
+        raise refused from None
+    if not secrets.compare_digest(str(claims["nonce"]).encode(), nonce.encode()):
+        raise refused
+    email = norm_email(str(claims.get("email") or ""))
+    return str(claims["sub"]), email if EMAIL.match(email) and claims.get("email_verified") in (True, "true") else None
+
+
+def _apple_post(config: Config, path: str, fields: dict) -> dict:
+    import jwt
+    now = int(time.time())
+    secret = jwt.encode({"iss": config.apple_team, "iat": now, "exp": now + 300, "aud": APPLE, "sub": config.apple_id},
+                        config.apple_key, algorithm="ES256", headers={"kid": config.apple_key_id})
+    data = urlencode({"client_id": config.apple_id, "client_secret": secret, **fields}).encode()
+    with urllib.request.urlopen(urllib.request.Request(f"{APPLE}/auth/{path}", data=data), timeout=15) as r:
+        body = r.read()
+    return json.loads(body) if body.strip() else {}
+
+
+def apple_refresh(config: Config, code: str) -> str | None:
+    """Tek kullanımlık kodun iptal belirteci. Alınamazsa giriş yine olur, belirteç sonraki girişte alınır."""
+    try:
+        return _apple_post(config, "token", {"code": code, "grant_type": "authorization_code"}).get("refresh_token")
+    except Exception as e:
+        import logging
+        logging.warning("sohbet: Apple'ın iptal belirteci alınamadı: %s", type(e).__name__)
+        return None
+
+
+def close_account(store: "Store", config: Config, email: str) -> None:
+    """Hesabı siler, Apple ile girilmişse Apple'daki izni de geri alır. Apple cevap vermezse hesap yine silinir."""
+    tokens = store.apple_tokens(email)
+    store.remove_user(email)
+    for token in tokens if config.apple else ():
+        try:
+            _apple_post(config, "revoke", {"token": token, "token_type_hint": "refresh_token"})
+        except Exception as e:
+            import logging
+            logging.warning("sohbet: Apple'daki izin geri alınamadı: %s", type(e).__name__)
 
 
 # ---------------------------------------------------------------- e-posta
@@ -1617,7 +1726,7 @@ def build_app(store: Store, mailer, config: Config = Config(), limiter: IpLimite
             error = dil.L("Yazdığınız adres bu hesabın adresi değil.", "The address you wrote is not this account's address.")
         if not ok:
             return shell(dil.L("Hesabı sil", "Delete the account"), DELETE.format(p=p, email=esc(email), message=err(error), confirm=confirm), 401)
-        store.remove_user(email)
+        await asyncio.to_thread(close_account, store, config, email)
         response = shell(dil.L("Hesap silindi", "Account deleted"), f'<h1>⟦Hesabınız silindi|Your account has been deleted⟧</h1>'
                                                                    f'<p><a href="{p}kayit">⟦Yeni hesap açın|Open a new account⟧</a></p>')
         response.delete_cookie(COOKIE, path=p)
@@ -1787,7 +1896,7 @@ def main(argv: list[str] | None = None) -> None:
             print(f"{u['email']}  açıldı {_when(u['created'])}  son giriş {_when(u['last_login'])}{lock}")
         print(f"{len(rows)} hesap")
     elif args.command == "remove-user":
-        store.remove_user(args.email)
+        close_account(store, Config.from_env(), args.email)
         print("hesap silindi")
     elif args.command == "revoke":
         print(f"{store.revoke(args.email)} oturum kapatıldı")

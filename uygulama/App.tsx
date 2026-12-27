@@ -1,6 +1,6 @@
 /** Telefon uygulaması (S30.6): soru, akan cevap, Kaynaklar, konuşmalar, hesap. Plan `docs/s30-uygulama-plani.md`. */
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Image, Keyboard, KeyboardAvoidingView, Linking, PanResponder, Pressable, ScrollView, Text, View, type ScrollViewInstance } from 'react-native';
+import { ActivityIndicator, Image, Keyboard, KeyboardAvoidingView, Linking, PanResponder, Platform, Pressable, ScrollView, Text, View, type ScrollViewInstance } from 'react-native';
 import Constants from 'expo-constants';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -18,12 +18,13 @@ import { Button, DialogHost, Icon, IconButton, ask as say } from './src/Parca';
 import { LOGO, SidePanel } from './src/SolPanel';
 import { Composer } from './src/SoruKutusu';
 import { FONT, mix, ThemeProvider, useTheme } from './src/tema';
-import { localTurns, saveLocalTurns } from './src/yerel';
+import { consent, consented, localTurns, saveLocalTurns } from './src/yerel';
 
 type Entry = { key: string; question: string; blocks: Block[]; steps: string[]; status: string; answer?: Answer; error?: string; feedback?: Vote | null };
 type PageName = 'ayarlar' | 'giris' | 'kayit' | null;
 
-const STORE = 'https://play.google.com/store/apps/details?id=org.ayinedar.app';
+// iPhone'un adresi App Store Connect'te uygulama kaydı açılınca belli olur (S31.4), o zamana kadar düğme görünmez
+const STORE = Platform.OS === 'ios' ? '' : 'https://play.google.com/store/apps/details?id=org.ayinedar.app';
 const VERSION = Constants.expoConfig?.version ?? '0';
 /** "0.9.0" "0.10.0"'dan eskidir: parçalar sayı olarak karşılaştırılır. */
 const older = (a: string, b: string) => {
@@ -119,7 +120,26 @@ function Screen() {
   // konuşma başlatır, ekran da öyle gösterir.
   const detached = !!email && keeps && !conversation && !busy && entries.some((e) => e.answer);
   const hint = detached ? M.yeniOlur : entries.length ? M.devam : M.kutu;
+  /** iPhone: ilk sorudan önce sorunun kime gittiği söylenir, izin alınır (App Store kuralı 5.1.2(i)). İzin yoksa soru kutuda kalır. */
+  const askConsent = async (raw: string) => {
+    setText(raw); Keyboard.dismiss();
+    const k = config ?? await getConfig().catch((e) => { say(e instanceof Error ? e.message : M.baglanti); return null; });
+    const told = k?.ai_notice;
+    if (!k || !told) return;
+    if (!config) setConfig(k);
+    if (consented(told.v)) { latest.current(raw); return; }                 // izin vardı, ayarlar yeni geldi
+    say(M.izinBaslik, told.text, [
+      { text: M.izinVer, press: () => { consent(told.v); latest.current(raw); } },
+      { text: M.gizlilik, plain: true, press: () => { Linking.openURL(k.links.privacy).catch(() => {}); } },
+      { text: M.vazgec },
+    ]);
+  };
   const submit = (raw: string) => {
+    if (!raw.trim() || busy) return;
+    if (Platform.OS === 'ios' && !(config?.ai_notice && consented(config.ai_notice.v))) askConsent(raw);
+    else sendNow(raw);
+  };
+  const sendNow = (raw: string) => {
     const question = raw.trim();
     if (!question || busy) return;
     setText(''); Keyboard.dismiss();
@@ -128,6 +148,9 @@ function Screen() {
     if (detached) setTitle('');
     run(detached ? [] : base, { question, detailed, turns: detached ? [] : turns, conversation: conversation ?? undefined }, email);
   };
+
+  const latest = useRef(sendNow);                                          // izin penceresi açıkken ekran yenilenmiş olabilir
+  latest.current = sendNow;
 
   useEffect(() => { readConfig(); }, [lang]);                              // örnek sorular ve belgeler dile göre
   useEffect(() => {
@@ -210,7 +233,11 @@ function Screen() {
         <SourcePanel answers={answered} open={open} close={() => setDrawer(null)} />
       </Drawer>
       <SourceSheet id={source} close={() => setSource(null)} open={open} />
-      <Settings open={page === 'ayarlar'} close={() => setPage(null)} email={email} config={config} signIn={() => setPage('giris')} left={left} kept={setKeeps}
+      <Settings open={page === 'ayarlar'} close={() => setPage(null)} email={email} config={config} signIn={() => {
+          if (Platform.OS !== 'ios') { setPage('giris'); return; }
+          setPage(null);                                                    // iPhone kapanan sayfanın üstüne yenisini açmaz, kapanması beklenir
+          setTimeout(() => setPage('giris'), 600);
+        }} left={left} kept={setKeeps}
         wiped={() => { setPage(null); fresh(); }} />
       <SignIn open={page === 'giris' || page === 'kayit'} register={page === 'kayit'} close={() => setPage(null)} config={config} entered={entered} />
     </View>
@@ -232,7 +259,7 @@ function Welcome({ examples, notice, old, pick, more }: { examples: string[]; no
       {old && (
         <View style={{ padding: 14, borderRadius: 12, backgroundColor: c.warnBg, marginBottom: 10 }}>
           <Ui size={14.5} color={c.warn}>{M.eskiSurum}</Ui>
-          <Button label={M.guncelle} press={() => { Linking.openURL(STORE).catch(() => {}); }} style={{ marginTop: 10 }} />
+          {!!STORE && <Button label={M.guncelle} press={() => { Linking.openURL(STORE).catch(() => {}); }} style={{ marginTop: 10 }} />}
         </View>
       )}
       {!!notice && <View style={{ padding: 14, borderRadius: 12, backgroundColor: c.warnBg }}><Ui size={14.5} color={c.warn}>{notice}</Ui></View>}

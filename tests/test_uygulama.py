@@ -34,3 +34,18 @@ def test_interface_text_lives_in_one_file():
         used |= set(re.findall(r"\bM\.(\w+)", path.read_text(encoding="utf-8")))
     assert used == keys
     assert not [s for s in re.findall(r"'[^'\n]*'|`[^`]*`", text) if ";" in s]
+
+
+def test_iphone_parts_stay_out_of_android():
+    """S31: iPhone'un modülleri Android paketine girmez, ikisi aynı yazı tiplerini taşır."""
+    import json
+    import re
+    package = json.loads((APP / "package.json").read_text(encoding="utf-8"))
+    source = {p.name: p.read_text(encoding="utf-8") for p in [APP / "App.tsx", *(APP / "src").glob("*.ts*")]}
+    iphone = {"expo-apple-authentication", "expo-crypto", "expo-web-browser"}
+    assert set(package["expo"]["autolinking"]["android"]["exclude"]) == iphone
+    assert iphone <= set(re.findall(r"from '([^']+)'", source.pop("GirisYollari.ios.ts")))
+    assert not [name for name, text in source.items() if iphone & set(re.findall(r"from '([^']+)'", text))]
+    fonts = next(p[1] for p in json.loads((APP / "app.json").read_text(encoding="utf-8"))["expo"]["plugins"] if p[0] == "expo-font")
+    android = {d["path"] for f in fonts["android"]["fonts"] for d in f["fontDefinitions"]}
+    assert set(fonts["ios"]["fonts"]) == android == {f"./assets/fonts/{name}" for name in tasarim.APP_FONTS}

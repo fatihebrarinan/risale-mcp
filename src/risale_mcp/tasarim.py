@@ -31,7 +31,8 @@ değiştirilmeden). Bu modül tek kaynaktır; `tasarim/` klasörü buradan üret
   metin); bantta metin `--ay-text`, vurgu `--ay-primary`. `--ay-glow` sayfa başının saydam yeşil parıltısıdır.
 - **Telefon uygulaması** (S30.5): `uygulama` komutu renkleri `uygulama/src/tema.uretilen.ts`'ye, yazı tiplerini
   `uygulama/assets/fonts/`'a yazar. Android woff2 ve değişken ağırlık yüklemez: `fonts/`'takiler ttf'ye çevrilir, her
-  ağırlık ayrı sabit dosyadır (`APP_FONTS`). Harfler ve düzeltmeler sitedekiyle aynıdır.
+  ağırlık ayrı sabit dosyadır (`APP_FONTS`). Harfler ve düzeltmeler sitedekiyle aynıdır. iPhone yazı tipini dosyanın
+  içindeki aile adıyla bulur (S31.2): ad dosya adından yazılır (`_app_names`), Android'de etkisi yok.
 """
 from __future__ import annotations
 
@@ -529,6 +530,24 @@ def app_theme() -> str:
     return "\n".join(out)
 
 
+def _app_names(font, file: str) -> None:
+    """`AyinedarMetin-BoldItalic.ttf`: aile `AyinedarMetin`, yüz `Bold Italic`. İki dosya aynı adı taşırsa iPhone birini
+    atar. Tasarım eksenlerinin tablosu (STAT) sabit dosyada anlamsızdır, atılır."""
+    family, style = file.removesuffix(".ttf").split("-")
+    names, face = font["name"], re.sub(r"(?<=[a-z])(?=Italic)", " ", style)
+    for record in list(names.names):
+        if record.nameID in (1, 2, 3, 4, 6, 16, 17, 21, 22, 25):
+            names.removeNames(nameID=record.nameID)
+    for i, value in {1: family, 2: face, 3: f"{family}-{style}", 4: f"{family} {face}", 6: f"{family}-{style}"}.items():
+        names.setName(value, i, 3, 1, 0x409)
+    bold, italic = style.startswith("Bold"), style.endswith("Italic")
+    keep = font["OS/2"].fsSelection & ~0b1100001                       # italik, kalın, düz
+    font["OS/2"].fsSelection = keep | italic | bold << 5 | (not (bold or italic)) << 6
+    font["head"].macStyle = bold | italic << 1
+    if "STAT" in font:
+        del font["STAT"]
+
+
 def app() -> None:
     from fontTools.ttLib import TTFont
     from fontTools.varLib import instancer
@@ -538,6 +557,7 @@ def app() -> None:
         font = TTFont(OUT / "fonts" / src, recalcTimestamp=False)
         if axes:
             font = instancer.instantiateVariableFont(font, axes)
+        _app_names(font, name)
         font.flavor = None
         font.save(dst / name)
         print(f"{name}: {(dst / name).stat().st_size // 1024} KB")

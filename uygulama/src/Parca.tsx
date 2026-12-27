@@ -1,6 +1,6 @@
 /** Ekranların ortak parçaları: simge, düğme, yazı kutusu, tam ekran sayfa. */
 import { useEffect, useState, type ReactNode } from 'react';
-import { ActivityIndicator, KeyboardAvoidingView, Modal, Pressable, ScrollView, TextInput, View, type TextInputProps, type ViewStyle } from 'react-native';
+import { ActivityIndicator, Alert, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, TextInput, View, type TextInputProps, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
 import { Ui } from './Bloklar';
@@ -85,10 +85,20 @@ export const Fault = ({ text }: { text: string }) => {
 type Choice = { text: string; press?: () => void; danger?: boolean; plain?: boolean };
 type Question = { title: string; note?: string; choices: Choice[]; field?: { most: number; save: (text: string) => void } };
 let show: (q: Question | null) => void = () => {};
-/** Uygulamanın kendi penceresi; seçenek verilmezse yalnız "Tamam". Geri düğmesi vazgeçer. */
-export const ask = (title: string, note?: string, choices: Choice[] = [{ text: M.tamam }]) => show({ title, note, choices });
+const IPHONE = Platform.OS === 'ios';
+/** Uygulamanın kendi penceresi; seçenek verilmezse yalnız "Tamam". Geri düğmesi vazgeçer. iPhone açık bir sayfanın üstüne
+ *  ikinci pencere açmaz (Ayarlar'da "silinsin mi?" görünmezdi), orada sistemin kendi penceresi kullanılır. */
+export const ask = (title: string, note?: string, choices: Choice[] = [{ text: M.tamam }]) => (IPHONE
+  ? Alert.alert(title, note, choices.map((x) => ({ text: x.text, onPress: x.press, style: x.danger ? 'destructive' : x.press || choices.length === 1 ? 'default' : 'cancel' })))
+  : show({ title, note, choices }));
 /** Tek satırlık yazı isteyen pencere. */
-export const askText = (title: string, value: string, most: number, save: (text: string) => void) => { start = value; show({ title, choices: [], field: { most, save } }); };
+export const askText = (title: string, value: string, most: number, save: (text: string) => void) => {
+  if (IPHONE) {
+    Alert.prompt(title, undefined, [{ text: M.vazgec, style: 'cancel' }, { text: M.kaydet, onPress: (t?: string) => { const got = (t ?? '').trim().slice(0, most); if (got) save(got); } }], 'plain-text', value);
+    return;
+  }
+  start = value; show({ title, choices: [], field: { most, save } });
+};
 let start = '';
 
 /** Uygulamada bir tane, kökte durur. */

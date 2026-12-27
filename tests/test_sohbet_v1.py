@@ -330,3 +330,118 @@ def test_feedback_and_report(world, monkeypatch):
     assert world.web.post(API + "me/delete", json={"password": PASSWORD}, headers=head).json() == {"ok": True}
     row = world.store._run("SELECT email, note, question, answer FROM reports")[0]
     assert tuple(row) == (None, None, None, None)
+
+
+# ---------------------------------------------------------------- S31: iPhone
+
+def test_google_token_of_the_iphone_client(google_key):
+    import jwt
+    real, _ = google_key
+    keys = SimpleNamespace(get_signing_key_from_jwt=lambda token: SimpleNamespace(key=real.public_key()))
+    claims = {"iss": "https://accounts.google.com", "aud": "ios-istemci", "exp": time.time() + 600, "nonce": "n",
+              "email": "a@b.co", "email_verified": True}
+    token = jwt.encode(claims, real, algorithm="RS256")
+    both = Config(google_id="web-istemci", google_secret="x", google_ios_id="ios-istemci")
+    assert sohbet_hesap.google_app_email(both, token, "n", keys) == "a@b.co"
+    with pytest.raises(Refused):                                        # iOS istemcisi ayarlı değilse geçmez
+        sohbet_hesap.google_app_email(Config(google_id="web-istemci", google_secret="x"), token, "n", keys)
+
+
+def test_apple_token_is_checked(google_key):
+    import jwt
+    real, attacker = google_key
+    keys = SimpleNamespace(get_signing_key_from_jwt=lambda token: SimpleNamespace(key=real.public_key()))
+    config = Config(apple_id="org.ayinedar.app")
+    good = {"iss": "https://appleid.apple.com", "aud": "org.ayinedar.app", "exp": time.time() + 600, "nonce": "n",
+            "sub": "001.abc", "email": "X@privaterelay.appleid.com", "email_verified": "true"}
+
+    def person(claims, key=real, algorithm="RS256"):
+        return sohbet_hesap.apple_person(config, jwt.encode(claims, key, algorithm=algorithm), "n", keys)
+    assert person(good) == ("001.abc", "x@privaterelay.appleid.com")
+    assert person({**good, "email_verified": False}) == ("001.abc", None)               # doğrulanmamış adres sayılmaz
+    assert person({k: v for k, v in good.items() if k != "email"}) == ("001.abc", None)
+    for change in ({"aud": "baska"}, {"iss": "https://kotu.example"}, {"exp": time.time() - 600}, {"nonce": "eski"}):
+        with pytest.raises(Refused):
+            person({**good, **change})
+    for key, algorithm in ((attacker, "RS256"), (None, "none")):
+        with pytest.raises(Refused):
+            person(good, key, algorithm)
+
+
+def test_apple_is_closed_until_every_key_is_set(world):
+    c = world.web.get(API + "config").json()
+    assert c["apple_sign_in"] is False and c["google_client_id_ios"] is None
+    assert world.web.post(API + "auth/apple/nonce").status_code == 503
+
+
+def test_apple_login_and_deletion_revokes(world, monkeypatch):
+    for name in ("apple_id", "apple_team", "apple_key_id", "apple_key"):
+        object.__setattr__(world.config, name, "x")                     # dondurulmuş ayar, yalnız bu testin
+    people, calls = [("001", "a@b.co"), ("001", None), ("002", None)], []
+
+    def post(config, path, fields):
+        calls.append((path, fields.get("code") or fields.get("token")))
+        return {"refresh_token": "iptal-" + fields["code"]} if path == "token" else {}
+    monkeypatch.setattr(sohbet_hesap, "apple_person", lambda config, token, nonce, keys=None: people.pop(0))
+    monkeypatch.setattr(sohbet_hesap, "_apple_post", post)
+    assert world.web.get(API + "config").json()["apple_sign_in"] is True
+
+    def enter(code):
+        nonce = world.web.post(API + "auth/apple/nonce").json()["nonce"]
+        return world.web.post(API + "auth/apple", json={"identity_token": "t", "code": code, "nonce": nonce}), nonce
+    first, nonce = enter("k1")
+    assert first.json()["email"] == "a@b.co"
+    assert world.web.post(API + "auth/apple", json={"identity_token": "t", "code": "k", "nonce": nonce}).status_code == 400
+    again, _ = enter("k2")                                              # Apple adresi vermese de kişi tanınır
+    assert again.json()["email"] == "a@b.co"
+    assert enter("k3")[0].status_code == 401                            # tanınmayan kişi, adres yok
+    head = {"Authorization": f"Bearer {again.json()['token']}"}
+    assert world.web.post(API + "me/delete", json={"email": "a@b.co"}, headers=head).json() == {"ok": True}
+    assert calls[-1] == ("revoke", "iptal-k2")
+    assert not world.store.exists("a@b.co") and world.store.apple_tokens("a@b.co") == []
+
+
+def test_account_is_deleted_even_if_apple_does_not_answer(world, monkeypatch):
+    for name in ("apple_id", "apple_team", "apple_key_id", "apple_key"):
+        object.__setattr__(world.config, name, "x")                     # dondurulmuş ayar, yalnız bu testin
+
+    def down(*a):
+        raise OSError("yok")
+    monkeypatch.setattr(sohbet_hesap, "_apple_post", down)
+    world.store.apple_login("001", "a@b.co", "r")
+    sohbet_hesap.close_account(world.store, world.config, "a@b.co")
+    assert not world.store.exists("a@b.co")
+
+
+def test_apple_client_secret_is_signed_with_our_key(monkeypatch):
+    import io
+    import jwt
+    from cryptography.hazmat.primitives import serialization as s
+    from cryptography.hazmat.primitives.asymmetric import ec
+    from urllib.parse import parse_qs
+    key = ec.generate_private_key(ec.SECP256R1())
+    pem = key.private_bytes(s.Encoding.PEM, s.PrivateFormat.PKCS8, s.NoEncryption()).decode()
+    monkeypatch.setenv("SOHBET_APPLE_KEY", pem.strip().replace("\n", "\\n"))             # .env'de tek satır
+    for name, value in (("ID", "org.ayinedar.app"), ("TEAM", "TAKIM"), ("KEY_ID", "ANAHTAR")):
+        monkeypatch.setenv(f"SOHBET_APPLE_{name}", value)
+    config, sent = Config.from_env(), []
+    assert config.apple
+    monkeypatch.setattr(sohbet_hesap.urllib.request, "urlopen", lambda r, timeout: sent.append(r) or io.BytesIO(b'{"refresh_token": "r"}'))
+    assert sohbet_hesap.apple_refresh(config, "kod") == "r"
+    fields = parse_qs(sent[0].data.decode())
+    secret = fields["client_secret"][0]
+    assert sent[0].full_url == "https://appleid.apple.com/auth/token" and fields["code"] == ["kod"]
+    assert jwt.get_unverified_header(secret)["kid"] == "ANAHTAR"
+    claims = jwt.decode(secret, key.public_key(), algorithms=["ES256"], audience="https://appleid.apple.com")
+    assert claims["iss"] == "TAKIM" and claims["sub"] == "org.ayinedar.app"
+
+
+def test_ai_notice_names_the_providers_of_the_privacy_page(world):
+    """App Store 5.1.2(i): onay istenen söz sorunun gittiği yerleri adıyla söyler, gizlilik sayfasıyla aynıdır."""
+    pages = {"tr": "gizlilik.html", "en": "en-privacy.html"}
+    for lang, page in pages.items():
+        notice = world.web.get(API + "config", headers={"X-Dil": lang}).json()["ai_notice"]
+        policy = (sohbet.ASSETS / page).read_text(encoding="utf-8")
+        assert notice["v"] == sohbet_v1.AI_NOTICE_V and ";" not in notice["text"].replace("&", "")
+        for name in ("OpenRouter", "DeepInfra", "Pareto Inference", "Voyage AI"):
+            assert name in notice["text"] and name in policy

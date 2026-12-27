@@ -12,7 +12,10 @@ geçer, `ayinedar.app` işareti konur), yanıtı sözleşmenin biçimine. Cevap 
   uzar), hesapsızınki (`misafir.…`) sunucunun imzasını taşır, saklanmaz. Çerez okunmaz (siteler arası istek sahteciliği
   olmaz).
 - **Google girişi:** belirteci istemci getirir, imzası denetlenir (`sohbet_hesap.google_app_email`); nonce sunucudan,
-  bir kez kullanılır.
+  bir kez kullanılır. iPhone'da Google'ın iOS istemcisi (`google_client_id_ios`) ve Apple ile giriş (`apple_sign_in`,
+  `sohbet_hesap.apple_person`; S31.3). İkisi de sunucuda ayarlanmadıysa uygulama düğmeyi göstermez.
+- **Yapay zekâ izni** (`ai_notice`; App Store kuralı 5.1.2(i), S31.2): iPhone ilk sorudan önce sorunun kime gittiğini
+  söyler, onay alır. Metin sunucudadır, sağlayıcı değişince `AI_NOTICE_V` artar ve onay yeniden istenir.
 - **Akış** (`ask`, `ask/stream?from=N`): `job`, `status`, `block` (`i`, `count`, `block`), `reset`, `done`, `error`.
   Her olayın `id`'si işin iç olay sırasıdır: kopan bağlantı `from` ile döner, önce `reset` ve blokların o anki hâli
   gelir. 15 saniyelik sessizlikte yorum satırı gider (mobil ağ bağlantıyı kapatmasın).
@@ -52,10 +55,22 @@ MAX_BODY = 2_000_000                    # saklanmayan konuşmanın turları geri
 BLOCK_EVERY = 0.25                      # akışta blok yenileme aralığı, sn
 PING = 15                               # sn
 NONCE_MINUTES = 10
+AI_NOTICE_V = 1                         # sorunun gittiği sağlayıcı değişince artar (gizlilik sayfasıyla birlikte)
 GUEST_PREFIX = "misafir."
 REPORTS_PER_DAY = 20
 GUESTS_PER_HOUR = 60                    # bağlantı başına yeni hesapsız anahtar
 LIBS = ("tefsir", "hadis", "klasik")
+
+
+def ai_notice() -> str:
+    """Okuyucunun onayladığı söz (S31.2). Adı geçenler gizlilik sayfasındakilerdir (`tests/test_sohbet_v1.py`)."""
+    return L("Cevabı yapay zekâ yazar. Bunun için sorunuz ve bu konuşmadaki önceki sorularla cevaplar OpenRouter (ABD) üzerinden "
+             "modeli çalıştıran DeepInfra'ya ya da Pareto Inference'a (ABD) gönderilir. Eserlerde anlama göre arama yapılırsa arama "
+             "ifadesi Voyage AI'a gider. Adınız ve e-posta adresiniz gönderilmez. Sorunuza kişisel bilgi yazmayın.",
+             "Answers are written by AI. For this, your question and the earlier questions and answers in this conversation are sent "
+             "through OpenRouter (United States) to DeepInfra or Pareto Inference (United States), which run the model. When the works "
+             "are searched by meaning, the search phrase goes to Voyage AI. Your name and e-mail address are not sent. Do not put "
+             "personal information in your question.")
 
 
 class Fail(Exception):
@@ -388,6 +403,8 @@ def routes(chat, store, config, handlers: dict, codes) -> list:
         return reply({"v": 1, "min_version": os.environ.get("SOHBET_APP_MIN", "0"),
                       "notice": os.environ.get("SOHBET_APP_DUYURU") or None,
                       "google_client_id": config.google_id or None, "support": config.support,
+                      "google_client_id_ios": config.google_ios_id or None, "apple_sign_in": config.apple,
+                      "ai_notice": {"v": AI_NOTICE_V, "text": ai_notice()},
                       "links": {"privacy": page + L("gizlilik", "en/privacy"), "terms": page + L("sartlar", "en/terms"),
                                 "about": page + L("hakkinda", "en/about"),
                                 "delete_account": f"{page}hesap"},
@@ -407,26 +424,48 @@ def routes(chat, store, config, handlers: dict, codes) -> list:
     def session(email: str) -> JSONResponse:
         return reply({"token": store.open_session(email, app=True), "email": sohbet_hesap.norm_email(email)})
 
-    async def google_nonce(request: Request):
+    def new_nonce(ready: bool, who: str) -> JSONResponse:
         now = time.time()
         for k in [k for k, t in nonces.items() if t < now - NONCE_MINUTES * 60]:
             del nonces[k]
-        if not config.google_id or len(nonces) > 5000:
-            raise Fail("server", L("Google ile giriş şu an yapılamıyor.", "Signing in with Google is not possible right now."), 503)
+        if not ready or len(nonces) > 5000:
+            raise Fail("server", L(f"{who} ile giriş şu an yapılamıyor.", f"Signing in with {who} is not possible right now."), 503)
         nonce = secrets.token_urlsafe(24)
         nonces[nonce] = now
         return reply({"nonce": nonce})
 
-    async def google(request: Request):
-        body = await body_of(request)
+    def use_nonce(body: dict, who: str) -> str:
         nonce = text_of(body, "nonce", 100)
         if nonces.pop(nonce, 0) < time.time() - NONCE_MINUTES * 60:
-            raise Fail("invalid", L("Google ile girişin süresi doldu. Yeniden deneyin.", "Signing in with Google timed out. Try again."))
+            raise Fail("invalid", L(f"{who} ile girişin süresi doldu. Yeniden deneyin.", f"Signing in with {who} timed out. Try again."))
+        return nonce
+
+    async def google_nonce(request: Request):
+        return new_nonce(bool(config.google_id), "Google")
+
+    async def apple_nonce(request: Request):
+        return new_nonce(config.apple, "Apple")
+
+    async def google(request: Request):
+        body = await body_of(request)
+        nonce = use_nonce(body, "Google")
         try:
             email = await asyncio.to_thread(sohbet_hesap.google_app_email, config, text_of(body, "id_token", 5000), nonce)
         except sohbet_hesap.Refused as e:
             raise Fail("refused", str(e), 401) from None
         store.google_login(email)
+        return session(email)
+
+    async def apple(request: Request):
+        body = await body_of(request)
+        nonce = use_nonce(body, "Apple")
+        token, code_ = text_of(body, "identity_token", 5000), text_of(body, "code", 1000)
+        try:
+            sub, email = await asyncio.to_thread(sohbet_hesap.apple_person, config, token, nonce)
+            refresh = await asyncio.to_thread(sohbet_hesap.apple_refresh, config, code_)
+            email = store.apple_login(sub, email, refresh)
+        except sohbet_hesap.Refused as e:
+            raise Fail("refused", str(e), 401) from None
         return session(email)
 
     async def login(request: Request):
@@ -490,7 +529,7 @@ def routes(chat, store, config, handlers: dict, codes) -> list:
             error = L("Yazdığınız adres bu hesabın adresi değil.", "The address you wrote is not this account's address.")
         if not ok:
             raise Fail("wrong_password", error, 403)
-        store.remove_user(email)
+        await asyncio.to_thread(sohbet_hesap.close_account, store, config, email)
         return reply({"ok": True})
 
     # -------------------------------------------------------- soru
@@ -660,7 +699,8 @@ def routes(chat, store, config, handlers: dict, codes) -> list:
 
     get = {"config": configuration, "auth/code/status": delivery, "me": me, "ask/stream": stream,
            "conversations": conversations, "conversation": conversation, "text": text, "places": places, "shares": shares}
-    post = {"guest": guest, "auth/google/nonce": google_nonce, "auth/google": google, "auth/login": login, "auth/code": code,
+    post = {"guest": guest, "auth/google/nonce": google_nonce, "auth/google": google,
+            "auth/apple/nonce": apple_nonce, "auth/apple": apple, "auth/login": login, "auth/code": code,
             "auth/redeem": redeem, "auth/logout": logout, "me/settings": settings, "me/delete": delete, "ask": ask,
             "ask/received": received,
             "conversation/rename": rename, "conversation/delete": remove, "translate": translate, "share": share,

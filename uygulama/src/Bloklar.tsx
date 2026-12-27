@@ -1,7 +1,7 @@
 /** Cevabın blokları. Tanınmayan blok `text` ile gösterilir (sözleşmenin uyum kuralı). */
 import * as Clipboard from 'expo-clipboard';
 import { memo, useState, type ReactNode } from 'react';
-import { Pressable, Text, ToastAndroid, View, type TextStyle } from 'react-native';
+import { AccessibilityInfo, Platform, Pressable, Text, ToastAndroid, View, type TextStyle } from 'react-native';
 import type { Answer, Block, Source, Span } from './api-v1';
 import { M } from './metin';
 import { Icon } from './Parca';
@@ -59,11 +59,15 @@ function QuoteBlock({ b, sources, open }: { b: Quote; sources: Source[]; open: O
   const { c } = useTheme();
   const script = useScript();
   const target = b.refs[0]?.id;
+  const [copied, setCopied] = useState(false);
   const copy = async () => {
     const from = b.refs.map((r) => sources.find((s) => s.n === r.n)).filter((s) => !!s).map((s) => `${s.header} › ${s.label}`);
     const tr = b.translation && `${b.translation.label}: ${b.translation.text}`;
     await Clipboard.setStringAsync([b.text, tr, from.join('\n')].filter(Boolean).join('\n\n'));
-    ToastAndroid.show(M.kopyalandi, ToastAndroid.SHORT);
+    if (Platform.OS === 'android') { ToastAndroid.show(M.kopyalandi, ToastAndroid.SHORT); return; }
+    AccessibilityInfo.announceForAccessibility(M.kopyalandi);            // iPhone'da sistemin kısa bildirimi yok
+    setCopied(true);
+    setTimeout(() => setCopied(false), 1800);
   };
   const bad = b.verified === false;
   const inline = b.spans.some((s) => 'ref' in s);
@@ -87,6 +91,7 @@ function QuoteBlock({ b, sources, open }: { b: Quote; sources: Source[]; open: O
           </Text>
         </View>
       )}
+      {copied && <Ui size={12.5} bold color={c.primary} style={{ marginTop: 8 }}>{M.kopyalandi}</Ui>}
     </Pressable>
   );
 }
