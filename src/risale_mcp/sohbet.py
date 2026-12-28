@@ -39,7 +39,8 @@ Kullanıcının kararları (2026-11-25, `PLANLAR.md` S12): yalnız Risale, model
 - **Kota ve bütçe** (`Limits`, S12.4): kişi günde 10 soru; servis günde 5 $, ayda 100 $, 2 $'da ntfy (konu sunucuda
   `data/sohbet-ntfy`). Model
   `SOHBET_MODEL` (D17.8: DeepSeek Flash OpenRouter'dan, `or-flash`, anahtarı `OPENROUTER_API_KEY`; önce Haiku 5.5),
-  çaba `SOHBET_EFFORT` (low; D17.4), talimat `SOHBET_TALIMAT` (varsayılan hafif, D17.2; `bugunku` eskisi, `serbest` ve `niyet` S33 denemeleri). Gizlilik
+  çaba `SOHBET_EFFORT` (low; D17.4), talimat `SOHBET_TALIMAT` (varsayılan hafif, D17.2; `bugunku` eskisi, `serbest`, `niyet`
+  ve ikisi birden `serbest+niyet` S33 denemeleri). Gizlilik
   sayfalarının saymadığı sağlayıcının modeli (`deepseek-*` doğrudan, `gpt-*`) varsayılan olamaz, `serve` reddeder
   (`SERVE_PROVIDERS`, `saglayici.py`). Arapçanın Türkçesi Haiku'dadır, o da OpenRouter'dan (`tercume.MODEL`). Her hesap aynı ayarla
   sorar, yalnız izinli hesap (`SOHBET_MODEL_SECEN`) sayfada model seçer (`CHOOSABLE`, A7; kullanıcının kararı, 2026-12-28); düşünme
@@ -2535,8 +2536,8 @@ class Settings:
                    model_fix=os.environ.get("SOHBET_MODEL_FIX", "") not in ("", "0"),
                    general=os.environ.get("SOHBET_GENEL", "") not in ("", "0"),
                    light=os.environ.get("SOHBET_TALIMAT", "hafif") != "bugunku",
-                   free=os.environ.get("SOHBET_TALIMAT") == "serbest",
-                   intent=os.environ.get("SOHBET_TALIMAT") == "niyet",
+                   free="serbest" in os.environ.get("SOHBET_TALIMAT", "").split("+"),
+                   intent="niyet" in os.environ.get("SOHBET_TALIMAT", "").split("+"),
                    thinking=os.environ.get("SOHBET_DUSUNME", "acik"))
 
 
@@ -4728,14 +4729,15 @@ async def measure(chat: Chat, ids: list[str], question_set: Path | None = None, 
     tag = (f"-{question_set.stem}" if question_set else "") + (f"-{'+'.join(libraries)}" if libraries else "") \
         + (f"-{mode}" if mode else "") \
         + (f"-dusunme-{chat.settings.thinking}" if chat.settings.thinking != "acik" else "") \
-        + ("-serbest" if chat.settings.free else "-niyet" if chat.settings.intent else "")
+        + ("-serbest" if chat.settings.free else "") + ("-niyet" if chat.settings.intent else "")
     out = golden.RUNS_DIR / f"{datetime.now():%Y%m%d-%H%M%S}-sohbet-{chat.settings.model}-{chat.settings.effort}{tag}"
     out.mkdir(parents=True)
     (out / "model.json").write_text(json.dumps({"model": chat.settings.model, "effort": chat.settings.effort,
                                                 "kind": "sohbet", "set": str(question_set or golden.QUESTIONS),
                                                 "libraries": list(libraries), "mode": mode,
-                                                "talimat": "serbest" if chat.settings.free else "niyet"
-                                                if chat.settings.intent else "hafif"
+                                                "talimat": "+".join([*(["serbest"] if chat.settings.free else []),
+                                                                     *(["niyet"] if chat.settings.intent else [])])
+                                                or "hafif"
                                                 if chat.settings.light else "bugunku"}), encoding="utf-8")
     print(f"{len(questions)} soru, {max(1, parallel)} paralel; döküm: {out}", flush=True)
     gate = asyncio.Semaphore(max(1, parallel))

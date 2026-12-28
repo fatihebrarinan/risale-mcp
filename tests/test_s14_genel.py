@@ -216,3 +216,17 @@ def test_s33_intent_only_adds_the_paragraph():
         light = sohbet.instructions("Âyinedâr", general=general, light=True)
         out = sohbet.instructions("Âyinedâr", general=general, light=True, intent=True)
         assert out.replace(sohbet.INTENT, "") == light and out.index(sohbet.INTENT) < out.index("\nWorkflow:")
+
+
+def test_s33_switch_opens_each_state_and_both(monkeypatch):
+    """S33.5: `SOHBET_TALIMAT` hâlleri; `serbest+niyet` ikisini birden açar, varsayılan ikisi de kapalı."""
+    from risale_mcp import sohbet
+    for value, want in ((None, (False, False)), ("hafif", (False, False)), ("serbest", (True, False)),
+                        ("niyet", (False, True)), ("serbest+niyet", (True, True))):
+        monkeypatch.delenv("SOHBET_TALIMAT", raising=False)
+        if value:
+            monkeypatch.setenv("SOHBET_TALIMAT", value)
+        settings = sohbet.Settings.from_env()
+        assert (settings.free, settings.intent) == want and settings.light
+    both = sohbet.instructions("Âyinedâr", general=True, light=True, free=True, intent=True)
+    assert both.replace(sohbet.INTENT, "") == sohbet.instructions("Âyinedâr", general=True, light=True, free=True)
