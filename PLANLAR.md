@@ -64,9 +64,9 @@ Sıra kullanıcının kararıdır. Sıranın ve "Sıradaki"nin tarihli geçmiş 
 süren**. Biten adım buraya yazılmaz ("Son adım", "Önceki adım" yok): `KAYIT.md` › "Biten işler"e tek satır, ayrıntısı da `KAYIT.md`'ye.
 Haber ve kararlar ilgili işin maddesine ya da "Bekleyen"e yazılır. `tests/test_planlar.py` denetler. Eski notlar
 `KAYIT.md` › "Sıradaki'nin notları".
-- **Şu an:** **A7 ölçme** (`docs/a7-asamalar.md`): en sık sebep belli: DeepSeek önündeki metni yanlış aktarıyor (aynı 8 soruda DeepSeek 9–13 hata, Gemini 4 Neon 0, Gemini 4 Hydrogen 2, GPT-6.1 Terra 1, `KAYIT.md` › A7). S30'un kapalı testinde 12 kişi tamam
+- **Şu an:** **A7 ölçme** (`docs/a7-asamalar.md`): en sık sebep belli: DeepSeek önündeki metni yanlış aktarıyor (aynı 8 soruda DeepSeek 9–13 hata, Gemini 4 Neon 0, Gemini 4 Hydrogen 2, GPT-6.1 Terra 1, Gemini 3.8 Flash 1, `KAYIT.md` › A7). S30'un kapalı testinde 12 kişi tamam
   (2026-12-27), uygulamada yalnız testçilerin bildirdiği hatalar düzeltilir.
-- **Kullanıcıdan beklenen:** A7: hangi model 10 Ocak'a kadar yalnız kullanıcının hesabına DeepSeek'in yanına eklensin (öneri Gemini 4 Hydrogen). 44 cevabın okunması artık şart değil. Eklentiler: Claude'da Hadis'in ad değişikliği ("Hadith Library") kabul edilince haber: **dört listelemenin
+- **Kullanıcıdan beklenen:** A7: son çıkan altı model de aynı 8 soruyla sınansın mı, sonra hangileri 10 Ocak'a kadar yalnız kullanıcının hesabına eklensin. 44 cevabın okunması artık şart değil. Eklentiler: Claude'da Hadis'in ad değişikliği ("Hadith Library") kabul edilince haber: **dört listelemenin
   metni ve adresleri o gün topluca** girilir, sitedeki Hadis adı değişir (kullanıcının kararı, 2026-12-23).
   Instagram profil resmi hesaba yüklenir (`packaging/sosyal/profil-1080.png`, S28.6).
   S30: testçilerin görüşleri not edilir, sayı 12'nin altına düşmesin diye birkaç yedek davet. S31: Apple desteğinin cevabı bekleniyor (ödeme geçmedi, 2026-12-27), gelince buraya aktarılır. Beklemeden yapılabilir: Expo hesabı, iPhone'lu

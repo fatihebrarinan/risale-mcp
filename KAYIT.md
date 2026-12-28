@@ -6840,6 +6840,22 @@ soru seti ve kullanıcının eski cevapları `data/interim/a7/` (kişisel, git'e
   okunduğu için seçenek gizli değildi. Süreler DeepSeek'inkiyle ayrı günlerde ölçüldü. Toplam 0,91 $ (0,31'i hakem), hesap OpenRouter'ın
   düştüğüyle aynı.
   Betikteki sayım düzeltildi: Claude'un hiç itiraz etmediği cevap GPT'ye gitmediği için sayılmıyordu (eski satırlar değişmedi).
+- **Dört model daha** (2026-12-28, kullanıcının onayıyla; `data/interim/a7/sina-dort.sh`, modeller yalnız ölçümde). Aynı 8 soru, aynı hakemler.
+
+  | | İddia | Gerçek hata | 100 iddiada | Medyan süre | Cevap başına | Ortalama kelime |
+  |---|---:|---:|---:|---:|---:|---:|
+  | Gemini 3.8 Flash | 224 | 1 | 0,4 | 23 sn | 0,048 $ | 274 |
+  | Kimi K3.1 Pro (DeepInfra bf16) | 118 | 3 | 2,5 | 43 sn | 0,084 $ | 160 |
+  | Qwen 3.8 2.4T (Fireworks, Modal) | 328 | 5 | 1,5 | 28 sn | 0,099 $ | 518 |
+  | Mistral Large 4 | 266 | 9 | 3,4 | 47 sn | 0,041 $ | 351 |
+
+  44 yeni adayın hükmü model adı gizli verildi (Mistral bozuk sözlerinden tanınabiliyordu). Mistral'in cevaplarında yabancı kelime ve bozuk harf var
+  ("damit", "Seeing", "tasrMoz", Çince ve Kiril parçalar), bunlar hata sayısına girmedi. Gemini 3.8 Flash'ın fiyatı OpenRouter'da %50 indirimli
+  görünüyor. Toplam 3,51 $ (1,50'si hakem).
+- **Son modellerin taraması** (2026-12-28, OpenRouter'ın 496 modeli, Artificial Analysis puanı, BenchLM'deki AA-Omniscience uydurma oranı, bu oran
+  ezberden cevabı ölçer): sınanacak adaylar Gemini Helium, Claude Sonnet 5.6, GLM-5.4, Mistral 5 Flash, DeepSeek V4.1 Flash 1214, GPT-6.2 Sol.
+  `zdr` ucu olmayanlar elendi: Kimi K3.2 Flash, Qwen4 Max, Claude Opus 5.6. Canlı sohbetin DeepSeek'i 1017 sürümüdür, yedek ucu Pareto bu sürümü artık
+  sunmuyor (DeepInfra kesilirse yedek yok), 1214'ü ikisi de sunuyor.
 
 **S31.2 ve S31.3 iPhone hazırlığı** (2026-12-27; ne nerede: `docs/s31-ios.md`). Kod yazıldı, gerçek iPhone'da denenmedi, sunucuda
 anahtar olmadığı için girişler kapalı.

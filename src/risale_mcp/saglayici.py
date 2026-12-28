@@ -54,9 +54,13 @@ OPENROUTER = {"or-flash": ("deepinfra/fp8", "pareto-inference/fp8"),
               "or-flash-tenstorrent": ("tenstorrent/fp8",),
               "or-haiku": ("google-vertex/global", "amazon-bedrock"),
               # A7 (2026-12-28): yalnız ölçüm, okuyucuya açılmadı
-              "or-neon": ("google-vertex/global",), "or-hydrogen": ("google-vertex/global",), "or-terra": ("openai",)}
+              "or-neon": ("google-vertex/global",), "or-hydrogen": ("google-vertex/global",), "or-terra": ("openai",),
+              "or-kimi": ("deepinfra/bf16",), "or-qwen": ("fireworks", "modal"), "or-gemini-flash": ("google-vertex/global",),
+              "or-mistral": ("mistral/zdr",)}
 OPENROUTER_SLUGS = {"or-haiku": "anthropic/claude-haiku-5.5", "or-neon": "google/gemini-4-neon",      # öbürleri `OPENROUTER_SLUG`
-                    "or-hydrogen": "google/gemini-4-hydrogen", "or-terra": "openai/gpt-6.1-terra"}
+                    "or-hydrogen": "google/gemini-4-hydrogen", "or-terra": "openai/gpt-6.1-terra",
+                    "or-kimi": "moonshotai/kimi-k3.1-pro", "or-qwen": "qwen/qwen3.8-2.4t-a95b",
+                    "or-gemini-flash": "google/gemini-3.8-flash", "or-mistral": "mistralai/mistral-large-4-0"}
 
 
 def provider(model: str) -> str:
