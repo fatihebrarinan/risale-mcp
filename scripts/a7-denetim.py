@@ -128,7 +128,8 @@ def ask_claude(prompt: str, stem: Path) -> tuple[str, dict]:
 
 
 def ask_other(prompt: str, stem: Path) -> tuple[str, dict]:
-    body = {"model": OTHER, "messages": [{"role": "user", "content": prompt}], "reasoning": {"effort": "medium"},
+    # karşılaştırmada klasör `<seçenek>/<soru>`dur: hakem seçeneğe göre değişebilir (`SECOND`)
+    body = {"model": SECOND.get(stem.parent.parent.name, OTHER), "messages": [{"role": "user", "content": prompt}], "reasoning": {"effort": "medium"},
             "max_tokens": MAX_TOKENS, "response_format": {"type": "json_object"}, "provider": {"zdr": True},
             "usage": {"include": True}}
     request = urllib.request.Request("https://openrouter.ai/api/v1/chat/completions", json.dumps(body).encode(),
@@ -256,7 +257,11 @@ def results() -> list[dict]:
 # ---------------------------------------------------------------- seçeneklerin karşılaştırılması
 
 COMPARE = OUT / "karsilastirma"
-CREDIT_FLOOR = 2.0          # $; canlı sohbet aynı OpenRouter hesabından ödenir
+CREDIT_FLOOR = float(os.environ.get("A7_TABAN", "2"))          # $; canlı sohbet aynı OpenRouter hesabından ödenir
+# Hakemle aynı aileden seçenekler (2026-12-28): Sol'un cevabına kendisi yerine Hydrogen bakar; Sonnet'te GPT, Claude'un itirazını
+# beklemeden bütün iddialara bakar ve GPT'nin tek başına `celisiyor` dediği de aday olur (Claude kendi ailesini kayırabilir).
+SECOND = {"sol": "google/gemini-4-hydrogen"}
+FULL = {"sonnet"}
 
 
 def credit() -> float:
@@ -288,7 +293,7 @@ def compare_one(arm: str, runs: list[Path], q: str) -> None:
         return {h["id"]: h for h in ask(name, head + json.dumps(asked, ensure_ascii=False, indent=1), folder / name, ok)["hukumler"]}
 
     first = verdicts("claude", items)
-    if flagged := [c for c in items if first[c["id"]]["hukum"] != "destekliyor"]:
+    if flagged := items if arm in FULL else [c for c in items if first[c["id"]]["hukum"] != "destekliyor"]:
         with PAID:
             if not (folder / "gpt.json").exists() and credit() < CREDIT_FLOOR:
                 raise RuntimeError(f"{arm}/{q}: kredi {CREDIT_FLOOR} $'ın altında, GPT'ye sorulmadı")
@@ -304,7 +309,8 @@ def candidates() -> list[dict]:
         claims = {f"{folder.name}-{i:02d}": c["iddia"] for i, c in enumerate(read("iddialar")["iddialar"], 1)}
         for h in read("claude")["hukumler"]:
             pair = (h, other.get(h["id"]))
-            if pair[1] and all(x["hukum"] != "destekliyor" for x in pair) and any(x["hukum"] == "celisiyor" for x in pair):
+            both = pair[1] and all(x["hukum"] != "destekliyor" for x in pair) and any(x["hukum"] == "celisiyor" for x in pair)
+            if both or (folder.parent.name in FULL and pair[1] and pair[1]["hukum"] == "celisiyor"):
                 key = hashlib.sha1(f"{folder.parent.name}/{h['id']}".encode()).hexdigest()[:6]
                 out.append({"no": key, "arm": folder.parent.name, "q": folder.name, "iddia": claims[h["id"]], "hakem": pair})
     return sorted(out, key=lambda c: (c["q"], c["no"]))
@@ -330,6 +336,8 @@ def outcome() -> None:
         answers = [json.loads((p.parent / "iddialar.json").read_text(encoding="utf-8")) for p in folder.glob("G*/claude.json")
                    if (p.parent / "gpt.json").exists()
                    or all(h["hukum"] == "destekliyor" for h in json.loads(p.read_text(encoding="utf-8"))["hukumler"])]
+        if not answers:
+            continue
         claims, mine = sum(len(a["iddialar"]) for a in answers), [c for c in found if c["arm"] == folder.name]
         errors = Counter(q for q, _ in {(c["q"], ruling[c["no"]][1]) for c in mine if ruling[c["no"]][0] == "hata"})
         print(f"{folder.name}: {len(answers)} cevap, {claims} iddia, aday {len(mine)}, hata {errors.total()} "

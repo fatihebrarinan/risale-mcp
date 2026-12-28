@@ -56,11 +56,16 @@ OPENROUTER = {"or-flash": ("deepinfra/fp8", "pareto-inference/fp8"),
               # A7 (2026-12-28): yalnız ölçüm, okuyucuya açılmadı
               "or-neon": ("google-vertex/global",), "or-hydrogen": ("google-vertex/global",), "or-terra": ("openai",),
               "or-kimi": ("deepinfra/bf16",), "or-qwen": ("fireworks", "modal"), "or-gemini-flash": ("google-vertex/global",),
-              "or-mistral": ("mistral/zdr",)}
+              "or-mistral": ("mistral/zdr",), "or-helium": ("google-vertex/global",), "or-sonnet": ("google-vertex/global",),
+              "or-glm": ("baseten/fp8", "parasail/fp8"), "or-mistral5": ("mistral/zdr",),
+              "or-flash-1214": ("deepinfra/fp8", "pareto-inference/fp8"), "or-sol": ("openai",)}
 OPENROUTER_SLUGS = {"or-haiku": "anthropic/claude-haiku-5.5", "or-neon": "google/gemini-4-neon",      # öbürleri `OPENROUTER_SLUG`
                     "or-hydrogen": "google/gemini-4-hydrogen", "or-terra": "openai/gpt-6.1-terra",
                     "or-kimi": "moonshotai/kimi-k3.1-pro", "or-qwen": "qwen/qwen3.8-2.4t-a95b",
-                    "or-gemini-flash": "google/gemini-3.8-flash", "or-mistral": "mistralai/mistral-large-4-0"}
+                    "or-gemini-flash": "google/gemini-3.8-flash", "or-mistral": "mistralai/mistral-large-4-0",
+                    "or-helium": "google/gemini-helium", "or-sonnet": "anthropic/claude-sonnet-5.6", "or-glm": "z-ai/glm-5.4",
+                    "or-mistral5": "mistralai/mistral-5-flash", "or-flash-1214": "deepseek/deepseek-v4.1-flash-1214",
+                    "or-sol": "openai/gpt-6.2-sol"}
 
 
 def provider(model: str) -> str:

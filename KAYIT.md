@@ -6856,6 +6856,18 @@ soru seti ve kullanıcının eski cevapları `data/interim/a7/` (kişisel, git'e
   ezberden cevabı ölçer): sınanacak adaylar Gemini Helium, Claude Sonnet 5.6, GLM-5.4, Mistral 5 Flash, DeepSeek V4.1 Flash 1214, GPT-6.2 Sol.
   `zdr` ucu olmayanlar elendi: Kimi K3.2 Flash, Qwen4 Max, Claude Opus 5.6. Canlı sohbetin DeepSeek'i 1017 sürümüdür, yedek ucu Pareto bu sürümü artık
   sunmuyor (DeepInfra kesilirse yedek yok), 1214'ü ikisi de sunuyor.
+- **Son çıkan altı model** (2026-12-28, kullanıcının onayıyla; `data/interim/a7/sina-alti.sh`). Aynı 8 soru. Sol'un cevabına kendisi yerine
+  Gemini Hydrogen baktı, Sonnet'in bütün iddialarına Claude'un itirazını beklemeden GPT de baktı (hakemle aynı aile kayırılmasın).
+
+  | | Denetlenen cevap | İddia | Gerçek hata | Medyan süre | Cevap başına | Ortalama kelime |
+  |---|---:|---:|---:|---:|---:|---:|
+  | Claude Sonnet 5.6 | 8 | 192 | 0 | 14 sn | 0,086 $ | 200 |
+  | Gemini Helium | 8 | 200 | 1 | 19 sn | 0,059 $ | 316 |
+  | DeepSeek V4.1 Flash 1214 | 8 | 269 | 11 | 20 sn | 0,003 $ | 378 |
+  | GLM-5.4 | 4 | 134 | 12 | 25 sn | 0,039 $ | 292 |
+
+  DeepSeek'in yeni sürümü hatayı azaltmıyor. GLM dört cevapla elendi, kalanı denetlenmedi. Mistral 5 Flash (18 sn, 0,003 $, 169 kelime) ve
+  GPT-6.2 Sol'un (12 sn, 0,038 $, 95 kelime) denetimi Claude'un 5 saatlik penceresini bekliyor (iş `a7-kalan`). 49 adayın hükmü model adı gizli verildi.
 
 **S31.2 ve S31.3 iPhone hazırlığı** (2026-12-27; ne nerede: `docs/s31-ios.md`). Kod yazıldı, gerçek iPhone'da denenmedi, sunucuda
 anahtar olmadığı için girişler kapalı.

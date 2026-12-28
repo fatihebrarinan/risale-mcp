@@ -155,10 +155,13 @@ PRICES = {"claude-haiku-5-5": ((0.10, 0.50), (0.50, 2.50), 100_000),
           "or-flash-cloudflare": ((0.075, 0.30), (0.075, 0.30), 10**9),
           "or-flash-tenstorrent": ((0.051, 0.25), (0.051, 0.25), 10**9),
           "or-flash-pareto": ((0.075, 0.30), (0.075, 0.30), 10**9),
-          "or-neon": ((3.00, 15.00), (3.00, 15.00), 10**9),       # A7: yalnız ölçüm (yedisi)
+          "or-neon": ((3.00, 15.00), (3.00, 15.00), 10**9),       # A7: yalnız ölçüm (or-haiku'ya kadar)
           "or-hydrogen": ((1.50, 7.50), (1.50, 7.50), 10**9), "or-terra": ((1.00, 5.00), (1.00, 5.00), 10**9),
           "or-kimi": ((1.90, 9.50), (1.90, 9.50), 10**9), "or-qwen": ((2.00, 6.00), (2.00, 6.00), 10**9),
           "or-gemini-flash": ((0.825, 4.125), (0.825, 4.125), 10**9), "or-mistral": ((0.70, 2.10), (0.70, 2.10), 10**9),
+          "or-helium": ((1.50, 7.50), (1.50, 7.50), 10**9), "or-sonnet": ((2.00, 10.00), (2.00, 10.00), 10**9),
+          "or-glm": ((1.40, 4.40), (1.40, 4.40), 10**9), "or-mistral5": ((0.105, 0.30), (0.105, 0.30), 10**9),
+          "or-flash-1214": ((0.098, 0.294), (0.098, 0.294), 10**9), "or-sol": ((2.00, 10.00), (2.00, 10.00), 10**9),
           "or-haiku": ((0.10, 0.50), (0.50, 2.50), 100_000)}      # B25: tercüme
 OPENROUTER_FEE = 1.055
 CACHE_WRITE, CACHE_READ = 1.25, 0.10
@@ -199,7 +202,9 @@ CACHE_RATES = {"deepseek-flash": (1.0, 0.02), "deepseek-v4-pro": (1.0, 1 / 30), 
                "or-flash": (1.0, 0.03), "or-flash-deepinfra": (1.0, 0.03), "or-flash-cohere": (1.0, 0.0556),
                "or-flash-cloudflare": (1.0, 0.04), "or-flash-tenstorrent": (1.0, 0.0412),
                "or-flash-pareto": (1.0, 0.02), "or-neon": (1.0, 0.05), "or-hydrogen": (1.0, 0.05), "or-terra": (1.25, 0.05),
-               "or-kimi": (1.0, 0.10), "or-qwen": (1.0, 0.125), "or-gemini-flash": (1.0, 0.10), "or-mistral": (1.0, 0.10)}
+               "or-kimi": (1.0, 0.10), "or-qwen": (1.0, 0.125), "or-gemini-flash": (1.0, 0.10), "or-mistral": (1.0, 0.10), "or-helium": (1.0, 0.05),
+               "or-sonnet": (1.25, 0.05), "or-glm": (1.0, 0.13), "or-mistral5": (1.0, 0.12), "or-flash-1214": (1.0, 0.03),
+               "or-sol": (1.25, 0.05)}
 DEEPSEEK_PEAK = ((1, 4), (6, 10))     # UTC saatleri, pazartesi–cuma (Çin'in resmî tatilleri hariç; hesaba katılmaz)
 
 INLINE_QUOTE = re.compile(r"[\"“]([^\"“”]{8,})[\"”]\s*$")
