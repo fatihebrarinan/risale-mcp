@@ -903,8 +903,7 @@ def check(checker, text: str, read: frozenset[str] | set[str] = frozenset(), for
             sources.append(ayet_isareti.source(verses[key[0]], keys[key]))
             continue
         if (where := _foreign(key[0])) is not None:
-            record = next((r for (k, i, q), r in outside.items() if k == where[0] and i == where[1]
-                           and (q == (quotes.get(key) or [None])[0])), None) or {}
+            record = _outside_record(outside, where, (quotes.get(key) or [None])[0])
             from risale_mcp.kutuphaneler import KUTUPHANELER
             source = {"n": keys[key], "id": key[0], "cite_as": record.get("cite_as"), "library": where[0],
                       "library_title": library_title(where[0])}
@@ -1392,6 +1391,15 @@ FOREIGN_CANDIDATES = 5        # B16 Tur 3 (C3): öbür kütüphanede alıntı i�
 
 HAREKE = re.compile(r"[ً-ْٰ]")
 _ARABIC_LETTER = re.compile(r"[ء-ي]")
+
+
+def _outside_record(outside: dict, where: tuple[str, str], quote: str | None) -> dict:
+    """Öbür kütüphanedeki kaynağın denetim kaydı (adresi buradan gelir). Kayıt modelin yazdığı alıntıyla saklıdır;
+    alıntı denetimde değişirse (`_foreign_unvowelled` harekeyi atar, bölüm atfında alıntı düşer) o sözle bulunmaz ve
+    doğru kaynak "Adresi bulunamadı" diye görünürdü (B26): o zaman aynı kaynağın tutan kaydı alınır."""
+    if (record := outside.get((where[0], where[1], quote))) is not None:
+        return record
+    return next((r for (k, i, _), r in outside.items() if (k, i) == where[:2] and not r.get("problem")), {})
 
 
 def _foreign_unvowelled(tool, kutuphane: str, local: str, quote: str) -> tuple[str, list[tuple[str, str]]] | None:

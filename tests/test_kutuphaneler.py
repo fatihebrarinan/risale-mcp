@@ -328,6 +328,20 @@ def test_vowel_marks_the_model_added_to_an_unvowelled_source_are_dropped():
     assert '> "فإن قلت: ما حقيقة قوله" [1]' in checked.markdown
     assert '> "وَنَحْنُ نَقُولُ قَوْلُهُ حَقٌّ" [2]' in checked.markdown
     assert not any(s.get("unverified") for s in checked.sources)
+    # B26: kayıt modelin harekeli sözüyle saklıydı, harekesi atılan alıntının adresi "bulunamadı" görünüyordu
+    assert [s["cite_as"] for s in checked.sources] == ["Eser › kessaf/36/77-83/p016", "Eser › kessaf/36/77-83/p017"]
+    assert all(s.get("source_name") for s in checked.sources)
+
+
+def test_outside_record_prefers_the_same_quote_then_a_verified_one():
+    """B26: aynı kaynağın tutmayan alıntısının kaydı doğrulanmış kaynağa geçmez, başka kaynağınki hiç geçmez."""
+    bad, good = {"cite_as": "A", "problem": "x"}, {"cite_as": "A"}
+    outside = {("hadis", "muslim/1", "yanlış"): bad, ("hadis", "muslim/1", "harekeli"): good}
+    assert sohbet._outside_record(outside, ("hadis", "muslim/1"), "harekesiz") is good
+    assert sohbet._outside_record(outside, ("hadis", "muslim/1"), "yanlış") is bad
+    assert sohbet._outside_record(outside, ("hadis", "muslim/2"), None) == {}
+    assert sohbet._outside_record({("hadis", "muslim/1", "yanlış"): bad}, ("hadis", "muslim/1"), None) == {}
+
 
 # ---------------------------------------------------------------- uzak istemci: gerçek bir HTTP sunucusuna
 

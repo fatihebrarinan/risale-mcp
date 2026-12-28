@@ -10,6 +10,7 @@ gelir. Gündemden çıkan yön kararları "Yönün eski kararları"nda, fikirler
 Biten her iş aynı değişiklikte buraya tek satır iner, en yeni üstte; ayrıntısı aşağıda ("Kimlikli işler")
 ya da belgesindedir. 2026-12-14'e kadar `PLANLAR.md`'nin "Biten" bölümüydü (kullanıcının kararı).
 
+- B26 "Adresi bulunamadı": doğru kaynağın adresi alıntının harekesi atılınca düşüyordu (2026-12-28, yayında değil).
 - S32 Sohbette dört küçük iş: kıvrık köşeli alıntı kartı, sonradan değişen geri bildirim, Ctrl+A yalnız konuşma, seçicide
   sınanan modeller (2026-12-28, sohbet sayfasında yayında `29e41c9`). Uygulamanın yeni sürümü S30.11'de.
 - A7 Ölçme: zayıf cevabın sebebi model (DeepSeek önündeki metni yanlış aktarıyor), kullanıcının hesaplarına model seçici
@@ -6911,6 +6912,14 @@ anahtar olmadığı için girişler kapalı.
   yetkisi, diller). Android paketinde iPhone modülü yok, yazı tiplerinde harf tabloları aynı, yalnız adlar değişti.
 - Bulunanlar: iPhone açık pencerenin üstüne ikincisini açmıyor (Ayarlar'daki "silinsin mi?" hiç görünmezdi), sistemin penceresi
   kullanıldı. Türkçe bildirilmezse Türkçe telefonda da İngilizce açılabilirdi. Anahtar Zinciri uygulama silinince silinmiyor.
+
+**B26 Kaynağın düşen adresi** (2026-12-28; S33.4'ün cevaplarında görüldü, `sohbet._outside_record`, test `test_kutuphaneler.py`;
+yayında değil). Model harekesiz bir Arapça metni harekeleyerek alıntılayınca denetim harekeyi atıyor (B20 Tur 2, YS08), ama denetim
+kaydı modelin yazdığı sözle saklı olduğu için adres bulunamıyordu: kaynak doğruydu, okuyucu "Adresi bulunamadı" görüyordu. Artık o
+sözle kayıt yoksa aynı kaynağın tutan kaydı alınır, tutmayan alıntının kaydı doğrulanmış kaynağa geçmez.
+- Aralık'ın kayıtlı ölçümlerinde 16 cevapta 29 satır (hepsi DeepSeek). Aynı cevaplar modelsiz, asıl kütüphanelerle yeniden
+  denetlendi: 28'inin adresi geldi, cevap metinleri aynı kaldı. Kalan biri modelin yazdığı, var olmayan bir Sözler kimliği
+  (`sozler/24/dal-02/sir-02`), "doğrulanamadı" diye işaretli, doğru davranış. Kaydedilmiş eski konuşmalar yeniden denetlenmez.
 
 **B25 Tercüme OpenRouter'dan** (2026-12-27, yayında `26f15cc`, `risale-kod` ve `site`, araç çıktısında fark yok, canlıda bir cümle
 çevrildi: 4,2 sn). `.env`'deki ölü `ANTHROPIC_API_KEY` satırı duruyor, kullanıcı silebilir. Sunucudaki Anthropic anahtarı 401 veriyor. Kayıtta 17–18 Aralık'ta da "kredi yetersiz"
