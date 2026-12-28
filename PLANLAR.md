@@ -91,7 +91,7 @@ Haber ve kararlar ilgili işin maddesine ya da "Bekleyen"e yazılır. `tests/tes
 |---:|---|---|---|
 | 1 | S30 | Telefon uygulaması (Play Store): gerçek, yerel bir uygulama, API yapılı cevap biçimiyle | |
 | 2 | S31 | iPhone uygulaması (App Store): önce TestFlight, Google ve Apple ile giriş | |
-| 3 | S32 | Sohbette dört küçük iş (dal `worktree-s32-sohbet-kucuk`): model listesi, geri bildirimi sonradan değiştirme (sayfa, uygulama, gizlilik) ve Ctrl+A hazır, yayımlanmadı. Alıntı kartının dört denemesi bugünkü hâliyle yan yana Artifact'te (https://claude.ai/artifact/XdPJoj9FhpXUicphZBGc8S). Kalan: kullanıcının kart seçimi, sayfaya ve uygulamaya işlenmesi, yayın, uygulamanın yeni sürümü | |
+| 3 | S32 | Sohbette dört küçük iş (dal `worktree-s32-sohbet-kucuk`): model listesi, geri bildirimi sonradan değiştirme (sayfa, uygulama, gizlilik) ve Ctrl+A hazır, yayımlanmadı. Alıntı kartı Artifact'te (https://claude.ai/artifact/XdPJoj9FhpXUicphZBGc8S): kullanıcı D'yi (komşu cümleler silik) seçti, kartta yer adı istemedi (kaynakçanın işi), az yer kaplayan üç türevi ve köşe işareti (kıvrık ya da iki çizgi) çizildi. Kalan: kullanıcının kart seçimi, sayfaya ve uygulamaya işlenmesi, yayın, uygulamanın yeni sürümü | |
 
 **S30. Telefon uygulaması (Play Store)** (kullanıcının kararı, 2026-12-18: önce "Sonra"nın başına yazıldı, aynı gün
 A7'nin önüne alındı: kullanıcılar uygulamaya hemen alışmaya başlasın, kullanıcı sayısı artsın, arka planda Âyinedâr
