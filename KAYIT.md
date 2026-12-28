@@ -6900,7 +6900,7 @@ kartı Artifact'te denendi (https://claude.ai/artifact/XdPJoj9FhpXUicphZBGc8S), 
 Uygulanışı `sohbet.js` › "alıntının sayfası" ve `uygulama/src/Kivrim.tsx`. Kaynağı olmayan alıntıda köşe yoktur, dokunulmaz.
 Klavyeyle, rehberde ve hareketleri azaltan cihazda metin beklemeden açılır, alıntıdan söz seçerken sayfa çevrilmez.
 Gerçek sayfada tarayıcıyla ölçüldü (masaüstü ve telefon boyu): sayfayla panelin birlikte göründüğü kare yok.
-Uygulama Android öykünücüsünde denendi, öykünücü yavaş olduğu için akıcılığı gerçek telefonda görülmedi. iPhone'da denenmedi.
+Sohbet sayfası 2026-12-28'de yayımlandı (`05fc206`), canlıda da denendi. Uygulama Android öykünücüsünde denendi, öykünücü yavaş olduğu için akıcılığı gerçek telefonda görülmedi. iPhone'da denenmedi.
 
 **S31.2 ve S31.3 iPhone hazırlığı** (2026-12-27; ne nerede: `docs/s31-ios.md`). Kod yazıldı, gerçek iPhone'da denenmedi, sunucuda
 anahtar olmadığı için girişler kapalı.

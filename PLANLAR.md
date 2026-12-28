@@ -91,7 +91,7 @@ Haber ve kararlar ilgili işin maddesine ya da "Bekleyen"e yazılır. `tests/tes
 |---:|---|---|---|
 | 1 | S30 | Telefon uygulaması (Play Store): gerçek, yerel bir uygulama, API yapılı cevap biçimiyle | |
 | 2 | S31 | iPhone uygulaması (App Store): önce TestFlight, Google ve Apple ile giriş | |
-| 3 | S32 | Sohbette dört küçük iş (dal `worktree-s32-sohbet-kucuk`): model listesi, geri bildirimi sonradan değiştirme (sayfa, uygulama, gizlilik) ve Ctrl+A hazır, yayımlanmadı. Alıntı kartı da hazır (sayfa ve uygulama): kıvrık köşe, dokununca sayfa çevrilir, ayrıntı `KAYIT.md` › S32. Kalan: kullanıcının onayıyla master ve yayın, uygulamanın yeni sürümü | |
+| 3 | S32 | Sohbette dört küçük iş: sayfada yayında (2026-12-28, ayrıntı `KAYIT.md` › S32). Kalan: geri bildirimi değiştirmenin ve alıntı kartının okuyucuya ulaşması için uygulamanın yeni sürümü | |
 
 **S30. Telefon uygulaması (Play Store)** (kullanıcının kararı, 2026-12-18: önce "Sonra"nın başına yazıldı, aynı gün
 A7'nin önüne alındı: kullanıcılar uygulamaya hemen alışmaya başlasın, kullanıcı sayısı artsın, arka planda Âyinedâr
