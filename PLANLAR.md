@@ -73,7 +73,7 @@ Haber ve kararlar ilgili işin maddesine ya da "Bekleyen"e yazılır. `tests/tes
 - **Şu an:** **Günlük kullanım dönemi** (10 Ocak 2027'ye kadar, Yön): kullanıcı Âyinedâr'ı her gün okuyucu olarak kullanır, modelleri
   kendi okumasıyla karşılaştırır (hesaplarında model seçici var, `KAYIT.md` › A7). Yeni özellik eklenmez, süren işler etkilenmez, istisna S33. S30'un kapalı testinde yalnız testçilerin
   bildirdiği hatalar düzeltilir.
-- **Kullanıcıdan beklenen:** Günlük notlar (Yön). S33: `lab.ayinedar.org/s33-istem.html` okunur (8 çift).
+- **Kullanıcıdan beklenen:** Günlük notlar (Yön). S33: yorumu dar gelen bir iki gerçek soru.
   OpenRouter kredisi 3 $'ın altına inmeden yükleme (okuyucuların sohbeti de aynı krediden). Eklentiler: Claude'da Hadis'in ad değişikliği ("Hadith Library") kabul edilince haber: **dört listelemenin
   metni ve adresleri o gün topluca** girilir, sitedeki Hadis adı değişir (kullanıcının kararı, 2026-12-23).
   Instagram profil resmi hesaba yüklenir (`packaging/sosyal/profil-1080.png`, S28.6).
@@ -107,9 +107,12 @@ kalması: bırakılır. Model kaynaktan yola çıkıp yeni pencere açsın, baş
 - **S33.1 Cümleler** (kullanıcıyla konuşuldu, 2026-12-28; `sohbet.FREE_SHAPE`, `SHORT_NOTE_FREE`, `kipler.VERSE_FREE`): izin dili, ödev ve örnek
   listesi yok, "yoksa zorlama". Model yorumunda genel bilgisini kendi sözü olarak kullanabilir, âyet, hadis, âlim görüşü, araştırma,
   istatistik ve alıntı ezberden verilmez. Okuyucunun itirazını dile getirebilir, müellifi notlamaz. `SOHBET_TALIMAT=serbest` ile açılır.
-- **S33.2 Deneme** (2026-12-28, kullanıcının okuması bekleniyor): iki soru (Y10 hastalık, G22 namaz), Sonnet, Helium, Sol, DeepSeek, eski ve yeni
+- **S33.2 Deneme** (2026-12-28): iki soru (Y10 hastalık, G22 namaz), Sonnet, Helium, Sol, DeepSeek, eski ve yeni
   istem, 16 cevap, 1,08 $. Adları gizli sayfa `lab.ayinedar.org/s33-istem.html` (`scripts/s33-yan-yana.py`), nispet denetiminin bulguları
   sayfada adlarla açılır (`data/interim/s33/bulgular.json`).
+  **Kullanıcının okuması** (adlar gizli): 8 çiftin 4'ü eşit, 2'sinde yeni (Sol Y10, Helium G22 "yakın"), 2'sinde eski (DeepSeek'in ikisi, "A'da sık
+  sık metnin söylediğini model tekrar söylemiş"). Nispet denetimindeki iki gerçek hata da yeni istemin DeepSeek cevabında (G22). Yani cümleleri
+  gevşetmek yorumu belirgin açmadı, okuyucuların modelinde kötü geldi. Yeni istem yayına alınmadı. İki soru az, ikisi de yorumun dar geldiği gerçek soru değildi.
 - **Niyet paragrafı** (kullanıcının fikri, 2026-12-28, istem kararından sonra denenir): girişe görev olarak değil niyet olarak: "Bu sayfa şu inançla
   kuruldu: Kur'ân tükenmez bir deryadır, ona ve onu açıklayan eserlere her bakan yeni bir şey görebilir. Okuyucuya son sözü söylemek
   değil, kendisinin de bakabileceği bir pencere açmak isteriz. Bunu okuyucuya anlatman gerekmez, cevabından hissedilsin." Slogana kaçarsa çıkar.
