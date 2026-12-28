@@ -4,7 +4,7 @@ import { ActivityIndicator, Image, Keyboard, KeyboardAvoidingView, Linking, PanR
 import Constants from 'expo-constants';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
-import { ApiError, ask, getConfig, getConversation, getMe, hasKey, onSignedOut, session, type Config, type Question, type Vote, type Where } from './src/api';
+import { ApiError, ask, getConfig, getConversation, getMe, hasKey, onSignedOut, session, type Config, type Given, type Question, type Where } from './src/api';
 import type { Answer, Block, Turn } from './src/api-v1';
 import { Settings } from './src/Ayarlar';
 import { BlockView, Sources, Ui } from './src/Bloklar';
@@ -20,7 +20,7 @@ import { Composer } from './src/SoruKutusu';
 import { FONT, mix, ThemeProvider, useTheme } from './src/tema';
 import { consent, consented, localTurns, saveLocalTurns } from './src/yerel';
 
-type Entry = { key: string; question: string; blocks: Block[]; steps: string[]; status: string; answer?: Answer; error?: string; feedback?: Vote | null };
+type Entry = { key: string; question: string; blocks: Block[]; steps: string[]; status: string; answer?: Answer; error?: string; feedback?: Given | null };
 type PageName = 'ayarlar' | 'giris' | 'kayit' | null;
 
 // iPhone'un adresi App Store Connect'te uygulama kaydı açılınca belli olur (S31.4), o zamana kadar düğme görünmez
@@ -34,7 +34,7 @@ const older = (a: string, b: string) => {
 };
 
 let counter = 0;
-const entry = (question: string, answer?: Answer, feedback: Vote | null = null): Entry =>
+const entry = (question: string, answer?: Answer, feedback: Given | null = null): Entry =>
   ({ key: String(++counter), question, blocks: answer?.blocks ?? [], steps: answer?.steps ?? [], status: '', answer, feedback });
 
 export default function App() {
@@ -83,7 +83,8 @@ function Screen() {
     setPage(null); setDrawer(null); setLoading(true);
     try {
       const got = await getConversation(id);
-      show(got.turns.map((t) => entry(t.question, { ...t.answer, conversation: id, n: t.n }, t.feedback)), id, got.title);
+      show(got.turns.map((t) => entry(t.question, { ...t.answer, conversation: id, n: t.n },
+        t.feedback === null ? null : { vote: t.feedback, id: t.feedback_id, note: t.note ?? '', shared: !!t.shared })), id, got.title);
     } catch (e) { say(e instanceof Error ? e.message : M.baglanti); }
     setLoading(false);
   };
@@ -249,7 +250,7 @@ function Foot({ e, entries, i }: { e: Entry; entries: Entry[]; i: number }) {
   const where: Where | null = a.conversation && a.n !== undefined ? { conversation: a.conversation, n: a.n } : a.turn ? { turn: a.turn } : null;
   if (!where) return null;
   const earlier: Turn[] | null = 'turn' in where ? entries.slice(0, i + 1).flatMap((x) => (x.answer?.turn ? [x.answer.turn] : [])) : null;
-  return <AnswerFoot last={i === entries.length - 1} where={where} question={e.question} voted={e.feedback ?? null} earlier={earlier} index={i} />;
+  return <AnswerFoot last={i === entries.length - 1} where={where} question={e.question} given={e.feedback ?? null} earlier={earlier} index={i} />;
 }
 
 function Welcome({ examples, notice, old, pick, more }: { examples: string[]; notice?: string | null; old: boolean; pick: (q: string) => void; more: () => void }) {

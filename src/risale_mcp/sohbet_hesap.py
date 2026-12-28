@@ -1086,7 +1086,7 @@ not know the word the text uses.</span>⟧</div></li>
 # S12.6: sohbet sayfasının kendi gizlilik politikası ve kullanım şartları (kullanıcının kararı, 2026-11-25: sitenin
 # ana sayfaları eklentilerin dizin başvurularında gösterildi, onlara dokunulmaz; sohbet kendi alan adına taşınınca
 # sayfaları da onunla gider). Metinler `sohbet_assets/`'te; tarih yayında değişir.
-POLICY_DATE = ("27 Aralık 2026", "27 December 2026")
+POLICY_DATE = ("28 Aralık 2026", "28 December 2026")
 DOCS = {   # yol: (dosya, dil, başlık, öbür dildeki yol)
     "gizlilik": ("gizlilik.html", "tr", "Gizlilik", "en/privacy"),
     "sartlar": ("sartlar.html", "tr", "Kullanım şartları", "en/terms"),

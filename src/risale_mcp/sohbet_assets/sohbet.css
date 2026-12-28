@@ -270,8 +270,6 @@ main > * { max-width: 760px; margin-left: auto; margin-right: auto; }
   background: var(--card); color: var(--fg); cursor: pointer; }
 .bulundu-dugme:hover:not(:disabled) { background: var(--soft); }
 .bulundu-dugme.secili { border-color: var(--accent); background: var(--accent-soft); color: var(--fg); font-weight: 600; }
-.bulundu-dugme:disabled { cursor: default; }
-.bulundu-dugme:disabled:not(.secili) { opacity: .45; }
 .bulundu .geri-durum { margin-left: 4px; }
 .bulundu .geri-durum:empty { display: none; }
 /* B22 (8): telefonda soru ile üç düğme bir satıra sığmıyor, "Hayır" tek başına alta düşüyordu: soru kendi satırında,
@@ -282,7 +280,14 @@ main > * { max-width: 760px; margin-left: auto; margin-right: auto; }
   .bulundu-dugme { padding: 7px 16px; }
 }
 .tur:not(:last-child) .bulundu:not(.cevaplandi) { display: none; }
-.tur:not(:last-child) .bulundu.cevaplandi .bulundu-dugme:not(.secili) { display: none; }
+.tur:not(:last-child) .bulundu.cevaplandi:not(.acik) .bulundu-dugme:not(.secili) { display: none; }
+.bulundu-degistir { background: none; border: 0; padding: 4px; font: inherit; font-size: .9rem; color: var(--accent); text-decoration: underline; }
+.bulundu.acik .bulundu-degistir, .tur:last-child .bulundu.formlu .bulundu-degistir { display: none; }
+/* S32: Ctrl+A yalnız konuşmayı seçer ve kopyalar (sohbet.js `NOT_COPIED`); kopyanın kutusu ekran dışında çizilir */
+.geri, .adim-ozet, .oto-not, .model-bilgi, .kip-etiket { user-select: none; -webkit-user-select: none; }
+.geri-form textarea { user-select: text; -webkit-user-select: text; }
+.kopya { position: absolute; left: -9999px; top: 0; width: 700px; }
+.kopya .kaynaklar { display: block !important; }       /* Kaynaklar paneli açıkken sayfada gizli, kopyada vardır */
 .geri-durum.hata { color: var(--bad); }
 .geri-form { display: grid; gap: 6px; margin-top: 6px; max-width: 560px; }
 .geri-form textarea { font: inherit; font-size: .9rem; padding: 6px 10px; border: 1px solid var(--line); border-radius: 8px;

@@ -120,7 +120,9 @@ export const deleteAccount = async (proof: { password: string } | { email: strin
 
 export type Vote = 1 | 0 | -1;
 export type Listed = { id: string; title: string; updated: number };
-export type StoredTurn = { n: number; ts: number; question: string; feedback: Vote | null; answer: Answer };
+export type StoredTurn = { n: number; ts: number; question: string; feedback: Vote | null; feedback_id?: number; note?: string; shared?: boolean; answer: Answer };
+/** Okuyucunun bu cevaba verdiği geri bildirim: sonradan değiştirilebilir (S32). */
+export type Given = { vote: Vote; id?: number; note: string; shared: boolean };
 export const getConversations = async () => (await call<{ conversations: Listed[] }>('conversations')).conversations;
 export const getConversation = (id: string) => call<{ id: string; title: string; turns: StoredTurn[] }>(`conversation?id=${encodeURIComponent(id)}`);
 export const renameConversation = (id: string, title: string) => call('conversation/rename', { id, title });

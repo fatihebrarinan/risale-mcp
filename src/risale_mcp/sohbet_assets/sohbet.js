@@ -1299,7 +1299,8 @@ function answerText(turn) {          // okuyucunun gördüğü cevap, düz metin
 }
 
 // S13.4: seçim tıklanınca gider; not yazmayı bırakınca (ya da kutudan çıkınca) ve onay kutusu değişince aynı kayıt
-// güncellenir (`fid`, sunucunun verdiği numara). Gönder düğmesi yok. Sayfa yenilenince seçim görünür, değiştirilemez.
+// güncellenir (`fid`, sunucunun verdiği numara). Gönder düğmesi yok. S32 (kullanıcının isteği, 2026-12-28): sayfa
+// yenilenince ve konuşma yeniden açılınca da seçim ve not "Değiştirin" ile değişir, eski not kutuda hazır gelir.
 const NOTE_PAUSE = 1500;             // yazmayı bırakınca bu kadar sonra gider (ms)
 
 // S26 (3) (kullanıcının kararları, 2026-12-11): 👍/👎'nin yerine "Aradığınızı buldunuz mu?" (Evet 1, Kısmen 0,
@@ -1318,7 +1319,8 @@ function feedbackBox(turn) {
   });
   const status = el("span", "alt-bilgi geri-durum");
   status.setAttribute("aria-live", "polite");
-  ask.append(...buttons, status);
+  const edit = el("button", "link bulundu-degistir", L("Değiştirin", "Change")); edit.type = "button";
+  ask.append(...buttons, status, edit);
   wrap.append(ask);
   const given = () => turn.feedback === 1 || turn.feedback === 0 || turn.feedback === -1;
   const mark = () => {
@@ -1326,17 +1328,14 @@ function feedbackBox(turn) {
       const on = given() && Number(b.dataset.v) === turn.feedback;
       b.classList.toggle("secili", on); b.setAttribute("aria-pressed", String(on));
     }
-    ask.classList.toggle("cevaplandi", given());
+    ask.classList.toggle("cevaplandi", given()); edit.hidden = !given();
   };
-  if (given() && !turn.fid) {                // önceki oturumda verilmiş
-    mark(); for (const b of buttons) b.disabled = true;
-    status.textContent = L("Teşekkürler.", "Thank you.");
-    return wrap;
-  }
   const owner = cur;
   let form = null, timer = null, last = "", queue = Promise.resolve();
-  const current = () => ({ vote: turn.feedback, note: form ? form.querySelector("textarea").value.trim() : "",
-    share: form ? form.querySelector("input").checked : false });
+  // kutu açılmadan seçim değişirse kayıttaki not ve izin yine gider: sunucu satırı bütünüyle yazar, yoksa silinirdi
+  const current = () => ({ vote: turn.feedback, note: form ? form.querySelector("textarea").value.trim() : turn.fnote || "",
+    share: form ? form.querySelector("input").checked : !!turn.fshare });
+  let saved = turn.feedback;                 // sunucudaki seçim: gönderilemezse ona dönülür
   const send = async () => {
     const now = current(), key = JSON.stringify(now);
     if (key === last) return;
@@ -1346,17 +1345,18 @@ function feedbackBox(turn) {
         ...(now.share ? { question: turn.q, answer: answerText(turn) } : {}),
         ...(owner.id && Number.isInteger(turn.n) ? { conversation: owner.id, n: turn.n } : {}) });
       if (typeof r.id === "number") turn.fid = r.id;
-      last = key; turn.fnote = now.note; turn.fshare = now.share;
+      last = key; saved = now.vote; turn.fnote = now.note; turn.fshare = now.share;
       if (owner === cur) saveLocal();
       status.textContent = now.note || now.share ? L("Notunuz alındı. Teşekkürler.", "Your note was received. Thank you.") : L("Teşekkürler.", "Thank you.");
     } catch (e) {
       status.textContent = e.message; status.classList.add("hata");
-      if (!turn.fid) { turn.feedback = null; mark(); }      // kayıt açılmadı: yeniden seçilebilsin
+      if (turn.feedback === now.vote) { turn.feedback = saved; mark(); }      // kaydedilen seçim görünsün, yeniden seçilebilsin
     }
   };
   const enqueue = () => { clearTimeout(timer); queue = queue.then(send); };   // sırayla: ilk kayıt numarasını alsın
   const openForm = () => {
     if (form) return;
+    ask.classList.add("formlu");             // son cevapta düğmeler zaten açık: "Değiştirin" gerekmez
     form = el("div", "geri-form");
     form.innerHTML = `<textarea rows="2" maxlength="1000" aria-label="${L("Not", "Note")}"
       placeholder="${L("İsterseniz not ekleyin: ne aradınız, ne eksik ya da yanlıştı? Yazdığınız kendiliğinden gönderilir.", "Add a note if you like: what were you looking for, what was missing or wrong? What you write is sent automatically.")}"></textarea>
@@ -1374,10 +1374,65 @@ function feedbackBox(turn) {
     if (turn.feedback === v) return;
     turn.feedback = v; mark(); openForm(); enqueue();
   };
-  if (given()) { mark(); openForm(); last = JSON.stringify(current()); }   // bu oturumda yeniden çizildi
+  if (given()) {                             // önceden verilmiş: seçim görünür, "Değiştirin" notu da açar
+    last = JSON.stringify(current());
+    status.textContent = L("Teşekkürler.", "Thank you.");
+  }
+  edit.addEventListener("click", () => { ask.classList.add("acik"); openForm(); form.querySelector("textarea").focus(); });
+  mark();
   for (const b of buttons) b.addEventListener("click", () => choose(Number(b.dataset.v)));
   return wrap;
 }
+
+// ------------------------------------------------------------ bütün konuşmayı kopyalama (S32)
+
+// Ctrl+A (Mac'te ⌘A) sayfanın tamamını değil yalnız konuşmayı seçer (kullanıcının isteği, 2026-12-28). Kopyada "Âyinedâr
+// Sohbet", sorular, cevaplar, Kaynaklar ve "Tefsir ve fetva değildir…" vardır; düğmeler, adımlar, geri bildirim yoktur
+// (CSS `NOT_COPIED` ile aynı öğeler seçili görünmez). Yazı yazılan yerde (dolu soru kutusu, not, ayar) tuş her zamanki
+// işini yapar. Okuyucu sonra kendisi başka bir yer seçerse kopya da onun seçtiğidir.
+const NOT_COPIED = ".geri, .adim-ozet, .oto-not, .model-bilgi, .kip-etiket, .durum, .adimlar, .yer-daha, details:not([open]), [hidden]";
+const isWhole = () => {
+  const sel = getSelection();
+  if (!sel.rangeCount || sel.isCollapsed) return false;
+  const r = sel.getRangeAt(0);
+  return r.startContainer === els.list && r.endContainer === els.list && r.startOffset === 0 && r.endOffset === els.list.childNodes.length;
+};
+document.addEventListener("keydown", (ev) => {
+  if (!(ev.ctrlKey || ev.metaKey) || ev.altKey || ev.shiftKey || ev.key.toLowerCase() !== "a" || !els.list.children.length) return;
+  if (document.querySelector("dialog[open]")) return;
+  const at = document.activeElement;
+  if (at && at.matches("input, textarea, select, [contenteditable]") && !(at === els.input && !at.value)) return;
+  ev.preventDefault();
+  if (at === els.input) at.blur();           // odak boş kutudayken tarayıcı seçimi kopyalamaz
+  getSelection().setBaseAndExtent(els.list, 0, els.list, els.list.childNodes.length);
+});
+document.addEventListener("copy", (ev) => {
+  if (!isWhole() || !ev.clipboardData) return;
+  const box = el("div", "kopya");
+  box.append(el("p", "", `<strong>${L("Âyinedâr Sohbet", "Âyinedâr Chat")}</strong>`));
+  for (const n of els.list.childNodes) box.append(n.cloneNode(true));
+  box.append(el("p", "", L("Tefsir ve fetva değildir, müellife mal edilmez.", "Not a tafsir or a fatwa, and not to be attributed to the author.")));
+  for (const n of box.querySelectorAll(NOT_COPIED)) n.remove();
+  for (const n of box.querySelectorAll(".soru-balon, .kaynaklar > h4")) {      // paragraf: düz metinde önünde boş satır olur
+    const p = el("p"), b = el("strong"); b.textContent = n.textContent; p.append(b); n.replaceWith(p);
+  }
+  for (const b of box.querySelectorAll("button")) {    // [1] ve kaynak satırı düğmedir, düz metin olur
+    const row = b.classList.contains("kaynak"), no = row && b.querySelector(".no");
+    if (no) no.textContent = `[${no.textContent.trim()}] `;    // köşeli ayracı CSS çiziyor, kopyaya girmez
+    const t = el(row ? "div" : "span", b.className); t.append(...b.childNodes); b.replaceWith(t);
+  }
+  const rich = box.cloneNode(true);          // biçimli kopya: sayfanın sınıfları ve ayarları olmadan
+  for (const n of rich.querySelectorAll("*")) for (const { name } of [...n.attributes]) if (!["dir", "href"].includes(name)) n.removeAttribute(name);
+  for (const li of box.querySelectorAll(".cevap li")) {      // düz metne madde işareti ve numara girmez, yazılır
+    li.prepend(li.parentElement.localName === "ol" ? `${[...li.parentElement.children].indexOf(li) + 1}. ` : "• ");
+  }
+  document.body.append(box);                 // satır sonları için ekranda çizilmesi gerekir (`innerText`)
+  const text = box.innerText.replace(/\n{3,}/g, "\n\n").trim();
+  box.remove();
+  ev.clipboardData.setData("text/plain", text);
+  ev.clipboardData.setData("text/html", rich.innerHTML);
+  ev.preventDefault();
+});
 
 // ------------------------------------------------------------ paylaşım (S13.19.1, S24)
 
