@@ -586,7 +586,8 @@ function markdown(text, refs) {
       const quran = (nums.length && libs.every((l) => l === "kuran")) || risale;
       const body = quran ? block.map((x) => quranText(x, risale)) : block;
       const rtl = isArabic(block.join(" ").replace(/\[\d+\]|\[\[[^\]]+\]\]/g, "")) ? ' dir="rtl"' : "";   // S28.8
-      out.push(`<blockquote${quran ? ' class="kuran"' : ""}${rtl}>${markdown(body.join("\n"), refs)}</blockquote>`);
+      const cls = [quran && "kuran", nums.some((x) => refs.has(Number(x.slice(1, -1)))) && "alinti"].filter(Boolean).join(" ");
+      out.push(`<blockquote${cls ? ` class="${cls}"` : ""}${rtl}>${markdown(body.join("\n"), refs)}</blockquote>`);
       continue;
     }
     if (/^\s*([-*+]|\d+[.)])\s+/.test(line)) {
@@ -1174,6 +1175,8 @@ const SHOWN_STEPS = 5;                   // beklerken görünen son adımlar
 // Canlı düğümü yeni çizime uydurur: aynı kalan düğümlere dokunmaz (fare rengi, seçim, açık ekler korunur), değişeni
 // değiştirir, fazlasını siler. Yalnız akıştaki cevap için; küçük bir morphdom.
 function morph(live, next) {
+  const fold = live.lastElementChild?.matches(".kivrim") ? live.lastElementChild : null;    // kalkık köşe akışta düşmesin
+  if (fold) fold.remove();
   const fresh = [...next.childNodes];
   for (let k = 0; k < fresh.length; k++) {
     const x = live.childNodes[k], y = fresh[k];
@@ -1185,6 +1188,7 @@ function morph(live, next) {
     if (x.innerHTML !== y.innerHTML) morph(x, y);
   }
   while (live.childNodes.length > fresh.length) live.lastChild.remove();
+  if (fold) live.append(fold);
 }
 
 function sameAttributes(a, b) {
@@ -1412,7 +1416,7 @@ document.addEventListener("copy", (ev) => {
   box.append(el("p", "", `<strong>${L("Âyinedâr Sohbet", "Âyinedâr Chat")}</strong>`));
   for (const n of els.list.childNodes) box.append(n.cloneNode(true));
   box.append(el("p", "", L("Tefsir ve fetva değildir, müellife mal edilmez.", "Not a tafsir or a fatwa, and not to be attributed to the author.")));
-  for (const n of box.querySelectorAll(NOT_COPIED)) n.remove();
+  for (const n of box.querySelectorAll(`${NOT_COPIED}, .kivrim`)) n.remove();
   for (const n of box.querySelectorAll(".soru-balon, .kaynaklar > h4")) {      // paragraf: düz metinde önünde boş satır olur
     const p = el("p"), b = el("strong"); b.textContent = n.textContent; p.append(b); n.replaceWith(p);
   }
@@ -1996,9 +2000,11 @@ els.list.addEventListener("click", (ev) => {
     return;
   }
   let target = ev.target.closest(".ref, .kaynak");
-  if (!target) {
-    const quote = ev.target.closest("blockquote");
-    if (quote) target = quote.querySelector(".ref");
+  const quote = ev.target.closest("blockquote.alinti");
+  if (!target && quote) {
+    const picked = getSelection();                       // alıntıdan söz seçen okuyucunun sayfası çevrilmez
+    if (!picked.isCollapsed && quote.contains(picked.anchorNode)) return;
+    target = quote.querySelector(".ref");
   }
   if (!target) return;
   if (target.classList.contains("kaynak")) {           // cevabın altındaki liste: parçanın tamamı
@@ -2007,8 +2013,130 @@ els.list.addEventListener("click", (ev) => {
     return;
   }
   const src = sourceOf(box, target.dataset.n);
-  if (src) openText(pieceOf.get(src) || null, src);
+  if (!src) return;
+  const open = () => openText(pieceOf.get(src) || null, src);
+  // klavye ve rehber (`detail` 0) beklemez
+  if (quote && ev.detail) turnPage(quote, open); else open();
 });
+
+// ------------------------------------------------------------ alıntının sayfası (S32)
+
+// Alıntı kartının sağ üst köşesi kıvrıktır (duran hâli sohbet.css'te). Fare üstüne gelince kıvrım biraz büyür, dokununca
+// sayfa baştan sona çevrilir, kaynağın metni ondan SONRA açılır: çevrilen sayfa panelin üstüne hiç çıkmaz (kullanıcının
+// şartı). Kâğıdın hesabı: sağ üst köşe C=(w,0), P=(w-a,b) noktasına çekilir, kat yeri CP'nin orta dikmesidir. Onun
+// sağındaki parça gider (altından sonraki sayfa görünür), kat yerinden yansıyan hâli kâğıdın arkasıdır. Hepsi kartın
+// üstüne eklenen tek bir SVG'dir, hareket bitince kaldırılır. Uygulamadaki eşi `uygulama/src/Kivrim.tsx`.
+const REST = [22, 22], LIFT = [37, 37], TURN_MS = 380;
+const still = window.matchMedia("(prefers-reduced-motion: reduce)");
+const folds = new Map();                 // kart -> kıvrımı (yalnız hareket ederken)
+let foldFrame = 0, foldSeen = 0, foldNo = 0;
+
+function foldPaths(w, h, a, b) {         // {gone, back, mid, n, len}: giden parça, kâğıdın arkası, kat yeri ve yönü
+  const len = Math.hypot(a, b), n = [a / len, -b / len], mid = [w - a / 2, b / 2];
+  const side = (p) => (p[0] - mid[0]) * n[0] + (p[1] - mid[1]) * n[1];
+  const box = [[0, 0], [w, 0], [w, h], [0, h]], gone = [];
+  box.forEach((p, i) => {
+    const q = box[(i + 1) % 4], x = side(p), y = side(q);
+    if (x >= 0) gone.push(p);
+    if (x * y < 0) gone.push([p[0] + (q[0] - p[0]) * x / (x - y), p[1] + (q[1] - p[1]) * x / (x - y)]);
+  });
+  const back = gone.map((p) => { const d = 2 * side(p); return [p[0] - d * n[0], p[1] - d * n[1]]; });
+  const line = (pts) => pts.map((p) => `${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join("L");
+  const tip = gone.findIndex((p) => p[0] === w && p[1] === 0), size = back.length;      // çekilen uç yuvarlaktır
+  const near = (q) => {
+    const t = back[tip], d = Math.hypot(q[0] - t[0], q[1] - t[1]) || 1, r = Math.min(6 + len * .05, d * .45) / d;
+    return [t[0] + (q[0] - t[0]) * r, t[1] + (q[1] - t[1]) * r];
+  };
+  const rest = Array.from({ length: size - 1 }, (_, i) => back[(tip + 1 + i) % size]);
+  const from = near(rest[0]), to = near(rest[size - 2]);
+  return { mid, n, len, gone: `M${line(gone)}Z`, back: `M${line([from, ...rest, to])}Q${line([back[tip]])} ${line([from])}Z` };
+}
+
+function foldOf(card) {
+  let f = folds.get(card);
+  if (f) return f;
+  const w = card.offsetWidth, h = card.offsetHeight, i = ++foldNo;
+  const lines = Array.from({ length: Math.max(0, Math.floor((h - 24) / 28)) }, (_, k) => `M16 ${26 + k * 28}H${w - 16}`).join("");
+  const stop = (at, cls) => `<stop offset="${at}" class="${cls}"/>`;       // renkler CSS'te: CSP satır içi biçimi engeller
+  card.insertAdjacentHTML("beforeend", `<svg class="kivrim" width="${w}" height="${h}" aria-hidden="true"><defs>`
+    + `<linearGradient id="kv-a${i}" gradientUnits="userSpaceOnUse">${stop(0, "k-golge")}${stop(.3, "k-isik")}${stop(1, "k-arka")}</linearGradient>`
+    + `<linearGradient id="kv-b${i}" gradientUnits="userSpaceOnUse">${stop(0, "k-koyu")}${stop(1, "k-yok")}</linearGradient>`
+    + `<clipPath id="kv-c${i}"><path/></clipPath></defs>`
+    + `<g clip-path="url(#kv-c${i})"><rect class="sayfa-alti" width="${w}" height="${h}" rx="12"/><path class="cizgi" d="${lines}"/>`
+    + `<rect class="cizgi" x=".5" y=".5" width="${w - 1}" height="${h - 1}" rx="11.5"/><rect fill="url(#kv-b${i})" width="${w}" height="${h}" rx="12"/></g>`
+    + `<path class="kat" fill="url(#kv-a${i})"/></svg>`);
+  const svg = card.lastElementChild, [ga, gb] = svg.querySelectorAll("linearGradient");
+  f = { card, svg, w, h, ga, gb, cut: svg.querySelector("clipPath path"), kat: svg.querySelector(".kat"), at: [...REST], v: [0, 0], goal: REST };
+  folds.set(card, f);
+  drawFold(f);
+  return f;
+}
+
+function drawFold(f) {
+  const p = foldPaths(f.w, f.h, ...f.at);
+  f.cut.setAttribute("d", p.gone);
+  f.kat.setAttribute("d", p.back);
+  const run = (g, r) => { for (const [k, x] of [["x1", p.mid[0]], ["y1", p.mid[1]], ["x2", p.mid[0] + p.n[0] * r], ["y2", p.mid[1] + p.n[1] * r]]) g.setAttribute(k, x.toFixed(1)); };
+  run(f.ga, -Math.min(p.len / 2, 90));
+  run(f.gb, Math.min(p.len / 2, 40));
+}
+
+function dropFold(f) { folds.delete(f.card); f.svg.remove(); }
+
+function runFolds(now) {
+  const dt = Math.min(.032, (now - foldSeen) / 1000); foldSeen = now;
+  let moving = false;
+  for (const f of [...folds.values()]) {
+    if (f.turn) {
+      f.turn.start ??= now;
+      const q = Math.min(1, (now - f.turn.start) / TURN_MS), e = q < .5 ? 2 * q * q : 1 - (2 - 2 * q) ** 2 / 2;
+      f.at = [f.turn.a + (2 * f.w - f.turn.a) * e, f.turn.b * (1 - e) + Math.sin(Math.PI * e) * Math.min(f.h * .3, 60) + .01];
+      f.kat.style.opacity = q > .75 ? (1 - q) * 4 : 1;
+      if (q < 1) { drawFold(f); moving = true; continue; }
+      const done = f.turn.done;
+      dropFold(f);                       // sayfa yerine döner, metin ondan sonra açılır
+      done();
+      continue;
+    }
+    if (!f.svg.isConnected) { dropFold(f); continue; }      // akışta blok yenilendi
+    let near = true;
+    for (let k = 0; k < 2; k++) {
+      f.v[k] += (170 * (f.goal[k] - f.at[k]) - 26 * f.v[k]) * dt;
+      f.at[k] += f.v[k] * dt;
+      if (Math.abs(f.v[k]) > .6 || Math.abs(f.goal[k] - f.at[k]) > .15) near = false;
+    }
+    if (near && f.goal === REST) { dropFold(f); continue; }
+    drawFold(f);
+    if (!near) moving = true;
+  }
+  foldFrame = moving ? requestAnimationFrame(runFolds) : 0;
+}
+
+function moveFolds() { if (!foldFrame) { foldSeen = performance.now(); foldFrame = requestAnimationFrame(runFolds); } }
+
+function lift(card, up) {
+  if (still.matches || (!up && !folds.has(card))) return;
+  const f = foldOf(card);
+  if (f.turn) return;
+  f.goal = up ? LIFT : REST;
+  moveFolds();
+}
+
+function turnPage(card, done) {
+  if (still.matches) { done(); return; }
+  const f = foldOf(card);
+  if (f.turn) return;
+  f.turn = { a: f.at[0], b: f.at[1], done };
+  moveFolds();
+}
+
+for (const [type, up] of [["pointerover", true], ["pointerout", false]]) {
+  els.list.addEventListener(type, (ev) => {
+    const card = ev.pointerType === "mouse" && ev.target.closest("blockquote.alinti");
+    if (card && !card.contains(ev.relatedTarget)) lift(card, up);
+  });
+}
+window.addEventListener("resize", () => { for (const f of [...folds.values()]) if (!f.turn) dropFold(f); });
 
 els.sideList.addEventListener("click", (ev) => {
   const b = ev.target.closest(".kaynak");

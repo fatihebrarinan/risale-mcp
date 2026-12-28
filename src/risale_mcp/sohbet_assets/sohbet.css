@@ -19,6 +19,8 @@
   --soft: var(--ay-soft); --panel: color-mix(in srgb, var(--ay-bg) 55%, var(--ay-soft));
   --accent: var(--ay-primary); --accent-soft: var(--ay-mark); --bad: var(--ay-bad);
   --mark: color-mix(in srgb, var(--ay-primary) 22%, var(--ay-card));   /* kaynağın metninde alıntılanan yer */
+  --kat-isik: color-mix(in srgb, var(--accent-soft) 80%, #fff); --kat-golge: color-mix(in srgb, var(--accent-soft) 82%, #000);
+  --kat-alt: color-mix(in srgb, var(--soft) 88%, #000);       /* alıntının kıvrılan köşesi (S32) */
   --serif: "Ayinedar Metin", "Sohbet Arapca", Georgia, "Iowan Old Style", serif;
   --cevap: 1.06rem;                    /* cevapların yazı boyutu (Ayarlar › Görünüm) */
   --sol-w: 272px; --yan-w: 380px;      /* panel genişlikleri (sürüklenerek değişir) */
@@ -31,7 +33,8 @@
   --soft: #1d3f30; --panel: #133024; --accent: #e8c766; --accent-soft: #2a4634; --bad: #f08a80; --mark: #5a4a1a;
   color-scheme: dark; }
 /* Eski Safari (16.2'den önce) color-mix bilmez: değişken geçersiz olunca panel ve alıntı zemini boş kalıyordu */
-@supports not (color: color-mix(in srgb, red, blue)) { :root { --panel: var(--ay-soft); --mark: var(--ay-mark); } }
+@supports not (color: color-mix(in srgb, red, blue)) { :root { --panel: var(--ay-soft); --mark: var(--ay-mark);
+  --kat-isik: var(--accent-soft); --kat-golge: var(--accent-soft); --kat-alt: var(--soft); } }
 :root[data-boyut="kucuk"] { --cevap: .96rem; }
 :root[data-boyut="buyuk"] { --cevap: 1.18rem; }
 :root[data-boyut="cok-buyuk"] { --cevap: 1.32rem; }
@@ -221,12 +224,26 @@ main > * { max-width: 760px; margin-left: auto; margin-right: auto; }
 .cevap { font-family: var(--serif); font-size: var(--cevap); line-height: 1.7; }
 .cevap h1, .cevap h2, .cevap h3, .cevap h4 { font-family: var(--arayuz); font-size: 1.02rem; margin: 1.2em 0 .4em; }
 .cevap p { margin: .6em 0; }
-.cevap blockquote { margin: .8em 0; padding: .5em 1em; border-left: 3px solid var(--accent); background: var(--card);
-  border-radius: 0 6px 6px 0; cursor: pointer; }
-.cevap blockquote:hover { background: var(--soft); }
-/* S28.8: Arapça alıntı sağdan sola, çizgisi sağda; yazı tipi ve boyu içindeki Arapçanınki (Kur'ân bloğunda .kuran) */
-.cevap blockquote[dir="rtl"] { border-left: 0; border-right: 3px solid var(--accent); border-radius: 6px 0 0 6px;
-  font-size: 1em; text-align: right; }
+/* S32: alıntı bir sayfadır. Kaynağı olanın (`.alinti`) sağ üst köşesi kıvrıktır: dokununca sayfa çevrilir, yeri açılır.
+   Duran köşe burada çizilir, hareketi sohbet.js'te ("alıntının sayfası"). Köşe Arapçada da sağdadır, çünkü kaynaklar
+   sağdan açılır (kullanıcının kararı, 2026-12-28) */
+.cevap blockquote { position: relative; margin: .8em 0; padding: .5em 1em; border: 1px solid var(--line); background: var(--card);
+  border-radius: 12px; }
+.cevap blockquote::before { content: ""; float: right; width: 25px; height: 1.5em; }       /* ilk satır köşeye değmez */
+.cevap blockquote.alinti { cursor: pointer; }
+.cevap blockquote.alinti:hover { border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); }
+.cevap blockquote.alinti::after { content: ""; position: absolute; top: -1px; right: -1px; width: 23px; height: 23px;
+  border: 1px solid var(--line); border-left-color: var(--accent); border-bottom-color: var(--accent); border-radius: 0 12px 0 6px;
+  background: linear-gradient(to top right, var(--accent-soft), var(--kat-isik) 40%, var(--kat-golge) 47%, var(--accent) 48%,
+    var(--accent) 51%, var(--kat-alt) 52%, var(--soft)); }
+.kivrim { stroke: none; position: absolute; top: -1px; left: -1px; z-index: 1; overflow: visible; pointer-events: none; }
+.kivrim .kat { stroke: var(--accent); stroke-width: 1.2; stroke-linejoin: round; filter: drop-shadow(-1px 2px 2.5px rgba(0, 0, 0, .25)); }
+.kivrim .sayfa-alti { fill: var(--soft); }
+.kivrim .cizgi { stroke: var(--line); fill: none; }
+.k-golge { stop-color: var(--kat-golge); } .k-isik { stop-color: var(--kat-isik); } .k-arka { stop-color: var(--accent-soft); }
+.k-koyu { stop-color: #000; stop-opacity: .16; } .k-yok { stop-color: #000; stop-opacity: 0; }
+/* S28.8: Arapça alıntı sağdan sola; yazı tipi ve boyu içindeki Arapçanınki (Kur'ân bloğunda .kuran) */
+.cevap blockquote[dir="rtl"] { font-size: 1em; text-align: right; }
 .cevap blockquote[dir="rtl"]:not(.kuran) { font-family: var(--serif); }
 .cevap blockquote p { margin: .2em 0; }
 .cevap ul, .cevap ol { padding-left: 1.4em; }

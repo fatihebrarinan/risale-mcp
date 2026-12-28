@@ -6888,6 +6888,19 @@ soru seti ve kullanıcının eski cevapları `data/interim/a7/` (kişisel, git'e
   seçimin durması, izinsiz hesapta seçicinin görünmemesi. Modele konuşmanın ortasında geçince ilk soru önbelleksizdir (Sonnet'te kısa devam sorusu
   0,064 $). Seçilen modellerin tutarı sitenin ortak harcama tavanına (günde 5 $) ve aynı OpenRouter kredisine yazılır.
 
+**S32: sohbette dört küçük iş** (2026-12-28). Kullanıcının istekleri: Ctrl+A yalnız konuşmayı alsın, alıntının tıklanabilir
+olduğu belli olsun, "Aradığınızı buldunuz mu" cevabı sonradan değişebilsin, A7'de denenen modeller seçicide olsun. Alıntı
+kartı Artifact'te denendi (https://claude.ai/artifact/XdPJoj9FhpXUicphZBGc8S), kullanıcının kararları sırasıyla:
+- Eserin yeri kartta yazılmaz, o kaynakçanın işidir. Alt satır, ok ve düğme denemeleri elendi.
+- Komşu cümlelerin silik görünmesi önce beğenildi, sonra bırakıldı: okurken dikkat dağıtıyor.
+- Kıvrık köşe kaldı. Üstüne gelince kıvrım kâğıt gibi biraz büyür (yazıyı örtmez), dokununca sayfa baştan sona çevrilir.
+- Köşe Arapça alıntıda da sağdadır: kaynaklar sağdan açılır, soldaki köşe yanıltıyordu.
+- Çevrilen sayfa kaynak panelinin üstüne çıkmaz: panel, sayfa çevrildikten sonra (0,38 saniye) açılır.
+
+Uygulanışı `sohbet.js` › "alıntının sayfası" ve `uygulama/src/Kivrim.tsx`. Kaynağı olmayan alıntıda köşe yoktur, dokunulmaz.
+Klavyeyle, rehberde ve hareketleri azaltan cihazda metin beklemeden açılır, alıntıdan söz seçerken sayfa çevrilmez.
+Gerçek sayfada tarayıcıyla ölçüldü (masaüstü ve telefon boyu): sayfayla panelin birlikte göründüğü kare yok.
+
 **S31.2 ve S31.3 iPhone hazırlığı** (2026-12-27; ne nerede: `docs/s31-ios.md`). Kod yazıldı, gerçek iPhone'da denenmedi, sunucuda
 anahtar olmadığı için girişler kapalı.
 - Bakılanlar: tip denetimi, iki platformun paketi (`expo export`), üretilen iPhone projesi (`expo prebuild`: yazı tipleri, Apple ile giriş

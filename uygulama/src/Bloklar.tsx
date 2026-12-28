@@ -3,6 +3,7 @@ import * as Clipboard from 'expo-clipboard';
 import { memo, useState, type ReactNode } from 'react';
 import { AccessibilityInfo, Platform, Pressable, Text, ToastAndroid, View, type TextStyle } from 'react-native';
 import type { Answer, Block, Source, Span } from './api-v1';
+import { Kivrim } from './Kivrim';
 import { M } from './metin';
 import { Icon } from './Parca';
 import { FONT, useTheme } from './tema';
@@ -69,30 +70,39 @@ function QuoteBlock({ b, sources, open }: { b: Quote; sources: Source[]; open: O
     setCopied(true);
     setTimeout(() => setCopied(false), 1800);
   };
+  // dokununca önce sayfa çevrilir, metin ondan sonra açılır (telefonda hareketler azaltılmışsa hemen açılır)
+  const [size, setSize] = useState<{ width: number; height: number }>();
+  const [going, setGoing] = useState<string>();
+  const go = (id: string) => {
+    if (going) return;
+    AccessibilityInfo.isReduceMotionEnabled().then((still) => { if (still || !size) open(id); else setGoing(id); }, () => open(id));
+  };
   const bad = b.verified === false;
   const inline = b.spans.some((s) => 'ref' in s);
   return (
-    <Pressable onPress={target ? () => open(target) : undefined} onLongPress={copy}
+    <View style={{ marginVertical: 10, zIndex: going ? 1 : 0 }} onLayout={(ev) => setSize(ev.nativeEvent.layout)}>
+    <Pressable onPress={target ? () => go(target) : undefined} onLongPress={copy}
       android_ripple={{ color: c.soft }}
-      style={{ marginVertical: 10, paddingVertical: 11, paddingHorizontal: 15, backgroundColor: c.card, borderColor: bad ? c.bad : c.primary, overflow: 'hidden',
-        ...(b.script === 'latin' ? { borderLeftWidth: 3, borderTopRightRadius: 8, borderBottomRightRadius: 8 } : { borderRightWidth: 3, borderTopLeftRadius: 8, borderBottomLeftRadius: 8 }) }}>
+      style={{ paddingVertical: 11, paddingHorizontal: 15, backgroundColor: c.card, borderWidth: 1, borderColor: bad ? c.bad : c.line, borderRadius: 12, overflow: 'hidden' }}>
       <Ui size={12} color={bad ? c.bad : undefined}>
         {[b.layer && M.katman[b.layer], b.layer === 'kuran' && b.script === 'latin' && M.meali, b.publisher_translation && M.nasirMeali, bad && M.dogrulanamadi].filter(Boolean).join(' · ')}
       </Ui>
       <Text style={[script(b.script, 17, b.spans), { marginTop: 4 }]}>
-        <Spans spans={b.spans} open={open} />
-        {!inline && b.refs.map((r) => <RefMark key={r.n} n={r.n} id={r.id} open={open} />)}
+        <Spans spans={b.spans} open={go} />
+        {!inline && b.refs.map((r) => <RefMark key={r.n} n={r.n} id={r.id} open={go} />)}
       </Text>
       {b.translation && (
         <View style={{ marginTop: 10, paddingTop: 10, borderTopWidth: 1, borderColor: c.line }}>
           <Ui size={12}>{[b.translation.ref, b.translation.label].filter(Boolean).join(' · ')}</Ui>
           <Text style={[script('latin', 16, b.translation.spans), { marginTop: 2 }]}>
-            {b.translation.spans ? <Spans spans={b.translation.spans} open={open} size={16} /> : b.translation.text}
+            {b.translation.spans ? <Spans spans={b.translation.spans} open={go} size={16} /> : b.translation.text}
           </Text>
         </View>
       )}
       {copied && <Ui size={12.5} bold color={c.primary} style={{ marginTop: 8 }}>{M.kopyalandi}</Ui>}
     </Pressable>
+    {!!target && size && <Kivrim w={size.width} h={size.height} turning={!!going} done={() => { setGoing(undefined); if (going) open(going); }} />}
+    </View>
   );
 }
 
