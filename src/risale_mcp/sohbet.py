@@ -76,7 +76,7 @@ Kullanıcının kararları (2026-11-25, `PLANLAR.md` S12): yalnız Risale, model
   (her değişiklikte), 29 soru model ya da talimat değişince ve deploy'dan önce; genel set `SOHBET_GENEL=1 … olc --set
   tests/golden/genel_sorular.json --kutuphane tefsir,hadis,klasik` (paralel, varsayılan 10; rapor `genel_olc`). Yorum
   ölçüsü `tests/golden/yorum_sorular.json` (Y1–Y5 Risale sayfası, Y6–Y12 genel sayfa); ölçü kullanıcının yan yana
-  okumasıdır (`scripts/s12-karsilastir.py <önce> <sonra> --set … --cikti …`), hakem modeli ve eleştirmen yok.
+  okumasıdır (`scripts/s12-karsilastir.py <önce> <sonra> --set … --cikti …`), ölçmede hakem modeli olur (`scripts/a7-denetim.py`), eleştirmen turu yok.
   Arayüz denemeleri (API'siz, başsız Brave): `uv run --no-project --with playwright python scripts/sohbet-arayuz-dene.py`,
   `sohbet-paylasim-dene.py`, `sohbet-yerler-dene.py`, `sohbet-tercume-dene.py`.
 - **Yayında:** `deploy.sh` servisi `risale-sohbet` (:8010) kurar, `.env`'den sohbet anahtarlarını da yazar; Caddy

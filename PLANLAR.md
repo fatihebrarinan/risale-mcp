@@ -26,11 +26,17 @@ dinî soru, herhangi bir dilde: cevabı hemen veremese bile okuyana bir şey kat
 vurgulanır. **Kaynak konusunda sıfır hata:** varsa doğru gösterilir, yoksa "bulamadım" denir. Var olanı kaçırmak da
 kaynak hatasıdır. Modelin kendi hatası sıfırlanamaz, azaltılır. İlk iş ölçmek (A7).
 
+**10 Ocak 2027'ye kadar yeni özellik eklenmez** (kullanıcının kararı, 2026-12-28). Kullanıcı Âyinedâr'ı her gün yaklaşık bir
+saat, kendi okuması ve araştırması sırasında okuyucu olarak kullanır ve kısa not tutar: ne arıyordum, ne oldu, yarın yine
+açmak ister miyim. Notlar hemen düzeltmeye çevrilmez, 10 Ocak'ta birlikte okunur, sıradaki iş onlardan çıkar. Süren işler
+(A7, B işleri, S30, S31) bundan etkilenmez.
+
 **Öne erişilebilirlik ve tanıtım** (kullanıcının kararı, 2026-12-11). B20'nin ilk iki turunda ciddi hata
 çıkmadı, kullanıcının kendi soruları (fıkıh dahil) iyi cevaplandı. Cevapların geliştirilmesi arka plana alınır, öne
 okuyucuya ulaşmak geçer: kullanıcı sayısı çok az (son 30 günde 27 kullanıcı, soru sormuş 25 hesabın 19'u yalnız bir
 gün geldi). Tanıtımın bir kısmı kullanıcının kardeşinde (Âyinedâr'ın Instagram hesabı, gönderi ve reklam). Model
-DeepSeek kalır (kullanıcının kararı: öbürlerinden çok iyi).
+DeepSeek kalır (kullanıcının kararı: öbürlerinden çok iyi). 2026-12-28'in ölçümü bunun aksini gösterdi (A7): okuyucuların modeli
+şimdilik değişmedi, karar kullanıcınındır.
 
 **Kullanımdan öğrenmek bir süreçtir, adım değildir** (kullanıcının kararı, 2026-11-28; eski S13.21): sohbetin
 kullanım kaydına (`sohbet usage`), geri bildirimlerine (`geri-bildirim`), 👎 alan ve doğrulanamayan alıntılı cevaplara
@@ -64,23 +70,27 @@ Sıra kullanıcının kararıdır. Sıranın ve "Sıradaki"nin tarihli geçmiş 
 süren**. Biten adım buraya yazılmaz ("Son adım", "Önceki adım" yok): `KAYIT.md` › "Biten işler"e tek satır, ayrıntısı da `KAYIT.md`'ye.
 Haber ve kararlar ilgili işin maddesine ya da "Bekleyen"e yazılır. `tests/test_planlar.py` denetler. Eski notlar
 `KAYIT.md` › "Sıradaki'nin notları".
-- **Şu an:** **A7 ölçme** (`docs/a7-asamalar.md`): en sık sebep belli: DeepSeek önündeki metni yanlış aktarıyor (aynı 8 soruda DeepSeek 9–13 hata, Gemini 4 Neon 0, Gemini 4 Hydrogen 2, GPT-6.1 Terra 1, Gemini 3.8 Flash 1, Gemini Helium 1, Claude Sonnet 5.6 0, `KAYIT.md` › A7). S30'un kapalı testinde 12 kişi tamam
-  (2026-12-27), uygulamada yalnız testçilerin bildirdiği hatalar düzeltilir.
-- **Kullanıcıdan beklenen:** A7: model seçicinin (yalnız kullanıcının hesabı, dal `worktree-a7-asamalar`) master'a alınması ve yayını. 44 cevabın okunması artık şart değil. Eklentiler: Claude'da Hadis'in ad değişikliği ("Hadith Library") kabul edilince haber: **dört listelemenin
+- **Şu an:** **Günlük kullanım dönemi** (10 Ocak 2027'ye kadar, Yön): kullanıcı Âyinedâr'ı her gün okuyucu olarak kullanır, modelleri
+  kendi okumasıyla karşılaştırır (A7). Yeni özellik eklenmez, süren işler etkilenmez. S30'un kapalı testinde yalnız testçilerin
+  bildirdiği hatalar düzeltilir.
+- **Kullanıcıdan beklenen:** A7: model seçicinin (yalnız kullanıcının hesabı, dal `worktree-a7-asamalar`) master'a alınması ve yayını için onay. Günlük notlar (Yön).
+  OpenRouter kredisi 3 $'ın altına inmeden yükleme (okuyucuların sohbeti de aynı krediden). Eklentiler: Claude'da Hadis'in ad değişikliği ("Hadith Library") kabul edilince haber: **dört listelemenin
   metni ve adresleri o gün topluca** girilir, sitedeki Hadis adı değişir (kullanıcının kararı, 2026-12-23).
   Instagram profil resmi hesaba yüklenir (`packaging/sosyal/profil-1080.png`, S28.6).
   S30: testçilerin görüşleri not edilir, sayı 12'nin altına düşmesin diye birkaç yedek davet. S31: Apple desteğinin cevabı bekleniyor (ödeme geçmedi, 2026-12-27), gelince buraya aktarılır. Beklemeden yapılabilir: Expo hesabı, iPhone'lu
   denemeci, Google Cloud'da iOS istemcisi (`docs/s31-ios.md`).
 - **Tarihli hatırlatmalar:** 2027-01-06 Hadis'in adı hâlâ onaylanmadıysa Claude'daki öbür üç listeleme beklemeden güncellenir (öneri).
   2026-12-30 testçi sayısına bakılır, testçilere haftanın küçük görevi. 2027-01-10
-  üretim erişimi başvurusu (12 kişi 2026-12-27'de tamamlandı, 14 gün; S30.8).
-- **Kendi kendine süren:** yok.
+  üretim erişimi başvurusu (12 kişi 2026-12-27'de tamamlandı, 14 gün; S30.8). 2027-01-10 günlük kullanım notları birlikte
+  okunur, okuyucuların modeli konuşulur (öneri).
+- **Kendi kendine süren:** A7: GPT-6.2 Sol ve Mistral 5 Flash'ın denetimi (`d1-arka.sh liste`, iş `a7-kalan`; 2026-12-28 20.12'den sonra).
+  Bitince yeni adaylara hüküm verilir, iyi çıkan kullanıcının seçicisine eklenir.
 
 | Sıra | Kimlik | İş | Eski adı |
 |---:|---|---|---|
 | 1 | S30 | Telefon uygulaması (Play Store): gerçek, yerel bir uygulama, API yapılı cevap biçimiyle | |
 | 2 | S31 | iPhone uygulaması (App Store): önce TestFlight, Google ve Apple ile giriş | |
-| 3 | A7 | Ölçme: hangi cevap zayıf, neden | |
+| 3 | A7 | Ölçme: hangi cevap zayıf, neden (sebep: model); kullanıcının günlük kullanımı ve model karşılaştırması | |
 
 **S30. Telefon uygulaması (Play Store)** (kullanıcının kararı, 2026-12-18: önce "Sonra"nın başına yazıldı, aynı gün
 A7'nin önüne alındı: kullanıcılar uygulamaya hemen alışmaya başlasın, kullanıcı sayısı artsın, arka planda Âyinedâr
@@ -153,16 +163,22 @@ kesinleşti: Âyinedâr). Gizlilik sayfaları uygulamaya göre güncellenir.
 
 **A7. Ölçme: hangi cevap zayıf, neden** (kullanıcının kararı, 2026-12-23: eski A7 tek başlıkta beş ayrı işti, ayrıldı. Aşamalar,
 ölçütleri ve eski A7.x parçalarının yeri `docs/a7-asamalar.md`, fikir deposu `docs/a7-kaynak-havuzu-plani.md`.)
-- **Yapılacak:** 26 genel soru ve kullanıcının kendi hesaplarından gerçek soruları bugünkü özlü sohbete sorulur. Ölçü
-  kullanıcının okumasıdır (iyi, zayıf, başarısız ve sebebi), dökümden sebebin yeri bulunur.
-- **Yapıldı** (2026-12-23): sorular soruldu, okuma sayfası hazır. Okumadan önce bulunan kusurlar `KAYIT.md` › A7, sayfada
-  yazmaz (hükmü etkilemesin).
+- **İlk yol** (2026-12-23): 26 genel soru ve kullanıcının kendi soruları bugünkü özlü sohbete soruldu, okuma sayfası hazırlandı. Yerine
+  aşağıdaki denetim geçti, 44 cevabın okunması artık şart değil.
 - **Hakemli denetim** (kullanıcının kararı, 2026-12-28: tek ölçünün kendi okuması olması yetmiyor. 2026-11-30'un "hakem modeli yok"
   kararı geri alındı, sohbete eleştirmen turu eklenmiyor): cevabın her iddiasını iki firmanın modeli, sohbetin gördüğü metinlerle
   karşılaştırır, hakemler bilerek bozulmuş iddialarla sınanır (eşik: %90 yakalama). Önce 8 genel soruluk deneme
   (`scripts/a7-denetim.py`): sınavı geçti. 44 cevaba uygulanmadı (hata listesi biriktirmek "tur" olurdu), yerine seçenekler karşılaştırıldı.
   Kullanıcının kendi soruları ayrıca sorulmadan OpenRouter'a gitmez.
-- **Biter:** en sık sebep belli olunca. Kaçan yerin yüzdesi eşik değildir (B23'teki %20 ve %10 eşikleri kalktı).
+- **Sonuç** (2026-12-28, 8 genel soru; tablolar `KAYIT.md` › A7): en sık sebep, modelin önündeki metni yanlış aktarması. DeepSeek 9–13
+  gerçek hata yaptı, uzun cevap ve yeni sürümü (1214) azaltmadı. Aynı sorularda Claude Sonnet 5.6 ve Gemini 4 Neon 0, Gemini Helium,
+  Gemini 3.8 Flash ve GPT-6.1 Terra 1. Örnek küçük (8 soru), yakın modellerin sırası kesin değil.
+- **Model seçici** (kullanıcının kararı, 2026-12-28): yalnız kullanıcının hesabında DeepSeek, Gemini Helium, Claude Sonnet 5.6, Gemini 4
+  Neon (`sohbet.CHOOSABLE`). Uygulamada seçici yok, oradaki soru en son kullanılan modele gider. Kod hazır, yayın onay bekliyor.
+- **Kalan:** Sol ve Mistral 5 Flash'ın sonucu, 10 Ocak'a kadar kullanıcının notları, sonra karar: okuyucuların modeli değişsin mi
+  (günde 14 soruda ayda Helium ≈25 $, Sonnet ≈36 $, DeepSeek ≈1 $), sıradaki aşama hangisi. DeepSeek'in yedek ucu Pareto bugünkü
+  sürümü (1017) artık sunmuyor, DeepInfra kesilirse sohbetin yedeği yok.
+- **Biter:** bu karar verilince. Kaçan yerin yüzdesi eşik değildir (B23'teki %20 ve %10 eşikleri kalktı).
 - **Sonraki aşamalar** (bulmayı iyileştirme, cevabı iyileştirme, altyapı, yeni kaynaklar) kimliğini sırası gelince alır, hangisinin
   önce geleceğini ölçmenin sonucu söyler.
 

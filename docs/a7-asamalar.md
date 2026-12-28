@@ -59,6 +59,10 @@ A7 yalnız ölçme olur, sonraki iş sırası gelince A8'i alır.
 - **Girmeyecekler:** binlerce maddelik yapay setler, altı ölçü aracını birleştirmek, ehil okuyucular. Bunlar ölçme değil,
   ölçme altyapısıdır.
 
+- **Sonuç** (2026-12-28): en sık sebep beşinci bir şey çıktı: metin bulundu ve okundu, **model yanlış aktardı**. Aynı 8 soruda model değişince
+  hata 9–13'ten 0–1'e indi. Ölçü kullanıcının okumasından iki hakemli iddia denetimine döndü. Bu yüzden 2. aşama şimdi açılmaz. Durum ve
+  kalanlar `PLANLAR.md` › A7, tablolar `KAYIT.md` › A7.
+
 ### 2. Bulmayı iyileştirme: en sık sebebe tek düzeltme
 
 - **Açılır:** 1. aşamada zayıflığın sebebi "aranmadı", "çıkmadı" ya da "okunmadı" ise.
