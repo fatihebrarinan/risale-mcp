@@ -66,7 +66,7 @@ Haber ve kararlar ilgili işin maddesine ya da "Bekleyen"e yazılır. `tests/tes
 `KAYIT.md` › "Sıradaki'nin notları".
 - **Şu an:** **A7 ölçme** (`docs/a7-asamalar.md`): en sık sebep belli: DeepSeek önündeki metni yanlış aktarıyor (aynı 8 soruda DeepSeek 9–13 hata, Gemini 4 Neon 0, Gemini 4 Hydrogen 2, GPT-6.1 Terra 1, Gemini 3.8 Flash 1, Gemini Helium 1, Claude Sonnet 5.6 0, `KAYIT.md` › A7). S30'un kapalı testinde 12 kişi tamam
   (2026-12-27), uygulamada yalnız testçilerin bildirdiği hatalar düzeltilir.
-- **Kullanıcıdan beklenen:** A7: hangi modeller 10 Ocak'a kadar yalnız kullanıcının hesabına eklensin (öneri Gemini Helium ve Claude Sonnet 5.6). 44 cevabın okunması artık şart değil. Eklentiler: Claude'da Hadis'in ad değişikliği ("Hadith Library") kabul edilince haber: **dört listelemenin
+- **Kullanıcıdan beklenen:** A7: model seçicinin (yalnız kullanıcının hesabı, dal `worktree-a7-asamalar`) master'a alınması ve yayını. 44 cevabın okunması artık şart değil. Eklentiler: Claude'da Hadis'in ad değişikliği ("Hadith Library") kabul edilince haber: **dört listelemenin
   metni ve adresleri o gün topluca** girilir, sitedeki Hadis adı değişir (kullanıcının kararı, 2026-12-23).
   Instagram profil resmi hesaba yüklenir (`packaging/sosyal/profil-1080.png`, S28.6).
   S30: testçilerin görüşleri not edilir, sayı 12'nin altına düşmesin diye birkaç yedek davet. S31: Apple desteğinin cevabı bekleniyor (ödeme geçmedi, 2026-12-27), gelince buraya aktarılır. Beklemeden yapılabilir: Expo hesabı, iPhone'lu

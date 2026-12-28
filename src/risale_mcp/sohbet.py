@@ -41,8 +41,8 @@ Kullanıcının kararları (2026-11-25, `PLANLAR.md` S12): yalnız Risale, model
   `SOHBET_MODEL` (D17.8: DeepSeek Flash OpenRouter'dan, `or-flash`, anahtarı `OPENROUTER_API_KEY`; önce Haiku 5.5),
   çaba `SOHBET_EFFORT` (low; D17.4), talimat `SOHBET_TALIMAT` (varsayılan hafif, D17.2; `bugunku` eskisi). Gizlilik
   sayfalarının saymadığı sağlayıcının modeli (`deepseek-*` doğrudan, `gpt-*`) varsayılan olamaz, `serve` reddeder
-  (`SERVE_PROVIDERS`, `saglayici.py`). Arapçanın Türkçesi Haiku'dadır, o da OpenRouter'dan (`tercume.MODEL`). Sayfada model ya da düşünme seçimi yok
-  (D17.6 ve S23.2'nin seçicisi kalktı, kullanıcının kararı 2026-12-12: her hesap aynı ayarla sorar); düşünme
+  (`SERVE_PROVIDERS`, `saglayici.py`). Arapçanın Türkçesi Haiku'dadır, o da OpenRouter'dan (`tercume.MODEL`). Her hesap aynı ayarla
+  sorar, yalnız izinli hesap (`SOHBET_MODEL_SECEN`) sayfada model seçer (`CHOOSABLE`, A7; kullanıcının kararı, 2026-12-28); düşünme
   `SOHBET_DUSUNME`, ölçümde ayarlı ad (`or-flash+kapali`, `split_model`). Cevabın adı (özlü cevapta `+kisa`) tura
   (`turns.model`) ve kullanım satırına yazılır. `golden` ölçümü aboneliği kullanır, anahtarı alt sürece
   geçirmez.
@@ -167,7 +167,10 @@ OPENROUTER_FEE = 1.055
 CACHE_WRITE, CACHE_READ = 1.25, 0.10
 # Ayarlı ad `<model>+<ayar>` (`Settings.thinking`, `split_model`; S23.2): ölçümde düşünme ayarı (`kapali`, `ilk`),
 # sayfada özlü cevap (`kisa`); tura ve kullanım satırına bu adla yazılır (`sohbet usage` süreleri ayara göre ayırır).
-# İzinli hesabın sayfadaki model ve düşünme seçimi (D17.6, S23.2) kalktı (kullanıcının kararı, 2026-12-12).
+# A7 (kullanıcının kararı, 2026-12-28): izinli hesap (`SOHBET_MODEL_SECEN`, yalnız kullanıcınınki) cevabı yazan modeli
+# sayfada seçer (`CHOOSABLE`; D17.6'nın 2026-12-12'de kalkan seçicisi, bu kez uzunluk seçiminden bağımsız). Öbür herkes
+# varsayılanla (`MODEL`) sorar. Uygulamada seçici yok: izinli hesabın uygulamadaki sorusu en son sorduğu modele gider
+# (`last_choice`). Yeni model bir satırdır (uç ve fiyat `saglayici.py`, `PRICES`). Sıra sayfadaki sıradır.
 # S13.19.6 (kullanıcının kararları, 2026-12-11): kısa (sayfada "özlü") cevap; amaç hız. Adı `<model>+kisa` (düşünme
 # seçimi gibi, kullanım satırına bu adla yazılır; yeni sütun yok). Kısa cevap = sorunun önünde okuyucunun isteği (`SHORT_NOTE`,
 # sayısız) + düşünme açık; tur sınırı yok. 26 genel soruda toplam medyan 68 -> 38,5 sn, cevap ≈980 -> ≈465 kelime,
@@ -191,6 +194,10 @@ def answer_model(model: str, detailed: bool) -> str:
     """S13.19.6: okuyucunun uzunluk seçimine göre cevabın modeli; özlü cevap `<model>+kisa` (düşünme açık)."""
     return model if detailed else f"{split_model(model)[0]}+{SHORT}"
 
+
+
+CHOOSABLE = {MODEL: "DeepSeek", "or-helium": "Gemini Helium", "or-sonnet": "Claude Sonnet 5.6",
+             "or-neon": "Gemini 4 Neon"}
 
 
 def split_model(model: str) -> tuple[str, str | None]:
@@ -3436,6 +3443,8 @@ class Limits:
     # S30.1: uygulamada bağlantı başına: mobil operatör çok sayıda telefonu aynı adresten çıkarabilir (CGNAT), 10 ilgisiz
     # okuyucuları birbirinin hakkından ederdi. Asıl koruma cihaz başına 3 ve günlük paydır.
     guest_app_ip: int = 100
+    # A7: cevabın modelini seçebilen hesaplar (`SOHBET_MODEL_SECEN`, virgülle). Öbür hesapların isteğindeki model reddedilir.
+    choosers: frozenset = frozenset()
 
     @classmethod
     def from_env(cls) -> "Limits":
@@ -3449,11 +3458,20 @@ class Limits:
                    guest_app_ip=int(os.environ.get("SOHBET_MISAFIR_UYGULAMA_BAGLANTI", d.guest_app_ip)),
                    guest_daily=float(os.environ.get("SOHBET_MISAFIR_BUTCE", d.guest_daily)),
                    unlimited=frozenset(sohbet_hesap.norm_email(e) for e in
-                                       os.environ.get("SOHBET_SINIRSIZ", "").split(",") if e.strip()))
+                                       os.environ.get("SOHBET_SINIRSIZ", "").split(",") if e.strip()),
+                   choosers=frozenset(sohbet_hesap.norm_email(e) for e in
+                                      os.environ.get("SOHBET_MODEL_SECEN", "").split(",") if e.strip()))
 
     def counted(self, email: str) -> bool:
         """Bu hesabın günlük soru sınırı var mı?"""
         return email not in self.unlimited
+
+    def models(self, email: str) -> list[dict]:
+        """A7: bu hesabın seçebileceği modeller (anahtarı olanlar); izinsiz hesapta boş."""
+        if email not in self.choosers:
+            return []
+        from risale_mcp.saglayici import KEYS, provider
+        return [{"id": m, "label": label} for m, label in CHOOSABLE.items() if os.environ.get(KEYS[provider(m)])]
 
 
 TZ = "Europe/Istanbul"
@@ -3482,6 +3500,12 @@ def asked_today(store: Store, email: str, now: float | None = None) -> int:
     # B13: yalnız biten cevap sayılır; sunucunun hatası ve yarıda kalan cevap haktan düşmez (maliyeti satırda durur)
     return store._run("SELECT COUNT(*) FROM usage WHERE email = ? AND ts >= ? AND outcome = 'done'",
                       (email, day))[0][0]
+
+
+def last_choice(store: Store, email: str) -> str | None:
+    """A7: hesabın en son biten cevabını yazan model (ayarsız ad); uygulamada seçici olmadığı için oradaki soru buna gider."""
+    rows = store._run("SELECT model FROM usage WHERE email = ? AND outcome = 'done' ORDER BY ts DESC LIMIT 1", (email,))
+    return split_model(rows[0]["model"])[0] if rows and rows[0]["model"] else None
 
 
 def refusal(store: Store, email: str, limits: Limits, now: float | None = None) -> str | None:
@@ -4191,8 +4215,14 @@ def routes(chat: Chat, store: Store, config: Config, limits: Limits = Limits()):
             libraries = chat.chosen(body.get("libraries"))         # S13.17: bilinmeyen ya da olmayan atılır
             risale_off = bool(body.get("risale_off"))              # B15.6: genel sayfada Risale kapalı
             groups = body.get("closed_groups") or []                # B15.7: kapalı klasik gruplar
-            # S13.19.6: varsayılan özlü cevap; istekteki `model` yok sayılır (seçim kalktı, 2026-12-12)
-            model = answer_model(chat.settings.model, body.get("length") == DETAILED)
+            offered = {m["id"] for m in limits.models(email)}       # A7: yalnız izinli hesap seçer
+            choice = body.get("model") or None
+            if choice is not None and choice not in offered:
+                return JSONResponse({"error": L("Bu model seçilemez.", "This model cannot be chosen.")}, status_code=403, headers=headers)
+            if app and offered and choice is None and (last := last_choice(store, email)) in offered:
+                choice = last
+            # S13.19.6: varsayılan özlü cevap
+            model = answer_model(choice or chat.settings.model, body.get("length") == DETAILED)
             conversation = None if visitor else body.get("conversation")
             if conversation is not None:
                 conversation = str(conversation)[:64]
@@ -4231,7 +4261,10 @@ def routes(chat: Chat, store: Store, config: Config, limits: Limits = Limits()):
                                               groups, model):
                 if event == "done":
                     outcome, done = "done", data
-                    data.pop("model", None)
+                    if limits.models(email):           # A7: seçen hesabın sayfası cevabın altına yazar
+                        data["seconds"] = round(time.time() - start, 1)
+                    else:
+                        data.pop("model", None)
                     left = None if email.startswith(GUEST) else remaining(email)    # misafire hak söylenmez
                     data["remaining"] = None if left is None else max(0, left - 1)
                     data["questions"] = None if email.startswith(GUEST) else allowed(email)
@@ -4350,7 +4383,8 @@ def routes(chat: Chat, store: Store, config: Config, limits: Limits = Limits()):
         if email.startswith(GUEST):                     # S17.2: hesapsız: saklama yok, rehber tarayıcıda
             return reply({"guest": True, "keep": False, "questions": None, "remaining": None})
         return reply({"email": email, "keep": convs.keeps(email), "tour": convs.tour_seen(email),
-                      "questions": limits.questions if limits.counted(email) else None, "remaining": remaining(email)})
+                      "questions": limits.questions if limits.counted(email) else None, "remaining": remaining(email),
+                      **({"models": m, "model": chat.settings.model} if (m := limits.models(email)) else {})})
 
     async def settings(request: Request):
         email = user(request)

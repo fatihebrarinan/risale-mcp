@@ -6868,6 +6868,13 @@ soru seti ve kullanıcının eski cevapları `data/interim/a7/` (kişisel, git'e
 
   DeepSeek'in yeni sürümü hatayı azaltmıyor. GLM dört cevapla elendi, kalanı denetlenmedi. Mistral 5 Flash (18 sn, 0,003 $, 169 kelime) ve
   GPT-6.2 Sol'un (12 sn, 0,038 $, 95 kelime) denetimi Claude'un 5 saatlik penceresini bekliyor (iş `a7-kalan`). 49 adayın hükmü model adı gizli verildi.
+- **Kullanıcının hesabına model seçici** (2026-12-28, kullanıcının kararı: 10 Ocak'a kadar her gün Âyinedâr'ı okuyucu olarak kullanacak, modelleri
+  kendi okumasıyla karşılaştıracak). `sohbet.CHOOSABLE`: DeepSeek, Gemini Helium, Claude Sonnet 5.6, Gemini 4 Neon. İzin `SOHBET_MODEL_SECEN`'de
+  (`.env.sunucu`, yalnız kullanıcının adresi), öbür hesabın isteğindeki model 403 alır, cevabında model adı gitmez. Bu yüzden gizlilik sayfaları
+  değişmedi. Cevabın altında model, uzunluk, süre ve tutar yazar. Uygulamaya seçici konmadı: oradaki soru, izinli hesabın en son sorduğu modele
+  gider (`last_choice`), yeni sürüm gerekmez. Başsız tarayıcıda gerçek sayfayla denendi: aynı konuşmada Helium'dan sonra Sonnet'e geçiş, yenileyince
+  seçimin durması, izinsiz hesapta seçicinin görünmemesi. Modele konuşmanın ortasında geçince ilk soru önbelleksizdir (Sonnet'te kısa devam sorusu
+  0,064 $). Seçilen modellerin tutarı sitenin ortak harcama tavanına (günde 5 $) ve aynı OpenRouter kredisine yazılır.
 
 **S31.2 ve S31.3 iPhone hazırlığı** (2026-12-27; ne nerede: `docs/s31-ios.md`). Kod yazıldı, gerçek iPhone'da denenmedi, sunucuda
 anahtar olmadığı için girişler kapalı.

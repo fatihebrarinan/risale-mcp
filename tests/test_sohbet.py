@@ -1972,27 +1972,50 @@ def test_d17_2_hadith_file_counts_as_read_in_the_earlier_note():
 
 
 @needs_db
-def test_model_choice_removed(library, tmp_path, monkeypatch):
-    """D17.6, S23.2 kalktı (kullanıcının kararı, 2026-12-12): her hesap aynı ayarla sorar; istekteki `model` yok
-    sayılır, `durum` seçenek vermez, cevabın olayında model adı gitmez. Ayarlı ad (`split_model`) ölçümde sürer."""
+def test_model_choice(library, tmp_path, monkeypatch):
+    """A7 (kullanıcının kararı, 2026-12-28): yalnız izinli hesap seçer. Seçilen model isteğe, tura ve kullanım satırına
+    gider, uzunluk seçimi ayrıca geçerlidir. Uygulamadan gelen soru (seçici yok) en son seçilen modele gider. Öbür
+    hesabın `durum`unda ve cevabında model yok, isteğindeki model reddedilir."""
     from starlette.testclient import TestClient
+    from risale_mcp import saglayici
     from risale_mcp.sohbet_hesap import Config, LogMailer, Store
     monkeypatch.setenv("OPENROUTER_API_KEY", "x")
     store = Store(tmp_path / "s.db")
-    code, _ = store.new_code("a@b.co", 10)
-    store.redeem("a@b.co", code, "uzun-bir-parola")
-    client = FakeClient([reply(text_block("Cevap."))])
-    app = sohbet.build(sohbet.Chat(library, client, Config()), store, LogMailer(tmp_path / "e.log"), Config(),
-                       sohbet.Limits())
+    for email in ("a@b.co", "c@d.co"):
+        code, _ = store.new_code(email, 10)
+        store.redeem(email, code, "uzun-bir-parola")
+    client = FakeClient([reply(text_block("Cevap."))] * 5)
+    chat = sohbet.Chat(library, client, Config())
+    chat.clients.update({m: client for m in sohbet.CHOOSABLE})
+    app = sohbet.build(chat, store, LogMailer(tmp_path / "e.log"), Config(),
+                       sohbet.Limits(choosers=frozenset({"a@b.co"})))
     web = TestClient(app, base_url="https://testserver")
-    web.cookies.set("sohbet_oturum", store.open_session("a@b.co"))
-    assert "models" not in web.get("/sohbet/api/durum").json()
-    r = web.post("/sohbet/api/sor", json={"question": "q", "model": f"{sohbet.MODEL}+kapali", "length": "ayrintili"})
+    key = store.open_session("a@b.co")
+    web.cookies.set("sohbet_oturum", key)
+    status = web.get("/sohbet/api/durum").json()
+    assert [m["id"] for m in status["models"]] == list(sohbet.CHOOSABLE) and status["model"] == sohbet.MODEL
+    r = web.post("/sohbet/api/sor", json={"question": "q", "model": "or-helium"})
+    assert '"model": "or-helium+kisa"' in r.text and '"seconds": ' in r.text
+    web.post("/sohbet/api/sor", json={"question": "q", "model": "or-sonnet", "length": "ayrintili"})
+    assert web.post("/sohbet/api/sor", json={"question": "q", "model": "or-qwen"}).status_code == 403
+    phone = TestClient(app, base_url="https://testserver")
+    r = phone.post("/sohbet/api/v1/ask", json={"question": "q"}, headers={"Authorization": f"Bearer {key}"})
+    assert r.status_code == 200 and "or-sonnet" not in r.text
+    other = TestClient(app, base_url="https://testserver")
+    other.cookies.set("sohbet_oturum", store.open_session("c@d.co"))
+    assert "models" not in other.get("/sohbet/api/durum").json()
+    for model in ("or-helium", sohbet.MODEL):
+        assert other.post("/sohbet/api/sor", json={"question": "q", "model": model}).status_code == 403
+    r = other.post("/sohbet/api/sor", json={"question": "q"})
     assert r.status_code == 200 and '"model"' not in r.text and '"seconds"' not in r.text
-    assert "thinking" not in client.calls[0]
-    assert store._run("SELECT model FROM usage")[0]["model"] == sohbet.MODEL
-    assert sohbet.split_model(f"{sohbet.MODEL}+kapali") == (sohbet.MODEL, "kapali")
-    assert sohbet.split_model("x") == ("x", None)
+    assert [c["model"] for c in client.calls] == ["or-helium", "or-sonnet", "or-sonnet", sohbet.MODEL]
+    assert [r["model"] for r in store._run("SELECT model FROM usage ORDER BY rowid")] == [
+        "or-helium+kisa", "or-sonnet", "or-sonnet+kisa", f"{sohbet.MODEL}+kisa"]
+    ident = web.get("/sohbet/api/konusmalar").json()["conversations"][-1]["id"]
+    assert web.get("/sohbet/api/konusma", params={"id": ident}).json()["turns"][0]["model"] == "or-helium+kisa"
+    for model in sohbet.CHOOSABLE:                       # ucu ve fiyatı yazılı olmayan model seçilemez
+        assert model in sohbet.PRICES and model in saglayici.OPENROUTER
+    assert sohbet.split_model("or-flash+kapali") == ("or-flash", "kapali") and sohbet.split_model("x") == ("x", None)
 
 
 @needs_db

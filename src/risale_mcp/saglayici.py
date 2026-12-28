@@ -25,8 +25,8 @@ değişmez. Sağlayıcı modelin adından seçilir (`SOHBET_MODEL`):
 **Okuyucunun sorusu yalnız gizlilik sayfalarının saydığı sağlayıcıya gider** (`sohbet.SERVE_PROVIDERS`: Anthropic ve
 OpenRouter; D17.8, kullanıcının kararı 2026-12-06: sohbetin varsayılanı `or-flash`). Başka sağlayıcı varsayılan
 olursa sohbetin ve çatının gizlilik sayfaları değişmelidir (CLAUDE.md); DeepSeek'in kendisi veriyi Çin'de saklar.
-Öbür sağlayıcılar yalnız yerel ölçümde kullanılır (`sohbet dene`, `olc`, `sor`; `SOHBET_MODEL`); izinli hesabın
-sayfadaki seçimi (D17.6) kalktı (kullanıcının kararı, 2026-12-12). Arapçanın Türkçesi (`tercume.py`) kendi modelinin istemcisindedir.
+Öbür modeller iki yerde kullanılır: yerel ölçüm (`sohbet dene`, `olc`, `sor`; `SOHBET_MODEL`) ve A7'de izinli hesabın
+kendi seçimi (`SOHBET_MODEL_SECEN`, `sohbet.CHOOSABLE`; kullanıcının kararı, 2026-12-28: yalnız kendi hesabı). Arapçanın Türkçesi (`tercume.py`) kendi modelinin istemcisindedir.
 
 Fiyatlar `sohbet.PRICES`'tadır (sağlayıcıların sayfalarından, 2026-12-05); DeepSeek'in yoğun saatinde iki katı.
 """
@@ -53,7 +53,7 @@ OPENROUTER = {"or-flash": ("deepinfra/fp8", "pareto-inference/fp8"),
               "or-flash-cohere": ("cohere/fp8",), "or-flash-cloudflare": ("cloudflare",),
               "or-flash-tenstorrent": ("tenstorrent/fp8",),
               "or-haiku": ("google-vertex/global", "amazon-bedrock"),
-              # A7 (2026-12-28): yalnız ölçüm, okuyucuya açılmadı
+              # A7 (2026-12-28): ölçüm; `sohbet.CHOOSABLE`'dakileri yalnız izinli hesap seçer, okuyucuya açılmadı
               "or-neon": ("google-vertex/global",), "or-hydrogen": ("google-vertex/global",), "or-terra": ("openai",),
               "or-kimi": ("deepinfra/bf16",), "or-qwen": ("fireworks", "modal"), "or-gemini-flash": ("google-vertex/global",),
               "or-mistral": ("mistral/zdr",), "or-helium": ("google-vertex/global",), "or-sonnet": ("google-vertex/global",),
