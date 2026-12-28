@@ -53,8 +53,10 @@ OPENROUTER = {"or-flash": ("deepinfra/fp8", "pareto-inference/fp8"),
               "or-flash-cohere": ("cohere/fp8",), "or-flash-cloudflare": ("cloudflare",),
               "or-flash-tenstorrent": ("tenstorrent/fp8",),
               "or-haiku": ("google-vertex/global", "amazon-bedrock"),
-              "or-neon": ("google-vertex/global",)}      # A7 (2026-12-28): yalnız ölçüm, okuyucuya açılmadı
-OPENROUTER_SLUGS = {"or-haiku": "anthropic/claude-haiku-5.5", "or-neon": "google/gemini-4-neon"}      # öbürleri `OPENROUTER_SLUG`
+              # A7 (2026-12-28): yalnız ölçüm, okuyucuya açılmadı
+              "or-neon": ("google-vertex/global",), "or-hydrogen": ("google-vertex/global",), "or-terra": ("openai",)}
+OPENROUTER_SLUGS = {"or-haiku": "anthropic/claude-haiku-5.5", "or-neon": "google/gemini-4-neon",      # öbürleri `OPENROUTER_SLUG`
+                    "or-hydrogen": "google/gemini-4-hydrogen", "or-terra": "openai/gpt-6.1-terra"}
 
 
 def provider(model: str) -> str:

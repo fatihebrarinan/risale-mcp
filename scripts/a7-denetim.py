@@ -326,8 +326,10 @@ def outcome() -> None:
     if missing := [c["no"] for c in found if c["no"] not in ruling]:
         raise SystemExit(f"hükmü olmayan aday: {missing}")
     for folder in sorted(p for p in COMPARE.iterdir() if p.is_dir()):
-        # hakemliği bitmemiş cevap sayılmaz (GPT'nin dosyası yoksa)
-        answers = [json.loads((p.parent / "iddialar.json").read_text(encoding="utf-8")) for p in folder.glob("G*/gpt.json")]
+        # hakemliği bitmemiş cevap sayılmaz: GPT'nin dosyası yok ve Claude'un itirazı var (itiraz yoksa GPT'ye hiç sorulmaz)
+        answers = [json.loads((p.parent / "iddialar.json").read_text(encoding="utf-8")) for p in folder.glob("G*/claude.json")
+                   if (p.parent / "gpt.json").exists()
+                   or all(h["hukum"] == "destekliyor" for h in json.loads(p.read_text(encoding="utf-8"))["hukumler"])]
         claims, mine = sum(len(a["iddialar"]) for a in answers), [c for c in found if c["arm"] == folder.name]
         errors = Counter(q for q, _ in {(c["q"], ruling[c["no"]][1]) for c in mine if ruling[c["no"]][0] == "hata"})
         print(f"{folder.name}: {len(answers)} cevap, {claims} iddia, aday {len(mine)}, hata {errors.total()} "

@@ -155,7 +155,8 @@ PRICES = {"claude-haiku-5-5": ((0.10, 0.50), (0.50, 2.50), 100_000),
           "or-flash-cloudflare": ((0.075, 0.30), (0.075, 0.30), 10**9),
           "or-flash-tenstorrent": ((0.051, 0.25), (0.051, 0.25), 10**9),
           "or-flash-pareto": ((0.075, 0.30), (0.075, 0.30), 10**9),
-          "or-neon": ((3.00, 15.00), (3.00, 15.00), 10**9),       # A7: yalnız ölçüm
+          "or-neon": ((3.00, 15.00), (3.00, 15.00), 10**9),       # A7: yalnız ölçüm (üçü)
+          "or-hydrogen": ((1.50, 7.50), (1.50, 7.50), 10**9), "or-terra": ((1.00, 5.00), (1.00, 5.00), 10**9),
           "or-haiku": ((0.10, 0.50), (0.50, 2.50), 100_000)}      # B25: tercüme
 OPENROUTER_FEE = 1.055
 CACHE_WRITE, CACHE_READ = 1.25, 0.10
@@ -195,7 +196,7 @@ def split_model(model: str) -> tuple[str, str | None]:
 CACHE_RATES = {"deepseek-flash": (1.0, 0.02), "deepseek-v4-pro": (1.0, 1 / 30), "gpt-6-luna": (1.0, 0.10),
                "or-flash": (1.0, 0.03), "or-flash-deepinfra": (1.0, 0.03), "or-flash-cohere": (1.0, 0.0556),
                "or-flash-cloudflare": (1.0, 0.04), "or-flash-tenstorrent": (1.0, 0.0412),
-               "or-flash-pareto": (1.0, 0.02)}
+               "or-flash-pareto": (1.0, 0.02), "or-neon": (1.0, 0.05), "or-hydrogen": (1.0, 0.05), "or-terra": (1.25, 0.05)}
 DEEPSEEK_PEAK = ((1, 4), (6, 10))     # UTC saatleri, pazartesi–cuma (Çin'in resmî tatilleri hariç; hesaba katılmaz)
 
 INLINE_QUOTE = re.compile(r"[\"“]([^\"“”]{8,})[\"”]\s*$")

@@ -6826,6 +6826,20 @@ soru seti ve kullanıcının eski cevapları `data/interim/a7/` (kişisel, git'e
   yerlerin %49 ve %53'ü cevapta.
 - **Kredi:** ölçüm canlı sohbetle aynı OpenRouter anahtarını kullanır. Paralel çağrılar `max_tokens` kadar krediyi ayırdığı için kısa süre 402
   verdi. O aralıkta canlıda soru yoktu. Ücretli ölçüm artık sırayla, küçük sınırla ve 2 $ tabanıyla.
+- **Orta fiyatlı iki model** (2026-12-28, kullanıcının onayıyla; `data/interim/a7/sina.sh`, `or-terra`, `or-hydrogen` yalnız ölçümde). Aynı 8 soru,
+  aynı ayar (özlü, düşük çaba), aynı iki hakem.
+
+  | | İddia | Gerçek hata | 100 iddiada | Medyan süre | Cevap başına | Ortalama kelime |
+  |---|---:|---:|---:|---:|---:|---:|
+  | GPT-6.1 Terra | 91 | 1 | 1,1 | 13 sn | 0,023 $ | 98 |
+  | Gemini 4 Hydrogen | 178 | 2 | 1,1 | 16 sn | 0,056 $ | 253 |
+
+  Hatalar: Hydrogen Kurtubî'nin aktardığı "ilim" görüşünü onun öne çıkardığı görüş saydı (G1), "zillet ve hakirlik"i "acziyet" diye çevirdi (G19).
+  Terra kibrin ilacı için Gazâlî'nin dediğinin tersini kaynaksız yazdı (G19). Terra'nın az hatası kısalığındandır da: sıfatların kısımlarını (G9)
+  ve istiare örneğini (G15) kaynaktan değil kendi bilgisinden verdi, alıntısı az. Hükümler Claude'un, bu turda cevaplar hükümden önce
+  okunduğu için seçenek gizli değildi. Süreler DeepSeek'inkiyle ayrı günlerde ölçüldü. Toplam 0,91 $ (0,31'i hakem), hesap OpenRouter'ın
+  düştüğüyle aynı.
+  Betikteki sayım düzeltildi: Claude'un hiç itiraz etmediği cevap GPT'ye gitmediği için sayılmıyordu (eski satırlar değişmedi).
 
 **S31.2 ve S31.3 iPhone hazırlığı** (2026-12-27; ne nerede: `docs/s31-ios.md`). Kod yazıldı, gerçek iPhone'da denenmedi, sunucuda
 anahtar olmadığı için girişler kapalı.
