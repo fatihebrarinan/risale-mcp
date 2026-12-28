@@ -6872,9 +6872,14 @@ soru seti ve kullanıcının eski cevapları `data/interim/a7/` (kişisel, git'e
   | Gemini Helium | 8 | 200 | 1 | 19 sn | 0,059 $ | 316 |
   | DeepSeek V4.1 Flash 1214 | 8 | 269 | 11 | 20 sn | 0,003 $ | 378 |
   | GLM-5.4 | 4 | 134 | 12 | 25 sn | 0,039 $ | 292 |
+  | GPT-6.2 Sol | 8 | 98 | 0 | 12 sn | 0,038 $ | 95 |
+  | Mistral 5 Flash | 8 | 146 | 3 | 18 sn | 0,003 $ | 169 |
 
-  DeepSeek'in yeni sürümü hatayı azaltmıyor. GLM dört cevapla elendi, kalanı denetlenmedi. Mistral 5 Flash (18 sn, 0,003 $, 169 kelime) ve
-  GPT-6.2 Sol'un (12 sn, 0,038 $, 95 kelime) denetimi Claude'un 5 saatlik penceresini bekliyor (iş `a7-kalan`). 49 adayın hükmü model adı gizli verildi.
+  DeepSeek'in yeni sürümü hatayı azaltmıyor. GLM dört cevapla elendi, kalanı denetlenmedi. 49 adayın hükmü model adı gizli verildi.
+  Son iki satır aynı gün 20.14'te tamamlandı (iş `a7-kalan`), 7 yeni adayın hükmü de model adı gizli verildi, hepsi Mistral 5 Flash'ın çıktı.
+  Hataları: İbn Hibbân'daki sözü İbn Ömer yerine İbn Abbas'a verdi (G23), Risale'nin Hayy ve Kayyûm üzerine bağlarını "kürsîyi açıklar" diye
+  sundu (G1), Cürcânî'nin istiare tarifindeki "iddia"yı "aktarma" diye verdi (G15, sınırda: sayılmazsa 2 hata). Sol'un hatasızlığında
+  cevaplarının kısalığının payı olabilir (98 iddia, en kısa cevaplar). Seçicide Sol 0–2, Mistral 5 Flash 3 ve üzeri kümesinde.
 - **Kullanıcının hesabına model seçici** (2026-12-28, kullanıcının kararı: 10 Ocak'a kadar her gün Âyinedâr'ı okuyucu olarak kullanacak, modelleri
   kendi okumasıyla karşılaştıracak). `sohbet.CHOOSABLE`: DeepSeek, Gemini Helium, Claude Sonnet 5.6, Gemini 4 Neon. İzin `SOHBET_MODEL_SECEN`'de
   (`.env.sunucu`, yalnız kullanıcının iki hesabı), öbür hesabın isteğindeki model 403 alır, cevabında model adı gitmez. Bu yüzden gizlilik sayfaları

@@ -85,8 +85,7 @@ Haber ve kararlar ilgili işin maddesine ya da "Bekleyen"e yazılır. `tests/tes
   okunur. Aynı gün konuşulacaklar (öneri): okuyucuların modeli değişsin mi (günde 14 soruda ayda Helium ≈25 $, Sonnet ≈36 $, DeepSeek ≈1 $),
   DeepSeek kalırsa yedek uç (Pareto bugünkü sürümü, 1017'yi, artık sunmuyor, DeepInfra kesilirse sohbetin yedeği yok), `docs/a7-asamalar.md`'nin
   hangi aşamasının açılacağı (yeni kimlikle).
-- **Kendi kendine süren:** A7'den kalan ölçüm: GPT-6.2 Sol ve Mistral 5 Flash'ın denetimi (`d1-arka.sh liste`, iş `a7-kalan`; 2026-12-28 20.12'den sonra).
-  Bitince yeni adaylara hüküm verilir, iyi çıkan kullanıcının seçicisine eklenir.
+- **Kendi kendine süren:** Yok.
 
 | Sıra | Kimlik | İş | Eski adı |
 |---:|---|---|---|

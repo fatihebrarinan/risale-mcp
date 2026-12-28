@@ -197,16 +197,14 @@ def answer_model(model: str, detailed: bool) -> str:
 
 
 # S32 (kullanıcının kararı, 2026-12-28): A7'de sınanan bütün modeller, elemeyi kendi okumasıyla yapacak. Küme, aynı 8
-# soruda bulunan gerçek hatanın sayısıdır (`KAYIT.md` › A7); denetim bitince model kendi kümesine geçer.
-FEW, MANY, WAITING = ("8 soruda 0-2 hata", "0-2 errors in 8 questions"), ("8 soruda 3 ve üzeri hata",
-    "3 or more errors in 8 questions"), ("Denetimi bekliyor", "Not checked yet")
-CHOOSABLE = {"or-sonnet": ("Claude Sonnet 5.6", FEW), "or-neon": ("Gemini 4 Neon", FEW),
+# soruda bulunan gerçek hatanın sayısıdır (`KAYIT.md` › A7).
+FEW, MANY = ("8 soruda 0-2 hata", "0-2 errors in 8 questions"), ("8 soruda 3 ve üzeri hata", "3 or more errors in 8 questions")
+CHOOSABLE = {"or-sonnet": ("Claude Sonnet 5.6", FEW), "or-neon": ("Gemini 4 Neon", FEW), "or-sol": ("GPT-6.2 Sol", FEW),
              "or-helium": ("Gemini Helium", FEW), "or-gemini-flash": ("Gemini 3.8 Flash", FEW),
              "or-terra": ("GPT-6.1 Terra", FEW), "or-hydrogen": ("Gemini 4 Hydrogen", FEW),
-             "or-kimi": ("Kimi K3.1 Pro", MANY), "or-qwen": ("Qwen 3.8", MANY),
+             "or-kimi": ("Kimi K3.1 Pro", MANY), "or-mistral5": ("Mistral 5 Flash", MANY), "or-qwen": ("Qwen 3.8", MANY),
              "or-mistral": ("Mistral Large 4", MANY), MODEL: ("DeepSeek", MANY),
-             "or-flash-1214": ("DeepSeek 1214", MANY), "or-glm": ("GLM-5.4", MANY),
-             "or-sol": ("GPT-6.2 Sol", WAITING), "or-mistral5": ("Mistral 5 Flash", WAITING)}
+             "or-flash-1214": ("DeepSeek 1214", MANY), "or-glm": ("GLM-5.4", MANY)}
 
 
 def split_model(model: str) -> tuple[str, str | None]:
