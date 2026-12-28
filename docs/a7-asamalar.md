@@ -60,8 +60,8 @@ A7 yalnız ölçme olur, sonraki iş sırası gelince A8'i alır.
   ölçme altyapısıdır.
 
 - **Sonuç** (2026-12-28): en sık sebep beşinci bir şey çıktı: metin bulundu ve okundu, **model yanlış aktardı**. Aynı 8 soruda model değişince
-  hata 9–13'ten 0–1'e indi. Ölçü kullanıcının okumasından iki hakemli iddia denetimine döndü. Bu yüzden 2. aşama şimdi açılmaz. Durum ve
-  kalanlar `PLANLAR.md` › A7, tablolar `KAYIT.md` › A7.
+  hata 9–13'ten 0–1'e indi. Ölçü kullanıcının okumasından iki hakemli iddia denetimine döndü. Bu yüzden 2. aşama şimdi açılmaz. A7
+  aynı gün kapandı, tablolar `KAYIT.md` › A7.
 
 ### 2. Bulmayı iyileştirme: en sık sebebe tek düzeltme
 

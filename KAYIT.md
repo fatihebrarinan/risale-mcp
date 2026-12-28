@@ -10,6 +10,8 @@ gelir. Gündemden çıkan yön kararları "Yönün eski kararları"nda, fikirler
 Biten her iş aynı değişiklikte buraya tek satır iner, en yeni üstte; ayrıntısı aşağıda ("Kimlikli işler")
 ya da belgesindedir. 2026-12-14'e kadar `PLANLAR.md`'nin "Biten" bölümüydü (kullanıcının kararı).
 
+- A7 Ölçme: zayıf cevabın sebebi model (DeepSeek önündeki metni yanlış aktarıyor), kullanıcının hesaplarına model seçici
+  (2026-12-28, yayında `dc3d6a8`; aşamalar `docs/a7-asamalar.md`).
 - B25 Tercüme ("Türkçesi") OpenRouter'dan, Anthropic anahtarı canlıda kullanılmıyor (2026-12-27, yayında `26f15cc`).
 - B24 Sohbette iki kusur: kopan bağlantı yeniden denenir, başka eserin sözü kendi numarasını alır (yayında 2026-12-27, `26f15cc`).
 - Yönerge dosyalarının denetimi (`/doctor prompt-audit`, 2026-12-23): `CLAUDE.md`, yayın skill'i ve bellek düzeltildi. Her aşamada
@@ -6785,7 +6787,12 @@ talimatına künyenin iki cümlesi, C5, C6). Beklenmeyen farklar kullanıcıya g
 betiği düşürüyordu, düzeltildi (de6c8db). Kişisel profil B16'nın klasik kimlik değişiklikleriyle kuruldu
 (`--accept-id-changes`). Kalıp kuralı ertelendi (PLANLAR › E7).
 
-**A7 Ölçme, ilk koşu** (2026-12-23; sürüyor). 26 genel soru ve kullanıcının kendi hesaplarından 18 gerçek soru, özlü cevap
+**A7 kapandı** (kullanıcının kararı, 2026-12-28: "benim hesaplarıma model seçimini ekleyince bitsin"). En sık sebep belli: metin bulundu ve
+okundu, model yanlış aktardı. Aynı 8 genel soruda DeepSeek 9–13 gerçek hata, Claude Sonnet 5.6 ve Gemini 4 Neon 0, Gemini Helium 1. Örnek küçük,
+yakın modellerin sırası kesin değil. Okuyucuların modeli değişmedi. Bu karar ve sonraki aşama 10 Ocak'ta konuşulur (`PLANLAR.md` › Şimdi).
+Ayrıntı aşağıdaki maddelerdedir.
+
+**A7 Ölçme, ilk koşu** (2026-12-23). 26 genel soru ve kullanıcının kendi hesaplarından 18 gerçek soru, özlü cevap
 (`or-flash+kisa`, `--kip otomatik`, B24'ün koduyla, kütüphaneler süreç içinde). Dökümler `data/interim/golden/20261223-2347…`,
 soru seti ve kullanıcının eski cevapları `data/interim/a7/` (kişisel, git'e girmez), sayfa `scripts/a7-okuma.py`.
 - 44 sorunun 44'ü cevaplandı, bağlantı kopmadı (yeniden deneme yolu bu koşuda hiç çalışmadı), toplam 0,13 $.
@@ -6870,7 +6877,7 @@ soru seti ve kullanıcının eski cevapları `data/interim/a7/` (kişisel, git'e
   GPT-6.2 Sol'un (12 sn, 0,038 $, 95 kelime) denetimi Claude'un 5 saatlik penceresini bekliyor (iş `a7-kalan`). 49 adayın hükmü model adı gizli verildi.
 - **Kullanıcının hesabına model seçici** (2026-12-28, kullanıcının kararı: 10 Ocak'a kadar her gün Âyinedâr'ı okuyucu olarak kullanacak, modelleri
   kendi okumasıyla karşılaştıracak). `sohbet.CHOOSABLE`: DeepSeek, Gemini Helium, Claude Sonnet 5.6, Gemini 4 Neon. İzin `SOHBET_MODEL_SECEN`'de
-  (`.env.sunucu`, yalnız kullanıcının adresi), öbür hesabın isteğindeki model 403 alır, cevabında model adı gitmez. Bu yüzden gizlilik sayfaları
+  (`.env.sunucu`, yalnız kullanıcının iki hesabı), öbür hesabın isteğindeki model 403 alır, cevabında model adı gitmez. Bu yüzden gizlilik sayfaları
   değişmedi. Cevabın altında model, uzunluk, süre ve tutar yazar. Uygulamaya seçici konmadı: oradaki soru, izinli hesabın en son sorduğu modele
   gider (`last_choice`), yeni sürüm gerekmez. Başsız tarayıcıda gerçek sayfayla denendi: aynı konuşmada Helium'dan sonra Sonnet'e geçiş, yenileyince
   seçimin durması, izinsiz hesapta seçicinin görünmemesi. Modele konuşmanın ortasında geçince ilk soru önbelleksizdir (Sonnet'te kısa devam sorusu
