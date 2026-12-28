@@ -91,7 +91,6 @@ Haber ve kararlar ilgili işin maddesine ya da "Bekleyen"e yazılır. `tests/tes
 |---:|---|---|---|
 | 1 | S30 | Telefon uygulaması (Play Store): gerçek, yerel bir uygulama, API yapılı cevap biçimiyle | |
 | 2 | S31 | iPhone uygulaması (App Store): önce TestFlight, Google ve Apple ile giriş | |
-| 3 | S32 | Sohbette dört küçük iş: sayfada yayında (2026-12-28, ayrıntı `KAYIT.md` › S32). Kalan: geri bildirimi değiştirmenin ve alıntı kartının okuyucuya ulaşması için uygulamanın yeni sürümü | |
 
 **S30. Telefon uygulaması (Play Store)** (kullanıcının kararı, 2026-12-18: önce "Sonra"nın başına yazıldı, aynı gün
 A7'nin önüne alındı: kullanıcılar uygulamaya hemen alışmaya başlasın, kullanıcı sayısı artsın, arka planda Âyinedâr
@@ -149,6 +148,11 @@ kesinleşti: Âyinedâr). Gizlilik sayfaları uygulamaya göre güncellenir.
   dili İngilizce olsun diye). Yapıldı, sürüm 0.4.0: dil telefondan (Türkçe değilse İngilizce), Ayarlar'dan değişir. Sunucu
   tarafı yayında. Kalan: mağazaya İngilizce sayfa, açılıştan önce varsayılan dilin çevrilmesi. Ayrıntı `KAYIT.md` › S30.9.
 - S30.10 iOS ayrı iş oldu: S31.
+- S30.11 **Uygulamanın yeni sürümü** (2026-12-28, S32'den kaldı): alıntı kartının kıvrık köşesi ve geri bildirimi sonradan
+  değiştirme kodda hazır, paketi derlenmedi (testçilerdeki 0.4.1). Tek başına sürüm çıkarmaz, testçilerin bildirdiği ilk
+  düzeltmeyle birlikte gider. Düzeltme gerekmezse 2027-01-10'daki üretim başvurusundan önce yeniden bakılır. Paketten önce:
+  `version` ve `versionCode` artar, tip denetimi, kartın sade hâli telefonda denenir, giriş de denenir (paket S31'in iPhone
+  hazırlığındaki ortak kodu da taşır). Ayrıntı `KAYIT.md` › S32.
 - **Büyüklük:** A7'den küçük ama birkaç haftalık iş (uygulama, giriş, sürümlü API, hesap silme ve bildirme, gizlilik
   sayfaları, veri güvenliği formu, mağaza süreci).
 

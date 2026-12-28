@@ -10,6 +10,8 @@ gelir. Gündemden çıkan yön kararları "Yönün eski kararları"nda, fikirler
 Biten her iş aynı değişiklikte buraya tek satır iner, en yeni üstte; ayrıntısı aşağıda ("Kimlikli işler")
 ya da belgesindedir. 2026-12-14'e kadar `PLANLAR.md`'nin "Biten" bölümüydü (kullanıcının kararı).
 
+- S32 Sohbette dört küçük iş: kıvrık köşeli alıntı kartı, sonradan değişen geri bildirim, Ctrl+A yalnız konuşma, seçicide
+  sınanan modeller (2026-12-28, sohbet sayfasında yayında `29e41c9`). Uygulamanın yeni sürümü S30.11'de.
 - A7 Ölçme: zayıf cevabın sebebi model (DeepSeek önündeki metni yanlış aktarıyor), kullanıcının hesaplarına model seçici
   (2026-12-28, yayında `dc3d6a8`; aşamalar `docs/a7-asamalar.md`).
 - B25 Tercüme ("Türkçesi") OpenRouter'dan, Anthropic anahtarı canlıda kullanılmıyor (2026-12-27, yayında `26f15cc`).
