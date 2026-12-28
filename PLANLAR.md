@@ -84,7 +84,8 @@ Haber ve kararlar ilgili işin maddesine ya da "Bekleyen"e yazılır. `tests/tes
   üretim erişimi başvurusu (12 kişi 2026-12-27'de tamamlandı, 14 gün; S30.8). 2027-01-10 günlük kullanım notları birlikte
   okunur. Aynı gün konuşulacaklar (öneri): okuyucuların modeli değişsin mi (günde 14 soruda ayda Helium ≈25 $, Sonnet ≈36 $, DeepSeek ≈1 $),
   DeepSeek kalırsa yedek uç (Pareto bugünkü sürümü, 1017'yi, artık sunmuyor, DeepInfra kesilirse sohbetin yedeği yok), `docs/a7-asamalar.md`'nin
-  hangi aşamasının açılacağı (yeni kimlikle), sohbette tercümenin cevaptan Kaynaklar paneline taşınması ("Sonra"nın ilk maddesi).
+  hangi aşamasının açılacağı (yeni kimlikle), sohbette tercümenin cevaptan Kaynaklar paneline taşınması ve yorumun
+  serbest bırakılması ("Sonra"nın ilk iki maddesi).
 - **Kendi kendine süren:** Yok.
 
 | Sıra | Kimlik | İş | Eski adı |
@@ -197,6 +198,23 @@ fikir olanlar "Fikirler"de, gereği kalmayanlar "Dondurulan"da). Kalanlar:
     kopyalanan cevapta tercüme kalmaz.
   - **10 Ocak'a kadar gözlem:** kullanıcı Arapça alıntılarda tercümeyi okuyor mu, satır olmasaydı dokunur muydu. Sonra iki
     hâl aynı sorularda yan yana konur, hükmü kullanıcının okuması verir.
+- **Sohbette kaynak sıkı, yorum serbest** (kullanıcının fikri, 2026-12-28, 10 Ocak 2027'de ele alınır): iki şey ayrılır. (1) Doğru
+  kaynağı bulmak ve ona dayanmak: Âyinedâr'ı Âyinedâr yapan budur, aynen kalır. (2) Yorumun yalnız kaynağın dediğiyle sınırlı
+  kalması: bırakılır. Model kaynaktan yola çıkıp yeni pencere açsın, başka açıdan baksın, yeni bir şey söylesin.
+  - **Bakılan (2026-12-28):** 23 Aralık'ın özlü cevaplarından dördü (G10, G19, G21, G22): modelin kendi sözü çoğunlukla sonda bir iki
+    cümle ve metnin dediğini başka kelimelerle söylüyor. Claude Sonnet 5.6'nın iki cevabında da (G19, G22) öyle, yani sebep yalnız model değil.
+    Bu sorular bilgi sorusu, yorum isteyen soruda ayrıca bakılmalı.
+  - **Talimattaki muhtemel sebepler** (`sohbet.py`, denenmedi): `SHAPE_LIGHT` › firmness "Your reading explains what the text says and how
+    it holds together" (yorumu açıklamaya indiriyor). `SHAPE_LIGHT` › Your own reading "when the question invites it" (yorum şarta bağlı).
+    Scope "only the works and the Qur'an" (psikoloji, felsefe, bilim gibi genel bilgiyle bağ kurmayı da kapatıyor olabilir). Varsayılan
+    özlü cevabın notu `SHORT_NOTE` (yer kalmıyor).
+  - **Öneri (karar değil):** yeni kural eklenmez, bu cümleler yeniden yazılır. Kalan sınırlar: esere, müellife, âyete ya da hadise
+    söylemediği söz nispet edilmez, yorumun kime ait olduğu belli olur, fetva ve hadis hükmü verilmez, yorum "tefsir" diye anılmaz.
+  - **Dikkat:** nispet hatası serbestlikle artabilir. G19'da DeepSeek Lem'alar'ın sözünü "Kur'an'ın bu konudaki ölçüsü" diye verdi.
+    Model kararıyla (A7) birlikte ele alınır.
+  - **Karar bekleyen:** yorum kütüphane dışındaki genel bilgiyi de kullanabilsin mi (kaynak gibi değil, modelin sözü olarak).
+  - **Ölçü:** `yorum_sorular.json` iki hâlde yan yana. Faydayı kullanıcının okuması, nispet hatasını hakemli denetim (`a7-denetim.py`) gösterir.
+  - **10 Ocak'a kadar gözlem:** yorumu dar gelen sorular ve o cevapta ne söylenmesini beklediği not edilir.
 - **Risale sayfasının İngilizce örnek konuşması** (S13.20'den, 2026-12-13): genel sayfanınki yayında.
   `ornek-konusma-en.json` yalnız `SOHBET_GENEL` kapanırsa gerekir: `sohbet ornek --dil en --soru …`.
 
