@@ -579,7 +579,9 @@ def routes(chat, store, config, handlers: dict, codes) -> list:
     async def conversation(request: Request):
         found = await call("conversation", request, {"id": request.query_params.get("id", "")})
         return reply({"id": found["id"], "title": found["title"], "turns": [
-            {"n": t["n"], "ts": t["ts"], "question": t["q"], "feedback": t["feedback"], "answer": answer(t)}
+            {"n": t["n"], "ts": t["ts"], "question": t["q"], "feedback": t["feedback"], "answer": answer(t),
+             # S32: okuyucunun kendi geri bildirimi, sonradan değiştirebilsin
+             **({"feedback_id": t["fid"], "note": t["fnote"], "shared": t["fshare"]} if t.get("fid") else {})}
             for t in found["turns"]]})
 
     async def rename(request: Request):

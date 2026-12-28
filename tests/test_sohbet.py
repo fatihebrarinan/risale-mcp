@@ -679,7 +679,13 @@ def test_conversations_stored(library, tmp_path):
     assert got["turns"][0]["sources"][0]["id"] == C32 and "a" not in got["turns"][0]
     # oy saklanan tura da yazılır
     web.post("/sohbet/api/geri-bildirim", json={"vote": 1, "conversation": ident, "n": 1})
-    assert web.get("/sohbet/api/konusma", params={"id": ident}).json()["turns"][1]["feedback"] == 1
+    turn = web.get("/sohbet/api/konusma", params={"id": ident}).json()["turns"][1]
+    assert turn["feedback"] == 1 and turn["fnote"] == "" and turn["fshare"] is False
+    # S32: konuşma yeniden açılınca seçim ve not değişir, aynı satır güncellenir
+    web.post("/sohbet/api/geri-bildirim", json={"id": turn["fid"], "vote": 0, "note": "eksik", "conversation": ident, "n": 1})
+    again = web.get("/sohbet/api/konusma", params={"id": ident}).json()["turns"][1]
+    assert (again["feedback"], again["fid"], again["fnote"]) == (0, turn["fid"], "eksik")
+    assert store._run("SELECT COUNT(*) FROM feedback")[0][0] == 1
     assert web.post("/sohbet/api/konusma/ad", json={"id": ident, "title": "  Yeni   ad "}).json()["ok"]
     assert web.get("/sohbet/api/konusmalar").json()["conversations"][0]["title"] == "Yeni ad"
     assert web.get("/sohbet/api/durum").json()["remaining"] == 8
@@ -1997,7 +2003,7 @@ def test_model_choice(library, tmp_path, monkeypatch):
     r = web.post("/sohbet/api/sor", json={"question": "q", "model": "or-helium"})
     assert '"model": "or-helium+kisa"' in r.text and '"seconds": ' in r.text
     web.post("/sohbet/api/sor", json={"question": "q", "model": "or-sonnet", "length": "ayrintili"})
-    assert web.post("/sohbet/api/sor", json={"question": "q", "model": "or-qwen"}).status_code == 403
+    assert web.post("/sohbet/api/sor", json={"question": "q", "model": "or-haiku"}).status_code == 403
     phone = TestClient(app, base_url="https://testserver")
     r = phone.post("/sohbet/api/v1/ask", json={"question": "q"}, headers={"Authorization": f"Bearer {key}"})
     assert r.status_code == 200 and "or-sonnet" not in r.text
@@ -2016,6 +2022,22 @@ def test_model_choice(library, tmp_path, monkeypatch):
     for model in sohbet.CHOOSABLE:                       # ucu ve fiyatı yazılı olmayan model seçilemez
         assert model in sohbet.PRICES and model in saglayici.OPENROUTER
     assert sohbet.split_model("or-flash+kapali") == ("or-flash", "kapali") and sohbet.split_model("x") == ("x", None)
+
+
+def test_old_feedback_linked(tmp_path):
+    """S32: sütun eklenirken eski seçim, yeri tek olan geri bildirime bağlanır; belirsiz olan bağlanmaz."""
+    from risale_mcp.sohbet_hesap import Store
+    store = Store(tmp_path / "s.db")
+    store._run("INSERT INTO users (email, password, created) VALUES ('a@b.co', '', 0)")
+    store._run("INSERT INTO conversations VALUES ('k', 'a@b.co', 'k', 0, 0)")
+    for n, ts, vote in ((0, 10, 1), (1, 20, -1), (2, 30, None)):
+        store._run("INSERT INTO turns (conversation, n, ts, question, raw, markdown, sources, feedback) "
+                   "VALUES ('k', ?, ?, 'q', '', '', '[]', ?)", (n, ts, vote))
+    for ts, vote in ((12, 1), (22, -1), (24, -1)):
+        store._run("INSERT INTO feedback (ts, email, vote, note) VALUES (?, 'a@b.co', ?, 'not')", (ts, vote))
+    store._run("ALTER TABLE turns DROP COLUMN feedback_id")
+    turns = sohbet.Conversations(Store(tmp_path / "s.db")).turns("a@b.co", "k")
+    assert turns[0]["fnote"] == "not" and "fid" not in turns[1] and "fid" not in turns[2]
 
 
 @needs_db

@@ -320,6 +320,8 @@ def test_feedback_and_report(world, monkeypatch):
     world.web.post(API + "feedback", json={"id": ident, "vote": -1, "note": "eksik", "share": True, "answer": "uydurma", **where}, headers=head)
     row = world.store._run("SELECT vote, note, question, answer FROM feedback")[0]
     assert (row["vote"], row["note"], row["question"]) == (-1, "eksik", "Soru?") and TEXT_32 in row["answer"]
+    turn = world.web.get(API + "conversation", params={"id": done["conversation"]}, headers=head).json()["turns"][0]
+    assert (turn["feedback"], turn["feedback_id"], turn["note"], turn["shared"]) == (-1, ident, "eksik", True)    # S32
     assert world.web.post(API + "report", json={"reason": "yok", **where}, headers=head).status_code == 400
     assert world.web.post(API + "report", json={"reason": "wrong_source", "note": "n", **where}, headers=head).json() == {"ok": True}
     row = world.store._run("SELECT * FROM reports")[0]

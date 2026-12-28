@@ -287,7 +287,24 @@ ADDED_COLUMNS = {"usage": {**{c: "INTEGER" for c in ("fixed", "dropped", "leaks"
                            "mode": "TEXT",           # S13.12: turun kipi (serbest, tarama…)
                            "libraries": "TEXT",      # S13.17: turda açık öbür kütüphaneler, JSON
                            "auto": "INTEGER",        # S15.3: kipi Otomatik mod seçti (cevabın başındaki not)
-                           "model": "TEXT"}}         # D17.6: okuyucunun seçtiği model (seçmediyse boş)
+                           "model": "TEXT",          # D17.6: okuyucunun seçtiği model (seçmediyse boş)
+                           # S32: bu cevabın geri bildirimi (`feedback` satırının rowid'i): seçim ve not sonradan da
+                           # değişir. Konuşma silinince bağ da gider, geri bildirimin satırı konuşmayı bilmez
+                           "feedback_id": "INTEGER"}}
+# S32'den önceki seçimler: turun seçimiyle aynı, o turla sonraki tur arasında verilmiş tek geri bildirim varsa odur
+# (soru o zaman yalnız son cevabın altındaydı); birden çoksa bağlanmaz, değiştirilince yeni satır açılır.
+LINK_OLD_FEEDBACK = """
+WITH found AS (
+    SELECT t.conversation, t.n, MIN(f.rowid) AS id FROM turns t
+    JOIN conversations c ON c.id = t.conversation
+    JOIN feedback f ON f.email = c.email AND f.vote = t.feedback AND f.ts >= t.ts AND f.ts < COALESCE(
+        (SELECT MIN(x.ts) FROM turns x WHERE x.conversation = t.conversation AND x.n > t.n), 1e12)
+    WHERE t.feedback IS NOT NULL GROUP BY t.conversation, t.n HAVING COUNT(*) = 1),
+single AS (SELECT id FROM found GROUP BY id HAVING COUNT(*) = 1)
+UPDATE turns SET feedback_id = (SELECT id FROM found WHERE found.conversation = turns.conversation AND found.n = turns.n)
+WHERE EXISTS (SELECT 1 FROM found WHERE found.conversation = turns.conversation AND found.n = turns.n
+              AND found.id IN (SELECT id FROM single))
+"""
 
 
 def norm_email(email: str) -> str:
@@ -317,6 +334,8 @@ class Store:
                 for column, kind in columns.items():
                     if column not in have:
                         c.execute(f"ALTER TABLE {table} ADD COLUMN {column} {kind}")
+                        if column == "feedback_id":
+                            c.execute(LINK_OLD_FEEDBACK)
         path.chmod(0o600)
 
     def _conn(self) -> sqlite3.Connection:

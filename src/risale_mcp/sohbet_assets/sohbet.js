@@ -2972,7 +2972,8 @@ function modelLine(turn) {
 function renderModelChoice() {
   const sel = $("model-sec");
   sel.hidden = !state.models.length;
-  sel.innerHTML = state.models.map((m) => `<option value="${esc(m.id)}">${esc(m.label)}</option>`).join("");
+  sel.innerHTML = [...new Set(state.models.map((m) => m.group))].map((g) => `<optgroup label="${esc(g)}">${      // S32
+    state.models.filter((m) => m.group === g).map((m) => `<option value="${esc(m.id)}">${esc(m.label)}</option>`).join("")}</optgroup>`).join("");
   sel.value = state.model;
   sel.onchange = () => {
     state.model = sel.value;

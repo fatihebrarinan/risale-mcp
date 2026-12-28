@@ -196,8 +196,17 @@ def answer_model(model: str, detailed: bool) -> str:
 
 
 
-CHOOSABLE = {MODEL: "DeepSeek", "or-helium": "Gemini Helium", "or-sonnet": "Claude Sonnet 5.6",
-             "or-neon": "Gemini 4 Neon"}
+# S32 (kullanıcının kararı, 2026-12-28): A7'de sınanan bütün modeller, elemeyi kendi okumasıyla yapacak. Küme, aynı 8
+# soruda bulunan gerçek hatanın sayısıdır (`KAYIT.md` › A7); denetim bitince model kendi kümesine geçer.
+FEW, MANY, WAITING = ("8 soruda 0-2 hata", "0-2 errors in 8 questions"), ("8 soruda 3 ve üzeri hata",
+    "3 or more errors in 8 questions"), ("Denetimi bekliyor", "Not checked yet")
+CHOOSABLE = {"or-sonnet": ("Claude Sonnet 5.6", FEW), "or-neon": ("Gemini 4 Neon", FEW),
+             "or-helium": ("Gemini Helium", FEW), "or-gemini-flash": ("Gemini 3.8 Flash", FEW),
+             "or-terra": ("GPT-6.1 Terra", FEW), "or-hydrogen": ("Gemini 4 Hydrogen", FEW),
+             "or-kimi": ("Kimi K3.1 Pro", MANY), "or-qwen": ("Qwen 3.8", MANY),
+             "or-mistral": ("Mistral Large 4", MANY), MODEL: ("DeepSeek", MANY),
+             "or-flash-1214": ("DeepSeek 1214", MANY), "or-glm": ("GLM-5.4", MANY),
+             "or-sol": ("GPT-6.2 Sol", WAITING), "or-mistral5": ("Mistral 5 Flash", WAITING)}
 
 
 def split_model(model: str) -> tuple[str, str | None]:
@@ -3471,7 +3480,8 @@ class Limits:
         if email not in self.choosers:
             return []
         from risale_mcp.saglayici import KEYS, provider
-        return [{"id": m, "label": label} for m, label in CHOOSABLE.items() if os.environ.get(KEYS[provider(m)])]
+        return [{"id": m, "label": label, "group": L(*group)} for m, (label, group) in CHOOSABLE.items()
+                if os.environ.get(KEYS[provider(m)])]
 
 
 TZ = "Europe/Istanbul"
@@ -3651,14 +3661,18 @@ class Conversations:
     def turns(self, email: str, ident: str) -> list[dict] | None:
         if not self.owned(email, ident):
             return None
-        rows = self.store._run("SELECT n, ts, question, raw, markdown, sources, corrected, feedback, steps, reads, "
-                               "mode, libraries, auto, model FROM "
-                               "turns WHERE conversation = ? ORDER BY n", (ident,))
+        # S32: okuyucunun kendi notu da gelir (sonradan değiştirebilsin); paylaşım yalnız `paylasim.TURN_KEYS`'i alır
+        rows = self.store._run("SELECT t.n, t.ts, t.question, t.raw, t.markdown, t.sources, t.corrected, t.feedback, "
+                               "t.steps, t.reads, t.mode, t.libraries, t.auto, t.model, f.rowid AS fid, f.note, "
+                               "f.answer IS NOT NULL AS shared FROM turns t LEFT JOIN feedback f "
+                               "ON f.rowid = t.feedback_id AND f.email = ? WHERE t.conversation = ? ORDER BY t.n",
+                               (email, ident))
         return [{"n": r["n"], "ts": r["ts"], "q": r["question"], "a": r["raw"], "markdown": r["markdown"],
                  "sources": json.loads(r["sources"]), "corrected": bool(r["corrected"]), "feedback": r["feedback"],
                  "steps": json.loads(r["steps"] or "[]"), "r": None if r["reads"] is None else json.loads(r["reads"]),
                  "mode": r["mode"] or "serbest", "libraries": json.loads(r["libraries"] or "[]"),
                  **({"auto": True} if r["auto"] else {}), **({"model": r["model"]} if r["model"] else {}),
+                 **({"fid": r["fid"], "fnote": r["note"] or "", "fshare": bool(r["shared"])} if r["fid"] else {}),
                  # K12.1: Kaynaklar başlığının dili kaydedilmez, cevabın metninden yeniden bulunur
                  **({"lang": lang} if (lang := cite_dili.detect(r["raw"] or "")) != "tr" else {})}
                 for r in rows]
@@ -3708,9 +3722,10 @@ class Conversations:
             c.execute(f"DELETE FROM shares WHERE conversation IN (SELECT id FROM conversations WHERE {where})", params)
             return c.execute(f"DELETE FROM conversations WHERE {where}", params).rowcount
 
-    def vote(self, email: str, ident: str, n: int, vote: int) -> None:
-        self.store._run("UPDATE turns SET feedback = ? WHERE conversation = ? AND n = ? AND conversation IN "
-                        "(SELECT id FROM conversations WHERE email = ?)", (vote, ident, n, email))
+    def vote(self, email: str, ident: str, n: int, vote: int, feedback: int) -> None:
+        self.store._run("UPDATE turns SET feedback = ?, feedback_id = ? WHERE conversation = ? AND n = ? AND "
+                        "conversation IN (SELECT id FROM conversations WHERE email = ?)",
+                        (vote, feedback, ident, n, email))
 
 
 # ---------------------------------------------------------------- kullanım satırı
@@ -4371,7 +4386,7 @@ def routes(chat: Chat, store: Store, config: Config, limits: Limits = Limits()):
                                "RETURNING rowid", tuple(row.values()))[0][0]
             store._run("DELETE FROM feedback WHERE ts < ?", (row["ts"] - FEEDBACK_DAYS * 86400,))
         if isinstance(body.get("conversation"), str) and isinstance(body.get("n"), int):
-            convs.vote(email, body["conversation"], body["n"], row["vote"])     # saklanan turda oy görünsün
+            convs.vote(email, body["conversation"], body["n"], row["vote"], ident)   # saklanan turda görünsün
         return JSONResponse({"ok": True, "id": ident}, headers=headers)
 
     # ------------------------------------------------ S13.1: durum, ayar, konuşmalar
