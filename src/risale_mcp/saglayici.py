@@ -52,8 +52,9 @@ OPENROUTER = {"or-flash": ("deepinfra/fp8", "pareto-inference/fp8"),
               "or-flash-deepinfra": ("deepinfra/fp8",), "or-flash-pareto": ("pareto-inference/fp8",),
               "or-flash-cohere": ("cohere/fp8",), "or-flash-cloudflare": ("cloudflare",),
               "or-flash-tenstorrent": ("tenstorrent/fp8",),
-              "or-haiku": ("google-vertex/global", "amazon-bedrock")}
-OPENROUTER_SLUGS = {"or-haiku": "anthropic/claude-haiku-5.5"}      # öbürleri `OPENROUTER_SLUG`
+              "or-haiku": ("google-vertex/global", "amazon-bedrock"),
+              "or-neon": ("google-vertex/global",)}      # A7 (2026-12-28): yalnız ölçüm, okuyucuya açılmadı
+OPENROUTER_SLUGS = {"or-haiku": "anthropic/claude-haiku-5.5", "or-neon": "google/gemini-4-neon"}      # öbürleri `OPENROUTER_SLUG`
 
 
 def provider(model: str) -> str:

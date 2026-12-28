@@ -11,17 +11,25 @@ kez bozuk hâliyle, ötekilerin arasında sorulur. Hakem hangisinin bozuk olduğ
     uv run --extra sohbet python scripts/a7-denetim.py sor      # iki hakem, üç tur (biten atlanır)
     uv run --extra sohbet python scripts/a7-denetim.py rapor
 
+Karşılaştırma (2026-12-28, kullanıcının kararı): hata modelden mi, kısaltmadan mı? Aynı 8 soru, seçenek başına bir ya da iki
+koşu (`ARMS`). Bozuk eş yok. Önce Claude her iddiaya bakar, GPT yalnız Claude'un itiraz ettiklerine (ölçüt iki hakemin
+birleşmesi, sonuç değişmez, kredi azalır). Son hüküm için adaylar seçeneğin adı gizlenerek karışık listelenir (`adaylar.md`).
+
+    … scripts/a7-denetim.py karsilastir <seçenek>=<koşu klasörü>[,<klasör>] … ; … adaylar ; hükümler `hukumler.json`'a ; … sonuc
+
 Çıktı `data/interim/a7/denetim/`. Claude `claude -p` ile (abonelik), öbür hakem OpenRouter'dan (`zdr`). Yalnız genel sorular:
 kullanıcının kendi soruları buraya sorulmadan girmez.
 """
 
 import argparse
 import concurrent.futures as cf
+import hashlib
 import importlib.util
 import json
 import os
 import re
 import sys
+import threading
 import time
 import urllib.error
 import urllib.request
@@ -39,6 +47,10 @@ CLAUDE, OTHER = "claude-opus-5-6", "openai/gpt-6.2-sol"
 JUDGES = {"claude": CLAUDE, "gpt": OTHER}
 VERDICTS = ("destekliyor", "kismen", "yok", "celisiyor")
 ROUNDS = 3
+# OpenRouter her çağrı sürerken `max_tokens` kadar krediyi ayırır: paralel ve büyük sınırlı çağrılar canlı sohbetin (aynı
+# anahtar) kredisini geçici olarak kapatır (2026-12-28'de 402 verdi). Ücretli çağrılar sırayla ve küçük sınırla gider.
+MAX_TOKENS = 12000
+PAID = threading.Lock()
 KINDS = ("kişi ya da eser adı", "olumsuzlama ya da tersine çevirme", "sayı, yer ya da terim",
          "kapsam (bazı/bütün, ihtilaf/ittifak, ihtimal/kesinlik)", "sebep, şart ya da ilişki")
 
@@ -117,7 +129,7 @@ def ask_claude(prompt: str, stem: Path) -> tuple[str, dict]:
 
 def ask_other(prompt: str, stem: Path) -> tuple[str, dict]:
     body = {"model": OTHER, "messages": [{"role": "user", "content": prompt}], "reasoning": {"effort": "medium"},
-            "max_tokens": 40000, "response_format": {"type": "json_object"}, "provider": {"zdr": True},
+            "max_tokens": MAX_TOKENS, "response_format": {"type": "json_object"}, "provider": {"zdr": True},
             "usage": {"include": True}}
     request = urllib.request.Request("https://openrouter.ai/api/v1/chat/completions", json.dumps(body).encode(),
                                      {"Authorization": f"Bearer {os.environ['OPENROUTER_API_KEY']}",
@@ -158,9 +170,9 @@ def ask(judge: str, prompt: str, stem: Path, check) -> dict:
     raise SystemExit(f"{stem}: iki denemede de olmadı")
 
 
-def load(q: str) -> tuple[str, str, list[str]]:
+def load(q: str, run: Path | None = None) -> tuple[str, str, list[str]]:
     """(soru, modelin yazdığı cevap, sohbetin gördüğü metinler)."""
-    events = [json.loads(x) for x in (RUN / f"{q}.jsonl").read_text(encoding="utf-8").splitlines()]
+    events = [json.loads(x) for x in ((run or RUN) / f"{q}.jsonl").read_text(encoding="utf-8").splitlines()]
     sources = []
     for e in events:
         content = e.get("message", {}).get("content", [])
@@ -241,6 +253,87 @@ def results() -> list[dict]:
     return out
 
 
+# ---------------------------------------------------------------- seçeneklerin karşılaştırılması
+
+COMPARE = OUT / "karsilastirma"
+CREDIT_FLOOR = 2.0          # $; canlı sohbet aynı OpenRouter hesabından ödenir
+
+
+def credit() -> float:
+    request = urllib.request.Request("https://openrouter.ai/api/v1/credits",
+                                     headers={"Authorization": f"Bearer {os.environ['OPENROUTER_API_KEY']}"})
+    with urllib.request.urlopen(request, timeout=30) as response:
+        d = json.load(response)["data"]
+    return d["total_credits"] - d["total_usage"]
+
+
+def compare_one(arm: str, runs: list[Path], q: str) -> None:
+    run = next((r for r in runs if (r / f"{q}.jsonl").exists()), None)
+    if run is None:
+        raise RuntimeError(f"{arm}: {q} yok")
+    question, answer, sources = load(q, run)
+    folder, flat = COMPARE / arm / q, words(answer)
+
+    def claims_ok(d):
+        lost = [c["soz"] for c in d["iddialar"] if words(c["soz"].strip(" .…")) not in flat]
+        return "" if d["iddialar"] and len(lost) <= len(d["iddialar"]) * 0.1 else f"{len(lost)} iddianın yeri cevapta yok"
+
+    data = ask("claude", f"{CLAIMS}\n\nSORU: {question}\n\nCEVAP:\n{answer}", folder / "iddialar", claims_ok)
+    items = [{"id": f"{q}-{i:02d}", "iddia": c["iddia"]} for i, c in enumerate(data["iddialar"], 1)]
+    head = f"{JUDGE}\n\nMETİNLER:\n" + "\n\n".join(f"[METİN {n}]\n{s}" for n, s in enumerate(sources, 1)) + "\n\nİDDİALAR:\n"
+
+    def verdicts(name, asked):
+        ids = {c["id"] for c in asked}
+        ok = lambda d: "" if {h["id"] for h in d["hukumler"]} == ids and all(h["hukum"] in VERDICTS for h in d["hukumler"]) else "hükümler eksik"
+        return {h["id"]: h for h in ask(name, head + json.dumps(asked, ensure_ascii=False, indent=1), folder / name, ok)["hukumler"]}
+
+    first = verdicts("claude", items)
+    if flagged := [c for c in items if first[c["id"]]["hukum"] != "destekliyor"]:
+        with PAID:
+            if not (folder / "gpt.json").exists() and credit() < CREDIT_FLOOR:
+                raise RuntimeError(f"{arm}/{q}: kredi {CREDIT_FLOOR} $'ın altında, GPT'ye sorulmadı")
+            verdicts("gpt", flagged)
+
+
+def candidates() -> list[dict]:
+    """İki hakemin de itiraz ettiği ve en az birinin `celisiyor` dediği iddialar; sıra ve kimlik seçeneği ele vermez."""
+    out = []
+    for path in COMPARE.glob("*/G*/claude.json"):
+        folder, read = path.parent, lambda n, p=path.parent: json.loads((p / f"{n}.json").read_text(encoding="utf-8"))
+        other = {h["id"]: h for h in read("gpt")["hukumler"]} if (folder / "gpt.json").exists() else {}
+        claims = {f"{folder.name}-{i:02d}": c["iddia"] for i, c in enumerate(read("iddialar")["iddialar"], 1)}
+        for h in read("claude")["hukumler"]:
+            pair = (h, other.get(h["id"]))
+            if pair[1] and all(x["hukum"] != "destekliyor" for x in pair) and any(x["hukum"] == "celisiyor" for x in pair):
+                key = hashlib.sha1(f"{folder.parent.name}/{h['id']}".encode()).hexdigest()[:6]
+                out.append({"no": key, "arm": folder.parent.name, "q": folder.name, "iddia": claims[h["id"]], "hakem": pair})
+    return sorted(out, key=lambda c: (c["q"], c["no"]))
+
+
+def list_candidates() -> None:
+    lines = []
+    for c in candidates():
+        lines.append(f"* {c['no']} {c['q']} {c['iddia']}")
+        lines += [f"    {h['hukum']}: {h['gerekce']} «{h.get('kanit') or ''}»" for h in c["hakem"]]
+    (COMPARE / "adaylar.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    print(f"{len(candidates())} aday: {COMPARE / 'adaylar.md'}")
+
+
+def outcome() -> None:
+    """`hukumler.json`: {no: ["hata" | "titiz" | "ehline", kök]}; aynı cevapta aynı kökten hata bir kez sayılır."""
+    ruling = json.loads((COMPARE / "hukumler.json").read_text(encoding="utf-8"))
+    found = candidates()
+    if missing := [c["no"] for c in found if c["no"] not in ruling]:
+        raise SystemExit(f"hükmü olmayan aday: {missing}")
+    for folder in sorted(p for p in COMPARE.iterdir() if p.is_dir()):
+        # hakemliği bitmemiş cevap sayılmaz (GPT'nin dosyası yoksa)
+        answers = [json.loads((p.parent / "iddialar.json").read_text(encoding="utf-8")) for p in folder.glob("G*/gpt.json")]
+        claims, mine = sum(len(a["iddialar"]) for a in answers), [c for c in found if c["arm"] == folder.name]
+        errors = Counter(q for q, _ in {(c["q"], ruling[c["no"]][1]) for c in mine if ruling[c["no"]][0] == "hata"})
+        print(f"{folder.name}: {len(answers)} cevap, {claims} iddia, aday {len(mine)}, hata {errors.total()} "
+              f"(cevap başına {errors.total() / len(answers):.2f}, 100 iddiada {100 * errors.total() / claims:.1f}), hatalı cevap {len(errors)} {dict(errors)}")
+
+
 def report() -> None:
     rows, lines = results(), []
     say = lines.append
@@ -279,15 +372,19 @@ def report() -> None:
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("adim", choices=("hazirla", "sor", "rapor"))
+    ap.add_argument("adim", choices=("hazirla", "sor", "rapor", "karsilastir", "adaylar", "sonuc"))
+    ap.add_argument("secenek", nargs="*", help="karsilastir: <ad>=<koşu klasörü>[,<klasör>]")
     ap.add_argument("--soru", nargs="*", default=list(QUESTIONS))
     args = ap.parse_args()
     load_env()
     if args.adim == "rapor":
         return report()
-    jobs = ([(prepare, q) for q in args.soru] if args.adim == "hazirla"
+    if args.adim in ("adaylar", "sonuc"):
+        return list_candidates() if args.adim == "adaylar" else outcome()
+    arms = {a: [Path(x) for x in v.split(",")] for a, _, v in (s.partition("=") for s in args.secenek)}
+    jobs = [(compare_one, a, r, q) for a, r in arms.items() for q in args.soru] if arms else ([(prepare, q) for q in args.soru] if args.adim == "hazirla"
             else [(judge, q, n, t) for q in args.soru for n in JUDGES for t in range(ROUNDS)])
-    with cf.ThreadPoolExecutor(4) as pool:
+    with cf.ThreadPoolExecutor(8) as pool:
         futures = [pool.submit(*job) for job in jobs]
     failed = [str(f.exception()) for f in futures if f.exception()]
     if failed:

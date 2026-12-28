@@ -6807,6 +6807,25 @@ soru seti ve kullanıcının eski cevapları `data/interim/a7/` (kişisel, git'e
     "günah olan yolculuk olmamak" üç mezhebin ortak şartı diye verilmiş, atıf yapılan Merâki'l-Felâh tersini söylüyor
     ("ولو كان عاصيا بسفره"). Öbürleri: Mizzî'nin hükmü Zehebî'ye, Îcî'nin metni Cürcânî'ye, kütüphanenin notu Keşfü'l-Hafâ'nın kendisine
     nispet edilmiş, Varaka amcaoğlu yerine amca, 48 mil yerine "sekizinci mil", iki ad yanlış çevrilmiş.
+- **Hata modelden mi, kısaltmadan mı** (2026-12-28, kullanıcının teşhisi: "tur mantığı, problemler model hatası gibi"; `a7-denetim.py
+  karsilastir`, hükümler `data/interim/a7/denetim/karsilastirma/hukumler.json`). Aynı 8 soru, bozuk eş yok, GPT yalnız Claude'un itiraz
+  ettiği iddialara baktı. 54 adayın hükmü metinden, seçenek adı gizlenerek verildi (Claude; ilk koşunun hataları önceden görülmüştü, orada
+  gizlilik tam değil). Aynı cevapta aynı kökten hata bir kez sayıldı.
+
+  | | Cevap | İddia | Gerçek hata | Hatalı cevap | 100 iddiada | Medyan süre | Cevap başına |
+  |---|---:|---:|---:|---:|---:|---:|---:|
+  | DeepSeek özlü, 23 Aralık | 8 | 314 | 13 | 6 | 4,1 | 37 sn | 0,0033 $ |
+  | DeepSeek özlü, 11 Aralık | 8 | 304 | 9 | 6 | 3,0 | 47 sn | 0,0031 $ |
+  | DeepSeek ayrıntılı, 11 Aralık | 5 | 301 | 12 | 4 | 4,0 | 69 sn (8 cevap) | 0,0061 $ |
+  | Gemini 4 Neon özlü, 28 Aralık | 8 | 221 | 0 | 0 | 0 | 46 sn | 0,136 $ |
+
+  Sonuç: kısaltma değil model. Özlünün iki koşusunda hatalar çoğunlukla başka, ortak olanı Zehebî'ye verilen "hasen" sözü. Ayrıntılının üç cevabı
+  (G19, G22, G23) denetlenmedi: Claude'un 5 saatlik penceresi doldu, sonucu değiştirmeyeceği için durduruldu. Gemini'de küçük kusurlar var
+  (bir atıf yanlış parçayı gösteriyor, bir tırnak kapanmamış), 8 soru "hiç hata yapmaz" demek değildir. `or-neon` yalnız ölçümdedir.
+- **Düzeltme:** 11 Aralık'ın `or-flash+kisa` adlı koşuları farklı ayarlardı (ön arama, kapalı düşünme). Bugünkü ayarla iki koşu var, beklenen
+  yerlerin %49 ve %53'ü cevapta.
+- **Kredi:** ölçüm canlı sohbetle aynı OpenRouter anahtarını kullanır. Paralel çağrılar `max_tokens` kadar krediyi ayırdığı için kısa süre 402
+  verdi. O aralıkta canlıda soru yoktu. Ücretli ölçüm artık sırayla, küçük sınırla ve 2 $ tabanıyla.
 
 **S31.2 ve S31.3 iPhone hazırlığı** (2026-12-27; ne nerede: `docs/s31-ios.md`). Kod yazıldı, gerçek iPhone'da denenmedi, sunucuda
 anahtar olmadığı için girişler kapalı.

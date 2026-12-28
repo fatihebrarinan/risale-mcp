@@ -155,6 +155,7 @@ PRICES = {"claude-haiku-5-5": ((0.10, 0.50), (0.50, 2.50), 100_000),
           "or-flash-cloudflare": ((0.075, 0.30), (0.075, 0.30), 10**9),
           "or-flash-tenstorrent": ((0.051, 0.25), (0.051, 0.25), 10**9),
           "or-flash-pareto": ((0.075, 0.30), (0.075, 0.30), 10**9),
+          "or-neon": ((3.00, 15.00), (3.00, 15.00), 10**9),       # A7: yalnız ölçüm
           "or-haiku": ((0.10, 0.50), (0.50, 2.50), 100_000)}      # B25: tercüme
 OPENROUTER_FEE = 1.055
 CACHE_WRITE, CACHE_READ = 1.25, 0.10
