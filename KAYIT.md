@@ -6893,14 +6893,15 @@ olduğu belli olsun, "Aradığınızı buldunuz mu" cevabı sonradan değişebil
 kartı Artifact'te denendi (https://claude.ai/artifact/XdPJoj9FhpXUicphZBGc8S), kullanıcının kararları sırasıyla:
 - Eserin yeri kartta yazılmaz, o kaynakçanın işidir. Alt satır, ok ve düğme denemeleri elendi.
 - Komşu cümlelerin silik görünmesi önce beğenildi, sonra bırakıldı: okurken dikkat dağıtıyor.
-- Kıvrık köşe kaldı. Üstüne gelince kıvrım kâğıt gibi biraz büyür (yazıyı örtmez), dokununca sayfa baştan sona çevrilir.
+- Kıvrık köşe kaldı. Üstüne gelince kıvrım kâğıt gibi biraz büyür (yazıyı örtmez).
 - Köşe Arapça alıntıda da sağdadır: kaynaklar sağdan açılır, soldaki köşe yanıltıyordu.
-- Çevrilen sayfa kaynak panelinin üstüne çıkmaz: panel, sayfa çevrildikten sonra (0,38 saniye) açılır.
+- Dokununca sayfanın baştan sona çevrilmesi ve kaynağın ondan sonra (0,38 saniye) açılması yayına girdi (`05fc206`). Kullanıcı
+  aynı gün kullanınca vazgeçti: kaynak beklemeden, hemen açılır. Köşe ve üstüne gelince kalkması kaldı.
 
 Uygulanışı `sohbet.js` › "alıntının sayfası" ve `uygulama/src/Kivrim.tsx`. Kaynağı olmayan alıntıda köşe yoktur, dokunulmaz.
-Klavyeyle, rehberde ve hareketleri azaltan cihazda metin beklemeden açılır, alıntıdan söz seçerken sayfa çevrilmez.
-Gerçek sayfada tarayıcıyla ölçüldü (masaüstü ve telefon boyu): sayfayla panelin birlikte göründüğü kare yok.
-Sohbet sayfası 2026-12-28'de yayımlandı (`05fc206`), canlıda da denendi. Uygulama Android öykünücüsünde denendi, öykünücü yavaş olduğu için akıcılığı gerçek telefonda görülmedi. iPhone'da denenmedi.
+Alıntıdan söz seçerken kaynak açılmaz. Hareketleri azaltan cihazda köşe kalkmaz. Gerçek sayfada tarayıcıyla ölçüldü
+(masaüstü, dar pencere, telefon boyu): tıklamadan panelin açılışına 9–15 ms.
+Uygulamanın kartı çevrilmeli hâliyle Android öykünücüsünde denendi, bu sade hâli telefonda ve iPhone'da denenmedi.
 
 **S31.2 ve S31.3 iPhone hazırlığı** (2026-12-27; ne nerede: `docs/s31-ios.md`). Kod yazıldı, gerçek iPhone'da denenmedi, sunucuda
 anahtar olmadığı için girişler kapalı.

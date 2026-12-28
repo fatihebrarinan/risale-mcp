@@ -224,8 +224,8 @@ main > * { max-width: 760px; margin-left: auto; margin-right: auto; }
 .cevap { font-family: var(--serif); font-size: var(--cevap); line-height: 1.7; }
 .cevap h1, .cevap h2, .cevap h3, .cevap h4 { font-family: var(--arayuz); font-size: 1.02rem; margin: 1.2em 0 .4em; }
 .cevap p { margin: .6em 0; }
-/* S32: alıntı bir sayfadır. Kaynağı olanın (`.alinti`) sağ üst köşesi kıvrıktır: dokununca sayfa çevrilir, yeri açılır.
-   Duran köşe burada çizilir, hareketi sohbet.js'te ("alıntının sayfası"). Köşe Arapçada da sağdadır, çünkü kaynaklar
+/* S32: alıntı bir sayfadır. Kaynağı olanın (`.alinti`) sağ üst köşesi kıvrıktır: dokununca yeri açılır.
+   Duran köşe burada çizilir, üstüne gelince kalkması sohbet.js'te ("alıntının sayfası"). Köşe Arapçada da sağdadır, çünkü kaynaklar
    sağdan açılır (kullanıcının kararı, 2026-12-28) */
 .cevap blockquote { position: relative; margin: .8em 0; padding: .5em 1em; border: 1px solid var(--line); background: var(--card);
   border-radius: 12px; }
@@ -236,7 +236,7 @@ main > * { max-width: 760px; margin-left: auto; margin-right: auto; }
   border: 1px solid var(--line); border-left-color: var(--accent); border-bottom-color: var(--accent); border-radius: 0 12px 0 6px;
   background: linear-gradient(to top right, var(--accent-soft), var(--kat-isik) 40%, var(--kat-golge) 47%, var(--accent) 48%,
     var(--accent) 51%, var(--kat-alt) 52%, var(--soft)); }
-.kivrim { stroke: none; position: absolute; top: -1px; left: -1px; z-index: 1; overflow: visible; pointer-events: none; }
+.kivrim { stroke: none; position: absolute; top: -1px; right: -1px; width: 44px; height: 44px; z-index: 1; overflow: visible; pointer-events: none; }
 .kivrim .kat { stroke: var(--accent); stroke-width: 1.2; stroke-linejoin: round; filter: drop-shadow(-1px 2px 2.5px rgba(0, 0, 0, .25)); }
 .kivrim .sayfa-alti { fill: var(--soft); }
 .kivrim .cizgi { stroke: var(--line); fill: none; }

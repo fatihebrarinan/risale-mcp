@@ -2002,7 +2002,7 @@ els.list.addEventListener("click", (ev) => {
   let target = ev.target.closest(".ref, .kaynak");
   const quote = ev.target.closest("blockquote.alinti");
   if (!target && quote) {
-    const picked = getSelection();                       // alıntıdan söz seçen okuyucunun sayfası çevrilmez
+    const picked = getSelection();                       // alıntıdan söz seçen okuyucuya kaynak açılmaz
     if (!picked.isCollapsed && quote.contains(picked.anchorNode)) return;
     target = quote.querySelector(".ref");
   }
@@ -2013,25 +2013,22 @@ els.list.addEventListener("click", (ev) => {
     return;
   }
   const src = sourceOf(box, target.dataset.n);
-  if (!src) return;
-  const open = () => openText(pieceOf.get(src) || null, src);
-  // klavye ve rehber (`detail` 0) beklemez
-  if (quote && ev.detail) turnPage(quote, open); else open();
+  if (src) openText(pieceOf.get(src) || null, src);
 });
 
 // ------------------------------------------------------------ alıntının sayfası (S32)
 
-// Alıntı kartının sağ üst köşesi kıvrıktır (duran hâli sohbet.css'te). Fare üstüne gelince kıvrım biraz büyür, dokununca
-// sayfa baştan sona çevrilir, kaynağın metni ondan SONRA açılır: çevrilen sayfa panelin üstüne hiç çıkmaz (kullanıcının
-// şartı). Kâğıdın hesabı: sağ üst köşe C=(w,0), P=(w-a,b) noktasına çekilir, kat yeri CP'nin orta dikmesidir. Onun
-// sağındaki parça gider (altından sonraki sayfa görünür), kat yerinden yansıyan hâli kâğıdın arkasıdır. Hepsi kartın
-// üstüne eklenen tek bir SVG'dir, hareket bitince kaldırılır. Uygulamadaki eşi `uygulama/src/Kivrim.tsx`.
-const REST = [22, 22], LIFT = [37, 37], TURN_MS = 380;
+// Alıntı kartının sağ üst köşesi kıvrıktır (duran hâli sohbet.css'te). Fare üstüne gelince kıvrım kâğıt gibi biraz
+// büyür, dokununca kaynak hemen açılır (sayfanın baştan sona çevrilmesi yayında denendi, kullanıcı geri aldı,
+// 2026-12-28). Kâğıdın hesabı: sağ üst köşe C=(w,0), P=(w-a,b) noktasına çekilir, kat yeri CP'nin orta dikmesidir. Onun
+// sağındaki parça gider (altından sonraki sayfa görünür), kat yerinden yansıyan hâli kâğıdın arkasıdır. Kartın köşesine
+// eklenen küçük bir SVG'dir (CORNER), hareket bitince kaldırılır.
+const REST = [22, 22], LIFT = [37, 37], CORNER = 44;
 const still = window.matchMedia("(prefers-reduced-motion: reduce)");
 const folds = new Map();                 // kart -> kıvrımı (yalnız hareket ederken)
 let foldFrame = 0, foldSeen = 0, foldNo = 0;
 
-function foldPaths(w, h, a, b) {         // {gone, back, mid, n, len}: giden parça, kâğıdın arkası, kat yeri ve yönü
+function foldPaths(a, b, w = CORNER, h = CORNER) {   // {gone, back, mid, n, len}: giden parça, kâğıdın arkası, kat yeri ve yönü
   const len = Math.hypot(a, b), n = [a / len, -b / len], mid = [w - a / 2, b / 2];
   const side = (p) => (p[0] - mid[0]) * n[0] + (p[1] - mid[1]) * n[1];
   const box = [[0, 0], [w, 0], [w, h], [0, h]], gone = [];
@@ -2055,25 +2052,24 @@ function foldPaths(w, h, a, b) {         // {gone, back, mid, n, len}: giden par
 function foldOf(card) {
   let f = folds.get(card);
   if (f) return f;
-  const w = card.offsetWidth, h = card.offsetHeight, i = ++foldNo;
-  const lines = Array.from({ length: Math.max(0, Math.floor((h - 24) / 28)) }, (_, k) => `M16 ${26 + k * 28}H${w - 16}`).join("");
+  const i = ++foldNo, page = `x="-40" width="${CORNER + 40}" height="${CORNER + 40}" rx="12"`;      // yalnız sağ üst köşesi görünür
   const stop = (at, cls) => `<stop offset="${at}" class="${cls}"/>`;       // renkler CSS'te: CSP satır içi biçimi engeller
-  card.insertAdjacentHTML("beforeend", `<svg class="kivrim" width="${w}" height="${h}" aria-hidden="true"><defs>`
+  card.insertAdjacentHTML("beforeend", `<svg class="kivrim" width="${CORNER}" height="${CORNER}" aria-hidden="true"><defs>`
     + `<linearGradient id="kv-a${i}" gradientUnits="userSpaceOnUse">${stop(0, "k-golge")}${stop(.3, "k-isik")}${stop(1, "k-arka")}</linearGradient>`
     + `<linearGradient id="kv-b${i}" gradientUnits="userSpaceOnUse">${stop(0, "k-koyu")}${stop(1, "k-yok")}</linearGradient>`
     + `<clipPath id="kv-c${i}"><path/></clipPath></defs>`
-    + `<g clip-path="url(#kv-c${i})"><rect class="sayfa-alti" width="${w}" height="${h}" rx="12"/><path class="cizgi" d="${lines}"/>`
-    + `<rect class="cizgi" x=".5" y=".5" width="${w - 1}" height="${h - 1}" rx="11.5"/><rect fill="url(#kv-b${i})" width="${w}" height="${h}" rx="12"/></g>`
+    + `<g clip-path="url(#kv-c${i})"><rect class="sayfa-alti" ${page}/><rect fill="url(#kv-b${i})" ${page}/>`
+    + `<rect class="cizgi" x="-40.5" y=".5" width="${CORNER + 40}" height="${CORNER + 40}" rx="11.5"/></g>`
     + `<path class="kat" fill="url(#kv-a${i})"/></svg>`);
   const svg = card.lastElementChild, [ga, gb] = svg.querySelectorAll("linearGradient");
-  f = { card, svg, w, h, ga, gb, cut: svg.querySelector("clipPath path"), kat: svg.querySelector(".kat"), at: [...REST], v: [0, 0], goal: REST };
+  f = { card, svg, ga, gb, cut: svg.querySelector("clipPath path"), kat: svg.querySelector(".kat"), at: [...REST], v: [0, 0], goal: REST };
   folds.set(card, f);
   drawFold(f);
   return f;
 }
 
 function drawFold(f) {
-  const p = foldPaths(f.w, f.h, ...f.at);
+  const p = foldPaths(...f.at);
   f.cut.setAttribute("d", p.gone);
   f.kat.setAttribute("d", p.back);
   const run = (g, r) => { for (const [k, x] of [["x1", p.mid[0]], ["y1", p.mid[1]], ["x2", p.mid[0] + p.n[0] * r], ["y2", p.mid[1] + p.n[1] * r]]) g.setAttribute(k, x.toFixed(1)); };
@@ -2087,17 +2083,6 @@ function runFolds(now) {
   const dt = Math.min(.032, (now - foldSeen) / 1000); foldSeen = now;
   let moving = false;
   for (const f of [...folds.values()]) {
-    if (f.turn) {
-      f.turn.start ??= now;
-      const q = Math.min(1, (now - f.turn.start) / TURN_MS), e = q < .5 ? 2 * q * q : 1 - (2 - 2 * q) ** 2 / 2;
-      f.at = [f.turn.a + (2 * f.w - f.turn.a) * e, f.turn.b * (1 - e) + Math.sin(Math.PI * e) * Math.min(f.h * .3, 60) + .01];
-      f.kat.style.opacity = q > .75 ? (1 - q) * 4 : 1;
-      if (q < 1) { drawFold(f); moving = true; continue; }
-      const done = f.turn.done;
-      dropFold(f);                       // sayfa yerine döner, metin ondan sonra açılır
-      done();
-      continue;
-    }
     if (!f.svg.isConnected) { dropFold(f); continue; }      // akışta blok yenilendi
     let near = true;
     for (let k = 0; k < 2; k++) {
@@ -2117,16 +2102,7 @@ function moveFolds() { if (!foldFrame) { foldSeen = performance.now(); foldFrame
 function lift(card, up) {
   if (still.matches || (!up && !folds.has(card))) return;
   const f = foldOf(card);
-  if (f.turn) return;
   f.goal = up ? LIFT : REST;
-  moveFolds();
-}
-
-function turnPage(card, done) {
-  if (still.matches) { done(); return; }
-  const f = foldOf(card);
-  if (f.turn) return;
-  f.turn = { a: f.at[0], b: f.at[1], done };
   moveFolds();
 }
 
@@ -2136,7 +2112,6 @@ for (const [type, up] of [["pointerover", true], ["pointerout", false]]) {
     if (card && !card.contains(ev.relatedTarget)) lift(card, up);
   });
 }
-window.addEventListener("resize", () => { for (const f of [...folds.values()]) if (!f.turn) dropFold(f); });
 
 els.sideList.addEventListener("click", (ev) => {
   const b = ev.target.closest(".kaynak");
