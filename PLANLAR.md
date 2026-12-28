@@ -84,7 +84,7 @@ Haber ve kararlar ilgili işin maddesine ya da "Bekleyen"e yazılır. `tests/tes
   üretim erişimi başvurusu (12 kişi 2026-12-27'de tamamlandı, 14 gün; S30.8). 2027-01-10 günlük kullanım notları birlikte
   okunur. Aynı gün konuşulacaklar (öneri): okuyucuların modeli değişsin mi (günde 14 soruda ayda Helium ≈25 $, Sonnet ≈36 $, DeepSeek ≈1 $),
   DeepSeek kalırsa yedek uç (Pareto bugünkü sürümü, 1017'yi, artık sunmuyor, DeepInfra kesilirse sohbetin yedeği yok), `docs/a7-asamalar.md`'nin
-  hangi aşamasının açılacağı (yeni kimlikle).
+  hangi aşamasının açılacağı (yeni kimlikle), sohbette tercümenin cevaptan Kaynaklar paneline taşınması ("Sonra"nın ilk maddesi).
 - **Kendi kendine süren:** Yok.
 
 | Sıra | Kimlik | İş | Eski adı |
@@ -181,6 +181,22 @@ kaynağı (A2'nin ön şartı değil).
 "Sonra" 2026-11-22'de baştan gözden geçirildi (kullanıcının kararı: her iş tek tek; sıraya girenler "Sıradaki"nde,
 fikir olanlar "Fikirler"de, gereği kalmayanlar "Dondurulan"da). Kalanlar:
 
+- **Sohbette tercüme cevaptan Kaynaklar paneline** (kullanıcının fikri, 2026-12-28, 10 Ocak 2027'de ele alınır): model her
+  alıntıdan sonra tercüme yazmaz, okuyucu isterse kaynağın Türkçesini açar. Amaç: cevap sadeleşir, cevapla tercüme
+  ayrılır, okuyucu neyi okuyacağını seçer, panel ve çeviri daha çok kullanılır. **Karar (kullanıcı, 2026-12-28): tercüme
+  alıntının altında değil, panelde açılır.** Yalnız sohbet için, eklentilerde panel yok, MCP talimatı değişmez.
+  - **Bakılan (2026-12-28):** son dört ölçümde "Yapay zekâ tercümesi" satırları cevap metninin %12–16'sı, bazı hadis
+    sorularında %30'un üstünde. Cevaptaki tercümede hata var (kürsî sorusu: `بين يدي العرش` "arşın iki eli önünde"
+    olmuş), paneldeki çeviri yalnız bu işe ayrılmış ve bağlamı görüyor (`tercume.py`). Para kazancı önemsiz (soru başı ≈0,3 sent).
+  - **Öneri (karar değil):** (1) model alıntıdan önce ne dendiğini kendi cümlesiyle, tırnaksız ve sahibinin adıyla
+    söyler, cevap Arapça okunmadan da anlaşılır. (2) Alıntının altında küçük bir "Türkçesi": tek dokunuşla panel açılır,
+    vurgulu yerin çevirisi kendiliğinden başlar (bugün iki adım). (3) Vakıf meali ve nâşirin meali yerinde kalır.
+  - **Önce çözülecekler:** günlük çeviri hakkı (hesapsız 12, hesaplı 60 cümle) az gelir. Uygulamada panel çevirisi yok.
+    Panel cümlenin tamamını çeviriyor, alıntı bazen uzun cümlenin küçük bir parçası. İngilizce sayfada Türkçe alıntılar da
+    aynı durumda. Hadis sorusunda cevap çoğu zaman hadisin mânâsıdır, model onu damgasız tercüme edebilir. Paylaşılan ve
+    kopyalanan cevapta tercüme kalmaz.
+  - **10 Ocak'a kadar gözlem:** kullanıcı Arapça alıntılarda tercümeyi okuyor mu, satır olmasaydı dokunur muydu. Sonra iki
+    hâl aynı sorularda yan yana konur, hükmü kullanıcının okuması verir.
 - **Risale sayfasının İngilizce örnek konuşması** (S13.20'den, 2026-12-13): genel sayfanınki yayında.
   `ornek-konusma-en.json` yalnız `SOHBET_GENEL` kapanırsa gerekir: `sohbet ornek --dil en --soru …`.
 
