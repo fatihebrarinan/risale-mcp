@@ -73,7 +73,7 @@ Haber ve kararlar ilgili işin maddesine ya da "Bekleyen"e yazılır. `tests/tes
 - **Şu an:** **Günlük kullanım dönemi** (10 Ocak 2027'ye kadar, Yön): kullanıcı Âyinedâr'ı her gün okuyucu olarak kullanır, modelleri
   kendi okumasıyla karşılaştırır (hesaplarında model seçici var, `KAYIT.md` › A7). Yeni özellik eklenmez, süren işler etkilenmez, istisna S33. S30'un kapalı testinde yalnız testçilerin
   bildirdiği hatalar düzeltilir.
-- **Kullanıcıdan beklenen:** Günlük notlar (Yön).
+- **Kullanıcıdan beklenen:** Günlük notlar (Yön). S33: `lab.ayinedar.org/s33-istem.html` okunur (8 çift).
   OpenRouter kredisi 3 $'ın altına inmeden yükleme (okuyucuların sohbeti de aynı krediden). Eklentiler: Claude'da Hadis'in ad değişikliği ("Hadith Library") kabul edilince haber: **dört listelemenin
   metni ve adresleri o gün topluca** girilir, sitedeki Hadis adı değişir (kullanıcının kararı, 2026-12-23).
   Instagram profil resmi hesaba yüklenir (`packaging/sosyal/profil-1080.png`, S28.6).
@@ -104,8 +104,16 @@ kalması: bırakılır. Model kaynaktan yola çıkıp yeni pencere açsın, baş
 - **Kalan sınırlar:** esere, müellife, âyete ya da hadise söylemediği söz nispet edilmez, yorumun kime ait olduğu belli olur, fetva ve
   hadis hükmü verilmez, yorum "tefsir" diye anılmaz.
 - **Dikkat:** nispet hatası artabilir. G19'da DeepSeek Lem'alar'ın sözünü "Kur'an'ın bu konudaki ölçüsü" diye verdi.
-- **Adımlar:** S33.1 cümleler kullanıcıyla konuşulur. S33.2 eski ve yeni istem, güçlü modeller, ikişer soru, yan yana sayfa, nispetler
-  metinden denetlenir. S33.3 kullanıcı beğenirse yeni istem varsayılan olur, yayın `scripts/yayin.sh sohbet` ile.
+- **S33.1 Cümleler** (kullanıcıyla konuşuldu, 2026-12-28; `sohbet.FREE_SHAPE`, `SHORT_NOTE_FREE`, `kipler.VERSE_FREE`): izin dili, ödev ve örnek
+  listesi yok, "yoksa zorlama". Model yorumunda genel bilgisini kendi sözü olarak kullanabilir, âyet, hadis, âlim görüşü, araştırma,
+  istatistik ve alıntı ezberden verilmez. Okuyucunun itirazını dile getirebilir, müellifi notlamaz. `SOHBET_TALIMAT=serbest` ile açılır.
+- **S33.2 Deneme** (2026-12-28, kullanıcının okuması bekleniyor): iki soru (Y10 hastalık, G22 namaz), Sonnet, Helium, Sol, DeepSeek, eski ve yeni
+  istem, 16 cevap, 1,08 $. Adları gizli sayfa `lab.ayinedar.org/s33-istem.html` (`scripts/s33-yan-yana.py`), nispet denetiminin bulguları
+  sayfada adlarla açılır (`data/interim/s33/bulgular.json`).
+- **Niyet paragrafı** (kullanıcının fikri, 2026-12-28, istem kararından sonra denenir): girişe görev olarak değil niyet olarak: "Bu sayfa şu inançla
+  kuruldu: Kur'ân tükenmez bir deryadır, ona ve onu açıklayan eserlere her bakan yeni bir şey görebilir. Okuyucuya son sözü söylemek
+  değil, kendisinin de bakabileceği bir pencere açmak isteriz. Bunu okuyucuya anlatman gerekmez, cevabından hissedilsin." Slogana kaçarsa çıkar.
+- **S33.3 Karar:** kullanıcı beğenirse yeni istem varsayılan olur, yayın `scripts/yayin.sh sohbet` ile.
 
 **S30. Telefon uygulaması (Play Store)** (kullanıcının kararı, 2026-12-18: önce "Sonra"nın başına yazıldı, aynı gün
 A7'nin önüne alındı: kullanıcılar uygulamaya hemen alışmaya başlasın, kullanıcı sayısı artsın, arka planda Âyinedâr
