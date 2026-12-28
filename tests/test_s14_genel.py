@@ -207,3 +207,12 @@ def test_s33_free_reading_changes_only_the_reading():
     for general in (False, True):
         assert "then your own reading, if you have one," in kipler.text(kipler.get("ayet"), general, True, True)
         assert "if you have one" not in kipler.text(kipler.get("ayet"), general, True)
+
+
+def test_s33_intent_only_adds_the_paragraph():
+    """S33.4: niyet hâli bugünkü talimata yalnız paragrafı ekler, iş akışından önce."""
+    from risale_mcp import sohbet
+    for general in (False, True):
+        light = sohbet.instructions("Âyinedâr", general=general, light=True)
+        out = sohbet.instructions("Âyinedâr", general=general, light=True, intent=True)
+        assert out.replace(sohbet.INTENT, "") == light and out.index(sohbet.INTENT) < out.index("\nWorkflow:")

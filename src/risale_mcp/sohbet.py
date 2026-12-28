@@ -39,7 +39,7 @@ Kullanıcının kararları (2026-11-25, `PLANLAR.md` S12): yalnız Risale, model
 - **Kota ve bütçe** (`Limits`, S12.4): kişi günde 10 soru; servis günde 5 $, ayda 100 $, 2 $'da ntfy (konu sunucuda
   `data/sohbet-ntfy`). Model
   `SOHBET_MODEL` (D17.8: DeepSeek Flash OpenRouter'dan, `or-flash`, anahtarı `OPENROUTER_API_KEY`; önce Haiku 5.5),
-  çaba `SOHBET_EFFORT` (low; D17.4), talimat `SOHBET_TALIMAT` (varsayılan hafif, D17.2; `bugunku` eskisi, `serbest` S33 denemesi). Gizlilik
+  çaba `SOHBET_EFFORT` (low; D17.4), talimat `SOHBET_TALIMAT` (varsayılan hafif, D17.2; `bugunku` eskisi, `serbest` ve `niyet` S33 denemeleri). Gizlilik
   sayfalarının saymadığı sağlayıcının modeli (`deepseek-*` doğrudan, `gpt-*`) varsayılan olamaz, `serve` reddeder
   (`SERVE_PROVIDERS`, `saglayici.py`). Arapçanın Türkçesi Haiku'dadır, o da OpenRouter'dan (`tercume.MODEL`). Her hesap aynı ayarla
   sorar, yalnız izinli hesap (`SOHBET_MODEL_SECEN`) sayfada model seçer (`CHOOSABLE`, A7; kullanıcının kararı, 2026-12-28); düşünme
@@ -382,6 +382,15 @@ may use your general knowledge, as your own words; never give from memory a vers
 study, a statistic or a quotation. """),
 )
 
+# S33.4 (kullanıcının fikri, 2026-12-28; deneme, `SOHBET_TALIMAT=niyet`): bugünkü hafif talimatın girişine sayfanın niçin
+# var olduğu, görev değil niyet olarak (emredilirse model slogan yazar, mânâ zorlar). Başka hiçbir şey değişmez.
+INTENT = """
+Why this page exists: it was made in the belief that the Qur'an is an inexhaustible ocean, and that everyone who looks \
+into it, and into the works that explain it, can see something new. We do not want to give the reader the last word, \
+but to open a window through which they can look for themselves. You need not tell the reader this; let it be felt in \
+the answer.
+"""
+
 ORDER_GENERAL_LIGHT = """\
 Sources: the Qur'an and the Sunna are the ground; those who explain them come after them.
 - Open with the answer itself, in your own words, never with a library's or an author's name: do not frame the whole \
@@ -558,11 +567,12 @@ def page_language(system: str) -> str:
 
 
 def instructions(name: str, lugat: bool = True, general: bool = False, light: bool = False,
-                 free: bool = False) -> str:
+                 free: bool = False, intent: bool = False) -> str:
     """Sohbetin talimatı (S12.10): kendi girişi, akışı ve cevap biçimi; kaynağa bağlılığın kuralları ve müellifin sözü
     olmayan katmanlar Risale talimatının ortak bloklarından (`server`), kopyasız. `general` (S14.4): genel sayfanın
     girişi, cevabın kuruluşu (önce Kur'ân ve Sünnet) ve kapsamı; geri kalanı aynı. `light` (D17.2): hafif ve samimi
-    talimat (`SHAPE_LIGHT`, `ORDER_GENERAL_LIGHT`, `TEXT_APART_LIGHT`). `free` (S33): hafif talimat, yorum serbest."""
+    talimat (`SHAPE_LIGHT`, `ORDER_GENERAL_LIGHT`, `TEXT_APART_LIGHT`). `free` (S33): hafif talimat, yorum serbest;
+    `intent` (S33.4): girişe niyet paragrafı."""
     from risale_mcp import server as s
     shape = SHAPE_LIGHT if light else SHAPE
     if free:
@@ -580,7 +590,7 @@ def instructions(name: str, lugat: bool = True, general: bool = False, light: bo
     if general:
         assert READ_GENERAL[0] in read, "server.READ değişmiş: READ_GENERAL'ı güncelleyin"
         read = read.replace(*READ_GENERAL)
-    head = ((INTRO_GENERAL if general else INTRO).format(name=name) + f"""
+    head = ((INTRO_GENERAL if general else INTRO).format(name=name) + (INTENT if intent else "") + f"""
 Workflow:
 1. {find}
 2. {read}
@@ -2505,6 +2515,7 @@ class Settings:
     # D17.2: hafif ve samimi talimat; D17.4 (kullanıcının kararı, 2026-12-05): varsayılan, eskisi `SOHBET_TALIMAT=bugunku`
     light: bool = True
     free: bool = False           # S33 (deneme): hafif talimat, yorum serbest (`SOHBET_TALIMAT=serbest`)
+    intent: bool = False         # S33.4 (deneme): hafif talimat ve niyet paragrafı (`SOHBET_TALIMAT=niyet`)
     # S23.2 (deneme, 2026-12-11): modelin düşünmesi. `acik` bugünkü (parametre gönderilmez), `kapali` hiçbir turda,
     # `ilk` yalnız ilk tur (planlama) düşünür. Kapatma `thinking: {"type": "disabled"}` ile: OpenRouter'daki DeepSeek
     # Flash'ta düşünme bloğunu kaldıran tek parametre bu (yoklama; `reasoning.effort` ve `enabled: false` değiştirmedi).
@@ -2517,6 +2528,7 @@ class Settings:
                    general=os.environ.get("SOHBET_GENEL", "") not in ("", "0"),
                    light=os.environ.get("SOHBET_TALIMAT", "hafif") != "bugunku",
                    free=os.environ.get("SOHBET_TALIMAT") == "serbest",
+                   intent=os.environ.get("SOHBET_TALIMAT") == "niyet",
                    thinking=os.environ.get("SOHBET_DUSUNME", "acik"))
 
 
@@ -2547,9 +2559,10 @@ class Chat:
         self.checker = CitationChecker(library)
         from risale_mcp.server import LUGAT_INSTRUCTIONS
         lugat = LUGAT_INSTRUCTIONS in self.server.instructions
-        self.system = instructions(config.name, lugat=lugat, light=settings.light, free=settings.free)
+        self.system = instructions(config.name, lugat=lugat, light=settings.light, free=settings.free,
+                                   intent=settings.intent)
         self.system_general = instructions(config.name, lugat=lugat, general=True, light=settings.light,
-                                           free=settings.free)  # S14.4
+                                           free=settings.free, intent=settings.intent)  # S14.4
         self.risale_general = risale_rules(lugat, general=True)                          # S19.6
         self._tools: list[dict] | None = None
         from risale_mcp.kutuphaneler import Kutuphaneler
@@ -4707,13 +4720,14 @@ async def measure(chat: Chat, ids: list[str], question_set: Path | None = None, 
     tag = (f"-{question_set.stem}" if question_set else "") + (f"-{'+'.join(libraries)}" if libraries else "") \
         + (f"-{mode}" if mode else "") \
         + (f"-dusunme-{chat.settings.thinking}" if chat.settings.thinking != "acik" else "") \
-        + ("-serbest" if chat.settings.free else "")
+        + ("-serbest" if chat.settings.free else "-niyet" if chat.settings.intent else "")
     out = golden.RUNS_DIR / f"{datetime.now():%Y%m%d-%H%M%S}-sohbet-{chat.settings.model}-{chat.settings.effort}{tag}"
     out.mkdir(parents=True)
     (out / "model.json").write_text(json.dumps({"model": chat.settings.model, "effort": chat.settings.effort,
                                                 "kind": "sohbet", "set": str(question_set or golden.QUESTIONS),
                                                 "libraries": list(libraries), "mode": mode,
-                                                "talimat": "serbest" if chat.settings.free else "hafif"
+                                                "talimat": "serbest" if chat.settings.free else "niyet"
+                                                if chat.settings.intent else "hafif"
                                                 if chat.settings.light else "bugunku"}), encoding="utf-8")
     print(f"{len(questions)} soru, {max(1, parallel)} paralel; döküm: {out}", flush=True)
     gate = asyncio.Semaphore(max(1, parallel))

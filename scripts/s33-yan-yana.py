@@ -1,9 +1,9 @@
-"""S33.2: aynı soruya aynı modelin eski ve yeni istemle verdiği iki cevap, yan yana ve adları gizli.
+"""S33.2, S33.4: aynı soruya aynı modelin iki istemle verdiği iki cevap, yan yana ve adları gizli.
 
     uv run python scripts/s33-yan-yana.py <soru seti> <bulgular.json> --cikti data/interim/sohbet/s33.html [--gonder] <koşu> …
 
-Koşular `sohbet olc` klasörleridir, `model.json`'daki `talimat` (`hafif` eski, `serbest` yeni) hâli söyler. A ve B'nin
-yeri karışıktır (sabit tohum, çiftlerin yarısında A eski). Hangi cevabın hangisi olduğu ve kaynak denetiminin bulguları
+Koşular `sohbet olc` klasörleridir, `model.json`'daki `talimat` (`STATES`) hâli söyler. A ve B'nin
+yeri karışıktır (sabit tohum, çiftlerin yarısında A ilk hâl). Hangi cevabın hangisi olduğu ve kaynak denetiminin bulguları
 (`{"<soru>:<model>:<talimat>": ["…"]}`) "Adları göster"den sonra görünür. `--gonder` lab'a koyar.
 """
 
@@ -28,7 +28,7 @@ def _load(name: str):
 
 a7 = _load("a7-okuma")
 s12 = a7.s12
-STATES = {"hafif": "Eski istem", "serbest": "Yeni istem"}
+STATES = {"hafif": "Bugünkü istem", "serbest": "Yeni istem", "niyet": "Niyet eklenmiş istem"}
 CSS = """
 main{max-width:1200px}h3.model{margin:26px 0 8px;font-size:1.05rem}.cols{--n:2}.vote textarea{min-height:3.2em}
 body:not(.acik) .ad{display:none}.ad{font-size:.85rem;color:var(--mut)}.ad strong{color:var(--acc)}.ad ul{margin:4px 0;padding-left:18px}
@@ -73,15 +73,15 @@ def main() -> None:
         runs.setdefault(split_model(meta["model"])[0], {})[meta["talimat"]] = run
     pairs = len(questions) * len(runs)
     flips = [i % 2 == 0 for i in range(pairs)]
-    random.Random("s33").shuffle(flips)
+    random.Random(args.cikti.stem).shuffle(flips)
     site, sections, mapping, used = s12._site(), [], {}, set()
     for q in questions:
         parts = []
         for model, states in runs.items():
-            if set(states) != set(STATES):
+            if len(states) != 2:
                 raise SystemExit(f"{model}: iki hâl de gerekli, bulunan {sorted(states)}")
             label = CHOOSABLE[model][0]
-            order = list(STATES)
+            order = sorted(states, key=list(STATES).index)
             if flips.pop():
                 order.reverse()
             key, cols = f"{q['id']} {label}", []
@@ -106,8 +106,8 @@ def main() -> None:
     args.cikti.parent.mkdir(parents=True, exist_ok=True)
     args.cikti.write_text(f"""<!doctype html><html lang="tr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
-<title>S33 · Eski ve yeni istem</title><style>{s12.CSS}{CSS}</style></head><body><main>
-<h1>Eski ve yeni istem yan yana</h1><p class=lead>{len(questions)} soru, {len(runs)} model. Her çiftte aynı modelin iki cevabı var, biri eski biri yeni istemle.
+<title>S33 · İki istem</title><style>{s12.CSS}{CSS}</style></head><body><main>
+<h1>İki istem yan yana</h1><p class=lead>{len(questions)} soru, {len(runs)} model. Her çiftte aynı modelin iki cevabı var, istemleri farklı.
 Yerleri karışık. Önce okuyup seçin, sonra "Adları göster" ile hangisinin hangisi olduğuna ve kaynak denetiminin bulgularına bakın.</p>
 <div class=bar><span id=tally></span><button id=goster>Adları göster</button><button id=kopyala>Sonucu kopyala</button></div>
 <textarea id=sonuc hidden style="width:100%;height:10em"></textarea>{"".join(sections)}
