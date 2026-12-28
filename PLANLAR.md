@@ -64,9 +64,9 @@ Sıra kullanıcının kararıdır. Sıranın ve "Sıradaki"nin tarihli geçmiş 
 süren**. Biten adım buraya yazılmaz ("Son adım", "Önceki adım" yok): `KAYIT.md` › "Biten işler"e tek satır, ayrıntısı da `KAYIT.md`'ye.
 Haber ve kararlar ilgili işin maddesine ya da "Bekleyen"e yazılır. `tests/test_planlar.py` denetler. Eski notlar
 `KAYIT.md` › "Sıradaki'nin notları".
-- **Şu an:** **A7 ölçme** (`docs/a7-asamalar.md`): 44 cevap alındı, kullanıcının okuması bekleniyor. S30'un kapalı testinde 12 kişi tamam
+- **Şu an:** **A7 ölçme** (`docs/a7-asamalar.md`): 44 cevap alındı, hakemli denetimin 8 soruluk denemesi sürüyor. S30'un kapalı testinde 12 kişi tamam
   (2026-12-27), uygulamada yalnız testçilerin bildirdiği hatalar düzeltilir.
-- **Kullanıcıdan beklenen:** A7: `data/interim/sohbet/a7-okuma.html` okunur (iyi, zayıf, başarısız ve sebebi). Eklentiler: Claude'da Hadis'in ad değişikliği ("Hadith Library") kabul edilince haber: **dört listelemenin
+- **Kullanıcıdan beklenen:** A7: okuma (`https://lab.ayinedar.org/a7-okuma.html`) hakemli denetimin sonucunu bekleyebilir. Eklentiler: Claude'da Hadis'in ad değişikliği ("Hadith Library") kabul edilince haber: **dört listelemenin
   metni ve adresleri o gün topluca** girilir, sitedeki Hadis adı değişir (kullanıcının kararı, 2026-12-23).
   Instagram profil resmi hesaba yüklenir (`packaging/sosyal/profil-1080.png`, S28.6).
   S30: testçilerin görüşleri not edilir, sayı 12'nin altına düşmesin diye birkaç yedek davet. S31: Apple desteğinin cevabı bekleniyor (ödeme geçmedi, 2026-12-27), gelince buraya aktarılır. Beklemeden yapılabilir: Expo hesabı, iPhone'lu
@@ -157,6 +157,10 @@ kesinleşti: Âyinedâr). Gizlilik sayfaları uygulamaya göre güncellenir.
   kullanıcının okumasıdır (iyi, zayıf, başarısız ve sebebi), dökümden sebebin yeri bulunur.
 - **Yapıldı** (2026-12-23): sorular soruldu, okuma sayfası hazır. Okumadan önce bulunan kusurlar `KAYIT.md` › A7, sayfada
   yazmaz (hükmü etkilemesin).
+- **Hakemli denetim** (kullanıcının kararı, 2026-12-28: tek ölçünün kendi okuması olması yetmiyor. 2026-11-30'un "hakem modeli yok"
+  kararı geri alındı, sohbete eleştirmen turu eklenmiyor): cevabın her iddiasını iki firmanın modeli, sohbetin gördüğü metinlerle
+  karşılaştırır, hakemler bilerek bozulmuş iddialarla sınanır (eşik: %90 yakalama). Önce 8 genel soruluk deneme
+  (`scripts/a7-denetim.py`), geçerse 44 cevap. Kullanıcının kendi soruları ayrıca sorulmadan OpenRouter'a gitmez.
 - **Biter:** en sık sebep belli olunca. Kaçan yerin yüzdesi eşik değildir (B23'teki %20 ve %10 eşikleri kalktı).
 - **Sonraki aşamalar** (bulmayı iyileştirme, cevabı iyileştirme, altyapı, yeni kaynaklar) kimliğini sırası gelince alır, hangisinin
   önce geleceğini ölçmenin sonucu söyler.

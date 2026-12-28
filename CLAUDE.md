@@ -290,7 +290,7 @@ Her alt sistemin işleyişi, ayarları ve kuralları belirtilen modülün başı
 | Görsel kimlik | `tasarim.py` (tek kaynak), `scripts/site-uret.py` dağıtır |
 | Sabah kullanım raporu, ziyaret sayacı | `kullanim_raporu.py`, `sayac.py` |
 
-**Sohbetin değişmez kuralları:** okuyucunun sorusu yalnız gizlilik sayfalarının saydığı sağlayıcıya gider (`sohbet.SERVE_PROVIDERS`); kaynağa bağlılığın kuralları `server.py`'deki ortak bloklardan gelir (**MCP talimatı bayt bayt aynı kalmalı**); konuşmalar yalnız sahibine gösterilir, ekip okumaz; **saklanan, sayılan ya da gönderilen veri değişirse gizlilik sayfaları da değişir**; hak sayısı hesapsız okuyucuya söylenmez; ölçü kullanıcının yan yana okumasıdır, hakem modeli ve eleştirmen yok (kullanıcının kararları). Komutlar `uv run --extra sohbet python -m risale_mcp.sohbet serve [--dev] | sor | olc | dene | usage`.
+**Sohbetin değişmez kuralları:** okuyucunun sorusu yalnız gizlilik sayfalarının saydığı sağlayıcıya gider (`sohbet.SERVE_PROVIDERS`); kaynağa bağlılığın kuralları `server.py`'deki ortak bloklardan gelir (**MCP talimatı bayt bayt aynı kalmalı**); konuşmalar yalnız sahibine gösterilir, ekip okumaz; **saklanan, sayılan ya da gönderilen veri değişirse gizlilik sayfaları da değişir**; hak sayısı hesapsız okuyucuya söylenmez; sohbette cevaptan sonra eleştirmen turu yok; ölçmede hakem modeli kullanılabilir (2026-12-28), cevabın okuyucuya faydasının ölçüsü yine kullanıcının okumasıdır (kullanıcının kararları). Komutlar `uv run --extra sohbet python -m risale_mcp.sohbet serve [--dev] | sor | olc | dene | usage`.
 
 ## Planlar
 
