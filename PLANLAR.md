@@ -73,7 +73,7 @@ Haber ve kararlar ilgili işin maddesine ya da "Bekleyen"e yazılır. `tests/tes
 - **Şu an:** **Günlük kullanım dönemi** (10 Ocak 2027'ye kadar, Yön): kullanıcı Âyinedâr'ı her gün okuyucu olarak kullanır, modelleri
   kendi okumasıyla karşılaştırır (hesaplarında model seçici var, `KAYIT.md` › A7). Yeni özellik eklenmez, süren işler etkilenmez, istisna S33. S30'un kapalı testinde yalnız testçilerin
   bildirdiği hatalar düzeltilir.
-- **Kullanıcıdan beklenen:** Günlük notlar (Yön). S33.4: `lab.ayinedar.org/s33-niyet.html` (8 cevap, 4 karşılaştırma).
+- **Kullanıcıdan beklenen:** Günlük notlar (Yön). S33.5 ve B26: master'a alma ve sohbetin yayını için onay.
   OpenRouter kredisi 3 $'ın altına inmeden yükleme (okuyucuların sohbeti de aynı krediden). Eklentiler: Claude'da Hadis'in ad değişikliği ("Hadith Library") kabul edilince haber: **dört listelemenin
   metni ve adresleri o gün topluca** girilir, sitedeki Hadis adı değişir (kullanıcının kararı, 2026-12-23).
   Instagram profil resmi hesaba yüklenir (`packaging/sosyal/profil-1080.png`, S28.6).
@@ -120,7 +120,14 @@ kalması: bırakılır. Model kaynaktan yola çıkıp yeni pencere açsın, baş
   değil, kendisinin de bakabileceği bir pencere açmak isteriz. Bunu okuyucuya anlatman gerekmez, cevabından hissedilsin." Slogana kaçarsa çıkar.
   **Deneme** (2026-12-28): bugünkü istem ve yalnız bu paragraf eklenmiş hâli, Sonnet ve DeepSeek (kullanıcının seçimi),
   iki yeni soru (G3 sırât-ı müstakîm, Y12 şükür ile kanaat), 8 cevap, 0,51 $. Adları gizli sayfa
-  `lab.ayinedar.org/s33-niyet.html`, bulgular `data/interim/s33/niyet-bulgular.json`. Kullanıcının okuması bekleniyor.
+  `lab.ayinedar.org/s33-niyet.html`, bulgular `data/interim/s33/niyet-bulgular.json`. **Kullanıcının okuması:** belirgin
+  fark yok, paragraf kalabilir.
+- **S33.5 Karar ve denetim** (2026-12-28): kullanıcı S33.3'ten döndü: okumadaki fark küçüktü, yeni istem daha doğru bir yol. Ölçü baştan
+  kondu: DeepSeek'te kaynağa yanlış söz söyletme belirgin artmazsa geçilir. 20 soru, bugünkü istem ve `serbest+niyet`, 40 cevap, 0,11 $,
+  denetim adlar gizliyken. Sonuç: anlamı değişen söz 3 ve 4, yanlış esere ya da bölüme mal edilen söz 2 ve 2, ikisinde de 20
+  cevabın 5'inde. Küçük kusur 2 ve 6. Yani belirgin artış yok, ama yeni istem lehine de bir işaret yok. Bulgular `data/interim/s33/yirmi-bulgular.json`,
+  adlar `yirmi-anahtar.json`. Varsayılan artık `serbest+niyet` (`sohbet.TALIMAT`), dönüş `SOHBET_TALIMAT=hafif`. Yayında değil.
+  DeepSeek'in istemden bağımsız olarak dört cevabın birinde kaynağı yanlış aktarması 10 Ocak'taki model kararına girer.
 
 **S30. Telefon uygulaması (Play Store)** (kullanıcının kararı, 2026-12-18: önce "Sonra"nın başına yazıldı, aynı gün
 A7'nin önüne alındı: kullanıcılar uygulamaya hemen alışmaya başlasın, kullanıcı sayısı artsın, arka planda Âyinedâr

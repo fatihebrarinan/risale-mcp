@@ -39,8 +39,8 @@ Kullanıcının kararları (2026-11-25, `PLANLAR.md` S12): yalnız Risale, model
 - **Kota ve bütçe** (`Limits`, S12.4): kişi günde 10 soru; servis günde 5 $, ayda 100 $, 2 $'da ntfy (konu sunucuda
   `data/sohbet-ntfy`). Model
   `SOHBET_MODEL` (D17.8: DeepSeek Flash OpenRouter'dan, `or-flash`, anahtarı `OPENROUTER_API_KEY`; önce Haiku 5.5),
-  çaba `SOHBET_EFFORT` (low; D17.4), talimat `SOHBET_TALIMAT` (varsayılan hafif, D17.2; `bugunku` eskisi, `serbest`, `niyet`
-  ve ikisi birden `serbest+niyet` S33 denemeleri). Gizlilik
+  çaba `SOHBET_EFFORT` (low; D17.4), talimat `SOHBET_TALIMAT` (varsayılan `serbest+niyet`, S33.5; `hafif` ondan
+  önceki, D17.2; `bugunku` daha eskisi). Gizlilik
   sayfalarının saymadığı sağlayıcının modeli (`deepseek-*` doğrudan, `gpt-*`) varsayılan olamaz, `serve` reddeder
   (`SERVE_PROVIDERS`, `saglayici.py`). Arapçanın Türkçesi Haiku'dadır, o da OpenRouter'dan (`tercume.MODEL`). Her hesap aynı ayarla
   sorar, yalnız izinli hesap (`SOHBET_MODEL_SECEN`) sayfada model seçer (`CHOOSABLE`, A7; kullanıcının kararı, 2026-12-28); düşünme
@@ -361,7 +361,7 @@ its number exactly as the ref the tools return (lemalar/26 is Yirmialtıncı Lem
 personal or legal rulings), say briefly that this page answers only from the Risale-i Nur. Your answers are an \
 AI's answers: never speak as the author or in his name, and never present your words as tafsir or a fatwa."""
 
-# S33 (kullanıcının fikri ve kararları, 2026-12-28; deneme, `SOHBET_TALIMAT=serbest`): kaynak sıkı, yorum serbest. Hafif
+# S33 (kullanıcının fikri ve kararları, 2026-12-28; `SOHBET_TALIMAT=serbest`): kaynak sıkı, yorum serbest. Hafif
 # talimatın yorumu daraltan cümleleri değişir (eski, yeni), kaynağa bağlılık kuralları aynen kalır. İzin dili bilerek:
 # ne düşüneceğini sayan liste ve "bence" gibi kalıp yok (model listeyi ödev, kalıbı şablon yapıyor). Özlü cevabın notu
 # `SHORT_NOTE_FREE`, âyet çalışması `kipler.VERSE_FREE`. `GENERAL_SHAPE`'in değiştirdiği cümleler yerinde kalır.
@@ -383,7 +383,11 @@ may use your general knowledge, as your own words; never give from memory a vers
 study, a statistic or a quotation. """),
 )
 
-# S33.4 (kullanıcının fikri, 2026-12-28; deneme, `SOHBET_TALIMAT=niyet`): bugünkü hafif talimatın girişine sayfanın niçin
+# S33.5 (kullanıcının kararı, 2026-12-28): varsayılan, yorum serbest ve niyet paragrafı birlikte. Eskisine dönmek için
+# `SOHBET_TALIMAT=hafif`.
+TALIMAT = "serbest+niyet"
+
+# S33.4 (kullanıcının fikri, 2026-12-28; `SOHBET_TALIMAT=niyet`): bugünkü hafif talimatın girişine sayfanın niçin
 # var olduğu, görev değil niyet olarak (emredilirse model slogan yazar, mânâ zorlar). Başka hiçbir şey değişmez.
 INTENT = """
 Why this page exists: it was made in the belief that the Qur'an is an inexhaustible ocean, and that everyone who looks \
@@ -2523,8 +2527,8 @@ class Settings:
     general: bool = False
     # D17.2: hafif ve samimi talimat; D17.4 (kullanıcının kararı, 2026-12-05): varsayılan, eskisi `SOHBET_TALIMAT=bugunku`
     light: bool = True
-    free: bool = False           # S33 (deneme): hafif talimat, yorum serbest (`SOHBET_TALIMAT=serbest`)
-    intent: bool = False         # S33.4 (deneme): hafif talimat ve niyet paragrafı (`SOHBET_TALIMAT=niyet`)
+    free: bool = False           # S33: hafif talimat, yorum serbest; `from_env`te varsayılan açık (`TALIMAT`)
+    intent: bool = False         # S33.4: niyet paragrafı; `from_env`te varsayılan açık
     # S23.2 (deneme, 2026-12-11): modelin düşünmesi. `acik` bugünkü (parametre gönderilmez), `kapali` hiçbir turda,
     # `ilk` yalnız ilk tur (planlama) düşünür. Kapatma `thinking: {"type": "disabled"}` ile: OpenRouter'daki DeepSeek
     # Flash'ta düşünme bloğunu kaldıran tek parametre bu (yoklama; `reasoning.effort` ve `enabled: false` değiştirmedi).
@@ -2535,9 +2539,9 @@ class Settings:
         return cls(model=os.environ.get("SOHBET_MODEL", MODEL), effort=os.environ.get("SOHBET_EFFORT", EFFORT),
                    model_fix=os.environ.get("SOHBET_MODEL_FIX", "") not in ("", "0"),
                    general=os.environ.get("SOHBET_GENEL", "") not in ("", "0"),
-                   light=os.environ.get("SOHBET_TALIMAT", "hafif") != "bugunku",
-                   free="serbest" in os.environ.get("SOHBET_TALIMAT", "").split("+"),
-                   intent="niyet" in os.environ.get("SOHBET_TALIMAT", "").split("+"),
+                   light=os.environ.get("SOHBET_TALIMAT", TALIMAT) != "bugunku",
+                   free="serbest" in os.environ.get("SOHBET_TALIMAT", TALIMAT).split("+"),
+                   intent="niyet" in os.environ.get("SOHBET_TALIMAT", TALIMAT).split("+"),
                    thinking=os.environ.get("SOHBET_DUSUNME", "acik"))
 
 
