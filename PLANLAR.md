@@ -59,7 +59,7 @@ durur, `KAYIT.md`'deki geçmiş onlarla okunur.
 | **D** | Deneme ve araştırma |
 | **B** | Bakım: kontrol ve küçük açıklar |
 
-Son verilen kimlikler: E10, S33, A7, D18, B25 (yeni iş bir sonrakini alır).
+Son verilen kimlikler: E10, S33, A7, D18, B26 (yeni iş bir sonrakini alır).
 
 ## Sıradaki
 
