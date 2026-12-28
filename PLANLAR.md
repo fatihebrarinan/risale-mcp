@@ -73,7 +73,7 @@ Haber ve kararlar ilgili işin maddesine ya da "Bekleyen"e yazılır. `tests/tes
 - **Şu an:** **Günlük kullanım dönemi** (10 Ocak 2027'ye kadar, Yön): kullanıcı Âyinedâr'ı her gün okuyucu olarak kullanır, modelleri
   kendi okumasıyla karşılaştırır (hesaplarında model seçici var, `KAYIT.md` › A7). Yeni özellik eklenmez, süren işler etkilenmez, istisna S33. S30'un kapalı testinde yalnız testçilerin
   bildirdiği hatalar düzeltilir.
-- **Kullanıcıdan beklenen:** Günlük notlar (Yön). S33: yorumu dar gelen bir iki gerçek soru.
+- **Kullanıcıdan beklenen:** Günlük notlar (Yön). S33.4: `lab.ayinedar.org/s33-niyet.html` (8 cevap, 4 karşılaştırma).
   OpenRouter kredisi 3 $'ın altına inmeden yükleme (okuyucuların sohbeti de aynı krediden). Eklentiler: Claude'da Hadis'in ad değişikliği ("Hadith Library") kabul edilince haber: **dört listelemenin
   metni ve adresleri o gün topluca** girilir, sitedeki Hadis adı değişir (kullanıcının kararı, 2026-12-23).
   Instagram profil resmi hesaba yüklenir (`packaging/sosyal/profil-1080.png`, S28.6).
@@ -113,10 +113,14 @@ kalması: bırakılır. Model kaynaktan yola çıkıp yeni pencere açsın, baş
   **Kullanıcının okuması** (adlar gizli): 8 çiftin 4'ü eşit, 2'sinde yeni (Sol Y10, Helium G22 "yakın"), 2'sinde eski (DeepSeek'in ikisi, "A'da sık
   sık metnin söylediğini model tekrar söylemiş"). Nispet denetimindeki iki gerçek hata da yeni istemin DeepSeek cevabında (G22). Yani cümleleri
   gevşetmek yorumu belirgin açmadı, okuyucuların modelinde kötü geldi. Yeni istem yayına alınmadı. İki soru az, ikisi de yorumun dar geldiği gerçek soru değildi.
-- **Niyet paragrafı** (kullanıcının fikri, 2026-12-28, istem kararından sonra denenir): girişe görev olarak değil niyet olarak: "Bu sayfa şu inançla
+- **S33.3 Karar** (kullanıcı, 2026-12-28): istem değişmez, bugünkü kalır. Denenen istem kodda anahtarla durur
+  (`SOHBET_TALIMAT=serbest`), sonuçları S33.2'de, akılda bulunsun diye.
+- **S33.4 Niyet paragrafı** (kullanıcının fikri, 2026-12-28; `sohbet.INTENT`, `SOHBET_TALIMAT=niyet`): girişe görev olarak değil niyet olarak: "Bu sayfa şu inançla
   kuruldu: Kur'ân tükenmez bir deryadır, ona ve onu açıklayan eserlere her bakan yeni bir şey görebilir. Okuyucuya son sözü söylemek
   değil, kendisinin de bakabileceği bir pencere açmak isteriz. Bunu okuyucuya anlatman gerekmez, cevabından hissedilsin." Slogana kaçarsa çıkar.
-- **S33.3 Karar:** kullanıcı beğenirse yeni istem varsayılan olur, yayın `scripts/yayin.sh sohbet` ile.
+  **Deneme** (2026-12-28): bugünkü istem ve yalnız bu paragraf eklenmiş hâli, Sonnet ve DeepSeek (kullanıcının seçimi),
+  iki yeni soru (G3 sırât-ı müstakîm, Y12 şükür ile kanaat), 8 cevap, 0,51 $. Adları gizli sayfa
+  `lab.ayinedar.org/s33-niyet.html`, bulgular `data/interim/s33/niyet-bulgular.json`. Kullanıcının okuması bekleniyor.
 
 **S30. Telefon uygulaması (Play Store)** (kullanıcının kararı, 2026-12-18: önce "Sonra"nın başına yazıldı, aynı gün
 A7'nin önüne alındı: kullanıcılar uygulamaya hemen alışmaya başlasın, kullanıcı sayısı artsın, arka planda Âyinedâr
