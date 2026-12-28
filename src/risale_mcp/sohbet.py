@@ -39,7 +39,7 @@ Kullanıcının kararları (2026-11-25, `PLANLAR.md` S12): yalnız Risale, model
 - **Kota ve bütçe** (`Limits`, S12.4): kişi günde 10 soru; servis günde 5 $, ayda 100 $, 2 $'da ntfy (konu sunucuda
   `data/sohbet-ntfy`). Model
   `SOHBET_MODEL` (D17.8: DeepSeek Flash OpenRouter'dan, `or-flash`, anahtarı `OPENROUTER_API_KEY`; önce Haiku 5.5),
-  çaba `SOHBET_EFFORT` (low; D17.4), talimat `SOHBET_TALIMAT` (varsayılan hafif, D17.2; `bugunku` eskisi). Gizlilik
+  çaba `SOHBET_EFFORT` (low; D17.4), talimat `SOHBET_TALIMAT` (varsayılan hafif, D17.2; `bugunku` eskisi, `serbest` S33 denemesi). Gizlilik
   sayfalarının saymadığı sağlayıcının modeli (`deepseek-*` doğrudan, `gpt-*`) varsayılan olamaz, `serve` reddeder
   (`SERVE_PROVIDERS`, `saglayici.py`). Arapçanın Türkçesi Haiku'dadır, o da OpenRouter'dan (`tercume.MODEL`). Her hesap aynı ayarla
   sorar, yalnız izinli hesap (`SOHBET_MODEL_SECEN`) sayfada model seçer (`CHOOSABLE`, A7; kullanıcının kararı, 2026-12-28); düşünme
@@ -185,6 +185,8 @@ SHORT = "kisa"
 SHORT_NOTE = ("[Page note, not the reader's words: the reader chose a short answer and wants its heart quickly. "
               "Answer what the question asks and say each point once. Read what you rely on, and only that. "
               "Everything else in your instructions holds.]")
+SHORT_NOTE_FREE = SHORT_NOTE.replace("Everything else", "A short answer has room for your own thinking too. "      # S33
+                                     "Everything else")
 # Kullanıcının kararı (2026-12-12): özlü cevap herkesin varsayılanı, ayrıntılı cevap seçilir (istekte `length`); adı
 # "kısa" değil (okuyucu kapsamı dar sanıp beklemeyi seçmesin).
 DETAILED = "ayrintili"
@@ -357,6 +359,28 @@ its number exactly as the ref the tools return (lemalar/26 is Yirmialtıncı Lem
 - Scope: only the works and the Qur'an through these tools. For a question outside them (news, other books, \
 personal or legal rulings), say briefly that this page answers only from the Risale-i Nur. Your answers are an \
 AI's answers: never speak as the author or in his name, and never present your words as tafsir or a fatwa."""
+
+# S33 (kullanıcının fikri ve kararları, 2026-12-28; deneme, `SOHBET_TALIMAT=serbest`): kaynak sıkı, yorum serbest. Hafif
+# talimatın yorumu daraltan cümleleri değişir (eski, yeni), kaynağa bağlılık kuralları aynen kalır. İzin dili bilerek:
+# ne düşüneceğini sayan liste ve "bence" gibi kalıp yok (model listeyi ödev, kalıbı şablon yapıyor). Özlü cevabın notu
+# `SHORT_NOTE_FREE`, âyet çalışması `kipler.VERSE_FREE`. `GENERAL_SHAPE`'in değiştirdiği cümleler yerinde kalır.
+FREE_SHAPE = (
+    ("""\
+- Your own reading: when the question invites it, think with the reader generously and concretely, as far as the \
+texts and sound reasoning carry you, and bring in today's life with real cases. Say once, naturally, that it is your \
+reading (in Turkish "bence", "buradan şu anlaşılabilir"; in English "I think", "this suggests"), not before every sentence; the reader must be able to tell it from the \
+quoted text, and that is enough.""", """\
+- Your own reading: here you are free. Once you have read the sources, think about them as you like, and bring in \
+what you know and today's life if you wish. If you have something to say, say it freely; if not, do not force it: \
+what the sources say is enough. One condition: the reader can tell that this is yours, and you never make a source \
+say what it does not say."""),
+    ("Your reading explains what the text says and how it holds together; it never grades",
+     "Your reading may raise an objection a reader could have and think it through; it never grades"),
+    ("- Scope: only the works and the Qur'an through these tools. ", """\
+- Scope: what the sources say comes only from the works and the Qur'an through these tools. In your own reading you \
+may use your general knowledge, as your own words; never give from memory a verse, a hadith, a scholar's view, a \
+study, a statistic or a quotation. """),
+)
 
 ORDER_GENERAL_LIGHT = """\
 Sources: the Qur'an and the Sunna are the ground; those who explain them come after them.
@@ -533,13 +557,19 @@ def page_language(system: str) -> str:
     return system.replace(PAGE_LANGUAGE, "is answered in the page's language, English.") if dil.en() else system
 
 
-def instructions(name: str, lugat: bool = True, general: bool = False, light: bool = False) -> str:
+def instructions(name: str, lugat: bool = True, general: bool = False, light: bool = False,
+                 free: bool = False) -> str:
     """Sohbetin talimatı (S12.10): kendi girişi, akışı ve cevap biçimi; kaynağa bağlılığın kuralları ve müellifin sözü
     olmayan katmanlar Risale talimatının ortak bloklarından (`server`), kopyasız. `general` (S14.4): genel sayfanın
     girişi, cevabın kuruluşu (önce Kur'ân ve Sünnet) ve kapsamı; geri kalanı aynı. `light` (D17.2): hafif ve samimi
-    talimat (`SHAPE_LIGHT`, `ORDER_GENERAL_LIGHT`, `TEXT_APART_LIGHT`)."""
+    talimat (`SHAPE_LIGHT`, `ORDER_GENERAL_LIGHT`, `TEXT_APART_LIGHT`). `free` (S33): hafif talimat, yorum serbest."""
     from risale_mcp import server as s
     shape = SHAPE_LIGHT if light else SHAPE
+    if free:
+        assert light, "serbest yorum (S33) yalnız hafif talimatta"
+        for old, new in FREE_SHAPE:
+            assert shape.count(old) == 1, old
+            shape = shape.replace(old, new)
     if general:
         for old, new in GENERAL_SHAPE:
             assert old in shape, old
@@ -2474,6 +2504,7 @@ class Settings:
     general: bool = False
     # D17.2: hafif ve samimi talimat; D17.4 (kullanıcının kararı, 2026-12-05): varsayılan, eskisi `SOHBET_TALIMAT=bugunku`
     light: bool = True
+    free: bool = False           # S33 (deneme): hafif talimat, yorum serbest (`SOHBET_TALIMAT=serbest`)
     # S23.2 (deneme, 2026-12-11): modelin düşünmesi. `acik` bugünkü (parametre gönderilmez), `kapali` hiçbir turda,
     # `ilk` yalnız ilk tur (planlama) düşünür. Kapatma `thinking: {"type": "disabled"}` ile: OpenRouter'daki DeepSeek
     # Flash'ta düşünme bloğunu kaldıran tek parametre bu (yoklama; `reasoning.effort` ve `enabled: false` değiştirmedi).
@@ -2485,6 +2516,7 @@ class Settings:
                    model_fix=os.environ.get("SOHBET_MODEL_FIX", "") not in ("", "0"),
                    general=os.environ.get("SOHBET_GENEL", "") not in ("", "0"),
                    light=os.environ.get("SOHBET_TALIMAT", "hafif") != "bugunku",
+                   free=os.environ.get("SOHBET_TALIMAT") == "serbest",
                    thinking=os.environ.get("SOHBET_DUSUNME", "acik"))
 
 
@@ -2515,8 +2547,9 @@ class Chat:
         self.checker = CitationChecker(library)
         from risale_mcp.server import LUGAT_INSTRUCTIONS
         lugat = LUGAT_INSTRUCTIONS in self.server.instructions
-        self.system = instructions(config.name, lugat=lugat, light=settings.light)
-        self.system_general = instructions(config.name, lugat=lugat, general=True, light=settings.light)  # S14.4
+        self.system = instructions(config.name, lugat=lugat, light=settings.light, free=settings.free)
+        self.system_general = instructions(config.name, lugat=lugat, general=True, light=settings.light,
+                                           free=settings.free)  # S14.4
         self.risale_general = risale_rules(lugat, general=True)                          # S19.6
         self._tools: list[dict] | None = None
         from risale_mcp.kutuphaneler import Kutuphaneler
@@ -2600,10 +2633,10 @@ class Chat:
         from risale_mcp import kipler
         kip = kipler.get(mode)
         # S13.12: kipin talimatı, sistem talimatı önbellekte kalsın; S15.2: genel sayfada kipin genel talimatı
-        if instructions := kipler.text(kip, general, self.settings.light):
+        if instructions := kipler.text(kip, general, self.settings.light, self.settings.free):
             question = f"[Page note, not the reader's words. {instructions}]\n\n" + question
         if short:                 # S13.19.6: okuyucunun kısa cevap seçimi, sorunun önünde (sistem talimatı aynı kalır)
-            question = f"{SHORT_NOTE}\n\n" + question
+            question = f"{SHORT_NOTE_FREE if self.settings.free else SHORT_NOTE}\n\n" + question
         return out + [{"role": "user", "content": question}]
 
     def client_for(self, model: str):
@@ -4673,12 +4706,15 @@ async def measure(chat: Chat, ids: list[str], question_set: Path | None = None, 
     questions = [q for q in loaded if q["id"] in ids] if ids else [q for q in loaded if not q.get("profile")]
     tag = (f"-{question_set.stem}" if question_set else "") + (f"-{'+'.join(libraries)}" if libraries else "") \
         + (f"-{mode}" if mode else "") \
-        + (f"-dusunme-{chat.settings.thinking}" if chat.settings.thinking != "acik" else "")
+        + (f"-dusunme-{chat.settings.thinking}" if chat.settings.thinking != "acik" else "") \
+        + ("-serbest" if chat.settings.free else "")
     out = golden.RUNS_DIR / f"{datetime.now():%Y%m%d-%H%M%S}-sohbet-{chat.settings.model}-{chat.settings.effort}{tag}"
     out.mkdir(parents=True)
     (out / "model.json").write_text(json.dumps({"model": chat.settings.model, "effort": chat.settings.effort,
                                                 "kind": "sohbet", "set": str(question_set or golden.QUESTIONS),
-                                                "libraries": list(libraries), "mode": mode}), encoding="utf-8")
+                                                "libraries": list(libraries), "mode": mode,
+                                                "talimat": "serbest" if chat.settings.free else "hafif"
+                                                if chat.settings.light else "bugunku"}), encoding="utf-8")
     print(f"{len(questions)} soru, {max(1, parallel)} paralel; döküm: {out}", flush=True)
     gate = asyncio.Semaphore(max(1, parallel))
 

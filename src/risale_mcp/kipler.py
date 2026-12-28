@@ -174,6 +174,8 @@ VERSE_LIGHT = (     # (eski, yeni): âyet çalışmasının iki talimatında da 
     ("then your interpretation under its own heading, where any relation between the works is yours",
      "then, when the question invites it, your own reading, where any relation between the works is yours"))
 
+VERSE_FREE = ("then, when the question invites it, your own reading,", "then your own reading, if you have one,")     # S33
+
 
 KIPLER: dict[str, Kip] = {k.id: k for k in (
     # S15.3 (kullanıcının kararı, 2026-11-30): varsayılan Otomatik; kurallar yalnız açık durumlarda bir kip seçer
@@ -338,15 +340,16 @@ LOCAL_TOOLS = {"survey": SURVEY_TOOL, "verse_file": VERSE_TOOL, "hadith_file": H
                "search_all": SEARCH_ALL_TOOL}
 
 
-def text(kip: Kip, general: bool = False, light: bool = False) -> str:
-    """Kipin sorunun önüne giden talimatı: genel sayfada varsa genel hâli (S15.2); `light` (D17.2) hafif hâli."""
+def text(kip: Kip, general: bool = False, light: bool = False, free: bool = False) -> str:
+    """Kipin sorunun önüne giden talimatı: genel sayfada varsa genel hâli (S15.2); `light` (D17.2) hafif hâli, `free`
+    (S33) hafifin yorumu serbest hâli."""
     out = kip.general_instructions if general and kip.general_instructions else kip.instructions
     if not light or not out:
         return out
     if kip.id == "hadis":
         return HADITH_LIGHT
     if kip.id == "ayet":
-        for old, new in VERSE_LIGHT:
+        for old, new in VERSE_LIGHT + ((VERSE_FREE,) if free else ()):
             assert out.count(old) == 1, (kip.id, old)
             out = out.replace(old, new)
     return out

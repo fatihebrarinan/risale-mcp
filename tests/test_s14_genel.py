@@ -189,3 +189,21 @@ def test_s19_6_general_page_does_not_put_the_risale_first():
     assert verse.instructions.index("in the Risale-i Nur (name") < verse.instructions.index("in the tafsirs (each")
     assert "Risale" not in sohbet.UNMARKED_NOTE_LIBRARIES
     assert "in the Risale usually three to five" not in kipler.get("tarama").general_instructions
+
+
+def test_s33_free_reading_changes_only_the_reading():
+    """S33: serbest hâl yalnız yorumun cümlelerini değiştirir, kaynağa bağlılık kuralları ve hafif talimat aynı kalır."""
+    from risale_mcp import kipler, sohbet
+    for general in (False, True):
+        light = sohbet.instructions("Âyinedâr", general=general, light=True)
+        free = sohbet.instructions("Âyinedâr", general=general, light=True, free=True)
+        rules = light[light.index("\nRules:\n"):]
+        assert free.endswith(rules) and free != light
+        assert "here you are free" in free and "never give from memory a verse" in free
+        assert "when the question invites it, think" not in free and "explains what the text says and how" not in free
+        for kept in ("never present your words as tafsir or a fatwa", "it never grades", "For a question outside them"):
+            assert kept in free
+    assert "for your own thinking too. Everything else in your instructions holds.]" in sohbet.SHORT_NOTE_FREE
+    for general in (False, True):
+        assert "then your own reading, if you have one," in kipler.text(kipler.get("ayet"), general, True, True)
+        assert "if you have one" not in kipler.text(kipler.get("ayet"), general, True)
