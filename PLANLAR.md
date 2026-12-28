@@ -29,7 +29,8 @@ kaynak hatasıdır. Modelin kendi hatası sıfırlanamaz, azaltılır. İlk iş 
 **10 Ocak 2027'ye kadar yeni özellik eklenmez** (kullanıcının kararı, 2026-12-28). Kullanıcı Âyinedâr'ı her gün yaklaşık bir
 saat, kendi okuması ve araştırması sırasında okuyucu olarak kullanır ve kısa not tutar: ne arıyordum, ne oldu, yarın yine
 açmak ister miyim. Notlar hemen düzeltmeye çevrilmez, 10 Ocak'ta birlikte okunur, sıradaki iş onlardan çıkar. Süren işler
-(S30, S31) bundan etkilenmez. İstisna S33 (kullanıcının kararı, 2026-12-28): sohbetin yorumu hemen ele alınır.
+(S30, S31) bundan etkilenmez. İstisna S33'tü (kullanıcının kararı), aynı gün bitti. 10 Ocak'taki model
+kararına not: S33.5'in denetiminde DeepSeek, istemden bağımsız, dört cevabın birinde kaynağı yanlış aktardı (`KAYIT.md` › S33).
 
 **Öne erişilebilirlik ve tanıtım** (kullanıcının kararı, 2026-12-11). B20'nin ilk iki turunda ciddi hata
 çıkmadı, kullanıcının kendi soruları (fıkıh dahil) iyi cevaplandı. Cevapların geliştirilmesi arka plana alınır, öne
@@ -71,9 +72,9 @@ süren**. Biten adım buraya yazılmaz ("Son adım", "Önceki adım" yok): `KAYI
 Haber ve kararlar ilgili işin maddesine ya da "Bekleyen"e yazılır. `tests/test_planlar.py` denetler. Eski notlar
 `KAYIT.md` › "Sıradaki'nin notları".
 - **Şu an:** **Günlük kullanım dönemi** (10 Ocak 2027'ye kadar, Yön): kullanıcı Âyinedâr'ı her gün okuyucu olarak kullanır, modelleri
-  kendi okumasıyla karşılaştırır (hesaplarında model seçici var, `KAYIT.md` › A7). Yeni özellik eklenmez, süren işler etkilenmez, istisna S33. S30'un kapalı testinde yalnız testçilerin
+  kendi okumasıyla karşılaştırır (hesaplarında model seçici var, `KAYIT.md` › A7). Yeni özellik eklenmez, süren işler etkilenmez. S30'un kapalı testinde yalnız testçilerin
   bildirdiği hatalar düzeltilir.
-- **Kullanıcıdan beklenen:** Günlük notlar (Yön). S33.5 ve B26: master'a alma ve sohbetin yayını için onay.
+- **Kullanıcıdan beklenen:** Günlük notlar (Yön).
   OpenRouter kredisi 3 $'ın altına inmeden yükleme (okuyucuların sohbeti de aynı krediden). Eklentiler: Claude'da Hadis'in ad değişikliği ("Hadith Library") kabul edilince haber: **dört listelemenin
   metni ve adresleri o gün topluca** girilir, sitedeki Hadis adı değişir (kullanıcının kararı, 2026-12-23).
   Instagram profil resmi hesaba yüklenir (`packaging/sosyal/profil-1080.png`, S28.6).
@@ -89,45 +90,8 @@ Haber ve kararlar ilgili işin maddesine ya da "Bekleyen"e yazılır. `tests/tes
 
 | Sıra | Kimlik | İş | Eski adı |
 |---:|---|---|---|
-| 1 | S33 | Sohbette kaynak sıkı, yorum serbest: talimatın yorumu daraltan cümleleri yeniden yazılır | |
-| 2 | S30 | Telefon uygulaması (Play Store): gerçek, yerel bir uygulama, API yapılı cevap biçimiyle | |
-| 3 | S31 | iPhone uygulaması (App Store): önce TestFlight, Google ve Apple ile giriş | |
-
-**S33. Sohbette kaynak sıkı, yorum serbest** (kullanıcının fikri ve kararı, 2026-12-28: 10 Ocak beklenmez). İki şey ayrılır. (1) Doğru
-kaynağı bulmak ve ona dayanmak: Âyinedâr'ı Âyinedâr yapan budur, aynen kalır. (2) Yorumun yalnız kaynağın dediğiyle sınırlı
-kalması: bırakılır. Model kaynaktan yola çıkıp yeni pencere açsın, başka açıdan baksın, yeni bir şey söylesin.
-- **Bakılan:** 23 Aralık'ın özlü cevaplarından dördünde (G10, G19, G21, G22) modelin kendi sözü çoğunlukla sonda bir iki cümle ve metnin
-  dediğini başka kelimelerle söylüyor. Claude Sonnet 5.6'nın iki cevabında da (G19, G22) öyle. Bunlar bilgi sorusuydu.
-- **Değişecek dört yer** (`sohbet.py`, sebep oldukları denenmedi): `SHAPE_LIGHT` › firmness "Your reading explains what the text says and how it
-  holds together", `SHAPE_LIGHT` › Your own reading "when the question invites it", Scope "only the works and the Qur'an", `SHORT_NOTE`.
-  Yeni kural eklenmez, cümleler yeniden yazılır. MCP talimatı değişmez.
-- **Kalan sınırlar:** esere, müellife, âyete ya da hadise söylemediği söz nispet edilmez, yorumun kime ait olduğu belli olur, fetva ve
-  hadis hükmü verilmez, yorum "tefsir" diye anılmaz.
-- **Dikkat:** nispet hatası artabilir. G19'da DeepSeek Lem'alar'ın sözünü "Kur'an'ın bu konudaki ölçüsü" diye verdi.
-- **S33.1 Cümleler** (kullanıcıyla konuşuldu, 2026-12-28; `sohbet.FREE_SHAPE`, `SHORT_NOTE_FREE`, `kipler.VERSE_FREE`): izin dili, ödev ve örnek
-  listesi yok, "yoksa zorlama". Model yorumunda genel bilgisini kendi sözü olarak kullanabilir, âyet, hadis, âlim görüşü, araştırma,
-  istatistik ve alıntı ezberden verilmez. Okuyucunun itirazını dile getirebilir, müellifi notlamaz. `SOHBET_TALIMAT=serbest` ile açılır.
-- **S33.2 Deneme** (2026-12-28): iki soru (Y10 hastalık, G22 namaz), Sonnet, Helium, Sol, DeepSeek, eski ve yeni
-  istem, 16 cevap, 1,08 $. Adları gizli sayfa `lab.ayinedar.org/s33-istem.html` (`scripts/s33-yan-yana.py`), nispet denetiminin bulguları
-  sayfada adlarla açılır (`data/interim/s33/bulgular.json`).
-  **Kullanıcının okuması** (adlar gizli): 8 çiftin 4'ü eşit, 2'sinde yeni (Sol Y10, Helium G22 "yakın"), 2'sinde eski (DeepSeek'in ikisi, "A'da sık
-  sık metnin söylediğini model tekrar söylemiş"). Nispet denetimindeki iki gerçek hata da yeni istemin DeepSeek cevabında (G22). Yani cümleleri
-  gevşetmek yorumu belirgin açmadı, okuyucuların modelinde kötü geldi. Yeni istem yayına alınmadı. İki soru az, ikisi de yorumun dar geldiği gerçek soru değildi.
-- **S33.3 Karar** (kullanıcı, 2026-12-28): istem değişmez, bugünkü kalır. Denenen istem kodda anahtarla durur
-  (`SOHBET_TALIMAT=serbest`), sonuçları S33.2'de, akılda bulunsun diye.
-- **S33.4 Niyet paragrafı** (kullanıcının fikri, 2026-12-28; `sohbet.INTENT`, `SOHBET_TALIMAT=niyet`): girişe görev olarak değil niyet olarak: "Bu sayfa şu inançla
-  kuruldu: Kur'ân tükenmez bir deryadır, ona ve onu açıklayan eserlere her bakan yeni bir şey görebilir. Okuyucuya son sözü söylemek
-  değil, kendisinin de bakabileceği bir pencere açmak isteriz. Bunu okuyucuya anlatman gerekmez, cevabından hissedilsin." Slogana kaçarsa çıkar.
-  **Deneme** (2026-12-28): bugünkü istem ve yalnız bu paragraf eklenmiş hâli, Sonnet ve DeepSeek (kullanıcının seçimi),
-  iki yeni soru (G3 sırât-ı müstakîm, Y12 şükür ile kanaat), 8 cevap, 0,51 $. Adları gizli sayfa
-  `lab.ayinedar.org/s33-niyet.html`, bulgular `data/interim/s33/niyet-bulgular.json`. **Kullanıcının okuması:** belirgin
-  fark yok, paragraf kalabilir.
-- **S33.5 Karar ve denetim** (2026-12-28): kullanıcı S33.3'ten döndü: okumadaki fark küçüktü, yeni istem daha doğru bir yol. Ölçü baştan
-  kondu: DeepSeek'te kaynağa yanlış söz söyletme belirgin artmazsa geçilir. 20 soru, bugünkü istem ve `serbest+niyet`, 40 cevap, 0,11 $,
-  denetim adlar gizliyken. Sonuç: anlamı değişen söz 3 ve 4, yanlış esere ya da bölüme mal edilen söz 2 ve 2, ikisinde de 20
-  cevabın 5'inde. Küçük kusur 2 ve 6. Yani belirgin artış yok, ama yeni istem lehine de bir işaret yok. Bulgular `data/interim/s33/yirmi-bulgular.json`,
-  adlar `yirmi-anahtar.json`. Varsayılan artık `serbest+niyet` (`sohbet.TALIMAT`), dönüş `SOHBET_TALIMAT=hafif`. Yayında değil.
-  DeepSeek'in istemden bağımsız olarak dört cevabın birinde kaynağı yanlış aktarması 10 Ocak'taki model kararına girer.
+| 1 | S30 | Telefon uygulaması (Play Store): gerçek, yerel bir uygulama, API yapılı cevap biçimiyle | |
+| 2 | S31 | iPhone uygulaması (App Store): önce TestFlight, Google ve Apple ile giriş | |
 
 **S30. Telefon uygulaması (Play Store)** (kullanıcının kararı, 2026-12-18: önce "Sonra"nın başına yazıldı, aynı gün
 A7'nin önüne alındı: kullanıcılar uygulamaya hemen alışmaya başlasın, kullanıcı sayısı artsın, arka planda Âyinedâr

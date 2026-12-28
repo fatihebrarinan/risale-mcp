@@ -10,7 +10,8 @@ gelir. Gündemden çıkan yön kararları "Yönün eski kararları"nda, fikirler
 Biten her iş aynı değişiklikte buraya tek satır iner, en yeni üstte; ayrıntısı aşağıda ("Kimlikli işler")
 ya da belgesindedir. 2026-12-14'e kadar `PLANLAR.md`'nin "Biten" bölümüydü (kullanıcının kararı).
 
-- B26 "Adresi bulunamadı": doğru kaynağın adresi alıntının harekesi atılınca düşüyordu (2026-12-28, yayında değil).
+- B26 "Adresi bulunamadı": doğru kaynağın adresi alıntının harekesi atılınca düşüyordu (2026-12-28, yayında `ca4fb52`).
+- S33 Sohbette kaynak sıkı, yorum serbest: yeni istem ve niyet paragrafı varsayılan (2026-12-28, yayında `ca4fb52`).
 - S32 Sohbette dört küçük iş: kıvrık köşeli alıntı kartı, sonradan değişen geri bildirim, Ctrl+A yalnız konuşma, seçicide
   sınanan modeller (2026-12-28, sohbet sayfasında yayında `29e41c9`). Uygulamanın yeni sürümü S30.11'de.
 - A7 Ölçme: zayıf cevabın sebebi model (DeepSeek önündeki metni yanlış aktarıyor), kullanıcının hesaplarına model seçici
@@ -6913,8 +6914,44 @@ anahtar olmadığı için girişler kapalı.
 - Bulunanlar: iPhone açık pencerenin üstüne ikincisini açmıyor (Ayarlar'daki "silinsin mi?" hiç görünmezdi), sistemin penceresi
   kullanıldı. Türkçe bildirilmezse Türkçe telefonda da İngilizce açılabilirdi. Anahtar Zinciri uygulama silinince silinmiyor.
 
+**S33 Sohbette kaynak sıkı, yorum serbest** (2026-12-28, yayında `ca4fb52`; kullanıcının fikri ve kararı, 2026-12-28: 10 Ocak beklenmez). İki şey ayrılır. (1) Doğru
+kaynağı bulmak ve ona dayanmak: Âyinedâr'ı Âyinedâr yapan budur, aynen kalır. (2) Yorumun yalnız kaynağın dediğiyle sınırlı
+kalması: bırakılır. Model kaynaktan yola çıkıp yeni pencere açsın, başka açıdan baksın, yeni bir şey söylesin.
+- **Bakılan:** 23 Aralık'ın özlü cevaplarından dördünde (G10, G19, G21, G22) modelin kendi sözü çoğunlukla sonda bir iki cümle ve metnin
+  dediğini başka kelimelerle söylüyor. Claude Sonnet 5.6'nın iki cevabında da (G19, G22) öyle. Bunlar bilgi sorusuydu.
+- **Değişecek dört yer** (`sohbet.py`, sebep oldukları denenmedi): `SHAPE_LIGHT` › firmness "Your reading explains what the text says and how it
+  holds together", `SHAPE_LIGHT` › Your own reading "when the question invites it", Scope "only the works and the Qur'an", `SHORT_NOTE`.
+  Yeni kural eklenmez, cümleler yeniden yazılır. MCP talimatı değişmez.
+- **Kalan sınırlar:** esere, müellife, âyete ya da hadise söylemediği söz nispet edilmez, yorumun kime ait olduğu belli olur, fetva ve
+  hadis hükmü verilmez, yorum "tefsir" diye anılmaz.
+- **Dikkat:** nispet hatası artabilir. G19'da DeepSeek Lem'alar'ın sözünü "Kur'an'ın bu konudaki ölçüsü" diye verdi.
+- **S33.1 Cümleler** (kullanıcıyla konuşuldu, 2026-12-28; `sohbet.FREE_SHAPE`, `SHORT_NOTE_FREE`, `kipler.VERSE_FREE`): izin dili, ödev ve örnek
+  listesi yok, "yoksa zorlama". Model yorumunda genel bilgisini kendi sözü olarak kullanabilir, âyet, hadis, âlim görüşü, araştırma,
+  istatistik ve alıntı ezberden verilmez. Okuyucunun itirazını dile getirebilir, müellifi notlamaz. `SOHBET_TALIMAT=serbest` ile açılır.
+- **S33.2 Deneme** (2026-12-28): iki soru (Y10 hastalık, G22 namaz), Sonnet, Helium, Sol, DeepSeek, eski ve yeni
+  istem, 16 cevap, 1,08 $. Adları gizli sayfa `lab.ayinedar.org/s33-istem.html` (`scripts/s33-yan-yana.py`), nispet denetiminin bulguları
+  sayfada adlarla açılır (`data/interim/s33/bulgular.json`).
+  **Kullanıcının okuması** (adlar gizli): 8 çiftin 4'ü eşit, 2'sinde yeni (Sol Y10, Helium G22 "yakın"), 2'sinde eski (DeepSeek'in ikisi, "A'da sık
+  sık metnin söylediğini model tekrar söylemiş"). Nispet denetimindeki iki gerçek hata da yeni istemin DeepSeek cevabında (G22). Yani cümleleri
+  gevşetmek yorumu belirgin açmadı, okuyucuların modelinde kötü geldi. Yeni istem yayına alınmadı. İki soru az, ikisi de yorumun dar geldiği gerçek soru değildi.
+- **S33.3 Karar** (kullanıcı, 2026-12-28): istem değişmez, bugünkü kalır. Denenen istem kodda anahtarla durur
+  (`SOHBET_TALIMAT=serbest`), sonuçları S33.2'de, akılda bulunsun diye.
+- **S33.4 Niyet paragrafı** (kullanıcının fikri, 2026-12-28; `sohbet.INTENT`, `SOHBET_TALIMAT=niyet`): girişe görev olarak değil niyet olarak: "Bu sayfa şu inançla
+  kuruldu: Kur'ân tükenmez bir deryadır, ona ve onu açıklayan eserlere her bakan yeni bir şey görebilir. Okuyucuya son sözü söylemek
+  değil, kendisinin de bakabileceği bir pencere açmak isteriz. Bunu okuyucuya anlatman gerekmez, cevabından hissedilsin." Slogana kaçarsa çıkar.
+  **Deneme** (2026-12-28): bugünkü istem ve yalnız bu paragraf eklenmiş hâli, Sonnet ve DeepSeek (kullanıcının seçimi),
+  iki yeni soru (G3 sırât-ı müstakîm, Y12 şükür ile kanaat), 8 cevap, 0,51 $. Adları gizli sayfa
+  `lab.ayinedar.org/s33-niyet.html`, bulgular `data/interim/s33/niyet-bulgular.json`. **Kullanıcının okuması:** belirgin
+  fark yok, paragraf kalabilir.
+- **S33.5 Karar ve denetim** (2026-12-28): kullanıcı S33.3'ten döndü: okumadaki fark küçüktü, yeni istem daha doğru bir yol. Ölçü baştan
+  kondu: DeepSeek'te kaynağa yanlış söz söyletme belirgin artmazsa geçilir. 20 soru, bugünkü istem ve `serbest+niyet`, 40 cevap, 0,11 $,
+  denetim adlar gizliyken. Sonuç: anlamı değişen söz 3 ve 4, yanlış esere ya da bölüme mal edilen söz 2 ve 2, ikisinde de 20
+  cevabın 5'inde. Küçük kusur 2 ve 6. Yani belirgin artış yok, ama yeni istem lehine de bir işaret yok. Bulgular `data/interim/s33/yirmi-bulgular.json`,
+  adlar `yirmi-anahtar.json`. Varsayılan artık `serbest+niyet` (`sohbet.TALIMAT`), dönüş `SOHBET_TALIMAT=hafif`. Yayında `ca4fb52`.
+  DeepSeek'in istemden bağımsız olarak dört cevabın birinde kaynağı yanlış aktarması 10 Ocak'taki model kararına girer.
+
 **B26 Kaynağın düşen adresi** (2026-12-28; S33.4'ün cevaplarında görüldü, `sohbet._outside_record`, test `test_kutuphaneler.py`;
-yayında değil). Model harekesiz bir Arapça metni harekeleyerek alıntılayınca denetim harekeyi atıyor (B20 Tur 2, YS08), ama denetim
+yayında `ca4fb52`). Model harekesiz bir Arapça metni harekeleyerek alıntılayınca denetim harekeyi atıyor (B20 Tur 2, YS08), ama denetim
 kaydı modelin yazdığı sözle saklı olduğu için adres bulunamıyordu: kaynak doğruydu, okuyucu "Adresi bulunamadı" görüyordu. Artık o
 sözle kayıt yoksa aynı kaynağın tutan kaydı alınır, tutmayan alıntının kaydı doğrulanmış kaynağa geçmez.
 - Aralık'ın kayıtlı ölçümlerinde 16 cevapta 29 satır (hepsi DeepSeek). Aynı cevaplar modelsiz, asıl kütüphanelerle yeniden
