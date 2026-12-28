@@ -62,7 +62,10 @@ export function Kivrim({ w, h, turning, done }: { w: number; h: number; turning:
   const run = (r: number) => ({ x1: p.mid[0], y1: p.mid[1], x2: p.mid[0] + p.n[0] * r, y2: p.mid[1] + p.n[1] * r, gradientUnits: 'userSpaceOnUse' as const });
   // dururken yalnız köşe çizilir: uzun cevapta her karta tam boy çizim alanı açılmaz
   const area = turning ? { x: -LEFT, y: -TOP, width: w + LEFT + TOP, height: h + TOP + BOTTOM } : { x: w - 28, y: -TOP, width: 28 + TOP, height: 32 };
-  const lines = Array.from({ length: Math.max(0, Math.floor((h - 24) / 28)) }, (_, k) => `M16 ${26 + k * 28}H${w - 16}`).join('');
+  const lines = Array.from({ length: Math.max(0, Math.floor((h - 24) / 28)) }, (_, k) => {        // kat yerinden başlar
+    const y = 26 + k * 28, x = Math.max(16, p.mid[0] - ((y - p.mid[1]) * p.n[1]) / p.n[0]);
+    return x < w - 16 ? `M${x.toFixed(1)} ${y}H${w - 16}` : '';
+  }).join('');
   return (
     <View pointerEvents="none" style={{ position: 'absolute', left: area.x, top: area.y }} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
       <Svg width={area.width} height={area.height} viewBox={`${area.x} ${area.y} ${area.width} ${area.height}`}>
@@ -76,14 +79,15 @@ export function Kivrim({ w, h, turning, done }: { w: number; h: number; turning:
             <Stop offset="0" stopColor="#000000" stopOpacity="0.16" />
             <Stop offset="1" stopColor="#000000" stopOpacity="0" />
           </LinearGradient>
-          <ClipPath id={`${id}c`}><Path d={p.gone} /></ClipPath>
+          <ClipPath id={`${id}c`}><Rect width={w} height={h} rx={12} /></ClipPath>
         </Defs>
-        {/* kartın köşesi yuvarlaktır, kalkan parçanın altında bir sonraki sayfa görünür */}
+        {/* Kalkan parçanın altında bir sonraki sayfa. Kırpma kartın sabit yuvarlak kenarıdır: react-native-svg değişen
+            kırpmayı yeniden çizmiyor, bu yüzden giden parça kırpılmaz, kendi yoluyla boyanır. */}
         <G clipPath={`url(#${id}c)`}>
-          <Rect width={w} height={h} rx={12} fill={c.soft} />
+          <Path d={p.gone} fill={c.soft} />
           {turning && !!lines && <Path d={lines} stroke={c.line} strokeWidth={1.5} />}
+          <Path d={p.gone} fill={`url(#${id}b)`} />
           <Rect x={0.5} y={0.5} width={w - 1} height={h - 1} rx={11.5} fill="none" stroke={c.line} />
-          <Rect width={w} height={h} rx={12} fill={`url(#${id}b)`} />
         </G>
         <Path d={p.back} fill={`url(#${id}a)`} stroke={c.primary} strokeWidth={1.2} strokeLinejoin="round" opacity={at > 0.75 ? (1 - at) * 4 : 1} />
       </Svg>
