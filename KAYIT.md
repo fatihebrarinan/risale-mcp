@@ -6796,6 +6796,17 @@ soru seti ve kullanıcının eski cevapları `data/interim/a7/` (kişisel, git'e
   tercümesi olumsuz cümleyi olumlu çeviriyor, ardından doğrusunu söylüyor. K03'te iki kaynak tek ayraçta yazılınca
   (`[[a, b]]`) okuyucuya "[[klasik:, klasik:]]" sızıyor (taranan 536 kayıtlı cevapta 1). Hiçbiri düzeltilmedi: A7 yalnız ölçer.
 - Cevapların tamamı böyle denetlenmedi, yalnız göze çarpan iddialara bakıldı.
+- **Hakemli denetimin denemesi** (2026-12-28, `scripts/a7-denetim.py`, çıktı `data/interim/a7/denetim/`): 8 genel soru (G1 G6 G9 G13 G15
+  G19 G22 G23), 314 iddia. Hakemler Claude Opus 5.6 (abonelik) ve GPT-6.2 Sol (OpenRouter, `zdr`, 1,91 $), hazırlık 4, hakemlik 10 dk.
+  - **Sınav** (eşik %90): iki hakem de 314 bozuk eşin 313'ünü yakaladı, kaçan ikisinde de aynı (G19-15, araç ile amacın yeri). Bozukları
+    Claude yazdı, doğal hatalar daha ince olabilir. Koşudan önce gözle bulunan üç gerçek hatanın üçü de yakalandı. İki turda aynı hüküm:
+    Claude 302/314, GPT 286/314.
+  - **Asıl iddialar:** 210'unda dört hüküm de "destekliyor". İki hakemin birleştiği 68: 16 yanlış, 11 dayanaksız, 41 kısmen. 36'sında ayrıştılar ya
+    da kararsızlar. "Kısmen" ve "yok" çoğunlukla modelin kendi yorumu ya da genel bilgi (benzetmenin dört öğesi), hata sayılmaz.
+  - **16 "yanlış"ın metinden denetimi** (Claude'un hükmü, `hukum.md`): 12 gerçek hata, 3 fazla titizlik, 1 ehline sorulacak. En ağırı G23:
+    "günah olan yolculuk olmamak" üç mezhebin ortak şartı diye verilmiş, atıf yapılan Merâki'l-Felâh tersini söylüyor
+    ("ولو كان عاصيا بسفره"). Öbürleri: Mizzî'nin hükmü Zehebî'ye, Îcî'nin metni Cürcânî'ye, kütüphanenin notu Keşfü'l-Hafâ'nın kendisine
+    nispet edilmiş, Varaka amcaoğlu yerine amca, 48 mil yerine "sekizinci mil", iki ad yanlış çevrilmiş.
 
 **S31.2 ve S31.3 iPhone hazırlığı** (2026-12-27; ne nerede: `docs/s31-ios.md`). Kod yazıldı, gerçek iPhone'da denenmedi, sunucuda
 anahtar olmadığı için girişler kapalı.

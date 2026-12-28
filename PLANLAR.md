@@ -64,9 +64,9 @@ Sıra kullanıcının kararıdır. Sıranın ve "Sıradaki"nin tarihli geçmiş 
 süren**. Biten adım buraya yazılmaz ("Son adım", "Önceki adım" yok): `KAYIT.md` › "Biten işler"e tek satır, ayrıntısı da `KAYIT.md`'ye.
 Haber ve kararlar ilgili işin maddesine ya da "Bekleyen"e yazılır. `tests/test_planlar.py` denetler. Eski notlar
 `KAYIT.md` › "Sıradaki'nin notları".
-- **Şu an:** **A7 ölçme** (`docs/a7-asamalar.md`): 44 cevap alındı, hakemli denetimin 8 soruluk denemesi sürüyor. S30'un kapalı testinde 12 kişi tamam
+- **Şu an:** **A7 ölçme** (`docs/a7-asamalar.md`): 44 cevap alındı, hakemli denetimin 8 soruluk denemesi sınavı geçti (`KAYIT.md` › A7). S30'un kapalı testinde 12 kişi tamam
   (2026-12-27), uygulamada yalnız testçilerin bildirdiği hatalar düzeltilir.
-- **Kullanıcıdan beklenen:** A7: okuma (`https://lab.ayinedar.org/a7-okuma.html`) hakemli denetimin sonucunu bekleyebilir. Eklentiler: Claude'da Hadis'in ad değişikliği ("Hadith Library") kabul edilince haber: **dört listelemenin
+- **Kullanıcıdan beklenen:** A7: hakemli denetim kalan 36 cevaba (18'i kendi soruları) uygulansın mı. Okuma (`https://lab.ayinedar.org/a7-okuma.html`) onu bekleyebilir. Eklentiler: Claude'da Hadis'in ad değişikliği ("Hadith Library") kabul edilince haber: **dört listelemenin
   metni ve adresleri o gün topluca** girilir, sitedeki Hadis adı değişir (kullanıcının kararı, 2026-12-23).
   Instagram profil resmi hesaba yüklenir (`packaging/sosyal/profil-1080.png`, S28.6).
   S30: testçilerin görüşleri not edilir, sayı 12'nin altına düşmesin diye birkaç yedek davet. S31: Apple desteğinin cevabı bekleniyor (ödeme geçmedi, 2026-12-27), gelince buraya aktarılır. Beklemeden yapılabilir: Expo hesabı, iPhone'lu
