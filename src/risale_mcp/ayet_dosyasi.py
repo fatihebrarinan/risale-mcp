@@ -143,9 +143,35 @@ async def verse_file(library, libraries, sura: str, ayah: int, hadis_open: bool,
 
 PLACES_NOTE = ("Tefsirler müelliflerinin vefat sırasıyla, Risale'nin yerleri âyetin geçtiği cümle sayısıyla. Sıra "
                "okumaya yardımdır, hüküm değildir. Bu konuşmada okunan yerler işaretli.")
+RISALE_NOTE = ("Risale'nin yerleri âyetin geçtiği cümle sayısıyla sıralı. Sıra okumaya yardımdır, hüküm değildir. Bu "
+               "konuşmada okunan yerler işaretli.")
+RISALE_NOTE_EN = ("The Risale's places by the number of sentences quoting the verse. The order is an aid to reading, not "
+                  "a judgement. The places read in this conversation are marked.")
 PLACES_NOTE_EN = ("The tafsirs in the order of their authors' death, the Risale's places by the number of sentences "
                   "quoting the verse. The order is an aid to reading, not a judgement. The places read in this "
                   "conversation are marked.")
+
+
+def looked_up(library, calls: list, covered: set[tuple[int, int]] = frozenset()) -> list[dict]:
+    """S34 (kullanıcının kararı, 2026-12-29): modelin Risale'de arattığı (`find_ayah`) âyetlerin yerleri, `verse_places`
+    için. Model dosyayı çağırmaya zorlanmaz, sayfa listeyi kendisi ekler. Yalnız Risale: tefsirlerin payı ≈2,5 sn
+    sürüyor, Risale'ninki 0,02. `covered`: dosyası zaten çağrılan âyetler."""
+    pages, seen = [], set(covered)
+    for name, args, _, error in calls:
+        if name != "find_ayah" or error or not (args or {}).get("ayah"):
+            continue
+        try:
+            sura, ayah = library._sura_number(str(args.get("sura") or "")), int(args["ayah"])
+            if (sura, ayah) in seen:
+                continue
+            seen.add((sura, ayah))
+            places = risale_part(library, str(sura), ayah)["_all_places"]
+            ref = library.ayahs(str(sura), ayah)["ayahs"][0]["ref"]
+        except (LookupError, TypeError, ValueError):
+            continue
+        if places:
+            pages.append({"risale": places, "tefsir": [], "ref": ref})
+    return pages
 
 
 def verse_places(page: dict | None, sources: list[dict], read: set[str]) -> str:
@@ -172,5 +198,6 @@ def verse_places(page: dict | None, sources: list[dict], read: set[str]) -> str:
                                           "this verse"), "kind": "passage", "rows": tefsir},
              {"lib": "risale", "title": L("Risale-i Nur'da, âyetin alıntılandığı yerler", "In the Risale-i Nur, the "
                                           "places quoting the verse"), "kind": "passage", "rows": risale}]
-    return yerler.file_block(L("Âyetin geçtiği yerler: ", "Places of the verse: ") + " · ".join(parts),
-                             L(PLACES_NOTE, PLACES_NOTE_EN), L("Âyetin geçtiği yer", "A place of the verse"), lists)
+    title = L("Âyetin geçtiği yerler", "Places of the verse") + (f" ({page['ref']})" if page.get("ref") else "") + ": "
+    return yerler.file_block(title + " · ".join(parts),
+                             L(PLACES_NOTE, PLACES_NOTE_EN) if tefsir else L(RISALE_NOTE, RISALE_NOTE_EN), L("Âyetin geçtiği yer", "A place of the verse"), lists)

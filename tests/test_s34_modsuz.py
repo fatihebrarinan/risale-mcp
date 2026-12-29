@@ -92,3 +92,35 @@ def test_lists_follow_the_called_tools(library, monkeypatch):
         return [e async for e in chat.ask([], "soru")]
     text = asyncio.run(go())[-1][1]["markdown"]
     assert text.index("ÂYET 7") < text.index("ÂYET 8") < text.index("SÖZ")
+
+
+def _places(library, calls, pages=None, settings=MODELESS):
+    chat = sohbet.Chat(library, None, settings=settings)
+    blocks = chat._file_places(sohbet.Tally(calls=calls, pages=pages or {}), [])
+    return [json.loads(b.split("\n")[1]) for b in blocks]
+
+
+@needs_db
+def test_page_lists_places_of_a_looked_up_verse(library):
+    """Model `find_ayah` ile yetindi (3:173, 131 cümle, cevapta dört yer): listeyi sayfa ekler."""
+    look = ("find_ayah", {"sura": "3", "ayah": 173}, "{}", False)
+    [one] = _places(library, [look, look])                             # aynı âyet tek liste
+    assert "3:173" in one["title"] and "Tefsir" not in one["title"] + one["note"]
+    assert [x["lib"] for x in one["lists"]] == ["risale"] and len(one["lists"][0]["rows"]) > 50
+    assert _places(library, [look], settings=sohbet.Settings(general=True)) == []       # modlu hâl değişmez
+    for call in (("find_ayah", {"sura": "3"}, "{}", False), ("find_ayah", {"sura": "yok", "ayah": 1}, "{}", False),
+                 ("find_ayah", {"sura": "3", "ayah": 173}, "hata", True), ("tefsir_find_ayah", look[1], "{}", False)):
+        assert _places(library, [call]) == []
+    assert _places(library, [look, ("verse_file", {"sura": "Âl-i İmrân", "ayah": 173}, "{}", False)]) == []
+    many = [("find_ayah", {"sura": "2", "ayah": n}, "{}", False) for n in (2, 3, 6, 7, 255)]
+    assert len(_places(library, many)) == sohbet.LOOKED_UP
+
+
+@needs_db
+def test_page_lists_places_of_a_looked_up_saying(library):
+    call = ("find_hadith", {"text": "إنما الأعمال بالنيات"}, "{}", False)
+    [one] = _places(library, [call, ("find_hadith", {"text": "انما الاعمال"}, "{}", False)])
+    assert [x["lib"] for x in one["lists"]] == ["risale"] and "ivayet" not in one["note"]
+    ids = [row["id"] for row in one["lists"][0]["rows"]]
+    reads = [("get_passage", {"id": i}, json.dumps({"sentences": [{"id": i}]}), False) for i in ids]
+    assert _places(library, [call, *reads]) == []                      # hepsi okunduysa liste yok

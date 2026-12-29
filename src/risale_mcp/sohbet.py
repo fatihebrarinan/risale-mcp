@@ -2971,20 +2971,8 @@ class Chat:
                 read = mentioned_fn(tally.calls, checked.sources, earlier)
                 if listing := yerler.block(tally.pages.get("survey", [None])[-1], tally.survey_libraries, read):
                     markdown += "\n\n" + listing
-            if "verse_file" in tally.pages:                     # S13.17: okunmayan yerler, âyet başına bir liste
-                from risale_mcp import ayet_dosyasi
-                done_reads = read_ids(tally.calls) | foreign_read_ids(tally.calls) | {
-                    _SENTENCE_PART.sub("", str((a or {}).get("section") or (a or {}).get("id") or "").split("..")[0])
-                    for n, a, _, e in tally.calls if not e and n in ("read_section", "get_passage")}
-                for page in tally.pages["verse_file"]:
-                    if rest := ayet_dosyasi.verse_places(page, checked.sources, done_reads):
-                        markdown += "\n\n" + rest
-            if "hadith_file" in tally.pages:                    # S15.1: okunmayan yerler, söz başına bir liste
-                from risale_mcp import hadis_dosyasi
-                done_reads = read_ids(tally.calls) | foreign_read_ids(tally.calls)
-                for page in tally.pages["hadith_file"]:
-                    if rest := hadis_dosyasi.hadith_places(page, checked.sources, done_reads):
-                        markdown += "\n\n" + rest
+            for block in await asyncio.to_thread(self._file_places, tally, checked.sources):
+                markdown += "\n\n" + block
             yield "done", {"markdown": markdown, "raw": raw, "sources": checked.sources, "mode": kip.id,
                            **({"auto": True} if auto else {}),
                            "libraries": list(chosen),
@@ -2996,6 +2984,32 @@ class Chat:
                            "usage": {"cost": round(tally.cost, 5), "tools": tally.tools, "rounds": tally.rounds},
                            "model": tally.model}
             return
+
+    def _file_places(self, tally: Tally, sources: list[dict]) -> list[str]:
+        """Cevabın altındaki kapalı yer listeleri: çağrılan âyet ve hadis dosyalarınınki (S13.17, S15.1); modsuz sohbette
+        (S34) dosya çağrılmadan Risale'de aranan âyet ve sözün yerleri de, okunmayan yer kaldıysa."""
+        from risale_mcp import ayet_dosyasi, hadis_dosyasi
+        done = read_ids(tally.calls) | foreign_read_ids(tally.calls)
+        verse_done = done | {
+            _SENTENCE_PART.sub("", str((a or {}).get("section") or (a or {}).get("id") or "").split("..")[0])
+            for n, a, _, e in tally.calls if not e and n in ("read_section", "get_passage")}
+        verses, sayings = tally.pages.get("verse_file", []), tally.pages.get("hadith_file", [])
+        out = [ayet_dosyasi.verse_places(p, sources, verse_done) for p in verses]
+        out += [hadis_dosyasi.hadith_places(p, sources, done) for p in sayings]
+        if self.settings.modeless:
+            covered = set()
+            for name, args, _, error in tally.calls:
+                if name == "verse_file" and not error:
+                    try:
+                        covered.add((self.library._sura_number(str(args.get("sura") or "")), int(args.get("ayah"))))
+                    except (LookupError, TypeError, ValueError):
+                        pass
+            found = [ayet_dosyasi.verse_places(p, sources, verse_done)
+                     for p in ayet_dosyasi.looked_up(self.library, tally.calls, covered)]
+            found += [hadis_dosyasi.hadith_places(p, sources, done) for p in hadis_dosyasi.looked_up(
+                self.library, tally.calls, {x["id"] for p in sayings for x in p.get("risale", [])})]
+            out += [x for x in found if _unread(x)][:LOOKED_UP]
+        return [x for x in out if x]
 
     async def _provisional(self, mark: str, drafted: str, chosen: tuple[str, ...]):
         """S23.3, S23.4: akışta tamamlanan işaretin geçici kaynağı: (kaynak, âyetler ya da None, dil); tanınmayan
@@ -3143,6 +3157,16 @@ class Chat:
                 tally.multi_rounds += 1
                 tally.parallel_gain += sum(durations) - max(durations)
             messages.append({"role": "user", "content": results})
+
+
+LOOKED_UP = 3               # S34: dosyası çağrılmadan aranan âyet ve sözlerden en çok bu kadarının yer listesi eklenir
+
+
+def _unread(block: str) -> bool:
+    """`:::yerler` bloğunda okunmamış yer kaldı mı (hepsi cevapta okunduysa liste bir şey eklemez)."""
+    if not block:
+        return False
+    return any(not row.get("read") for x in json.loads(block.split("\n")[1])["lists"] for row in x["rows"])
 
 
 OTHER_PLACES = 15           # konu taramasının sonundaki aday listesinde en çok yer (A5.3'ten beri modelin geçmişine)

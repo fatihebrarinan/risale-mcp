@@ -276,6 +276,25 @@ PLACES_NOTE_EN = ("The reports are candidates from the page's search; the order 
                   "A report close in meaning may be another saying. The places read in this conversation are marked.")
 
 
+RISALE_NOTE = "Sıra okumaya yardımdır, hüküm değildir. Bu konuşmada okunan yerler işaretli."
+RISALE_NOTE_EN = "The order is an aid to reading, not a judgement. The places read in this conversation are marked."
+
+
+def looked_up(library, calls: list, covered: set[str] = frozenset()) -> list[dict]:
+    """S34 (kullanıcının kararı, 2026-12-29): modelin Risale'de arattığı (`find_hadith`) sözlerin yerleri,
+    `hadith_places` için (`ayet_dosyasi.looked_up`'ın eşi). Aynı söz başka lafızla arandıysa tek liste. `covered`:
+    çağrılan hadis dosyasının yerleri."""
+    pages, seen = [], set(covered)
+    for name, args, _, error in calls:
+        if name != "find_hadith" or error:
+            continue
+        places = risale_part(library, str((args or {}).get("text") or ""), []).get("_all", [])
+        if {p["id"] for p in places} - seen:
+            seen |= {p["id"] for p in places}
+            pages.append({"reports": [], "risale": places})
+    return pages
+
+
 def hadith_places(page: dict | None, sources: list[dict], read: set[str]) -> str:
     """Cevaptan sonra, kapalı ek "Sözün geçtiği yerler" (2026-11-30, kullanıcının isteği: taramadaki gibi tıklanır,
     10'ar 10'ar): dosyadaki rivayetler, neden geldikleriyle, ve Risale'deki yerler (mekanik liste; sırası hüküm
@@ -315,4 +334,4 @@ def hadith_places(page: dict | None, sources: list[dict], read: set[str]) -> str
     if risale:
         parts.append(L(f"Risale-i Nur'da {len(risale)} yer", f"{len(risale)} places in the Risale-i Nur"))
     return yerler.file_block(L("Sözün geçtiği yerler: ", "Places of the saying: ") + " · ".join(parts),
-                             L(PLACES_NOTE, PLACES_NOTE_EN), L("Sözün geçtiği yer", "A place of the saying"), lists)
+                             L(PLACES_NOTE, PLACES_NOTE_EN) if reports else L(RISALE_NOTE, RISALE_NOTE_EN), L("Sözün geçtiği yer", "A place of the saying"), lists)
