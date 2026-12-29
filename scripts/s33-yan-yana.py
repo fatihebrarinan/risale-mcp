@@ -28,7 +28,8 @@ def _load(name: str):
 
 a7 = _load("a7-okuma")
 s12 = a7.s12
-STATES = {"hafif": "Bugünkü istem", "serbest": "Yeni istem", "niyet": "Niyet eklenmiş istem"}
+STATES = {"hafif": "Bugünkü istem", "serbest": "Yeni istem", "niyet": "Niyet eklenmiş istem",
+          "modlu": "Bugünkü hâl (modlu)", "modsuz": "Yeni hâl (modsuz)"}     # S34: koşunun `modsuz` alanı
 CSS = """
 main{max-width:1200px}h3.model{margin:26px 0 8px;font-size:1.05rem}.cols{--n:2}.vote textarea{min-height:3.2em}
 body:not(.acik) .ad{display:none}.ad{font-size:.85rem;color:var(--mut)}.ad strong{color:var(--acc)}.ad ul{margin:4px 0;padding-left:18px}
@@ -63,6 +64,7 @@ def main() -> None:
     ap.add_argument("bulgular", type=Path)
     ap.add_argument("runs", nargs="+", type=Path)
     ap.add_argument("--cikti", type=Path, required=True)
+    ap.add_argument("--baslik", default="İki istem yan yana")
     ap.add_argument("--gonder", action="store_true")
     args = ap.parse_args()
     questions = json.loads(args.set.read_text(encoding="utf-8"))["questions"]
@@ -70,7 +72,8 @@ def main() -> None:
     runs: dict[str, dict[str, Path]] = {}
     for run in args.runs:
         meta = json.loads((run / "model.json").read_text(encoding="utf-8"))
-        runs.setdefault(split_model(meta["model"])[0], {})[meta["talimat"]] = run
+        runs.setdefault(split_model(meta["model"])[0], {})[
+            ("modsuz" if meta["modsuz"] else "modlu") if "modsuz" in meta else meta["talimat"]] = run
     pairs = len(questions) * len(runs)
     flips = [i % 2 == 0 for i in range(pairs)]
     random.Random(args.cikti.stem).shuffle(flips)
@@ -99,15 +102,15 @@ def main() -> None:
                             f'<div class=ans>{site.markdown(s12.tidy(blocks(text)))}</div></div>')
             parts.append(f'<h3 class=model>{html.escape(label)}</h3><div class=cols>{"".join(cols)}</div>'
                          f'<div class=vote data-q="{html.escape(key)}"><span>Hangisi daha iyi?</span><button data-v=A>A</button><button data-v=B>B</button>'
-                         f'<button data-v=esit>eşit</button><textarea placeholder="Not: yeni bir şey söylüyor mu, zorlama duran yer var mı?"></textarea></div>')
+                         f'<button data-v=esit>eşit</button><textarea placeholder="Not (isteğe bağlı)"></textarea></div>')
         sections.append(f'<section class=q id="{q["id"]}"><p class=qtext><strong>{html.escape(q["question"])}</strong></p>{"".join(parts)}</section>')
     if unknown := set(findings) - used:
         raise SystemExit(f"bulgular hiçbir cevaba uymuyor: {sorted(unknown)}")
     args.cikti.parent.mkdir(parents=True, exist_ok=True)
     args.cikti.write_text(f"""<!doctype html><html lang="tr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
-<title>S33 · İki istem</title><style>{s12.CSS}{CSS}</style></head><body><main>
-<h1>İki istem yan yana</h1><p class=lead>{len(questions)} soru, {len(runs)} model. Her çiftte aynı modelin iki cevabı var, istemleri farklı.
+<title>{html.escape(args.baslik)}</title><style>{s12.CSS}{CSS}</style></head><body><main>
+<h1>{html.escape(args.baslik)}</h1><p class=lead>{len(questions)} soru, {len(runs)} model. Her çiftte aynı modelin iki cevabı var.
 Yerleri karışık. Önce okuyup seçin, sonra "Adları göster" ile hangisinin hangisi olduğuna ve kaynak denetiminin bulgularına bakın.</p>
 <div class=bar><span id=tally></span><button id=goster>Adları göster</button><button id=kopyala>Sonucu kopyala</button></div>
 <textarea id=sonuc hidden style="width:100%;height:10em"></textarea>{"".join(sections)}
