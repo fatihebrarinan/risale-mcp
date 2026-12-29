@@ -350,10 +350,12 @@ OPEN_WHEN = {
                "treated, or wants all its places: one search finds only some of them. Not for a question one good "
                "passage answers, nor for finding a word inside a passage. "),
     "verse_file": ("Call it first when the reader asks what a verse means, how the commentators or the Risale-i Nur "
-                   "read it, or where it is treated. Not when the verse only says where the reader is (\"I am at the "
+                   "read it, or where it occurs or is treated, in the Risale-i Nur alone too: it counts and lists all "
+                   "the places, a search shows only the first ones. Not when the verse only says where the reader is (\"I am at the "
                    "part on Bakara 7 in this book\"): then read that passage itself. "),
     "hadith_file": ("Call it first when the reader asks about a saying as a hadith: whether it is one, its source, its "
-                    "books, its grade or its wording. Not for a question that only needs a report as support. "),
+                    "books, its grade or its wording, or where the Risale-i Nur uses it: the file lists all the places it "
+                    "finds. Not for a question that only needs a report as support. "),
 }
 OPEN_USE = {
     "survey": ("Read the central candidates before you rely on them; a word match alone is not a treatment, and a "

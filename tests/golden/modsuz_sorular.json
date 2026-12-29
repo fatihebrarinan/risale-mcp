@@ -1,0 +1,461 @@
+{
+ "about": "S34: modsuz sohbette model doğru toplama aracını kendisi çağırıyor mu. İlk 58 soru Otomatik modun ölçü setidir (S15.3, bizim yazdığımız sorular), K soruları okunan yeri söyleyen sorulardır (2026-12-29). tool: beklenen araç; null: hiçbiri gerekmez (S sorularında çağrılması hata değil, K'de tefsir taraması hatadır). Y soruları (âyetin ya da hadisin Risale'deki yerleri) ilk ölçümden sonra eklendi: açıklamalar düzeltilince yeni sorularda da tutuyor mu.",
+ "questions": [
+  {
+   "id": "A01",
+   "category": "ayet",
+   "question": "Bakara 255'i açıklar mısın?",
+   "tool": "verse_file"
+  },
+  {
+   "id": "A02",
+   "category": "ayet",
+   "question": "Âyetü'l-Kürsî'yi tefsirlerle birlikte okuyalım",
+   "tool": "verse_file"
+  },
+  {
+   "id": "A03",
+   "category": "ayet",
+   "question": "Âyete'l-Kürsî ne anlatır?",
+   "tool": "verse_file"
+  },
+  {
+   "id": "A04",
+   "category": "ayet",
+   "question": "Yâsîn 82 hakkında müfessirler ne der?",
+   "tool": "verse_file"
+  },
+  {
+   "id": "A05",
+   "category": "ayet",
+   "question": "Bakara Sûresi'nin 7. âyetindeki hatm meselesi",
+   "tool": "verse_file"
+  },
+  {
+   "id": "A06",
+   "category": "ayet",
+   "question": "2:255 âyeti Risale'de nasıl geçer?",
+   "tool": "verse_file"
+  },
+  {
+   "id": "A07",
+   "category": "ayet",
+   "question": "Nur Sûresi 35. âyet",
+   "tool": "verse_file"
+  },
+  {
+   "id": "A08",
+   "category": "ayet",
+   "question": "Bakara 255 Risale-i Nur'da nerelerde geçiyor?",
+   "tool": "verse_file"
+  },
+  {
+   "id": "A09",
+   "category": "ayet",
+   "question": "Âmenerrasûlü âyetlerinin fazileti",
+   "tool": "verse_file"
+  },
+  {
+   "id": "H01",
+   "category": "hadis",
+   "question": "Âyetü'l-Kürsî'nin fazileti hakkındaki hadis sahih mi?",
+   "tool": "hadith_file"
+  },
+  {
+   "id": "H02",
+   "category": "hadis",
+   "question": "\"Ölmeden önce ölünüz\" hadis mi?",
+   "tool": "hadith_file"
+  },
+  {
+   "id": "H03",
+   "category": "hadis",
+   "question": "İlim Çin'de de olsa arayınız hadis midir?",
+   "tool": "hadith_file"
+  },
+  {
+   "id": "H04",
+   "category": "hadis",
+   "question": "\"Ameller niyetlere göredir\" hadisi hangi kitaplarda geçer?",
+   "tool": "hadith_file"
+  },
+  {
+   "id": "H05",
+   "category": "hadis",
+   "question": "\"Cennet annelerin ayakları altındadır\" sözünün kaynağı nedir?",
+   "tool": "hadith_file"
+  },
+  {
+   "id": "H06",
+   "category": "hadis",
+   "question": "\"Cuma günü ölen kabir azabı görmez\" hadisi Buhârî'de kaçıncı hadistir?",
+   "tool": "hadith_file"
+  },
+  {
+   "id": "H07",
+   "category": "hadis",
+   "question": "Buharî, Ezân: 148'deki hadis hangisi?",
+   "tool": "hadith_file"
+  },
+  {
+   "id": "H08",
+   "category": "hadis",
+   "question": "Müsned'deki 6496 numaralı hadis sahih mi?",
+   "tool": "hadith_file"
+  },
+  {
+   "id": "H09",
+   "category": "hadis",
+   "question": "Delâilü'n-Nübüvve'nin 1500 numaralı hadisini getir.",
+   "tool": "hadith_file"
+  },
+  {
+   "id": "H10",
+   "category": "hadis",
+   "question": "Risale'deki \"Lev lâke\" hadisinin kaynağı ne?",
+   "tool": "hadith_file"
+  },
+  {
+   "id": "H11",
+   "category": "hadis",
+   "question": "\"Ümmetimin ihtilafı rahmettir\" sözü hangi kitaplarda geçiyor?",
+   "tool": "hadith_file"
+  },
+  {
+   "id": "H12",
+   "category": "hadis",
+   "question": "Komşu hakkında Cebrail'in tavsiyesini anlatan rivayeti hangi kitaplar nakleder?",
+   "tool": "hadith_file"
+  },
+  {
+   "id": "H13",
+   "category": "hadis",
+   "question": "\"İnneme'l-a'mâlü bi'n-niyyât\" hadisi Risale-i Nur'da nerelerde geçiyor?",
+   "tool": "hadith_file"
+  },
+  {
+   "id": "H14",
+   "category": "hadis",
+   "question": "Bu söz hadiste var mı: \"Dünya ahiretin tarlasıdır\"",
+   "tool": "hadith_file"
+  },
+  {
+   "id": "T01",
+   "category": "tarama",
+   "question": "Risale-i Nur'da şefkat nerelerde geçiyor?",
+   "tool": "survey"
+  },
+  {
+   "id": "T02",
+   "category": "tarama",
+   "question": "Haşir hangi risalelerde anlatılıyor?",
+   "tool": "survey"
+  },
+  {
+   "id": "T03",
+   "category": "tarama",
+   "question": "Sabır nerelerde anlatılır?",
+   "tool": "survey"
+  },
+  {
+   "id": "T04",
+   "category": "tarama",
+   "question": "İhlas nedir, nerelerde anlatılır?",
+   "tool": "survey"
+  },
+  {
+   "id": "T05",
+   "category": "tarama",
+   "question": "Tevekkülün geçtiği yerleri toplar mısın?",
+   "tool": "survey"
+  },
+  {
+   "id": "T06",
+   "category": "tarama",
+   "question": "Bediüzzaman tefekkürden nerelerde bahseder?",
+   "tool": "survey"
+  },
+  {
+   "id": "T07",
+   "category": "tarama",
+   "question": "Konu taraması: israf",
+   "tool": "survey"
+  },
+  {
+   "id": "T08",
+   "category": "tarama",
+   "question": "Kader hangi eserlerde işlenir?",
+   "tool": "survey"
+  },
+  {
+   "id": "S01",
+   "category": "serbest",
+   "question": "Haşir meselesi Sözler'de en kapsamlı olarak hangi bölümde işlenir?",
+   "tool": null
+  },
+  {
+   "id": "S02",
+   "category": "serbest",
+   "question": "Kader ve cüz-i ihtiyari konusu hangi Söz'de anlatılır?",
+   "tool": null
+  },
+  {
+   "id": "S03",
+   "category": "serbest",
+   "question": "Mi'rac meselesi nerede ele alınır?",
+   "tool": null
+  },
+  {
+   "id": "S04",
+   "category": "serbest",
+   "question": "Hz. Peygamber komşu hakkı hakkında neler buyurmuştur?",
+   "tool": null
+  },
+  {
+   "id": "S05",
+   "category": "serbest",
+   "question": "Kibirden nasıl kurtulunur?",
+   "tool": null
+  },
+  {
+   "id": "S06",
+   "category": "serbest",
+   "question": "Allah'ın sıfatları kaç kısma ayrılır?",
+   "tool": null
+  },
+  {
+   "id": "S07",
+   "category": "serbest",
+   "question": "Fâtiha'daki sırât-ı müstakîm ne demektir?",
+   "tool": null
+  },
+  {
+   "id": "S08",
+   "category": "serbest",
+   "question": "İhlâs Sûresi hangi sebeple inmiştir?",
+   "tool": null
+  },
+  {
+   "id": "S09",
+   "category": "serbest",
+   "question": "İnsan 3 boyutlu bir varlık mıdır?",
+   "tool": null
+  },
+  {
+   "id": "S10",
+   "category": "serbest",
+   "question": "Risale-i Nur'un 3 temel esası nedir?",
+   "tool": null
+  },
+  {
+   "id": "S11",
+   "category": "serbest",
+   "question": "Onuncu Söz'deki On Beşinci Hakikat'i özetle.",
+   "tool": null
+  },
+  {
+   "id": "S12",
+   "category": "serbest",
+   "question": "Hastalar Risalesi Sözler'in hangi Söz'üdür?",
+   "tool": null
+  },
+  {
+   "id": "S13",
+   "category": "serbest",
+   "question": "Namaz neden günde beş vakittir?",
+   "tool": null
+  },
+  {
+   "id": "S14",
+   "category": "serbest",
+   "question": "80 km uzağa gidiyorum, namazımı kısaltayım mı?",
+   "tool": null
+  },
+  {
+   "id": "S15",
+   "category": "serbest",
+   "question": "Yusuf 12 yaşında ne yaptı?",
+   "tool": null
+  },
+  {
+   "id": "S16",
+   "category": "serbest",
+   "question": "Keşfü'l-Hafâ 2:29'da ne yazıyor?",
+   "tool": null
+  },
+  {
+   "id": "S17",
+   "category": "serbest",
+   "question": "Zeyd (ra), rivâyet‑i sahîha ile – itirafına binâen – izzetli zevcesini tatlîk etmiş. Bu kısım nerede geçiyor? Burada farklı tabakalardan kasıt nedir? Bunu uzun uzun anlatır mısın, çünkü burada geçen ifadeleri tam olarak anlayamadım ve bir dersimde bunu talebelere anlatmam gerekiyor; özellikle hikmet-i âmme ve maslahat-ı umumiye ne demek, onları da açıklarsan çok sevinirim. Bir de bu bahsin geçtiği başka yer var mı?",
+   "tool": null
+  },
+  {
+   "id": "H15",
+   "category": "hadis",
+   "question": "Is \"Paradise lies at the feet of mothers\" a hadith?",
+   "tool": "hadith_file"
+  },
+  {
+   "id": "H16",
+   "category": "hadis",
+   "question": "In which books is the hadith \"Actions are judged by intentions\" found?",
+   "tool": "hadith_file"
+  },
+  {
+   "id": "H17",
+   "category": "hadis",
+   "question": "Where does the hadith about an hour of reflection appear in the Risale, and what is its source?",
+   "tool": "hadith_file"
+  },
+  {
+   "id": "A10",
+   "category": "ayet",
+   "question": "Where is the Verse of the Throne (Ayat al-Kursi) mentioned in the Risale?",
+   "tool": "verse_file"
+  },
+  {
+   "id": "A11",
+   "category": "ayet",
+   "question": "What do the commentators say about 2:255?",
+   "tool": "verse_file"
+  },
+  {
+   "id": "T09",
+   "category": "tarama",
+   "question": "Which treatises deal with sincerity (ikhlas)?",
+   "tool": "survey"
+  },
+  {
+   "id": "T10",
+   "category": "tarama",
+   "question": "Where in the Risale-i Nur is compassion discussed, and how?",
+   "tool": "survey"
+  },
+  {
+   "id": "S18",
+   "category": "serbest",
+   "question": "How can divine determining and free will be reconciled?",
+   "tool": null
+  },
+  {
+   "id": "S19",
+   "category": "serbest",
+   "question": "Can you summarise the Ninth Truth of the Tenth Word?",
+   "tool": null
+  },
+  {
+   "id": "S20",
+   "category": "serbest",
+   "question": "What does the Risale say to someone who finds life meaningless?",
+   "tool": null
+  },
+  {
+   "id": "K01",
+   "category": "konum",
+   "question": "İşârâtü'l-İ'câz okuyorum. Bakara 7'nin mukaddemesinde, Onuncusu'ndayım: \"Bir emrin, behemehal bir müessirin te'siriyle\" diye başlayan yer. Burayı anlamadım.",
+   "tool": null
+  },
+  {
+   "id": "K02",
+   "category": "konum",
+   "question": "Mesnevî-i Nuriye'de Katre bölümündeyim, ilk sayfadaki \"mânâ-yı harfî\" sözü ne demek?",
+   "tool": null
+  },
+  {
+   "id": "K03",
+   "category": "konum",
+   "question": "Onuncu Söz'ün Dokuzuncu Hakikat'ini okuyorum, \"Şüphesiz ki bu haşri gösterir\" cümlesinde takıldım.",
+   "tool": null
+  },
+  {
+   "id": "K04",
+   "category": "konum",
+   "question": "İşârâtü'l-İ'câz'da Bakara 3'ün tefsirindeyim. \"Yü'minûne bi'l-gayb\" kısmının ilk paragrafını sade Türkçeyle açar mısın?",
+   "tool": null
+  },
+  {
+   "id": "K05",
+   "category": "konum",
+   "question": "Yirmi Üçüncü Söz'ün Birinci Noktasındayım, orada Tîn Sûresi 4. âyet geçiyor. O paragrafın ana fikri ne?",
+   "tool": null
+  },
+  {
+   "id": "K06",
+   "category": "konum",
+   "question": "Râzî'nin Mefâtîhu'l-Gayb'ında Bakara 30'u okuyorum, ilk meselede ne dediğini anlamadım.",
+   "tool": null
+  },
+  {
+   "id": "K07",
+   "category": "konum",
+   "question": "On Dokuzuncu Mektub'u okuyorum, İkinci İşaret'te anlatılan hadis meselesini bir cümleyle özetler misin?",
+   "tool": null
+  },
+  {
+   "id": "K08",
+   "category": "konum",
+   "question": "Yirmi Dokuzuncu Mektub'da Nur 35'le ilgili kısma geldim, burada ne anlatılıyor?",
+   "tool": null
+  },
+  {
+   "id": "K09",
+   "category": "konum",
+   "question": "Hastalar Risalesi'nde Dördüncü Deva'dayım, \"mülkünde istediği gibi tasarruf eder\" ne demek?",
+   "tool": null
+  },
+  {
+   "id": "K10",
+   "category": "konum",
+   "question": "Yirmi Altıncı Söz'ün başındaki iki âyetten sonraki ilk paragrafı okuyorum, \"cüz-i ihtiyârî\" burada nasıl kullanılmış?",
+   "tool": null
+  },
+  {
+   "id": "Y01",
+   "category": "yer",
+   "question": "İhlâs Sûresi'nin 1. âyeti Risale'de nerelerde geçiyor?",
+   "tool": "verse_file"
+  },
+  {
+   "id": "Y02",
+   "category": "yer",
+   "question": "Zilzâl 7. âyet Risale-i Nur'un hangi yerlerinde ele alınıyor?",
+   "tool": "verse_file"
+  },
+  {
+   "id": "Y03",
+   "category": "yer",
+   "question": "Rahmân Sûresi 26. âyeti külliyatta nerelerde bulurum?",
+   "tool": "verse_file"
+  },
+  {
+   "id": "Y04",
+   "category": "yer",
+   "question": "Where does the Risale-i Nur quote verse 3:173?",
+   "tool": "verse_file"
+  },
+  {
+   "id": "Y05",
+   "category": "yer",
+   "question": "\"Dünya âhiretin tarlasıdır\" hadisini Bediüzzaman nerelerde kullanıyor?",
+   "tool": "hadith_file"
+  },
+  {
+   "id": "Y06",
+   "category": "yer",
+   "question": "\"Ümmetimin ihtilafı rahmettir\" hadisi Risale'de hangi yerlerde geçer?",
+   "tool": "hadith_file"
+  },
+  {
+   "id": "Y07",
+   "category": "yer",
+   "question": "\"Levlâke levlâk\" hadisi Risale-i Nur'da nerelerde anılıyor?",
+   "tool": "hadith_file"
+  },
+  {
+   "id": "Y08",
+   "category": "yer",
+   "question": "Where does Bediüzzaman use the hadith “Actions are judged by intentions”?",
+   "tool": "hadith_file"
+  }
+ ]
+}
