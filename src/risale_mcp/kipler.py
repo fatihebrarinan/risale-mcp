@@ -16,6 +16,7 @@ taraması `dosya.py` (Risale'yi anan soruda yalnız Risale, `yonlendirici.mentio
 tek liste "Konunun geçtiği yerler" `yerler.py`.
 """
 
+import re
 from dataclasses import dataclass, field
 
 
@@ -338,6 +339,53 @@ SEARCH_ALL_TOOL = {
 }
 LOCAL_TOOLS = {"survey": SURVEY_TOOL, "verse_file": VERSE_TOOL, "hadith_file": HADITH_TOOL,
                "search_all": SEARCH_ALL_TOOL}
+
+
+# S34 (kullanıcının kararı, 2026-12-29): modsuz sohbet. Kip seçilmez, cevabın tarifi yoktur: üç toplama aracı her soruda
+# (devam sorusunda da) modelin elindedir, ne zaman gerektiğini açıklamasından anlar, çağırmak zorunlu değildir. Kaynağa
+# bağlılığın kipe özgü kuralları (hüküm yok, anlamca yakın rivayet, tefsirin seçimi, talebe imzası) sonucun `use`
+# alanındadır: yalnız araç çağrılınca okunur, cevabın biçimine karışmaz.
+OPEN_WHEN = {
+    "survey": ("Call it first when the reader asks where, in which works or treatises, or how widely a topic is "
+               "treated, or wants all its places: one search finds only some of them. Not for a question one good "
+               "passage answers, nor for finding a word inside a passage. "),
+    "verse_file": ("Call it first when the reader asks what a verse means, how the commentators or the Risale-i Nur "
+                   "read it, or where it is treated. Not when the verse only says where the reader is (\"I am at the "
+                   "part on Bakara 7 in this book\"): then read that passage itself. "),
+    "hadith_file": ("Call it first when the reader asks about a saying as a hadith: whether it is one, its source, its "
+                    "books, its grade or its wording. Not for a question that only needs a report as support. "),
+}
+OPEN_USE = {
+    "survey": ("Read the central candidates before you rely on them; a word match alone is not a treatment, and a "
+               "candidate signed by a student is that student's letter. Say what each place you name says; name only "
+               "places you read. The page adds the full list of candidates itself."),
+    "verse_file": ("Read what the question needs (tefsir_read_section with max_words about 1200, risale_read_section or "
+                   "risale_get_passage), not everything listed. Choose tafsirs by read_first, never by fame, unless "
+                   "the reader names one; give each work apart, in the order listed (the order of their authors' "
+                   "death). A Risale-i Nur passage tied to the verse is never called a tafsir of it, and the kinds of "
+                   "ties are this file's labels, not words for the reader. The page adds the list of places itself."),
+    "hadith_file": ("Read the reports you use with hadis_get_hadith. A report that came only by meaning is this saying "
+                    "only if its words show it: say so when you use one. Give the scholars' layers with the scholar's "
+                    "name and the book's warning in your own words. Never weigh the reports against each other (\"the "
+                    "real source\", \"the safest\"). Read a Risale-i Nur place before quoting it. The page adds the "
+                    "list of reports itself."),
+}
+RISALE_ONLY_ARG = {"type": "boolean", "description": ("True if the reader asks only about the Risale-i Nur or "
+                                                      "Bediüzzaman: the other libraries are left out.")}
+
+
+def open_tools(chosen: tuple[str, ...] = ()) -> list[dict]:
+    """Modsuz sohbette her soruda açık toplama araçları; âyet dosyası Tefsir, hadis dosyası Hadis açıksa."""
+    names = ["survey", *(["verse_file"] if "tefsir" in chosen else []), *(["hadith_file"] if "hadis" in chosen else [])]
+    out = []
+    for name in names:
+        tool = LOCAL_TOOLS[name]
+        description = OPEN_WHEN[name] + re.sub(r" Call it once at the start of [^.]*\.$", "", tool["description"])
+        schema = tool["input_schema"]
+        if name == "survey" and chosen:
+            schema = {**schema, "properties": {**schema["properties"], "risale_only": RISALE_ONLY_ARG}}
+        out.append({**tool, "description": description, "input_schema": schema})
+    return out
 
 
 def text(kip: Kip, general: bool = False, light: bool = False, free: bool = False) -> str:
