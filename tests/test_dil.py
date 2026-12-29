@@ -133,25 +133,21 @@ def test_account_pages_and_code_mail_in_english(tmp_path):
 
 def test_chat_page_in_english():
     import html as _html
-    from risale_mcp import kipler, sohbet
+    from risale_mcp import sohbet
     token = dil.LANG.set("en")
     try:
         libs = [{"id": "tefsir", "title": "Tafsir", "hint": "x"}]
         for general in (False, True):
             page = sohbet.page(Config(), "", libs, general=general, guest=True)
             assert '<html lang="en">' in page and "⟦" not in page
-            shown = re.sub(r'"base": "[^"]*"', "", _html.unescape(page))     # kipin iç anahtarı (Türkçe kalır)
+            shown = _html.unescape(page)
             assert not turkish_words(shown), turkish_words(shown)
             exists = (sohbet.ASSETS / sohbet._example_file(general)).exists()   # yoksa rehber ve örnek gizli
             assert f'data-ornek="{int(exists)}"' in page
             if exists:
                 assert 'data-ornek-baslik="How does a person strengthen their faith?"' in page
-        titles = {k["id"]: k for k in kipler.public(True)}
-        assert titles["tarama"]["title"] == "Topic survey" and titles["tarama"]["base"] == "Konu taraması"
-        assert titles["ayet"]["answered"] == "Answered as a verse study"
     finally:
         dil.LANG.reset(token)
-    assert kipler.public(True)[0]["title"] == "Otomatik"
 
 
 def test_server_texts_follow_page_language():

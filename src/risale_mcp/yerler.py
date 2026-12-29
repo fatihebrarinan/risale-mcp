@@ -9,7 +9,7 @@ yarayan "buradan okumaya devam"dır, çıplak sayı değil.
   söyler ("34 cümlede kelime", "anlamca yakın"). Bu cevapta ya da konuşmada okunan ve anılan yer listeden düşmez,
   `read` işaretiyle kalır.
 - **Kütüphaneler:** açık öbür kütüphaneler önce (tefsirde âyetler, hadiste rivayetler, klasikte bölümler; bütün
-  veriden, `tarama_kutuphaneler`), sonra Risale-i Nur. "Risale-i Nur'dan" modunda yalnız Risale.
+  veriden, `tarama_kutuphaneler`), sonra Risale-i Nur. "Yalnız Risale-i Nur" seçiminde yalnız Risale.
 - **Biçim:** cevabın markdown'ında `:::yerler` ile `:::` arasında tek satır JSON (`block`); sayfa 10'ar 10'ar gösterir.
   Modelin geçmişine giden kısa liste (`sohbet.other_places`) ayrıdır.
 - **Konkordans** (`concordance`): okuyucu bir satıra dokununca o yerde kelimelerin geçtiği cümleler (en çok

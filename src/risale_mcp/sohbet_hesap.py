@@ -284,9 +284,9 @@ ADDED_COLUMNS = {"usage": {**{c: "INTEGER" for c in ("fixed", "dropped", "leaks"
                  "sessions": {"app": "INTEGER NOT NULL DEFAULT 0"},
                  # S13.3: cevabın adımları ("… okunuyor"), JSON; S13.4 (c): çağrılan araçlar (sonraki soruda modele), JSON
                  "turns": {"steps": "TEXT", "reads": "TEXT",
-                           "mode": "TEXT",           # S13.12: turun kipi (serbest, tarama…)
+                           "mode": "TEXT",           # turun kapsamı: serbest, risale (S34 öncesinde kip: tarama, ayet, hadis)
                            "libraries": "TEXT",      # S13.17: turda açık öbür kütüphaneler, JSON
-                           "auto": "INTEGER",        # S15.3: kipi Otomatik mod seçti (cevabın başındaki not)
+                           "auto": "INTEGER",        # S34'e kadar: kipi Otomatik seçti; artık yazılmaz, okunmaz
                            "model": "TEXT",          # D17.6: okuyucunun seçtiği model (seçmediyse boş)
                            # S32: bu cevabın geri bildirimi (`feedback` satırının rowid'i): seçim ve not sonradan da
                            # değişir. Konuşma silinince bağ da gider, geri bildirimin satırı konuşmayı bilmez
@@ -1185,13 +1185,13 @@ OFFLINE = """⟦<h1>Bağlantı yok</h1>
 # S14.5: Hakkında'da genel sayfanın cevabı nasıl kurduğu (yalnız `SOHBET_GENEL` açıkken)
 HOW_GENERAL = ("<h2>Cevap nasıl kurulur?</h2>\n<p>Önce soruyla ilgili âyet ve hadis, sonra onları açıklayan eserler gelir. "
                "Her eserin sözü kendi sahibine aittir, birbirine karıştırılmaz. Cevabı yalnız Risale-i Nur'dan almak "
-               "isterseniz soru kutusunun üstündeki menüden “Risale-i Nur'dan” modunu seçin.</p>\n\n")
+               "isterseniz soru kutusundaki kütüphane düğmesinden “Yalnız Risale-i Nur”u seçin.</p>\n\n")
 
 
 HOW_GENERAL_EN = ("<h2>How is an answer built?</h2>\n<p>First come the verses and hadiths on the question, then the works "
                   "that explain them. Each work's words belong to its own author and are not mixed with another's. If "
-                  "you want the answer from the Risale-i Nur alone, choose the “From the Risale-i Nur” mode in the "
-                  "menu above the question box.</p>\n\n")
+                  "you want the answer from the Risale-i Nur alone, choose “Risale-i Nur only” with the library "
+                  "button in the question box.</p>\n\n")
 
 
 def general_page() -> bool:

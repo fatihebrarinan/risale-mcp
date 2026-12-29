@@ -1,4 +1,4 @@
-"""S13.17 (3): sohbetin âyet çalışması kipinin dosyası (`verse_file`). Konu taramasının (`dosya.py`) kalıbı: dosyayı
+"""S13.17 (3): sohbetin âyet dosyası (`verse_file`, S34'ten beri her soruda modelin elinde). Konu taramasının (`dosya.py`) kalıbı: dosyayı
 sunucu mekanik olarak kurar, model okuyacağını seçer, cevapta anılmayanları sunucu ekler.
 
 Kullanıcının kararları (2026-11-26):

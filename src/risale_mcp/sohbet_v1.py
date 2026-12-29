@@ -296,7 +296,7 @@ def routes(chat, store, config, handlers: dict, codes) -> list:
     from starlette.requests import Request
     from starlette.responses import JSONResponse, Response, StreamingResponse
     from starlette.routing import Route
-    from risale_mcp import kipler, sohbet
+    from risale_mcp import sohbet
 
     base = f"{config.prefix}api/v1/"
     headers = {"Cache-Control": "no-store"}
@@ -541,7 +541,7 @@ def routes(chat, store, config, handlers: dict, codes) -> list:
         body = await body_of(request)
         libraries = body.get("libraries")
         inner = {"question": text_of(body, "question", sohbet.MAX_QUESTION + 1),
-                 "mode": body.get("mode") if isinstance(body.get("mode"), str) else kipler.AUTO,
+                 "mode": body.get("mode") if isinstance(body.get("mode"), str) else sohbet.FREE,
                  "libraries": libraries if isinstance(libraries, list) else list(chat.libraries.available()),
                  "length": sohbet.DETAILED if body.get("length") == "detailed" else None}
         if isinstance(body.get("conversation"), str):

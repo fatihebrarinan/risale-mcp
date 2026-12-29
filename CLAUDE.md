@@ -283,7 +283,7 @@ Her alt sistemin işleyişi, ayarları ve kuralları belirtilen modülün başı
 | Hadis kütüphanesi | `hadis_db.py`, `hadis_library.py`, `hadis_kutub.py`, `hadis_openiti.py`, `rivayet_kunye.py` |
 | Klasik eserler (hüküm ve tercih yok, kişiye özel soruda müftüye) | `catalog/klasik.py`, `books/klasik_*.py` |
 | Lügat | `lugat.py` |
-| Sohbet (`chat.`) | `sohbet.py`, `sohbet_hesap.py`, `kipler.py`, `kutuphaneler.py`, `saglayici.py`, `sohbet_assets/sohbet.js` |
+| Sohbet (`chat.`) | `sohbet.py`, `sohbet_hesap.py`, `toplama.py`, `kutuphaneler.py`, `saglayici.py`, `sohbet_assets/sohbet.js` |
 | Telefon uygulaması | `uygulama/`, `sohbet_v1.py`, `bloklar.py`, `docs/s30-uygulama-plani.md` |
 | Okuma platformu ve masa (`read.`, `lab.`; açık, yeni iş almıyor) | `scripts/` altında `oku-veri.py`, `oku-app.html`, `masa-giris.py`; `src/risale_mcp/` altında `site_auth.py`, `masa.py` |
 | Taslak hattı (donduruldu) | `scripts/taslak/README.md`, `docs/d1/`, `data/d1` |

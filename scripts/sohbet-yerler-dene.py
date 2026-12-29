@@ -7,7 +7,7 @@ Yerel sunucu açık olmalı, genel sayfa ve öbür kütüphaneler süreç içind
 
 `<blok.md>`: bir taramanın cevabı (`:::yerler` bloğuyla; `yerler.block`). Deneme hesabına (`deneme@example.com`) bu
 cevapla bir konuşma kurar, açar ve dener: ekin başlığı, ilk 10 satır, "10 yer daha göster", tefsir satırında âyet,
-işaretli kelimeler ve "Bu âyeti incele" (soru kutusu ve mod), Risale satırında konkordans, hadis satırında rivayet.
+işaretli kelimeler ve "Bu âyeti incele" (soru kutusu), Risale satırında konkordans, hadis satırında rivayet.
 Ekran görüntüleri `data/interim/sohbet/yerler/`.
 """
 import argparse
@@ -80,9 +80,6 @@ async def run(url: str, block: Path) -> None:
         value = await page.locator("#soru").input_value() if await page.locator("#soru").count() else \
             await page.locator("textarea").first.input_value()
         check(f"soru kutusu dolar ({value})", value.endswith("âyetini incele"))
-        mode = await page.locator("#kip-dugme, .kip-dugme").first.inner_text() if \
-            await page.locator("#kip-dugme, .kip-dugme").count() else ""
-        check(f"mod Âyet çalışması ({mode.strip()})", "Âyet" in mode)
 
         # Risale: konkordans
         sections = ek.locator("section.yer-liste")

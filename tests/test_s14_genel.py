@@ -1,8 +1,8 @@
-"""S14.4: genel sayfanın talimatı, "Risale-i Nur'dan" kipi ve iki düzeltme (öneksiz yabancı kimlik, başlık gibi söz)."""
+"""S14.4: genel sayfanın talimatı, "Yalnız Risale-i Nur" seçimi ve iki düzeltme (öneksiz yabancı kimlik, başlık gibi söz)."""
 import sqlite3
 from types import SimpleNamespace
 
-from risale_mcp import kipler, kutuphaneler, sohbet
+from risale_mcp import kutuphaneler, sohbet
 
 
 def test_legacy_instructions_untouched_and_general_differs():
@@ -12,12 +12,6 @@ def test_legacy_instructions_untouched_and_general_differs():
     assert "law books of the schools" in new and "only from the Risale-i Nur." not in new
     assert old.split("Rules:")[1].split("Layers that")[0] == new.split("Rules:")[1]   # kaynağa bağlılık kuralları aynı
     assert "Layers that are not the author's words" in old and "Layers that" not in new    # S19.6: genelde kütüphanede
-
-
-def test_risale_mode_hidden_unless_general():
-    assert "risale" not in [k["id"] for k in kipler.public()]
-    assert "risale" in [k["id"] for k in kipler.public(general=True)]
-    assert kipler.get("risale").risale_only
 
 
 def test_library_block_general():
@@ -88,47 +82,34 @@ def test_wrong_library_hint_in_other_libraries():
 def test_search_all_only_in_general():
     import asyncio
     chat = sohbet.Chat(sohbet._library(), None)
-    names = lambda general: [t["name"] for t in asyncio.run(chat.tools("serbest", (), general))[0]]
+    names = lambda general: [t["name"] for t in asyncio.run(chat.tools((), general))[0]]
     assert "search_all" in names(True) and "search_all" not in names(False)
-    tools = asyncio.run(chat.tools("serbest", (), True))[0]
+    tools = asyncio.run(chat.tools((), True))[0]
     assert next(t for t in tools if t["name"] == "risale_search")["description"].startswith("[Risale-i Nur Library]")
     assert "search_all first" in sohbet.instructions("X", general=True)
     assert "search_all" not in sohbet.instructions("X")
 
 
-def test_risale_mode_is_todays_page():
-    """"Risale-i Nur'dan" kipi: genel sayfa açıkken de bugünkü talimat, bugünkü araçlar, kütüphanesiz."""
+def test_risale_only_is_the_risale_page():
+    """"Yalnız Risale-i Nur": genel sayfa açıkken de Risale sayfasının talimatı ve araçları, kütüphanesiz."""
     import asyncio
     general = sohbet.Chat(sohbet._library(), None, settings=sohbet.Settings(general=True))
     today = sohbet.Chat(sohbet._library(), None)
-    assert kipler.get("risale").risale_only
     assert general.system_for((), (), False) == today.system_for((), ())
-    assert asyncio.run(general.tools("risale", (), False)) == asyncio.run(today.tools("serbest", ()))
+    assert asyncio.run(general.tools((), False)) == asyncio.run(today.tools(()))
     assert sohbet.wrong_library_hint("get_hadith", {"id": "bukhari/1"}, ()) == ""      # kapalı kütüphane önerilmez
 
 
 def test_prefixed_names():
     import asyncio
     chat = sohbet.Chat(sohbet._library(), None, settings=sohbet.Settings(general=True))
-    names = [t["name"] for t in asyncio.run(chat.tools("serbest", ("tefsir",), True))[0]]
+    names = [t["name"] for t in asyncio.run(chat.tools(("tefsir",), True))[0]]
     assert "risale_get_passage" in names and "get_ayah" in names and "get_passage" not in names
     assert sohbet.internal_name("risale_get_passage") == "get_passage"
     assert sohbet.internal_name("tefsir_get_passage") == "tefsir_get_passage"
     assert sohbet.internal_name("get_ayah") == "get_ayah"
     text = chat.system_for(("tefsir",), (), True)
     assert "risale_get_passage" in text and "tefsir_get_passage" in text and "tefsir_risale_" not in text
-
-
-def test_survey_spans_the_open_libraries_in_general():
-    """S15.2 (2026-11-30): genel sayfada tarama artık açık kütüphanelerde de (önce "Risale-i Nur'da konu taraması")."""
-    today = {k["id"]: k for k in kipler.public()}
-    general = {k["id"]: k for k in kipler.public(general=True)}
-    assert today["tarama"]["title"] == "Konu taraması" and "risale_only" not in today["tarama"]
-    assert general["tarama"]["title"] == "Konu taraması" and "risale_only" not in general["tarama"]
-    assert general["risale"]["risale_only"] and "risale_only" not in general["otomatik"]
-    assert general["serbest"]["hidden"] and list(general)[:3] == ["otomatik", "serbest", "risale"]   # S15.3
-    assert not kipler.risale_only(kipler.get("tarama"), True)
-    assert "tefsir.verses" in kipler.get("tarama").general_instructions
 
 
 def test_s14_8_general_instructions_do_not_push_the_risale():
@@ -180,20 +161,15 @@ def test_s19_6_general_page_does_not_put_the_risale_first():
     today = sohbet.instructions("X")
     assert "Layers that are not the author's words" in today and "The author's firmness" in today
     assert "its places in the Risale-i Nur first" in kutuphaneler.instructions(("tefsir",))
-    names = [t["name"] for t in asyncio.run(chat.tools("ayet", ("tefsir",), True))[0]]
+    names = [t["name"] for t in asyncio.run(chat.tools(("tefsir",), True))[0]]
     assert names[:2] == ["get_ayah", "search_all"] and names.index("tefsir_find_ayah") < names.index("risale_find_ayah")
     assert names[-1] == "verse_file"
-    verse = kipler.get("ayet")
-    general = verse.general_instructions
-    assert general.index("in the tafsirs (each work") < general.index("in the Risale-i Nur (name each tie")
-    assert verse.instructions.index("in the Risale-i Nur (name") < verse.instructions.index("in the tafsirs (each")
     assert "Risale" not in sohbet.UNMARKED_NOTE_LIBRARIES
-    assert "in the Risale usually three to five" not in kipler.get("tarama").general_instructions
 
 
 def test_s33_free_reading_changes_only_the_reading():
     """S33: serbest hâl yalnız yorumun cümlelerini değiştirir, kaynağa bağlılık kuralları ve hafif talimat aynı kalır."""
-    from risale_mcp import kipler, sohbet
+    from risale_mcp import sohbet
     for general in (False, True):
         light = sohbet.instructions("Âyinedâr", general=general, light=True)
         free = sohbet.instructions("Âyinedâr", general=general, light=True, free=True)
@@ -204,9 +180,6 @@ def test_s33_free_reading_changes_only_the_reading():
         for kept in ("never present your words as tafsir or a fatwa", "it never grades", "For a question outside them"):
             assert kept in free
     assert "for your own thinking too. Everything else in your instructions holds.]" in sohbet.SHORT_NOTE_FREE
-    for general in (False, True):
-        assert "then your own reading, if you have one," in kipler.text(kipler.get("ayet"), general, True, True)
-        assert "if you have one" not in kipler.text(kipler.get("ayet"), general, True)
 
 
 def test_s33_intent_only_adds_the_paragraph():

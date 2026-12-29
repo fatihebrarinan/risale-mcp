@@ -10,6 +10,8 @@ gelir. Gündemden çıkan yön kararları "Yönün eski kararları"nda, fikirler
 Biten her iş aynı değişiklikte buraya tek satır iner, en yeni üstte; ayrıntısı aşağıda ("Kimlikli işler")
 ya da belgesindedir. 2026-12-14'e kadar `PLANLAR.md`'nin "Biten" bölümüydü (kullanıcının kararı).
 
+- S34 Modsuz sohbet: mod menüsü ve yönlendirici kalktı, araçları model seçiyor, kapsam kütüphane düğmesinde
+  (2026-12-29, dalda `worktree-s34-modsuz`, yayın kullanıcının onayını bekliyor).
 - B26 "Adresi bulunamadı": doğru kaynağın adresi alıntının harekesi atılınca düşüyordu (2026-12-28, yayında `ca4fb52`).
 - S33 Sohbette kaynak sıkı, yorum serbest: yeni istem ve niyet paragrafı varsayılan (2026-12-28, yayında `ca4fb52`).
 - S32 Sohbette dört küçük iş: kıvrık köşeli alıntı kartı, sonradan değişen geri bildirim, Ctrl+A yalnız konuşma, seçicide
@@ -6914,7 +6916,12 @@ anahtar olmadığı için girişler kapalı.
 - Bulunanlar: iPhone açık pencerenin üstüne ikincisini açmıyor (Ayarlar'daki "silinsin mi?" hiç görünmezdi), sistemin penceresi
   kullanıldı. Türkçe bildirilmezse Türkçe telefonda da İngilizce açılabilirdi. Anahtar Zinciri uygulama silinince silinmiyor.
 
-**S34 Modsuz sohbet: ölçümler** (2026-12-29, sürüyor; plan `PLANLAR.md` › S34, set `tests/golden/modsuz_sorular.json`, model DeepSeek özlü).
+**S34 Modsuz sohbet** (2026-12-29, kullanıcının kararı; ölçüm seti `tests/golden/modsuz_sorular.json`, model DeepSeek özlü).
+- **Sebep:** "Bakara 7'nin mukaddemesindeyim" diyen soru kural yüzünden Âyet çalışması moduna gitti, tek paragrafın açıklaması yerine
+  tefsirler geldi.
+- **Yeni hâl:** mod menüsü, yönlendirici ve cevap tarifleri yok. `survey`, `verse_file` (Tefsir açıkken) ve `hadith_file` (Hadis açıkken)
+  her soruda modelin elinde, zorunlu değil; kaynak kuralı aracın sonucunda gider (`toplama.py`). Kapsam kütüphane düğmesinde: Bütün
+  kütüphaneler, Yalnız Risale-i Nur, Kendim seçeyim (kalıcı). Eski konuşmalar ve uygulamanın yolladığı mod adları çalışır, MCP değişmedi.
 - **S34.1–S34.2 Araç seçimi** (`scripts/s34-arac.py`): beklenen araç modsuzda 38 sorunun 30'unda, açıklamalar bir kez
   düzeltilince 32'sinde çağrıldı (hedef 34, tutmadı), modluda 37. Okunan yerini söyleyen 10 soruda ("konum") modlu 6, modsuz 10 doğru.
   Cevap başına maliyet ve süre benzer. Kullanıcının kararı: araç zorunlu olmasın, listeyi sayfa eklesin.
@@ -6926,6 +6933,12 @@ anahtar olmadığı için girişler kapalı.
   İlk 20 soruda 6'ya 10 çıkınca set genişletildi. 48 çiftin 3'ü denetlenmedi: kullanıcı üyeliğin sınırı yüzünden durdurdu (90 çağrı).
 - **İki hâlde de görülen hata**: kütüphanenin Keşfü'l-Hafâ notu ("This library's note, not the book's") beş cevapta
   "kitabın kendi uyarısı" diye verildi (`hadis_library.CAUTION`). Düzeltilmedi.
+- **S34.5 Karar:** kullanıcı üç soruyu gizli adla yan yana okudu: "modsuz iş görüyor, modları kaldırabiliriz". Ölçümün hadisteki
+  yönü (6'ya 10) açık nokta olarak duruyor.
+- **S34.6 Uygulama:** `kipler.py` → `toplama.py`, `yonlendirici.py` ve seti silindi (git geçmişinde). Talimat ve araçlar ölçülen modsuz
+  hâlle birebir aynı. Gizlilik, Hakkında ve ana sayfa metinleri güncellendi. Yeni deneme `scripts/sohbet-kapsam-dene.py` (model çağırmaz).
+- **Yolda düzeltilen eski kusur:** cevapta hiç kaynak yokken yer listesindeki satıra tıklanınca metin paneli açılmıyordu (S28.8'den beri).
+- **Bozuk duran deneme:** `scripts/sohbet-arayuz-dene.py` S26'da kalkan oy düğmesinde takılıyor, onarılmadı.
 
 **S33 Sohbette kaynak sıkı, yorum serbest** (2026-12-28, yayında `ca4fb52`; kullanıcının fikri ve kararı, 2026-12-28: 10 Ocak beklenmez). İki şey ayrılır. (1) Doğru
 kaynağı bulmak ve ona dayanmak: Âyinedâr'ı Âyinedâr yapan budur, aynen kalır. (2) Yorumun yalnız kaynağın dediğiyle sınırlı

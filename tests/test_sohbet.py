@@ -883,14 +883,11 @@ def test_s13_11_colon_before_heading_and_sentence_numbers():
     assert checked.markdown == "1. **Şu'le, İkinci Kısım**, şöyle geçer."
 
 
-def test_s13_12_survey_mode_note_tools_and_other_places(library):
+def test_s13_12_survey_tool_and_other_places(library):
     import json as _json
     chat = sohbet.Chat(library, client=None)
-    plain = chat.messages([], "ihlas")[-1]["content"]
-    survey = chat.messages([], "ihlas", "tarama")[-1]["content"]
-    assert plain == "ihlas" and survey.startswith("[Page note") and "survey" in survey and survey.endswith("ihlas")
-    tools, _ = asyncio.run(chat.tools("tarama"))
-    assert tools[-1]["name"] == "survey" and "survey" not in [t["name"] for t in asyncio.run(chat.tools())[0]]
+    assert chat.messages([], "ihlas")[-1]["content"] == "ihlas"            # S34: soru tarifsiz gider
+    assert asyncio.run(chat.tools())[0][-1]["name"] == "survey"
     dossier = {"candidates": [{"id": "lemalar/20", "ref": "Lem'alar › Yirminci Lem'a"},
                               {"id": "lemalar/21", "ref": "Lem'alar › Yirmibirinci Lem'a"}],
                "others": [{"id": "sualar/13", "ref": "Şualar › Onüçüncü Şuâ"}]}
@@ -1566,60 +1563,14 @@ def test_share_guest_sealed(library, tmp_path):
     assert web.get(f"/sohbet/p/{made['id']}").status_code == 404
 
 
-@needs_db
-def test_s15_3_automatic_mode_routes_and_marks_the_turn(library):
-    """Otomatik: kural tutarsa o kipin talimatı ve aracı gider, `done` `auto` taşır; tutmazsa serbest soru, not yok.
-    Kalıcı "Risale-i Nur'dan" açıkken seçilen tarama yalnız Risale'dedir."""
-    def ask(question, mode="otomatik", risale_base=False):
-        client = FakeClient([reply(text_block("Cevap."))])
-        chat = sohbet.Chat(library, client)
-
-        async def go():
-            return [e async for e in chat.ask([], question, None, mode, (), risale_base)]
-        done = asyncio.run(go())[-1][1]
-        return done, client.calls[0]
-    done, call = ask("Sabır nerelerde anlatılır?")
-    assert done["mode"] == "tarama" and done["auto"] is True
-    assert "survey" in {t["name"] for t in call["tools"]} and "topic survey" in call["messages"][-1]["content"]
-    done, call = ask("Kibirden nasıl kurtulunur?")
-    assert done["mode"] == "serbest" and "auto" not in done and call["messages"][-1]["content"] == "Kibirden nasıl kurtulunur?"
-    done, _ = ask("Sabır", mode="tarama")
-    assert "auto" not in done
-    done, call = ask("Risale-i Nur'da sabır", mode="tarama")             # elle seçilen taramada da kapsam sorudan
-    assert done["libraries"] == [] and "topic survey (where a topic is treated across the works)" in \
-        call["messages"][-1]["content"]
-    done, call = ask("Sabır", mode="serbest", risale_base=True)
-    assert done["mode"] == "risale" and done["libraries"] == []
-
-
-@needs_db
-def test_d17_2_light_follow_up_is_free_question(library):
-    """D17.2: hafif talimatta Otomatik'in devam sorusu kip seçmez (serbest); ilk soru ve bugünkü talimat yönlendirilir,
-    devam sorusunda elle seçilen kip çalışır."""
-    history = [{"q": "“Kolaylaştırın, zorlaştırmayın” hadis mi?", "a": "Buhârî'de geçiyor."}]
-
-    def ask(question, light, past, mode="otomatik"):
-        client = FakeClient([reply(text_block("Cevap."))])
-        chat = sohbet.Chat(library, client, settings=sohbet.Settings(light=light))
-
-        async def go():
-            return [e async for e in chat.ask(past, question, None, mode)]
-        return asyncio.run(go())[-1][1]
-    follow = "Bu hadis başka hangi kitaplarda geçiyor?"
-    assert ask(follow, True, history)["mode"] == "serbest"
-    assert ask(follow, False, history)["mode"] == "hadis"                  # bugünkü: yönlendirici seçer
-    assert ask(follow, True, [])["mode"] == "hadis"                        # ilk soru yine yönlendirilir
-    assert ask(follow, True, history, mode="hadis")["mode"] == "hadis"     # okuyucunun seçtiği kip
-
-
 def test_b15_6_closed_risale_hides_its_tools_and_rules(library):
     """B15.6: genel sayfada Risale kapalıyken araçları gitmez (Kur'ân'ın get_ayah'ı kalır), kuralları düşer, eski
     adla çağrısı reddedilir."""
     chat = sohbet.Chat(library, client=None)
-    tools, _ = asyncio.run(chat.tools(None, (), general=True, risale_off=True))
+    tools, _ = asyncio.run(chat.tools((), general=True, risale_off=True))
     names = [t["name"] for t in tools]
     assert "get_ayah" in names and not [n for n in names if n.startswith("risale_")]
-    assert any(n.startswith("risale_") for n in [t["name"] for t in asyncio.run(chat.tools(None, (), general=True))[0]])
+    assert any(n.startswith("risale_") for n in [t["name"] for t in asyncio.run(chat.tools((), general=True))[0]])
     system = chat.system_for(("tefsir",), general=True, risale_off=True)
     assert "closed the Risale-i Nur library" in system and chat.risale_general not in system
     result = asyncio.run(chat._call_tool(NS(id="t1", name="search", input={"query": "x"}), ("tefsir",),
@@ -1953,8 +1904,8 @@ def test_b16_arabic_and_latin_skeletons():
 
 
 def test_light_instructions_keep_grounding():
-    """D17.2: hafif talimatta biçim kuralları kalkar, kaynağa bağlılık kuralları aynen kalır; kipler de."""
-    from risale_mcp import kipler, server as s
+    """D17.2: hafif talimatta biçim kuralları kalkar, kaynağa bağlılık kuralları aynen kalır."""
+    from risale_mcp import server as s
     from risale_mcp import sohbet
     for general in (False, True):
         text = sohbet.instructions("Risale MCP", general=general, light=True)
@@ -1963,11 +1914,6 @@ def test_light_instructions_keep_grounding():
             assert block in text
         assert s.TEXT_APART not in text and '"Yorum"' not in text and "under its own heading" not in text
         assert ("Sources: the Qur'an and the Sunna" in text) == general
-    assert kipler.text(kipler.get("hadis"), True, True) == kipler.HADITH_LIGHT
-    for general in (False, True):
-        verse = kipler.text(kipler.get("ayet"), general, True)
-        assert "with short headings" not in verse and "say so plainly" not in verse
-    assert kipler.text(kipler.get("tarama"), True, True) == kipler.get("tarama").general_instructions
     assert sohbet.Settings().light is True and sohbet.EFFORT == "low"     # D17.4: varsayılan
 
 

@@ -4,7 +4,7 @@ import asyncio
 
 import pytest
 
-from risale_mcp import ayet_dosyasi, kipler
+from risale_mcp import ayet_dosyasi
 from risale_mcp.profiles import GENEL, PROFILES
 
 needs_dbs = pytest.mark.skipif(not (GENEL.db.exists() and PROFILES["tefsir"].db.exists()),
@@ -15,13 +15,6 @@ def test_verse_count():
     assert ayet_dosyasi._verse_count("Bakara Sûresi, 2:255") == 1
     assert ayet_dosyasi._verse_count("Bakara Sûresi, 2:252-257") == 6
     assert ayet_dosyasi._verse_count("") == 1
-
-
-def test_verse_mode_opens_tafsir_and_has_its_tool():
-    kip = kipler.get("ayet")
-    assert kip.libraries == ("tefsir",) and kip.tools == ("verse_file",) and kip.post == ("verse_places",)
-    assert "verse_file" in kipler.LOCAL_TOOLS and "read_first" in kip.instructions
-    assert "Hadis" not in kip.libraries
 
 
 def test_risale_part_leaves_out_ottoman_volumes():

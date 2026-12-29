@@ -2,7 +2,7 @@
 
 Yerel sunucu açık olmalı (`SOHBET_CATI=https://ayinedar.org SOHBET_GUNLUK_SORU=100 uv run --extra sohbet python -m risale_mcp.sohbet serve --dev`: deneme hesabının
 günlük hakkı her koşuda bir azalır). Deneme hesabına
-(`deneme@example.com`, yoksa açılır) oturum açar, iki soru sorar (gerçek API, ≈0,02 $; ikincisi konu taraması kipinde). Dener: sol panel (geçmiş,
+(`deneme@example.com`, yoksa açılır) oturum açar, iki soru sorar (gerçek API, ≈0,02 $; ikincisi "nerelerde" sorusu). Dener: sol panel (geçmiş,
 konuşmanın adresi, yeniden yükleyince aynı konuşma, ad değiştirme, yeni konuşma, silme), sağda Kaynaklar ve metin
 görünümü, ayarlar penceresi (saklama ayarı, belgeler), alt satır (uyarı ve günün kalan hakkı), geri bildirim,
 orta genişlikte Kaynaklar çekmecesi, telefonda iki çekmece, perde ve Escape. Ekran görüntüleri
@@ -280,11 +280,11 @@ async def run(url: str) -> None:
         await page.reload()
         await page.wait_for_selector(".tur .cevap p")
         await page.screenshot(path=OUT / "7-telefon-cevap.png")
-        # S16.2: telefonda mod ve kütüphaneler tek satır; varsayılan seçimde soru balonunda kütüphane etiketi yok
+        # S16.2: telefonda seçenekler tek satır; varsayılan seçimde soru balonunda kütüphane etiketi yok
         row = await page.evaluate("document.querySelector('.secici-satir').getBoundingClientRect().height")
         check(f"telefonda seçici satırı tek satır ({row:.0f} px)", row <= 40)
         if await page.evaluate("document.body.dataset.genel") == "1":
-            check("varsayılan seçimde soru etiketi yok", await page.locator(".soru-balon .kip-etiket").count() == 0)
+            check("varsayılan seçimde soru etiketi yok", await page.locator(".soru-balon .soru-etiket").count() == 0)
             back = page.url                                   # konuşmada kullanılan kütüphaneler de açık sayılır: yeni konuşmada
             await page.evaluate("localStorage.setItem('sohbet:kutuphaneler:genel', JSON.stringify(['hadis']))")
             await page.goto(url)
@@ -374,19 +374,30 @@ async def run(url: str) -> None:
         await page.click("#gecmis .onay .dolu-tehlike")
         await until("location.hash === ''")
         check("silinen konuşma listeden gider", await page.locator(f"#gecmis li .ac >> text=Arayüz denemesi").count() == 0)
-        # S15.3: menü Otomatik'le başlar, serbest soru menüde yok; elle seçilen kip görünür, Otomatik'e dönülür
+        # S34: mod yok; kütüphane düğmesi kapsamı seçer, seçim yenilenince de durur
         await page.click("#yeni")
-        check("varsayılan mod Otomatik (S15.3)", "Otomatik" in await page.inner_text("#kip-ad"))
-        await page.click("#kip-dugme")                      # S13.23.3: kip açılır menüde
-        titles = [t.split("\n")[0] for t in await page.locator("#kip-liste .kip-secenek").all_inner_texts()]
-        check("menüde Otomatik önde, serbest soru yok (S15.3)", titles[:1] == ["Otomatik"]
-              and not any("Serbest" in x for x in titles) and any("Hadis çalışması" in x for x in titles))
-        await page.click("#kip-liste .kip-secenek >> text=/konu taraması/i")
-        check("tarama kipi seçilir", "konu taraması" in (await page.inner_text("#kip-ad")).lower())
-        await page.click("#kip-dugme")
-        await page.click("#kip-liste .kip-secenek >> text=Otomatik")
-        # S13.13, S15.3: Otomatik'te "nerelerde" sorusu (gerçek API): kural taramayı seçer, cevabın başında not, sonda
-        # bütün yerler eki; mod Otomatik kalır
+        check("mod düğmesi yok (S34)", await page.locator("#kip-dugme, .oto-not").count() == 0)
+        check("varsayılan kapsam bütün kütüphaneler", await page.inner_text("#kutuphane-ad") == "Bütün kütüphaneler")
+        await page.click("#kapsam-dugme")
+        titles = await page.locator("#kapsam-liste .kapsam-secenek strong").all_inner_texts()
+        check("kapsam menüsü üç seçenek", titles == ["Bütün kütüphaneler", "Yalnız Risale-i Nur", "Kendim seçeyim"])
+        await page.screenshot(path=OUT / "16-kapsam.png")
+        await page.keyboard.press("ArrowDown")
+        await page.keyboard.press("Enter")
+        check("Yalnız Risale-i Nur klavyeyle seçilir", await page.inner_text("#kutuphane-ad") == "Yalnız Risale-i Nur")
+        await page.reload()
+        await page.wait_for_selector("#ornekler .ornek")
+        check("seçim yenilenince durur", await page.inner_text("#kutuphane-ad") == "Yalnız Risale-i Nur")
+        await page.click("#kapsam-dugme")
+        await page.click("#kapsam-kendim")
+        check("Kendim seçeyim Ayarlar › Kütüphaneler'i açar", await visible("#ayar-kutuphaneler"))
+        await page.locator("#kutuphane-secimleri input:not([disabled])").nth(1).click()
+        await page.keyboard.press("Escape")
+        check("elle seçim kısa adla görünür", " · " in await page.inner_text("#kutuphane-ad"))
+        await page.click("#kapsam-dugme")
+        await page.click("#kapsam-hepsi")
+        check("bütün kütüphanelere dönülür", await page.inner_text("#kutuphane-ad") == "Bütün kütüphaneler")
+        # S13.13, S34: "nerelerde" sorusu (gerçek API): model konuyu taratır, sonda bütün yerlerin listesi
         await page.fill("#soru", "Risale-i Nur'da Mevlânâ nerelerde anılır?")
         await page.click("#gonder")
         await page.wait_for_selector(".tur .cevap details.ek", timeout=240000)
@@ -394,10 +405,6 @@ async def run(url: str) -> None:
         # A5: iki ek ("öbür yerler", "bütün yerler") tek listede birleşti
         check("tarama cevabında konunun geçtiği yerler listesi (A5)", "Konunun geçtiği yerler:" in summaries)
         check("cevabın altında kapsam notu (S13.14)", "Bu cevabın dayandığı okumalar" in summaries)
-        check("Otomatik'in notu ve geri dönüş düğmesi (S15.3)",
-              "Konu taramasıyla cevaplandı" in await page.inner_text(".tur .oto-not")
-              and await page.locator(".tur .oto-geri").count() == 1)
-        check("tarama cevabından sonra mod Otomatik", "Otomatik" in await page.inner_text("#kip-ad"))
         await page.screenshot(path=OUT / "17-tarama.png")
         await page.hover("#gecmis li.secili")
         await page.click("#gecmis li.secili .islem .ikon >> nth=1")

@@ -27,11 +27,11 @@ sohbet`, `PROFIL=tefsir|klasik scripts/tefsir-sunucu.sh auth internal-key --new 
 `(iç:sohbet)`). Seçim tarayıcıda, turda `turns.libraries`; konuşmada işareti geçen kütüphane sonraki sorularda açık kalır.
 
 **Kapatma** (B15.6, B15.7, 2026-12-02): genel sayfada Risale-i Nur da kapatılabilir (Kur'ân kalır; Risale araçları ve
-kuralları gitmez, öbür kütüphanelerin sonuçlarındaki Risale alanları `trim` ile süzülür; "Risale-i Nur'dan" modu
+kuralları gitmez, öbür kütüphanelerin sonuçlarındaki Risale alanları `trim` ile süzülür; "Yalnız Risale-i Nur" seçimi
 açar); klasik eserlerin ilim grupları tek tek kapanır (`klasik_groups`, `closed_call`). İstekte `risale_off`,
 `closed_groups`.
 
-Deneme: deneme dosyasında `## ad [kütüphane: tefsir,hadis]`; tek soru `sohbet sor … --kutuphane tefsir [--kip ayet]
+Deneme: deneme dosyasında `## ad [kütüphane: tefsir,hadis]`; tek soru `sohbet sor … --kutuphane tefsir
 [--risale-kapali] [--kapali-gruplar fikih]`.
 """
 

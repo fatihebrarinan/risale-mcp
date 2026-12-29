@@ -4,19 +4,11 @@ import asyncio
 
 import pytest
 
-from risale_mcp import hadis_dosyasi, kipler
+from risale_mcp import hadis_dosyasi, toplama
 from risale_mcp.profiles import GENEL, PROFILES
 
 needs_dbs = pytest.mark.skipif(not (GENEL.db.exists() and PROFILES["hadis"].db.exists()),
                                reason="genel ya da hadis veritabanı yok")
-
-
-def test_hadith_mode_opens_hadith_library_and_has_its_tool():
-    kip = kipler.get("hadis")
-    assert kip.libraries == ("hadis",) and kip.tools == ("hadith_file",) and kip.post == ("hadith_places",)
-    assert "hadith_file" in kipler.LOCAL_TOOLS and not kip.risale_only and not kip.risale_scope
-    assert "do not mention the Risale" in kip.instructions
-    assert "hadis" in [k["id"] for k in kipler.public(general=True)]
 
 
 def test_arabic_of():
@@ -76,8 +68,7 @@ def test_k21_1_entry_books_keep_only_places_of_this_saying():
 
 def test_k21_1_reader_asking_about_the_risale_gets_a_search_note():
     """K21.1 (b): okuyucu Risale'yi sorduysa yer yokken yasak değil arama notu (hafif talimatta da)."""
-    assert "about_risale" in kipler.LOCAL_TOOLS["hadith_file"]["input_schema"]["properties"]
-    assert "about_risale" in kipler.get("hadis").instructions
+    assert "about_risale" in toplama.LOCAL_TOOLS["hadith_file"]["input_schema"]["properties"]
     assert "search the saying's words" in hadis_dosyasi.NOTE_RISALE_ASKED
 
 

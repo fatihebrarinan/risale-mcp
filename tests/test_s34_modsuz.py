@@ -1,4 +1,4 @@
-"""S34: modsuz sohbet (`SOHBET_MODSUZ`): kip seçilmez, toplama araçları her soruda modelin elindedir, ekler çağrılan
+"""S34: modsuz sohbet: mod seçilmez, toplama araçları her soruda modelin elindedir, ekler çağrılan
 araca bağlıdır."""
 
 import asyncio
@@ -7,29 +7,29 @@ from types import SimpleNamespace as NS
 
 import pytest
 
-from risale_mcp import ayet_dosyasi, hadis_dosyasi, kipler, sohbet
+from risale_mcp import ayet_dosyasi, hadis_dosyasi, toplama, sohbet
 from risale_mcp.profiles import GENEL
 from test_sohbet import FakeClient, library, reply, text_block  # noqa: F401
 
 needs_db = pytest.mark.skipif(not GENEL.db.exists(), reason="genel veritabanı yok")
-MODELESS = sohbet.Settings(general=True, free=True, intent=True, modeless=True)
+GENERAL = sohbet.Settings(general=True, free=True, intent=True)
 
 
 def test_open_tools_follow_the_open_libraries():
-    names = lambda chosen: [t["name"] for t in kipler.open_tools(chosen)]      # noqa: E731
+    names = lambda chosen: [t["name"] for t in toplama.open_tools(chosen)]      # noqa: E731
     assert names(()) == ["survey"]
     assert names(("tefsir",)) == ["survey", "verse_file"]
     assert names(("tefsir", "hadis", "klasik")) == ["survey", "verse_file", "hadith_file"]
-    for tool in kipler.open_tools(("tefsir", "hadis")):
+    for tool in toplama.open_tools(("tefsir", "hadis")):
         assert tool["description"].startswith("Call it first when") and "at the start of a" not in tool["description"]
-    assert "risale_only" in kipler.open_tools(("hadis",))[0]["input_schema"]["properties"]
-    assert "risale_only" not in kipler.SURVEY_TOOL["input_schema"]["properties"]      # asıl tanım değişmez
-    assert "risale_only" not in kipler.open_tools(())[0]["input_schema"]["properties"]
+    assert "risale_only" in toplama.open_tools(("hadis",))[0]["input_schema"]["properties"]
+    assert "risale_only" not in toplama.SURVEY_TOOL["input_schema"]["properties"]      # asıl tanım değişmez
+    assert "risale_only" not in toplama.open_tools(())[0]["input_schema"]["properties"]
 
 
 def ask(library, question, mode="otomatik", history=(), **more):
     client = FakeClient([reply(text_block("Cevap."))])
-    chat = sohbet.Chat(library, client, settings=MODELESS)
+    chat = sohbet.Chat(library, client, settings=GENERAL)
 
     async def go():
         return [e async for e in chat.ask(list(history), question, None, mode, (), **more)]
@@ -51,27 +51,23 @@ def test_no_mode_is_chosen(library):
 
 @needs_db
 def test_risale_only_stays(library):
-    for more in ({"mode": "risale"}, {"mode": "otomatik", "risale_base": True}):
-        done, call = ask(library, "Sabır", **more)
-        assert done["mode"] == "risale" and done["libraries"] == []
-        names = {t["name"] for t in call["tools"]}
-        assert "survey" in names and "search_all" not in names and "verse_file" not in names
+    done, call = ask(library, "Sabır", "risale")
+    assert done["mode"] == "risale" and done["libraries"] == []
+    names = {t["name"] for t in call["tools"]}
+    assert "survey" in names and "search_all" not in names and "verse_file" not in names
 
 
 def test_general_instructions_name_the_tools():
-    light = sohbet.instructions("X", general=True, light=True)
-    assert "verse_file" not in light and "hadith_file" not in light
-    text = sohbet.instructions("X", general=True, light=True, modeless=True)
+    text = sohbet.instructions("X", general=True, light=True)
     assert "call survey" in text and "verse_file" in text and "hadith_file" in text
-    assert sohbet.instructions("X", light=True, modeless=True) == sohbet.instructions("X", light=True)
+    assert "hadith_file" not in sohbet.instructions("X", light=True)
 
 
 @needs_db
-def test_use_goes_with_the_result_only_when_modeless(library):
+def test_use_goes_with_the_result(library):
     block = NS(id="t1", name="survey", input={"topic": "ihlas", "terms": ["ihlâs*"]})
-    for settings, there in ((MODELESS, True), (sohbet.Settings(general=True), False)):
-        out = asyncio.run(sohbet.Chat(library, None, settings=settings)._call_tool(block))
-        assert ("use" in json.loads(out["content"])) is there
+    out = asyncio.run(sohbet.Chat(library, None, settings=GENERAL)._call_tool(block))
+    assert json.loads(out["content"])["use"] == toplama.USE["survey"]
 
 
 @needs_db
@@ -86,7 +82,7 @@ def test_lists_follow_the_called_tools(library, monkeypatch):
     uses = [NS(type="tool_use", id=f"u{i}", name=n, input=a) for i, (n, a) in enumerate(
         [("verse_file", {"sura": "2", "ayah": 7}), ("verse_file", {"sura": "2", "ayah": 8}), ("hadith_file", {})])]
     client = FakeClient([reply(*uses, stop="tool_use"), reply(text_block("Cevap."))])
-    chat = sohbet.Chat(library, client, settings=MODELESS)
+    chat = sohbet.Chat(library, client, settings=GENERAL)
 
     async def go():
         return [e async for e in chat.ask([], "soru")]
@@ -94,8 +90,8 @@ def test_lists_follow_the_called_tools(library, monkeypatch):
     assert text.index("ÂYET 7") < text.index("ÂYET 8") < text.index("SÖZ")
 
 
-def _places(library, calls, pages=None, settings=MODELESS):
-    chat = sohbet.Chat(library, None, settings=settings)
+def _places(library, calls, pages=None):
+    chat = sohbet.Chat(library, None, settings=GENERAL)
     blocks = chat._file_places(sohbet.Tally(calls=calls, pages=pages or {}), [])
     return [json.loads(b.split("\n")[1]) for b in blocks]
 
@@ -107,7 +103,6 @@ def test_page_lists_places_of_a_looked_up_verse(library):
     [one] = _places(library, [look, look])                             # aynı âyet tek liste
     assert "3:173" in one["title"] and "Tefsir" not in one["title"] + one["note"]
     assert [x["lib"] for x in one["lists"]] == ["risale"] and len(one["lists"][0]["rows"]) > 50
-    assert _places(library, [look], settings=sohbet.Settings(general=True)) == []       # modlu hâl değişmez
     for call in (("find_ayah", {"sura": "3"}, "{}", False), ("find_ayah", {"sura": "yok", "ayah": 1}, "{}", False),
                  ("find_ayah", {"sura": "3", "ayah": 173}, "hata", True), ("tefsir_find_ayah", look[1], "{}", False)):
         assert _places(library, [call]) == []

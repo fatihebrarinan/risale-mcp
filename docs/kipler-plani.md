@@ -1,5 +1,7 @@
 # Kipler ve kapsam (S13.12)
 
+**Kapandı (2026-12-29, S34):** modlar kalktı, araçları model seçer (`toplama.py`, `KAYIT.md` › S34). Aşağısı geçmiştir.
+
 Kısa tasarım belgesi. Durum ve sıra `PLANLAR.md` › S13.12'dedir; bu belge yalnız fikri ve kararları tutar.
 
 ## Neden

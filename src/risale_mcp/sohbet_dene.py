@@ -5,7 +5,7 @@ canlı sohbete gitmez, denemenin sayılarına karışmaz. `sor`dan farkı: bir k
 sorulur (takip soruları sayfadaki gibi: geçmişe modelin düzeltilmiş ham cevabı ve sayfa notu girer) ve her turun
 bütün araç çağrıları sonuçlarıyla birlikte yazılır, yani modelin gördüğü her şey.
 
-Soru dosyası düz metindir: `## ad` bir konuşma açar (`## ad [kip: tarama]`: konuşmanın ilk sorusunun kipi, S13.12;
+Soru dosyası düz metindir: `## ad` bir konuşma açar (`## ad [kip: risale]`: konuşmanın ilk sorusu yalnız Risale-i Nur'dan;
 takip soruları serbesttir, S13.13, ama konuşma `otomatik` ile açıldıysa takip de Otomatik'le sorulur, sayfadaki
 gibi, D17.1; yoksa serbest soru; `[kütüphane: tefsir,hadis]`: konuşmanın her
 sorusunda açık öbür kütüphaneler, S13.17, sayfadaki seçim gibi), altındaki her dolu satır bir sorudur, `#` ile başlayan öbür satırlar açıklamadır (sorulmaz). Konuşmalar aynı
@@ -57,13 +57,9 @@ def load(path: Path) -> list[dict]:
 async def converse(chat, conversation: dict) -> dict:
     from risale_mcp.sohbet import Tally
     history, turns = [], []
-    for i, question in enumerate(conversation["sorular"]):
+    for question in conversation["sorular"]:
         tally, start, done, error = Tally(), time.time(), None, None
-        # S13.13: takip sorusu serbest; D17.1: konuşma Otomatik'le açıldıysa takip de Otomatik (sayfa S15.3'ten beri
-        # her soruyu okuyucunun kalıcı seçimiyle, çoğunlukla Otomatik'le gönderir; hafif talimatta Otomatik'in devam
-        # sorusu serbesttir, D17.2)
-        first = conversation.get("kip")
-        mode = first if i == 0 else ("otomatik" if first == "otomatik" else None)
+        mode = conversation.get("kip")          # "risale": yalnız Risale-i Nur, okuyucunun kalıcı seçimi gibi
         try:
             async for event, data in chat.ask(history, question, tally, mode, conversation.get("kutuphaneler") or ()):
                 if event == "done":

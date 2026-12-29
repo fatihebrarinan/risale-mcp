@@ -1,4 +1,4 @@
-"""S15.1: sohbetin hadis çalışması kipinin dosyası (`hadith_file`). Âyet çalışmasının (`ayet_dosyasi.py`) kalıbı:
+"""S15.1: sohbetin hadis dosyası (`hadith_file`, S34'ten beri her soruda modelin elinde). Âyet çalışmasının (`ayet_dosyasi.py`) kalıbı:
 dosyayı sunucu mekanik olarak kurar, model okuyacağını seçer, cevapta anılmayanları sunucu ekler.
 
 Kullanıcının kararları (2026-11-30, `PLANLAR.md` S15):

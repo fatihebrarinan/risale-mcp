@@ -107,22 +107,15 @@
     </main>
 
     <footer class="alt">
-      <!-- S28.8: tek parça soru kutusu; seçenekler (mod, uzunluk, kütüphaneler) ve gönder düğmesi kutunun içinde.
+      <!-- S28.8: tek parça soru kutusu; seçenekler (uzunluk, kütüphaneler) ve gönder düğmesi kutunun içinde.
            Telefonda seçenekler tek düğmenin ardında (sohbet.js `renderOptionsLabel`). -->
       <div id="alt-kutu"><form id="soru-formu" class="soru-kutu" autocomplete="off">
         <textarea id="soru" rows="1" maxlength="2000" ⟦placeholder="Sorunuzu yazın…"|placeholder="Write your question…"⟧ ⟦aria-label="Soru"|aria-label="Question"⟧></textarea>
         <div class="kutu-alt">
           <button type="button" id="secenek-ac" class="secenek-ac" aria-expanded="false" aria-controls="secenekler"
-            ⟦title="Mod, cevabın uzunluğu ve kütüphaneler"|title="Mode, answer length and libraries"⟧><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 6h8M15 6h2M3 14h3M10 14h7"/><circle cx="13" cy="6" r="1.8"/><circle cx="8" cy="14" r="1.8"/></svg>
+            ⟦title="Cevabın uzunluğu ve kütüphaneler"|title="Answer length and libraries"⟧><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 6h8M15 6h2M3 14h3M10 14h7"/><circle cx="13" cy="6" r="1.8"/><circle cx="8" cy="14" r="1.8"/></svg>
             <span id="secenek-ozet"></span></button>
           <div id="secenekler" class="secici-satir">
-            <!-- S13.23.3: kip açılır menüde; açık kütüphaneler küçük bir işaret (seçimi Ayarlar › Kütüphaneler'de) -->
-            <div id="kipler" class="kip-secici" data-kipler="{{KIPLER}}" hidden>
-              <button type="button" id="kip-dugme" class="kip-dugme" aria-haspopup="listbox" aria-expanded="false"
-                aria-controls="kip-liste">⟦<span class="kip-on">Mod</span>|<span class="kip-on">Mode</span>⟧ <span id="kip-ad"></span>
-                <svg class="ok" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 7.5 6 4.5l3 3"/></svg></button>
-              <ul id="kip-liste" class="kip-liste" role="listbox" ⟦aria-label="Mod"|aria-label="Mode"⟧ tabindex="-1" hidden></ul>
-            </div>
             <!-- S13.19.6: cevabın uzunluğu; herkesin seçimi, varsayılan özlü (istekte `length`) -->
             <div id="uzunluk" class="uzunluk-sec" role="radiogroup" ⟦aria-label="Cevabın uzunluğu"|aria-label="Answer length"⟧ hidden>
               <button type="button" role="radio" data-uzunluk="ozlu"
@@ -132,10 +125,15 @@
             </div>
             <!-- A7: cevabı yazan model; yalnız izinli hesapta görünür (sunucu da denetler) -->
             <select id="model-sec" class="model-sec" ⟦aria-label="Model" title="Cevabı yazan model"|aria-label="Model" title="The model that writes the answer"⟧ hidden></select>
-            <button type="button" id="kutuphaneler" class="kutuphane-isaret" data-kutuphaneler="{{KUTUPHANELER}}"
-              ⟦title="Cevabın dayandığı kütüphaneler; Ayarlar › Kütüphaneler'den seçilir"|title="The libraries the answer draws on, chosen in Settings › Libraries"⟧ hidden>
-              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 3.5h3v13H4zM8.5 3.5h3v13h-3zM13 4.2l2.8-.8 3 12.4-2.8.8z"/></svg>
-              <span id="kutuphane-ad"></span></button>
+            <!-- S34: kapsam menüsü: Bütün kütüphaneler, Yalnız Risale-i Nur, Kendim seçeyim (Ayarlar › Kütüphaneler) -->
+            <div id="kutuphaneler" class="kapsam-secici" data-kutuphaneler="{{KUTUPHANELER}}" hidden>
+              <button type="button" id="kapsam-dugme" class="kapsam-dugme" aria-haspopup="listbox" aria-expanded="false"
+                aria-controls="kapsam-liste" ⟦title="Cevabın dayandığı kütüphaneler"|title="The libraries the answer draws on"⟧>
+                <svg class="kitap" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 3.5h3v13H4zM8.5 3.5h3v13h-3zM13 4.2l2.8-.8 3 12.4-2.8.8z"/></svg>
+                <span id="kutuphane-ad"></span>
+                <svg class="ok" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 7.5 6 4.5l3 3"/></svg></button>
+              <ul id="kapsam-liste" class="kapsam-liste" role="listbox" ⟦aria-label="Kütüphaneler"|aria-label="Libraries"⟧ tabindex="-1" hidden></ul>
+            </div>
           </div>
           <button type="submit" id="gonder" ⟦aria-label="Sor" title="Sor"|aria-label="Ask" title="Ask"⟧><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 16V4M5 9l5-5 5 5"/></svg></button>
         </div>

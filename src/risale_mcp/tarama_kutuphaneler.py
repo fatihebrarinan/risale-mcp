@@ -1,7 +1,7 @@
 """S15.2: konu taramasının öbür kütüphanelere genişlemesi ve kavram eki.
 
 Konu taramasının Risale dosyası (`dosya.py`) aynen kalır. Okuyucunun açtığı öbür kütüphaneler varsa (genel sayfa,
-"Risale-i Nur'dan" seçili değilken) dosyaya her biri için kısa bir bölüm eklenir. Kullanıcının kararları (2026-11-30,
+"Yalnız Risale-i Nur" seçili değilken) dosyaya her biri için kısa bir bölüm eklenir. Kullanıcının kararları (2026-11-30,
 `PLANLAR.md` S15; `docs/s14-acilis-plani.md` 2.10):
 
 - **Arapça kelimeyle:** öbür kütüphanelerin metni Arapçadır. Türkçe sorguyla anlamca arama orada zayıftır (hadiste

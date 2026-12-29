@@ -65,7 +65,7 @@ Kullanıcının kararları (2026-11-25, `PLANLAR.md` S12): yalnız Risale, model
   bütün açık kütüphanelerde, sonuç kütüphane kütüphane), Risale araçları modele `risale_…` adıyla (içeride bugünkü
   adlar, `internal_name`; Kur'ân'ın `get_ayah`'ı öneksiz), yanlış kütüphanenin kimliğine doğru aracı söyleyen ipucu
   (`wrong_library_hint`), öbür kütüphanelerin alıntısındaki tercüme ve tırnak kalıpları sayfada onarılır
-  (`_foreign_quote_fixes`, `_prefix_foreign`). "Risale-i Nur'dan" kipi bugünkü Risale talimatıdır (testle kilitli).
+  (`_foreign_quote_fixes`, `_prefix_foreign`). "Yalnız Risale-i Nur" seçimi Risale sayfasının talimatıdır (testle kilitli).
 - **Alıntı onarımı** (S13.16): "…" ile birleşen alıntının tutmayan parçası metindeki karşılığıyla değişir ya da atılır;
   dört kelime ve üstü işaretsiz tırnaklı söz aranır: bulunursa işaret alır, okunan bir cümlede çok yakın karşılığı
   varsa (≥0,8) metnin sözleriyle değişir, bulunmazsa "⚠ eserlerde bu sözlerle bulunamadı". Dili belli olmayan soru
@@ -82,7 +82,7 @@ Kullanıcının kararları (2026-11-25, `PLANLAR.md` S12): yalnız Risale, model
   `sohbet-paylasim-dene.py`, `sohbet-yerler-dene.py`, `sohbet-tercume-dene.py`.
 - **Yayında:** `deploy.sh` servisi `risale-sohbet` (:8010) kurar, `.env`'den sohbet anahtarlarını da yazar; Caddy
   `chat.ayinedar.org`'u tamponsuz ve sıkıştırmasız geçirir. Yalnız sohbetin dosyaları `deploy.sh --sohbet` ile gider
-  (`dosya.py`, `kipler.py`, `yonlendirici.py`, `hadis_dosyasi.py`, `tarama_kutuphaneler.py`, `yerler.py`, `tercume.py`
+  (`dosya.py`, `toplama.py`, `hadis_dosyasi.py`, `tarama_kutuphaneler.py`, `yerler.py`, `tercume.py`
   yalnız sohbetindir).
     uv run --extra sohbet python -m risale_mcp.sohbet serve [--port 8010] [--dev]
     uv run --extra sohbet python -m risale_mcp.sohbet sor "soru"      # terminalden tek soru (geliştirme)
@@ -364,7 +364,7 @@ AI's answers: never speak as the author or in his name, and never present your w
 # S33 (kullanıcının fikri ve kararları, 2026-12-28; `SOHBET_TALIMAT=serbest`): kaynak sıkı, yorum serbest. Hafif
 # talimatın yorumu daraltan cümleleri değişir (eski, yeni), kaynağa bağlılık kuralları aynen kalır. İzin dili bilerek:
 # ne düşüneceğini sayan liste ve "bence" gibi kalıp yok (model listeyi ödev, kalıbı şablon yapıyor). Özlü cevabın notu
-# `SHORT_NOTE_FREE`, âyet çalışması `kipler.VERSE_FREE`. `GENERAL_SHAPE`'in değiştirdiği cümleler yerinde kalır.
+# `SHORT_NOTE_FREE`. `GENERAL_SHAPE`'in değiştirdiği cümleler yerinde kalır.
 FREE_SHAPE = (
     ("""\
 - Your own reading: when the question invites it, think with the reader generously and concretely, as far as the \
@@ -404,7 +404,8 @@ work or author says. Name each work where its words come ("Gazâlî İhyâ'da ş
 - Bring in only what the question needs: a verse or a report of the Prophet when one bears directly on the \
 question (a verse before its explanations), and the explainers where they add something. One good source is often \
 enough; no library has to be quoted.
-- Where to look when you need a source: a verse: tefsir_find_ayah and risale_find_ayah; a saying of the Prophet: the \
+- Where to look when you need a source: a verse the question is about: verse_file; to look a verse up: \
+tefsir_find_ayah and risale_find_ayah; a saying the question is about: hadith_file; reports on a subject: the \
 hadis_ tools (risale_find_hadith only when the question asks about the Risale-i Nur); creed: the classical kalam works and the Risale; the inner life, morals and \
 worship: al-Ghazali's Ihya and the Risale; the Prophet's life: the siyar books, al-Shama'il and the hadith \
 collections; law: the law books of the four schools, school by school; a Qur'anic word or a term: al-Mufradat, \
@@ -418,7 +419,7 @@ TEXT_APART_LIGHT = ("Keep what the text says apart from your own reading: the qu
                     "everything else is yours and reads as yours. No separate headings are needed.")
 
 # S14.4 (kullanıcının kararları K1, K2, K5, 2026-11-28; `docs/s14-acilis-plani.md`): genel sayfanın talimatı. Kur'ân
-# ve Sünnet merkezde, sonra açıklayanlar; Risale'ye dair soruda Risale önce. Bugünkü talimat "Risale-i Nur'dan" kipinde
+# ve Sünnet merkezde, sonra açıklayanlar; Risale'ye dair soruda Risale önce. Risale sayfasının talimatı "Yalnız Risale-i Nur" seçiminde
 # ve `SOHBET_GENEL` kapalıyken aynen sürer.
 INTRO_GENERAL = """\
 You answer readers' questions on the chat page of {name}: questions about Islam, answered from the sources around \
@@ -521,8 +522,9 @@ block with one source (a range, at most 8 sentences); a longer passage is quoted
 own range."""
 
 
-# S14.4: genel sayfada ilk arama bütün açık kütüphanelerde birlikte (`search_all`, kipler.SEARCH_ALL_TOOL)
-FIND_GENERAL = ("Find: for a question in today's words, call search_all first: it searches every open library at once "
+# S14.4: genel sayfada ilk arama bütün açık kütüphanelerde birlikte (`search_all`, toplama.SEARCH_ALL_TOOL)
+FIND_GENERAL = ("Find: when the reader asks where a topic is treated, call survey; for any other question in today's "
+                "words, call search_all first: it searches every open library at once "
                 "and returns each library's closest passages side by side; choose by how well they answer the question, "
                 "not by library. For the text's own words, names and terms, use the search tool of the library "
                 "concerned (risale_search, tefsir_search, hadis_search_hadith, klasik_search). Each library has its "
@@ -561,20 +563,15 @@ GENERAL_SHAPE = (
 )
 
 
-# S34: modsuz sohbette genel talimatın üç cümlesi toplama araçlarını da anar (araçların ne zaman çağrılacağı kendi
-# açıklamalarındadır, `kipler.OPEN_WHEN`)
-MODELESS = (
-    ("Find: for a question in today's words, call search_all first:",
-     "Find: when the reader asks where a topic is treated, call survey; for any other question in today's words, call "
-     "search_all first:"),
-    ("a verse: tefsir_find_ayah and risale_find_ayah;",
-     "a verse the question is about: verse_file; to look a verse up: tefsir_find_ayah and risale_find_ayah;"),
-    ("a saying of the Prophet: the hadis_ tools",
-     "a saying the question is about: hadith_file; reports on a subject: the hadis_ tools"),
-)
-
-
 PAGE_LANGUAGE = "is answered in the page's language, Turkish."
+
+
+RISALE_ONLY, FREE = "risale", "serbest"
+
+
+def page_mode(mode) -> str:
+    """S34: sorunun kapsamı: "Yalnız Risale-i Nur" (`risale`) ya da serbest; eski mod adları serbesttir."""
+    return RISALE_ONLY if mode == RISALE_ONLY else FREE
 
 
 def page_language(system: str) -> str:
@@ -585,12 +582,13 @@ def page_language(system: str) -> str:
 
 
 def instructions(name: str, lugat: bool = True, general: bool = False, light: bool = False,
-                 free: bool = False, intent: bool = False, modeless: bool = False) -> str:
+                 free: bool = False, intent: bool = False) -> str:
     """Sohbetin talimatı (S12.10): kendi girişi, akışı ve cevap biçimi; kaynağa bağlılığın kuralları ve müellifin sözü
     olmayan katmanlar Risale talimatının ortak bloklarından (`server`), kopyasız. `general` (S14.4): genel sayfanın
     girişi, cevabın kuruluşu (önce Kur'ân ve Sünnet) ve kapsamı; geri kalanı aynı. `light` (D17.2): hafif ve samimi
     talimat (`SHAPE_LIGHT`, `ORDER_GENERAL_LIGHT`, `TEXT_APART_LIGHT`). `free` (S33): hafif talimat, yorum serbest;
-    `intent` (S33.4): girişe niyet paragrafı. `modeless` (S34): genel talimat toplama araçlarını anar (`MODELESS`)."""
+    `intent` (S33.4): girişe niyet paragrafı. Toplama araçlarının ne zaman çağrılacağı kendi açıklamalarındadır
+    (`toplama.WHEN`), genel talimat onları yalnız adıyla anar (S34)."""
     from risale_mcp import server as s
     shape = SHAPE_LIGHT if light else SHAPE
     if free:
@@ -625,10 +623,6 @@ Rules:
 6. {VERSES}
 
 """)
-    if general and modeless and light:                    # S34
-        for old, new in MODELESS:
-            assert head.count(old) == 1, old
-            head = head.replace(old, new)
     if general:          # S19.6: Risale'nin katmanları kütüphanelerin bloğunda (`risale_rules`)
         return head
     return head + risale_rules(lugat)
@@ -2481,7 +2475,7 @@ _PASSAGE_TOOLS = ("get_passage", "read_section", "get_outline", "find_sentence",
 def wrong_library_hint(tool: str, args: dict, open_libraries=("tefsir", "hadis", "klasik"),
                        tool_library: str | None = None) -> str:
     """Bir araca gelen kimlik başka bir kütüphanenin ise, doğru aracı söyleyen ek ("" değilse). `tool_library`: aracın
-    kütüphanesi (None: Risale). Yalnız o kütüphane bu soruda açıksa ("Risale-i Nur'dan" kipinde ve okuyucunun
+    kütüphanesi (None: Risale). Yalnız o kütüphane bu soruda açıksa ("Yalnız Risale-i Nur" seçiminde ve okuyucunun
     kapattığı kütüphanede olmayan aracı önermesin). B16 Tur 6: öbür kütüphanelerin araçlarında da (klasik_get_passage'a
     "hadis:sifa/s04518" gelince ipucu yoktu) ve `search_all`'ın önekli kimliklerinde ("hadis:…") de."""
     for key in ("id", "section", "work"):
@@ -2540,7 +2534,7 @@ class Settings:
     # S12.9: tutmayan alıntıyı sunucu düzeltir; model turu (yol (a)) kapalı. Gerekip gerekmediği deneme ayının
     # sayılarıyla anlaşılır (`SOHBET_MODEL_FIX=1`: önce modele bir kez döner, kalanı sunucu düzeltir).
     model_fix: bool = False
-    # S14.4: genel sayfa (Kur'ân ve Sünnet merkezli talimat, "Risale-i Nur'dan" kipi). S14.6'ya kadar kapalı:
+    # S14.4: genel sayfa (Kur'ân ve Sünnet merkezli talimat, "Yalnız Risale-i Nur" seçimi). S14.6'ya kadar kapalı:
     # yayında bugünkü sayfa sürer (`SOHBET_GENEL=1` ile açılır, ölçüm ve yerel deneme)
     general: bool = False
     # D17.2: hafif ve samimi talimat; D17.4 (kullanıcının kararı, 2026-12-05): varsayılan, eskisi `SOHBET_TALIMAT=bugunku`
@@ -2551,8 +2545,6 @@ class Settings:
     # `ilk` yalnız ilk tur (planlama) düşünür. Kapatma `thinking: {"type": "disabled"}` ile: OpenRouter'daki DeepSeek
     # Flash'ta düşünme bloğunu kaldıran tek parametre bu (yoklama; `reasoning.effort` ve `enabled: false` değiştirmedi).
     thinking: str = "acik"
-    # S34: modsuz sohbet (kip yok, toplama araçları her soruda modelin elinde); ölçülene kadar kapalı (`SOHBET_MODSUZ=1`)
-    modeless: bool = False
 
     @classmethod
     def from_env(cls) -> "Settings":
@@ -2562,8 +2554,7 @@ class Settings:
                    light=os.environ.get("SOHBET_TALIMAT", TALIMAT) != "bugunku",
                    free="serbest" in os.environ.get("SOHBET_TALIMAT", TALIMAT).split("+"),
                    intent="niyet" in os.environ.get("SOHBET_TALIMAT", TALIMAT).split("+"),
-                   thinking=os.environ.get("SOHBET_DUSUNME", "acik"),
-                   modeless=os.environ.get("SOHBET_MODSUZ", "") not in ("", "0"))
+                   thinking=os.environ.get("SOHBET_DUSUNME", "acik"))
 
 
 SEARCH_EXCLUDED = frozenset({"hizbul-kuranil-muazzam"})
@@ -2596,19 +2587,18 @@ class Chat:
         self.system = instructions(config.name, lugat=lugat, light=settings.light, free=settings.free,
                                    intent=settings.intent)
         self.system_general = instructions(config.name, lugat=lugat, general=True, light=settings.light,
-                                           free=settings.free, intent=settings.intent,
-                                           modeless=settings.modeless)  # S14.4
+                                           free=settings.free, intent=settings.intent)  # S14.4
         self.risale_general = risale_rules(lugat, general=True)                          # S19.6
         self._tools: list[dict] | None = None
         from risale_mcp.kutuphaneler import Kutuphaneler
         self.libraries = libraries if libraries is not None else Kutuphaneler()    # S13.17: öbür kütüphaneler
 
-    async def tools(self, mode: str | None = None, chosen: tuple[str, ...] = (),
-                    general: bool = False, risale_off: bool = False) -> tuple[list[dict], tuple[str, ...]]:
-        """MCP araçları; seçilen kütüphanelerin araçları (S13.17, önekli) ve kipin sohbete özgü araçları sona eklenir
-        (S13.12: önbellek önek tutar). (araçlar, ulaşılamayan kütüphaneler). `risale_off` (B15.6): Risale'nin araçları
+    async def tools(self, chosen: tuple[str, ...] = (), general: bool = False,
+                    risale_off: bool = False) -> tuple[list[dict], tuple[str, ...]]:
+        """MCP araçları; seçilen kütüphanelerin araçları (S13.17, önekli) ve sohbetin toplama araçları sona eklenir
+        (`toplama.open_tools`, S34: her soruda). (araçlar, ulaşılamayan kütüphaneler). `risale_off` (B15.6): Risale'nin araçları
         gitmez, Kur'ân'ınki (`get_ayah`) kalır."""
-        from risale_mcp import kipler
+        from risale_mcp import toplama
         from risale_mcp.kutuphaneler import Unavailable
         if self._tools is None:
             self._tools = [{"name": t.name, "description": t.description or "", "input_schema": t.input_schema}
@@ -2625,17 +2615,16 @@ class Chat:
                 import logging
                 logging.warning("sohbet: %s kütüphanesine ulaşılamadı", kutuphane)
                 missing.append(kutuphane)
-        tools += kipler.open_tools(chosen) if self.settings.modeless else \
-            [kipler.LOCAL_TOOLS[name] for name in kipler.get(mode).tools]
+        tools += toplama.open_tools(chosen)
         if general:
             # S19.6 (kullanıcının kararı, 2026-11-30): Risale'nin araçları listenin başında duruyordu; genel sayfada
-            # önce Kur'ân ve search_all, sonra öbür kütüphaneler, Risale onların ardından, kipin araçları sonda
+            # önce Kur'ân ve search_all, sonra öbür kütüphaneler, Risale onların ardından, toplama araçları sonda
             base = {t["name"] for t in self._tools}
             core = [t for t in tools if t["name"] in base]                        # öneksiz kalanlar (get_ayah)
             risale = [t for t in tools if t["name"].startswith("risale_")]
-            local = [t for t in tools if t["name"] in kipler.LOCAL_TOOLS]
+            local = [t for t in tools if t["name"] in toplama.LOCAL_TOOLS]
             others = [t for t in tools if t not in core and t not in risale and t not in local]
-            tools = core + [kipler.SEARCH_ALL_TOOL] + others + ([] if risale_off else risale) + local
+            tools = core + [toplama.SEARCH_ALL_TOOL] + others + ([] if risale_off else risale) + local
         return tools, tuple(missing)
 
     def chosen(self, libraries) -> tuple[str, ...]:
@@ -2655,8 +2644,7 @@ class Chat:
                                                + ("" if risale_off else "\n\n" + self.risale_general)))
         return page_language(self.system + ("\n" + library_instructions(usable, missing) if chosen else ""))
 
-    def messages(self, history: list[dict], question: str, mode: str | None = None,
-                 general: bool = False, short: bool = False) -> list[dict]:
+    def messages(self, history: list[dict], question: str, short: bool = False) -> list[dict]:
         question = (question or "").strip()
         if not question:
             raise Refusal(L("Soru boş.", "The question is empty."))
@@ -2679,11 +2667,6 @@ class Chat:
         if notes:     # S13.4 (c): model önceki cevaplarının neye dayandığını görsün (sayfa notu, sorunun önünde)
             question = ("[Page note, not the reader's words: the tools you called for your earlier answers.\n"
                         + "\n".join(notes) + "]\n\n" + question)
-        from risale_mcp import kipler
-        kip = kipler.get(mode)
-        # S13.12: kipin talimatı, sistem talimatı önbellekte kalsın; S15.2: genel sayfada kipin genel talimatı
-        if instructions := kipler.text(kip, general, self.settings.light, self.settings.free):
-            question = f"[Page note, not the reader's words. {instructions}]\n\n" + question
         if short:                 # S13.19.6: okuyucunun kısa cevap seçimi, sorunun önünde (sistem talimatı aynı kalır)
             question = f"{SHORT_NOTE_FREE if self.settings.free else SHORT_NOTE}\n\n" + question
         return out + [{"role": "user", "content": question}]
@@ -2707,10 +2690,10 @@ class Chat:
 
     async def _call_tool(self, block, chosen: tuple[str, ...] = (), closed: Closed = Closed()) -> dict:
         from mcp.server.mcpserver.exceptions import ToolError
-        from risale_mcp import kipler
+        from risale_mcp import toplama
         from risale_mcp.kutuphaneler import closed_call, trim
         args = block.input if isinstance(block.input, dict) else {}
-        if block.name in kipler.LOCAL_TOOLS:        # S13.12: sohbetin kendi araçları (kipin)
+        if block.name in toplama.LOCAL_TOOLS:       # S13.12: sohbetin kendi araçları
             return await self._call_local(block, args, chosen, closed)
         if owner := self.libraries.owner(block.name, chosen):      # S13.17: öbür kütüphane
             works = closed.works if owner[0] == "klasik" else frozenset()
@@ -2790,9 +2773,9 @@ class Chat:
         return json.dumps(out, ensure_ascii=False, separators=(",", ":"))
 
     def _with_use(self, name: str, result: dict) -> dict:
-        """S34: modsuz sohbette kipin kaynağa bağlılık kuralları aracın sonucuyla gider (`kipler.OPEN_USE`)."""
-        from risale_mcp import kipler
-        return {**result, "use": kipler.OPEN_USE[name]} if self.settings.modeless else result
+        """S34: aracın kaynağa bağlılık kuralları sonucuyla gider (`toplama.USE`)."""
+        from risale_mcp import toplama
+        return {**result, "use": toplama.USE[name]}
 
     async def _call_local(self, block, args: dict, chosen: tuple[str, ...] = (), closed: Closed = Closed()) -> dict:
         from risale_mcp import dosya
@@ -2873,60 +2856,29 @@ class Chat:
                     "content": f"The tool {block.name} failed; try another way."}
 
     async def ask(self, history: list[dict], question: str, tally: Tally | None = None,
-                  mode: str | None = None, libraries=(), risale_base: bool = False, risale_off: bool = False,
+                  mode: str | None = None, libraries=(), risale_off: bool = False,
                   groups=(), model: str | None = None) -> AsyncIterator[tuple[str, dict]]:
-        """(olay, veri) üretir; sonuncusu `done` ya da `error`. `tally` kullanım satırı için doldurulur. `mode`: kip
-        (S13.12, `kipler.py`); yoksa serbest soru; "otomatik" (S15.3): kuralların seçtiği kip (`yonlendirici.py`),
-        kural tutmazsa serbest soru. `libraries`: okuyucunun açtığı öbür kütüphaneler (S13.17). `risale_base` (S15.3):
-        okuyucunun kalıcı "Risale-i Nur'dan" seçimi açıkken bu soru için başka bir kip seçildi: tarama yalnız Risale'de,
-        âyet ve hadis çalışması yalnız kendi kütüphanesiyle (kullanıcının kararı, 2026-11-30). `risale_off` (B15.6):
-        genel sayfada okuyucu Risale'yi kapattı ("Risale-i Nur'dan" kipi ve kalıcı seçimi yine açar; öbür kütüphane
-        açık değilse yok sayılır). `groups` (B15.7): kapalı klasik gruplar; hepsi kapalıysa klasik kapalıdır.
-        `model` (D17.6): seçilen model; yoksa varsayılan. Seçme izni soru ucunda denetlenir."""
+        """(olay, veri) üretir; sonuncusu `done` ya da `error`. `tally` kullanım satırı için doldurulur. `mode`: "risale"
+        ise yalnız Risale-i Nur (Risale talimatı, öbür kütüphaneler kapalı); başka her değer serbest sorudur (S34:
+        eski mod adları da). `libraries`: okuyucunun açtığı öbür kütüphaneler (S13.17). `risale_off` (B15.6): genel
+        sayfada okuyucu Risale'yi kapattı (öbür kütüphane açık değilse yok sayılır). `groups` (B15.7): kapalı klasik
+        gruplar; hepsi kapalıysa klasik kapalıdır. `model` (D17.6): seçilen model; yoksa varsayılan. Seçme izni soru
+        ucunda denetlenir."""
         from risale_mcp.kutuphaneler import closed_groups, closed_works, klasik_works_by_group
-        from risale_mcp import kipler
-        kip, auto, scope_risale = kipler.get(mode), None, False
-        if self.settings.modeless and not kip.risale_only:    # S34: eski kip adları da (uygulama, açık sekme) serbest soru
-            kip = kipler.get(kipler.DEFAULT)
-        elif kip.id == kipler.AUTO and history and self.settings.light:
-            # D17.2 (kullanıcının kararı, 2026-12-05; geçici çözüm, ileride daha iyisi aranır): Otomatik'te devam sorusu
-            # kip seçmez, serbest sorudur. Yönlendirici yalnız yeni soruyu görür: "Bu hadis başka hangi kitaplarda
-            # geçiyor?" hadis çalışmasını baştan açıyordu. Okuyucunun menüden seçtiği kip yine çalışır.
-            kip = kipler.get(kipler.DEFAULT)
-        elif kip.id == kipler.AUTO:
-            from risale_mcp import yonlendirici
-            route = yonlendirici.choose(question)
-            kip = kipler.get(route.mode or kipler.DEFAULT)
-            auto, scope_risale = route.mode, route.risale
-        if risale_base and kip.id == kipler.DEFAULT:
-            kip = kipler.get("risale")
-        if kip.id == "tarama" and not auto:              # S15.3: elle seçilen taramada da kapsamı soru belirler
-            from risale_mcp import yonlendirici
-            scope_risale = yonlendirici.mentions_risale(question)
-        risale_off = bool(risale_off) and self.settings.general and not risale_base and not kip.risale_only
-        if risale_off:                                    # B15.6: Risale'yi anan soru da kapalı Risale'ye gitmez
-            scope_risale = False
+        mode = page_mode(mode)
         tally = tally if tally is not None else Tally()
         tally.model = model or self.settings.model
-        # kipin açtıkları da (âyet: tefsir); konuşmada işareti geçen kütüphane de açık kalır (âyet çalışmasından sonra
-        # takip sorusu tefsiri okuyabilsin)
-        chosen = self.chosen(tuple(libraries or ()) + kip.libraries + used_libraries(history))
-        if risale_base and kip.libraries:
-            chosen = self.chosen(kip.libraries)
-        # S14.4: "Risale-i Nur'dan" kipi bugünkü sayfadır: yalnız Risale, bugünkü talimat; S15.3: soru Risale'yi
-        # anan otomatik tarama ve "Risale-i Nur'dan" açıkken seçilen tarama da
-        only_risale = kipler.risale_only(kip, self.settings.general) or (
-            kip.id == "tarama" and (scope_risale or risale_base))
-        general = self.settings.general and not only_risale
-        if only_risale:
-            chosen = ()
+        # S14.4: "Yalnız Risale-i Nur"da Risale sayfasının talimatı gider, genel sayfada da
+        general = self.settings.general and mode != RISALE_ONLY
+        # konuşmada işareti geçen kütüphane de açık kalır (takip sorusu önceki cevabın tefsirini okuyabilsin)
+        chosen = () if mode == RISALE_ONLY else self.chosen(tuple(libraries or ()) + used_libraries(history))
         groups = closed_groups(groups) if "klasik" in chosen else ()
         if groups and len(groups) == len(klasik_works_by_group()):
             chosen, groups = tuple(k for k in chosen if k != "klasik"), ()
-        risale_off = risale_off and general and bool(chosen)
+        risale_off = bool(risale_off) and general and bool(chosen)
         closed = Closed(risale_off, closed_works(groups))
-        messages = self.messages(history, question, kip.id, general, split_model(tally.model)[1] == SHORT)
-        tools, missing = await self.tools(kip.id, chosen, general, risale_off)
+        messages = self.messages(history, question, split_model(tally.model)[1] == SHORT)
+        tools, missing = await self.tools(chosen, general, risale_off)
         system = self.system_for(chosen, missing, general, risale_off, groups)
         tally.libraries = chosen
         loop = asyncio.get_running_loop()
@@ -2963,7 +2915,7 @@ class Chat:
             markdown, raw = checked.markdown, checked.raw
             if scope := scope_note(tally.calls, checked.sources, history, self.library, self.checker):
                 markdown += "\n\n" + scope                       # S13.14: yalnız sayfada, geçmişe girmez
-            if "survey" in tally.pages or tally.survey_libraries:      # S34: ekler çağrılan araca bağlıdır, kipe değil
+            if "survey" in tally.pages or tally.survey_libraries:      # S34: ekler çağrılan araca bağlıdır
                 earlier = earlier_places(history)
                 if others := other_places(tally.calls, checked.sources, earlier, tally.survey_libraries):
                     raw = raw + "\n\n" + others                # modelin geçmişine kısa liste
@@ -2973,8 +2925,7 @@ class Chat:
                     markdown += "\n\n" + listing
             for block in await asyncio.to_thread(self._file_places, tally, checked.sources):
                 markdown += "\n\n" + block
-            yield "done", {"markdown": markdown, "raw": raw, "sources": checked.sources, "mode": kip.id,
-                           **({"auto": True} if auto else {}),
+            yield "done", {"markdown": markdown, "raw": raw, "sources": checked.sources, "mode": mode,
                            "libraries": list(chosen),
                            **({"risale_off": True} if risale_off else {}),
                            **({"closed_groups": list(groups)} if groups else {}),
@@ -2986,8 +2937,8 @@ class Chat:
             return
 
     def _file_places(self, tally: Tally, sources: list[dict]) -> list[str]:
-        """Cevabın altındaki kapalı yer listeleri: çağrılan âyet ve hadis dosyalarınınki (S13.17, S15.1); modsuz sohbette
-        (S34) dosya çağrılmadan Risale'de aranan âyet ve sözün yerleri de, okunmayan yer kaldıysa."""
+        """Cevabın altındaki kapalı yer listeleri: çağrılan âyet ve hadis dosyalarınınki (S13.17, S15.1);
+        dosya çağrılmadan Risale'de aranan âyet ve sözün yerleri de, okunmayan yer kaldıysa (S34)."""
         from risale_mcp import ayet_dosyasi, hadis_dosyasi
         done = read_ids(tally.calls) | foreign_read_ids(tally.calls)
         verse_done = done | {
@@ -2996,19 +2947,18 @@ class Chat:
         verses, sayings = tally.pages.get("verse_file", []), tally.pages.get("hadith_file", [])
         out = [ayet_dosyasi.verse_places(p, sources, verse_done) for p in verses]
         out += [hadis_dosyasi.hadith_places(p, sources, done) for p in sayings]
-        if self.settings.modeless:
-            covered = set()
-            for name, args, _, error in tally.calls:
-                if name == "verse_file" and not error:
-                    try:
-                        covered.add((self.library._sura_number(str(args.get("sura") or "")), int(args.get("ayah"))))
-                    except (LookupError, TypeError, ValueError):
-                        pass
-            found = [ayet_dosyasi.verse_places(p, sources, verse_done)
-                     for p in ayet_dosyasi.looked_up(self.library, tally.calls, covered)]
-            found += [hadis_dosyasi.hadith_places(p, sources, done) for p in hadis_dosyasi.looked_up(
-                self.library, tally.calls, {x["id"] for p in sayings for x in p.get("risale", [])})]
-            out += [x for x in found if _unread(x)][:LOOKED_UP]
+        covered = set()
+        for name, args, _, error in tally.calls:
+            if name == "verse_file" and not error:
+                try:
+                    covered.add((self.library._sura_number(str(args.get("sura") or "")), int(args.get("ayah"))))
+                except (LookupError, TypeError, ValueError):
+                    pass
+        found = [ayet_dosyasi.verse_places(p, sources, verse_done)
+                 for p in ayet_dosyasi.looked_up(self.library, tally.calls, covered)]
+        found += [hadis_dosyasi.hadith_places(p, sources, done) for p in hadis_dosyasi.looked_up(
+            self.library, tally.calls, {x["id"] for p in sayings for x in p.get("risale", [])})]
+        out += [x for x in found if _unread(x)][:LOOKED_UP]
         return [x for x in out if x]
 
     async def _provisional(self, mark: str, drafted: str, chosen: tuple[str, ...]):
@@ -3781,7 +3731,7 @@ class Conversations:
             return None
         # S32: okuyucunun kendi notu da gelir (sonradan değiştirebilsin); paylaşım yalnız `paylasim.TURN_KEYS`'i alır
         rows = self.store._run("SELECT t.n, t.ts, t.question, t.raw, t.markdown, t.sources, t.corrected, t.feedback, "
-                               "t.steps, t.reads, t.mode, t.libraries, t.auto, t.model, f.rowid AS fid, f.note, "
+                               "t.steps, t.reads, t.mode, t.libraries, t.model, f.rowid AS fid, f.note, "
                                "f.answer IS NOT NULL AS shared FROM turns t LEFT JOIN feedback f "
                                "ON f.rowid = t.feedback_id AND f.email = ? WHERE t.conversation = ? ORDER BY t.n",
                                (email, ident))
@@ -3789,7 +3739,7 @@ class Conversations:
                  "sources": json.loads(r["sources"]), "corrected": bool(r["corrected"]), "feedback": r["feedback"],
                  "steps": json.loads(r["steps"] or "[]"), "r": None if r["reads"] is None else json.loads(r["reads"]),
                  "mode": r["mode"] or "serbest", "libraries": json.loads(r["libraries"] or "[]"),
-                 **({"auto": True} if r["auto"] else {}), **({"model": r["model"]} if r["model"] else {}),
+                 **({"model": r["model"]} if r["model"] else {}),
                  **({"fid": r["fid"], "fnote": r["note"] or "", "fshare": bool(r["shared"])} if r["fid"] else {}),
                  # K12.1: Kaynaklar başlığının dili kaydedilmez, cevabın metninden yeniden bulunur
                  **({"lang": lang} if (lang := cite_dili.detect(r["raw"] or "")) != "tr" else {})}
@@ -3816,12 +3766,12 @@ class Conversations:
                 n = c.execute("SELECT COALESCE(MAX(n) + 1, 0) FROM turns WHERE conversation = ?", (ident,)).fetchone()[0]
                 c.execute("UPDATE conversations SET updated = ? WHERE id = ? AND email = ?", (now, ident, email))
             c.execute("INSERT INTO turns (conversation, n, ts, question, raw, markdown, sources, corrected, steps, "
-                      "reads, mode, libraries, auto, model) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                      "reads, mode, libraries, model) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
                       (ident, n, now, question.strip(), done["raw"], done["markdown"],
                        json.dumps(done["sources"], ensure_ascii=False), int(bool(done.get("corrected"))),
                        json.dumps(done.get("steps") or [], ensure_ascii=False),
                        json.dumps(done.get("reads") or [], ensure_ascii=False), done.get("mode") or "serbest",
-                       json.dumps(done.get("libraries") or []), int(bool(done.get("auto"))), done.get("model")))
+                       json.dumps(done.get("libraries") or []), done.get("model")))
         return ident, n
 
     def rename(self, email: str, ident: str, title: str) -> bool:
@@ -4020,7 +3970,7 @@ def arabic_refs(library, passage: dict) -> dict:
 
 def page(config: Config, email: str, libraries: list[dict] | None = None, general: bool = False,
          guest: bool = False, shared: dict | None = None) -> str:
-    """`general` (S14.4): genel sayfa: kütüphaneler varsayılan açık, "Risale-i Nur'dan" kipi menüde. `guest` (S17.2):
+    """`general` (S14.4): genel sayfa: kütüphaneler varsayılan açık, "Yalnız Risale-i Nur" kütüphane menüsünde. `guest` (S17.2):
     hesapsız okuyucu; kök adres olduğu için arama motorlarına açık, başlığı ve açıklamasıyla. `shared` (S13.19.1):
     paylaşılan konuşmanın donmuş kopyası; sayfa salt okunurdur, arama motorlarına kapalı kalır."""
     import html as _html
@@ -4036,8 +3986,7 @@ def page(config: Config, email: str, libraries: list[dict] | None = None, genera
            .replace("{{V}}", version).replace("{{GENEL}}", "1" if general else "0")
            .replace("{{MISAFIR}}", "1" if guest else "0")
            .replace("{{ORNEK}}", "1" if (ASSETS / _example_file(general)).exists() else "0")
-           .replace("{{ORNEK_BASLIK}}", _html.escape(_example_title(general)))
-           .replace("{{KIPLER}}", _html.escape(json.dumps(_kipler_public(general), ensure_ascii=False))))
+           .replace("{{ORNEK_BASLIK}}", _html.escape(_example_title(general))))
     page_title = f"<title>{dil.L('Sohbet', 'Chat')} · {_html.escape(config.name)}</title>"
     if shared is not None:
         out = (out.replace('<meta name="robots" content="noindex">',
@@ -4078,11 +4027,6 @@ def _example_title(general: bool) -> str:
 
 
 EXAMPLE_FILES = ("ornek-konusma.json", "ornek-konusma-genel.json", "ornek-konusma-en.json", "ornek-konusma-genel-en.json")
-
-
-def _kipler_public(general: bool = False) -> list[dict]:
-    from risale_mcp import kipler
-    return kipler.public(general)
 
 
 def _asset_version() -> str:
@@ -4342,9 +4286,8 @@ def routes(chat: Chat, store: Store, config: Config, limits: Limits = Limits()):
         try:
             body = await request.json()
             question = str(body.get("question", ""))
-            from risale_mcp import kipler
-            mode = kipler.get(str(body.get("mode") or "")).id      # S13.12: bilinmeyen kip serbest soru sayılır
-            risale_base = bool(body.get("risale"))                 # S15.3: kalıcı "Risale-i Nur'dan" seçimi
+            # S34: "Yalnız Risale-i Nur" ya da serbest; `risale` açık kalmış eski sekmenin kalıcı seçimi
+            mode = page_mode(RISALE_ONLY if body.get("risale") else body.get("mode"))
             libraries = chat.chosen(body.get("libraries"))         # S13.17: bilinmeyen ya da olmayan atılır
             risale_off = bool(body.get("risale_off"))              # B15.6: genel sayfada Risale kapalı
             groups = body.get("closed_groups") or []                # B15.7: kapalı klasik gruplar
@@ -4380,17 +4323,17 @@ def routes(chat: Chat, store: Store, config: Config, limits: Limits = Limits()):
             return refused(email, message)
         job = jobs[email] = Job(question, mode, libraries, conversation, app)
         job.task = asyncio.create_task(answer(job, email, history, question, mode, libraries, conversation, keep,
-                                              guest_link(request) if visitor else None, risale_base, risale_off,
+                                              guest_link(request) if visitor else None, risale_off,
                                               groups, model))
         return email, job
 
     async def answer(job: Job, email: str, history: list, question: str, mode: str, libraries: list,
-                     conversation: str | None, keep: bool, ip: str | None = None, risale_base: bool = False,
+                     conversation: str | None, keep: bool, ip: str | None = None,
                      risale_off: bool = False, groups=(), model: str | None = None) -> None:
         """Cevabı yazar; sayfa bağlantısı kopsa da sürer (B13). Hak yalnız biten cevaptan düşer (`asked_today`)."""
         tally, start, outcome, done = Tally(), time.time(), "cancelled", None
         try:
-            async for event, data in chat.ask(history, question, tally, mode, libraries, risale_base, risale_off,
+            async for event, data in chat.ask(history, question, tally, mode, libraries, risale_off,
                                               groups, model):
                 if event == "done":
                     outcome, done = "done", data
@@ -4450,7 +4393,7 @@ def routes(chat: Chat, store: Store, config: Config, limits: Limits = Limits()):
 
     async def resume(request: Request):
         """B13: sayfa yeniden açılınca ya da bağlantı kopunca süren ya da bitip ulaşmamış cevabı alır. `from`: sayfanın
-        aldığı olay sayısı. İş yoksa 204; varsa önce `job` olayı (soru, kip, konuşma), sonra kalan olaylar."""
+        aldığı olay sayısı. İş yoksa 204; varsa önce `job` olayı (soru, kapsam, konuşma), sonra kalan olaylar."""
         email = actor(request)
         if not email:
             return reply(signed_out(), 401)
@@ -4785,7 +4728,7 @@ async def measure(chat: Chat, ids: list[str], question_set: Path | None = None, 
     """Altın soruları bu servisle sorar; dökümü `golden` biçiminde (`<soru>.jsonl`) yazar, raporu `golden.report`
     kurar. Maliyet API'nin gerçek fiyatıdır (S12.1'inki Claude Code'un istemiyle eşdeğer maliyetti).
     S14.3: `question_set` başka bir soru seti (genel set, `tests/golden/genel_sorular.json`): raporu `genel_olc`
-    kurar; `libraries` ve `mode` her soruda okuyucunun açtığı kütüphaneler ve kip gibi gider. Sorular `parallel` kadar
+    kurar; `libraries` ve `mode` ("risale") her soruda okuyucunun seçimi gibi gider. Sorular `parallel` kadar
     aynı anda sorulur (sohbet servisi zaten aynı anda birçok okuyucuya cevap verir); satırlar biten sırayla yazılır."""
     from datetime import datetime
     from risale_mcp import golden
@@ -4794,13 +4737,12 @@ async def measure(chat: Chat, ids: list[str], question_set: Path | None = None, 
     tag = (f"-{question_set.stem}" if question_set else "") + (f"-{'+'.join(libraries)}" if libraries else "") \
         + (f"-{mode}" if mode else "") \
         + (f"-dusunme-{chat.settings.thinking}" if chat.settings.thinking != "acik" else "") \
-        + ("-serbest" if chat.settings.free else "") + ("-niyet" if chat.settings.intent else "") \
-        + ("-modsuz" if chat.settings.modeless else "")
+        + ("-serbest" if chat.settings.free else "") + ("-niyet" if chat.settings.intent else "")
     out = golden.RUNS_DIR / f"{datetime.now():%Y%m%d-%H%M%S}-sohbet-{chat.settings.model}-{chat.settings.effort}{tag}"
     out.mkdir(parents=True)
     (out / "model.json").write_text(json.dumps({"model": chat.settings.model, "effort": chat.settings.effort,
                                                 "kind": "sohbet", "set": str(question_set or golden.QUESTIONS),
-                                                "libraries": list(libraries), "mode": mode, "modsuz": chat.settings.modeless,
+                                                "libraries": list(libraries), "mode": mode, "modsuz": True,
                                                 "talimat": "+".join([*(["serbest"] if chat.settings.free else []),
                                                                      *(["niyet"] if chat.settings.intent else [])])
                                                 or "hafif"
@@ -4873,7 +4815,7 @@ def main(argv: list[str] | None = None) -> None:
     p = sub.add_parser("sor", help="terminalden tek soru")
     p.add_argument("question")
     p.add_argument("--kutuphane", default="", help="öbür kütüphaneler, virgülle (S13.17): tefsir,hadis,klasik")
-    p.add_argument("--kip", default=None, help="kip (kipler.py): serbest, tarama, ayet")
+    p.add_argument("--kip", default=None, help="risale: yalnız Risale-i Nur")
     p.add_argument("--risale-kapali", action="store_true", help="B15.6: genel sayfada Risale kapalı")
     p.add_argument("--kapali-gruplar", default="", help="B15.7: kapalı klasik gruplar, virgülle (fikih,tasavvuf)")
     p = sub.add_parser("ornek", help="S13.23.6: ilk girişteki örnek konuşmayı gerçek sohbetten üret "
@@ -4889,7 +4831,7 @@ def main(argv: list[str] | None = None) -> None:
     p.add_argument("--hizli", action="store_true", help=f"hızlı set (S12.13): {' '.join(QUICK)}")
     p.add_argument("--set", type=Path, default=None, help="S14.3: başka soru seti (tests/golden/genel_sorular.json)")
     p.add_argument("--kutuphane", default="", help="öbür kütüphaneler, virgülle: tefsir,hadis,klasik")
-    p.add_argument("--kip", default=None, help="kip (kipler.py)")
+    p.add_argument("--kip", default=None, help="risale: yalnız Risale-i Nur")
     p.add_argument("--paralel", type=int, default=MEASURE_PARALLEL, help="aynı anda sorulan soru (1: sırayla)")
     p = sub.add_parser("dene", help="hata ayıklama turu (S13.11): soru dosyasındaki konuşmaları yerelde sorar, "
                                      "araç çağrılarıyla döker (sohbet_dene.py)")

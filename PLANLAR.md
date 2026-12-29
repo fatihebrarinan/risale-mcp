@@ -29,7 +29,7 @@ kaynak hatasıdır. Modelin kendi hatası sıfırlanamaz, azaltılır. İlk iş 
 **10 Ocak 2027'ye kadar yeni özellik eklenmez** (kullanıcının kararı, 2026-12-28). Kullanıcı Âyinedâr'ı her gün yaklaşık bir
 saat, kendi okuması ve araştırması sırasında okuyucu olarak kullanır ve kısa not tutar: ne arıyordum, ne oldu, yarın yine
 açmak ister miyim. Notlar hemen düzeltmeye çevrilmez, 10 Ocak'ta birlikte okunur, sıradaki iş onlardan çıkar. Süren işler
-(S30, S31) bundan etkilenmez. İstisna S33'tü (kullanıcının kararı), aynı gün bitti. İkinci istisna S34, modsuz sohbet (kullanıcının kararı, 2026-12-29: "bunu şimdi yapalım"). 10 Ocak'taki model
+(S30, S31) bundan etkilenmez. İstisna S33'tü (kullanıcının kararı), aynı gün bitti. İkinci istisna S34'tü, modsuz sohbet (kullanıcının kararı, 2026-12-29: "bunu şimdi yapalım"), o da aynı gün bitti. 10 Ocak'taki model
 kararına not: S33.5'in denetiminde DeepSeek, istemden bağımsız, dört cevabın birinde kaynağı yanlış aktardı (`KAYIT.md` › S33).
 
 **Öne erişilebilirlik ve tanıtım** (kullanıcının kararı, 2026-12-11). B20'nin ilk iki turunda ciddi hata
@@ -74,7 +74,7 @@ Haber ve kararlar ilgili işin maddesine ya da "Bekleyen"e yazılır. `tests/tes
 - **Şu an:** **Günlük kullanım dönemi** (10 Ocak 2027'ye kadar, Yön): kullanıcı Âyinedâr'ı her gün okuyucu olarak kullanır, modelleri
   kendi okumasıyla karşılaştırır (hesaplarında model seçici var, `KAYIT.md` › A7). Yeni özellik eklenmez, süren işler etkilenmez. S30'un kapalı testinde yalnız testçilerin
   bildirdiği hatalar düzeltilir.
-- **Kullanıcıdan beklenen:** Günlük notlar (Yön). S34'ün üç soruluk okuması: `lab.ayinedar.org/s34-modlu-modsuz.html`.
+- **Kullanıcıdan beklenen:** Günlük notlar (Yön). S34 (modsuz sohbet) dalda hazır: master'a alma ve sohbet ile sitenin yayını için onay.
   OpenRouter kredisi 3 $'ın altına inmeden yükleme (okuyucuların sohbeti de aynı krediden). Eklentiler: Claude'da Hadis'in ad değişikliği ("Hadith Library") kabul edilince haber: **dört listelemenin
   metni ve adresleri o gün topluca** girilir, sitedeki Hadis adı değişir (kullanıcının kararı, 2026-12-23).
   Instagram profil resmi hesaba yüklenir (`packaging/sosyal/profil-1080.png`, S28.6).
@@ -92,19 +92,6 @@ Haber ve kararlar ilgili işin maddesine ya da "Bekleyen"e yazılır. `tests/tes
 |---:|---|---|---|
 | 1 | S30 | Telefon uygulaması (Play Store): gerçek, yerel bir uygulama, API yapılı cevap biçimiyle | |
 | 2 | S31 | iPhone uygulaması (App Store): önce TestFlight, Google ve Apple ile giriş | |
-| 3 | S34 | Modsuz sohbet: mod menüsü ve yönlendirici kalkar, araçları model seçer | |
-
-**S34. Modsuz sohbet** (kullanıcının kararı, 2026-12-29). Sebep: "Bakara 7'nin mukaddemesindeyim" diyen soru Âyet
-çalışması moduna gitti, tek paragrafın açıklaması yerine tefsirler geldi. Onaylanan plan:
-- Mod menüsü, yönlendirici ve cevap tarifleri kalkar. `survey`, `verse_file` (Tefsir açıkken) ve `hadith_file` (Hadis
-  açıkken) her soruda modelin elinde, çağırmak zorunlu değil. Kaynak kuralları aracın sonucunda gider.
-- Aranan ama dosyası açılmayan âyet ve sözün Risale'deki okunmamış yerlerini sayfa kendisi listeler.
-- "Risale-i Nur'dan" kütüphane düğmesine taşınır ("Bütün kütüphaneler", "Yalnız Risale-i Nur", "Kendim seçeyim", kalıcı).
-  Konu taraması örnek sorularda düz soru olarak kalır. Eski konuşmalar ve uygulamanın yolladığı mod adı çalışır. MCP değişmez.
-- S34.1–S34.4 (dal `worktree-s34-modsuz`, `SOHBET_MODSUZ` anahtarının arkasında, yayında değil): kod, araç seçimi
-  ölçümü, yer listesi, kaynak denetimi. Ölçümler `KAYIT.md` › S34.
-- S34.5: kullanıcının üç soruluk okuması ve kararı. S34.6 (karar olumluysa): sayfa, gizlilik metinleri, rehber, eski mod
-  kodunun silinmesi, tam test takımı, yayın. "Modların özellikleri Otomatik'te" maddesi ("Sonra") o zaman kapanır.
 
 **S30. Telefon uygulaması (Play Store)** (kullanıcının kararı, 2026-12-18: önce "Sonra"nın başına yazıldı, aynı gün
 A7'nin önüne alındı: kullanıcılar uygulamaya hemen alışmaya başlasın, kullanıcı sayısı artsın, arka planda Âyinedâr
@@ -264,13 +251,6 @@ fikir olanlar "Fikirler"de, gereği kalmayanlar "Dondurulan"da). Kalanlar:
 - **Buhârî'nin ilk hadisinin künyesi** (B19'un K5.2'si; kullanıcının kararı, 2026-12-11: "Sonra"ya). `bukhari/1`
   kısaltılmış rivayet ("إلى الله ورسوله" yok), en yakın üyeyle ortak dizi %47, eşik 0,6, künyesiz kalıyor. Çözüm
   kapsama eşiği ya da "kısım" kuralı, ikisi de bütün künyeleri etkiler. Ayrıntı `KAYIT.md` › B19.
-- **Modların özellikleri Otomatik'te** (kullanıcının kararı, 2026-12-11: mantıklı, üstüne daha çok düşünülecek;
-  aklımızda bulunsun). Kullanıcı modları kullanmıyor, yalnız Otomatik ve Risale-i Nur'dan. Otomatik kural eşleşince
-  aynı modu çalıştırıyor (`yonlendirici.py`); kaybolan, devam sorularında ve kuralın yakalamadığı sorularda (sûre
-  numarasız anılan âyet, "hadis mi" demeden sorulan söz) modların ekleri. Öneri: cevapta âyet ya da hadis geçince
-  "Âyetin geçtiği yerler" ve "Sözün geçtiği yerler" listeleri kendiliğinden, kapalı (veritabanından, model
-  maliyeti yok); âyet bloğunun altında "Tefsirlerde oku", hadisin altında "Rivayetleri gör" düğmeleri o modda
-  sorar; menüde Otomatik, Risale-i Nur'dan ve Konu taraması kalabilir.
 - **S13.19.4 Defter: alıntıyı kişisel deftere kaydetmek** ve **S13.19.5 Okuma platformuyla bağ** ("bu bölüm
   hakkında sor"; kullanıcının kararı, 2026-12-11: sıradan çıktı).
 - **D18 sıradan çıktı** (kullanıcının kararı, 2026-12-11: kullanıcının fıkıh sorularına cevaplar iyi). Plan aynen:
