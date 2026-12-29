@@ -91,7 +91,9 @@ def main() -> None:
     else:
         key = json.loads((OUT / "anahtar.json").read_text(encoding="utf-8"))
         dropped = json.loads(p.read_text(encoding="utf-8")) if (p := OUT / "elendi.json").exists() else {}
-        kept = [b for b in findings() if b["id"] not in dropped]
+        done = {p.stem for p in (OUT / "cevap").glob("*.json")}
+        key = {i: v for i, v in key.items() if {i[:-1] + "A", i[:-1] + "B"} <= done}      # yalnız iki cevabı da denetlenenler
+        kept = [b for b in findings() if b["id"] not in dropped and b["id"].split("-")[0] in key]
         for name in ("modlu", "modsuz"):
             mine = [b for b in kept if key[b["id"].split("-")[0]] == name]
             heavy = {b["id"].split("-")[0] for b in mine if b["tur"] != "kucuk"}

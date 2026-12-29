@@ -9,7 +9,7 @@ import pytest
 
 from risale_mcp import ayet_dosyasi, hadis_dosyasi, kipler, sohbet
 from risale_mcp.profiles import GENEL
-from tests.test_sohbet import FakeClient, library, reply, text_block  # noqa: F401
+from test_sohbet import FakeClient, library, reply, text_block  # noqa: F401
 
 needs_db = pytest.mark.skipif(not GENEL.db.exists(), reason="genel veritabanı yok")
 MODELESS = sohbet.Settings(general=True, free=True, intent=True, modeless=True)

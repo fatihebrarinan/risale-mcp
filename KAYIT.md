@@ -6914,6 +6914,19 @@ anahtar olmadığı için girişler kapalı.
 - Bulunanlar: iPhone açık pencerenin üstüne ikincisini açmıyor (Ayarlar'daki "silinsin mi?" hiç görünmezdi), sistemin penceresi
   kullanıldı. Türkçe bildirilmezse Türkçe telefonda da İngilizce açılabilirdi. Anahtar Zinciri uygulama silinince silinmiyor.
 
+**S34 Modsuz sohbet: ölçümler** (2026-12-29, sürüyor; plan `PLANLAR.md` › S34, set `tests/golden/modsuz_sorular.json`, model DeepSeek özlü).
+- **S34.1–S34.2 Araç seçimi** (`scripts/s34-arac.py`): beklenen araç modsuzda 38 sorunun 30'unda, açıklamalar bir kez
+  düzeltilince 32'sinde çağrıldı (hedef 34, tutmadı), modluda 37. Okunan yerini söyleyen 10 soruda ("konum") modlu 6, modsuz 10 doğru.
+  Cevap başına maliyet ve süre benzer. Kullanıcının kararı: araç zorunlu olmasın, listeyi sayfa eklesin.
+- **S34.3 Yer listesi**: aranan ama dosyası açılmayan âyet ve sözün Risale'deki yerleri, okunmamış yer kaldıysa, en çok üç
+  liste. Dört soruda denendi: üçünde geldi, H13'te gelmedi çünkü üç yerin üçü de okunmuştu.
+- **S34.4 Kaynak denetimi** (`scripts/s34-denetim.py`, denetçi Opus, hâl gizli; ağır bulgular elle, yine hâl gizliyken ayıklandı, 25'i
+  düştü): 45 soruda ağır hatalı cevap modlu 17, modsuz 22 (yalnız modlu 7, yalnız modsuz 12, p=0,36). Âyet 8/4, hadis 6/10,
+  tarama 3/5, konum 0/3 (modlu/modsuz). Fark ayırt edilemiyor, ama hadiste yön modsuzun aleyhine. Hâl başına tek koşu var.
+  İlk 20 soruda 6'ya 10 çıkınca set genişletildi. 48 çiftin 3'ü denetlenmedi: kullanıcı üyeliğin sınırı yüzünden durdurdu (90 çağrı).
+- **İki hâlde de görülen hata**: kütüphanenin Keşfü'l-Hafâ notu ("This library's note, not the book's") beş cevapta
+  "kitabın kendi uyarısı" diye verildi (`hadis_library.CAUTION`). Düzeltilmedi.
+
 **S33 Sohbette kaynak sıkı, yorum serbest** (2026-12-28, yayında `ca4fb52`; kullanıcının fikri ve kararı, 2026-12-28: 10 Ocak beklenmez). İki şey ayrılır. (1) Doğru
 kaynağı bulmak ve ona dayanmak: Âyinedâr'ı Âyinedâr yapan budur, aynen kalır. (2) Yorumun yalnız kaynağın dediğiyle sınırlı
 kalması: bırakılır. Model kaynaktan yola çıkıp yeni pencere açsın, başka açıdan baksın, yeni bir şey söylesin.

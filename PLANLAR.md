@@ -29,7 +29,7 @@ kaynak hatasıdır. Modelin kendi hatası sıfırlanamaz, azaltılır. İlk iş 
 **10 Ocak 2027'ye kadar yeni özellik eklenmez** (kullanıcının kararı, 2026-12-28). Kullanıcı Âyinedâr'ı her gün yaklaşık bir
 saat, kendi okuması ve araştırması sırasında okuyucu olarak kullanır ve kısa not tutar: ne arıyordum, ne oldu, yarın yine
 açmak ister miyim. Notlar hemen düzeltmeye çevrilmez, 10 Ocak'ta birlikte okunur, sıradaki iş onlardan çıkar. Süren işler
-(S30, S31) bundan etkilenmez. İstisna S33'tü (kullanıcının kararı), aynı gün bitti. 10 Ocak'taki model
+(S30, S31) bundan etkilenmez. İstisna S33'tü (kullanıcının kararı), aynı gün bitti. İkinci istisna S34, modsuz sohbet (kullanıcının kararı, 2026-12-29: "bunu şimdi yapalım"). 10 Ocak'taki model
 kararına not: S33.5'in denetiminde DeepSeek, istemden bağımsız, dört cevabın birinde kaynağı yanlış aktardı (`KAYIT.md` › S33).
 
 **Öne erişilebilirlik ve tanıtım** (kullanıcının kararı, 2026-12-11). B20'nin ilk iki turunda ciddi hata
@@ -60,7 +60,7 @@ durur, `KAYIT.md`'deki geçmiş onlarla okunur.
 | **D** | Deneme ve araştırma |
 | **B** | Bakım: kontrol ve küçük açıklar |
 
-Son verilen kimlikler: E10, S33, A7, D18, B26 (yeni iş bir sonrakini alır).
+Son verilen kimlikler: E10, S34, A7, D18, B26 (yeni iş bir sonrakini alır).
 
 ## Sıradaki
 
@@ -74,7 +74,7 @@ Haber ve kararlar ilgili işin maddesine ya da "Bekleyen"e yazılır. `tests/tes
 - **Şu an:** **Günlük kullanım dönemi** (10 Ocak 2027'ye kadar, Yön): kullanıcı Âyinedâr'ı her gün okuyucu olarak kullanır, modelleri
   kendi okumasıyla karşılaştırır (hesaplarında model seçici var, `KAYIT.md` › A7). Yeni özellik eklenmez, süren işler etkilenmez. S30'un kapalı testinde yalnız testçilerin
   bildirdiği hatalar düzeltilir.
-- **Kullanıcıdan beklenen:** Günlük notlar (Yön).
+- **Kullanıcıdan beklenen:** Günlük notlar (Yön). S34'ün üç soruluk okuması: `lab.ayinedar.org/s34-modlu-modsuz.html`.
   OpenRouter kredisi 3 $'ın altına inmeden yükleme (okuyucuların sohbeti de aynı krediden). Eklentiler: Claude'da Hadis'in ad değişikliği ("Hadith Library") kabul edilince haber: **dört listelemenin
   metni ve adresleri o gün topluca** girilir, sitedeki Hadis adı değişir (kullanıcının kararı, 2026-12-23).
   Instagram profil resmi hesaba yüklenir (`packaging/sosyal/profil-1080.png`, S28.6).
@@ -92,6 +92,19 @@ Haber ve kararlar ilgili işin maddesine ya da "Bekleyen"e yazılır. `tests/tes
 |---:|---|---|---|
 | 1 | S30 | Telefon uygulaması (Play Store): gerçek, yerel bir uygulama, API yapılı cevap biçimiyle | |
 | 2 | S31 | iPhone uygulaması (App Store): önce TestFlight, Google ve Apple ile giriş | |
+| 3 | S34 | Modsuz sohbet: mod menüsü ve yönlendirici kalkar, araçları model seçer | |
+
+**S34. Modsuz sohbet** (kullanıcının kararı, 2026-12-29). Sebep: "Bakara 7'nin mukaddemesindeyim" diyen soru Âyet
+çalışması moduna gitti, tek paragrafın açıklaması yerine tefsirler geldi. Onaylanan plan:
+- Mod menüsü, yönlendirici ve cevap tarifleri kalkar. `survey`, `verse_file` (Tefsir açıkken) ve `hadith_file` (Hadis
+  açıkken) her soruda modelin elinde, çağırmak zorunlu değil. Kaynak kuralları aracın sonucunda gider.
+- Aranan ama dosyası açılmayan âyet ve sözün Risale'deki okunmamış yerlerini sayfa kendisi listeler.
+- "Risale-i Nur'dan" kütüphane düğmesine taşınır ("Bütün kütüphaneler", "Yalnız Risale-i Nur", "Kendim seçeyim", kalıcı).
+  Konu taraması örnek sorularda düz soru olarak kalır. Eski konuşmalar ve uygulamanın yolladığı mod adı çalışır. MCP değişmez.
+- S34.1–S34.4 (dal `worktree-s34-modsuz`, `SOHBET_MODSUZ` anahtarının arkasında, yayında değil): kod, araç seçimi
+  ölçümü, yer listesi, kaynak denetimi. Ölçümler `KAYIT.md` › S34.
+- S34.5: kullanıcının üç soruluk okuması ve kararı. S34.6 (karar olumluysa): sayfa, gizlilik metinleri, rehber, eski mod
+  kodunun silinmesi, tam test takımı, yayın. "Modların özellikleri Otomatik'te" maddesi ("Sonra") o zaman kapanır.
 
 **S30. Telefon uygulaması (Play Store)** (kullanıcının kararı, 2026-12-18: önce "Sonra"nın başına yazıldı, aynı gün
 A7'nin önüne alındı: kullanıcılar uygulamaya hemen alışmaya başlasın, kullanıcı sayısı artsın, arka planda Âyinedâr
