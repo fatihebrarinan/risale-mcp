@@ -10,6 +10,8 @@ gelir. Gündemden çıkan yön kararları "Yönün eski kararları"nda, fikirler
 Biten her iş aynı değişiklikte buraya tek satır iner, en yeni üstte; ayrıntısı aşağıda ("Kimlikli işler")
 ya da belgesindedir. 2026-12-14'e kadar `PLANLAR.md`'nin "Biten" bölümüydü (kullanıcının kararı).
 
+- S35 Sohbetin araçları 41'den 9'a: aynı iş tek araçta, kütüphane parametrede (2026-12-30, yayında `f821f81`). Eski düzenin
+  silinmesi (S35.4) 10 Ocak'ta, `PLANLAR.md` › Tarihli hatırlatmalar.
 - S34 Modsuz sohbet: mod menüsü ve yönlendirici kalktı, araçları model seçiyor, kapsam kütüphane düğmesinde
   (2026-12-29, yayında 2026-12-30, `949488e`).
 - B26 "Adresi bulunamadı": doğru kaynağın adresi alıntının harekesi atılınca düşüyordu (2026-12-28, yayında `ca4fb52`).
