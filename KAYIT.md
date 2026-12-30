@@ -10,7 +10,8 @@ gelir. Gündemden çıkan yön kararları "Yönün eski kararları"nda, fikirler
 Biten her iş aynı değişiklikte buraya tek satır iner, en yeni üstte; ayrıntısı aşağıda ("Kimlikli işler")
 ya da belgesindedir. 2026-12-14'e kadar `PLANLAR.md`'nin "Biten" bölümüydü (kullanıcının kararı).
 
-- S36 "Aradığınızı buldunuz mu?" sadeleşti: seçim, not kutusu, "Gönder", sonra yalnız teşekkür (2026-12-30)
+- S36 "Aradığınızı buldunuz mu?" sadeleşti: seçim, not kutusu, "Gönder", sonra yalnız teşekkür. Paylaşma penceresi, cevabın
+  maliyeti ve sabah raporu da (2026-12-30, yayında `051ef13`)
 - S35 Sohbetin araçları 41'den 9'a: aynı iş tek araçta, kütüphane parametrede (2026-12-30, yayında `f821f81`). Eski düzenin
   silinmesi (S35.4) 10 Ocak'ta, `PLANLAR.md` › Tarihli hatırlatmalar.
 - S34 Modsuz sohbet: mod menüsü ve yönlendirici kalktı, araçları model seçiyor, kapsam kütüphane düğmesinde
@@ -6925,7 +6926,7 @@ anahtar olmadığı için girişler kapalı.
 - Bulunanlar: iPhone açık pencerenin üstüne ikincisini açmıyor (Ayarlar'daki "silinsin mi?" hiç görünmezdi), sistemin penceresi
   kullanıldı. Türkçe bildirilmezse Türkçe telefonda da İngilizce açılabilirdi. Anahtar Zinciri uygulama silinince silinmiyor.
 
-**S36 "Aradığınızı buldunuz mu?" sadeleşti** (2026-12-30, kullanıcının isteği: eskisi profesyonel durmuyordu).
+**S36 "Aradığınızı buldunuz mu?" sadeleşti** (2026-12-30, yayında `051ef13`, `yayin.sh risale-kod`, araç çıktısında 0 fark, kullanıcının isteği: eskisi profesyonel durmuyordu).
 - Seçince not kutusu ve "Gönder" açılır. Gönderilince hepsi kalkar, "Geri bildiriminiz için teşekkürler." yazar. Paylaşma düğmesi durur.
 - Sayfadan kalkanlar: kendiliğinden gönderilen not, "Soruyu ve bu cevabı da gönder" kutusu, "Değiştirin" (S32). Not kutusunda yalnız
   "Not ekleyin (isteğe bağlı)" yazar. Sayfadan gelen geri bildirimde artık soru ve cevap yoktur.
@@ -6937,7 +6938,7 @@ anahtar olmadığı için girişler kapalı.
   isteği, aynı gün). Aynı bilgi gizlilik sayfasının "Paylaşım bağlantıları" bölümündedir. Uygulamadaki kısa not durur.
 - Model seçebilen hesapta (A7) cevabın altındaki süre ve maliyet konuşmalar arasında geçince kayboluyordu: hesapta saklanan turda yalnız
   model duruyordu. Artık ikisi de turda (`turns.seconds`, `turns.cost`), eski cevaplarınki kullanım kaydından tamamlanır
-  (`FILL_OLD_COST`). Okuyucuların turunda bu iki sütun boştur, saklanan verileri değişmedi.
+  (`FILL_OLD_COST`, yayında modeli yazılı 53 cevabın 53'ü doldu). Okuyucuların turunda bu iki sütun boştur, saklanan verileri değişmedi.
 - Sabah kullanım raporu (S29) sadeleşti (kullanıcının isteği): olağan dışı gün uyarıları, gelişler, geri gelmenin ayrıntısı ve açıklama
   notları kalktı. İki tablo, "Aradığınızı buldunuz mu?" sayıları, 90 günde soran hesap ve sayısı alınamayan sunucunun uyarısı kaldı.
   Gelişler ve geri gelme `scripts/sunucu.sh sohbet-sayac`'ta durur.
