@@ -12,6 +12,7 @@ ya da belgesindedir. 2026-12-14'e kadar `PLANLAR.md`'nin "Biten" bölümüydü (
 
 - S36 "Aradığınızı buldunuz mu?" sadeleşti: seçim, not kutusu, "Gönder", sonra yalnız teşekkür. Paylaşma penceresi, cevabın
   maliyeti ve sabah raporu da (2026-12-30, yayında `051ef13`)
+- D18 Fıkıhta kitabın hükmü ve hatırlanan mezhep: yapılmadan kapandı, sorun Haiku'nundu (2026-12-30, kullanıcının kararı).
 - S35 Sohbetin araçları 41'den 9'a: aynı iş tek araçta, kütüphane parametrede (2026-12-30, yayında `f821f81`). Eski düzenin
   silinmesi (S35.4) 10 Ocak'ta, `PLANLAR.md` › Tarihli hatırlatmalar.
 - S34 Modsuz sohbet: mod menüsü ve yönlendirici kalktı, araçları model seçiyor, kapsam kütüphane düğmesinde
@@ -542,6 +543,8 @@ Eserler Kurumu) kapandı, cevap gelmedi. "Sonra"dan çıkanlar: el-Bahru'l-Muhî
 İngilizce örnek konuşması (yalnız genel sayfa kapanırsa gerekirdi). Eklentilerin taşınması maddesinde yalnız kalan işler
 bırakıldı. Koddan ve veriden bakılıp hâlâ geçerli olduğu görülenler: Buhârî'nin ilk hadisi künyesiz, İbn Kesîr'in Sîre'sinde
 cümle sanılan başlık duruyor. Elmalılı'daki birim kayması yeniden ölçülmedi.
+Kullanıcının kararıyla aynı gün: D18 kapandı, taslak hattının Bakara'dan sonrası ve okuyucu notunun paragrafı "Dondurulan"a,
+defter, okuma platformuyla bağ ve Instagram şablonları "Fikirler"e geçti. Testçilere haftalık görev verilmeyecek, testçi sayısı yeterli.
 
 ## Yönün eski kararları
 
@@ -6925,6 +6928,34 @@ anahtar olmadığı için girişler kapalı.
   yetkisi, diller). Android paketinde iPhone modülü yok, yazı tiplerinde harf tabloları aynı, yalnız adlar değişti.
 - Bulunanlar: iPhone açık pencerenin üstüne ikincisini açmıyor (Ayarlar'daki "silinsin mi?" hiç görünmezdi), sistemin penceresi
   kullanıldı. Türkçe bildirilmezse Türkçe telefonda da İngilizce açılabilirdi. Anahtar Zinciri uygulama silinince silinmiyor.
+
+**D18 Fıkıhta kitabın hükmü ve hatırlanan mezhep: yapılmadan kapandı** (2026-12-30, kullanıcının kararı). Sorun Haiku'nundu: basit soruda
+bile "hüküm veremem" deyip yönlendiriyordu. DeepSeek'in fıkıh cevapları iyi (kullanıcının okuması, 2026-12-11), kişisel hüküm sorusunda
+kitapların dediğini gösterip müftüye yönlendirmesi yerinde. Hatırlanan mezhep (3) de yapılmadı. Planın son hâli:
+- D18 **Fıkıhta kitabın hükmü ve hatırlanan mezhep** (kullanıcının kararları, 2026-12-03; D17'den 2026-12-05'te
+  ayrıldı; 2026-12-06'da yeniden: Haiku'ya ve onun eksiklerine göre yazılmıştı, DeepSeek daha net görünüyor, kısa
+  cevap S13.19.6'ya gitti). Ayrım: **net cevap hüküm değildir.** Model kendi ağzından hüküm vermez, tefsir yapmaz,
+  hadise derece vermez, ama eserin ve kitabın açık cevabını açıkça söyler. Kullanıcının teşhisi (Haiku ile): basit
+  soruda bile "hüküm veremem" deyip âlime ya da müftüye yönlendiriyor ("Hadi Âyinedâr'a soralım" bir tartışmayı
+  bitirmiyor). Not (2026-12-06): yönlendirme yalnız modelin huyu değil, talimatta da var: `sohbet.GENERAL_SHAPE`'in
+  kapsam maddesi hüküm soran soruda "mezhebe ve duruma bağlıdır" deyip müftüye yönlendirmeyi istiyor. D17 setinde
+  fıkıh sorusu yok, orada Haiku bir yerde "kesin hüküm vermek … sınırımın dışında" dedi, DeepSeek'in yönlendirmeleri
+  yerindeydi (hekim, hoca).
+  - (1) **Önce ölçü:** bugünkü talimatla DeepSeek'e fıkıh soruları (`tests/golden/siyer_fikih_sorular.json`, fetva
+    tuzaklı) ve D17 seti. Bakılan: kitabın hükmü başta ve açık mı, yönlendirme yalnız kişiye özel karmaşık durumda mı,
+    kendi hükmü var mı. Yeterliyse talimata yalnız kullanıcının 2026-12-03 kararı girer (aşağıda), yeni kural yığılmaz.
+  - (2) Fıkıhta kişisel soru da kitapların net hükmüyle cevaplanır ("Hanefî mezhebinde bozar [1]"), müftüye
+    yönlendirme yalnız karmaşık, kişiye özel durumlarda (miras hesabı, boşanma gibi) kalır. Sohbetin kuralı kendisinin
+    (`sohbet.GENERAL_SHAPE`'in kapsam maddesi ve `SHAPE`'in "personal or legal rulings"i), ortak blokta değil: klasik
+    eklentisinin 7. maddesi (`server.py`, "their own case" müftüye) ayrıdır, değişmesi ayrı karar.
+  - (3) **Mezhep** kullanıcıya bir kez sorulur ve hatırlanır, o mezhep önce gelir, öbürleri istenirse (modelden
+    bağımsız). Hesapta saklanacaksa saklanan veri değişir: sohbetin ve çatının gizlilik sayfaları da değişir (hesapsız
+    okuyucu için tarayıcıda).
+  - (4) **"Evet ya da hayır de" baskısı** (B20 K1.1, kullanıcının kararı 2026-12-07: hüküm meselesiyle birlikte
+    burada konuşulur). DeepSeek hadiste (TH03, "Hayır — söz uydurma değil.") ve kelâmda (YS08, "'kün' gerçek bir söz
+    mü?" → "Hayır") cevaba hüküm kelimesiyle başladı, fıkıhta (FK07) başlamadı, müftüye yönlendirdi. Kanıt ve öneri
+    `data/interim/b20/gece-20261207/kararlar.md` › K1.1 (öneri: kural yığılmasın, gerekirse hadis ve akideyi birlikte
+    kapsayan tek cümle).
 
 **S36 "Aradığınızı buldunuz mu?" sadeleşti** (2026-12-30, yayında `051ef13`, `yayin.sh risale-kod`, araç çıktısında 0 fark, kullanıcının isteği: eskisi profesyonel durmuyordu).
 - Seçince not kutusu ve "Gönder" açılır. Gönderilince hepsi kalkar, "Geri bildiriminiz için teşekkürler." yazar. Paylaşma düğmesi durur.

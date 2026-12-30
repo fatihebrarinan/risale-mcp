@@ -78,10 +78,10 @@ Haber ve kararlar ilgili işin maddesine ya da "Bekleyen"e yazılır. `tests/tes
   OpenRouter kredisi 3 $'ın altına inmeden yükleme (okuyucuların sohbeti de aynı krediden). Eklentiler: Claude'da Hadis'in ad değişikliği ("Hadith Library") kabul edilince haber: **dört listelemenin
   metni ve adresleri o gün topluca** girilir, sitedeki Hadis adı değişir (kullanıcının kararı, 2026-12-23).
   Instagram profil resmi hesaba yüklenir (`packaging/sosyal/profil-1080.png`, S28.6).
-  S30: testçilerin görüşleri not edilir, sayı 12'nin altına düşmesin diye birkaç yedek davet. S31: Apple desteğinin cevabı bekleniyor (ödeme geçmedi, 2026-12-27), gelince buraya aktarılır. Beklemeden yapılabilir: Expo hesabı, iPhone'lu
+  S30: testçilerin görüşleri not edilir. S31: Apple desteğinin cevabı bekleniyor (ödeme geçmedi, 2026-12-27), gelince buraya aktarılır. Beklemeden yapılabilir: Expo hesabı, iPhone'lu
   denemeci, Google Cloud'da iOS istemcisi (`docs/s31-ios.md`).
 - **Tarihli hatırlatmalar:** 2027-01-06 Hadis'in adı hâlâ onaylanmadıysa Claude'daki öbür üç listeleme beklemeden güncellenir (öneri).
-  2026-12-30 testçi sayısına bakılır, testçilere haftanın küçük görevi. 2027-01-10
+  2027-01-10
   üretim erişimi başvurusu (12 kişi 2026-12-27'de tamamlandı, 14 gün; S30.8). 2027-01-10 günlük kullanım notları birlikte
   okunur. Aynı gün S35.4: kullanıcı memnunsa sohbetin eski araç düzeni (`SOHBET_ARACLAR=eski`) koddan silinir (`KAYIT.md` › S35). Aynı gün konuşulacaklar (öneri): okuyucuların modeli değişsin mi (günde 14 soruda ayda Helium ≈25 $, Sonnet ≈36 $, DeepSeek ≈1 $),
   DeepSeek kalırsa yedek uç (Pareto bugünkü sürümü, 1017'yi, artık sunmuyor, DeepInfra kesilirse sohbetin yedeği yok), `docs/a7-asamalar.md`'nin
@@ -200,11 +200,6 @@ fikir olanlar "Fikirler"de, gereği kalmayanlar "Dondurulan"da). 2026-12-30'da y
     kopyalanan cevapta tercüme kalmaz.
   - **10 Ocak'a kadar gözlem:** kullanıcı Arapça alıntılarda tercümeyi okuyor mu, satır olmasaydı dokunur muydu. Sonra iki
     hâl aynı sorularda yan yana konur, hükmü kullanıcının okuması verir.
-- **Instagram gönderi (4:5) ve hikâye (9:16) şablonları** (S28.6'dan, kullanıcının kararı 2026-12-12): hesaptan
-  düzenli paylaşım yapılmaya karar verilirse (Yenilikler yazısı, sohbetten bir cevap). Renk ve yazı tipleri
-  `tasarim/`'den, düzen paylaşım kartlarındaki gibi (`scripts/paylasim-*.html`). S24'ün alıntı kartı sohbetten
-  kaldırıldı (B22 (7)), çizimi gerekirse `eab8327`'deki `sohbet.js` (`drawCard`).
-
 - E8 **Külliyatın Arapça tercümesi** (kullanıcının kararı, 2026-12-11: Sıradaki'nden "Sonra"ya alındı, kimliği
   kalır; kararları 2026-11-23; izin `docs/izinler.md`, geçmişi `KAYIT.md`; Sözler'e e-posta şimdilik
   gitmez, taslak `docs/e8-arapca-kulliyat-izin-epostasi.md` durur).
@@ -250,60 +245,11 @@ fikir olanlar "Fikirler"de, gereği kalmayanlar "Dondurulan"da). 2026-12-30'da y
 - **Buhârî'nin ilk hadisinin künyesi** (B19'un K5.2'si; kullanıcının kararı, 2026-12-11: "Sonra"ya). `bukhari/1`
   kısaltılmış rivayet ("إلى الله ورسوله" yok), en yakın üyeyle ortak dizi %47, eşik 0,6, künyesiz kalıyor. Çözüm
   kapsama eşiği ya da "kısım" kuralı, ikisi de bütün künyeleri etkiler. Ayrıntı `KAYIT.md` › B19.
-- **S13.19.4 Defter: alıntıyı kişisel deftere kaydetmek** ve **S13.19.5 Okuma platformuyla bağ** ("bu bölüm
-  hakkında sor"; kullanıcının kararı, 2026-12-11: sıradan çıktı).
-- **D18 sıradan çıktı** (kullanıcının kararı, 2026-12-11: kullanıcının fıkıh sorularına cevaplar iyi). Plan aynen:
-  - D18 **Fıkıhta kitabın hükmü ve hatırlanan mezhep** (kullanıcının kararları, 2026-12-03; D17'den 2026-12-05'te
-    ayrıldı; 2026-12-06'da yeniden: Haiku'ya ve onun eksiklerine göre yazılmıştı, DeepSeek daha net görünüyor, kısa
-    cevap S13.19.6'ya gitti). Ayrım: **net cevap hüküm değildir.** Model kendi ağzından hüküm vermez, tefsir yapmaz,
-    hadise derece vermez, ama eserin ve kitabın açık cevabını açıkça söyler. Kullanıcının teşhisi (Haiku ile): basit
-    soruda bile "hüküm veremem" deyip âlime ya da müftüye yönlendiriyor ("Hadi Âyinedâr'a soralım" bir tartışmayı
-    bitirmiyor). Not (2026-12-06): yönlendirme yalnız modelin huyu değil, talimatta da var: `sohbet.GENERAL_SHAPE`'in
-    kapsam maddesi hüküm soran soruda "mezhebe ve duruma bağlıdır" deyip müftüye yönlendirmeyi istiyor. D17 setinde
-    fıkıh sorusu yok, orada Haiku bir yerde "kesin hüküm vermek … sınırımın dışında" dedi, DeepSeek'in yönlendirmeleri
-    yerindeydi (hekim, hoca).
-    - (1) **Önce ölçü:** bugünkü talimatla DeepSeek'e fıkıh soruları (`tests/golden/siyer_fikih_sorular.json`, fetva
-      tuzaklı) ve D17 seti. Bakılan: kitabın hükmü başta ve açık mı, yönlendirme yalnız kişiye özel karmaşık durumda mı,
-      kendi hükmü var mı. Yeterliyse talimata yalnız kullanıcının 2026-12-03 kararı girer (aşağıda), yeni kural yığılmaz.
-    - (2) Fıkıhta kişisel soru da kitapların net hükmüyle cevaplanır ("Hanefî mezhebinde bozar [1]"), müftüye
-      yönlendirme yalnız karmaşık, kişiye özel durumlarda (miras hesabı, boşanma gibi) kalır. Sohbetin kuralı kendisinin
-      (`sohbet.GENERAL_SHAPE`'in kapsam maddesi ve `SHAPE`'in "personal or legal rulings"i), ortak blokta değil: klasik
-      eklentisinin 7. maddesi (`server.py`, "their own case" müftüye) ayrıdır, değişmesi ayrı karar.
-    - (3) **Mezhep** kullanıcıya bir kez sorulur ve hatırlanır, o mezhep önce gelir, öbürleri istenirse (modelden
-      bağımsız). Hesapta saklanacaksa saklanan veri değişir: sohbetin ve çatının gizlilik sayfaları da değişir (hesapsız
-      okuyucu için tarayıcıda).
-    - (4) **"Evet ya da hayır de" baskısı** (B20 K1.1, kullanıcının kararı 2026-12-07: hüküm meselesiyle birlikte
-      burada konuşulur). DeepSeek hadiste (TH03, "Hayır — söz uydurma değil.") ve kelâmda (YS08, "'kün' gerçek bir söz
-      mü?" → "Hayır") cevaba hüküm kelimesiyle başladı, fıkıhta (FK07) başlamadı, müftüye yönlendirdi. Kanıt ve öneri
-      `data/interim/b20/gece-20261207/kararlar.md` › K1.1 (öneri: kural yığılmasın, gerekirse hadis ve akideyi birlikte
-      kapsayan tek cümle).
 - **Ana ciltlerdeki tekrar metinler** (kullanıcının kararı, 2026-12-06: şimdilik kalır; B18.3 K20.1 d'den): aynı metin
   birden çok ana ciltte duruyor ve birbirini bilmiyor (Onaltıncı Mektûb'un Zeyli `mektubat/16/zeyl`,
   `sualar/14/zeyl` ve Tarihçe'deki `…/mektub-16/zeyl`, 107–109 cümle). Mecmualar ana cilde eşleniyor, ana ciltlerin
   kendi aralarındaki tekrarlar eşlenmiyor.
 
-- **Taslak hattının Bakara'dan sonrası** (hat 2026-12-23'te donduruldu, betikler `scripts/taslak/`, B23) (kullanıcının kararı, 2026-12-01: hat geliştirilir; odak şimdilik Âyinedâr'da
-  olduğu için "Sonra"nın başında). Üç parça, sırayla:
-  (a) **Hattı genellemek:** birim kimliği bugün sûresiz âyet aralığı (`174-176`); kayıt (`d5/bakara.json`), garaz
-  özeti, yayın dosyaları, masa, okuma platformu ve bölme betiği (`d1-bolme.py`) kodda ≈175 yerde Bakara'ya bağlı.
-  Sûreli kimlik (ör. `3/1-9`) ve sûre başına kayıt; Bakara'nın bugünkü kimlikleri ve yayın adresleri değişmez
-  (takma ad ya da sûre 2'nin varsayılan olması).
-  (b) **Kısa sûrelerin usul kararı:** b6 Bakara'dan çıktı; kısa sûrelerde birim ne kadar olmalı (sûre tek birim mi,
-  bir nazmın bütünü mü), ahkâm âyetleri. D16'ya göre en büyük maliyet kaldıracı budur: Amme cüzü bölmeye göre
-  37–346 birim (`data/d1/d16-rapor.md`).
-  (c) **Tefsirlerin atıflarda dengesizliği** (kullanıcının gözlemi, 2026-12-01: "geri kalanı için büyük bir problem"):
-  Bakara'nın yayın dosyalarındaki atıflar Keşşâf 848, Ebüssuûd 666, Râzî 541, Âlûsî 333, Beyzâvî 272; Taberî 10,
-  Kurtubî 7, Mâtürîdî 6, ed-Dürrü'l-Mensûr 1, İbn Kesîr 1, Nesefî, Celâleyn ve Bursevî 0. Sebebi aranır (istem, araç
-  sırası, eserin dili ve uzunluğu, İşârât'ın belâgat ekseni) ve hatta karşılığı bulunur.
-  (d) **Denemeler:** kararın birkaç kısa sûrede sınanması ve okunması; gerekirse istem sürümü ("Fikirler"deki "kelime
-  mânâsında tek müfessire dayanma" adayı da burada sınanabilir). Kapsam ve hesap D16'nın raporuyla ("Fikirler" ›
-  "Kur'ân'ın geri kalanı").
-- **Okuyucu notunun paragrafı değişirse** (S10'un açığı; kullanıcının kararı, 2026-11-23: "aklımızda bulunsun"):
-  platformda paragrafın kimliği metninden üretilir (`d1-yayin.py`). Taslağın yeni sürümünde paragrafın metni değişirse
-  kimliği de değişir; o paragrafa yazılmış not sayfada hiç görünmez, yalnız Notlarım'da ve Word dosyasında kalır.
-  Yeni sürümler seyrek, şimdilik bırakıldı. Çözüm yolu: notun sürümü ve seçicisiyle (`secici`) yeni sürümde en yakın
-  paragrafı bulup notu orada "önceki sürüme yazılmıştı" diye göstermek. (Söz paragrafta bulunamazsa not paragrafın
-  altında açık durur, "bu sürümde bulunamadı" der: bu yapıldı.)
 - **Öbür dillerdeki tercümeler** (kullanıcının kararı, 2026-11-23: E8'in Arapça hattı oturduktan sonra, aynı yoldan):
   risaleoku'nun "Other Languages" rafı izne dahil. Tam ya da büyük takımlar: Almanca (14 kitap), İngilizce (11),
   İspanyolca (33), Rusça (20), Urduca (15), Özbekçe (≈97, iki alfabe), Macarca (15); öbürleri küçük kitaplar
@@ -332,6 +278,30 @@ fikir olanlar "Fikirler"de, gereği kalmayanlar "Dondurulan"da). 2026-12-30'da y
 ## Dondurulan
 
 Kod, veri ve belgeler yerinde durur; ileride bir heyet çıkarsa altyapı hazır olur.
+
+2026-12-30 (kullanıcının kararı; taslak hattı 2026-12-23'te donduruldu, okuma platformu yeni iş almıyor, ikisi "Sonra"da kalmıştı):
+- **Taslak hattının Bakara'dan sonrası** (hat 2026-12-23'te donduruldu, betikler `scripts/taslak/`, B23) (kullanıcının kararı, 2026-12-01: hat geliştirilir; odak şimdilik Âyinedâr'da
+  olduğu için "Sonra"nın başında). Üç parça, sırayla:
+  (a) **Hattı genellemek:** birim kimliği bugün sûresiz âyet aralığı (`174-176`); kayıt (`d5/bakara.json`), garaz
+  özeti, yayın dosyaları, masa, okuma platformu ve bölme betiği (`d1-bolme.py`) kodda ≈175 yerde Bakara'ya bağlı.
+  Sûreli kimlik (ör. `3/1-9`) ve sûre başına kayıt; Bakara'nın bugünkü kimlikleri ve yayın adresleri değişmez
+  (takma ad ya da sûre 2'nin varsayılan olması).
+  (b) **Kısa sûrelerin usul kararı:** b6 Bakara'dan çıktı; kısa sûrelerde birim ne kadar olmalı (sûre tek birim mi,
+  bir nazmın bütünü mü), ahkâm âyetleri. D16'ya göre en büyük maliyet kaldıracı budur: Amme cüzü bölmeye göre
+  37–346 birim (`data/d1/d16-rapor.md`).
+  (c) **Tefsirlerin atıflarda dengesizliği** (kullanıcının gözlemi, 2026-12-01: "geri kalanı için büyük bir problem"):
+  Bakara'nın yayın dosyalarındaki atıflar Keşşâf 848, Ebüssuûd 666, Râzî 541, Âlûsî 333, Beyzâvî 272; Taberî 10,
+  Kurtubî 7, Mâtürîdî 6, ed-Dürrü'l-Mensûr 1, İbn Kesîr 1, Nesefî, Celâleyn ve Bursevî 0. Sebebi aranır (istem, araç
+  sırası, eserin dili ve uzunluğu, İşârât'ın belâgat ekseni) ve hatta karşılığı bulunur.
+  (d) **Denemeler:** kararın birkaç kısa sûrede sınanması ve okunması; gerekirse istem sürümü ("Fikirler"deki "kelime
+  mânâsında tek müfessire dayanma" adayı da burada sınanabilir). Kapsam ve hesap D16'nın raporuyla ("Fikirler" ›
+  "Kur'ân'ın geri kalanı").
+- **Okuyucu notunun paragrafı değişirse** (S10'un açığı; kullanıcının kararı, 2026-11-23: "aklımızda bulunsun"):
+  platformda paragrafın kimliği metninden üretilir (`d1-yayin.py`). Taslağın yeni sürümünde paragrafın metni değişirse
+  kimliği de değişir; o paragrafa yazılmış not sayfada hiç görünmez, yalnız Notlarım'da ve Word dosyasında kalır.
+  Yeni sürümler seyrek, şimdilik bırakıldı. Çözüm yolu: notun sürümü ve seçicisiyle (`secici`) yeni sürümde en yakın
+  paragrafı bulup notu orada "önceki sürüme yazılmıştı" diye göstermek. (Söz paragrafta bulunamazsa not paragrafın
+  altında açık durur, "bu sürümde bulunamadı" der: bu yapıldı.)
 
 2026-12-12 (kullanıcının kararı):
 - **S25 Ana ekrana ekleme rehberi** (ikinci ziyarette öneri, cihaza göre resimli adımlar, ana ekrandan açılışın
@@ -408,7 +378,8 @@ Kod, veri ve belgeler yerinde durur; ileride bir heyet çıkarsa altyapı hazır
     taşınır ki sunucu kaydına düşmesin. (c) Telefonda başka uygulamada seçilen metin (Android'in seçim menüsü).
   - **e-Risale'ye gitmeden önce:** okuyucuların modeli (DeepSeek dört cevabın birinde kaynağı yanlış aktarmıştı) ve bütçe
     (günde 5 $, hesapsıza 2 $) kararı, elde çalışan bir örnek. Aşağıdaki "Kaynak sahiplerinden bağlantı"nın somut hâlidir.
-    "Sonra"daki S13.19.5 de bununla birlikte düşünülür.
+  - **Bununla birlikte düşünülecek iki eski iş** ("Sonra"dan, 2026-12-30): S13.19.5 okuma platformuyla bağ ("bu bölüm hakkında sor")
+    ve S13.19.4 defter (alıntıyı kişisel deftere kaydetmek).
 
 - **Hız için barındırıcı değiştirmek** (2026-12-12; kullanıcının kararı: fikirlerde dursun): ayrıntılı cevap ≈68 sn,
   sürenin %89'u model. Aynı model (DeepSeek V4.1 Flash) OpenRouter'da başka barındırıcılarda daha hızlı olabilir;
@@ -419,6 +390,11 @@ Kod, veri ve belgeler yerinde durur; ileride bir heyet çıkarsa altyapı hazır
 - **Kaynak sahiplerinden bağlantı** (2026-12-11; kullanıcı düşünecek): e-Risale ve risaleoku izin verdi; onlardan
   "Âyinedâr'a sorun" gibi bir bağlantı istemek hedef kitleye en doğrudan yol olabilir. Dışarıya istek, karar
   kullanıcının.
+
+- **Instagram gönderi (4:5) ve hikâye (9:16) şablonları** (S28.6'dan, kullanıcının kararı 2026-12-12): hesaptan
+  düzenli paylaşım yapılmaya karar verilirse (Yenilikler yazısı, sohbetten bir cevap). Renk ve yazı tipleri
+  `tasarim/`'den, düzen paylaşım kartlarındaki gibi (`scripts/paylasim-*.html`). S24'ün alıntı kartı sohbetten
+  kaldırıldı (B22 (7)), çizimi gerekirse `eab8327`'deki `sohbet.js` (`drawCard`).
 
 - **Dershaneler, hocalar ve kısa videolar** (2026-12-11; aklımızda bulunsun, içerik üretimi ayrıca konuşulacak):
   ders yapanlara ders planı özelliği, Instagram için 30 saniyelik ekran kaydı videoları (bir soru, cevap ve kaynak).
