@@ -65,7 +65,8 @@ Kullanıcının kararları (2026-11-25, `PLANLAR.md` S12): yalnız Risale, model
   bütün açık kütüphanelerde, sonuç kütüphane kütüphane), Risale araçları modele `risale_…` adıyla (içeride bugünkü
   adlar, `internal_name`; Kur'ân'ın `get_ayah`'ı öneksiz), yanlış kütüphanenin kimliğine doğru aracı söyleyen ipucu
   (`wrong_library_hint`), öbür kütüphanelerin alıntısındaki tercüme ve tırnak kalıpları sayfada onarılır
-  (`_foreign_quote_fixes`, `_prefix_foreign`). "Yalnız Risale-i Nur" seçimi Risale sayfasının talimatıdır (testle kilitli).
+  (`_foreign_quote_fixes`, `_prefix_foreign`). S35'ten beri model kütüphane başına araç değil iş başına 9 araç görür
+  (`sohbet_araclari.py`; `risale_…` adları ve ipucu `SOHBET_ARACLAR=eski`de). "Yalnız Risale-i Nur" seçimi Risale sayfasının talimatıdır (testle kilitli).
 - **Alıntı onarımı** (S13.16): "…" ile birleşen alıntının tutmayan parçası metindeki karşılığıyla değişir ya da atılır;
   dört kelime ve üstü işaretsiz tırnaklı söz aranır: bulunursa işaret alır, okunan bir cümlede çok yakın karşılığı
   varsa (≥0,8) metnin sözleriyle değişir, bulunmazsa "⚠ eserlerde bu sözlerle bulunamadı". Dili belli olmayan soru

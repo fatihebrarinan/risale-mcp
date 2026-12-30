@@ -9,6 +9,8 @@ yönlendirici bir mod seçiyor, mod da cevabın tarifini dayatıyordu: "Bakara 7
 tefsirin seçimi, talebe imzası) sonucun `use` alanındadır (`USE`): yalnız araç çağrılınca okunur, cevabın biçimine
 karışmaz. Cevabın altındaki yer listeleri de çağrılan araca bağlıdır (`sohbet.Chat._file_places`, `yerler.py`).
 
+S35'ten beri genel sayfada modelin gördüğü araçları `sohbet_araclari.py` kurar, buradaki tanımları ve `USE`'u kullanır.
+
 Kapsam okuyucunun kütüphane seçimidir; "Yalnız Risale-i Nur" seçimi istekte `mode: "risale"` diye gider
 (`sohbet.RISALE_ONLY`). Eski mod adları (açık kalmış sekme, eski konuşma) serbest soru sayılır. Ölçümler `KAYIT.md` › S34.
 """

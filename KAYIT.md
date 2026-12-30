@@ -6916,6 +6916,21 @@ anahtar olmadığı için girişler kapalı.
 - Bulunanlar: iPhone açık pencerenin üstüne ikincisini açmıyor (Ayarlar'daki "silinsin mi?" hiç görünmezdi), sistemin penceresi
   kullanıldı. Türkçe bildirilmezse Türkçe telefonda da İngilizce açılabilirdi. Anahtar Zinciri uygulama silinince silinmiyor.
 
+**S35 Sohbetin araçları 41'den 9'a** (2026-12-30, kullanıcının fikri ve kararı; S35.4 açık: eski düzen 10 Ocak'ta silinir).
+- **Sebep:** kullanıcı araçlarda hiyerarşi ve gereksizlerin silinmesini istedi. 23 Aralık'tan beri kayıtlı 447 deneme cevabında 41
+  aracın 7'si hiç, 5'i cevapların yüzde birinden azında çağrılmıştı, tanımlar ≈10 bin token tutuyordu. Aynı iş her kütüphanede ayrı
+  araçtı. Araç hatası zaten azdı (≈3.000 çağrıda 43): kazanç doğruluk değil, sadelik ve modülerlik.
+- **Yeni hâl** (`sohbet_araclari.py`): `read`, `search_words`, `search_all`, `outline`, `verse_file`, `hadith_file`, `survey`, `get_ayah`,
+  `lookup_word`. Kütüphane kimlikten bulunur ya da parametredir. Modelin çağrısı iç araca çevrilir, kayıt ve sayfa iç adlarla sürer.
+  Sonuçta öbür kütüphanelerin kimlikleri önekli gider. Kalkan: `tefsir_text_links` (hiç çağrılmamıştı). `get_parallels` `read("kunye/N")`
+  oldu. Tanımlar 39 binden 11 bin karaktere indi. "Yalnız Risale-i Nur" ve eklentiler değişmedi. Dönüş `SOHBET_ARACLAR=eski`.
+- **Denenip bırakılan:** kütüphanesi söylenmeyen Arapça aramaya Risale de giriyordu, Osmanlıca ciltler öne geçti. Artık istenince.
+- **Ölçüm** (10 soru, kullanıcının kararı; DeepSeek özlü, her soru bir kez, eskisi S34'ün kaydından): çağrı 73 → 62, araç hatası 1 → 1,
+  doğrulanamayan alıntı 1 → 0, toplam süre 425 → 361 sn, maliyet 3,10 → 3,45 ¢. On soru bozulanı yakalar, küçük kalite farkını göstermez.
+  Helium, Sonnet ve Neon birer soruyla, eski adlı okuma notu taşıyan devam sorusu bir kez denendi, hepsi çalıştı. Kaynağın doğru
+  aktarıldığını denetçi model denetlemedi (abonelik), üç cevap okundu.
+- Keşfü'l-Hafâ notunun "kitabın kendisi söyler" diye aktarılması (S34'te yazılan kusur) H10'da yine görüldü, düzeltilmedi.
+
 **S34 Modsuz sohbet** (2026-12-29, kullanıcının kararı; ölçüm seti `tests/golden/modsuz_sorular.json`, model DeepSeek özlü).
 - **Sebep:** "Bakara 7'nin mukaddemesindeyim" diyen soru kural yüzünden Âyet çalışması moduna gitti, tek paragrafın açıklaması yerine
   tefsirler geldi.

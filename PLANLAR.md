@@ -29,7 +29,7 @@ kaynak hatasıdır. Modelin kendi hatası sıfırlanamaz, azaltılır. İlk iş 
 **10 Ocak 2027'ye kadar yeni özellik eklenmez** (kullanıcının kararı, 2026-12-28). Kullanıcı Âyinedâr'ı her gün yaklaşık bir
 saat, kendi okuması ve araştırması sırasında okuyucu olarak kullanır ve kısa not tutar: ne arıyordum, ne oldu, yarın yine
 açmak ister miyim. Notlar hemen düzeltmeye çevrilmez, 10 Ocak'ta birlikte okunur, sıradaki iş onlardan çıkar. Süren işler
-(S30, S31) bundan etkilenmez. İstisna S33'tü (kullanıcının kararı), aynı gün bitti. İkinci istisna S34'tü, modsuz sohbet (kullanıcının kararı, 2026-12-29: "bunu şimdi yapalım"), o da aynı gün bitti. 10 Ocak'taki model
+(S30, S31) bundan etkilenmez. İstisna S33'tü (kullanıcının kararı), aynı gün bitti. İkinci istisna S34'tü, modsuz sohbet (kullanıcının kararı, 2026-12-29: "bunu şimdi yapalım"), o da aynı gün bitti. Üçüncüsü S35, sohbetin araçları (2026-12-30: "bence bunu şimdi yapabiliriz"). 10 Ocak'taki model
 kararına not: S33.5'in denetiminde DeepSeek, istemden bağımsız, dört cevabın birinde kaynağı yanlış aktardı (`KAYIT.md` › S33).
 
 **Öne erişilebilirlik ve tanıtım** (kullanıcının kararı, 2026-12-11). B20'nin ilk iki turunda ciddi hata
@@ -83,7 +83,7 @@ Haber ve kararlar ilgili işin maddesine ya da "Bekleyen"e yazılır. `tests/tes
 - **Tarihli hatırlatmalar:** 2027-01-06 Hadis'in adı hâlâ onaylanmadıysa Claude'daki öbür üç listeleme beklemeden güncellenir (öneri).
   2026-12-30 testçi sayısına bakılır, testçilere haftanın küçük görevi. 2027-01-10
   üretim erişimi başvurusu (12 kişi 2026-12-27'de tamamlandı, 14 gün; S30.8). 2027-01-10 günlük kullanım notları birlikte
-  okunur. Aynı gün konuşulacaklar (öneri): okuyucuların modeli değişsin mi (günde 14 soruda ayda Helium ≈25 $, Sonnet ≈36 $, DeepSeek ≈1 $),
+  okunur. Aynı gün S35.4 (sohbetin eski araç düzeni silinsin mi). Aynı gün konuşulacaklar (öneri): okuyucuların modeli değişsin mi (günde 14 soruda ayda Helium ≈25 $, Sonnet ≈36 $, DeepSeek ≈1 $),
   DeepSeek kalırsa yedek uç (Pareto bugünkü sürümü, 1017'yi, artık sunmuyor, DeepInfra kesilirse sohbetin yedeği yok), `docs/a7-asamalar.md`'nin
   hangi aşamasının açılacağı (yeni kimlikle), sohbette tercümenin cevaptan Kaynaklar paneline taşınması ("Sonra"nın ilk maddesi).
 - **Kendi kendine süren:** Yok.
@@ -98,7 +98,7 @@ Haber ve kararlar ilgili işin maddesine ya da "Bekleyen"e yazılır. `tests/tes
 değiştirecek bir özellik değil). Aynı iş her kütüphanede ayrı araçtı, yeni kütüphane ≈10 araç daha demekti. Model 9 araç
 görür, sunucu çağrıyı bugünkü araca çevirir (`sohbet_araclari.py`), gerisi (Kaynaklar, denetim, yer listeleri) eski adlarla
 çalışır. Eklentilere ve "Yalnız Risale-i Nur" seçimine dokunulmaz. Ölçü 10 soru, denetçi model yok (kullanıcının kararı: abonelik).
-- S35.1 Araçlar, talimat, testler. S35.2 On soru, eski düzenin cevapları S34'ün kaydından. S35.3 Temizse yayın.
+- S35.1–S35.3 bitti (2026-12-30): araçlar, on soruluk ölçüm, yayın (`KAYIT.md` › S35).
 - S35.4 **10 Ocak:** kullanıcı memnunsa eski düzen (`SOHBET_ARACLAR=eski`) koddan silinir.
 
 **S30. Telefon uygulaması (Play Store)** (kullanıcının kararı, 2026-12-18: önce "Sonra"nın başına yazıldı, aynı gün

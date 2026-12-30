@@ -47,7 +47,7 @@ send_ayinedar() {
 }
 CODE_ONLY=0; HADIS=0; SITE_ONLY=0; SOHBET_ONLY=0
 # Sunucuya giden .env satırları; S13.17: sohbetin öbür kütüphanelerinin iç erişim adresleri
-ENV_KEYS='^(VOYAGE_API_KEY|ANTHROPIC_API_KEY|SCW_SECRET_KEY|SCW_PROJECT_ID|SOHBET_SINIRSIZ|SOHBET_HADIS_URL|SOHBET_TEFSIR_URL|SOHBET_KLASIK_URL|SOHBET_GOOGLE_ID|SOHBET_GOOGLE_SECRET|SOHBET_GOOGLE_IOS_ID|SOHBET_APPLE_ID|SOHBET_APPLE_TEAM|SOHBET_APPLE_KEY_ID|SOHBET_APPLE_KEY|SOHBET_MODEL_SECEN|DEEPSEEK_API_KEY|OPENAI_API_KEY|OPENROUTER_API_KEY|RAPOR_ALICI|RAPOR_HARIC|RAPOR_TEFSIR_URL|RAPOR_KLASIK_URL)='
+ENV_KEYS='^(VOYAGE_API_KEY|ANTHROPIC_API_KEY|SCW_SECRET_KEY|SCW_PROJECT_ID|SOHBET_SINIRSIZ|SOHBET_HADIS_URL|SOHBET_TEFSIR_URL|SOHBET_KLASIK_URL|SOHBET_GOOGLE_ID|SOHBET_GOOGLE_SECRET|SOHBET_GOOGLE_IOS_ID|SOHBET_APPLE_ID|SOHBET_APPLE_TEAM|SOHBET_APPLE_KEY_ID|SOHBET_APPLE_KEY|SOHBET_MODEL_SECEN|SOHBET_ARACLAR|DEEPSEEK_API_KEY|OPENAI_API_KEY|OPENROUTER_API_KEY|RAPOR_ALICI|RAPOR_HARIC|RAPOR_TEFSIR_URL|RAPOR_KLASIK_URL)='
 # Yalnız sunucuda geçerli satırlar `.env.sunucu`'dadır (git dışı; yerel `.env`'e konmaz, yoksa yerel denemeler de
 # sunucunun adreslerini kullanırdı: hadisin 127.0.0.1:8001'i yalnız orada açık)
 server_env() { grep -hE "$ENV_KEYS" .env $( [[ -f .env.sunucu ]] && echo .env.sunucu ) || true; }
@@ -82,7 +82,7 @@ if [[ $SOHBET_ONLY == 1 ]]; then
     [[ -n "$changed" || $env_same == 0 ]] || { echo "sunucudakiyle aynı: gönderilecek bir şey yok"; exit 0; }
     # Çalışan kodu etkileyen ama sohbetin olmayan dosya: tam yol (--code), araç çıktısı kaydıyla
     other=$(grep -E '^(src/|pyproject\.toml$|uv\.lock$|docs/.*\.service$|docs/Caddyfile$)' <<<"$changed" \
-        | grep -vE '^src/risale_mcp/(sohbet\.py|sohbet_hesap\.py|sohbet_v1\.py|bloklar\.py|sohbet_dene\.py|dosya\.py|toplama\.py|kutuphaneler\.py|ayet_dosyasi\.py|ayet_isareti\.py|sayac\.py|paylasim\.py|hadis_dosyasi\.py|tarama_kutuphaneler\.py|yerler\.py|tercume\.py|saglayici\.py|sohbet_assets/)' || true)
+        | grep -vE '^src/risale_mcp/(sohbet\.py|sohbet_hesap\.py|sohbet_v1\.py|bloklar\.py|sohbet_dene\.py|dosya\.py|toplama\.py|sohbet_araclari\.py|kutuphaneler\.py|ayet_dosyasi\.py|ayet_isareti\.py|sayac\.py|paylasim\.py|hadis_dosyasi\.py|tarama_kutuphaneler\.py|yerler\.py|tercume\.py|saglayici\.py|sohbet_assets/)' || true)
     if [[ -n "$other" ]]; then
         echo "sohbetin dışında çalışan kod değişmiş; --code ile gönderin (araç çıktısı kaydıyla):"
         sed 's/^/  /' <<<"$other"
