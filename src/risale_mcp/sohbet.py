@@ -3797,7 +3797,7 @@ class Conversations:
             return None
         # S32: okuyucunun kendi notu da gelir (sonradan değiştirebilsin); paylaşım yalnız `paylasim.TURN_KEYS`'i alır
         rows = self.store._run("SELECT t.n, t.ts, t.question, t.raw, t.markdown, t.sources, t.corrected, t.feedback, "
-                               "t.steps, t.reads, t.mode, t.libraries, t.model, f.rowid AS fid, f.note, "
+                               "t.steps, t.reads, t.mode, t.libraries, t.model, t.seconds, t.cost, f.rowid AS fid, f.note, "
                                "f.answer IS NOT NULL AS shared FROM turns t LEFT JOIN feedback f "
                                "ON f.rowid = t.feedback_id AND f.email = ? WHERE t.conversation = ? ORDER BY t.n",
                                (email, ident))
@@ -3805,7 +3805,7 @@ class Conversations:
                  "sources": json.loads(r["sources"]), "corrected": bool(r["corrected"]), "feedback": r["feedback"],
                  "steps": json.loads(r["steps"] or "[]"), "r": None if r["reads"] is None else json.loads(r["reads"]),
                  "mode": r["mode"] or "serbest", "libraries": json.loads(r["libraries"] or "[]"),
-                 **({"model": r["model"]} if r["model"] else {}),
+                 **({"model": r["model"], "seconds": r["seconds"], "cost": r["cost"]} if r["model"] else {}),
                  **({"fid": r["fid"], "fnote": r["note"] or "", "fshare": bool(r["shared"])} if r["fid"] else {}),
                  # K12.1: Kaynaklar başlığının dili kaydedilmez, cevabın metninden yeniden bulunur
                  **({"lang": lang} if (lang := cite_dili.detect(r["raw"] or "")) != "tr" else {})}
@@ -3832,12 +3832,14 @@ class Conversations:
                 n = c.execute("SELECT COALESCE(MAX(n) + 1, 0) FROM turns WHERE conversation = ?", (ident,)).fetchone()[0]
                 c.execute("UPDATE conversations SET updated = ? WHERE id = ? AND email = ?", (now, ident, email))
             c.execute("INSERT INTO turns (conversation, n, ts, question, raw, markdown, sources, corrected, steps, "
-                      "reads, mode, libraries, model) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                      "reads, mode, libraries, model, seconds, cost) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
                       (ident, n, now, question.strip(), done["raw"], done["markdown"],
                        json.dumps(done["sources"], ensure_ascii=False), int(bool(done.get("corrected"))),
                        json.dumps(done.get("steps") or [], ensure_ascii=False),
                        json.dumps(done.get("reads") or [], ensure_ascii=False), done.get("mode") or "serbest",
-                       json.dumps(done.get("libraries") or []), done.get("model")))
+                       json.dumps(done.get("libraries") or []), done.get("model"),
+                       # S36: yalnız model seçebilen hesapta (`model` öbürlerinde gelmez)
+                       *((done.get("seconds"), (done.get("usage") or {}).get("cost")) if done.get("model") else (None, None))))
         return ident, n
 
     def rename(self, email: str, ident: str, title: str) -> bool:

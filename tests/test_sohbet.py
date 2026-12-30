@@ -1946,8 +1946,8 @@ def test_model_choice(library, tmp_path, monkeypatch):
     web.cookies.set("sohbet_oturum", key)
     status = web.get("/sohbet/api/durum").json()
     assert [m["id"] for m in status["models"]] == list(sohbet.CHOOSABLE) and status["model"] == sohbet.MODEL
-    r = web.post("/sohbet/api/sor", json={"question": "q", "model": "or-helium"})
-    assert '"model": "or-helium+kisa"' in r.text and '"seconds": ' in r.text
+    r1 = web.post("/sohbet/api/sor", json={"question": "q", "model": "or-helium"})
+    assert '"model": "or-helium+kisa"' in r1.text and '"seconds": ' in r1.text
     web.post("/sohbet/api/sor", json={"question": "q", "model": "or-sonnet", "length": "ayrintili"})
     assert web.post("/sohbet/api/sor", json={"question": "q", "model": "or-haiku"}).status_code == 403
     phone = TestClient(app, base_url="https://testserver")
@@ -1964,10 +1964,34 @@ def test_model_choice(library, tmp_path, monkeypatch):
     assert [r["model"] for r in store._run("SELECT model FROM usage ORDER BY rowid")] == [
         "or-helium+kisa", "or-sonnet", "or-sonnet+kisa", f"{sohbet.MODEL}+kisa"]
     ident = web.get("/sohbet/api/konusmalar").json()["conversations"][-1]["id"]
-    assert web.get("/sohbet/api/konusma", params={"id": ident}).json()["turns"][0]["model"] == "or-helium+kisa"
+    turn = web.get("/sohbet/api/konusma", params={"id": ident}).json()["turns"][0]
+    assert turn["model"] == "or-helium+kisa"
+    # S36: süre ve maliyet de saklanır (konuşmalar arasında geçince kaybolmasın), seçemeyen hesapta saklanmaz
+    assert f'"cost": {turn["cost"]}' in r1.text and f'"seconds": {turn["seconds"]}' in r1.text
+    assert [tuple(r) for r in store._run("SELECT seconds, cost FROM turns WHERE model IS NULL")] == [(None, None)]
     for model in sohbet.CHOOSABLE:                       # ucu ve fiyatı yazılı olmayan model seçilemez
         assert model in sohbet.PRICES and model in saglayici.OPENROUTER
     assert sohbet.split_model("or-flash+kapali") == ("or-flash", "kapali") and sohbet.split_model("x") == ("x", None)
+
+
+def test_old_cost_filled(tmp_path):
+    """S36: sütunlar eklenirken eski cevabın süresi ve maliyeti kullanım kaydındaki tek satırından gelir."""
+    from risale_mcp.sohbet_hesap import Store
+    store = Store(tmp_path / "s.db")
+    store._run("INSERT INTO users (email, password, created) VALUES ('a@b.co', '', 0)")
+    store._run("INSERT INTO conversations VALUES ('k', 'a@b.co', 'k', 0, 0)")
+    for n, ts, model in ((0, 10, "m"), (1, 100, "m"), (2, 200, "m"), (3, 300, None)):
+        store._run("INSERT INTO turns (conversation, n, ts, question, raw, markdown, sources, model) "
+                   "VALUES ('k', ?, ?, 'q', '', '', '[]', ?)", (n, ts, model))
+    for ts, email, model, outcome, cost in ((10.1, "a@b.co", "m", "done", .5), (10.2, "a@b.co", "x", "done", 9), (10.3, "b@b.co", "m", "done", 9),
+                                            (10.4, "a@b.co", "m", "error", 9), (100.1, "a@b.co", "m", "done", 1),
+                                            (101, "a@b.co", "m", "done", 2), (300.1, "a@b.co", "m", "done", 3)):
+        store._run("INSERT INTO usage (ts, email, model, rounds, tools, input, output, cache_write, cache_read, cost, "
+                   "seconds, outcome) VALUES (?, ?, ?, 1, 0, 0, 0, 0, 0, ?, 7, ?)", (ts, email, model, cost, outcome))
+    for column in ("seconds", "cost"):
+        store._run(f"ALTER TABLE turns DROP COLUMN {column}")
+    rows = Store(tmp_path / "s.db")._run("SELECT seconds, cost FROM turns ORDER BY n")
+    assert [tuple(r) for r in rows] == [(7, .5), (None, None), (None, None), (None, None)]
 
 
 def test_old_feedback_linked(tmp_path):

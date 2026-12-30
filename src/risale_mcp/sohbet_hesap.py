@@ -290,7 +290,9 @@ ADDED_COLUMNS = {"usage": {**{c: "INTEGER" for c in ("fixed", "dropped", "leaks"
                            "model": "TEXT",          # D17.6: okuyucunun seçtiği model (seçmediyse boş)
                            # S32: bu cevabın geri bildirimi (`feedback` satırının rowid'i): seçim ve not sonradan da
                            # değişir. Konuşma silinince bağ da gider, geri bildirimin satırı konuşmayı bilmez
-                           "feedback_id": "INTEGER"}}
+                           "feedback_id": "INTEGER",
+                           # S36: cevabın süresi ve yaklaşık maliyeti, `model` gibi yalnız model seçebilen hesapta
+                           "seconds": "REAL", "cost": "REAL"}}
 # S32'den önceki seçimler: turun seçimiyle aynı, o turla sonraki tur arasında verilmiş tek geri bildirim varsa odur
 # (soru o zaman yalnız son cevabın altındaydı); birden çoksa bağlanmaz, değiştirilince yeni satır açılır.
 LINK_OLD_FEEDBACK = """
@@ -304,6 +306,15 @@ single AS (SELECT id FROM found GROUP BY id HAVING COUNT(*) = 1)
 UPDATE turns SET feedback_id = (SELECT id FROM found WHERE found.conversation = turns.conversation AND found.n = turns.n)
 WHERE EXISTS (SELECT 1 FROM found WHERE found.conversation = turns.conversation AND found.n = turns.n
               AND found.id IN (SELECT id FROM single))
+"""
+# S36'dan önceki cevapların süresi ve maliyeti kullanım kaydından: satırı cevap saklandıktan hemen sonra yazılır. Aynı
+# hesabın aynı modelle o an tek satırı varsa odur, birden çoksa ya da silindiyse (90 gün) boş kalır.
+FILL_OLD_COST = """
+UPDATE turns SET (seconds, cost) = (
+    SELECT MIN(u.seconds), MIN(u.cost) FROM usage u JOIN conversations c ON c.id = turns.conversation
+    WHERE u.email = c.email AND u.model = turns.model AND u.outcome = 'done' AND u.ts BETWEEN turns.ts AND turns.ts + 5
+    HAVING COUNT(*) = 1)
+WHERE model IS NOT NULL
 """
 
 
@@ -336,6 +347,8 @@ class Store:
                         c.execute(f"ALTER TABLE {table} ADD COLUMN {column} {kind}")
                         if column == "feedback_id":
                             c.execute(LINK_OLD_FEEDBACK)
+                        if column == "cost" and table == "turns":
+                            c.execute(FILL_OLD_COST)
         path.chmod(0o600)
 
     def _conn(self) -> sqlite3.Connection:
