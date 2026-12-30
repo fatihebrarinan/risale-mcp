@@ -48,7 +48,7 @@ def auth_db(path):
     hadis = AuthStore(path, server="hadis")
     day0 = datetime.fromisoformat(DUN) - timedelta(days=6)
     rows = []
-    for i in range(7):                                   # genel: her gün 10 çağrı, dün 400 (olağan dışı)
+    for i in range(7):                                   # genel: her gün 10 çağrı, dün 400
         day = (day0 + timedelta(days=i)).date().isoformat()
         n = 400 if day == DUN else 10
         rows += [(at(day, 0 if day == DUN else 12), None, "tools/call", "read_section", None, "genel")] * n
@@ -71,13 +71,10 @@ def test_counts_keep_the_users_own_accounts_apart(tmp_path):
     assert (dun["questions"], dun["accounts"], dun["guest"], dun["own"], dun["errors"], dun["new"]) == (3, 1, 1, 1, 1, 1)
     assert (dun["site"], dun["chat_open"]) == (9, 11)
     assert data["votes"] == {"evet": 1, "kısmen": 1, "hayır": 0}
-    assert data["arrivals"]["Instagram'dan geliş"] == 2
-    assert "Soru soran hesap: 1," in data["returns"]          # ben@ sayılmaz
+    assert (data["askers"], data["again"]) == (1, 1)          # ben@ sayılmaz
     genel = data["plugins"]["genel"][DUN]
     assert (genel["calls"], genel["connections"], genel["errors"], genel["internal"]) == (401, 3, 1, 5)
-    assert genel["peak"] == [0, 400]
     assert data["plugins"]["hadis"][DUN]["calls"] == 7
-    assert kr.spikes(data["plugins"]["genel"]) == [DUN] and kr.spikes(data["plugins"]["hadis"]) == []
 
 
 def test_report_text_and_html(tmp_path):
@@ -87,7 +84,9 @@ def test_report_text_and_html(tmp_path):
                       remote={"tefsir": "http://127.0.0.1:9/kullanim/yok"}, now=NOW)
     assert kr.subject(data) == "Âyinedâr · 17 Aralık: 3 soru, 1 hesap"
     text = kr.render_text(data)
-    assert "Olağan dışı: Risale-i Nur, 17 Aralık günü 401 çağrı (en yoğun saat 00.00, 400 çağrı)" in text
+    assert "- Son 90 günde soru soran hesap: 1, birden çok günde soran: 1 (%100)\n" in text
+    for gone in ("Olağan dışı", "Gelişler", "Geri gelme", "kimliksiz", "hesabınız"):      # S36: sade
+        assert gone not in text
     assert "Tefsir: sayılar alınamadı" in text and ";" not in text      # okuyucuya giden Türkçede noktalı virgül yok
     page = kr.render_html(data)
     assert page.startswith("<!DOCTYPE html>") and "<table" in page and "ben@example.org" not in page + text

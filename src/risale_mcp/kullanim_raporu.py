@@ -7,16 +7,16 @@ cevap rapora girmez**, yalnız sayılar girer (gizlilik sayfaları bu yüzden de
 
 Bölümler:
 - **Sohbet:** soru (hesaplı ve hesapsız), soran hesap, hesapsız soru, yeni hesap, hatayla biten soru, sayfa açılışı
-  (`sayac.visits`, tekil), "Aradığınızı buldunuz mu?" cevapları, gelişler (Instagram, WhatsApp, paylaşılan sayfa) ve
-  geri gelme (`sayac.returns`).
+  (`sayac.visits`, tekil), "Aradığınızı buldunuz mu?" cevapları, 90 günde soran ve birden çok günde soran hesap.
 - **Kendi kullanımı ayrı:** `RAPOR_HARIC`'teki adreslerin (kullanıcının hesapları) soruları, oyları ve hesapları
   okuyucu sayılarına girmez, ayrı satırda sayılır. Hesapsız girip sorduğu ayrılamaz (hesapsızın kimliği ertesi gün
   silinir), sayfa açılışları da ayrılamaz (sayaç kişi tutmaz).
 - **Eklentiler:** dört sunucunun dışarıdan gelen araç çağrısı (`tools/call`, kayıtta kullanıcısız satırlar), yeni
   bağlantı (`initialize`), hatalı çağrı, sohbetin iç erişimle yaptığı çağrılar ayrı sütunda. Açık kipte istekler
   kimliksizdir: kullanıcının kendi eklenti kullanımı ve eklentiyle yapılan denemeler (B16 turları) dışarıdan
-  gelenlere karışır, rapor bunu söyler. Günün çağrısı önceki günlerin ortancasının üç katını ve 300'ü aşarsa
-  "olağan dışı" diye işaretlenir, en yoğun saatiyle.
+  gelenlere karışır.
+- **Sade tutulur** (kullanıcının isteği, 2026-12-30, S36): olağan dışı gün uyarıları, gelişler, geri gelmenin ayrıntısı
+  ve açıklama notları kaldırıldı. Gelişler ve geri gelme `sayac` raporunda durur.
 
 Veri yerleri: sohbet ve sayaç `data/sohbet.db`, genel ve hadis eklentileri aynı makinedeki `data/auth.db`. Tefsir ve
 klasik ayrı makinededir: oradaki sunucu `GET /kullanim/<anahtar>?gun=N` ile kendi sayılarını JSON verir
@@ -33,19 +33,16 @@ import html
 import json
 import os
 import sqlite3
-import statistics
 import time
 import urllib.request
 from datetime import datetime, timedelta
 
-from risale_mcp.sayac import EVENTS, TZ, returns
+from risale_mcp.sayac import TZ, asker_days
 
 SERVERS = (("genel", "Risale-i Nur"), ("hadis", "Hadis"), ("tefsir", "Tefsir"), ("klasik", "Klasik"))
 REMOTE_SERVERS = ("tefsir", "klasik")          # ayrı makinede; sayıları `/kullanim/<anahtar>`'dan
 REPORT_KEY = "rapor"                           # iç erişim anahtarının adı (yalnız `/kullanim/` açar)
 MAX_DAYS = 31
-SPIKE_FACTOR, SPIKE_MIN = 3, 300               # olağan dışı gün: ortancanın 3 katı ve en az 300 çağrı
-ARRIVALS = ("gelis-ig", "gelis-wa", "gelis-paylasim")
 
 
 def _day(ts: float) -> str:
@@ -67,7 +64,7 @@ def _start(day: str) -> float:
 def mcp_counts(conn: sqlite3.Connection, server: str, days: list[str]) -> dict:
     """Bir eklentinin gün başına sayıları. Dışarıdan gelen: kayıtta kullanıcısı olmayan istek (açık kip); iç
     erişim (`(iç:…)`) ayrı, hata ayıklama adresi ve hesaplı istekler sayılmaz."""
-    out = {d: {"calls": 0, "connections": 0, "errors": 0, "internal": 0, "hours": {}} for d in days}
+    out = {d: {"calls": 0, "connections": 0, "errors": 0, "internal": 0} for d in days}
     rows = conn.execute("SELECT ts, user, method, error FROM usage WHERE ts >= ? AND ts < ? "
                         "AND coalesce(server, 'genel') = ? AND method IN ('tools/call', 'initialize')",
                         (_start(days[0]), _start(days[-1]) + 86400, server))
@@ -81,30 +78,14 @@ def mcp_counts(conn: sqlite3.Connection, server: str, days: list[str]) -> dict:
             else:
                 d["calls"] += 1
                 d["errors"] += error is not None
-                hour = datetime.fromtimestamp(ts, TZ).hour
-                d["hours"][hour] = d["hours"].get(hour, 0) + 1
         elif user.startswith("(iç:") and method == "tools/call":
             d["internal"] += 1
-    for d in out.values():
-        hours = d.pop("hours")
-        d["peak"] = list(max(hours.items(), key=lambda kv: kv[1])) if hours else None
     return out
 
 
 def remote_counts(url: str, days: int) -> dict:
     with urllib.request.urlopen(f"{url}?gun={days}", timeout=30) as r:
         return json.loads(r.read())["days"]
-
-
-def spikes(counts: dict) -> list[str]:
-    """Olağan dışı günler: çağrısı öbür günlerin ortancasının `SPIKE_FACTOR` katını ve `SPIKE_MIN`'i aşan."""
-    out = []
-    for day, d in counts.items():
-        others = [x["calls"] for k, x in counts.items() if k != day]
-        base = statistics.median(others) if others else 0
-        if d["calls"] >= SPIKE_MIN and d["calls"] > SPIKE_FACTOR * base:
-            out.append(day)
-    return out
 
 
 # ---------------------------------------------------------------- sohbet
@@ -152,15 +133,6 @@ def feedback_counts(conn: sqlite3.Connection, days: list[str], exclude: set[str]
     return {"evet": got[1], "kısmen": got[0], "hayır": got[-1]}
 
 
-def arrivals(conn: sqlite3.Connection, days: list[str]) -> dict:
-    got = {name: 0 for name in ARRIVALS}
-    for page, uniques in conn.execute("SELECT page, uniques FROM visits WHERE day >= ? AND day <= ? AND page IN (" +
-                                      ",".join("?" * len(ARRIVALS)) + ")",
-                                      (days[0], days[-1], *(f"olay:{n}" for n in ARRIVALS))):
-        got[page[5:]] += uniques
-    return {EVENTS[n]: v for n, v in got.items()}
-
-
 # ---------------------------------------------------------------- toplama
 
 def collect(sohbet_db, auth_db, days: int = 7, exclude: set[str] = frozenset(), remote: dict | None = None,
@@ -172,8 +144,7 @@ def collect(sohbet_db, auth_db, days: int = 7, exclude: set[str] = frozenset(), 
         conn.executescript("CREATE TABLE IF NOT EXISTS visits (day TEXT, page TEXT, views INTEGER, uniques INTEGER)")
         chat = chat_counts(conn, dates, exclude)
         votes = feedback_counts(conn, dates, exclude)
-        came = arrivals(conn, dates)
-        back = returns(conn, now, exclude)
+        askers = asker_days(conn, exclude).values()
     plugins = {}
     with sqlite3.connect(auth_db) as conn:
         for server, _ in SERVERS:
@@ -186,12 +157,11 @@ def collect(sohbet_db, auth_db, days: int = 7, exclude: set[str] = frozenset(), 
             continue
         try:
             got = remote_counts(url, days)
-            plugins[server] = {d: got.get(d, {"calls": 0, "connections": 0, "errors": 0, "internal": 0,
-                                              "peak": None}) for d in dates}
+            plugins[server] = {d: got.get(d, {"calls": 0, "connections": 0, "errors": 0, "internal": 0}) for d in dates}
         except Exception as e:                  # rapor yine gider; bölüm alınamadığını söyler
             plugins[server] = {"error": f"{type(e).__name__}: {e}"[:200]}
-    return {"days": dates, "chat": chat, "votes": votes, "arrivals": came, "returns": back,
-            "plugins": plugins, "excluded": len(exclude)}
+    return {"days": dates, "chat": chat, "votes": votes, "askers": len(askers),
+            "again": sum(len(d) > 1 for d in askers), "plugins": plugins}
 
 
 def remote_payload(conn: sqlite3.Connection, server: str, days: int, now: float | None = None) -> dict:
@@ -223,10 +193,8 @@ def _tables(data: dict) -> list[tuple[str, list[str], list[list[str]], list[str]
                  "", "", str(sums["own"])])
     v = data["votes"]
     notes = [f"\"Aradığınızı buldunuz mu?\": evet {v['evet']}, kısmen {v['kısmen']}, hayır {v['hayır']}",
-             "Gelişler (tekil): " + ", ".join(f"{k} {n}" for k, n in data["arrivals"].items())]
-    notes += data["returns"].splitlines()
-    notes.append(f"Soru ve hesap sayılarına sizin {data['excluded']} hesabınız girmez, \"Sizin\" sütununda sayılır. "
-                 "Hesapsız girip sorduğunuz sorular ve sayfa açılışlarınız ayrılamaz.")
+             f"Son 90 günde soru soran hesap: {data['askers']}, birden çok günde soran: {data['again']}"
+             + (f" (%{round(100 * data['again'] / data['askers'])})" if data["askers"] else "")]
     out = [("Sohbet (chat.ayinedar.org)",
             ["Gün", "Soru", "Soran hesap", "Hesapsız soru", "Yeni hesap", "Hatalı", "Sohbet açılış", "Ana site",
              "Sizin"], rows, notes)]
@@ -241,13 +209,6 @@ def _tables(data: dict) -> list[tuple[str, list[str], list[list[str]], list[str]
         rows.append([title, str(last["calls"]), str(sum(got[d]["calls"] for d in days)),
                      str(sum(got[d]["connections"] for d in days)), str(sum(got[d]["errors"] for d in days)),
                      "-" if server == "genel" else str(sum(got[d]["internal"] for d in days))])
-        for day in spikes(got):
-            peak = got[day]["peak"]
-            notes.append(f"Olağan dışı: {title}, {_label(day)} günü {got[day]['calls']} çağrı"
-                         + (f" (en yoğun saat {peak[0]:02d}.00, {peak[1]} çağrı)" if peak else ""))
-    notes.append("Eklentilerde istekler kimliksiz gelir: sizin kendi kullanımınız ve eklentiyle yapılan denemeler "
-                 "dışarıdan gelenlere karışır. \"Sohbetten\" sütunu sohbetin bu kütüphaneyi kullandığı çağrılardır (Risale-i Nur "
-                 "sohbetin kendi sürecinde açılır, sayılmaz).")
     out.append((f"Eklentiler (dışarıdan gelen araç çağrısı)",
                 ["Eklenti", "Dün", f"{len(days)} gün", "Yeni bağlantı", "Hatalı", "Sohbetten"], rows, notes))
     return out
@@ -260,7 +221,7 @@ def render_text(data: dict) -> str:
         lines += [title, ""]
         for r in [head, *rows]:
             lines.append("  ".join(c.ljust(w) if i == 0 else c.rjust(w) for i, (c, w) in enumerate(zip(r, widths))))
-        lines += [""] + [f"- {n.lstrip('- ')}" for n in notes] + [""]
+        lines += [""] + ([f"- {n}" for n in notes] + [""] if notes else [])
     return "\n".join(lines)
 
 
@@ -280,8 +241,9 @@ def render_html(data: dict) -> str:
             parts.append("<tr>" + "".join(
                 f"<td style=\"{cell};text-align:{'left' if i == 0 else 'right'}{bold}\">{e(c)}</td>"
                 for i, c in enumerate(r)) + "</tr>")
-        parts.append("</table><ul style=\"font-size:14px;color:#333\">" + "".join(
-            f"<li>{e(n.lstrip('- '))}</li>" for n in notes) + "</ul>")
+        parts.append("</table>")
+        if notes:
+            parts.append("<ul style=\"font-size:14px;color:#333\">" + "".join(f"<li>{e(n)}</li>" for n in notes) + "</ul>")
     return ("<!DOCTYPE html><html lang=\"tr\"><body style=\"font-family:sans-serif;color:#222;max-width:760px\">"
             + "".join(parts) + "</body></html>")
 

@@ -6932,6 +6932,9 @@ anahtar olmadığı için girişler kapalı.
 - Model seçebilen hesapta (A7) cevabın altındaki süre ve maliyet konuşmalar arasında geçince kayboluyordu: hesapta saklanan turda yalnız
   model duruyordu. Artık ikisi de turda (`turns.seconds`, `turns.cost`), eski cevaplarınki kullanım kaydından tamamlanır
   (`FILL_OLD_COST`). Okuyucuların turunda bu iki sütun boştur, saklanan verileri değişmedi.
+- Sabah kullanım raporu (S29) sadeleşti (kullanıcının isteği): olağan dışı gün uyarıları, gelişler, geri gelmenin ayrıntısı ve açıklama
+  notları kalktı. İki tablo, "Aradığınızı buldunuz mu?" sayıları, 90 günde soran hesap ve sayısı alınamayan sunucunun uyarısı kaldı.
+  Gelişler ve geri gelme `scripts/sunucu.sh sohbet-sayac`'ta durur.
 
 **S35 Sohbetin araçları 41'den 9'a** (2026-12-30, yayında `f821f81`; kullanıcının fikri ve kararı; S35.4 açık: eski düzen 10 Ocak'ta silinir).
 - **Sebep:** kullanıcı araçlarda hiyerarşi ve gereksizlerin silinmesini istedi. 23 Aralık'tan beri kayıtlı 447 deneme cevabında 41

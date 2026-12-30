@@ -180,16 +180,22 @@ def answers_line(conn: sqlite3.Connection, since_day: str) -> str:
             f"hayır {got.get(-1, 0)}")
 
 
-def returns(conn: sqlite3.Connection, now: float | None = None, exclude: set[str] = frozenset()) -> str:
-    """S26 (2): hesaplı okuyucuların geri gelişi, kullanım kaydından (saklandığı kadar geriye, 90 gün). S29:
-    `exclude`'daki hesaplar (kullanıcının kendi hesapları) sayılmaz."""
-    now = time.time() if now is None else now
+def asker_days(conn: sqlite3.Connection, exclude: set[str] = frozenset()) -> dict[str, set]:
+    """Hesap başına soru sorduğu günler, kullanım kaydından (saklandığı kadar geriye, 90 gün). S29: `exclude`'daki
+    hesaplar (kullanıcının kendi hesapları) sayılmaz."""
     days: dict[str, set] = {}
     for ts, email in conn.execute("SELECT ts, email FROM usage WHERE outcome = 'done' AND email IS NOT NULL "
                                   "AND email NOT LIKE 'misafir%'"):
         if email in exclude:
             continue
         days.setdefault(email, set()).add(datetime.fromtimestamp(ts, TZ).date())
+    return days
+
+
+def returns(conn: sqlite3.Connection, now: float | None = None) -> str:
+    """S26 (2): hesaplı okuyucuların geri gelişi (`asker_days`)."""
+    now = time.time() if now is None else now
+    days = asker_days(conn)
     today_ = datetime.fromtimestamp(now, TZ).date()
     week = timedelta(days=7)
 
