@@ -536,6 +536,12 @@ Tefsir verisine D5 kuyruğu durunca tek dokunuş (B3, E6): D5 2026-11-30'da bitt
 
 **"Şimdi"nin tarihli hatırlatmaları kalktı (2026-12-13, kullanıcının kararı):** hatırlatma olarak dördü de kalktı. (1) ≈2026-12-02 sohbet denemesinin sonu (`sohbet usage`, `geri-bildirim --days 7`, başlangıç kaydı `data/interim/sohbet/deneme-baslangic-20261125.md`): ölçü kullanıcının yan yana okumasıdır, gerekirse istendiğinde bakılır. (2) ≈2026-12-04 e-posta teslim süreleri ve spam: kullanıcı postaların artık spama düşmediğini biliyor. (3) ≈2026-12-10 DMARC `p=quarantine`: **yapıldı** (kullanıcı Cloudflare'de değiştirdi, 2026-12-13): `ayinedar.org` ve `risalemcp.com` `v=DMARC1; p=quarantine` (1.1.1.1 ve 8.8.8.8'den denetlendi, iki alan adında Scaleway DKIM kaydı duruyor), `ayinedar.com` zaten `p=reject`. Sohbetin postaları SPF ve DKIM'den geçtiği için etkilenmez. Bu adreslerle başka bir servisten gönderilirse o servis SPF ya da DKIM ile tanıtılmalıdır. (4) 2026-12-13 Max'in bitişi (2026-12-14) için kullanıcının mesajı: kullanıcının kendi işi, D5 kuyruğu 2026-11-30'da durmuştu.
 
+**2026-12-30 (planların elden geçirilmesi, kullanıcının isteği):** "Bekleyen" boşaldı: HA4 (Hadis Veritabanı) ve E6.1 (Yazma
+Eserler Kurumu) kapandı, cevap gelmedi. "Sonra"dan çıkanlar: el-Bahru'l-Muhît (Aralık'ta kuruldu, yayında) ve Risale sayfasının
+İngilizce örnek konuşması (yalnız genel sayfa kapanırsa gerekirdi). Eklentilerin taşınması maddesinde yalnız kalan işler
+bırakıldı. Koddan ve veriden bakılıp hâlâ geçerli olduğu görülenler: Buhârî'nin ilk hadisi künyesiz, İbn Kesîr'in Sîre'sinde
+cümle sanılan başlık duruyor. Elmalılı'daki birim kayması yeniden ölçülmedi.
+
 ## Yönün eski kararları
 
 `PLANLAR.md`'nin "Yön" bölümünden değiştirilmeden taşındı (kullanıcının kararı, 2026-12-14). Bugün geçerli

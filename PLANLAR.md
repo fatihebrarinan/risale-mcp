@@ -169,10 +169,11 @@ kesinleşti: Âyinedâr). Gizlilik sayfaları uygulamaya göre güncellenir.
 
 ## Bekleyen (başkasının cevabı)
 
-| Kimlik | İş | Kimde | Eski adı |
-|---|---|---|---|
-| HA4 | Hadis Veritabanı (hadisveritabani.info, Meridyen Derneği): hadisler, onaylı Türkçe tercümeler ve rical bilgileri için izin e-postası gönderildi (2026-12-02; `docs/hadisveritabani-izin-epostasi.md`). Sitenin kullanım koşulları otomatik veri çekmeyi "izinsiz" olarak yasaklıyor: izin gelmeden veri alınmaz, gelince de yol (dosya ya da çekme) cevaba göre. İzin gelirse `docs/izinler.md`, eşleme ve tercüme katmanı (HA4 dondurulandan çıkar) | Meridyen Derneği | |
-| E6.1 | Elmalılı: Türkiye Yazma Eserler Kurumu'na izin e-postası gönderildi (2026-11-23; `docs/yek-izin-epostasi.md`): Hak Dini Kur'an Dili neşrinin (haz. Köksal, Kaya) ticari olmayan kullanımının yazılı teyidi ve dijital dosyası. İzin gelirse `docs/izinler.md`'ye, neşir C adayı olur; gelmezse yedek yol A (archive.org Mürşit metni). Birkaç hafta cevap yoksa telefon (0212 514 46 35, dahili 281–282) | Türkiye Yazma Eserler Kurumu | |
+Yok.
+
+Kapananlar (2026-12-30, kullanıcının kararı: artık cevap gelecek gibi değil): **HA4** Hadis Veritabanı'nın izni (Meridyen Derneği,
+e-posta 2026-12-02) ve **E6.1** Elmalılı'nın Yazma Eserler Kurumu neşri (e-posta 2026-11-23). Bir gün cevap gelirse yeniden açılır,
+o zamana kadar ikisinden de veri alınmaz. Elmalılı archive.org metninden zaten yayında. Ayrıntı `docs/izinler.md`.
 
 Kapananlar (2026-11-12): E4 Kızıl İcaz'ın Türkçesi (gerek yok, `KAYIT.md` › "Biten işler"); Diyanet (izin yok, orada); Osmanlıcanın
 kaynağı (A2'nin ön şartı değil).
@@ -180,7 +181,8 @@ kaynağı (A2'nin ön şartı değil).
 ## Sonra (sırası belli değil; sıraya girince kimlik alır)
 
 "Sonra" 2026-11-22'de baştan gözden geçirildi (kullanıcının kararı: her iş tek tek; sıraya girenler "Sıradaki"nde,
-fikir olanlar "Fikirler"de, gereği kalmayanlar "Dondurulan"da). Kalanlar:
+fikir olanlar "Fikirler"de, gereği kalmayanlar "Dondurulan"da). 2026-12-30'da yapılmış ve gereği kalmamış maddeler çıkarıldı
+(`KAYIT.md` › "Sıradaki'nin notları"). Kalanlar:
 
 - **Sohbette tercüme cevaptan Kaynaklar paneline** (kullanıcının fikri, 2026-12-28, 10 Ocak 2027'de ele alınır): model her
   alıntıdan sonra tercüme yazmaz, okuyucu isterse kaynağın Türkçesini açar. Amaç: cevap sadeleşir, cevapla tercüme
@@ -198,9 +200,6 @@ fikir olanlar "Fikirler"de, gereği kalmayanlar "Dondurulan"da). Kalanlar:
     kopyalanan cevapta tercüme kalmaz.
   - **10 Ocak'a kadar gözlem:** kullanıcı Arapça alıntılarda tercümeyi okuyor mu, satır olmasaydı dokunur muydu. Sonra iki
     hâl aynı sorularda yan yana konur, hükmü kullanıcının okuması verir.
-- **Risale sayfasının İngilizce örnek konuşması** (S13.20'den, 2026-12-13): genel sayfanınki yayında.
-  `ornek-konusma-en.json` yalnız `SOHBET_GENEL` kapanırsa gerekir: `sohbet ornek --dil en --soru …`.
-
 - **Instagram gönderi (4:5) ve hikâye (9:16) şablonları** (S28.6'dan, kullanıcının kararı 2026-12-12): hesaptan
   düzenli paylaşım yapılmaya karar verilirse (Yenilikler yazısı, sohbetten bir cevap). Renk ve yazı tipleri
   `tasarim/`'den, düzen paylaşım kartlarındaki gibi (`scripts/paylasim-*.html`). S24'ün alıntı kartı sohbetten
@@ -314,34 +313,21 @@ fikir olanlar "Fikirler"de, gereği kalmayanlar "Dondurulan"da). Kalanlar:
   ettiği; OpenITI'de yok, izinli nüsha aranır), el-Mîzânü'l-Kübrâ (havale; OpenITI'de yok), el-Fütûhâtü'l-Mekkiyye
   (havale; 1,8 milyon kelime), Fütûhu'l-Gayb, Mektûbât, Mesnevî ve öbürleri; sıraya girince kimlik alır.
 - **E7 (b) Yeni hadis kitapları**, OpenITI'de aynı lisansla: Beyhakî'nin es-Sünenü'l-Kübrâ'sı, İbn Ebî Şeybe ve
-  Abdürrezzâk'ın Musannef'leri (nüshalar seçilirken bakılır). E7'nin (a) ve (c)'si "Sıradaki"nde.
-- **Eklentilerin tam taşınması** (S13.22'nin artığı ve S14.1 K4'ün (2). maddesi; kullanıcının kararı, 2026-11-29:
-  dizin başvuruları (S4.1, S4.3, S4.7) sonuçlanınca, incelemedeki başvurular değişmesin diye). **2026-12-23'te başladı**
-  (kullanıcının kararı: önce OpenAI, sonra Claude): dört ChatGPT paketi ve Claude eklentisi 1.1.0 aynı gün onaylandı ve yayında, site ve destek adresi
-  yayında (`c5b0a08`), sunucu bilgisindeki adres sıradaki kod yayınıyla gider, adımlar `docs/s4-dizin-basvurulari.md` §10. Kalan: Claude'daki dört listeleme, paylaşım resmi, sayfalardaki görünen ad,
-  301 kararı (yeni listelemeler onaylanınca). `count_places` ve `get_lemma` herkese açılmaz (A5.6 kapandı, `KAYIT.md`). Bütün liste:
-  - Dizinlerdeki yayıncı adı "Nur Hadimleri" ve Claude eklentisinin genel adı "Risale-i Nur Library" "Âyinedâr" olur
-    (K4).
-  - Destek adresi `destek@risalemcp.com` yerine `destek@ayinedar.org`: eklenti sayfalarının alt bilgisi
-    (`site-uret.py` `FOOTER`, `FOOTER_EN`), sayfaların ve politikaların içindeki ≈30 yer, Claude eklenti paketi
-    (`plugin.json`, `marketplace.json`), dizin başvurularının metinleri.
-  - Claude eklenti paketinin adresleri `connect.`'e: `plugin.json`'daki ana sayfa, belge, destek, gizlilik ve şartlar,
-    `README.md` (`scripts/claude-plugin.py build`, `version` artar, yeniden taranır).
+  Abdürrezzâk'ın Musannef'leri (nüshalar seçilirken bakılır). E7'nin kalanı bitti.
+- **Eklentilerin tam taşınması** (S13.22'nin artığı ve S14.1 K4'ün (2). maddesi; kullanıcının kararı, 2026-11-29). Büyük kısmı bitti:
+  dört ChatGPT paketi, Claude eklentisi 1.1.0, site, destek adresi ve sunucu bilgisindeki adres `connect.ayinedar.org`'da
+  (`docs/s4-dizin-basvurulari.md` §10). **Kalan:**
+  - Claude'daki dört bağdaştırıcının listelemesi, metin ve adresleriyle topluca (§10c). "Hadith Library" adının kabulünü bekler, tarihi
+    "Şimdi"de.
   - Claude eklentisinin üç metni, "Hadith Library" ad değişikliğinin sürümüyle birlikte (kullanıcının onayı, 2026-12-23,
     ayrı sürüm çıkarılmaz), `packaging/claude-plugin/instructions.md`: satır 27 tercüme etiketi `labelled "Yapay zekâ
     tercümesi:" in Turkish ("AI translation:" in English)`, satır 4 `Use both if needed, and search again when the first
     results do not answer the question.` (`topic-survey`'deki "Search more than once" kalır), satır 21 `Answer the
     question directly, at the length it needs` (cümlenin devamı kalır).
-  - MCP sunucularının kendi bilgisindeki site adresi (`server.py` `website_url`) ve alt alan adlarının kök sayfasındaki
-    bağlantı `connect.`'e (araç çıktısında beklenen fark: `DEPLOY_EXPECT`, öbür sunucularda da).
-  - Claude ve OpenAI portallarındaki belge, gizlilik ve destek adresleri `connect.`'e.
-  - Eklentilerin paylaşım resmi yeniden çizilir (bugün Klasik eserler yok: "Risale-i Nur · Hadis · Tefsir"; ad
-    değişince). Eklenti sayfalarındaki görünen ad ("Risale-i Nur MCP", `og:site_name`, alt bilgideki "Risale MCP")
-    o gün birlikte değerlendirilir (K4 (5): iç proje adı "Risale MCP" kalır).
+  - Eklentilerin paylaşım resmi yeniden çizilir (bugün Klasik eserler yok: "Risale-i Nur · Hadis · Tefsir"). Eklenti sayfalarının
+    metnindeki "Risale-i Nur MCP" adı o gün birlikte değerlendirilir (K4 (5): iç proje adı "Risale MCP" kalır).
   - O gün karar: risalemcp.com'un sayfaları `connect.`'e 301 ile yönlensin mi (kök favicon ve simgeler yerinde kalır:
-    Claude eklenti simgesini oradan alır; MCP adresleri hiç değişmez, K4 (4)).
-- **el-Bahru'l-Muhît** (Ebû Hayyân, `docs/eserler/tefsir.md` (b)): Aralık'taki tek tefsir kurulumunda ("Sıradaki"nin B3, E6 satırı),
-  o zaman kimlik alır.
+    Claude eklenti simgesini oradan alır, MCP adresleri hiç değişmez, K4 (4)).
 
 ## Dondurulan
 
