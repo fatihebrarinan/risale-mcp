@@ -6927,6 +6927,8 @@ anahtar olmadığı için girişler kapalı.
   kutu ve not yerinde kalır, hata yazar.
 - Telefon uygulaması ve sunucu değişmedi. Gizlilik sayfaları (Türkçe, İngilizce) yeni akışa göre yazıldı, tarihleri 30 Aralık.
 - Yerel sayfada tarayıcıyla denendi (geniş ve dar ekran): seçim değiştirme, not, hata, yeni soru, yenileme.
+- "Bu cevabı paylaş" penceresindeki iki açıklama (bağlantıyı kimin göreceği, WhatsApp'ın nasıl açılacağı) kaldırıldı (kullanıcının
+  isteği, aynı gün). Aynı bilgi gizlilik sayfasının "Paylaşım bağlantıları" bölümündedir. Uygulamadaki kısa not durur.
 
 **S35 Sohbetin araçları 41'den 9'a** (2026-12-30, yayında `f821f81`; kullanıcının fikri ve kararı; S35.4 açık: eski düzen 10 Ocak'ta silinir).
 - **Sebep:** kullanıcı araçlarda hiyerarşi ve gereksizlerin silinmesini istedi. 23 Aralık'tan beri kayıtlı 447 deneme cevabında 41
