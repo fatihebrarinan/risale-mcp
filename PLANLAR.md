@@ -411,6 +411,27 @@ Kod, veri ve belgeler yerinde durur; ileride bir heyet çıkarsa altyapı hazır
 
 ## Fikirler (konuşuldu, karar yok)
 
+- **Okuma yardımcısı** (kullanıcının fikri, 2026-12-30: "bence Âyinedâr'ın yöneleceği alan burası olabilir". Karar yok,
+  fikrin olgunlaşmasını istiyor, şimdilik hiçbir şey yapılmaz). Tespit: insanın her gün soracak kadar sorusu yok, ama her
+  gün okuyor. Âyinedâr'ı her gün açtıran, okurken yanında açık durması. Çevreden en çok duyulan iki söz "kullanmak aklıma
+  gelmiyor" ve "ihtiyacım yok". Birincisi mesafe meselesidir: düğme okunan yerdeyse hatırlamak gerekmez.
+  - **Konuşulan çerçeve (öneri):** Yön'deki vizyonun yerine değil önüne: vizyon Âyinedâr'ın ne olduğu, bu ise her gün neden
+    açılacağı. Yeni bir okuma uygulaması değil, okunanın yanında duran yardımcı. Yalnız Risale değil, meal ve tefsir
+    okuyan da. Ölçüsü soru sayısı değil, haftada kaç gün açıldığı.
+  - **Kullanıcının görüşleri:** sorulmadan bir şey göstermesin. Cevapların içeriğinden memnun, talimata dokunulmaz.
+  - **Kâğıttan okuyan:** ek özellik gerekmiyor görünüyor. Kullanıcının 29 Aralık'taki İşârât okumasında cümlenin ilk
+    kelimeleri yeri buldurdu, sonraki bölüm yalnız adıyla ("Onuncusunu işleyelim") istendi. Altı sorunun sırası: takıldığı
+    paragraf, sonraki paragraf, itiraz, terimin eski kelâm kitaplarındaki yeri, metindeki sual ve cevap. Âyinedâr önce okunan
+    yerde kaldı, öbür kitaplar istenince açıldı, istenen düzen budur. İlk cevabın dört tefsire dağılması S34'te kaldırılan
+    Otomatik moddandı. Tek oturuş altı soru: günlük hak bu kullanıma göre yeniden düşünülür.
+  - **Ekrandan okuyan:** seçilen metinde "Âyinedâr'a sor". (a) Tarayıcı eklentisi (sağ tık), kimseyi beklemez, denemek için.
+    (b) **e-Risale'nin kendi sayfasında düğme** (kullanıcının büyük fikri). e-Risale'nin ekleyeceği yalnız bir bağlantı, sohbet
+    `?q=` ile gelen metni soru kutusuna koyuyor (gönderen okuyucu). Bizde 500 karakter sınırı büyür, metin adreste `#` ile
+    taşınır ki sunucu kaydına düşmesin. (c) Telefonda başka uygulamada seçilen metin (Android'in seçim menüsü).
+  - **e-Risale'ye gitmeden önce:** okuyucuların modeli (DeepSeek dört cevabın birinde kaynağı yanlış aktarmıştı) ve bütçe
+    (günde 5 $, hesapsıza 2 $) kararı, elde çalışan bir örnek. Aşağıdaki "Kaynak sahiplerinden bağlantı"nın somut hâlidir.
+    "Sonra"daki S13.19.5 de bununla birlikte düşünülür.
+
 - **Hız için barındırıcı değiştirmek** (2026-12-12; kullanıcının kararı: fikirlerde dursun): ayrıntılı cevap ≈68 sn,
   sürenin %89'u model. Aynı model (DeepSeek V4.1 Flash) OpenRouter'da başka barındırıcılarda daha hızlı olabilir;
   şart ABD ve metni saklamamak. Model ve talimat aynı kalır, kalite değişmez. Önce turun süresi "başlamayı bekleme"
