@@ -26,9 +26,11 @@ Metin seçimi: Python'da `L("Türkçe", "English")`; şablonlarda (`sohbet.html`
 süslü parantezleriyle karışır). JS'te `L("…", "…")` (`sohbet.js` başında).
 
 Dile bağlı olanlar: sohbet sayfası ve hesap sayfaları, kod e-postası, durum satırları ve cevabın ekleri (dayandığı
-okumalar, yer listeleri, işaretsiz söz uyarısı), hata ve hak iletileri, kütüphane adları (`kutuphaneler.LIBRARY_EN`; içerideki anahtar Türkçe kalır), örnek sorular (`EXAMPLES_EN`), belgeler (`en/about`,
+okumalar, yer listeleri, işaretsiz söz uyarısı), hata ve hak iletileri, kip ve kütüphane adları (`kipler.ENGLISH`,
+`kutuphaneler.LIBRARY_EN`; içerideki anahtar Türkçe kalır), örnek sorular (`EXAMPLES_EN`), belgeler (`en/about`,
 `en/privacy`, `en/terms`). Dili belli olmayan soru sayfanın dilinde cevaplanır (`sohbet.page_language`). Arapçanın
-tercümesi İngilizce sayfada İngilizceye yapılır, önbellekte ayrı (`tercume.version`).  İngilizce örnek konuşma (`ornek-konusma-en.json`) yoksa örnek ve rehber
+tercümesi İngilizce sayfada İngilizceye yapılır, önbellekte ayrı (`tercume.version`). Otomatik kipin kurallarında dar
+İngilizce kalıplar var (`yonlendirici`). İngilizce örnek konuşma (`ornek-konusma-en.json`) yoksa örnek ve rehber
 gizlenir. Çatının kütüphane sayfasının İngilizcesi `site-ayinedar/en/library.html` (`scripts/site-uret.py`).
 """
 
