@@ -2304,6 +2304,7 @@ class Tally:
     cache_read: int = 0
     cost: float = 0.0
     calls: list = field(default_factory=list)      # (araç, girdi, sonuç, hata mı): ölçüm dökümü için (`olc`)
+    asked: list = field(default_factory=list)      # S35: modelin gördüğü araçlarla çağrıları (ad, girdi), `olc` için
     model_text: str = ""                           # modelin son cevabı, sunucu düzeltmeden önce (`olc`)
     steps: list = field(default_factory=list)      # S13.3: okuyucuya gösterilen adımlar ("… okunuyor")
     # S13.13, S34: toplama aracının bütün yerleri (modele gitmez, sona eklenir), araç adıyla, çağrı sırasıyla
@@ -2545,6 +2546,9 @@ class Settings:
     # `ilk` yalnız ilk tur (planlama) düşünür. Kapatma `thinking: {"type": "disabled"}` ile: OpenRouter'daki DeepSeek
     # Flash'ta düşünme bloğunu kaldıran tek parametre bu (yoklama; `reasoning.effort` ve `enabled: false` değiştirmedi).
     thinking: str = "acik"
+    # S35: genel sayfada model kütüphane başına araç yerine iş başına araç görür (`sohbet_araclari.py`); `from_env`te
+    # varsayılan açık, eskisi `SOHBET_ARACLAR=eski` (10 Ocak 2027'ye kadar)
+    compact: bool = False
 
     @classmethod
     def from_env(cls) -> "Settings":
@@ -2554,7 +2558,8 @@ class Settings:
                    light=os.environ.get("SOHBET_TALIMAT", TALIMAT) != "bugunku",
                    free="serbest" in os.environ.get("SOHBET_TALIMAT", TALIMAT).split("+"),
                    intent="niyet" in os.environ.get("SOHBET_TALIMAT", TALIMAT).split("+"),
-                   thinking=os.environ.get("SOHBET_DUSUNME", "acik"))
+                   thinking=os.environ.get("SOHBET_DUSUNME", "acik"),
+                   compact=os.environ.get("SOHBET_ARACLAR", "") != "eski")
 
 
 SEARCH_EXCLUDED = frozenset({"hizbul-kuranil-muazzam"})
@@ -2615,6 +2620,10 @@ class Chat:
                 import logging
                 logging.warning("sohbet: %s kütüphanesine ulaşılamadı", kutuphane)
                 missing.append(kutuphane)
+        if general and self.settings.compact:        # S35: iş başına bir araç
+            from risale_mcp import sohbet_araclari
+            return (sohbet_araclari.tools(self._tools, tuple(k for k in chosen if k not in missing), not risale_off),
+                    tuple(missing))
         tools += toplama.open_tools(chosen)
         if general:
             # S19.6 (kullanıcının kararı, 2026-11-30): Risale'nin araçları listenin başında duruyordu; genel sayfada
@@ -2640,11 +2649,15 @@ class Chat:
         usable = tuple(k for k in chosen if k not in missing)
         if general:
             block = library_instructions(usable, missing, general=True, risale=not risale_off, groups=groups)
-            return page_language(prefixed_text(self.system_general + "\n" + block
-                                               + ("" if risale_off else "\n\n" + self.risale_general)))
+            text = prefixed_text(self.system_general + "\n" + block
+                                 + ("" if risale_off else "\n\n" + self.risale_general))
+            if self.settings.compact:                # S35
+                from risale_mcp import sohbet_araclari
+                text = sohbet_araclari.system(text)
+            return page_language(text)
         return page_language(self.system + ("\n" + library_instructions(usable, missing) if chosen else ""))
 
-    def messages(self, history: list[dict], question: str, short: bool = False) -> list[dict]:
+    def messages(self, history: list[dict], question: str, short: bool = False, compact: bool = False) -> list[dict]:
         question = (question or "").strip()
         if not question:
             raise Refusal(L("Soru boş.", "The question is empty."))
@@ -2664,6 +2677,9 @@ class Chat:
             notes.append(reads_note(len(notes) + 1, turn.get("r"), self.library))
         if size > MAX_HISTORY:
             raise Refusal(L("Bu konuşma çok uzadı, yeni bir konuşma başlatın.", "This conversation has grown too long. Please start a new one."))
+        if compact:   # S35: okuma notundaki araç adları modelin gördükleri
+            from risale_mcp import sohbet_araclari
+            notes = [sohbet_araclari.note(n) for n in notes]
         if notes:     # S13.4 (c): model önceki cevaplarının neye dayandığını görsün (sayfa notu, sorunun önünde)
             question = ("[Page note, not the reader's words: the tools you called for your earlier answers.\n"
                         + "\n".join(notes) + "]\n\n" + question)
@@ -2731,6 +2747,38 @@ class Chat:
             logging.exception("sohbet: araç hatası %s", block.name)
             return {"type": "tool_result", "tool_use_id": block.id, "is_error": True,
                     "content": f"The tool {block.name} failed; try another way."}
+
+    def _compact_call(self, block, chosen: tuple[str, ...], closed: Closed):
+        """S35: (durum satırı, iş). İş (modele giden sonuç, [(iç araç, girdi, aslı)]) döndürür: kayda ve sayfanın
+        eklerine iç adlar ve sonucun aslı girer."""
+        from types import SimpleNamespace
+        from risale_mcp import sohbet_araclari
+        args = block.input if isinstance(block.input, dict) else {}
+        plan = sohbet_araclari.route(block.name, args, chosen, not closed.risale)
+        if plan is None:                                 # `get_ayah`, `survey`, `lookup_word` ya da eski ad
+            plan = sohbet_araclari.Route([(internal_name(block.name), args)])
+        blocks = [SimpleNamespace(id=block.id, name=n, input=a) for n, a in plan.calls]
+        if len(blocks) == 1 and args.get("narrator") and not args.get("query"):
+            line = L(f"Hadis kitaplarında “{_short(args['narrator'])}” rivayetleri aranıyor",
+                     f"Searching the hadith collections for the reports of “{_short(args['narrator'])}”")
+        elif len(blocks) == 1:
+            line = self._tool_line(blocks[0], chosen)
+        elif blocks and args.get("query"):
+            line = L(f"Kütüphanelerde “{_short(args['query'])}” geçen yerler aranıyor",
+                     f"Searching the libraries for “{_short(args['query'])}”")
+        else:
+            line = L("Eserlere bakılıyor", "Looking at the works")
+
+        async def run():
+            if plan.error:
+                raw = {"type": "tool_result", "tool_use_id": block.id, "content": plan.error, "is_error": True}
+                return raw, [(block.name, args, dict(raw))]
+            raws = await asyncio.gather(*(self._call_tool(b, chosen, closed) for b in blocks))
+            text, error = sohbet_araclari.for_model(
+                [(b.name, r["content"], bool(r.get("is_error"))) for b, r in zip(blocks, raws)], chosen)
+            return ({"type": "tool_result", "tool_use_id": block.id, "content": text,
+                     **({"is_error": True} if error else {})}, [(b.name, b.input, r) for b, r in zip(blocks, raws)])
+        return line, run()
 
     async def _search_all(self, query: str, chosen: tuple[str, ...], closed: Closed = Closed()) -> str:
         """S14.4: anlamca arama bütün açık kütüphanelerde birlikte; sonuç kütüphane başına, kısa (kimlik önekli).
@@ -2877,7 +2925,8 @@ class Chat:
             chosen, groups = tuple(k for k in chosen if k != "klasik"), ()
         risale_off = bool(risale_off) and general and bool(chosen)
         closed = Closed(risale_off, closed_works(groups))
-        messages = self.messages(history, question, split_model(tally.model)[1] == SHORT)
+        compact = general and self.settings.compact           # S35
+        messages = self.messages(history, question, split_model(tally.model)[1] == SHORT, compact)
         tools, missing = await self.tools(chosen, general, risale_off)
         system = self.system_for(chosen, missing, general, risale_off, groups)
         tally.libraries = chosen
@@ -2891,7 +2940,7 @@ class Chat:
         corrected = False
         while True:
             text = None
-            async for event in self._loop(tools, messages, tally, system, chosen, closed):
+            async for event in self._loop(tools, messages, tally, system, chosen, closed, compact):
                 if event[0] == "final":
                     text = event[1]["text"]
                 else:
@@ -3014,7 +3063,7 @@ class Chat:
         return status_line(self.library, block.name, block.input or {})
 
     async def _loop(self, tools: list[dict], messages: list[dict], tally: Tally, system: str | None = None,
-                    chosen: tuple[str, ...] = (), closed: Closed = Closed()):
+                    chosen: tuple[str, ...] = (), closed: Closed = Closed(), compact: bool = False):
         while True:
             if tally.rounds >= MAX_ROUNDS:
                 yield "error", {"message": L("Bu soru için okuma sınırına ulaşıldı. Soruyu daraltarak yeniden sorun.", "The reading limit for this question was reached. Ask a narrower question.")}
@@ -3086,6 +3135,22 @@ class Chat:
                                                "you have read, and say what you could not check."})
                     continue
                 tally.tools += 1
+                if compact:                              # S35: iş başına araç -> bugünkü iç araçlar
+                    tally.asked.append((block.name, block.input or {}))
+                    line, work = self._compact_call(block, chosen, closed)
+                    tally.steps.append(line)
+                    yield "status", {"text": line, "step": True}
+                    began = time.monotonic()
+                    result, done = await work
+                    durations.append(time.monotonic() - began)
+                    results.append(result)
+                    for name, args, raw in done:
+                        if page := raw.pop(PAGE_ONLY, None):
+                            tally.pages.setdefault(name, []).append(page)
+                        if PAGE_LIBRARIES in raw:
+                            tally.survey_libraries = raw.pop(PAGE_LIBRARIES)
+                        tally.calls.append((name, args, raw["content"], bool(raw.get("is_error"))))
+                    continue
                 if (name := internal_name(block.name)) != block.name:      # S14.4: risale_… -> iç ad
                     from types import SimpleNamespace
                     block = SimpleNamespace(id=block.id, name=name, input=block.input)
@@ -4737,7 +4802,8 @@ async def measure(chat: Chat, ids: list[str], question_set: Path | None = None, 
     tag = (f"-{question_set.stem}" if question_set else "") + (f"-{'+'.join(libraries)}" if libraries else "") \
         + (f"-{mode}" if mode else "") \
         + (f"-dusunme-{chat.settings.thinking}" if chat.settings.thinking != "acik" else "") \
-        + ("-serbest" if chat.settings.free else "") + ("-niyet" if chat.settings.intent else "")
+        + ("-serbest" if chat.settings.free else "") + ("-niyet" if chat.settings.intent else "") \
+        + ("-arac9" if chat.settings.compact and chat.settings.general else "")
     out = golden.RUNS_DIR / f"{datetime.now():%Y%m%d-%H%M%S}-sohbet-{chat.settings.model}-{chat.settings.effort}{tag}"
     out.mkdir(parents=True)
     (out / "model.json").write_text(json.dumps({"model": chat.settings.model, "effort": chat.settings.effort,
@@ -4789,7 +4855,7 @@ async def _measure_one(chat: Chat, q: dict, out: Path, mode: str | None, librari
                   "sohbet": {"timing": tally.timing(),
                              "corrected": bool(done and done["corrected"]), "problems": done and done["problems"],
                              "checks": done and done["checks"], "model_text": tally.model_text,
-                             "failure": failure, "input": tally.input, "cache_write": tally.cache_write,
+                             "asked": tally.asked, "failure": failure, "input": tally.input, "cache_write": tally.cache_write,
                              "cache_read": tally.cache_read, "libraries": list(tally.libraries),
                              "sources": [{k: x.get(k) for k in ("n", "id", "library", "unverified", "section")}
                                          for x in (done["sources"] if done else [])]}})

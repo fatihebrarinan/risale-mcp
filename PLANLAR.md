@@ -60,7 +60,7 @@ durur, `KAYIT.md`'deki geçmiş onlarla okunur.
 | **D** | Deneme ve araştırma |
 | **B** | Bakım: kontrol ve küçük açıklar |
 
-Son verilen kimlikler: E10, S34, A7, D18, B26 (yeni iş bir sonrakini alır).
+Son verilen kimlikler: E10, S35, A7, D18, B26 (yeni iş bir sonrakini alır).
 
 ## Sıradaki
 
@@ -92,6 +92,14 @@ Haber ve kararlar ilgili işin maddesine ya da "Bekleyen"e yazılır. `tests/tes
 |---:|---|---|---|
 | 1 | S30 | Telefon uygulaması (Play Store): gerçek, yerel bir uygulama, API yapılı cevap biçimiyle | |
 | 2 | S31 | iPhone uygulaması (App Store): önce TestFlight, Google ve Apple ile giriş | |
+| 3 | S35 | Sohbetin araçları 41'den 9'a: aynı iş tek araçta, kütüphane parametrede | |
+
+**S35. Sohbetin araçları 41'den 9'a** (kullanıcının fikri ve kararı, 2026-12-30: 10 Ocak beklenmez, modsuz sohbet izlenimini
+değiştirecek bir özellik değil). Aynı iş her kütüphanede ayrı araçtı, yeni kütüphane ≈10 araç daha demekti. Model 9 araç
+görür, sunucu çağrıyı bugünkü araca çevirir (`sohbet_araclari.py`), gerisi (Kaynaklar, denetim, yer listeleri) eski adlarla
+çalışır. Eklentilere ve "Yalnız Risale-i Nur" seçimine dokunulmaz. Ölçü 10 soru, denetçi model yok (kullanıcının kararı: abonelik).
+- S35.1 Araçlar, talimat, testler. S35.2 On soru, eski düzenin cevapları S34'ün kaydından. S35.3 Temizse yayın.
+- S35.4 **10 Ocak:** kullanıcı memnunsa eski düzen (`SOHBET_ARACLAR=eski`) koddan silinir.
 
 **S30. Telefon uygulaması (Play Store)** (kullanıcının kararı, 2026-12-18: önce "Sonra"nın başına yazıldı, aynı gün
 A7'nin önüne alındı: kullanıcılar uygulamaya hemen alışmaya başlasın, kullanıcı sayısı artsın, arka planda Âyinedâr
