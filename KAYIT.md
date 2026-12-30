@@ -10,6 +10,7 @@ gelir. Gündemden çıkan yön kararları "Yönün eski kararları"nda, fikirler
 Biten her iş aynı değişiklikte buraya tek satır iner, en yeni üstte; ayrıntısı aşağıda ("Kimlikli işler")
 ya da belgesindedir. 2026-12-14'e kadar `PLANLAR.md`'nin "Biten" bölümüydü (kullanıcının kararı).
 
+- S36 "Aradığınızı buldunuz mu?" sadeleşti: seçim, not kutusu, "Gönder", sonra yalnız teşekkür (2026-12-30)
 - S35 Sohbetin araçları 41'den 9'a: aynı iş tek araçta, kütüphane parametrede (2026-12-30, yayında `f821f81`). Eski düzenin
   silinmesi (S35.4) 10 Ocak'ta, `PLANLAR.md` › Tarihli hatırlatmalar.
 - S34 Modsuz sohbet: mod menüsü ve yönlendirici kalktı, araçları model seçiyor, kapsam kütüphane düğmesinde
@@ -6917,6 +6918,15 @@ anahtar olmadığı için girişler kapalı.
   yetkisi, diller). Android paketinde iPhone modülü yok, yazı tiplerinde harf tabloları aynı, yalnız adlar değişti.
 - Bulunanlar: iPhone açık pencerenin üstüne ikincisini açmıyor (Ayarlar'daki "silinsin mi?" hiç görünmezdi), sistemin penceresi
   kullanıldı. Türkçe bildirilmezse Türkçe telefonda da İngilizce açılabilirdi. Anahtar Zinciri uygulama silinince silinmiyor.
+
+**S36 "Aradığınızı buldunuz mu?" sadeleşti** (2026-12-30, kullanıcının isteği: eskisi profesyonel durmuyordu).
+- Seçince not kutusu ve "Gönder" açılır. Gönderilince hepsi kalkar, "Geri bildiriminiz için teşekkürler." yazar. Paylaşma düğmesi durur.
+- Sayfadan kalkanlar: kendiliğinden gönderilen not, "Soruyu ve bu cevabı da gönder" kutusu, "Değiştirin" (S32). Not kutusunda yalnız
+  "Not ekleyin (isteğe bağlı)" yazar. Sayfadan gelen geri bildirimde artık soru ve cevap yoktur.
+- Seçim eskisi gibi düğmeye basınca kaydedilir (Gönder'e basmayanınki de sayılır), not yalnız "Gönder" ile gider. Gönderilemezse
+  kutu ve not yerinde kalır, hata yazar.
+- Telefon uygulaması ve sunucu değişmedi. Gizlilik sayfaları (Türkçe, İngilizce) yeni akışa göre yazıldı, tarihleri 30 Aralık.
+- Yerel sayfada tarayıcıyla denendi (geniş ve dar ekran): seçim değiştirme, not, hata, yeni soru, yenileme.
 
 **S35 Sohbetin araçları 41'den 9'a** (2026-12-30, yayında `f821f81`; kullanıcının fikri ve kararı; S35.4 açık: eski düzen 10 Ocak'ta silinir).
 - **Sebep:** kullanıcı araçlarda hiyerarşi ve gereksizlerin silinmesini istedi. 23 Aralık'tan beri kayıtlı 447 deneme cevabında 41

@@ -1260,100 +1260,65 @@ function renderTurn(turn) {
 
 // ------------------------------------------------------------ geri bildirim (S12.12)
 
-function answerText(turn) {          // okuyucunun gördüğü cevap, düz metin: yalnız kullanıcı onaylarsa gönderilir
-  const local = new Map((turn.sources || []).map((s) => [s.n, s]));     // sayfadaki numaralarla (S13.5)
-  const text = turn.markdown.replace(/\[(\d+)\]/g, (m, n) => (local.has(Number(n)) ? `[${num(local.get(Number(n)))}]` : m));
-  const lines = turnPieces(turn.sources).map((p) => `[${p.g}] ${pieceCite(p)}`        // parçalarıyla (S13.6)
-    + (p.first.source_name ? ` (${sourceName(p.first.source_name)})` : "") + (p.members.some((m) => m.problem) ? L(" ⚠ doğrulanamadı", " ⚠ not verified") : "")
-    + (p.members.some((m) => m.publisher_meal) ? ` (${MEAL_NOTE})` : ""));
-  const credit = titlesCredit(turnPieces(turn.sources));
-  if (credit) lines.push(credit);
-  return text + (lines.length ? `\n\n${HEADINGS[turn.lang] || L("Kaynaklar", "Sources")}\n` + lines.join("\n") : "");
-}
-
-// S13.4: seçim tıklanınca gider; not yazmayı bırakınca (ya da kutudan çıkınca) ve onay kutusu değişince aynı kayıt
-// güncellenir (`fid`, sunucunun verdiği numara). Gönder düğmesi yok. S32 (kullanıcının isteği, 2026-12-28): sayfa
-// yenilenince ve konuşma yeniden açılınca da seçim ve not "Değiştirin" ile değişir, eski not kutuda hazır gelir.
-const NOTE_PAUSE = 1500;             // yazmayı bırakınca bu kadar sonra gider (ms)
-
-// S26 (3) (kullanıcının kararları, 2026-12-11): 👍/👎'nin yerine "Aradığınızı buldunuz mu?" (Evet 1, Kısmen 0,
-// Hayır -1), büyük ve okunur. Yalnız konuşmanın son cevabının altında sorulur: yeni soru sorulunca öncekinin altındaki
-// soru kalkar (CSS `.tur:not(:last-child) .bulundu:not(.cevaplandi)`), cevaplanan soru "Teşekkürler" olur ve kalır.
-// Seçince isteğe bağlı not ve "soruyu ve cevabı da gönder" kutusu açılır, yazılanlar kendiliğinden gider.
+// S26 (3) (kullanıcının kararları, 2026-12-11): "Aradığınızı buldunuz mu?" (Evet 1, Kısmen 0, Hayır -1), yalnız
+// konuşmanın son cevabının altında: yeni soru sorulunca cevaplanmamış soru kalkar (CSS `.tur:not(:last-child) .bulundu`).
+// S36 (kullanıcının isteği, 2026-12-30): seçince yalnız not kutusu ve "Gönder" açılır, gönderilince hepsi kalkar, yerine
+// teşekkür gelir. Seçim düğmeye basınca kaydedilir (telefon uygulaması gibi, Gönder'e basmayanınki de sayılsın), not
+// yalnız "Gönder" ile gider. Onay kutusu ("soruyu ve cevabı da gönder") ve "Değiştirin" kaldırıldı.
 const FOUND = [[1, L("Evet", "Yes")], [0, L("Kısmen", "Partly")], [-1, L("Hayır", "No")]];
 
 function feedbackBox(turn) {
   const wrap = el("div", "geri");
+  const status = el("p", "geri-durum");
+  status.setAttribute("aria-live", "polite");
+  const thanks = () => { status.classList.remove("hata"); status.textContent = L("Geri bildiriminiz için teşekkürler.", "Thank you for your feedback."); };
+  if ([1, 0, -1].includes(turn.feedback)) { thanks(); wrap.append(status); return wrap; }     // önceden verilmiş
   const ask = el("div", "bulundu");
   ask.append(el("span", "bulundu-soru", L("Aradığınızı buldunuz mu?", "Did you find what you were looking for?")));
   const buttons = FOUND.map(([v, label]) => {
-    const b = el("button", "bulundu-dugme", label); b.type = "button"; b.dataset.v = v;
+    const b = el("button", "bulundu-dugme", label); b.type = "button"; b.dataset.v = v; b.setAttribute("aria-pressed", "false");
     return b;
   });
-  const status = el("span", "alt-bilgi geri-durum");
-  status.setAttribute("aria-live", "polite");
-  const edit = el("button", "link bulundu-degistir", L("Değiştirin", "Change")); edit.type = "button";
-  ask.append(...buttons, status, edit);
-  wrap.append(ask);
-  const given = () => turn.feedback === 1 || turn.feedback === 0 || turn.feedback === -1;
-  const mark = () => {
-    for (const b of buttons) {
-      const on = given() && Number(b.dataset.v) === turn.feedback;
-      b.classList.toggle("secili", on); b.setAttribute("aria-pressed", String(on));
-    }
-    ask.classList.toggle("cevaplandi", given()); edit.hidden = !given();
-  };
+  ask.append(...buttons);
+  wrap.append(ask, status);
   const owner = cur;
-  let form = null, timer = null, last = "", queue = Promise.resolve();
-  // kutu açılmadan seçim değişirse kayıttaki not ve izin yine gider: sunucu satırı bütünüyle yazar, yoksa silinirdi
-  const current = () => ({ vote: turn.feedback, note: form ? form.querySelector("textarea").value.trim() : turn.fnote || "",
-    share: form ? form.querySelector("input").checked : !!turn.fshare });
-  let saved = turn.feedback;                 // sunucudaki seçim: gönderilemezse ona dönülür
-  const send = async () => {
-    const now = current(), key = JSON.stringify(now);
-    if (key === last) return;
-    status.classList.remove("hata"); status.textContent = L("Gönderiliyor…", "Sending…");
-    try {
-      const r = await api("geri-bildirim", { ...now, ...(turn.fid ? { id: turn.fid } : {}),
-        ...(now.share ? { question: turn.q, answer: answerText(turn) } : {}),
-        ...(owner.id && Number.isInteger(turn.n) ? { conversation: owner.id, n: turn.n } : {}) });
-      if (typeof r.id === "number") turn.fid = r.id;
-      last = key; saved = now.vote; turn.fnote = now.note; turn.fshare = now.share;
-      if (owner === cur) saveLocal();
-      status.textContent = now.note || now.share ? L("Notunuz alındı. Teşekkürler.", "Your note was received. Thank you.") : L("Teşekkürler.", "Thank you.");
-    } catch (e) {
-      status.textContent = e.message; status.classList.add("hata");
-      if (turn.feedback === now.vote) { turn.feedback = saved; mark(); }      // kaydedilen seçim görünsün, yeniden seçilebilsin
-    }
+  let vote = null, form = null, queue = Promise.resolve();
+  const save = async (v, note) => {
+    const r = await api("geri-bildirim", { vote: v, note, ...(turn.fid ? { id: turn.fid } : {}),
+      ...(owner.id && Number.isInteger(turn.n) ? { conversation: owner.id, n: turn.n } : {}) });
+    if (typeof r.id === "number") turn.fid = r.id;
+    turn.feedback = v; turn.fnote = note;
+    if (owner === cur) saveLocal();
   };
-  const enqueue = () => { clearTimeout(timer); queue = queue.then(send); };   // sırayla: ilk kayıt numarasını alsın
+  const enqueue = (v, note) => (queue = queue.catch(() => {}).then(() => save(v, note)));   // sırayla: ilk kayıt numarasını alsın
   const openForm = () => {
-    if (form) return;
-    ask.classList.add("formlu");             // son cevapta düğmeler zaten açık: "Değiştirin" gerekmez
-    form = el("div", "geri-form");
-    form.innerHTML = `<textarea rows="2" maxlength="1000" aria-label="${L("Not", "Note")}"
-      placeholder="${L("İsterseniz not ekleyin: ne aradınız, ne eksik ya da yanlıştı? Yazdığınız kendiliğinden gönderilir.", "Add a note if you like: what were you looking for, what was missing or wrong? What you write is sent automatically.")}"></textarea>
-      <label class="alt-bilgi"><input type="checkbox"> ${L("Soruyu ve bu cevabı da gönder (yalnız bu cevap, ekip "
-      + "saklanan konuşmalarınızı okumaz, yalnız böyle gönderdiklerinizi okur)", "Also send the question and this answer "
-      + "(this answer only: the team does not read your stored conversations, only what you send this way)")}</label>`;
-    const area = form.querySelector("textarea");
-    area.value = turn.fnote || ""; form.querySelector("input").checked = !!turn.fshare;
-    area.addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(enqueue, NOTE_PAUSE); });
-    area.addEventListener("blur", enqueue);
-    form.querySelector("input").addEventListener("change", enqueue);
+    form = el("form", "geri-form");
+    const label = L("Not ekleyin (isteğe bağlı)", "Add a note (optional)");
+    form.innerHTML = `<textarea rows="3" maxlength="1000" aria-label="${label}" placeholder="${label}"></textarea>
+      <button class="geri-gonder">${L("Gönder", "Send")}</button>`;
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const all = [...buttons, ...form.elements];
+      for (const x of all) x.disabled = true;
+      status.classList.remove("hata"); status.textContent = "";
+      try {
+        await enqueue(vote, form.querySelector("textarea").value.trim());
+        ask.remove(); form.remove(); thanks();
+      } catch (err) {                        // not kutuda durur, yeniden gönderilebilir
+        for (const x of all) x.disabled = false;
+        status.textContent = err.message; status.classList.add("hata");
+      }
+    });
     ask.after(form);
   };
-  const choose = (v) => {
-    if (turn.feedback === v) return;
-    turn.feedback = v; mark(); openForm(); enqueue();
-  };
-  if (given()) {                             // önceden verilmiş: seçim görünür, "Değiştirin" notu da açar
-    last = JSON.stringify(current());
-    status.textContent = L("Teşekkürler.", "Thank you.");
-  }
-  edit.addEventListener("click", () => { ask.classList.add("acik"); openForm(); form.querySelector("textarea").focus(); });
-  mark();
-  for (const b of buttons) b.addEventListener("click", () => choose(Number(b.dataset.v)));
+  for (const b of buttons) b.addEventListener("click", () => {
+    const v = Number(b.dataset.v);
+    if (v === vote) return;
+    vote = v;
+    for (const x of buttons) { x.classList.toggle("secili", x === b); x.setAttribute("aria-pressed", String(x === b)); }
+    if (!form) openForm();
+    enqueue(v, "").catch(() => {});          // gidemezse Gönder yeniden dener, hata orada görünür
+  });
   return wrap;
 }
 
