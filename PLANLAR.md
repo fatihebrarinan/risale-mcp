@@ -74,7 +74,7 @@ Haber ve kararlar ilgili işin maddesine ya da "Bekleyen"e yazılır. `tests/tes
 - **Şu an:** **Günlük kullanım dönemi** (10 Ocak 2027'ye kadar, Yön): kullanıcı Âyinedâr'ı her gün okuyucu olarak kullanır, modelleri
   kendi okumasıyla karşılaştırır (hesaplarında model seçici var, `KAYIT.md` › A7). Yeni özellik eklenmez, süren işler etkilenmez. S30'un kapalı testinde yalnız testçilerin
   bildirdiği hatalar düzeltilir.
-- **Kullanıcıdan beklenen:** Günlük notlar (Yön). S34 (modsuz sohbet) dalda hazır: master'a alma ve sohbet ile sitenin yayını için onay.
+- **Kullanıcıdan beklenen:** Günlük notlar (Yön).
   OpenRouter kredisi 3 $'ın altına inmeden yükleme (okuyucuların sohbeti de aynı krediden). Eklentiler: Claude'da Hadis'in ad değişikliği ("Hadith Library") kabul edilince haber: **dört listelemenin
   metni ve adresleri o gün topluca** girilir, sitedeki Hadis adı değişir (kullanıcının kararı, 2026-12-23).
   Instagram profil resmi hesaba yüklenir (`packaging/sosyal/profil-1080.png`, S28.6).

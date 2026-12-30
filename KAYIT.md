@@ -11,7 +11,7 @@ Biten her iş aynı değişiklikte buraya tek satır iner, en yeni üstte; ayrı
 ya da belgesindedir. 2026-12-14'e kadar `PLANLAR.md`'nin "Biten" bölümüydü (kullanıcının kararı).
 
 - S34 Modsuz sohbet: mod menüsü ve yönlendirici kalktı, araçları model seçiyor, kapsam kütüphane düğmesinde
-  (2026-12-29, dalda `worktree-s34-modsuz`, yayın kullanıcının onayını bekliyor).
+  (2026-12-29, yayında 2026-12-30, `949488e`).
 - B26 "Adresi bulunamadı": doğru kaynağın adresi alıntının harekesi atılınca düşüyordu (2026-12-28, yayında `ca4fb52`).
 - S33 Sohbette kaynak sıkı, yorum serbest: yeni istem ve niyet paragrafı varsayılan (2026-12-28, yayında `ca4fb52`).
 - S32 Sohbette dört küçük iş: kıvrık köşeli alıntı kartı, sonradan değişen geri bildirim, Ctrl+A yalnız konuşma, seçicide
