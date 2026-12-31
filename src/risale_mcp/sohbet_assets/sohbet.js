@@ -154,7 +154,6 @@ function setRisaleOnly(on) {
   if (state.risaleOnly === on) return;
   state.risaleOnly = on;
   try { localStorage.setItem(MODE_KEY, on ? RISALE_ONLY : ""); } catch { /* yalnız bu sayfada */ }
-  if (GENEL && !cur.turns.length) renderExamples();      // S22: örnekler seçime göre (Risale listesi)
 }
 
 function renderLibraries() {
@@ -1091,70 +1090,120 @@ const EXAMPLES_GENERAL_EN = [
   ["Fıkıh", ["What breaks ablution according to the four schools?", "What are the conditions of marriage according to the schools?",
     "Why did the schools of law reach different views?"]],
 ];
-// Her açılışta bu gruplardan biri hep vardır (tamamen rastgele seçimde altı kart bazen aynı türden çıkıyordu)
-const EXAMPLES_ALWAYS = ["Bir bölümü anlamak", "Temsiller"];
-const EXAMPLES_GENERAL_ALWAYS = ["Âyetler", "Hadisler"];
-const EXAMPLE_COUNT = 4;                 // S28.8: dört örnek, türü yazılmaz (kart sorunun kendisi)
-const pick = (list) => list[Math.floor(Math.random() * list.length)];
-const shuffle = (list) => {
-  const a = [...list];
-  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
-  return a;
-};
-
-function renderExamples() {
-  const box = $("ornekler");
-  const risale = !GENEL || state.risaleOnly;
-  const all = risale ? (EN ? EXAMPLES_EN : EXAMPLES) : (EN ? EXAMPLES_GENERAL_EN : EXAMPLES_GENERAL);
-  const always = risale ? EXAMPLES_ALWAYS : EXAMPLES_GENERAL_ALWAYS;
-  const fixed = all.filter(([label]) => always.includes(label));
-  const rest = shuffle(all.filter(([label]) => !always.includes(label))).slice(0, EXAMPLE_COUNT - fixed.length);
-  box.replaceChildren(...shuffle([...fixed, ...rest]).map(([label, questions]) => {
-    const b = el("button", "ornek");
-    b.type = "button";
-    const q = pick(questions);
-    b.dataset.q = q;
-    b.append(el("span", "", esc(q)));
-    return b;
-  }));
-  reserveExamples(all);
+// S38 (kullanıcının kararı, 2026-12-31): dört örnek kartın yerine iki düğme. "Örnek soru sor" bu listelerden birini
+// rastgele sorar (kapsama göre), "Rastgele bir yer aç" eserlerden bir yeri (`rastgele.py`). İkisi de hemen gönderilir.
+const examples = () => (!GENEL || state.risaleOnly ? (EN ? EXAMPLES_EN : EXAMPLES) : (EN ? EXAMPLES_GENERAL_EN : EXAMPLES_GENERAL));
+const askedExamples = new Set();         // aynı sayfada bir örnek bitmeden yinelenmez
+function sampleQuestion() {
+  const all = examples().flatMap(([, questions]) => questions);
+  let left = all.filter((q) => !askedExamples.has(q));
+  if (!left.length) { askedExamples.clear(); left = all; }
+  const q = left[Math.floor(Math.random() * left.length)];
+  askedExamples.add(q);
+  return q;
 }
 
-// B15.4 (kullanıcının isteği, 2026-12-02): örnekler değişince kutunun yüksekliği değişip ayna, başlık ve "Başka örnekler"
-// kaymasın. Kutu, bu sette olabilecek en uzun kartlara göre yer ayırır: her sorunun kartı sütun genişliğinde ölçülür,
-// en yükseği görünen satır sayısıyla çarpılır. Genişlik değişince yeniden. Dar ekranda sayfa ortalanmaz ve "Başka
-// örnekler" kartların üstündedir (CSS): kartların altında kayacak bir şey yok, yer ayrılmaz.
-function reserveExamples(all) {
-  const box = $("ornekler");
-  box.style.minHeight = "";
-  if (matchMedia("(max-width: 599.98px)").matches) return;
-  const cards = [...box.children].filter((c) => getComputedStyle(c).display !== "none");
-  if (!cards.length) return;
-  const width = cards[0].getBoundingClientRect().width;
-  if (!width) return;                     // görünmüyor (konuşma açık): açılınca yeniden
-  const cols = new Set(cards.map((c) => Math.round(c.getBoundingClientRect().left))).size;
-  const rows = Math.ceil(cards.length / cols);
-  const probe = el("button", "ornek");
-  Object.assign(probe.style, { position: "absolute", visibility: "hidden", display: "flex", width: `${width}px`, left: "-9999px" });
-  document.body.append(probe);
-  let tallest = 0;
-  for (const [, questions] of all) {
-    for (const q of questions) {
-      probe.replaceChildren(el("span", "", esc(q)));
-      tallest = Math.max(tallest, probe.getBoundingClientRect().height);
-    }
+// Kapsam alanları `ask`inkilerle aynı: kapalı kütüphaneden yer gelmez. Yer gelene kadar düğmeler kapalıdır.
+async function randomPlace(note) {
+  if (busy) return;
+  const owner = cur;
+  const buttons = document.querySelectorAll("#baslat button, .baska-yer");
+  for (const b of buttons) b.disabled = true;
+  note.textContent = L("Bir yer açılıyor…", "Opening a passage…");
+  try {
+    const place = await api("rastgele", { mode: state.risaleOnly ? RISALE_ONLY : "serbest",
+      libraries: state.risaleOnly ? [] : [...state.libraries], risale_off: risaleClosed(), closed_groups: [...state.closedGroups] });
+    note.textContent = "";
+    if (owner !== cur || busy) return;   // bu arada başka konuşma açıldı ya da soru soruldu
+    track("rastgele-yer");
+    ask(place.question, null, place.id);
+  } catch (e) { note.textContent = e.message; }
+  finally { for (const b of buttons) b.disabled = false; }
+}
+
+// S38: sorunun üç parçası (metin, adres, soru), `rastgele.compose`un biçiminden
+const PLACE_ASK = ["Bu yer ne anlatıyor?", "What is this passage about?"];
+function placeParts(q) {
+  const m = /^([\s\S]+)\n\n— ([^\n]+)\n\n([^\n]+)$/.exec(q);
+  return m && PLACE_ASK.includes(m[3]) ? { text: m[1], address: m[2], ask: m[3] } : null;
+}
+const LONG_PLACE = 420;                  // bundan uzun metin kısaltılır, "Devamını göster" açar
+const onlyArabic = (s) => /[\u0600-\u06FF]/.test(s) && !/[A-Za-zÇĞİÖŞÜçğıöşüÂâÎîÛû]/.test(s);   // karışık paragraf soldan akar
+function placeBalloon(parts, id) {
+  const box = el("div", "soru-balon yer-balon");
+  const text = el("div", "yer-metin");
+  for (const line of parts.text.split("\n")) {
+    const p = el("p", "", esc(line));
+    if (onlyArabic(line)) { p.dir = "rtl"; p.lang = "ar"; }
+    text.append(p);
   }
-  probe.remove();
-  const gap = parseFloat(getComputedStyle(box).rowGap) || 0;
-  box.style.minHeight = `${Math.ceil(rows * tallest + (rows - 1) * gap)}px`;
+  box.append(text);
+  if (parts.text.length > LONG_PLACE) {
+    text.classList.add("kisa");
+    const more = el("button", "yer-ac", L("Devamını göster", "Show more"));
+    more.type = "button";
+    more.setAttribute("aria-expanded", "false");
+    more.addEventListener("click", () => {
+      const short = text.classList.toggle("kisa");
+      more.textContent = short ? L("Devamını göster", "Show more") : L("Kısalt", "Show less");
+      more.setAttribute("aria-expanded", String(!short));
+    });
+    box.append(more);
+  }
+  const [, path, source] = /^(.*?)( \([^()]*\))?$/.exec(parts.address);        // Arapça basamak kendi yönünde, kaynağın adı dışında
+  const address = el(id ? "button" : "span", "yer-adres",
+    path.split(" › ").map((s) => `<bdi>${esc(s)}</bdi>`).join(" › ") + esc(source || ""));
+  if (id) {                              // dokununca metin bağlamıyla panelde
+    address.type = "button";
+    address.title = L("Bağlamında okuyun", "Read it in its context");
+    address.addEventListener("click", () => openText(null, { id, cite_as: parts.address, place: true }));
+  }
+  box.append(address, el("p", "yer-soru", esc(parts.ask)));
+  return box;
 }
-const shownExamples = () => (!GENEL || state.risaleOnly ? (EN ? EXAMPLES_EN : EXAMPLES) : (EN ? EXAMPLES_GENERAL_EN : EXAMPLES_GENERAL));
-let examplesWidth = 0;
-addEventListener("resize", () => {
-  const w = $("ornekler").getBoundingClientRect().width;
-  if (w && Math.abs(w - examplesWidth) > 1) { examplesWidth = w; reserveExamples(shownExamples()); }
-});
-document.fonts?.ready.then(() => reserveExamples(shownExamples()));   // yazı tipi gelince kartlar büyüyebilir
+
+// S38: simgedeki kitaplar aynanın çevresinde çok yavaş döner (5 dakikada bir tur; ayinedar.org'da bir dakika), ayna
+// durur. Çizim site-ayinedar/site.js `orbit`inkiyle aynıdır (tests/test_site_uret.py denetler). Saniyede 10 çizim yeter;
+// görünmezken ve hareketi azaltan ayarda durur.
+function orbit(svg) {
+  const [r0, nibW, hair, nibDeg] = svg.dataset.kalem.split(" ").map(Number);
+  const nib = nibDeg * Math.PI / 180, nx = nibW / 2 * Math.cos(nib), ny = nibW / 2 * Math.sin(nib);
+  const books = [...svg.querySelectorAll(".kt[data-a]")].map((el) => ({ el, a: +el.dataset.a * Math.PI / 180, r: +el.dataset.r }));
+  const f = (v) => v.toFixed(2), r2 = (v) => Math.round(v * 100) / 100;
+  const clamp = (v) => Math.min(1, Math.max(0, v));
+  const draw = (b, turn) => {
+    const a = b.a + turn, c = Math.cos(a), s = Math.sin(a);
+    const p0 = [50 + r0 * c, 50 + r0 * s], p1 = [50 + b.r * c, 50 + b.r * s];
+    const ex = nx - hair / 2 * s, ey = ny + hair / 2 * c;
+    let d = `M${f(p0[0] - ex)},${f(p0[1] - ey)} L${f(p1[0] - ex)},${f(p1[1] - ey)} L${f(p1[0] + ex)},${f(p1[1] + ey)} L${f(p0[0] + ex)},${f(p0[1] + ey)} Z`;
+    const perp = Math.abs(-ex * s + ey * c) * 2, skew = perp / (2 * Math.hypot(ex, ey));
+    const k = clamp((perp - 3.8) / 0.4) * clamp((skew - 0.58) / 0.065);
+    if (k > 0) {
+      for (const [u, t, w0] of [[0.76, 0.42, 0.75], [0.68, 0.26, 0.6]]) {
+        const at = (tt) => [r2(p0[0] + (p1[0] - p0[0]) * u + ex * tt), r2(p0[1] + (p1[1] - p0[1]) * u + ey * tt)];
+        const [x1, y1] = at(-t * k), [x2, y2] = at(t * k), w = w0 * k;
+        const n = Math.hypot(x2 - x1, y2 - y1) || 1e-9, hx = -(y2 - y1) / n * w / 2, hy = (x2 - x1) / n * w / 2, r = (w / 2).toFixed(3);
+        d += ` M${f(x1 + hx)},${f(y1 + hy)} L${f(x2 + hx)},${f(y2 + hy)} A${r},${r} 0 0 0 ${f(x2 - hx)},${f(y2 - hy)} L${f(x1 - hx)},${f(y1 - hy)} A${r},${r} 0 0 0 ${f(x1 + hx)},${f(y1 + hy)} Z`;
+      }
+    }
+    b.el.setAttribute("d", d);
+  };
+  const period = 300000, still = matchMedia("(prefers-reduced-motion: reduce)");
+  let shown = false, last = 0, turn = 0;
+  new IntersectionObserver((es) => { shown = es[es.length - 1].isIntersecting; }).observe(svg);
+  const tick = (t) => {
+    if (t - last >= 100) {
+      if (shown && !still.matches) {
+        turn += (Math.min(t - last, 200) / period) * 2 * Math.PI;
+        for (const b of books) draw(b, turn);
+      }
+      last = t;
+    }
+    requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+}
+for (const svg of document.querySelectorAll("#bos .canli")) orbit(svg);
 
 // ------------------------------------------------------------ cevaplar
 
@@ -1235,7 +1284,8 @@ function stepSummary(steps) {
 
 function renderTurn(turn) {
   const box = el("section", "tur");
-  const asked = el("div", "soru-balon", esc(turn.q));
+  const place = placeParts(turn.q);       // S38: rastgele yer
+  const asked = place ? placeBalloon(place, turn.place) : el("div", "soru-balon", esc(turn.q));
   const tag = libraryTag(turn.libraries || [], turn.mode, !!turn.risale_off);      // S16.2: varsayılanda etiket yok, değilse tek ve kısa
   if (tag) asked.prepend(el("span", "soru-etiket", esc(tag)));
   box.append(asked);
@@ -1252,6 +1302,13 @@ function renderTurn(turn) {
       const fb = feedbackBox(turn);
       fb.append(shareButton(turn));              // S24 (1): kendi satırında
       box.append(fb);
+      if (place) {                               // yalnız son cevapta görünür (CSS)
+        const next = el("button", "baska-yer", L("Başka bir yer aç", "Open another passage"));
+        const note = el("p", "baslat-durum");
+        next.type = "button";
+        next.addEventListener("click", () => randomPlace(note));
+        box.append(next, note);
+      }
     }
   }
   box._turn = turn;
@@ -1328,7 +1385,7 @@ function feedbackBox(turn) {
 // Sohbet", sorular, cevaplar, Kaynaklar ve "Tefsir ve fetva değildir…" vardır; düğmeler, adımlar, geri bildirim yoktur
 // (CSS `NOT_COPIED` ile aynı öğeler seçili görünmez). Yazı yazılan yerde (dolu soru kutusu, not, ayar) tuş her zamanki
 // işini yapar. Okuyucu sonra kendisi başka bir yer seçerse kopya da onun seçtiğidir.
-const NOT_COPIED = ".geri, .adim-ozet, .model-bilgi, .soru-etiket, .durum, .adimlar, .yer-daha, details:not([open]), [hidden]";
+const NOT_COPIED = ".geri, .yer-ac, .baska-yer, .baslat-durum, .adim-ozet, .model-bilgi, .soru-etiket, .durum, .adimlar, .yer-daha, details:not([open]), [hidden]";
 const isWhole = () => {
   const sel = getSelection();
   if (!sel.rangeCount || sel.isCollapsed) return false;
@@ -1351,6 +1408,11 @@ document.addEventListener("copy", (ev) => {
   for (const n of els.list.childNodes) box.append(n.cloneNode(true));
   box.append(el("p", "", L("Tefsir ve fetva değildir, müellife mal edilmez.", "Not a tafsir or a fatwa, and not to be attributed to the author.")));
   for (const n of box.querySelectorAll(`${NOT_COPIED}, .kivrim`)) n.remove();
+  for (const n of box.querySelectorAll(".yer-balon")) {        // S38: metin, adres ve soru ayrı paragraflar
+    n.replaceWith(...[...n.querySelectorAll(".yer-metin p, .yer-adres, .yer-soru")].map((x) => {
+      const p = el("p"); p.textContent = x.classList.contains("yer-adres") ? `— ${x.textContent}` : x.textContent; if (x.dir) p.dir = x.dir; return p;
+    }));
+  }
   for (const n of box.querySelectorAll(".soru-balon, .kaynaklar > h4")) {      // paragraf: düz metinde önünde boş satır olur
     const p = el("p"), b = el("strong"); b.textContent = n.textContent; p.append(b); n.replaceWith(p);
   }
@@ -1613,7 +1675,7 @@ function newConversation() {
   if (!state.keep) saveLocal();                          // geçici konuşmada "Yeni" eskisini siler
   setHash(null);
   showList();
-  renderExamples();
+  $("baslat-durum").textContent = "";
   renderAll();
   if (!docked.left.matches) closeDrawers();
   focusInput();
@@ -2085,7 +2147,7 @@ async function openText(piece, focus) {  // parça; `focus` metindeki atfın kay
   els.sideList.hidden = true;
   els.sideText.hidden = false;
   els.back.hidden = false;
-  els.sideTitle.textContent = `[${num(src)}]`;
+  els.sideTitle.textContent = src.place ? L("Metin", "Text") : `[${num(src)}]`;      // S38: sorudaki yer kaynak değildir
   els.sideText.scrollTop = 0;
   for (const b of els.sideList.querySelectorAll(".kaynak.secili")) b.classList.remove("secili");
   const item = els.sideList.querySelector(`.kaynak[data-g="${num(src)}"]`);
@@ -2595,7 +2657,8 @@ const waitFront = (ms) => new Promise((ok) => {    // önde `ms` bekler, arkada 
 });
 const LONG_AWAY = 20000;                 // bu kadar arkada kalan sayfanın bağlantısı ölü sayılır, yenisi açılır
 // `resume`: sunucunun `job` bilgisi (soru, kapsam, kütüphaneler); verilirse soru yeniden gönderilmez.
-async function ask(question, resume = null) {
+// `place`: sorudaki rastgele yerin kimliği (S38).
+async function ask(question, resume = null, place = null) {
   if (busy || !question.trim()) return;
   toggleOptions(false);
   setBusy(true);
@@ -2604,6 +2667,7 @@ async function ask(question, resume = null) {
   const turn = resume ? { q: question.trim(), mode: resume.mode || "serbest", libraries: resume.libraries || [] }
     : { q: question.trim(), mode: state.risaleOnly ? RISALE_ONLY : "serbest", libraries: state.risaleOnly ? [] : [...state.libraries],
         risale_off: risaleClosed() || undefined };
+  if (resume ? resume.place : place) turn.place = resume ? resume.place : place;
   const box = renderTurn(turn);
   els.list.append(box);
   const answer = box.querySelector(".cevap");
@@ -2660,6 +2724,7 @@ async function ask(question, resume = null) {
     : state.keep ? { question: turn.q } : { question: turn.q, history: owner.turns.map((t) => ({ q: t.q, a: t.a, r: t.r })) };
   body.mode = turn.mode;
   body.libraries = turn.libraries;
+  if (turn.place) body.place = turn.place;
   if (!state.short) body.length = DETAILED;                            // S13.19.6: gelmezse özlü cevap
   if (state.models.length) body.model = state.model;                   // A7: yalnız izinli hesapta
   if (!resume && turn.risale_off) body.risale_off = true;                              // B15.6
@@ -2703,7 +2768,8 @@ async function ask(question, resume = null) {
         turn.n = data.n;
         if (!owner.id) {
           owner.id = data.conversation;
-          owner.title = owner.title || turn.q.replace(/\s+/g, " ").slice(0, 80);
+          const at = placeParts(turn.q);
+          owner.title = owner.title || (at ? at.address.replace(/ \([^()]*\)$/, "") : turn.q).replace(/\s+/g, " ").slice(0, 80);
         }
       } else {
         turn.a = data.raw;               // geçici konuşma: sonraki soruda geçmiş olarak gider
@@ -2844,11 +2910,8 @@ els.input.addEventListener("keydown", (ev) => {
 });
 function grow() { els.input.style.height = "auto"; els.input.style.height = els.input.scrollHeight + "px"; }
 els.input.addEventListener("input", grow);
-$("ornekler").addEventListener("click", (ev) => {
-  const b = ev.target.closest(".ornek");
-  if (b) { track("ornek-soru"); ask(b.dataset.q); }
-});
-$("baska-ornek").addEventListener("click", renderExamples);
+$("ornek-soru").addEventListener("click", () => { if (!busy) { track("ornek-soru"); ask(sampleQuestion()); } });
+$("rastgele-yer").addEventListener("click", () => randomPlace($("baslat-durum")));
 els.fresh.addEventListener("click", newConversation);
 
 // ------------------------------------------------------------ örnek konuşma ve rehber (S13.23.6)
@@ -3058,7 +3121,6 @@ function renderModelChoice() {
 async function start() {
   layout();
   placeComposer();
-  renderExamples();
   renderLibraries();
   try { state.short = localStorage.getItem(LENGTH_KEY) !== DETAILED; } catch { state.short = true; }
   renderLength();

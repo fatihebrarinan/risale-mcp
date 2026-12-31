@@ -14,6 +14,7 @@ Okuma birimleri:
 
 import difflib
 import json
+import random
 import re
 import sqlite3
 import threading
@@ -40,6 +41,10 @@ from risale_mcp.semantic import SemanticIndex, SemanticUnavailable
 MAX_RANGE = 100          # get_passage'ın bir seferde döndürdüğü en çok cümle
 MAX_CITED = 8            # tek atıfla verilebilecek en çok ardışık cümle (aynı bölümde)
 READ_BUDGET = {"tr": 300, "ar": 150}    # S13.19.3: "devamını oku"nun bir basışta getirdiği kelime (eserin dili)
+PLACE_WORDS = (12, 60)                  # S38: rastgele yerin en az kelimesi; bu kadar olunca paragraf sonunda durur
+PLACE_CHARS = 1200                      # ve en çok karakteri (cümle bölünmez)
+PLACE_TRIES = 200
+UNREAD_ARABIC = "[Arapça: çözülemedi]"   # Elmalılı'nın okunamayan Arapçası
 READ_SCAN = 1000                        # bir basışta bakılan en çok cümle
 MAX_RESULTS = 50
 PLACES_CAP = 300                # A5.1: `count_places` listesinde en çok yer
@@ -1405,6 +1410,69 @@ class Library:
         out = self._first_view(rows, {r["id"] for r in rows})
         out["section_ref"] = passage["section_ref"]      # modelin İngilizce notları okuyucuya gitmez
         return out
+
+    def random_place(self, skip=(), rng=random) -> dict:
+        """S38 (`rastgele.py`): rastgele bir yer: {id, section, ref, author?, source_name, text}. Önce eser, sonra bölüm
+        çekilir; kısa bölüm başından, uzun bölüm içindeki rastgele bir paragraftan başlar. Metin bölümün dışına taşmaz,
+        cümle bölünmez. `skip`: girmeyecek eserler. Osmanlıca ciltler, muhakkikin yazdıkları, tablo ve imzayla başlayan
+        ve birkaç kelimelik yerler girmez."""
+        from risale_mcp.catalog.permissions import source_label
+        works = [w for w in self.conn.execute("SELECT slug, author, permission FROM works WHERE built = 1 AND "
+                                              "language != 'os'") if w["slug"] not in set(skip)]
+        sections: dict[str, list[str]] = {}
+        for _ in range(PLACE_TRIES if works else 0):
+            work = rng.choice(works)
+            slug = work["slug"]
+            if slug not in sections:
+                sections[slug] = [r[0] for r in self.conn.execute("SELECT id FROM nodes WHERE work = ? ORDER BY ord", (slug,))]
+            section = rng.choice(sections[slug])
+            if (rows := self._place_rows(section, rng)) is None:
+                continue
+            if (layer := self._layer(section)) and layer["authority"] == "muhakkik":
+                continue
+            text = self._running_text(rows)
+            if UNREAD_ARABIC in text:
+                continue
+            first, last = rows[0]["id"], rows[-1]["id"]
+            author = work["author"]
+            return {"id": first if first == last else f"{first}..{last.rsplit('/', 1)[1]}", "section": section,
+                    "ref": self._node(section)["ref"], **({"author": author} if author and author != AUTHOR else {}),
+                    "source_name": source_label(work["permission"]), "text": text}
+        raise LibraryError("No place was found.")
+
+    def _place_rows(self, section: str, rng) -> list[sqlite3.Row] | None:
+        """Bölümün rastgele bir yerinin ana metin cümleleri; uygun yer yoksa None. Mecmuada paragrafları ana cilde
+        eşlenmiş bölüm girmez: kendi cümleleri bütün metnin arasından kalan parçalardır, metnin tamamı ana ciltte."""
+        if self.conn.execute("SELECT 1 FROM paragraphs WHERE node_id = ? AND text IS NULL LIMIT 1", (section,)).fetchone():
+            return None
+        rows = self.conn.execute("SELECT s.*, p.kind AS p_kind FROM sentences s JOIN paragraphs p ON p.id = s.paragraph_id"
+                                 " WHERE s.node_id = ? AND s.hasiye = 0 ORDER BY s.seq", (section,)).fetchall()
+        starts = [i for i, r in enumerate(rows) if (i == 0 or r["paragraph_id"] != rows[i - 1]["paragraph_id"])
+                  and r["p_kind"] not in ("table", "signature")]
+        if not starts:
+            return None
+        start = rng.choice(starts)
+        least, enough = PLACE_WORDS
+        if sum(_words(r["text"]) for r in rows[:start]) <= enough:      # bölümün başına yakın: başından
+            start = starts[0]
+        while start and (self._lead_in(rows[start]) is not None or self._page_cut(rows[start - 1])):
+            start -= 1                                                   # sözün ortasından başlayan parça öncekiyle gelir
+        out, words, size = [], 0, 0
+        for r in rows[start:]:
+            if out and (size + len(r["text"]) > PLACE_CHARS
+                        or (words >= enough and r["paragraph_id"] != out[-1]["paragraph_id"] and not self._page_cut(out[-1]))):
+                break
+            out.append(r)
+            words, size = words + _words(r["text"]), size + len(r["text"]) + 1
+        return out if words >= least else None
+
+    def _running_text(self, rows: list[sqlite3.Row]) -> str:
+        """Ardışık cümlelerin metni, paragraflarındaki hâliyle (araları değişmez), paragraflar satır başıyla."""
+        parts: dict[str, list[sqlite3.Row]] = {}
+        for r in rows:
+            parts.setdefault(r["paragraph_id"], []).append(r)
+        texts = {pid: self.conn.execute("SELECT text FROM paragraphs WHERE id = ?", (pid,)).fetchone()[0] for pid in parts}
+        return "\n".join(texts[pid][rs[0]["span_start"]:rs[-1]["span_end"]].strip() for pid, rs in parts.items())
 
     def _hasiye_anchor(self, row: sqlite3.Row) -> sqlite3.Row | None:
         """Hâşiye cümlesinin bağlı olduğu ana metin cümlesi; yoksa ya da hâşiyenin hâşiyesiyse None (panel hâşiyeleri

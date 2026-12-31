@@ -6959,6 +6959,21 @@ kitapların dediğini gösterip müftüye yönlendirmesi yerinde. Hatırlanan me
     `data/interim/b20/gece-20261207/kararlar.md` › K1.1 (öneri: kural yığılmasın, gerekirse hadis ve akideyi birlikte
     kapsayan tek cümle).
 
+**S38 Rastgele bir yer aç** (2026-12-31, kullanıcının fikri ve kararları, 10 Ocak kuralının beşinci istisnası). Yeni konuşma sayfasındaki
+dört örnek kart ve "Başka örnekler" kalktı, yerlerine yan yana iki düğme geldi. İşleyişi `rastgele.py` başında.
+- **Rastgele bir yer aç:** eserlerden rastgele bir yer soru olarak hemen gönderilir. Balonda metin, altında adresi, altında "Bu yer ne
+  anlatıyor?" (adresin en üstte değil sorunun üstünde durması kullanıcının kararı). Uzun metin kısalır, adrese dokununca metin panelde
+  bağlamıyla açılır, cevabın altında "Başka bir yer aç" aynı konuşmada sürer. Konuşmanın adı yerin adresidir.
+- Adı "tefe'ül" olmadı (kullanıcının kararı). Havuz bütün eserler, seçki yok (kullanıcının kararı). Kura önce açık kütüphane, sonra eser,
+  sonra yer. Girmeyenler: Osmanlıca ciltler, muhakkik girişleri, 12 kelimeden kısa yerler, Elmalılı'nın okunamayan Arapçası geçen yerler,
+  mecmualarda metni ana ciltte duran bölümler (kalan parçalar yarım cümle çıkıyordu; Küçük Sözler ve Tılsımlar bu yüzden hiç gelmez).
+- **Örnek soru sor:** eldeki örnek soruların birini rastgele sorar, kapsama göre.
+- **Simge** ana sayfadaki gibi döner, 5 dakikada bir tur (ana sayfa bir dakika). Hareketi azaltan ayarda durur.
+- Yeri her kütüphanenin iç aracı `random_place` seçer (eklentilerde görünmez). Soru düz metindir, saklanan turda yalnız yerin kimliği
+  eklendi (`turns.place`). Yeni sayılan olay `rastgele-yer`, gizlilik sayfalarına yazıldı.
+- Denendi: tarayıcı denemesi (`scripts/sohbet-kapsam-dene.py`) 0 hata, gerçek soruda metin 0,2 sn'de, cevap 17 sn'de geldi. Telefon
+  uygulamasında düğme yok, sorulan yer orada düz metin görünür.
+
 **S37 Okurken kullanım öne** (2026-12-31, yayında `b1a1fe3`, `yayin.sh site sohbet`). Kullanıcının kararı: Âyinedâr aynı kalır, yalnız
 sayfaların yazıları "okurken takıldığınız yerde sorun" ânını öne alır. Özellik değil anlatım, günlük kullanım dönemini bozmaz. Metinler
 taslak üzerinde sayfa sayfa kullanıcıyla kuruldu, İngilizceleri de onaylandı.

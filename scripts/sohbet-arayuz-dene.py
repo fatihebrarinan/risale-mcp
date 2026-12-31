@@ -108,11 +108,8 @@ async def run(url: str) -> None:
         check("alt satır: kalan hak", re.search(r"Bugünkü soru hakkı: \d+/\d+", footer))
         check("alt satırda gizlilik bağlantısı yok", await page.locator(".alt a").count() == 0)
         check("boş konuşmada rozet gizli", not await visible("#yan-sayi"))
-        check("yeni konuşmada 6 örnek, her biri türüyle", await page.locator("#ornekler .ornek").count() == 6
-              and await page.locator("#ornekler .ornek .ornek-tur").count() == 6)
-        first = await page.inner_text("#ornekler")
-        await page.click("#baska-ornek")
-        check("başka örnekler", await page.locator("#ornekler .ornek").count() == 6)
+        check("yeni konuşmada iki düğme (S38)", await page.locator("#baslat button").all_inner_texts()
+              == ["Rastgele bir yer aç", "Örnek soru sor"])
         await page.screenshot(path=OUT / "1-bos.png")
 
         await page.fill("#soru", QUESTION)
@@ -386,7 +383,7 @@ async def run(url: str) -> None:
         await page.keyboard.press("Enter")
         check("Yalnız Risale-i Nur klavyeyle seçilir", await page.inner_text("#kutuphane-ad") == "Yalnız Risale-i Nur")
         await page.reload()
-        await page.wait_for_selector("#ornekler .ornek")
+        await page.wait_for_selector("#baslat button")
         check("seçim yenilenince durur", await page.inner_text("#kutuphane-ad") == "Yalnız Risale-i Nur")
         await page.click("#kapsam-dugme")
         await page.click("#kapsam-kendim")

@@ -117,6 +117,17 @@ def test_live_logo_books_match_logo_file():
     assert S.live_logo().count('data-a="') == 7
 
 
+def test_chat_logo_turns_like_the_home_page():
+    """S38: sohbetin yavaş dönen simgesi ana sayfadakiyle aynı çizimdir (üretilen SVG ve `draw` kodu)."""
+    import re
+    assets = ROOT / "src" / "risale_mcp" / "sohbet_assets"
+    logo = re.search(r"<!-- simge-canli -->(.*?)<!-- /simge-canli -->", (assets / "sohbet.html").read_text(encoding="utf-8"), re.S)
+    assert logo.group(1) == S.live_logo(glint=False) and "parilti" not in logo.group(1)
+    draw = [re.search(r"const draw = \(b, turn\) => \{.*?setAttribute\(\"d\", d\);", p.read_text(encoding="utf-8"), re.S).group(0)
+            for p in (assets / "sohbet.js", ROOT / "site-ayinedar" / "site.js")]
+    assert re.sub(r"\s+", " ", draw[0]) == re.sub(r"\s+", " ", draw[1])
+
+
 def test_lang_redirect_on_turkish_pages_with_counterpart():
     """S13.20: Türkçe sayfa İngilizce karşılığına tarayıcının diliyle gider (seçim yoksa); İngilizce sayfa, karşılığı
     olmayan sayfa (çatının belgeleri, 404) ve yazılar yönlendirmez; üretim iki kez çalışınca satır çoğalmaz."""

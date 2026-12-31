@@ -7,6 +7,7 @@ Kütüb-i Sitte için) ve başkasının katmanı (`layers`: Zehebî, Şuayb el-A
 
 import difflib
 import json
+import random
 import re
 from pathlib import Path
 
@@ -16,7 +17,7 @@ from risale_mcp import cite_dili, osmanlica
 from risale_mcp import search as fts
 from risale_mcp.catalog.permissions import book_source_label
 from risale_mcp.hadis_kunye import parse as parse_citation
-from risale_mcp.library import PAGE_CHARS, Library, LibraryError
+from risale_mcp.library import PAGE_CHARS, PLACE_TRIES, PLACE_WORDS, Library, LibraryError
 from risale_mcp.normalize import search_words
 
 from risale_mcp.hadis_kitaplar import CITED_BOOK  # noqa: E402  künye kitap kimliği -> kütüphanedeki kitap
@@ -333,6 +334,20 @@ class HadisLibrary(Library):
         if direction == "before":
             out["anchor_heading"] = [_cite(row)]
         return out
+
+    def random_place(self, skip=(), rng=random) -> dict:
+        """S38 (`rastgele.py`): rastgele bir rivayet, önce kitap sonra rivayet çekilerek: {id, ref, source_name, text}.
+        Senet ve metin ayrı duruyorsa ayrı satırlarda."""
+        books = [b for b in self.conn.execute("SELECT key, source FROM lib_books WHERE units > 0") if b["key"] not in set(skip)]
+        for _ in range(PLACE_TRIES if books else 0):
+            book = rng.choice(books)
+            low, high = self.conn.execute("SELECT MIN(seq), MAX(seq) FROM lib_units WHERE book = ?", (book["key"],)).fetchone()
+            row = self._panel_row("u.book = ? AND u.seq >= ? ORDER BY u.seq LIMIT 1", (book["key"], rng.randint(low, high)))
+            text = "\n".join(p["text"].strip() for p in self._panel_parts(row, target=True) if p["text"].strip())
+            if len(text.split()) >= PLACE_WORDS[0]:
+                return {"id": row["id"], "ref": _cite(row), "source_name": book_source_label(json.loads(book["source"])),
+                        "text": text}
+        raise LibraryError("No place was found.")
 
     def _panel_row(self, where: str, args: tuple):
         return self.conn.execute(

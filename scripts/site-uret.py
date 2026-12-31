@@ -877,11 +877,12 @@ def book_path(deg: float, r1: float, text_fade: bool = False) -> str:
     return d
 
 
-def live_logo() -> str:
+def live_logo(glint: bool = True) -> str:
     """Ana sayfanın "Nasıl çalışır" bandındaki canlanan logo (S28.7, G; S28.8): tasarim/simge/simge-acik.svg'nin satır
     içi hâli. Kitaplar sırayla açılır (`.kt`, sırası --i), aynanın içinde parıltı gezer, sonra kitaplar aynanın
     çevresinde döner: ayna durur, her kitap bulunduğu açıda aynı kalemle yeniden çizilir (site.js; açı ve boy
-    `data-a`, `data-r`, kalem `data-kalem`). Ekrana girene kadar bekler (site.js `basla`). Renkleri CSS verir."""
+    `data-a`, `data-r`, kalem `data-kalem`). Ekrana girene kadar bekler (site.js `basla`). Renkleri CSS verir.
+    `glint=False`: sohbetin yeni konuşmasındaki, parıltısız ve çok daha yavaş dönen (S38, sohbet.js `orbit`)."""
     svg = (ROOT / "tasarim" / "simge" / "simge-acik.svg").read_text(encoding="utf-8").strip()
     books = iter(enumerate(logo_books(), 1))
 
@@ -893,17 +894,17 @@ def live_logo() -> str:
 
     svg = re.sub(r'<path fill="#4b5a2a" fill-rule="evenodd" d="([^"]+)"', mark, svg)
     mirror = re.search(r'<polygon points="([^"]+)"', svg).group(1)
-    glint = (f'<clipPath id="aynakes"><polygon points="{mirror}"/></clipPath><g clip-path="url(#aynakes)">'
+    shine = "</svg>" if not glint else (f'<clipPath id="aynakes"><polygon points="{mirror}"/></clipPath><g clip-path="url(#aynakes)">'
              '<rect class="parilti" x="20" y="20" width="10" height="60" fill="#fff" opacity=".75"/></g></svg>')
     pen = " ".join(str(LOGO_PEN[k]) for k in ("r0", "nib_w", "hair", "nib_deg"))
     svg = re.sub(r'\s*width="100" height="100"', f' class="canli" data-kalem="{pen}" aria-hidden="true"', svg, count=1)
-    return svg.replace("</svg>", glint)
+    return svg.replace("</svg>", shine)
 
 
-def fill_live_logo(path: Path) -> bool:
+def fill_live_logo(path: Path, glint: bool = True) -> bool:
     text = path.read_text(encoding="utf-8")
     new = re.sub(r"<!-- simge-canli -->.*?<!-- /simge-canli -->",
-                 lambda _: f"<!-- simge-canli -->{live_logo()}<!-- /simge-canli -->", text, flags=re.S)
+                 lambda _: f"<!-- simge-canli -->{live_logo(glint)}<!-- /simge-canli -->", text, flags=re.S)
     if new != text:
         path.write_text(new, encoding="utf-8")
     return new != text
@@ -1440,6 +1441,8 @@ def build(quiet: bool = False) -> dict[str, list[Post]]:
     for index in (CATI / "index.html", CATI / "en" / "index.html", SITE / "index.html", SITE / "en" / "index.html"):
         if index.exists() and fill_live_logo(index):
             say(f"{index.relative_to(ROOT)}: canlanan logo yazıldı")
+    if fill_live_logo(ROOT / "src" / "risale_mcp" / "sohbet_assets" / "sohbet.html", glint=False):        # S38
+        say("sohbet.html: dönen logo yazıldı")
 
     for path in written + handmade_pages(CATI):
         root = CATI if path.is_relative_to(CATI) else SITE

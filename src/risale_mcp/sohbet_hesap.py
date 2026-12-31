@@ -292,7 +292,8 @@ ADDED_COLUMNS = {"usage": {**{c: "INTEGER" for c in ("fixed", "dropped", "leaks"
                            # değişir. Konuşma silinince bağ da gider, geri bildirimin satırı konuşmayı bilmez
                            "feedback_id": "INTEGER",
                            # S36: cevabın süresi ve yaklaşık maliyeti, `model` gibi yalnız model seçebilen hesapta
-                           "seconds": "REAL", "cost": "REAL"}}
+                           "seconds": "REAL", "cost": "REAL",
+                           "place": "TEXT"}}         # S38: sorudaki rastgele yerin kimliği (`rastgele.py`)
 # S32'den önceki seçimler: turun seçimiyle aynı, o turla sonraki tur arasında verilmiş tek geri bildirim varsa odur
 # (soru o zaman yalnız son cevabın altındaydı); birden çoksa bağlanmaz, değiştirilince yeni satır açılır.
 LINK_OLD_FEEDBACK = """

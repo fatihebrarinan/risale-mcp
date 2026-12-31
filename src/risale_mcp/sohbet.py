@@ -109,7 +109,7 @@ from pathlib import Path
 from typing import AsyncIterator
 
 from risale_mcp.dil import L
-from risale_mcp import ayet_isareti, cite_dili, dil, paylasim, sohbet_hesap, tercume
+from risale_mcp import ayet_isareti, cite_dili, dil, paylasim, rastgele, sohbet_hesap, tercume
 from risale_mcp.library import MAX_CITED as MAX_RANGE   # bir işaretin en çok cümlesi
 from risale_mcp.normalize import search_words
 from risale_mcp.sohbet_hesap import COOKIE, Config, Store
@@ -2658,7 +2658,8 @@ class Chat:
             return page_language(text)
         return page_language(self.system + ("\n" + library_instructions(usable, missing) if chosen else ""))
 
-    def messages(self, history: list[dict], question: str, short: bool = False, compact: bool = False) -> list[dict]:
+    def messages(self, history: list[dict], question: str, short: bool = False, compact: bool = False,
+                 place: str | None = None) -> list[dict]:
         question = (question or "").strip()
         if not question:
             raise Refusal(L("Soru boş.", "The question is empty."))
@@ -2681,6 +2682,8 @@ class Chat:
         if compact:   # S35: okuma notundaki araç adları modelin gördükleri
             from risale_mcp import sohbet_araclari
             notes = [sohbet_araclari.note(n) for n in notes]
+        if place and rastgele.split(question):       # S38: rastgele yerin kimliği, model bağlamında okusun
+            question = f"{rastgele.NOTE.format(id=place)}\n\n{question}"
         if notes:     # S13.4 (c): model önceki cevaplarının neye dayandığını görsün (sayfa notu, sorunun önünde)
             question = ("[Page note, not the reader's words: the tools you called for your earlier answers.\n"
                         + "\n".join(notes) + "]\n\n" + question)
@@ -2906,13 +2909,13 @@ class Chat:
 
     async def ask(self, history: list[dict], question: str, tally: Tally | None = None,
                   mode: str | None = None, libraries=(), risale_off: bool = False,
-                  groups=(), model: str | None = None) -> AsyncIterator[tuple[str, dict]]:
+                  groups=(), model: str | None = None, place: str | None = None) -> AsyncIterator[tuple[str, dict]]:
         """(olay, veri) üretir; sonuncusu `done` ya da `error`. `tally` kullanım satırı için doldurulur. `mode`: "risale"
         ise yalnız Risale-i Nur (Risale talimatı, öbür kütüphaneler kapalı); başka her değer serbest sorudur (S34:
         eski mod adları da). `libraries`: okuyucunun açtığı öbür kütüphaneler (S13.17). `risale_off` (B15.6): genel
         sayfada okuyucu Risale'yi kapattı (öbür kütüphane açık değilse yok sayılır). `groups` (B15.7): kapalı klasik
         gruplar; hepsi kapalıysa klasik kapalıdır. `model` (D17.6): seçilen model; yoksa varsayılan. Seçme izni soru
-        ucunda denetlenir."""
+        ucunda denetlenir. `place` (S38): sorudaki rastgele yerin kimliği (`rastgele.py`)."""
         from risale_mcp.kutuphaneler import closed_groups, closed_works, klasik_works_by_group
         mode = page_mode(mode)
         tally = tally if tally is not None else Tally()
@@ -2927,7 +2930,7 @@ class Chat:
         risale_off = bool(risale_off) and general and bool(chosen)
         closed = Closed(risale_off, closed_works(groups))
         compact = general and self.settings.compact           # S35
-        messages = self.messages(history, question, split_model(tally.model)[1] == SHORT, compact)
+        messages = self.messages(history, question, split_model(tally.model)[1] == SHORT, compact, place)
         tools, missing = await self.tools(chosen, general, risale_off)
         system = self.system_for(chosen, missing, general, risale_off, groups)
         tally.libraries = chosen
@@ -2978,6 +2981,7 @@ class Chat:
             yield "done", {"markdown": markdown, "raw": raw, "sources": checked.sources, "mode": mode,
                            "libraries": list(chosen),
                            **({"risale_off": True} if risale_off else {}),
+                           **({"place": place} if place and rastgele.split(question) else {}),       # S38
                            **({"closed_groups": list(groups)} if groups else {}),
                            **({"lang": checked.lang} if checked.lang != "tr" else {}),     # K12.1
                            "problems": checked.counts["unverified"], "corrected": corrected, "checks": checked.counts,
@@ -3757,7 +3761,7 @@ def notify(text: str) -> None:
 
 def title_of(question: str) -> str:
     """İlk sorudan başlık: tek satır, kelime sınırında kısaltılır (modele yazdırılmaz)."""
-    text = " ".join(question.split())
+    text = " ".join(rastgele.title(question).split())           # S38: rastgele yerde adresi
     if len(text) <= MAX_TITLE:
         return text
     cut = text[:MAX_TITLE].rsplit(" ", 1)[0]
@@ -3797,7 +3801,7 @@ class Conversations:
             return None
         # S32: okuyucunun kendi notu da gelir (sonradan değiştirebilsin); paylaşım yalnız `paylasim.TURN_KEYS`'i alır
         rows = self.store._run("SELECT t.n, t.ts, t.question, t.raw, t.markdown, t.sources, t.corrected, t.feedback, "
-                               "t.steps, t.reads, t.mode, t.libraries, t.model, t.seconds, t.cost, f.rowid AS fid, f.note, "
+                               "t.steps, t.reads, t.mode, t.libraries, t.model, t.seconds, t.cost, t.place, f.rowid AS fid, f.note, "
                                "f.answer IS NOT NULL AS shared FROM turns t LEFT JOIN feedback f "
                                "ON f.rowid = t.feedback_id AND f.email = ? WHERE t.conversation = ? ORDER BY t.n",
                                (email, ident))
@@ -3806,6 +3810,7 @@ class Conversations:
                  "steps": json.loads(r["steps"] or "[]"), "r": None if r["reads"] is None else json.loads(r["reads"]),
                  "mode": r["mode"] or "serbest", "libraries": json.loads(r["libraries"] or "[]"),
                  **({"model": r["model"], "seconds": r["seconds"], "cost": r["cost"]} if r["model"] else {}),
+                 **({"place": r["place"]} if r["place"] else {}),
                  **({"fid": r["fid"], "fnote": r["note"] or "", "fshare": bool(r["shared"])} if r["fid"] else {}),
                  # K12.1: Kaynaklar başlığının dili kaydedilmez, cevabın metninden yeniden bulunur
                  **({"lang": lang} if (lang := cite_dili.detect(r["raw"] or "")) != "tr" else {})}
@@ -3832,12 +3837,12 @@ class Conversations:
                 n = c.execute("SELECT COALESCE(MAX(n) + 1, 0) FROM turns WHERE conversation = ?", (ident,)).fetchone()[0]
                 c.execute("UPDATE conversations SET updated = ? WHERE id = ? AND email = ?", (now, ident, email))
             c.execute("INSERT INTO turns (conversation, n, ts, question, raw, markdown, sources, corrected, steps, "
-                      "reads, mode, libraries, model, seconds, cost) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                      "reads, mode, libraries, place, model, seconds, cost) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
                       (ident, n, now, question.strip(), done["raw"], done["markdown"],
                        json.dumps(done["sources"], ensure_ascii=False), int(bool(done.get("corrected"))),
                        json.dumps(done.get("steps") or [], ensure_ascii=False),
                        json.dumps(done.get("reads") or [], ensure_ascii=False), done.get("mode") or "serbest",
-                       json.dumps(done.get("libraries") or []), done.get("model"),
+                       json.dumps(done.get("libraries") or []), done.get("place"), done.get("model"),
                        # S36: yalnız model seçebilen hesapta (`model` öbürlerinde gelmez)
                        *((done.get("seconds"), (done.get("usage") or {}).get("cost")) if done.get("model") else (None, None))))
         return ident, n
@@ -3941,7 +3946,8 @@ class Job:
     sonra bellekten silinir: arkaya geçen telefonun bağlantısına yazılan cevap ulaşmamış olabilir (S30.5); diske yazılmaz (saklama kapalı hesapta cevap yalnız bu süre bellekte bekler)."""
 
     def __init__(self, question: str, mode: str, libraries: list[str], conversation: str | None,
-                 app: bool = False) -> None:
+                 app: bool = False, place: str | None = None) -> None:
+        self.place = place
         self.app = app               # S30.1: uygulamanın sorusu; sitede açık sayfa onu almaz (alınca silinir), tersi de
         self.id = secrets.token_hex(8)   # sayfa ya da uygulama "aldım" derken söyler (`api/sor/alindi`, `api/v1/ask/received`)
         self.question, self.mode, self.libraries, self.conversation = question, mode, libraries, conversation
@@ -3961,7 +3967,7 @@ class Job:
 
     def meta(self) -> dict:
         return {"id": self.id, "question": self.question, "mode": self.mode, "libraries": self.libraries,
-                "conversation": self.conversation, "finished": self.finished, "events": len(self.events)}
+                "place": self.place, "conversation": self.conversation, "finished": self.finished, "events": len(self.events)}
 
     async def follow(self, start: int = 0) -> AsyncIterator[str]:
         i = max(0, start)
@@ -4330,6 +4336,22 @@ def routes(chat: Chat, store: Store, config: Config, limits: Limits = Limits()):
             out["lugat"] = await asyncio.to_thread(glossary_of, rows)
         return JSONResponse(out, headers=headers)
 
+    async def random_place(request: Request):
+        """S38: "Rastgele bir yer aç": seçili kütüphanelerden bir yer, soru olarak (`rastgele.draw`). Kapsam alanları
+        `api/sor` ile aynı; soruyu sayfa gönderir."""
+        if not actor(request):
+            return reply(signed_out(), 401)
+        body = await json_body(request)
+        if body is None:
+            return reply({"error": L("geçersiz istek", "invalid request")}, 400)
+        only = page_mode(RISALE_ONLY if body.get("risale") else body.get("mode")) == RISALE_ONLY
+        libraries = () if only else chat.chosen(body.get("libraries"))
+        risale = not (body.get("risale_off") and libraries and chat.settings.general)
+        try:
+            return reply(await rastgele.draw(chat, libraries, risale, body.get("closed_groups") or []))
+        except Exception:
+            return reply({"error": L("Şu an bir yer açılamadı, yeniden deneyin.", "No place could be opened just now. Please try again.")}, 503)
+
     async def ask(request: Request):
         started = await start(request)
         return started if isinstance(started, Response) else deliver(started[1], 0)
@@ -4359,6 +4381,7 @@ def routes(chat: Chat, store: Store, config: Config, limits: Limits = Limits()):
             libraries = chat.chosen(body.get("libraries"))         # S13.17: bilinmeyen ya da olmayan atılır
             risale_off = bool(body.get("risale_off"))              # B15.6: genel sayfada Risale kapalı
             groups = body.get("closed_groups") or []                # B15.7: kapalı klasik gruplar
+            place = rastgele.valid_id(body.get("place"))            # S38: sorudaki rastgele yer
             offered = {m["id"] for m in limits.models(email)}       # A7: yalnız izinli hesap seçer
             choice = body.get("model") or None
             if choice is not None and choice not in offered:
@@ -4389,20 +4412,20 @@ def routes(chat: Chat, store: Store, config: Config, limits: Limits = Limits()):
                 return refused(email, message)
         elif message := refusal(store, email, limits):
             return refused(email, message)
-        job = jobs[email] = Job(question, mode, libraries, conversation, app)
+        job = jobs[email] = Job(question, mode, libraries, conversation, app, place)
         job.task = asyncio.create_task(answer(job, email, history, question, mode, libraries, conversation, keep,
                                               guest_link(request) if visitor else None, risale_off,
-                                              groups, model))
+                                              groups, model, place))
         return email, job
 
     async def answer(job: Job, email: str, history: list, question: str, mode: str, libraries: list,
                      conversation: str | None, keep: bool, ip: str | None = None,
-                     risale_off: bool = False, groups=(), model: str | None = None) -> None:
+                     risale_off: bool = False, groups=(), model: str | None = None, place: str | None = None) -> None:
         """Cevabı yazar; sayfa bağlantısı kopsa da sürer (B13). Hak yalnız biten cevaptan düşer (`asked_today`)."""
         tally, start, outcome, done = Tally(), time.time(), "cancelled", None
         try:
             async for event, data in chat.ask(history, question, tally, mode, libraries, risale_off,
-                                              groups, model):
+                                              groups, model, place):
                 if event == "done":
                     outcome, done = "done", data
                     if limits.models(email):           # A7: seçen hesabın sayfası cevabın altına yazar
@@ -4683,6 +4706,7 @@ def routes(chat: Chat, store: Store, config: Config, limits: Limits = Limits()):
                      "translate": translate_chat, "share": share, "unshare": unshare, "shares": share_listing,
                      "feedback": feedback, "conversations": convs}
     return home, [Route(f"{p}api/sor", ask, methods=["POST"]), Route(f"{p}api/sor/devam", resume),
+                  Route(f"{p}api/rastgele", random_place, methods=["POST"]),
                   Route(f"{p}api/sor/alindi", received, methods=["POST"]),
                   Route(f"{p}p/{{ident}}", shared_page), Route(f"{p}api/paylas", share, methods=["POST"]),
                   Route(f"{p}api/paylasim/sil", unshare, methods=["POST"]),

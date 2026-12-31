@@ -2,7 +2,7 @@
 
 Yerel sunucu açık olmalı (`SOHBET_GENEL=1 … sohbet serve --dev`), deneme hesabı `deneme@example.com` yerelde kayıtlı.
 Dener: mod düğmesi yok, kütüphane düğmesinin üç seçeneği (fare ve klavye), seçimin hatırlanması, isteğe giden kapsam,
-örnek sorular, Ayarlar'da elle seçim, S34 öncesinin modlu konuşmasının açılması, telefon genişliği, İngilizce sayfa.
+örnek soru ve rastgele yer (S38), Ayarlar'da elle seçim, S34 öncesinin modlu konuşmasının açılması, telefon genişliği, İngilizce sayfa.
 Ekran görüntüleri `data/interim/sohbet/kapsam/`.
 
     uv run --no-project --with playwright python scripts/sohbet-kapsam-dene.py [--url http://127.0.0.1:8010/sohbet/]
@@ -67,7 +67,7 @@ async def run(url: str) -> int:
             return sent[-1]
         try:
             await page.goto(url)
-            await page.wait_for_selector("#ornekler .ornek")
+            await page.wait_for_selector("#baslat button")
             check("mod düğmesi yok", await page.locator("#kip-dugme, #kipler").count() == 0)
             check("varsayılan bütün kütüphaneler", await name() == "Bütün kütüphaneler")
             await page.click("#kapsam-dugme")
@@ -87,7 +87,7 @@ async def run(url: str) -> int:
             await page.keyboard.press("Enter")
             check("klavyeyle Yalnız Risale-i Nur", await name() == "Yalnız Risale-i Nur")
             await page.reload()
-            await page.wait_for_selector("#ornekler .ornek")
+            await page.wait_for_selector("#baslat button")
             check("yenilenince durur", await name() == "Yalnız Risale-i Nur")
             body = await ask("Sabır nedir?")
             check("istek yalnız Risale", body["mode"] == "risale" and body["libraries"] == [] and "risale_off" not in body)
@@ -110,6 +110,34 @@ async def run(url: str) -> int:
             await page.click("#kapsam-hepsi")
             check("bütün kütüphanelere dönülür", await name() == "Bütün kütüphaneler")
 
+            # S38: iki düğme; yer gerçek uçtan gelir, soru yine yakalanır
+            check("iki düğme", await page.locator("#baslat button").all_inner_texts() == ["Rastgele bir yer aç", "Örnek soru sor"])
+            await page.screenshot(path=OUT / "5-yeni.png")
+            books = "#bos .kt"
+            before = await page.get_attribute(books, "d")
+            await page.wait_for_timeout(1500)
+            check("simge döner", await page.get_attribute(books, "d") != before)
+            await page.click("#rastgele-yer")
+            await page.wait_for_selector(".tur .cevap p >> text=Deneme cevabı.")
+            body = sent[-1]
+            check("yer hemen sorulur, kimliğiyle", body.get("place") and body["question"].endswith("\n\nBu yer ne anlatıyor?"))
+            check("balon: metin, adres, soru", await page.evaluate("""[...document.querySelector('.yer-balon').children]
+                  .map((x) => x.className.split(' ')[0]).filter((x) => x !== 'yer-ac').join()""") == "yer-metin,yer-adres,yer-soru")
+            await page.screenshot(path=OUT / "6-yer.png")
+            await page.click(".yer-adres")
+            await page.wait_for_selector("#metin-akis p")
+            check("adres metni panelde açar", await page.inner_text("#metin-akis") != "")
+            await page.screenshot(path=OUT / "7-panel.png")
+            await page.click(".baska-yer")
+            await page.wait_for_selector(".tur:nth-child(2) .cevap p >> text=Deneme cevabı.")
+            check("başka yer aynı konuşmada, düğme yalnız sonda", sent[-1]["place"] != body["place"]
+                  and await page.locator(".baska-yer:visible").count() == 1)
+            await page.click("#yeni")
+            await page.click("#ornek-soru")
+            await page.wait_for_selector(".tur .cevap p >> text=Deneme cevabı.")
+            check("örnek soru hemen sorulur", sent[-1]["question"].endswith("?") and "place" not in sent[-1])
+            await page.click("#yeni")
+
             await page.goto(f"{url}#k/{old}")
             await page.reload()
             await page.wait_for_selector(".tur .cevap p >> text=Eski modlu cevap.")
@@ -124,6 +152,14 @@ async def run(url: str) -> int:
             check(f"telefonda menü ekranda ({box})", box["x"] >= 0 and box["x"] + box["width"] <= 360 and box["y"] >= 0)
             check("yatay taşma yok", await page.evaluate("document.documentElement.scrollWidth <= innerWidth"))
             await page.screenshot(path=OUT / "4-telefon.png")
+            await page.keyboard.press("Escape")
+            await page.reload()
+            await page.wait_for_selector("#baslat button")
+            await page.screenshot(path=OUT / "8-telefon-yeni.png")
+            await page.click("#rastgele-yer")
+            await page.wait_for_selector(".tur .cevap p >> text=Deneme cevabı.")
+            check("telefonda balon taşmaz", await page.evaluate("document.documentElement.scrollWidth <= innerWidth"))
+            await page.screenshot(path=OUT / "9-telefon-yer.png")
 
             await page.set_viewport_size({"width": 1280, "height": 860})
             await page.goto(url + "en/")

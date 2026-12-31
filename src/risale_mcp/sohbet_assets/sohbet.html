@@ -82,15 +82,18 @@
       </div>
       <section id="bos" class="bos">
         <!-- S28.4: simge (S13.23.4'ün ayna figürlerinin yerine); S28.8: başlık sabit; S37: okurken kullanım öne, altında yazı yok -->
-        <div class="ayna" aria-hidden="true"><img class="ay-acik" src="{{P}}static/tasarim/simge/simge-acik.svg" alt=""
-          width="120" height="120"><img class="ay-koyu" src="{{P}}static/tasarim/simge/simge-koyu.svg" alt="" width="120"
-          height="120"></div>
+        <!-- S38: kitapları çok yavaş döner (sohbet.js `orbit`); çizimi scripts/site-uret.py doldurur -->
+        <div class="ayna"><!-- simge-canli --><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" class="canli" data-kalem="19 11.5 1.6 -38" aria-hidden="true"><path class="kt" style="--i:1" data-a="-92.8185" data-r="47.6230" fill-rule="evenodd" d="M43.74,34.60 L42.33,6.01 L52.99,-1.14 L54.40,27.44 Z M45.97,11.11 L50.44,8.10 A0.375,0.375 0 0 0 50.02,7.48 L45.55,10.49 A0.375,0.375 0 0 0 45.97,11.11 Z M46.89,12.76 L49.66,10.90 A0.300,0.300 0 0 0 49.32,10.40 L46.55,12.26 A0.300,0.300 0 0 0 46.89,12.76 Z"></path><path class="kt" style="--i:2" data-a="-42.4252" data-r="45.0482" fill-rule="evenodd" d="M58.95,40.13 L78.18,22.56 L88.32,16.66 L69.10,34.23 Z"></path><path class="kt" style="--i:3" data-a="8.5791" data-r="40.4744" fill-rule="evenodd" d="M64.38,55.58 L85.61,58.79 L94.43,53.29 L73.20,50.09 Z M83.27,56.74 L86.98,54.43 A0.375,0.375 0 0 0 86.58,53.79 L82.87,56.10 A0.375,0.375 0 0 0 83.27,56.74 Z M82.24,55.98 L84.53,54.55 A0.300,0.300 0 0 0 84.21,54.05 L81.92,55.48 A0.300,0.300 0 0 0 82.24,55.98 Z"></path><path class="kt" style="--i:4" data-a="69.4333" data-r="40.0940" fill-rule="evenodd" d="M52.89,71.05 L60.30,90.80 L67.87,84.28 L60.46,64.53 Z M60.97,84.45 L64.14,81.71 A0.375,0.375 0 0 0 63.64,81.15 L60.47,83.89 A0.375,0.375 0 0 0 60.97,84.45 Z M60.93,82.30 L62.90,80.60 A0.300,0.300 0 0 0 62.50,80.14 L60.53,81.84 A0.300,0.300 0 0 0 60.93,82.30 Z"></path><path class="kt" style="--i:5" data-a="117.1774" data-r="42.5913" fill-rule="evenodd" d="M37.50,70.81 L26.73,91.79 L34.37,83.98 L45.14,63.00 Z"></path><path class="kt" style="--i:6" data-a="166.6595" data-r="42.9498" fill-rule="evenodd" d="M27.17,58.70 L3.86,64.23 L12.56,55.59 L35.86,50.07 Z"></path><path class="kt" style="--i:7" data-a="215.3973" data-r="46.3052" fill-rule="evenodd" d="M29.52,43.19 L7.26,27.37 L17.25,18.99 L39.51,34.80 Z M15.74,29.02 L19.93,25.50 A0.375,0.375 0 0 0 19.45,24.92 L15.26,28.44 A0.375,0.375 0 0 0 15.74,29.02 Z M18.27,29.56 L20.87,27.38 A0.300,0.300 0 0 0 20.49,26.92 L17.89,29.10 A0.300,0.300 0 0 0 18.27,29.56 Z"></path><defs><linearGradient id="sirs" x1="0.15" y1="0.1" x2="0.85" y2="0.9"><stop offset="0" stop-color="#f4f6f9"></stop><stop offset="0.55" stop-color="#c9d0d9"></stop><stop offset="1" stop-color="#9aa4b1"></stop></linearGradient></defs><polygon points="50.00,37.50 60.23,50.00 50.00,62.50 39.77,50.00" fill="#7c8694"></polygon><polygon points="50.00,40.00 58.18,50.00 50.00,60.00 41.82,50.00" fill="url(#sirs)"></polygon><line x1="46.14" y1="49.09" x2="47.50" y2="46.36" stroke="#ffffff" stroke-width="0.7954545454545455" stroke-linecap="round"></line></svg><!-- /simge-canli --></div>
         <h2 id="karsilama">⟦Bugün ne okuyoruz?|What are we reading today?⟧</h2>
         <div id="bos-kutu" class="bos-kutu"></div>   <!-- S28.8: geniş ekranda soru kutusu karşılamada burada (sohbet.js `placeComposer`) -->
-        <div id="ornekler" class="ornekler"></div>
-        <button type="button" id="baska-ornek" class="baska-ornek">
-          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M16 10a6 6 0 1 1-1.8-4.3M16 3.5v3.2h-3.2"/></svg>
-          ⟦Başka örnekler</button>|More examples</button>⟧
+        <!-- S38: örnek kartların yerine iki düğme; ikisi de soruyu hemen gönderir -->
+        <div id="baslat" class="baslat">
+          <button type="button" id="rastgele-yer"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 5.2C8.4 4 6 3.6 3 3.8v11.4c3-.2 5.4.2 7 1.4 1.6-1.2 4-1.6 7-1.4V3.8c-3-.2-5.4.2-7 1.4zM10 5.2v11.4"/></svg>
+            ⟦Rastgele bir yer aç|Open a random passage⟧</button>
+          <button type="button" id="ornek-soru"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 4.5h13v9h-7l-3.5 3v-3H3.5z"/><path d="M8.3 7.6a1.8 1.8 0 1 1 2.4 1.7c-.5.2-.7.5-.7 1M10 11.8v.1"/></svg>
+            ⟦Örnek soru sor|Ask a sample question⟧</button>
+        </div>
+        <p id="baslat-durum" class="baslat-durum" role="status"></p>
       </section>
       <div id="konusma"></div>
       <div id="paylasim-alt" class="paylasim-alt" hidden>

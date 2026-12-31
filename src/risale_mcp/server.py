@@ -682,9 +682,10 @@ def _version() -> str:
 # A5.1: yalnız sohbetin iç erişimiyle (ya da süreç içinde) çağrılan araçlar. Hiçbir araç listesinde görünmez (MCP
 # `tools/list`, araç çıktısı kaydı, sohbetin model listesi): dizin listelemeleri ve ChatGPT'nin önbelleğe aldığı
 # tanımlar değişmez. Dışarıdan gelen çağrı bilinmeyen araç gibi reddedilir. Eklentilerde açılmaz (2026-12-23, A5.6).
-INTERNAL_TOOLS = frozenset({"count_places", "get_lemma", "read_on"})   # get_lemma: A6.4, tefsir sunucusunda
+INTERNAL_TOOLS = frozenset({"count_places", "get_lemma", "read_on", "random_place"})   # get_lemma: A6.4, tefsir sunucusunda
 # read_on: S13.19.3, sohbetin Kaynaklar panelinde metnin ilk görünümü ve "devamını oku" (Risale, tefsir, klasik;
 # hadiste E7.6: aynı bâbın önceki ve sonraki rivayeti)
+# random_place: S38, sohbetin "Rastgele bir yer aç" düğmesi (`rastgele.py`)
 
 
 def _hide_internal_tools(server: MCPServer) -> None:
@@ -840,6 +841,15 @@ def create_server(library: Library, public_url: str | None = None, store: AuthSt
         _internal_only("read_on")
         with _tool_errors():
             return _json(library.read_on(id, direction))
+
+    @server.tool(title="Random place", annotations=read_only("Random place"), structured_output=False)
+    def random_place(
+        skip: Annotated[list[str] | None, Field(description="Work ids to leave out.")] = None,
+    ) -> str:
+        """Internal (the chat page's random place button): a place chosen at random, with its text and address."""
+        _internal_only("random_place")
+        with _tool_errors():
+            return _json(library.random_place(skip or ()))
 
     if texts_only:
         @server.tool(title="Count places", annotations=read_only("Count places"), structured_output=False)
@@ -1192,6 +1202,15 @@ def _hadis_tools(server: MCPServer, library) -> None:
         _internal_only("read_on")
         with _tool_errors():
             return _json(library.read_on(id, direction))
+
+    @server.tool(title="Random place", annotations=read_only("Random place"), structured_output=False)
+    def random_place(
+        skip: Annotated[list[str] | None, Field(description="Work ids to leave out.")] = None,
+    ) -> str:
+        """Internal (the chat page's random place button): a place chosen at random, with its text and address."""
+        _internal_only("random_place")
+        with _tool_errors():
+            return _json(library.random_place(skip or ()))
 
     @server.tool(title="Search by meaning", annotations=read_only("Search by meaning"), structured_output=False)
     def semantic_search(

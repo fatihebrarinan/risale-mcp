@@ -48,6 +48,7 @@ MAX_SEEN = 200_000                            # bellekte bir günde tutulan en �
 # S26 (1): sayılan olaylar (ad -> rapordaki adı); başka ad sayılmaz
 EVENTS = {"panel-acildi": "Kaynaklar paneli açıldı", "kaynak-acildi": "Kaynak metni açıldı",
           "turkcesi": "\"Türkçesi\"", "kopyalama": "Kopyalama", "ornek-soru": "Örnek soru",
+          "rastgele-yer": "Rastgele bir yer aç",
           "paylasim-baglanti": "Paylaşım bağlantısı oluşturuldu", "paylasim-kopyala": "Paylaşım bağlantısı kopyalandı",
           "paylasim-sistem": "Cihazın paylaş menüsü", "paylasilan-acildi": "Paylaşılan sayfa açıldı",
           "yarida-kapatma": "Cevap bitmeden sayfa kapandı",
