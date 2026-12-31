@@ -10,6 +10,8 @@ gelir. Gündemden çıkan yön kararları "Yönün eski kararları"nda, fikirler
 Biten her iş aynı değişiklikte buraya tek satır iner, en yeni üstte; ayrıntısı aşağıda ("Kimlikli işler")
 ya da belgesindedir. 2026-12-14'e kadar `PLANLAR.md`'nin "Biten" bölümüydü (kullanıcının kararı).
 
+- S37 Okurken kullanım öne: ana sayfa, sohbet, giriş, Hakkında ve paylaşım kartlarının yazıları sadeleşti (2026-12-31, yayında
+  `b1a1fe3`). Uygulamadaki iki yazı sonraki sürümle gelir.
 - S36 "Aradığınızı buldunuz mu?" sadeleşti: seçim, not kutusu, "Gönder", sonra yalnız teşekkür. Paylaşma penceresi, cevabın
   maliyeti ve sabah raporu da (2026-12-30, yayında `051ef13`)
 - D18 Fıkıhta kitabın hükmü ve hatırlanan mezhep: yapılmadan kapandı, sorun Haiku'nundu (2026-12-30, kullanıcının kararı).
@@ -6956,6 +6958,20 @@ kitapların dediğini gösterip müftüye yönlendirmesi yerinde. Hatırlanan me
     mü?" → "Hayır") cevaba hüküm kelimesiyle başladı, fıkıhta (FK07) başlamadı, müftüye yönlendirdi. Kanıt ve öneri
     `data/interim/b20/gece-20261207/kararlar.md` › K1.1 (öneri: kural yığılmasın, gerekirse hadis ve akideyi birlikte
     kapsayan tek cümle).
+
+**S37 Okurken kullanım öne** (2026-12-31, yayında `b1a1fe3`, `yayin.sh site sohbet`). Kullanıcının kararı: Âyinedâr aynı kalır, yalnız
+sayfaların yazıları "okurken takıldığınız yerde sorun" ânını öne alır. Özellik değil anlatım, günlük kullanım dönemini bozmaz. Metinler
+taslak üzerinde sayfa sayfa kullanıcıyla kuruldu, İngilizceleri de onaylandı.
+- Ana sayfa: başlık "Okuyun, takıldığınız yerde sorun.", alt yazı, sayı kartlarının açıklamaları ve "Neye güvenebilirsiniz" bölümü
+  kalktı, proje açıklamaları kısaldı, "Son yenilikler" renkli banda alındı. Yapay zekâ uyarısı alt bilgiye geçti (`site-uret.py`
+  `FOOTER_CATI`), çatının bütün sayfalarında görünür.
+- Sohbet: karşılama "Bugün ne okuyoruz?", altında yazı yok (`renderWelcome` silindi), kutuda "Dilediğiniz yerden sorun".
+- Giriş ve kayıt: yeni başlık ve alt yazı, iki özellik açıklamasız, "Kur'ân ve Sünnet etrafında" maddesi kalktı. Kayıt formunun
+  açıklaması yalnız Google düğmesi yokken yazılır.
+- Hakkında: ilk cümle kalktı, "Nedir?" okurken sormakla başlar.
+- Paylaşım: kartların yazısı yeni başlık. Ana sayfanın paylaşım açıklaması kısa (`site-uret.py` `SHARE_DESCRIPTION`), arama motorunun
+  okuduğu `description` uzun hâliyle durur. Sohbet bağlantısının açıklaması değişmedi.
+- Örnek sorular ve örnek cevaplar değişmedi. Uygulamanın karşılaması ve soru kutusu kodda hazır (`uygulama/src/metin.ts`).
 
 **S36 "Aradığınızı buldunuz mu?" sadeleşti** (2026-12-30, yayında `051ef13`, `yayin.sh risale-kod`, araç çıktısında 0 fark, kullanıcının isteği: eskisi profesyonel durmuyordu).
 - Seçince not kutusu ve "Gönder" açılır. Gönderilince hepsi kalkar, "Geri bildiriminiz için teşekkürler." yazar. Paylaşma düğmesi durur.

@@ -92,7 +92,6 @@ Haber ve kararlar ilgili işin maddesine ya da "Bekleyen"e yazılır. `tests/tes
 |---:|---|---|---|
 | 1 | S30 | Telefon uygulaması (Play Store): gerçek, yerel bir uygulama, API yapılı cevap biçimiyle | |
 | 2 | S31 | iPhone uygulaması (App Store): önce TestFlight, Google ve Apple ile giriş | |
-| 3 | S37 | Okurken kullanım öne: ana sayfa, sohbet, giriş, Hakkında ve paylaşım kartlarının yazıları | |
 
 **S30. Telefon uygulaması (Play Store)** (kullanıcının kararı, 2026-12-18: önce "Sonra"nın başına yazıldı, aynı gün
 A7'nin önüne alındı: kullanıcılar uygulamaya hemen alışmaya başlasın, kullanıcı sayısı artsın, arka planda Âyinedâr
@@ -344,8 +343,10 @@ Kod, veri ve belgeler yerinde durur; ileride bir heyet çıkarsa altyapı hazır
 
 ## Fikirler (konuşuldu, karar yok)
 
-- **Okuma yardımcısı** (kullanıcının fikri, 2026-12-30: "bence Âyinedâr'ın yöneleceği alan burası olabilir". Karar yok,
-  fikrin olgunlaşmasını istiyor, şimdilik hiçbir şey yapılmaz). Tespit: insanın her gün soracak kadar sorusu yok, ama her
+- **Okuma yardımcısı** (kullanıcının fikri, 2026-12-30: "bence Âyinedâr'ın yöneleceği alan burası olabilir").
+  **2026-12-31'de karar:** Âyinedâr zaten okuma yardımcısıdır, mesele anlatım. Sayfaların yazıları okurken takılınan yeri
+  öne aldı (S37, `KAYIT.md`). Tarayıcı eklentisi yapılmaz, e-Risale düğmesi ve telefonun seçim menüsü sonraya kalır.
+  Tespit: insanın her gün soracak kadar sorusu yok, ama her
   gün okuyor. Âyinedâr'ı her gün açtıran, okurken yanında açık durması. Çevreden en çok duyulan iki söz "kullanmak aklıma
   gelmiyor" ve "ihtiyacım yok". Birincisi mesafe meselesidir: düğme okunan yerdeyse hatırlamak gerekmez.
   - **Konuşulan çerçeve (öneri):** Yön'deki vizyonun yerine değil önüne: vizyon Âyinedâr'ın ne olduğu, bu ise her gün neden
@@ -357,7 +358,7 @@ Kod, veri ve belgeler yerinde durur; ileride bir heyet çıkarsa altyapı hazır
     paragraf, sonraki paragraf, itiraz, terimin eski kelâm kitaplarındaki yeri, metindeki sual ve cevap. Âyinedâr önce okunan
     yerde kaldı, öbür kitaplar istenince açıldı, istenen düzen budur. İlk cevabın dört tefsire dağılması S34'te kaldırılan
     Otomatik moddandı. Tek oturuş altı soru: günlük hak bu kullanıma göre yeniden düşünülür.
-  - **Ekrandan okuyan:** seçilen metinde "Âyinedâr'a sor". (a) Tarayıcı eklentisi (sağ tık), kimseyi beklemez, denemek için.
+  - **Ekrandan okuyan:** seçilen metinde "Âyinedâr'a sor". (a) Tarayıcı eklentisi (sağ tık): yapılmayacak (kullanıcının kararı, 2026-12-31).
     (b) **e-Risale'nin kendi sayfasında düğme** (kullanıcının büyük fikri). e-Risale'nin ekleyeceği yalnız bir bağlantı, sohbet
     `?q=` ile gelen metni soru kutusuna koyuyor (gönderen okuyucu). Bizde 500 karakter sınırı büyür, metin adreste `#` ile
     taşınır ki sunucu kaydına düşmesin. (c) Telefonda başka uygulamada seçilen metin (Android'in seçim menüsü).
