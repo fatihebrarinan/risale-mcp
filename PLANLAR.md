@@ -30,7 +30,7 @@ kaynak hatasıdır. Modelin kendi hatası sıfırlanamaz, azaltılır. İlk iş 
 saat, kendi okuması ve araştırması sırasında okuyucu olarak kullanır ve kısa not tutar: ne arıyordum, ne oldu, yarın yine
 açmak ister miyim. Notlar hemen düzeltmeye çevrilmez, 10 Ocak'ta birlikte okunur, sıradaki iş onlardan çıkar. Süren işler
 (S30, S31) bundan etkilenmez. İstisna S33'tü (kullanıcının kararı), aynı gün bitti. İkinci istisna S34'tü, modsuz sohbet (kullanıcının kararı, 2026-12-29: "bunu şimdi yapalım"), o da aynı gün bitti. Üçüncüsü S35, sohbetin araçları (2026-12-30: "bence bunu şimdi yapabiliriz"), o da aynı gün bitti. Dördüncüsü S37, okurken
-kullanımın öne alınması (2026-12-31: "hemen uygulayabiliriz"): özellik değil, sayfaların yazıları. Beşincisi S38, yeni konuşma sayfasında "Rastgele bir yer aç" (2026-12-31: "bence şimdi yapabiliriz"). 10 Ocak'taki model kararına not: S33.5'in denetiminde DeepSeek, istemden bağımsız, dört cevabın birinde kaynağı yanlış aktardı (`KAYIT.md` › S33).
+kullanımın öne alınması (2026-12-31: "hemen uygulayabiliriz"): özellik değil, sayfaların yazıları. Beşincisi S38, yeni konuşma sayfasında "Rastgele bir yer aç" (2026-12-31: "bence şimdi yapabiliriz"), aynı gün bitti. 10 Ocak'taki model kararına not: S33.5'in denetiminde DeepSeek, istemden bağımsız, dört cevabın birinde kaynağı yanlış aktardı (`KAYIT.md` › S33).
 
 **Öne erişilebilirlik ve tanıtım** (kullanıcının kararı, 2026-12-11). B20'nin ilk iki turunda ciddi hata
 çıkmadı, kullanıcının kendi soruları (fıkıh dahil) iyi cevaplandı. Cevapların geliştirilmesi arka plana alınır, öne
@@ -74,7 +74,7 @@ Haber ve kararlar ilgili işin maddesine ya da "Bekleyen"e yazılır. `tests/tes
 - **Şu an:** **Günlük kullanım dönemi** (10 Ocak 2027'ye kadar, Yön): kullanıcı Âyinedâr'ı her gün okuyucu olarak kullanır, modelleri
   kendi okumasıyla karşılaştırır (hesaplarında model seçici var, `KAYIT.md` › A7). Yeni özellik eklenmez, süren işler etkilenmez. S30'un kapalı testinde yalnız testçilerin
   bildirdiği hatalar düzeltilir.
-- **Kullanıcıdan beklenen:** Günlük notlar (Yön). S38 "Rastgele bir yer aç" hazır (dal `worktree-s38-rastgele-yer`): bakması, master ve yayın onayı.
+- **Kullanıcıdan beklenen:** Günlük notlar (Yön).
   OpenRouter kredisi 3 $'ın altına inmeden yükleme (okuyucuların sohbeti de aynı krediden). Eklentiler: Claude'da Hadis'in ad değişikliği ("Hadith Library") kabul edilince haber: **dört listelemenin
   metni ve adresleri o gün topluca** girilir, sitedeki Hadis adı değişir (kullanıcının kararı, 2026-12-23).
   Instagram profil resmi hesaba yüklenir (`packaging/sosyal/profil-1080.png`, S28.6).

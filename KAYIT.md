@@ -10,6 +10,7 @@ gelir. Gündemden çıkan yön kararları "Yönün eski kararları"nda, fikirler
 Biten her iş aynı değişiklikte buraya tek satır iner, en yeni üstte; ayrıntısı aşağıda ("Kimlikli işler")
 ya da belgesindedir. 2026-12-14'e kadar `PLANLAR.md`'nin "Biten" bölümüydü (kullanıcının kararı).
 
+- S38 Yeni konuşmada "Rastgele bir yer aç" ve "Örnek soru sor", yavaş dönen simge (2026-12-31, yayında `8cf71ba`). Telefon uygulamasında yok.
 - S37 Okurken kullanım öne: ana sayfa, sohbet, giriş, Hakkında ve paylaşım kartlarının yazıları sadeleşti (2026-12-31, yayında
   `b1a1fe3`). Uygulamadaki iki yazı sonraki sürümle gelir.
 - S36 "Aradığınızı buldunuz mu?" sadeleşti: seçim, not kutusu, "Gönder", sonra yalnız teşekkür. Paylaşma penceresi, cevabın
@@ -6959,7 +6960,7 @@ kitapların dediğini gösterip müftüye yönlendirmesi yerinde. Hatırlanan me
     `data/interim/b20/gece-20261207/kararlar.md` › K1.1 (öneri: kural yığılmasın, gerekirse hadis ve akideyi birlikte
     kapsayan tek cümle).
 
-**S38 Rastgele bir yer aç** (2026-12-31, kullanıcının fikri ve kararları, 10 Ocak kuralının beşinci istisnası). Yeni konuşma sayfasındaki
+**S38 Rastgele bir yer aç** (2026-12-31, yayında `8cf71ba`, `yayin.sh tefsir-kod klasik-kod hadis-kod`, araç çıktısında 0 fark, kullanıcının fikri ve kararları, 10 Ocak kuralının beşinci istisnası). Yeni konuşma sayfasındaki
 dört örnek kart ve "Başka örnekler" kalktı, yerlerine yan yana iki düğme geldi. İşleyişi `rastgele.py` başında.
 - **Rastgele bir yer aç:** eserlerden rastgele bir yer soru olarak hemen gönderilir. Balonda metin, altında adresi, altında "Bu yer ne
   anlatıyor?" (adresin en üstte değil sorunun üstünde durması kullanıcının kararı). Uzun metin kısalır, adrese dokununca metin panelde
