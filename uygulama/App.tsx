@@ -267,7 +267,6 @@ function Welcome({ examples, notice, old, pick, more }: { examples: string[]; no
       <View style={{ alignItems: 'center', paddingTop: 26 }}>
         <Image source={dark ? LOGO.dark : LOGO.light} style={{ width: 104, height: 104 }} accessible={false} />
         <Text accessibilityRole="header" style={{ fontFamily: FONT.ad, fontSize: 29, lineHeight: 35, color: c.text, textAlign: 'center', marginTop: 12 }}>{M.karsilama}</Text>
-        <Ui size={15} style={{ textAlign: 'center', marginTop: 8, maxWidth: 360 }}>{M.karsilamaAlt}</Ui>
         {examples.length > 0 && (
           <Pressable onPress={more} accessibilityRole="button" style={{ minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 7, marginTop: 8, paddingHorizontal: 12 }}>
             <Icon name="yenile" size={16} color={c.muted} /><Ui>{M.baskaOrnek}</Ui>

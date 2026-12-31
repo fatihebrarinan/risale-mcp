@@ -1607,19 +1607,8 @@ function setHash(id) {
   if (location.hash !== want) history.replaceState(null, "", want || location.pathname + location.search);
 }
 
-// S28.8 (kullanıcının kararı, 2026-12-13): karşılama başlığı sabit (S13.23.4'ün her yeni konuşmada değişen sözlerinin
-// yerine); altında sayfanın kütüphaneleri. Risale sayfasında öbür kütüphaneler okuyucunun açtıklarıdır.
-function renderWelcome() {
-  $("karsilama-alt").textContent = GENEL
-    ? L("Kur'ân, hadis kitapları, tefsirler, Risale-i Nur ve klasik eserlerden, her alıntı yeri ve kaynağıyla.",
-      "From the Qur'an, hadith collections, tafsirs, the Risale-i Nur and classical works, every quotation with its place and source.")
-    : L("Risale-i Nur'dan ve açtığınız kütüphanelerden, her alıntı yeri ve kaynağıyla.",
-      "From the Risale-i Nur and the libraries you turn on, every quotation with its place and source.");
-}
-
 function newConversation() {
   if (busy) return;
-  renderWelcome();
   cur = { id: null, title: "", turns: [] };
   if (!state.keep) saveLocal();                          // geçici konuşmada "Yeni" eskisini siler
   setHash(null);
@@ -3069,7 +3058,6 @@ function renderModelChoice() {
 async function start() {
   layout();
   placeComposer();
-  renderWelcome();
   renderExamples();
   renderLibraries();
   try { state.short = localStorage.getItem(LENGTH_KEY) !== DETAILED; } catch { state.short = true; }

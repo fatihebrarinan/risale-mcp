@@ -81,12 +81,11 @@
           its context. Not a tafsir or a fatwa, and not to be attributed to the author.⟧</p>
       </div>
       <section id="bos" class="bos">
-        <!-- S28.4: simge (S13.23.4'ün ayna figürlerinin yerine); S28.8: başlık sabit, altında sayfanın kütüphaneleri (sohbet.js `renderWelcome`) -->
+        <!-- S28.4: simge (S13.23.4'ün ayna figürlerinin yerine); S28.8: başlık sabit; S37: okurken kullanım öne, altında yazı yok -->
         <div class="ayna" aria-hidden="true"><img class="ay-acik" src="{{P}}static/tasarim/simge/simge-acik.svg" alt=""
           width="120" height="120"><img class="ay-koyu" src="{{P}}static/tasarim/simge/simge-koyu.svg" alt="" width="120"
           height="120"></div>
-        <h2 id="karsilama">⟦Kaynaklara ne sormak istersiniz?|What would you like to ask the sources?⟧</h2>
-        <p id="karsilama-alt" class="karsilama-alt"></p>
+        <h2 id="karsilama">⟦Bugün ne okuyoruz?|What are we reading today?⟧</h2>
         <div id="bos-kutu" class="bos-kutu"></div>   <!-- S28.8: geniş ekranda soru kutusu karşılamada burada (sohbet.js `placeComposer`) -->
         <div id="ornekler" class="ornekler"></div>
         <button type="button" id="baska-ornek" class="baska-ornek">
@@ -110,7 +109,7 @@
       <!-- S28.8: tek parça soru kutusu; seçenekler (uzunluk, kütüphaneler) ve gönder düğmesi kutunun içinde.
            Telefonda seçenekler tek düğmenin ardında (sohbet.js `renderOptionsLabel`). -->
       <div id="alt-kutu"><form id="soru-formu" class="soru-kutu" autocomplete="off">
-        <textarea id="soru" rows="1" maxlength="2000" ⟦placeholder="Sorunuzu yazın…"|placeholder="Write your question…"⟧ ⟦aria-label="Soru"|aria-label="Question"⟧></textarea>
+        <textarea id="soru" rows="1" maxlength="2000" ⟦placeholder="Dilediğiniz yerden sorun"|placeholder="Ask from anywhere you like"⟧ ⟦aria-label="Soru"|aria-label="Question"⟧></textarea>
         <div class="kutu-alt">
           <button type="button" id="secenek-ac" class="secenek-ac" aria-expanded="false" aria-controls="secenekler"
             ⟦title="Cevabın uzunluğu ve kütüphaneler"|title="Answer length and libraries"⟧><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 6h8M15 6h2M3 14h3M10 14h7"/><circle cx="13" cy="6" r="1.8"/><circle cx="8" cy="14" r="1.8"/></svg>

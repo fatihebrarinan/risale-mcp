@@ -41,7 +41,8 @@ Sonra: scripts/yayin.sh risale-kod --not "<iş>" (önizleme de onunla gider: lab
 - Çıktı: `site-ayinedar/<tür>/<ad>.html`, `site-ayinedar/<tür>.html` (en yeni üstte), `site-ayinedar/<tür>.xml`
   (RSS 2.0; `guid` eski risalemcp.com adresidir, `OLD_BASE`: okuyucular taşınan yazıyı yeni sanmasın).
 - Open Graph: iki sitenin kökündeki ve `en/` altındaki her sayfada `<!-- og -->` ile `<!-- /og -->` arası her seferinde
-  yeniden yazılır (yoksa `</title>` satırından sonra eklenir); başlık `<title>`'dan, açıklama `description`'dan.
+  yeniden yazılır (yoksa `</title>` satırından sonra eklenir); başlık `<title>`'dan, açıklama `description`'dan
+  (çatının ana sayfasında kısa hâli: `SHARE_DESCRIPTION`).
   Kanonik adres (`<link rel="canonical">`, açıklamanın ardında) iki sitede de buradan yazılır (`canonical`).
   WhatsApp önizlemeyi adres başına önbelleğe alır: etiket değişince eski paylaşımlar bir süre eski görünür.
 - Ana sayfalar (`site-ayinedar/index.html`, `site/index.html` tam adresle): `<!-- son-yenilik -->` arasında son yazıya şerit, `<!-- son-yenilikler -->` arasında
@@ -92,7 +93,7 @@ IMAGE = "/img/paylasim.png"                # iki sitede de aynı yolda, ayrı re
 SHARED = ("style.css", "site.js", "fonts/naskh.woff2")   # site/'tan çatıya kopyalanır
 TASARIM = ROOT / "tasarim"                # S28.4: ortak tasarım (risale_mcp.tasarim üretir); iki sitenin /tasarim/'ine
 SOHBET_ASSETS = ROOT / "src" / "risale_mcp" / "sohbet_assets"   # sohbet de aynı kopyayı sunar (static/tasarim/)
-ASSET_VERSION = 23                      # style.css ve site.js sürümü (sayfalardaki ?v=N ile aynı tutulur)
+ASSET_VERSION = 24                      # style.css ve site.js sürümü (sayfalardaki ?v=N ile aynı tutulur)
 MONTHS = ("Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık")
 STATUSES = ("taslak", "yayinda")
 
@@ -439,7 +440,8 @@ CURRENT_CATI = {"yenilikler.html": "/yenilikler.html", "calismalar.html": "/cali
                 "belgeler.html": "/belgeler.html", "kutuphane.html": "/kutuphane.html"}
 INSTAGRAM = "https://www.instagram.com/ayinedar.ai/"  # B22 (3): Âyinedâr'ın Instagram hesabı (kullanıcı, 2026-12-11)
 INDEPENDENT = "gönüllü ve bağımsız bir hizmettir, herhangi bir yayınevi ya da cemaatin resmî hizmeti değildir"
-FOOTER_CATI = footer("/", f"Âyinedâr: {INDEPENDENT}. Ücretsizdir, reklam yoktur, ziyaretçiler tek tek izlenmez.", [
+FOOTER_CATI = footer("/", f"Âyinedâr: {INDEPENDENT}. Ücretsizdir, reklam yoktur, ziyaretçiler tek tek izlenmez. "
+                     "Cevaplar yapay zekânındır, tefsir ve fetva değildir.", [
     ("Projeler", [(CHAT, "Sohbet"), (CONNECT + "/", "Eklentiler"), (READ, "Okuma platformu")]),
     ("Site", [("/yenilikler.html", "Yenilikler"), ("/calismalar.html", "Çalışmalar"), ("/kutuphane.html", "Kütüphane"),
               ("/belgeler.html", "Belgeler")]),
@@ -450,7 +452,8 @@ NAV_CATI_EN = [(CHAT_EN, "Chat"), (CONNECT + "/en/", "Connectors"), ("/en/#proje
                ("/en/library.html", "Library"), ("/en/privacy.html", "Privacy")]
 CURRENT_CATI_EN = {"privacy.html": "/en/privacy.html", "library.html": "/en/library.html"}
 FOOTER_CATI_EN = footer("/en/", "Âyinedâr: a volunteer, independent service, not an official service of any publisher "
-                        "or community. Free of charge, with no ads and no tracking of individual visitors.", [
+                        "or community. Free of charge, with no ads and no tracking of individual visitors. "
+                        "The answers are written by AI. They are not a tafsir or a fatwa.", [
     ("Projects", [(CHAT_EN, "Chat"), (CONNECT + "/en/", "Connectors")]),
     ("Site", [("/yenilikler.html", "News (Turkish)"), ("/en/library.html", "Library"), ("/en/privacy.html", "Privacy"),
               ("/en/terms.html", "Terms of use")]),
@@ -717,6 +720,14 @@ def _between(text: str, start: str, end: str, new: str, anchor: str) -> str:
     return text.replace(anchor, anchor + "\n" + new, 1)
 
 
+# S37 (kullanıcının kararı, 2026-12-31): çatının ana sayfası paylaşılınca kısa açıklama görünür, arama motoru sayfanın
+# `description`'ını (kütüphanelerin adlarıyla uzun hâli) okumaya devam eder.
+SHARE_DESCRIPTION = {
+    "/": "Ücretsiz yapay zekâ sohbeti ve eklentileri. Her alıntı, eserdeki yeri ve kaynağıyla gösterilir.",
+    "/en/": "A free AI chat and connectors. Every quotation is shown with its place in the work and its source.",
+}
+
+
 def add_og(path: Path) -> bool:
     original = path.read_text(encoding="utf-8")
     text = original if path.is_relative_to(CATI) else connect_title(original, path)
@@ -729,7 +740,8 @@ def add_og(path: Path) -> bool:
     cati = path.is_relative_to(CATI)
     rel = "/" + path.relative_to(CATI if cati else SITE).as_posix()
     rel = rel[: -len("index.html")] if rel.endswith("index.html") else rel
-    block = og_block(html.unescape(title.group(1)), html.unescape(desc.group(1)), rel, lang, cati=cati)
+    shared = (SHARE_DESCRIPTION.get(rel) if cati else None) or html.unescape(desc.group(1))
+    block = og_block(html.unescape(title.group(1)), shared, rel, lang, cati=cati)
     new = _between(text, "<!-- og -->", "<!-- /og -->", block, title.group(0))
     if new != original:
         path.write_text(new, encoding="utf-8")

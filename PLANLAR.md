@@ -29,8 +29,8 @@ kaynak hatasıdır. Modelin kendi hatası sıfırlanamaz, azaltılır. İlk iş 
 **10 Ocak 2027'ye kadar yeni özellik eklenmez** (kullanıcının kararı, 2026-12-28). Kullanıcı Âyinedâr'ı her gün yaklaşık bir
 saat, kendi okuması ve araştırması sırasında okuyucu olarak kullanır ve kısa not tutar: ne arıyordum, ne oldu, yarın yine
 açmak ister miyim. Notlar hemen düzeltmeye çevrilmez, 10 Ocak'ta birlikte okunur, sıradaki iş onlardan çıkar. Süren işler
-(S30, S31) bundan etkilenmez. İstisna S33'tü (kullanıcının kararı), aynı gün bitti. İkinci istisna S34'tü, modsuz sohbet (kullanıcının kararı, 2026-12-29: "bunu şimdi yapalım"), o da aynı gün bitti. Üçüncüsü S35, sohbetin araçları (2026-12-30: "bence bunu şimdi yapabiliriz"), o da aynı gün bitti. 10 Ocak'taki model
-kararına not: S33.5'in denetiminde DeepSeek, istemden bağımsız, dört cevabın birinde kaynağı yanlış aktardı (`KAYIT.md` › S33).
+(S30, S31) bundan etkilenmez. İstisna S33'tü (kullanıcının kararı), aynı gün bitti. İkinci istisna S34'tü, modsuz sohbet (kullanıcının kararı, 2026-12-29: "bunu şimdi yapalım"), o da aynı gün bitti. Üçüncüsü S35, sohbetin araçları (2026-12-30: "bence bunu şimdi yapabiliriz"), o da aynı gün bitti. Dördüncüsü S37, okurken
+kullanımın öne alınması (2026-12-31: "hemen uygulayabiliriz"): özellik değil, sayfaların yazıları. 10 Ocak'taki model kararına not: S33.5'in denetiminde DeepSeek, istemden bağımsız, dört cevabın birinde kaynağı yanlış aktardı (`KAYIT.md` › S33).
 
 **Öne erişilebilirlik ve tanıtım** (kullanıcının kararı, 2026-12-11). B20'nin ilk iki turunda ciddi hata
 çıkmadı, kullanıcının kendi soruları (fıkıh dahil) iyi cevaplandı. Cevapların geliştirilmesi arka plana alınır, öne
@@ -60,7 +60,7 @@ durur, `KAYIT.md`'deki geçmiş onlarla okunur.
 | **D** | Deneme ve araştırma |
 | **B** | Bakım: kontrol ve küçük açıklar |
 
-Son verilen kimlikler: E10, S36, A7, D18, B26 (yeni iş bir sonrakini alır).
+Son verilen kimlikler: E10, S37, A7, D18, B26 (yeni iş bir sonrakini alır).
 
 ## Sıradaki
 
@@ -92,6 +92,7 @@ Haber ve kararlar ilgili işin maddesine ya da "Bekleyen"e yazılır. `tests/tes
 |---:|---|---|---|
 | 1 | S30 | Telefon uygulaması (Play Store): gerçek, yerel bir uygulama, API yapılı cevap biçimiyle | |
 | 2 | S31 | iPhone uygulaması (App Store): önce TestFlight, Google ve Apple ile giriş | |
+| 3 | S37 | Okurken kullanım öne: ana sayfa, sohbet, giriş, Hakkında ve paylaşım kartlarının yazıları | |
 
 **S30. Telefon uygulaması (Play Store)** (kullanıcının kararı, 2026-12-18: önce "Sonra"nın başına yazıldı, aynı gün
 A7'nin önüne alındı: kullanıcılar uygulamaya hemen alışmaya başlasın, kullanıcı sayısı artsın, arka planda Âyinedâr

@@ -985,6 +985,7 @@ a.google:hover { background: #f2f2f2; }
 .tanitim .giris-yazi { color: #d8d8cf; font-size: 1.05rem; line-height: 1.65; margin: 0 0 28px; }
 .ozellikler { list-style: none; padding: 0; margin: 0 0 30px; display: grid; gap: 16px; }
 .ozellikler li { display: flex; gap: 14px; align-items: flex-start; }
+.ozellikler li:not(:has(span)) { align-items: center; }
 .ozellikler svg { flex: none; width: 34px; height: 34px; padding: 7px; border-radius: 9px; background: rgba(255, 255, 255, .08);
   stroke: var(--gold); fill: none; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .ozellikler strong { display: block; color: #f9f8f4; font-size: .98rem; }
@@ -1064,24 +1065,13 @@ not know the word the text uses.</span>⟧</div></li>
 # arttırır?" sorusuna verdiği gerçek cevaptan (data/interim/sohbet/ornek-genel/iman-22.json) hadis alıntısı
 HERO_GENERAL = """<aside class="tanitim" ⟦aria-label="Tanıtım"|aria-label="Introduction"⟧>
 <p class="ust-yazi"><span class="ad">{name}⟦</span> · Sohbet</p>|</span> · Chat</p>⟧
-⟦<h2>İslâm ilimlerinin kaynaklarına sorun,<br>cevabı kaynağıyla okuyun.</h2>|<h2>Ask the sources of the Islamic sciences,<br>read the answer with its source.</h2>⟧
-⟦<p class="giris-yazi">Sorularınızı Kur'ân-ı Kerîm'den, hadis kitaplarından, klasik tefsirlerden, Risale-i Nur'dan ve
-klasik eserlerden cevaplayan bir yapay zekâ. Dayandığı her söz eserlerden alıntıdır, alıntılar eserlerin metniyle
-denetlenir, yeri ve kaynağıyla gösterilir.</p>|<p class="giris-yazi">An AI that answers your questions from the Qur'an, hadith collections, classical tafsirs, the
-Risale-i Nur and classical works. Every statement it relies on is quoted from the works; the quotations are checked
-against the text and shown with their place and source.</p>⟧
+⟦<h2>Okuyun, takıldığınız<br>yerde sorun.</h2>|<h2>Read, and ask<br>where you get stuck.</h2>⟧
+⟦<p class="giris-yazi">Kitabınız önünüzde, Âyinedâr yanınızda. Anlamadığınız yeri yazın, açıklaması kaynaklardan
+gelsin.</p>|<p class="giris-yazi">Your book in front of you, Âyinedâr beside you. Write the part you don't understand, and let the
+explanation come from the sources.</p>⟧
 <ul class="ozellikler">
-<li>{i_kaynak}<div>⟦<strong>Her alıntı kaynağıyla</strong><span>Alıntıya dokunun, metni eserdeki yerinde, öncesi ve
-sonrasıyla okuyun.</span>|<strong>Every quotation with its source</strong><span>Tap a quotation to read the text in its place in the work, with
-what comes before and after.</span>⟧</div></li>
-<li>{i_kulliyat}<div>⟦<strong>Kur'ân ve Sünnet etrafında</strong><span>Önce âyet ve hadis, sonra onları açıklayan
-tefsirler, Risale-i Nur ve klasik eserler, eski kelimelerin lügat anlamı. Dilerseniz cevabı yalnız Risale-i Nur'dan
-alırsınız.</span>|<strong>Centred on the Qur'an and the Sunna</strong><span>First the verse and the hadith, then the tafsirs, the
-Risale-i Nur and the classical works that explain them, and the dictionary meaning of old words. If you wish, the answer
-comes from the Risale-i Nur alone.</span>⟧</div></li>
-<li>{i_dil}<div>⟦<strong>Bugünün diliyle sorun</strong><span>Metindeki kelimeyi bilmeseniz de anlamca arar, konunun geçtiği
-yerleri bulur.</span>|<strong>Ask in your own words</strong><span>It searches by meaning, so it finds where a topic is treated even if you do
-not know the word the text uses.</span>⟧</div></li>
+<li>{i_kaynak}<div>⟦<strong>Her alıntı kaynağıyla</strong>|<strong>Every quotation with its source</strong>⟧</div></li>
+<li>{i_dil}<div>⟦<strong>Bugünün diliyle sorun</strong>|<strong>Ask in your own words</strong>⟧</div></li>
 </ul>
 <div class="ornek">⟦<span class="etiket">Örnek</span>|<span class="etiket">Example</span>⟧
 ⟦<p class="soru">Kişi imanını nasıl arttırır?</p>|<p class="soru">How can one increase one’s faith?</p>⟧
@@ -1325,13 +1315,11 @@ LOGIN = """⟦<h1>Giriş yapın</h1>
 <p class="gecis">⟦Hesabınız yok mu? <a href="{p}kayit">Hesap oluşturun</a>|No account yet? <a href="{p}kayit">Create one</a>⟧</p>
 <p class="gecis small">⟦<a href="{p}parola">Parolamı unuttum</a>|<a href="{p}parola">I forgot my password</a>⟧</p>"""
 
-REGISTER_INTRO = ("⟦E-posta adresinizi yazın, adresinize 6 haneli bir doğrulama kodu gönderelim.|"
-                  "Write your e-mail address and we will send a 6-digit verification code to it.⟧")
-REGISTER_INTRO_GOOGLE = ("⟦Google hesabınızla devam edin ya da e-posta adresinizi yazın, adresinize 6 haneli bir "
-                         "doğrulama kodu gönderelim.|Continue with your Google account, or write your e-mail address and "
-                         "we will send a 6-digit verification code to it.⟧")
+# S37: Google düğmesi varken açıklama yazılmaz (kullanıcının isteği), yalnız e-postayla açılan sayfada durur
+REGISTER_INTRO = ("⟦<p>E-posta adresinizi yazın, adresinize 6 haneli bir doğrulama kodu gönderelim.</p>|"
+                  "<p>Write your e-mail address and we will send a 6-digit verification code to it.</p>⟧")
 REGISTER = """⟦<h1>Hesap oluşturun</h1>|<h1>Create an account</h1>⟧
-<p>{intro}</p>
+{intro}
 {message}{google}
 <form method="post" action="{p}kayit">
 ⟦<label>E-posta<input|<label>E-mail<input⟧ type="email" name="email" autocomplete="email" required value="{email}"></label>
@@ -1559,7 +1547,7 @@ def build_app(store: Store, mailer, config: Config = Config(), limiter: IpLimite
         return note + GOOGLE_BUTTON.format(p=p, query=esc(query))
 
     def register_intro() -> str:
-        return REGISTER_INTRO_GOOGLE if config.google else REGISTER_INTRO
+        return "" if config.google else REGISTER_INTRO
 
     # S18: bekleyen Google girişleri: state → (doğrulayıcı, nonce, dönülecek yol, zaman). Yalnız bellekte; servis
     # yeniden başlarsa okuyucu yeniden dener. state ayrıca kısa ömürlü bir çerezle tarayıcıya bağlanır.

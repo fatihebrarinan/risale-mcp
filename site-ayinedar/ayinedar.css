@@ -21,7 +21,7 @@ main.ana { display: block; padding: 0; }
 .ana .hero { padding-block: clamp(40px, 6vw, 80px) clamp(48px, 7vw, 96px);
   background: radial-gradient(60% 80% at 76% 42%, var(--ay-glow), transparent 70%); }
 .hero .ic { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); gap: clamp(32px, 5vw, 72px); align-items: center; }
-.hero .alt { font-size: 1.12rem; color: var(--muted); margin: 22px 0 30px; max-width: 34em; }
+.hero .dugmeler { margin-top: 30px; }
 .dugmeler { display: flex; flex-wrap: wrap; gap: 12px; }
 .btn { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 24px; border-radius: 12px; font-weight: 600;
   text-decoration: none; transition: transform var(--gec), background var(--gec); }
@@ -63,7 +63,6 @@ main.ana { display: block; padding: 0; }
 @keyframes akis { from { opacity: 0; transform: translateY(18px); } }
 .pg-ic::after { content: ""; display: block; position: sticky; bottom: -24px; height: 48px; margin: -24px -18px -24px;
   background: linear-gradient(transparent, var(--card)); pointer-events: none; }
-.alti { font-size: .82rem; color: var(--muted); text-align: center; margin: 12px 0 0; }
 .ana .answer { font-family: var(--ay-font-metin); font-size: .93rem; line-height: 1.65; }
 .ana .answer > :first-child { margin-top: 0; }
 .ana .answer p, .ana .answer li { color: var(--fg); }
@@ -86,10 +85,11 @@ main.ana { display: block; padding: 0; }
 .ana a.stat:hover { transform: translateY(-3px); box-shadow: var(--golge); }
 .ana .stat b { font: 400 clamp(38px, 4vw, 52px)/1 var(--ay-font-ad); color: var(--ay-primary); }
 .ana .stat span { display: inline; font-weight: 600; font-size: 1rem; color: var(--fg); margin: 0; }
-.ana .stat small { display: block; color: var(--muted); font-size: .86rem; margin-top: 8px; line-height: 1.45; }
-@media (max-width: 900px) { .sayilar .ic { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 900px) { .sayilar .ic { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ana .stat span { display: block; margin-top: 8px; } }
 
-/* yeşil bantlar: Nasıl çalışır ve güvence */
+/* yeşil bantlar: Nasıl çalışır ve Son yenilikler (S37) */
+.ana .son { background: var(--bant-zemin); }
+.ana .son .haber:first-child { background: var(--ay-card); }
 .ana .bant { background: var(--bant-zemin); color: var(--fg); }
 .ana .sayilar + .bant { margin-top: clamp(56px, 8vw, 104px); }
 .bant .ic { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: clamp(32px, 6vw, 96px); align-items: center; }
@@ -112,12 +112,6 @@ main.ana { display: block; padding: 0; }
 .canli:not(.basla) .kt, .canli:not(.basla) .parilti { animation-play-state: paused; }
 @keyframes kitap { from { opacity: 0; transform: translateY(10px) scale(.85); } }
 @keyframes parilti { 0% { transform: translateX(-40px) skewX(-18deg); } 35%, 100% { transform: translateX(90px) skewX(-18deg); } }
-.ayna { margin: 0; font: italic 400 clamp(24px, 2.6vw, 34px)/1.35 var(--ay-font-metin); color: var(--fg); }
-.ayna::before { content: "“"; display: block; font: 400 80px/.6 var(--ay-font-ad); color: var(--ay-primary); margin-bottom: 10px; }
-.il ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 16px; }
-.il li { display: flex; gap: 14px; align-items: flex-start; color: var(--ay-band-muted); }
-.tk { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--ay-primary); color: var(--ay-on-primary); flex: none; margin-top: 1px; }
-.tk svg { width: 15px; height: 15px; }
 @media (max-width: 900px) { .bant .ic { grid-template-columns: minmax(0, 1fr); } .simge-hg { max-width: 240px; } }
 
 /* Risale-i Nur ve katlanmış ikinci cevap */
