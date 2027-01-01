@@ -1236,7 +1236,8 @@ function sameAttributes(a, b) {
 
 // Cevap bitince tur kutusu son hâliyle değişir (adımlar katlanır, işaretler numara, âyetler metin olur). Okuyucunun
 // baktığı yer kaymasın diye başı ekranda görünen ilk cevap bloğu yeni kutuda metninden bulunur ve aynı yükseklikte
-// tutulur; bulunamazsa cevabın başı tutulur.
+// tutulur; bulunamazsa cevabın başı tutulur. Adımlar katlanınca cevap yukarı çekilir: ekranın üstünde duran soru o zaman
+// aşağı inmez, yerinde kalır (S39).
 function replaceKeepingView(old, fresh) {
   const scroller = $("akis");
   const top = scroller.getBoundingClientRect().top;
@@ -1252,6 +1253,7 @@ function replaceKeepingView(old, fresh) {
   anchor = anchor || partly;
   const ref = anchor || oldAnswer || old;
   const before = ref.getBoundingClientRect().top;
+  const lowest = Math.max(old.getBoundingClientRect().top, top + (parseFloat(getComputedStyle(old).scrollMarginTop) || 0));
   const wanted = anchor ? key(anchor) : "";
   old.replaceWith(fresh);
   const freshAnswer = fresh.querySelector(".cevap");
@@ -1263,6 +1265,8 @@ function replaceKeepingView(old, fresh) {
   if (!target) target = freshAnswer || fresh;
   const shift = target.getBoundingClientRect().top - before;
   if (shift) scroller.scrollTop += shift;
+  const sunk = fresh.getBoundingClientRect().top - lowest;
+  if (sunk > 0) scroller.scrollTop += sunk;
 }
 
 function stepList(steps, all = false) {
@@ -2669,6 +2673,7 @@ async function ask(question, resume = null, place = null) {
         risale_off: risaleClosed() || undefined };
   if (resume ? resume.place : place) turn.place = resume ? resume.place : place;
   const box = renderTurn(turn);
+  box.classList.add("yeni");             // S39: soru en üste gelebilsin diye tur en az ekran boyu kadardır
   els.list.append(box);
   const answer = box.querySelector(".cevap");
   const status = el("div", "durum", resume ? L("Cevap alınıyor…", "Receiving the answer…") : L("Soru gönderiliyor…", "Sending the question…"));
@@ -2785,6 +2790,7 @@ async function ask(question, resume = null, place = null) {
       numberSources();
       const fresh = renderTurn(turn);
       fresh._index = owner.turns.length - 1;
+      fresh.classList.add("yeni");
       replaceKeepingView(box, fresh);
       renderSide();
       if (owner.id) { setHash(owner.id); refreshHistory(); }
