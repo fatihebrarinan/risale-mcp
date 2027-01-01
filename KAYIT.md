@@ -6969,8 +6969,11 @@ bir kararı değildi. B13'ten beri cevap sunucuda sayfadan bağımsız yazıldı
   "Alınamadı" etiketi, soru kutusunun üstünde aynı bilgi ve "Cevaba dön" düğmesi durur. Tarayıcının geri ve ileri düğmeleri de çalışır.
 - Yeni soru yine cevabın bitmesini bekler: sunucu hesap başına tek cevap yazar. Hesapsız ya da saklamayan okuyucuda cevap sürerken "Yeni
   konuşma" kapalı kalır, çünkü o düğme geçici konuşmayı siler. Cevabı yazılan konuşma bitmeden silinmez.
+- Cevap yazılırken silme (kullanıcının isteği): "Bütün konuşmaları sil"den sonra biten cevap yeni konuşma olarak kaydediliyordu, silinen hesabın
+  adresi de o sorunun kullanım satırında kalıyordu. Artık silme süren cevabı durdurur (`forget`), hak düşmez, adres satıra yazılmaz
+  (`test_deleting_stops_the_running_answer`, eski kodda 5 durumun 4'ü düşüyor). Eski satırlara dokunulmadı, 90 günde kendiliğinden silinirler.
 - Denendi: `scripts/sohbet-gecis-dene.py` (gerçek sunucu, sahte model cevabı, geçici veritabanı) hesaplı ve hesapsız, geniş ekranda ve telefon
-  genişliğinde 50 denetimde 0 hata. S39'un denemesi de geçti. Yalnız Chromium'da denendi. Telefon uygulamasına bakılmadı.
+  genişliğinde 56 denetimde 0 hata. S39'un denemesi de geçti. Yalnız Chromium'da denendi. Telefon uygulamasına bakılmadı.
 
 **S39 Yeni soru ekranın en üstünde** (2027-01-01, yayında `11dbec1`, kullanıcının günlük okumasından, 10 Ocak kuralının altıncı istisnası). İkinci ve
 sonraki sorular ekranın altında kalıyor, okuyucu cevabı görmek için aşağı kaydırıyordu: sayfa soruyu üste getirmek istiyordu ama altında

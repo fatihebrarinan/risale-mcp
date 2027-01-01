@@ -1718,8 +1718,8 @@ function setHash(id) {
   if (location.hash !== want) history.replaceState(null, "", want || location.pathname + location.search);
 }
 
-function newConversation() {
-  if (busy && !live?.kept) return;
+function newConversation({ force = false } = {}) {
+  if (busy && !live?.kept && !force) return;
   cur = { id: null, title: "", turns: [] };
   if (!state.keep) saveLocal();                          // geçici konuşmada "Yeni" eskisini siler
   setHash(null);
@@ -2028,8 +2028,8 @@ els.wipeYes.addEventListener("click", async () => {
     state.conversations = [];
     try { localStorage.removeItem(KEY); } catch { /* yok */ }
     els.wipeAsk.hidden = true; els.wipe.hidden = false;
-    if (busy) { showLive(); renderHistory(); }
-    else { live = null; cur = { id: null, title: "", turns: [] }; newConversation(); }
+    live = null;                                         // sunucu süren cevabı da durdurur
+    newConversation({ force: true });
     els.settingsError.hidden = true;
     els.settings.close();
   } catch (e) {

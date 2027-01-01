@@ -1200,6 +1200,56 @@ def test_answer_survives_and_resumes(library, tmp_path):
 
 
 @needs_db
+@pytest.mark.parametrize("what", ["biri", "hepsi", "hepsi-yeni", "baskasi", "hesap"])
+def test_deleting_stops_the_running_answer(library, tmp_path, what):
+    """S40: cevap yazılırken konuşması silinirse cevap durur ve yazılmaz ("hepsini sil"den sonra yeni konuşma olarak
+    yazılıyordu); başka konuşmanın silinmesi cevaba dokunmaz; silinen hesabın adresi kullanım satırında kalmaz."""
+    import threading
+    from starlette.testclient import TestClient
+    from risale_mcp.sohbet_hesap import Config, LogMailer, Store
+    store = Store(tmp_path / "s.db")
+    code, _ = store.new_code("a@b.co", 10)
+    store.redeem("a@b.co", code, "uzun-bir-parola")
+    done = {"raw": "", "markdown": "Eski.", "sources": []}
+    one, two = (sohbet.Conversations(store).add("a@b.co", None, q, done)[0] for q in ("bir", "iki"))
+    client = FakeClient([reply(text_block("Cevap."))])
+    client.stream = lambda **params: GatedStream(client.replies.pop(0))
+    gate = GatedStream.gate = threading.Event()
+    app = sohbet.build(sohbet.Chat(library, client, Config()), store, LogMailer(tmp_path / "e.log"), Config())
+    with TestClient(app, base_url="https://testserver") as web:
+        web.cookies.set("sohbet_oturum", store.open_session("a@b.co"))
+        body = {"question": "Yeni"} if what in ("hepsi-yeni", "hesap") else {"question": "Yeni", "conversation": one}
+        got = {}
+        thread = threading.Thread(target=lambda: got.update(r=web.post("/sohbet/api/sor", json=body)))
+        thread.start()
+        for _ in range(200):
+            if web.get("/sohbet/api/sor/devam", params={"peek": 1}).status_code == 200:
+                break
+            time.sleep(0.01)
+        if what == "hesap":
+            store.remove_user("a@b.co")
+        else:
+            gone = {"biri": {"id": one}, "baskasi": {"id": two}}.get(what, {"all": True})
+            assert web.post("/sohbet/api/konusma/sil", json=gone).json()["ok"]
+        if what in ("baskasi", "hesap"):                 # öbürlerinde cevap kapı açılmadan durmalı
+            gate.set()
+        thread.join(5)
+        gate.set()
+        assert not thread.is_alive()
+        text = got["r"].text
+        rows = [tuple(r) for r in store._run("SELECT email, outcome FROM usage")]
+        left = [r["question"] for r in store._run("SELECT question FROM turns ORDER BY ts")]
+        if what == "baskasi":
+            assert "event: done" in text and left == ["bir", "Yeni"] and rows == [("a@b.co", "done")]
+        elif what == "hesap":
+            assert left == [] and [r[0] for r in rows] == [None]
+        else:
+            assert sohbet.REMOVED in text and "event: done" not in text
+            assert left == (["iki"] if what == "biri" else []) and rows == [("a@b.co", "cancelled")]
+            assert sohbet.asked_today(store, "a@b.co") == 0
+
+
+@needs_db
 def test_example_conversation_still_valid(library):
     """S13.23.6: ilk girişteki örnek konuşmanın her kaynağı veritabanında durur (kimlik değişirse örnek
     `sohbet ornek` ile yeniden üretilir ve kullanıcıya gösterilir)."""

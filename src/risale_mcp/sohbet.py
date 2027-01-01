@@ -3936,6 +3936,9 @@ INTERRUPTED = ("Cevap yarıda kaldı: sohbet servisi yeniden başladı. Hakkın�
 INTERRUPTED_EN = ("The answer was cut off: the chat service restarted. This question was not counted, you can ask "
                   "it again.")               # biten ama sayfaya ulaşmamış cevabın bellekte bekleme süresi, sn
 
+REMOVED = "Konuşma silindiği için cevap durduruldu. Hakkınız düşmedi."
+REMOVED_EN = "The conversation was deleted, so the answer was stopped. This question was not counted."
+
 
 class Job:
     """B13: bir sorunun cevabı, sayfanın bağlantısından bağımsız bir iş olarak sürer (kullanıcının bulduğu,
@@ -3953,6 +3956,7 @@ class Job:
         self.question, self.mode, self.libraries, self.conversation = question, mode, libraries, conversation
         self.events: list[str] = []
         self.finished = False
+        self.removed = False             # S40: konuşması silindi, cevap durduruluyor (`forget`)
         self.ended = 0.0
         self.changed = asyncio.Event()
         self.task: asyncio.Task | None = None
@@ -4446,8 +4450,8 @@ def routes(chat: Chat, store: Store, config: Config, limits: Limits = Limits()):
         except Refusal as e:
             outcome = "refused"
             job.push("error", {"message": str(e), "code": "refused"})
-        except asyncio.CancelledError:                 # servis kapanıyor: cevap yarıda kaldı, hak düşmez
-            job.push("error", {"message": L(INTERRUPTED, INTERRUPTED_EN)})
+        except asyncio.CancelledError:                 # servis kapanıyor ya da konuşma silindi: hak düşmez
+            job.push("error", {"message": L(REMOVED, REMOVED_EN) if job.removed else L(INTERRUPTED, INTERRUPTED_EN)})
             raise
         except Exception:
             import logging
@@ -4458,12 +4462,28 @@ def routes(chat: Chat, store: Store, config: Config, limits: Limits = Limits()):
             job.finish()
             if outcome != "refused":
                 before = spent(store)
-                log_usage(store, email, tally.model or chat.settings.model, tally, time.time() - start, outcome, done)
+                # S40: cevap yazılırken silinen hesabın adresi kullanım satırında kalmaz (`Store.remove_user` gibi)
+                gone = not email.startswith(GUEST) and not store.exists(email)
+                if gone:
+                    jobs.pop(email, None)
+                log_usage(store, None if gone else email, tally.model or chat.settings.model, tally, time.time() - start, outcome, done)
                 if ip is not None and outcome == "done":
                     guest_ips.add(ip)
                 forget_guests(store)
                 for text in alerts(before, spent(store), limits):
                     notify(text)
+
+    def forget(email: str, ident: str | None) -> None:
+        """S40: silinen konuşmanın (`ident` yoksa hepsinin) süren cevabı durur, biteni bellekten çıkar. Yoksa "hepsini
+        sil"den sonra biten cevap yeni bir konuşma olarak yazılıyordu."""
+        job = jobs.get(email)
+        if job is None or (ident is not None and job.conversation != ident):
+            return
+        if job.finished:
+            del jobs[email]
+        elif job.task:
+            job.removed = True
+            job.task.cancel()
 
     def delivered(email: str, app: bool, ident: object) -> None:
         """Cevabın tamamı alındı: bellekte tutulmaz. Başka ya da süren işin cevabına dokunmaz."""
@@ -4599,7 +4619,9 @@ def routes(chat: Chat, store: Store, config: Config, limits: Limits = Limits()):
         body = await json_body(request)
         if body is None or not (body.get("all") is True or isinstance(body.get("id"), str)):
             return reply({"error": L("geçersiz istek", "invalid request")}, 400)
-        count = convs.delete(email, None if body.get("all") is True else body["id"][:64])
+        ident = None if body.get("all") is True else body["id"][:64]
+        forget(email, ident)
+        count = convs.delete(email, ident)
         return reply({"ok": True, "deleted": count})
 
     # ------------------------------------------------ S13.19.1: paylaşım bağlantısı
