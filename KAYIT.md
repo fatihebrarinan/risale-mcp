@@ -10,7 +10,7 @@ gelir. Gündemden çıkan yön kararları "Yönün eski kararları"nda, fikirler
 Biten her iş aynı değişiklikte buraya tek satır iner, en yeni üstte; ayrıntısı aşağıda ("Kimlikli işler")
 ya da belgesindedir. 2026-12-14'e kadar `PLANLAR.md`'nin "Biten" bölümüydü (kullanıcının kararı).
 
-- S42 Metin panelinde her meal kendi Arapça ibaresiyle başlar (2027-01-01).
+- S42 Metin panelinde her meal kendi Arapça ibaresiyle başlar, Arapçayla başlayan Türkçe cümleler doğru yönde (2027-01-01).
 - S41 Konuşmanın adını sorunun başı yerine model koyar (2027-01-01, yayında `3666434`).
 - S40 Cevap yazılırken başka konuşmaya geçilebilir, cevap sürer (2027-01-01, yayında `3666434`).
 - S39 Sohbette yeni sorulan soru ekranın en üstüne gelir, önceki konuşma yukarıda kalır (2027-01-01, yayında `11dbec1`).
@@ -6972,6 +6972,9 @@ cümlede birkaç Arapça parça varsa mealleri art arda diziliyor, hangisinin ha
 - Satırları sunucu kurar (`sohbet._ref_rows`), web `refHtml` ile çizer, uygulamanın API'si aynı satırı düz yazı olarak verir (`ref_line`). Uygulama
   telefonda denenmedi.
 - Kaynağın iç işaretleri ("REF-TODO", "REF-BSN") panelde adres diye görünüyordu, artık görünmez. Veri ve eklentilerin araçları değişmedi.
+- **Yazı yönü:** Arapçayla başlayan Türkçe cümle ("غِشَاوَةٌ ise, Allah tarafından…", Risale'de yaklaşık 1.365) sağdan sola diziliyor, kelime sırası
+  karışıyordu, panelde ve cevapta düzeldi (`sohbet.js` `textDir`). Arapça paragrafta aynı satıra düşen iki cümlenin sırası da ters dönüyordu, paragraf
+  artık sağdan sola. Telefon uygulamasında aynı kusur olabilir, bakılmadı.
 - Elenen yollar: metne numara koymak (müellifin metnine bizim işaretimiz girer, cevabın [1]'iyle karışır), dokununca açılan meal (gizli kalır).
 
 **S41 Konuşmanın adını model koyar** (2027-01-01, yayında `3666434`, kullanıcının isteği, 10 Ocak kuralının sekizinci istisnası). Ad ilk sorunun en çok

@@ -533,7 +533,7 @@ function markdown(text, refs) {
   let i = 0;
   const para = [];
   const flush = () => {
-    if (para.length) out.push(`<p dir="auto">${para.map((l) => inline(l, refs)).join("<br>")}</p>`);
+    if (para.length) out.push(`<p dir="${textDir(para.join(" ").replace(/\[\[[^\]]+\]\]/g, ""))}">${para.map((l) => inline(l, refs)).join("<br>")}</p>`);
     para.length = 0;
   };
   while (i < lines.length) {
@@ -593,7 +593,7 @@ function markdown(text, refs) {
         while (i < lines.length && /^\s{2,}\S/.test(lines[i]) && !/^\s*([-*+]|\d+[.)])\s+/.test(lines[i])) {
           item += " " + lines[i].trim(); i++;
         }
-        items.push(`<li dir="auto">${inline(item, refs)}</li>`);
+        items.push(`<li dir="${textDir(item.replace(/\[\[[^\]]+\]\]/g, ""))}">${inline(item, refs)}</li>`);
       }
       out.push(ordered ? `<ol>${items.join("")}</ol>` : `<ul>${items.join("")}</ul>`);
       continue;
@@ -2274,7 +2274,7 @@ function refHtml(r, lib) {
   const name = L("nâşirin meali", "publisher's translation");
   if (!r.ibare) {
     const line = [r.line, r.meal ? `${name}: ${r.meal}` : r.publisher ? name : ""].filter(Boolean).join(" · ");
-    return line ? `<p class="${mealClass(line)}"${r.publisher ? ' dir="ltr"' : ""}>${esc(line)}</p>` : "";
+    return line ? `<p class="${mealClass(line)}" dir="ltr">${esc(line)}</p>` : "";
   }
   const ham = lib === "risale" && RISALE_HAMDULLAH.test(r.ibare);
   const ibare = `<bdi class="ibare${ham ? " kuran" : ""}" dir="rtl">${esc(ham ? quranText(r.ibare, true) : r.ibare)}</bdi>`;
@@ -2284,15 +2284,20 @@ function refHtml(r, lib) {
 
 function readingNodes(sentences, lib, strong) {   // cümleler paragraflarında; bölüm değişince başlık
   const frag = document.createDocumentFragment();
-  let group = null;
+  let group = null, words = "";
   for (const s of sentences) {
     if (s.heading && s.heading.length) { frag.append(tx("h5", "ara-baslik", s.heading.join(" › "))); group = null; }
     if (!group || !s.p || group.dataset.p !== s.p) {
       group = tx("div", "paragraf");
-      group.dir = "auto";
+      words = "";
       if (s.p) group.dataset.p = s.p;
       frag.append(group);
     }
+    words += ` ${s.text || ""}`;
+    // S42: paragrafın yönü bütün cümlelerine göre. `dir="auto"` burada işe yaramaz: tarayıcı kendi `dir`i olan cümleleri
+    // saymaz, Arapça paragraf soldan sağa kalıyor, aynı satıra düşen iki cümlenin sırası ters dönüyordu. `dir` değil biçem:
+    // `[dir="rtl"]` yazı tipini ve boyunu da değiştirir.
+    group.style.direction = AR_LETTER.test((words.match(/\p{L}/u) || [""])[0]) && textDir(words, lib) === "auto" ? "rtl" : "ltr";
     const ham = lib === "risale" && RISALE_HAMDULLAH.test(s.text || "");     // B9: Risale'nin Kur'ân işaretleri
     const body = esc(ham ? quranText(s.text, true) : s.text);
     const mark = !s.target ? body : strong(s.id) ? `<mark>${body}</mark>` : `<mark class="acik">${body}</mark>`;
@@ -2428,12 +2433,20 @@ function isArabic(text) {
   return letters.length > 0 && letters.filter((c) => AR_LETTER.test(c)).length / letters.length >= 0.5;
 }
 
+// S42: tarayıcının `dir="auto"`su ilk harfe bakar: Arapçayla başlayan Türkçe cümle ("غِشَاوَةٌ ise, Allah tarafından…")
+// sağdan sola diziliyor, kelimelerin sırası karışıyordu. İçinde Latin harfi olan böyle metin soldan sağadır. Çoğu Arapça
+// olan metin Risale'de de Türkçe cümledir ("سُبْحَانَ … de."), öbür kütüphanelerde ve cevapta tarayıcıya bırakılır.
+function textDir(text, lib) {
+  const first = text.match(/\p{L}/u);
+  return first && AR_LETTER.test(first[0]) && /\p{Script=Latin}/u.test(text) && (lib === "risale" || !isArabic(text)) ? "ltr" : "auto";
+}
+
 function sentenceP(s, inner, lib, extra = "") {   // panelin cümlesi: kimliği ve kütüphanesiyle (tercüme bunları gönderir)
   // S13.20: İngilizce sayfada Türkçe cümle de (Risale, Elmalılı) çevrilir; Türkçe sayfada yalnız Arapça
   const tr = s.id && lib && lib !== "kuran" && (s.text || "").trim() && (EN || isArabic(s.text || "")) ? ` data-id="${esc(s.id)}" data-lib="${esc(lib)}"` : "";
   const sid = s.id && !String(s.id).includes("#") ? ` data-sid="${esc(s.id)}"` : "";    // "devamını oku"nun çapası
   const quran = lib === "kuran" ? " kuran" : "";                                      // B9: Kur'ân'ın yazı tipi
-  return `<p class="cumle${extra}${quran}" dir="auto"${tr}${sid}>${inner}</p>`;
+  return `<p class="cumle${extra}${quran}" dir="${textDir(s.text || "", lib)}"${tr}${sid}>${inner}</p>`;
 }
 
 function tx(tag, cls, text) {            // el() HTML basar; burada yalnız düz metin
