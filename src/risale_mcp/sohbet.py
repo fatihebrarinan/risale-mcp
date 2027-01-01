@@ -4068,10 +4068,60 @@ def source_text(chat: "Chat", ident: str, direction: str = "") -> dict:
     return passage
 
 
+IBARE_WORDS = 4                          # uzun ibareden gösterilen ilk kelimeler (S42)
+_LETTER = re.compile(r"[^\W\d_]")
+
+
+def _ibare_labels(texts: list[str]) -> list[str]:
+    """S42: ibarelerin satır başındaki kısa hâli: tırnaksız ve süssüz, uzunsa ilk kelimeleri ve "…"; aynı cümlede aynı başlayan iki
+    ibare ayrışana kadar uzar."""
+    words = [t.strip(" \t\n«»“”\"'()[]{}﴿﴾❋٭،,؛;:.…").split() for t in texts]
+    out = []
+    for i, w in enumerate(words):
+        n = IBARE_WORDS
+        while n < len(w) and any(j != i and o != w and o[:n] == w[:n] for j, o in enumerate(words)):
+            n += 1
+        out.append(" ".join(w) if len(w) <= n + 2 else " ".join(w[:n]) + "…")
+    return out
+
+
+def _ref_rows(text: str, parts: list[dict]) -> list[dict]:
+    """S42 (kullanıcının kararı, 2027-01-01): bir cümlenin âyet, hadis ve meal satırları. Her meal kendi Arapça ibaresiyle
+    başlar; aynı adresin birden çok ibaresi varsa adres sonda bir kez yazılır. `parts`: {text, line, meal}, metindeki
+    sırayla. Satır: {ibare?, meal?, line?, publisher?}; `publisher` satırın sonuna "nâşirin meali" yazdırır. İbaresi
+    olmayan satır (cümlenin tamamı o Arapça) eski biçimdedir: {line, meal}."""
+    if len(parts) == 1 and not _LETTER.search(text.replace(parts[0]["text"], "", 1)):
+        return [{"line": parts[0]["line"], "meal": parts[0]["meal"]}]
+    groups: dict[str, list[dict]] = {}
+    for part, label in zip(parts, _ibare_labels([p["text"] for p in parts])):
+        groups.setdefault(part["line"], []).append({"ibare": label, "meal": part["meal"]})
+    rows = []
+    for line, items in groups.items():
+        if not any(i["meal"] for i in items):
+            rows.append({"ibare": " ، ".join(i["ibare"] for i in items), "line": line})
+        elif len(items) == 1:
+            rows.append({**items[0], "line": line, "publisher": True})
+        else:
+            rows += [{k: v for k, v in i.items() if v} for i in items] + [{"line": line, "publisher": True}]
+    return rows
+
+
+def ref_line(row: dict, publisher: str) -> str:
+    """Satırın düz yazısı (uygulamanın API'si; web aynısını `refHtml` ile çizer). Baştaki Arapça satırı sağdan sola
+    çevirmesin diye ibare soldan sağa işaretleri (U+200E) arasındadır. `publisher`: okuyucunun dilinde "nâşirin meali"."""
+    if not row.get("ibare"):
+        meal = f"{publisher}: {row['meal']}" if row.get("meal") else publisher if row.get("publisher") else ""
+        return " · ".join(x for x in (row.get("line"), meal) if x)
+    ibare = f"\u200e{row['ibare']}\u200e"
+    return " · ".join(x for x in (f"{ibare} : {row['meal']}" if row.get("meal") else ibare, row.get("line"),
+                                  publisher if row.get("publisher") else "") if x)
+
+
 def arabic_refs(library, passage: dict) -> dict:
     """S13.7 (1): her cümlenin âyet ve hadis satırları (`refs`: kaynakçanın alt satırı, "Hadis: … (doğrulanmadı)",
     ve nâşirin meali). Sayfanın Kaynaklar listesi bu satırları artık göstermez, metin paneli gösterir; meali olmayan
-    parçanın adresi ve hadisin notu da orada görünsün. Adresi olmayan ama meali olan parça (arabi) eskisi gibi."""
+    parçanın adresi ve hadisin notu da orada görünsün. Adresi olmayan ama meali olan parça (arabi) de girer. Satırların
+    biçimi `_ref_rows` (S42)."""
     from risale_mcp import dil
     sentences = passage.get("sentences", [])
     found: dict[str, list[dict]] = {}
@@ -4080,17 +4130,24 @@ def arabic_refs(library, passage: dict) -> dict:
     for sentence in sentences:
         meals = {a.get("text"): a.get("publisher_translation") for a in sentence.get("arabic") or []
                  if a.get("publisher_translation")}
-        refs, seen = [], set()
+        parts: dict[tuple, dict] = {}                    # aynı ibare aynı adresle bir kez
         for entry in found.get(sentence["id"], []):
-            if entry["line"] not in seen:
-                seen.add(entry["line"])
-                refs.append({"line": cite_dili.embedded_line(entry["line"], dil.current()),     # S13.20
-                             "meal": meals.pop(entry["text"], None)})
+            parts.setdefault((entry["text"], entry["line"]), {"text": entry["text"], "line": entry["line"],
+                                                              "meal": meals.pop(entry["text"], None)})
         for part in sentence.get("arabic") or []:
             if part.get("text") in meals:
-                refs.append({"line": part.get("source") or "", "meal": meals.pop(part["text"])})
-        if refs:
-            sentence["refs"] = refs
+                source = part.get("source") or ""
+                if source.startswith("REF-"):            # kaynağın iç işareti ("REF-TODO", "REF-BSN"), adres değil
+                    source = ""
+                parts[part["text"], ""] = {"text": part["text"], "line": source, "meal": meals.pop(part["text"])}
+        if parts:
+            text = sentence.get("text") or ""
+            ordered = sorted(parts.values(), key=lambda p: text.find(p["text"]))
+            # bir kelimenin âyeti "Bakara Sûresi, 2:7", âyet parçasınınki "Âyet: Bakara Sûresi, 2:7": aynı adres
+            verses = {p["line"].removeprefix("Âyet: "): p["line"] for p in ordered if p["line"].startswith("Âyet: ")}
+            for p in ordered:
+                p["line"] = cite_dili.embedded_line(verses.get(p["line"], p["line"]), dil.current())     # S13.20
+            sentence["refs"] = _ref_rows(text, ordered)
     return passage
 
 

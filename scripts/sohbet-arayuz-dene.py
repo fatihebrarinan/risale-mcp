@@ -352,7 +352,8 @@ async def run(url: str) -> None:
         await page.wait_for_selector("#metin-govde .meal")
         meals = await page.locator("#metin-govde .meal").all_inner_texts()
         check("metinde hadis satırı notu ve mealiyle (S13.7)",
-              "Hadis: el-Aclûnî, Keşfü'l-Hafâ: 1:55 (doğrulanmadı) · nâşirin meali: İşlerin en hayırlısı zorlu olanıdır." in meals)
+              any(m.endswith(" : İşlerin en hayırlısı zorlu olanıdır. · Hadis: el-Aclûnî, Keşfü'l-Hafâ: 1:55 (doğrulanmadı) · nâşirin meali")
+                  for m in meals))      # S42: başında Arapça ibare
         await page.screenshot(path=OUT / "16-ayet-hadis-satiri.png")
         await page.click("#yan-geri")
         # S13.13: taramanın bütün yerleri kapalı ekte; açılınca liste

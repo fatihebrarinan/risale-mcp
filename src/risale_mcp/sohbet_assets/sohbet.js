@@ -461,8 +461,7 @@ async function openPlace(button) {
       for (const s of data.sentences || []) {
         parts.push(sentenceP(s, s.target ? `<mark>${esc(s.text)}</mark>` : esc(s.text), lib));
         for (const r of s.refs || []) {
-          const line = [r.line, r.meal ? `${L("nâşirin meali", "publisher's translation")}: ${r.meal}` : ""].filter(Boolean).join(" · ");
-          if (line) parts.push(`<p class="${mealClass(line)}">${esc(line)}</p>`);
+          parts.push(refHtml(r, lib));
         }
       }
       if (data.note) parts.push(`<p class="small">${esc(data.note)}</p>`);
@@ -2269,6 +2268,20 @@ function sharedParam() { return SHARED ? `&paylasim=${encodeURIComponent(SHARED.
 // Cümleler kaynağın paragraflarında akar; atıf birimi yine cümledir (her cümle kendi `p.cumle`'si). Hadiste devam yok (E7).
 let panelToken = 0;
 
+// S42 (kullanıcının kararı, 2027-01-01): cümlenin altındaki âyet, hadis ve meal satırı; meal kendi Arapça ibaresiyle
+// başlar (`sohbet._ref_rows`). Uygulamadaki düz yazısı `sohbet.ref_line`: ikisi aynı satırı verir.
+function refHtml(r, lib) {
+  const name = L("nâşirin meali", "publisher's translation");
+  if (!r.ibare) {
+    const line = [r.line, r.meal ? `${name}: ${r.meal}` : r.publisher ? name : ""].filter(Boolean).join(" · ");
+    return line ? `<p class="${mealClass(line)}"${r.publisher ? ' dir="ltr"' : ""}>${esc(line)}</p>` : "";
+  }
+  const ham = lib === "risale" && RISALE_HAMDULLAH.test(r.ibare);
+  const ibare = `<bdi class="ibare${ham ? " kuran" : ""}" dir="rtl">${esc(ham ? quranText(r.ibare, true) : r.ibare)}</bdi>`;
+  const rest = [r.line, r.publisher ? name : ""].filter(Boolean).map(esc);
+  return `<p class="meal ibareli" dir="ltr">${[r.meal ? `${ibare} : ${esc(r.meal)}` : ibare, ...rest].join(" · ")}</p>`;
+}
+
 function readingNodes(sentences, lib, strong) {   // cümleler paragraflarında; bölüm değişince başlık
   const frag = document.createDocumentFragment();
   let group = null;
@@ -2285,8 +2298,7 @@ function readingNodes(sentences, lib, strong) {   // cümleler paragraflarında;
     const mark = !s.target ? body : strong(s.id) ? `<mark>${body}</mark>` : `<mark class="acik">${body}</mark>`;
     let html = sentenceP(s, mark, lib, ham ? " kuran" : "");
     for (const r of s.refs || []) {    // "Âyet: …" / "Hadis: … (doğrulanmadı)" ve nâşirin meali (S13.7)
-      const line = [r.line, r.meal ? `${L("nâşirin meali", "publisher's translation")}: ${r.meal}` : ""].filter(Boolean).join(" · ");
-      if (line) html += `<p class="${mealClass(line)}">${esc(line)}</p>`;
+      html += refHtml(r, lib);
     }
     if (s.hasiye && s.hasiye.length) html += hasiyeHtml(s.hasiye);
     if (group.childNodes.length) group.append(" ");

@@ -805,11 +805,50 @@ def test_source_text_arabic_refs(library):
     data = sohbet.source_text(chat, f"{base}/c004..c010")
     by_id = {s["id"]: s for s in data["sentences"]}
     hadis = by_id[f"{base}/c004"]["refs"]
-    assert hadis == [{"line": "Hadis: el-Aclûnî, Keşfü'l-Hafâ: 1:55 (doğrulanmadı)",
-                      "meal": "İşlerin en hayırlısı zorlu olanıdır."}]
-    assert by_id[f"{base}/c010"]["refs"] == [{"line": "Âyet: Âl-i İmrân Sûresi, 3:173",
-                                              "meal": "Bize Allah yeter. O ne güzel vekildir."}]
+    assert [(r["line"], r["meal"], r["publisher"]) for r in hadis] == [
+        ("Hadis: el-Aclûnî, Keşfü'l-Hafâ: 1:55 (doğrulanmadı)", "İşlerin en hayırlısı zorlu olanıdır.", True)]
+    assert sohbet._ibare_labels([by_id[f"{base}/c004"]["arabic"][0]["text"]]) == [hadis[0]["ibare"]]
+    assert [(r["line"], r["meal"]) for r in by_id[f"{base}/c010"]["refs"]] == [
+        ("Âyet: Âl-i İmrân Sûresi, 3:173", "Bize Allah yeter. O ne güzel vekildir.")]
     assert "refs" not in by_id[f"{base}/c005"]
+
+
+@needs_db
+def test_source_text_meal_ibare(library):
+    """S42: her meal kendi Arapça ibaresiyle; aynı âyetin adresi sonda bir kez (kullanıcının gösterdiği yer)."""
+    base = "isaratul-icaz/sure-i-bakara/7/mukaddime-2/yedincisi"
+    data = sohbet.source_text(sohbet.Chat(library, FakeClient([])), f"{base}/c050..c052")
+    by_id = {s["id"]: s for s in data["sentences"]}
+    assert by_id[f"{base}/c050"]["refs"] == [
+        {"ibare": "خَتَمَ", "meal": "Mühürledi."}, {"ibare": "غِشَاوَةٌ", "meal": "Perde."},
+        {"ibare": "خَتَمَ اللّٰهُ", "meal": "Allah mühürledi."}, {"line": "Bakara Sûresi, 2:7", "publisher": True}]
+    assert by_id[f"{base}/c052"]["refs"] == [
+        {"ibare": "خَتَمَ", "meal": "Mühürledi.", "line": "Bakara Sûresi, 2:7", "publisher": True}]
+
+
+def test_ref_rows():
+    """S42: cümlenin tamamı Arapçaysa eski biçim; ayrı adresler kendi satırında; mealsizler adresin önünde birlikte."""
+    part = lambda text, line, meal=None: {"text": text, "line": line, "meal": meal}
+    assert sohbet._ref_rows("«اب» .", [part("اب", "Âyet: x", "m")]) == [{"line": "Âyet: x", "meal": "m"}]
+    rows = sohbet._ref_rows("اب ile جد", [part("اب", "x", "m"), part("جد", "y", "n")])
+    assert [sohbet.ref_line(r, "nâşirin meali") for r in rows] == [
+        "\u200eاب\u200e : m · x · nâşirin meali", "\u200eجد\u200e : n · y · nâşirin meali"]
+    rows = sohbet._ref_rows("اب ile جد", [part("اب", "x"), part("جد", "x")])
+    assert rows == [{"ibare": "اب ، جد", "line": "x"}] and sohbet.ref_line(rows[0], "p") == "\u200eاب ، جد\u200e · x"
+    rows = sohbet._ref_rows("اب ile جد", [part("اب", "", "m"), part("جد", "", "n")])     # adressiz mealler
+    assert [sohbet.ref_line(r, "p") for r in rows] == ["\u200eاب\u200e : m", "\u200eجد\u200e : n", "p"]
+    # uzun ibare kısalır, aynı başlayanlar ayrışana kadar uzar, baştaki ve sondaki işaret düşer
+    assert sohbet._ibare_labels(["﴿ ا ب ج د ه و ز ح ﴾"]) == ["ا ب ج د…"]
+    assert sohbet._ibare_labels(["ا ب ج د ه و ز ح", "ا ب ج د ي و ز ح"]) == ["ا ب ج د ه…", "ا ب ج د ي…"]
+
+
+@needs_db
+def test_source_text_no_internal_marker(library):
+    """S42: kaynağın "REF-TODO" işareti adres diye görünmez."""
+    ident = "nokta/kisim-01/burhan-03/birincisi/c009"
+    data = sohbet.source_text(sohbet.Chat(library, FakeClient([])), ident)
+    refs = [r for s in data["sentences"] if s["id"] == ident for r in s["refs"]]
+    assert len(refs) == 4 and not any("REF-" in r.get("line", "") for r in refs)
 
 
 @needs_db

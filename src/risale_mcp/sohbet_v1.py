@@ -135,10 +135,10 @@ def sentence(s: dict, lib: str, ready: dict | None = None) -> dict:
         n = (re.search(r"(\d+)$", key) or [""])[0]
         note["label"] = (L("Şerh", "Commentary") if note["commentary"]
                          else L("Hâşiye", "Footnote") + (f" {n}" if several else ""))
+    from risale_mcp.sohbet import ref_line
     refs = []
     for r in s.get("refs") or []:
-        meal = f"{L('nâşirin meali', 'publisher translation')}: {r['meal']}" if r.get("meal") else ""
-        if line := " · ".join(x for x in (r.get("line"), meal) if x):
+        if line := ref_line(r, L("nâşirin meali", "publisher translation")):
             refs.append(line)
     out = {"id": _full(lib, s.get("id")), "text": text, "script": script, "target": bool(s.get("target")),
            "translatable": lib != "kuran" and tercume.translatable(s.get("text") or "")}

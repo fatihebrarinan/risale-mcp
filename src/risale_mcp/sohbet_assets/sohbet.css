@@ -482,6 +482,10 @@ body.kutu-ortada .alt { padding-top: 4px; }
 .kaynak-listesi > .kaynak-adi { margin: 4px 0 0; }
 #metin-govde .meal { font-family: var(--arayuz); font-size: .88rem; color: var(--muted); margin: 0 0 .5em 1em; }
 #metin-govde .meal.vakif { font-family: var(--serif); font-size: 1em; color: var(--fg); margin-left: 0; }   /* B22 (1) */
+/* S42: meal kendi Arapça ibaresiyle; bir cümlenin satırları bir arada, ibare metnin renginde */
+#metin-govde .meal.ibareli:has(+ .meal) { margin-bottom: .1em; }
+#metin-govde .meal.ibareli + .meal { margin-top: 0; }
+#metin-govde .meal .ibare { color: var(--fg); }
 #metin-govde .hasiye { font-size: .92rem; border-left: 2px solid var(--line); padding-left: 10px; margin: .4em 0 .4em 1em; }
 
 /* ------------------------------------------------ ayarlar penceresi: solda sekmeler (telefonda üstte) */

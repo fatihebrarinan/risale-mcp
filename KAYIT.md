@@ -10,6 +10,7 @@ gelir. Gündemden çıkan yön kararları "Yönün eski kararları"nda, fikirler
 Biten her iş aynı değişiklikte buraya tek satır iner, en yeni üstte; ayrıntısı aşağıda ("Kimlikli işler")
 ya da belgesindedir. 2026-12-14'e kadar `PLANLAR.md`'nin "Biten" bölümüydü (kullanıcının kararı).
 
+- S42 Metin panelinde her meal kendi Arapça ibaresiyle başlar (2027-01-01).
 - S41 Konuşmanın adını sorunun başı yerine model koyar (2027-01-01, yayında `3666434`).
 - S40 Cevap yazılırken başka konuşmaya geçilebilir, cevap sürer (2027-01-01, yayında `3666434`).
 - S39 Sohbette yeni sorulan soru ekranın en üstüne gelir, önceki konuşma yukarıda kalır (2027-01-01, yayında `11dbec1`).
@@ -6962,6 +6963,16 @@ kitapların dediğini gösterip müftüye yönlendirmesi yerinde. Hatırlanan me
     mü?" → "Hayır") cevaba hüküm kelimesiyle başladı, fıkıhta (FK07) başlamadı, müftüye yönlendirdi. Kanıt ve öneri
     `data/interim/b20/gece-20261207/kararlar.md` › K1.1 (öneri: kural yığılmasın, gerekirse hadis ve akideyi birlikte
     kapsayan tek cümle).
+
+**S42 Metin panelinde meal kendi ibaresiyle** (2027-01-01, kullanıcının günlük okumasından, 10 Ocak kuralının dokuzuncu istisnası). Bir
+cümlede birkaç Arapça parça varsa mealleri art arda diziliyor, hangisinin hangi ibareye ait olduğu yazmıyordu (kullanıcının gösterdiği yer:
+İşârâtü'l-İ'câz, Bakara 7, "خَتَمَ ile غِشَاوَةٌ arasında ne fark vardır"). 1.931 cümlede birden çok parça var.
+- Düzen (kullanıcı onayladı): satır ibareyle başlar ("خَتَمَ : Mühürledi."), aynı adresin birden çok ibaresi varsa adres ve "nâşirin meali" sonda
+  bir kez yazılır, ayrı adresler kendi satırındadır. Uzun ibarenin ilk kelimeleri gösterilir. Cümlenin tamamı o Arapçaysa eski biçim kalır.
+- Satırları sunucu kurar (`sohbet._ref_rows`), web `refHtml` ile çizer, uygulamanın API'si aynı satırı düz yazı olarak verir (`ref_line`). Uygulama
+  telefonda denenmedi.
+- Kaynağın iç işaretleri ("REF-TODO", "REF-BSN") panelde adres diye görünüyordu, artık görünmez. Veri ve eklentilerin araçları değişmedi.
+- Elenen yollar: metne numara koymak (müellifin metnine bizim işaretimiz girer, cevabın [1]'iyle karışır), dokununca açılan meal (gizli kalır).
 
 **S41 Konuşmanın adını model koyar** (2027-01-01, yayında `3666434`, kullanıcının isteği, 10 Ocak kuralının sekizinci istisnası). Ad ilk sorunun en çok
 80 karakterlik başıydı (S13.1), uzun soruda listede yarım cümle duruyordu. İşleyişi ve istemi `sohbet.py` `NAME_SYSTEM` başında.
