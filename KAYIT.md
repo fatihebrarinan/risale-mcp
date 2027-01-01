@@ -10,7 +10,7 @@ gelir. Gündemden çıkan yön kararları "Yönün eski kararları"nda, fikirler
 Biten her iş aynı değişiklikte buraya tek satır iner, en yeni üstte; ayrıntısı aşağıda ("Kimlikli işler")
 ya da belgesindedir. 2026-12-14'e kadar `PLANLAR.md`'nin "Biten" bölümüydü (kullanıcının kararı).
 
-- S39 Sohbette yeni sorulan soru ekranın en üstüne gelir, önceki konuşma yukarıda kalır (2027-01-01).
+- S39 Sohbette yeni sorulan soru ekranın en üstüne gelir, önceki konuşma yukarıda kalır (2027-01-01, yayında `11dbec1`).
 - S38 Yeni konuşmada "Rastgele bir yer aç" ve "Örnek soru sor", yavaş dönen simge (2026-12-31, yayında `8cf71ba`). Telefon uygulamasında yok.
 - S37 Okurken kullanım öne: ana sayfa, sohbet, giriş, Hakkında ve paylaşım kartlarının yazıları sadeleşti (2026-12-31, yayında
   `b1a1fe3`). Uygulamadaki iki yazı sonraki sürümle gelir.
@@ -6961,7 +6961,7 @@ kitapların dediğini gösterip müftüye yönlendirmesi yerinde. Hatırlanan me
     `data/interim/b20/gece-20261207/kararlar.md` › K1.1 (öneri: kural yığılmasın, gerekirse hadis ve akideyi birlikte
     kapsayan tek cümle).
 
-**S39 Yeni soru ekranın en üstünde** (2027-01-01, kullanıcının günlük okumasından, 10 Ocak kuralının altıncı istisnası). İkinci ve
+**S39 Yeni soru ekranın en üstünde** (2027-01-01, yayında `11dbec1`, kullanıcının günlük okumasından, 10 Ocak kuralının altıncı istisnası). İkinci ve
 sonraki sorular ekranın altında kalıyor, okuyucu cevabı görmek için aşağı kaydırıyordu: sayfa soruyu üste getirmek istiyordu ama altında
 kaydıracak yer yoktu. Şimdi son sorulan tur en az akışın boyu kadardır (`sohbet.css` `.tur.yeni`, `cqh`), soru üstte durur, cevap altında
 akar, önceki konuşma yukarı kaydırınca görünür. Telefon uygulamasında zaten böyleydi.
