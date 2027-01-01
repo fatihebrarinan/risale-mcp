@@ -2842,7 +2842,7 @@ async function ask(question, resume = null, place = null) {
         if (!owner.id) {
           owner.id = data.conversation;
           const at = placeParts(turn.q);
-          owner.title = owner.title || (at ? at.address.replace(/ \([^()]*\)$/, "") : turn.q).replace(/\s+/g, " ").slice(0, 80);
+          owner.title = data.title || owner.title || (at ? at.address.replace(/ \([^()]*\)$/, "") : turn.q).replace(/\s+/g, " ").slice(0, 80);
         }
       } else {
         turn.a = data.raw;               // geçici konuşma: sonraki soruda geçmiş olarak gider

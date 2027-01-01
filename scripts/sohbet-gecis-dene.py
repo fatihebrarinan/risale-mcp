@@ -39,6 +39,11 @@ async def slow(history, question, tally=None, mode=None, libraries=(), *rest):
                    "steps": ["Aranıyor"], "reads": [], "usage": {"cost": 0, "tools": 0, "rounds": 1}, "model": "deneme"}
 
 
+async def named(question, answer, tally=None):
+    """S41: modelin koyduğu ad; öbür sorularda gelmez, ad sorudan olur."""
+    return "Modelin koyduğu ad" if question.startswith("Yedinci") else None
+
+
 def serve(folder: Path):
     import uvicorn
     from risale_mcp import sohbet
@@ -50,7 +55,7 @@ def serve(folder: Path):
         code, _ = store.new_code(mail, 10)
         store.redeem(mail, code, "uzun-bir-parola")
     chat = sohbet.Chat(Library(PROFILES["genel"].db, PROFILES["genel"].vectors), None, config)
-    chat.ask = slow
+    chat.ask, chat.name = slow, named
     convs = sohbet.Conversations(store)
     done = {"raw": "", "markdown": "Eski cevap.", "sources": [], "libraries": [], "mode": "serbest"}
     for mail in MAILS:
@@ -184,6 +189,8 @@ async def run() -> int:
                 await ask("Yedinci soru")
                 await idle()
                 check("sonra yeni soru sorulur", "Yedinci soru: parça 12." in await text())
+                await page.wait_for_selector(item("Modelin koyduğu ad"), state="attached")
+                check("adı model koyar", await page.inner_text("#baslik") == "Modelin koyduğu ad")
             else:
                 await ask("Misafir sorusu")
                 check("geçici konuşmada Yeni kapalı", await page.is_disabled("#yeni"))

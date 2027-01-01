@@ -10,6 +10,7 @@ gelir. Gündemden çıkan yön kararları "Yönün eski kararları"nda, fikirler
 Biten her iş aynı değişiklikte buraya tek satır iner, en yeni üstte; ayrıntısı aşağıda ("Kimlikli işler")
 ya da belgesindedir. 2026-12-14'e kadar `PLANLAR.md`'nin "Biten" bölümüydü (kullanıcının kararı).
 
+- S41 Konuşmanın adını sorunun başı yerine model koyar (2027-01-01, yayın bekliyor).
 - S40 Cevap yazılırken başka konuşmaya geçilebilir, cevap sürer (2027-01-01, yayın bekliyor).
 - S39 Sohbette yeni sorulan soru ekranın en üstüne gelir, önceki konuşma yukarıda kalır (2027-01-01, yayında `11dbec1`).
 - S38 Yeni konuşmada "Rastgele bir yer aç" ve "Örnek soru sor", yavaş dönen simge (2026-12-31, yayında `8cf71ba`). Telefon uygulamasında yok.
@@ -6962,6 +6963,15 @@ kitapların dediğini gösterip müftüye yönlendirmesi yerinde. Hatırlanan me
     `data/interim/b20/gece-20261207/kararlar.md` › K1.1 (öneri: kural yığılmasın, gerekirse hadis ve akideyi birlikte
     kapsayan tek cümle).
 
+**S41 Konuşmanın adını model koyar** (2027-01-01, yayın bekliyor, kullanıcının isteği, 10 Ocak kuralının sekizinci istisnası). Ad ilk sorunun en çok
+80 karakterlik başıydı (S13.1), uzun soruda listede yarım cümle duruyordu. İşleyişi ve istemi `sohbet.py` `NAME_SYSTEM` başında.
+- Yeni konuşmanın cevabı yazılırken ayrı, küçük bir istek gider: ilk soru ve cevabın ilk 600 karakteri. Cevabın talimatı değişmedi. Ad cevap
+  bitince hazırdır, 2 saniyede gelmezse ad eskisi gibi sorudandır. Ad konuyu söyler, hüküm vermez.
+- Paylaşılan sayfanın başlığı soru kalır (kullanıcının kararı), rastgele yerin adı adresidir (S38). Eski konuşmalara dokunulmadı.
+- Ölçüm (kullanıcının isteği, deneme setinden 3 soru): bugünkü model (`or-flash`) ad başına 0,00006 $, Gemini Helium 0,0019 $ (düşünmesi
+  kapatılamıyor). Aynı üç sorunun cevabı ortalama 0,0038 $. Bugünkü model seçildi: soru yeni bir sağlayıcıya gitmez. Değiştirmek için `SOHBET_AD_MODEL`.
+- Hazır cevabı olan 10 deneme sorusunda 10 ad da kısa ve hükümsüzdü. Gizlilik sayfalarına (tr, en) bir paragraf eklendi.
+
 **S40 Cevap yazılırken başka konuşmaya geçiş** (2027-01-01, yayın bekliyor, kullanıcının günlük okumasından, 10 Ocak kuralının yedinci istisnası).
 Cevap yazılırken öbür konuşmalar, "Yeni konuşma" ve örnek konuşma açılmıyordu. Kilit sol panelin ilk sürümündendi (`6ce4a22`, S13.1), kullanıcının
 bir kararı değildi. B13'ten beri cevap sunucuda sayfadan bağımsız yazıldığı için gereği de yoktu.
@@ -6973,7 +6983,7 @@ bir kararı değildi. B13'ten beri cevap sunucuda sayfadan bağımsız yazıldı
   adresi de o sorunun kullanım satırında kalıyordu. Artık silme süren cevabı durdurur (`forget`), hak düşmez, adres satıra yazılmaz
   (`test_deleting_stops_the_running_answer`, eski kodda 5 durumun 4'ü düşüyor). Eski satırlara dokunulmadı, 90 günde kendiliğinden silinirler.
 - Denendi: `scripts/sohbet-gecis-dene.py` (gerçek sunucu, sahte model cevabı, geçici veritabanı) hesaplı ve hesapsız, geniş ekranda ve telefon
-  genişliğinde 56 denetimde 0 hata. S39'un denemesi de geçti. Yalnız Chromium'da denendi. Telefon uygulamasına bakılmadı.
+  genişliğinde 58 denetimde 0 hata. S39'un denemesi de geçti. Yalnız Chromium'da denendi. Telefon uygulamasına bakılmadı.
 
 **S39 Yeni soru ekranın en üstünde** (2027-01-01, yayında `11dbec1`, kullanıcının günlük okumasından, 10 Ocak kuralının altıncı istisnası). İkinci ve
 sonraki sorular ekranın altında kalıyor, okuyucu cevabı görmek için aşağı kaydırıyordu: sayfa soruyu üste getirmek istiyordu ama altında

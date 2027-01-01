@@ -641,6 +641,69 @@ def test_title_of():
     assert title.endswith("…") and len(title) <= sohbet.MAX_TITLE + 1 and not title[:-1].endswith(" ")
 
 
+def test_clean_name():
+    assert sohbet.clean_name('  "80 km yolda  namaz."\n') == "80 km yolda namaz"
+    assert sohbet.clean_name("**Râzî'de Bakara 30** [[a/c001]]") == "Râzî'de Bakara 30"
+    assert sohbet.clean_name('İşârâtü\'l-İ\'câz\'da "emir"') == 'İşârâtü\'l-İ\'câz\'da "emir"'
+    for bad in ("", "?", "ad\nbir satır daha", "kelime " * 20):
+        assert sohbet.clean_name(bad) is None
+
+
+@needs_db
+def test_model_names_new_conversation(library, tmp_path, monkeypatch):
+    """S41: yeni saklanan konuşmanın adını model koyar; ad gelmezse ilk sorudan; ikinci soruda, saklanmayan konuşmada ve
+    rastgele yerde istek gitmez; maliyeti sorunun kullanım satırına eklenir."""
+    from starlette.testclient import TestClient
+    from risale_mcp.sohbet_hesap import Config, LogMailer, Store
+    monkeypatch.setattr(sohbet, "NAME_WAIT", 0.2)
+    store = Store(tmp_path / "s.db")
+    code, _ = store.new_code("a@b.co", 10)
+    store.redeem("a@b.co", code, "uzun-bir-parola")
+    asked, names = [], []
+
+    async def create(**params):
+        asked.append(params)
+        answer = names.pop(0)
+        if isinstance(answer, Exception):
+            raise answer
+        if answer is None:
+            await asyncio.sleep(30)                          # gelmeyen ad cevabı bekletmez
+        return reply(text_block(answer))
+    client = FakeClient([reply(text_block(f"Cevap {i} [[sozler/1/c001]].")) for i in range(7)])
+    client.create = create
+    app = sohbet.build(sohbet.Chat(library, client, Config()), store, LogMailer(tmp_path / "e.log"), Config())
+    with TestClient(app, base_url="https://testserver") as web:
+        web.cookies.set("sohbet_oturum", store.open_session("a@b.co"))
+
+        def ask(question, **body):
+            text = web.post("/sohbet/api/sor", json={"question": question, **body}).text
+            assert "event: done" in text
+            return text
+        listing = lambda: web.get("/sohbet/api/konusmalar").json()["conversations"]      # noqa: E731
+        names[:] = ['"Yolculukta namaz."']
+        assert '"title": "Yolculukta namaz"' in ask("80 km uzağa gidiyorum, kısaltayım mı?")
+        sent = asked[0]
+        assert sent["model"] == sohbet.split_model(sohbet.Settings().model)[0] and sent["thinking"] == {"type": "disabled"}
+        assert "80 km uzağa" in sent["messages"][0]["content"] and "[[" not in sent["messages"][0]["content"]
+        one = listing()[0]
+        assert one["title"] == "Yolculukta namaz"
+        costs = [r["cost"] for r in store._run("SELECT cost FROM usage")]
+        ask("Peki 90?", conversation=one["id"])                                          # ikinci soru
+        costs += [r["cost"] for r in store._run("SELECT cost FROM usage ORDER BY ts DESC LIMIT 1")]
+        assert len(asked) == 1 and costs[0] > costs[1]
+        ask("Bir yer metni.\n\n— Sözler › Birinci Söz (Risale-i Nur)\n\nBu yer ne anlatıyor?")
+        assert len(asked) == 1 and listing()[0]["title"] == "Sözler › Birinci Söz"
+        names[:] = [RuntimeError("yok")]
+        ask("Hata olan soru?")
+        assert listing()[0]["title"] == "Hata olan soru?"
+        names[:] = [None]
+        ask("Adı gelmeyen soru?")
+        assert listing()[0]["title"] == "Adı gelmeyen soru?"
+        web.post("/sohbet/api/ayarlar", json={"keep": False})
+        ask("Saklanmayan?")
+        assert len(asked) == 3 and len(listing()) == 4
+
+
 @needs_db
 def test_conversations_stored(library, tmp_path):
     """S13.1: konuşma hesapta saklanır; geçmiş sunucudan okunur; başkasının konuşması görünmez; silme ve ayar."""
