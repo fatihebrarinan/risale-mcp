@@ -307,13 +307,18 @@ scopeList.addEventListener("keydown", (ev) => {
 document.addEventListener("click", (ev) => { if (!$("kutuphaneler").contains(ev.target)) closeScopes(); });
 let cur = { id: null, title: "", turns: [] };    // açık konuşma; turda q, markdown, sources, corrected, feedback, n, a
 let busy = false;
+// S40: cevap yazılırken başka konuşma açılabilir (cevap sunucuda sürer, sayfa onu kutusuna yazmaya devam eder). `live`
+// süren sorudur: owner (konuşması), turn, box (ekrandaki turu), redraw, kept (hesapta saklanacak mı), finished, failed.
+// Cevap biterken konuşması açıksa silinir, değilse okuyucu konuşmaya dönene kadar durur (`showLive`, `renderLive`).
+// Hesap başına tek cevap yazılır (sunucunun kuralı): yeni soru yine cevabın bitmesini bekler.
+let live = null;
 
 function loadLocal() {
   try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch { return []; }
 }
-function saveLocal() {
-  if (cur.id) return;                  // saklanan konuşma sunucuda
-  try { localStorage.setItem(KEY, JSON.stringify(cur.turns)); } catch { /* dolu ya da kapalı: konuşma yalnız sayfada */ }
+function saveLocal(conversation = cur) {
+  if (conversation.id) return;         // saklanan konuşma sunucuda
+  try { localStorage.setItem(KEY, JSON.stringify(conversation.turns)); } catch { /* dolu ya da kapalı: konuşma yalnız sayfada */ }
 }
 
 // S26 (1): kişisiz olay sayacı (`sayac.EVENTS`): yalnız olayın adı gider, sunucu gün başına sayar
@@ -1118,7 +1123,7 @@ async function randomPlace(note) {
     track("rastgele-yer");
     ask(place.question, null, place.id);
   } catch (e) { note.textContent = e.message; }
-  finally { for (const b of buttons) b.disabled = false; }
+  finally { for (const b of buttons) b.disabled = busy; }
 }
 
 // S38: sorunun üç parçası (metin, adres, soru), `rastgele.compose`un biçiminden
@@ -1661,11 +1666,51 @@ function renderAll() {
   numberSources();
   els.list.innerHTML = "";
   cur.turns.forEach((t, i) => { const box = renderTurn(t); box._index = i; els.list.append(box); });
-  els.empty.hidden = cur.turns.length > 0;
+  const here = live && live.owner === cur ? live : null;
+  const waiting = !!here && !cur.turns.includes(here.turn);     // süren ya da hata veren cevap: kutusu olduğu gibi durur
+  if (waiting) els.list.append(here.box);
+  els.empty.hidden = cur.turns.length > 0 || waiting;
+  if (here && here.finished) live = null;                       // okuyucu cevaba döndü
   renderSide();
   renderTitle();
   renderHistory();
   renderLibraries();
+  renderLive();
+  if (waiting && !here.finished) here.redraw();                 // uzaktayken gelen kaynakların numaraları
+}
+
+// S40: başka konuşmadayken soru kutusunun üstünde süren cevabın durumu ve ona dönüş; yeni soru düğmelerinin kilidi
+function renderLive() {
+  els.send.disabled = busy;
+  for (const b of document.querySelectorAll("#baslat button, .baska-yer")) b.disabled = busy;
+  els.fresh.disabled = busy && !live?.kept;                     // geçici konuşmada "Yeni" süren cevabı silerdi
+  const away = !!live && live.owner !== cur;
+  $("suren").hidden = !away;
+  if (!away) return;
+  $("suren-yazi").textContent = !live.finished
+    ? L("Önceki sorunuzun cevabı yazılıyor. Bitince yeni soru sorabilirsiniz.", "The answer to your previous question is being written. You can ask again when it is finished.")
+    : live.failed ? L("Önceki sorunuzun cevabı alınamadı.", "The answer to your previous question could not be received.")
+      : L("Önceki sorunuzun cevabı hazır.", "The answer to your previous question is ready.");
+}
+$("suren-don").addEventListener("click", () => showLive());
+
+function showLive({ push = true } = {}) {
+  if (!live) return;
+  if (!docked.left.matches) closeDrawers();
+  if (live.owner === cur) return;
+  cur = live.owner;
+  const kept = cur.id && state.conversations.find((c) => c.id === cur.id);
+  if (kept) cur.title = kept.title;                             // uzaktayken adı değişmiş olabilir
+  showOpened(push);
+}
+
+function showOpened(push) {                                     // açılan konuşma: adres, liste, son tur ekranda
+  if (!cur.id) setHash(null);
+  else if (push && location.hash !== `#k/${cur.id}`) history.pushState(null, "", `#k/${cur.id}`);
+  showList();
+  renderAll();
+  const last = els.list.lastElementChild;
+  if (last) last.scrollIntoView({ block: "start" });
 }
 
 function setHash(id) {
@@ -1674,7 +1719,7 @@ function setHash(id) {
 }
 
 function newConversation() {
-  if (busy) return;
+  if (busy && !live?.kept) return;
   cur = { id: null, title: "", turns: [] };
   if (!state.keep) saveLocal();                          // geçici konuşmada "Yeni" eskisini siler
   setHash(null);
@@ -1686,15 +1731,20 @@ function newConversation() {
 }
 
 async function openConversation(id, { push = true } = {}) {
-  if (busy || !id) return;
+  if (!id) return;
+  if (live && live.owner.id === id) { showLive({ push }); return; }
   if (!docked.left.matches) closeDrawers();
   if (cur.id === id && !cur.example) return;
+  const mine = cur = { id, title: "", turns: [] };     // yüklenirken başka konuşma açılırsa bu yanıt çizilmez
   els.list.innerHTML = `<p class="yukleniyor">${L("Konuşma açılıyor…", "Opening the conversation…")}</p>`;
   els.empty.hidden = true;
+  renderLive();
   try {
     const data = await api(`konusma?id=${encodeURIComponent(id)}`);
-    cur = { id: data.id, title: data.title, turns: data.turns };
+    if (cur !== mine) return;
+    Object.assign(mine, { title: data.title, turns: data.turns });
   } catch (e) {
+    if (cur !== mine) return;
     cur = { id: null, title: "", turns: [] };
     renderAll();
     els.list.innerHTML = `<p class="hata">${esc(e.message)}</p>`;
@@ -1702,17 +1752,14 @@ async function openConversation(id, { push = true } = {}) {
     setHash(null);
     return;
   }
-  if (push && location.hash !== `#k/${id}`) history.pushState(null, "", `#k/${id}`);
-  showList();
-  renderAll();
-  const last = els.list.lastElementChild;
-  if (last) last.scrollIntoView({ block: "start" });
+  showOpened(push);
 }
 
 window.addEventListener("popstate", () => {
   const m = location.hash.match(/^#k\/([\w-]+)$/);
   if (m) openConversation(m[1], { push: false });
   else if (location.hash === "#ornek") openExample({ push: false });
+  else if (live && !live.owner.id) showLive();          // henüz adresi olmayan, cevabı yazılan konuşma
   else if (cur.id || cur.example) newConversation();
 });
 
@@ -1746,8 +1793,20 @@ function renderHistory() {
     els.history.append(el("p", "small bilgi", L("Saklama kapalı: yeni konuşmalar yalnız bu tarayıcıda durur. "
       + "Ayarlardan açabilirsiniz.", "Keeping is off: new conversations stay only in this browser. You can turn it on in Settings.")));
   }
+  if (live && !live.owner.id) {                         // S40: cevabı yazılan yeni konuşma henüz listede yok
+    const at = placeParts(live.turn.q);
+    const ul = el("ul"), li = el("li", live.owner === cur ? "secili" : "");
+    const open = el("button", "ac");
+    open.type = "button";
+    open.append(liveTag(), ` ${at ? at.address : live.turn.q}`);
+    if (live.owner === cur) open.setAttribute("aria-current", "page");
+    open.addEventListener("click", () => showLive());
+    li.append(open);
+    ul.append(li);
+    els.history.append(ul);
+  }
   if (!state.conversations.length) {
-    if (state.keep) els.history.append(el("p", "small bilgi", L("Konuşmalarınız burada listelenir.", "Your conversations are listed here.")));
+    if (state.keep && !live) els.history.append(el("p", "small bilgi", L("Konuşmalarınız burada listelenir.", "Your conversations are listed here.")));
     return;
   }
   let group = null, ul = null;
@@ -1766,11 +1825,15 @@ function renderHistory() {
 const PEN = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M13.5 3.5l3 3L7 16H4v-3z"/></svg>';
 const BIN = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 6h12M8 6V4h4v2M6 6l1 10h6l1-10"/></svg>';
 
+const liveTag = () => el("span", "ornek-etiket", !live.finished ? L("Yazılıyor", "Writing")
+  : live.failed ? L("Alınamadı", "Failed") : L("Cevap hazır", "Answer ready"));
+
 function historyItem(c) {
   const li = el("li", c.id === cur.id ? "secili" : "");
   const open = el("button", "ac");
   open.type = "button";
-  open.textContent = c.title;
+  const mine = live && live.owner.id === c.id;
+  if (mine) open.append(liveTag(), ` ${c.title}`); else open.textContent = c.title;
   open.title = c.title;
   if (c.id === cur.id) open.setAttribute("aria-current", "page");
   open.addEventListener("click", () => openConversation(c.id));
@@ -1779,6 +1842,7 @@ function historyItem(c) {
   pen.title = L("Adını değiştir", "Rename");
   const bin = el("button", "ikon", BIN); bin.type = "button"; bin.setAttribute("aria-label", L(`Sil: ${c.title}`, `Delete: ${c.title}`));
   bin.title = L("Sil", "Delete");
+  bin.disabled = !!mine && !live.finished;               // cevabı yazılan konuşma bitmeden silinmez
   tools.append(pen, bin);
   li.append(open, tools);
 
@@ -1823,6 +1887,7 @@ function historyItem(c) {
       try {
         await api("konusma/sil", { id: c.id });
         state.conversations = state.conversations.filter((x) => x.id !== c.id);
+        if (live && live.finished && live.owner.id === c.id) { live = null; renderLive(); }
         if (cur.id === c.id) newConversation(); else renderHistory();
       } catch (e) {
         ask.replaceChildren(el("span", "hata", esc(e.message)));
@@ -1963,7 +2028,8 @@ els.wipeYes.addEventListener("click", async () => {
     state.conversations = [];
     try { localStorage.removeItem(KEY); } catch { /* yok */ }
     els.wipeAsk.hidden = true; els.wipe.hidden = false;
-    if (!busy) { cur = { id: null, title: "", turns: [] }; newConversation(); }
+    if (busy) { showLive(); renderHistory(); }
+    else { live = null; cur = { id: null, title: "", turns: [] }; newConversation(); }
     els.settingsError.hidden = true;
     els.settings.close();
   } catch (e) {
@@ -2640,9 +2706,8 @@ window.addEventListener("pagehide", () => { if (busy) track("yarida-kapatma"); }
 
 function setBusy(on) {
   busy = on;
-  els.send.disabled = on;
-  els.fresh.disabled = on;
   tourButton.disabled = on;
+  renderLive();
 }
 
 // B13: cevap sunucuda sayfadan bağımsız sürer. Bağlantı koparsa sayfa kaldığı olaydan yeniden bağlanır
@@ -2665,7 +2730,6 @@ const LONG_AWAY = 20000;                 // bu kadar arkada kalan sayfanın bağ
 async function ask(question, resume = null, place = null) {
   if (busy || !question.trim()) return;
   toggleOptions(false);
-  setBusy(true);
   els.empty.hidden = true;
   const owner = cur;                     // cevap bu konuşmaya yazılır
   const turn = resume ? { q: question.trim(), mode: resume.mode || "serbest", libraries: resume.libraries || [] }
@@ -2675,6 +2739,10 @@ async function ask(question, resume = null, place = null) {
   const box = renderTurn(turn);
   box.classList.add("yeni");             // S39: soru en üste gelebilsin diye tur en az ekran boyu kadardır
   els.list.append(box);
+  const mine = live = { owner, turn, box, kept: !!owner.id || state.keep, finished: false, failed: true,
+    redraw: () => { provDirty = prov.length > 0; paint(); } };
+  setBusy(true);
+  renderHistory();
   const answer = box.querySelector(".cevap");
   const status = el("div", "durum", resume ? L("Cevap alınıyor…", "Receiving the answer…") : L("Soru gönderiliyor…", "Sending the question…"));
   const steps = [];                      // biten araç adımları
@@ -2785,8 +2853,9 @@ async function ask(question, resume = null, place = null) {
       renderLibraries();
       if (typeof data.remaining === "number") { state.remaining = data.remaining; state.questions = data.questions; }
       renderQuota();
-      if (owner !== cur) return;          // başka konuşma açıldıysa sayfaya çizilmez (busy iken açılamaz)
-      saveLocal();
+      mine.failed = false;
+      saveLocal(owner);
+      if (owner !== cur) { if (owner.id) refreshHistory(); return; }   // S40: başka konuşma açık, dönünce çizilir
       numberSources();
       const fresh = renderTurn(turn);
       fresh._index = owner.turns.length - 1;
@@ -2878,8 +2947,11 @@ async function ask(question, resume = null, place = null) {
   } finally {
     document.removeEventListener("visibilitychange", away);
     if (arrived) gotAnswer(job);
+    mine.finished = true;
+    if (owner === cur) live = null;
     setBusy(false);
-    focusInput();
+    renderHistory();
+    if (owner === cur) focusInput();
   }
 }
 
@@ -2936,7 +3008,7 @@ const EXAMPLE_TITLE = document.body.dataset.ornekBaslik || (GENEL ? "Kişi iman�
 const EXAMPLE_FILE = (GENEL ? "ornek-konusma-genel" : "ornek-konusma") + (EN ? "-en" : "") + ".json";
 let exampleData = null;
 async function openExample({ push = true } = {}) {
-  if (busy || !HAS_EXAMPLE) return;
+  if (!HAS_EXAMPLE) return;
   if (!docked.left.matches) closeDrawers();
   try {
     if (!exampleData) {

@@ -112,6 +112,9 @@
       <!-- S28.8: tek parça soru kutusu; seçenekler (uzunluk, kütüphaneler) ve gönder düğmesi kutunun içinde.
            Telefonda seçenekler tek düğmenin ardında (sohbet.js `renderOptionsLabel`). -->
       <div id="alt-kutu"><form id="soru-formu" class="soru-kutu" autocomplete="off">
+        <!-- S40: başka konuşmaya geçilince süren cevabın durumu (sohbet.js `renderLive`) -->
+        <p id="suren" class="suren" role="status" hidden><span id="suren-yazi"></span>
+          <button type="button" id="suren-don">⟦Cevaba dön|Go to the answer⟧</button></p>
         <textarea id="soru" rows="1" maxlength="2000" ⟦placeholder="Dilediğiniz yerden sorun"|placeholder="Ask from anywhere you like"⟧ ⟦aria-label="Soru"|aria-label="Question"⟧></textarea>
         <div class="kutu-alt">
           <button type="button" id="secenek-ac" class="secenek-ac" aria-expanded="false" aria-controls="secenekler"

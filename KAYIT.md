@@ -10,6 +10,7 @@ gelir. Gündemden çıkan yön kararları "Yönün eski kararları"nda, fikirler
 Biten her iş aynı değişiklikte buraya tek satır iner, en yeni üstte; ayrıntısı aşağıda ("Kimlikli işler")
 ya da belgesindedir. 2026-12-14'e kadar `PLANLAR.md`'nin "Biten" bölümüydü (kullanıcının kararı).
 
+- S40 Cevap yazılırken başka konuşmaya geçilebilir, cevap sürer (2027-01-01, yayın bekliyor).
 - S39 Sohbette yeni sorulan soru ekranın en üstüne gelir, önceki konuşma yukarıda kalır (2027-01-01, yayında `11dbec1`).
 - S38 Yeni konuşmada "Rastgele bir yer aç" ve "Örnek soru sor", yavaş dönen simge (2026-12-31, yayında `8cf71ba`). Telefon uygulamasında yok.
 - S37 Okurken kullanım öne: ana sayfa, sohbet, giriş, Hakkında ve paylaşım kartlarının yazıları sadeleşti (2026-12-31, yayında
@@ -6960,6 +6961,16 @@ kitapların dediğini gösterip müftüye yönlendirmesi yerinde. Hatırlanan me
     mü?" → "Hayır") cevaba hüküm kelimesiyle başladı, fıkıhta (FK07) başlamadı, müftüye yönlendirdi. Kanıt ve öneri
     `data/interim/b20/gece-20261207/kararlar.md` › K1.1 (öneri: kural yığılmasın, gerekirse hadis ve akideyi birlikte
     kapsayan tek cümle).
+
+**S40 Cevap yazılırken başka konuşmaya geçiş** (2027-01-01, yayın bekliyor, kullanıcının günlük okumasından, 10 Ocak kuralının yedinci istisnası).
+Cevap yazılırken öbür konuşmalar, "Yeni konuşma" ve örnek konuşma açılmıyordu. Kilit sol panelin ilk sürümündendi (`6ce4a22`, S13.1), kullanıcının
+bir kararı değildi. B13'ten beri cevap sunucuda sayfadan bağımsız yazıldığı için gereği de yoktu.
+- Cevap sürerken her konuşma açılır, cevap kendi kutusuna yazılmaya devam eder (`sohbet.js` `live`). Listede "Yazılıyor", "Cevap hazır" ya da
+  "Alınamadı" etiketi, soru kutusunun üstünde aynı bilgi ve "Cevaba dön" düğmesi durur. Tarayıcının geri ve ileri düğmeleri de çalışır.
+- Yeni soru yine cevabın bitmesini bekler: sunucu hesap başına tek cevap yazar. Hesapsız ya da saklamayan okuyucuda cevap sürerken "Yeni
+  konuşma" kapalı kalır, çünkü o düğme geçici konuşmayı siler. Cevabı yazılan konuşma bitmeden silinmez.
+- Denendi: `scripts/sohbet-gecis-dene.py` (gerçek sunucu, sahte model cevabı, geçici veritabanı) hesaplı ve hesapsız, geniş ekranda ve telefon
+  genişliğinde 50 denetimde 0 hata. S39'un denemesi de geçti. Yalnız Chromium'da denendi. Telefon uygulamasına bakılmadı.
 
 **S39 Yeni soru ekranın en üstünde** (2027-01-01, yayında `11dbec1`, kullanıcının günlük okumasından, 10 Ocak kuralının altıncı istisnası). İkinci ve
 sonraki sorular ekranın altında kalıyor, okuyucu cevabı görmek için aşağı kaydırıyordu: sayfa soruyu üste getirmek istiyordu ama altında
