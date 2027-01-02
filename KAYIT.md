@@ -6964,7 +6964,7 @@ kitapların dediğini gösterip müftüye yönlendirmesi yerinde. Hatırlanan me
     `data/interim/b20/gece-20261207/kararlar.md` › K1.1 (öneri: kural yığılmasın, gerekirse hadis ve akideyi birlikte
     kapsayan tek cümle).
 
-**S43 Sohbette okunan yer modelin önünde** (2027-01-02, okunan yer yayında `7ae34fe`, masadaki metinler yayında değil; kullanıcının günlük okumasından, 10 Ocak kuralının
+**S43 Sohbette okunan yer modelin önünde** (2027-01-02, okunan yer yayında `7ae34fe`, masadaki metinler `d0c0c10`; kullanıcının günlük okumasından, 10 Ocak kuralının
 onuncu istisnası). Konuşma 10 soruda kesilince başladı. Sınır ilk sürümden kalmaydı (S12.3), maliyet konuşma uzadıkça artmıyordu, çünkü
 geçmişe araç sonuçları girmiyor. Aynı sebep modele yerini yeniden arattırıyordu: 31 Aralık'ın Sonnet konuşmasında İkinci Bir Mukaddime
 sekiz sorunun sekizinde baştan okunmuş, son Helium konuşmasında üç soruda 1–3 arama yapılmış.
@@ -6978,7 +6978,7 @@ sekiz sorunun sekizinde baştan okunmuş, son Helium konuşmasında üç soruda 
   Dökümler yalnız yerelde, `data/interim/s43/`.
 - **Masadaki metinler (S43.4):** kullanıcının 35 çok sorulu konuşmasında devam sorularında daha önce okunan yere dönüş: Risale 43/133, klasik
   7/40, hadis 4/47, tefsir 1/13. Son iki cevabın kaynak gösterdiği metinler kütüphanelerin okuma aracıyla alınıp sorunun önüne konur.
-  Geciken kütüphane 3 sn'de atlanır. **Ölçü** (Helium, aynı geçmiş, tek koşu, 26 ¢): bir hadis üstüne üç devam sorusu, çağrı 8 → 2, tutar
+  Geciken kütüphane 3 sn'de atlanır (sunucuda dört metnin gelmesi 0,4–0,6 sn). **Ölçü** (Helium, aynı geçmiş, tek koşu, 26 ¢): bir hadis üstüne üç devam sorusu, çağrı 8 → 2, tutar
   9,9 → 6,1 ¢, önbelleksiz hesapla 15,8 → 12,2 ¢. İşârât konuşmasının üç sorusu (S43 öncesi, yalnız okunan yer, ikisi birlikte): tutar
   8,7, 8,9, 6,8 ¢, önbelleksiz 23,6, 15,0, 15,3 ¢. Masanın yükü soru başına 1,7–2,5 bin token (≈0,3–0,4 ¢). Doğrulanamayan alıntı yok.
   Eksilen: derece sorusunda Keşfü'l-Hafâ'nın Kesîr b. Zeyd notu (model yeniden aramadı).

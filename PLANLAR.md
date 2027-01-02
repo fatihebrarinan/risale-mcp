@@ -101,7 +101,7 @@ itibaren modele hazır gider, yer konuşmanın kaydından bulunur, sayfada gör�
 - S43.1, S43.2 **Okunan yer yayında** (2027-01-02, `7ae34fe`), yalnız modelini seçebilen hesapta (`SOHBET_YER`, varsayılan `secen`).
   Soru sınırı 30 herkeste. Ölçümü `KAYIT.md` › S43.
 - S43.4 **Masadaki metinler** (kullanıcının sorusu: tek bir hadisi derinleştiren okuyucuda model hadisi yeniden okur): son iki cevabın
-  kaynak gösterdiği metinler, bütün kütüphanelerden, en çok 8 bin karakter. Kod ve deneme yapıldı, yayın kullanıcının onayını bekliyor.
+  kaynak gösterdiği metinler, bütün kütüphanelerden, en çok 8 bin karakter. Yayında (2027-01-02, `d0c0c10`), yine yalnız modelini seçebilen hesapta.
 - S43.3 **Herkese açma** (`herkes`): kullanıcı birkaç gün okuduktan sonra. Bakılacak: başka eserlere bağ kurması azaldı mı
   (denemelerde üç cevapta birer kaynak eksildi).
 
