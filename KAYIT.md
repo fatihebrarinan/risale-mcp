@@ -6971,8 +6971,8 @@ sekiz sorunun sekizinde baştan okunmuş, son Helium konuşmasında üç soruda 
 - **Kararlar (kullanıcının):** her okunan değil yalnız çalışılan bölüm taşınır (hepsini taşımak pahalı), sayfada satır gösterilmez, yer
   söylenmişse hemen, söylenmemişse iki cevap üst üste aynı yere dayanınca tutulur, Sonnet'e özel önbellek yok, Helium'da da işe yarar,
   ilerisi haritayla bilinir. "İlerisini kısaca an" talimatı ve sayılı başarı ölçütü istenmedi.
-- **Ölçü:** 9 soru, son Helium konuşması, her soru o günkü gerçek geçmişiyle, yeni düzen bir kez (0,29 $, eskisi 0,32 $). Yerini arayan
-  dört soruda araç çağrısı 2–4'ten 0'a, cevabın başlaması 7,7–13,8 sn'den 3,2–5,2 sn'ye indi. Bir soru yavaşladı (6 → 12 sn, çağrı
+- **Ölçü:** 9 soru, son Helium konuşması, her soru o günkü gerçek geçmişiyle, yeni düzen bir kez (0,29 $, eskisi 0,32 $). Aynı bölümü arayan ya da
+  yeniden okuyan dört soruda araç çağrısı 2–4'ten 0'a, cevabın başlaması 7,7–13,8 sn'den 3,2–5,2 sn'ye indi. Bir soru yavaşladı (6 → 12 sn, çağrı
   yok, daha uzun düşünme). Başka eserlere uzanan iki soruda araç sayısı 6 → 6 ve 6 → 5, kaynak gösterilen eser birer azaldı
   (Âlûsî, Yirmi Sekizinci Lem'a). Doğrulanamayan alıntı 0 → 0. Tek koşu, eski süreler sunucudan başka günün: küçük farklar hüküm değil.
   Dökümler yalnız yerelde, `data/interim/s43/`.
