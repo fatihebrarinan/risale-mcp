@@ -102,8 +102,27 @@ itibaren modele hazır gider, yer konuşmanın kaydından bulunur, sayfada gör�
   Soru sınırı 30 herkeste. Ölçümü `KAYIT.md` › S43.
 - S43.4 **Masadaki metinler** (kullanıcının sorusu: tek bir hadisi derinleştiren okuyucuda model hadisi yeniden okur): son iki cevabın
   kaynak gösterdiği metinler, bütün kütüphanelerden, en çok 8 bin karakter. Yayında (2027-01-02, `d0c0c10`), yine yalnız modelini seçebilen hesapta.
-- S43.3 **Herkese açma** (`herkes`): kullanıcı birkaç gün okuduktan sonra. Bakılacak: başka eserlere bağ kurması azaldı mı
-  (denemelerde üç cevapta birer kaynak eksildi).
+- **Ölçü bütün okuyuculardır** (kullanıcının kararı, 2027-01-02: "biz bunu herkese yapıyoruz, kimisi İhyâ okur, kimisi hadis okur,
+  kimisi Elmalılı okur, altyapıyı çok sağlam kuralım"). Kullanıcının kendi okuması ilk deneme ve hükümdür, kapsamın sınırı değildir.
+- S43.3 **Herkese açma** (`herkes`): kullanıcı birkaç gün okuyup memnun kalınca. Ondan önce okuyucuların modelinde (DeepSeek) ölçülür,
+  bugüne kadarki ölçüler yalnız Helium'dadır. Bakılacak: başka eserlere bağ kurması azaldı mı (denemelerde üç cevapta birer kaynak
+  eksildi). Azaldıysa modele verilen not düzeltilir, sonra açılır.
+- S43.5 **Okunan yer bütün kütüphanelerde** (kullanıcının fikri, 2027-01-02, Risale'deki hâlinden memnun kalırsa): tefsir, klasik eserler
+  ve hadis. Tasarım önerisi, kodlamadan önce kullanıcıyla kesinleşir:
+  - **Tek kural, kütüphaneye özel istisna yok.** Yer, cevabın bütün kütüphaneler içinde en çok dayandığı okunmuş bölümdür. Okuyucu yerini
+    söylediyse hemen, söylemediyse iki cevap üst üste. İşârât okurken gelen birkaç Razî alıntısı yeri değiştirmez, çünkü cevap yine en çok
+    İşârât'a dayanır. Aynı eserde ilerlemek hemen, başka esere ya da kütüphaneye geçmek söylenince ya da iki cevapta olur.
+  - **Her alanın birimi kendisinindir:** tefsirde âyet birimi ve haritada komşu âyetler, klasik eserlerde bölüm başlıkları, hadiste bab ve
+    haritada komşu bablar. Tek rivayeti derinleştirene masadaki metinler yeter, bir kitabı bab bab okuyana yetmez.
+  - **Uzun bölümler:** 3.000 kelimeyi aşanlar Razî ve Taberî'de %3–4, İhyâ'da %12, Elmalılı'da %15. Risale'deki gibi kaldığı yerin çevresi.
+    Elmalılı'da Arapçanın okunamadığı yerler işaretli kalır.
+  - **Metin kütüphanelerin var olan araçlarıyla alınır** (`read_section`, `get_outline`, hadiste `read_chapter`), MCP sunucuları ve
+    talimatları değişmez. Ağ gecikirse ya da kütüphane kapalıysa soru bugünkü gibi sürer. Uzunluklar ve harita sunucuda önbelleğe
+    alınabilir (metin değişmiyor), böylece her soruda yeniden istenmez.
+  - **Aynı yerde çalışır:** web, uygulama, hesapsız soru, İngilizce sayfa. Okuyucunun kapattığı kütüphanenin yeri tutulmaz.
+  - **Deneme okuyucu tiplerine göredir:** İhyâ okuyan, Elmalılı okuyan, Arapça tefsir okuyan, hadis babı okuyan, Risale okuyan ve hiçbir
+    yer okumayıp genel soru soran (onda yer tutulmamalı, maliyet artmamalı). DeepSeek ve Helium'da, eski ve yeni düzen aynı geçmişle:
+    maliyet (Arapçanınki ayrıca), süre, araç çağrısı, kaynak çeşitliliği, doğrulanamayan alıntı. Ücretli, tutarı başlamadan söylenir.
 
 **S30. Telefon uygulaması (Play Store)** (kullanıcının kararı, 2026-12-18: önce "Sonra"nın başına yazıldı, aynı gün
 A7'nin önüne alındı: kullanıcılar uygulamaya hemen alışmaya başlasın, kullanıcı sayısı artsın, arka planda Âyinedâr
