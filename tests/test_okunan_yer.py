@@ -124,3 +124,65 @@ def test_note_keeps_conversation_start_stable(library):
     two = one + [turn("sonra?", [f"{M2}/c002"])]
     a, b = (chat.messages(h, "soru", reading=okunan_yer.find(h, library)) for h in (one, two))
     assert a[:2] == b[:2]
+
+
+def test_cited_texts():
+    """S43.4: son iki cevabın kaynakları, en yenisi önce; iç içe ve bitişik aralıklar birleşir."""
+    history = [turn("bir", ["hadis:muslim/1"]), turn("iki", ["klasik:ihya/k21/1/p003", "klasik:ihya/k21/1/p004", "hadis:bukhari/69"]),
+               turn("üç", ["kuran:2:7", f"{M2}/yedincisi/c028..c031", "sozler/10/c005", "risale:sozler/10/c004..c006", B7])]
+    got = okunan_yer.cited(history, B7)
+    assert [(c.tool, c.ident) for c in got] == [
+        ("get_ayah", "kuran:2:7"), ("get_passage", "sozler/10/c004..c006"),
+        ("klasik_get_passage", "klasik:ihya/k21/1/p003..p004"), ("hadis_get_hadith", "hadis:bukhari/69")]
+    assert got[0].args == {"sura": "2", "ayah": 7} and got[2].args == {"id": "ihya/k21/1/p003..p004", "context": 0}
+    assert okunan_yer.covers(got[2], "klasik:ihya/k21/1/p004") and not okunan_yer.covers(got[2], "klasik:ihya/k21/1/p005")
+    assert okunan_yer.cited([]) == [] and okunan_yer.cited(None) == []
+    fitted = okunan_yer.fit([(got[0], "a" * 7000), (got[1], "b" * 2000), (got[3], "c" * 900)])
+    assert [i.ident for i, _ in fitted] == ["kuran:2:7", "hadis:bukhari/69"]
+    assert "note" not in okunan_yer.slim('{"id":"x","note":"n","text":"t","isnad":"i","matn":"m"}')
+
+
+class FakeLibraries:
+    """Öbür kütüphaneler: yalnız hadis açık; `slow` ise cevap gecikir."""
+    def __init__(self, slow=False):
+        self.calls, self.slow = [], slow
+
+    def available(self):
+        return ("hadis",)
+
+    def owner(self, name, chosen):
+        head, _, tool = name.partition("_")
+        return (head, tool) if head in chosen else None
+
+    async def tools(self, kutuphane):
+        return []
+
+    async def call(self, kutuphane, name, args):
+        self.calls.append((kutuphane, name, args))
+        if self.slow:
+            await asyncio.sleep(5)
+        return '{"id":"bukhari/69","isnad":"sened","matn":"metin","text":"sened metin","grades":["derece"]}', False
+
+    async def verify(self, kutuphane, items, lang="tr"):
+        return [{"n": n, "id": i["id"], "cite_as": "Buhârî, 69"} for n, i in enumerate(items, 1)]
+
+
+@needs_db
+def test_desk_reaches_the_model(library, monkeypatch):
+    history = [turn("Bu hadis nedir?", ["hadis:bukhari/69"])]
+
+    def run_it(**kw):
+        client, other = FakeClient([reply(text_block("Derecesi şudur [[hadis:bukhari/69]]."))]), FakeLibraries(kw.pop("slow", False))
+        chat = sohbet.Chat(library, client, libraries=other)
+        async def go():
+            return [e async for e in chat.ask(history, "Derecesi ne?", libraries=("hadis",), **kw)]
+        done = asyncio.run(go())[-1][1]
+        return client.calls[0]["messages"][-1]["content"], other, done
+    sent, other, done = run_it(study=True)
+    assert "hadis:bukhari/69: " in sent and "derece" in sent and '"text"' not in sent and sent.endswith("Derecesi ne?")
+    assert other.calls[0] == ("hadis", "get_hadith", {"id": "bukhari/69"})
+    assert "page_text(id=hadis:bukhari/69)" in done["reads"]
+    sent, other, done = run_it()                                   # kapalıyken bugünkü gibi
+    assert "the texts your last answers cited" not in sent and done["reads"] == []
+    monkeypatch.setattr(sohbet, "DESK_WAIT", 0.05)                 # geciken kütüphane soruyu bekletmez
+    assert "the texts your last answers cited" not in run_it(study=True, slow=True)[0]

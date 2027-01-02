@@ -37,7 +37,8 @@ Kullanıcının kararları (2026-11-25, `PLANLAR.md` S12): yalnız Risale, model
   (`MAX_TURNS`), soru ve geçmiş uzunluğu; kişi başına aynı anda tek soru. Günlük kota ve bütçe tavanı S12.4.
 - **Okunan yer** (S43, `okunan_yer.py`): okuyucunun üzerinde çalıştığı Risale bölümünün metni ve haritası ikinci
   sorudan itibaren modelin önündedir, model yerini yeniden aramaz. Kime açık olduğu `SOHBET_YER`: `secen` (varsayılan:
-  modelini seçebilen hesaplar), `herkes`, `kapali`. Sayfada görünmez, ayrıca veri saklanmaz.
+  modelini seçebilen hesaplar), `herkes`, `kapali`. Sayfada görünmez, ayrıca veri saklanmaz. Son iki cevabın kaynak
+  gösterdiği metinler de (S43.4, bütün kütüphaneler) sorunun önünde gider (`Chat._desk`).
 
 - **Kota ve bütçe** (`Limits`, S12.4): kişi günde 10 soru; servis günde 5 $, ayda 100 $, 2 $'da ntfy (konu sunucuda
   `data/sohbet-ntfy`). Model
@@ -138,6 +139,7 @@ FEEDBACK_PER_DAY = 50         # kişi başına
 USAGE_DAYS = 90               # kullanım satırlarının saklanma süresi (MCP'nin kullanım kaydıyla aynı; gizlilik politikası)
 FEEDBACK_DAYS = 365           # geri bildirimin saklanma süresi
 EXCLUDED_TOOLS = {"cite"}
+DESK_WAIT = 3.0               # S43.4: masadaki metin bu kadar sn içinde gelmezse soru onsuz sorulur
 STREAM_ATTEMPTS = 2           # akış ortasında kopan bağlantıda tur bir kez yeniden
 # Akışta okuma zaman aşımı: model düşünürken de sunucu ara ara ping gönderir; 60 sn sessizlik kopmuş bağlantıdır
 # (2026-11-25: askıda kalan bir bağlantı 6 dakika bekletti).
@@ -2668,7 +2670,8 @@ class Chat:
         return page_language(self.system + ("\n" + library_instructions(usable, missing) if chosen else ""))
 
     def messages(self, history: list[dict], question: str, short: bool = False, compact: bool = False,
-                 place: str | None = None, reading: "okunan_yer.Place | None" = None) -> list[dict]:
+                 place: str | None = None, reading: "okunan_yer.Place | None" = None,
+                 desk: str = "") -> list[dict]:
         question = (question or "").strip()
         if not question:
             raise Refusal(L("Soru boş.", "The question is empty."))
@@ -2696,12 +2699,39 @@ class Chat:
         if reading:   # S43: okunan yerin metni konuşmanın başında (önbellek tutsun), hatırlatması sorunun önünde
             out[0] = {"role": "user", "content": f"{reading.text}\n\n{out[0]['content']}"}
             question = f"[Page note, not the reader's words: {okunan_yer.reminder(reading)}]\n\n{question}"
+        if desk:      # S43.4: son cevapların kaynak gösterdiği metinler
+            question = f"{desk}\n\n{question}"
         if notes:     # S13.4 (c): model önceki cevaplarının neye dayandığını görsün (sayfa notu, sorunun önünde)
             question = ("[Page note, not the reader's words: the tools you called for your earlier answers.\n"
                         + "\n".join(notes) + "]\n\n" + question)
         if short:                 # S13.19.6: okuyucunun kısa cevap seçimi, sorunun önünde (sistem talimatı aynı kalır)
             question = f"{SHORT_NOTE_FREE if self.settings.free else SHORT_NOTE}\n\n" + question
         return out + [{"role": "user", "content": question}]
+
+    async def _desk(self, history: list[dict], reading, chosen: tuple[str, ...], closed: Closed,
+                    compact: bool) -> tuple[str, list]:
+        """S43.4: masadaki metinler (`okunan_yer.cited`): (modele giden not, [(metin, araç kaydı)]). Kütüphanenin okuma
+        aracıyla alınır; kapalı, ulaşılamayan ya da gecikenler atlanır, soru bekletilmez."""
+        from types import SimpleNamespace
+        from risale_mcp import sohbet_araclari
+        wanted = [c for c in okunan_yer.cited(history, reading.section if reading else None)
+                  if (head := c.ident.partition(":")[0]) not in ("tefsir", "hadis", "klasik") or head in chosen]
+
+        async def fetch(item):
+            try:
+                raw = await asyncio.wait_for(self._call_tool(SimpleNamespace(id="desk", name=item.tool, input=item.args),
+                                                             chosen, closed), DESK_WAIT)
+            except Exception:
+                return None
+            return None if raw.get("is_error") else (item, raw["content"])
+        found = [x for x in await asyncio.gather(*map(fetch, wanted)) if x]
+        results = {item.ident: result for item, result in found}
+        shown = okunan_yer.fit([(item, sohbet_araclari.for_model([(item.tool, okunan_yer.slim(result), False)], chosen)[0]
+                                 if compact else okunan_yer.slim(result)) for item, result in found])
+        if not shown:
+            return "", []
+        note = okunan_yer.DESK_NOTE.format(texts="\n".join(f"{item.ident}: {text}" for item, text in shown))
+        return note, [(item, (item.tool, item.args, results[item.ident], False)) for item, _ in shown]
 
     def client_for(self, model: str):
         if model not in self.clients:
@@ -2967,7 +2997,10 @@ class Chat:
             except Exception:                        # yer bulunamazsa soru bugünkü gibi sürer
                 import logging
                 logging.exception("sohbet: okunan yer hazırlanamadı")
-        messages = self.messages(history, question, split_model(tally.model)[1] == SHORT, compact, place, reading)
+        desk, on_desk = "", []
+        if history and (self.settings.place == "herkes" if study is None else study):                        # S43.4
+            desk, on_desk = await self._desk(history, reading, chosen, closed, compact)
+        messages = self.messages(history, question, split_model(tally.model)[1] == SHORT, compact, place, reading, desk)
         tools, missing = await self.tools(chosen, general, risale_off)
         system = self.system_for(chosen, missing, general, risale_off, groups)
         tally.libraries = chosen
@@ -2991,11 +3024,12 @@ class Chat:
             tally.model_text = text
             yield "status", {"text": L(*CHECKING)}
             began = time.monotonic()
-            calls = tally.calls + [reading.call] if reading else tally.calls       # S43: verilen metin okunmuş sayılır
+            # S43: verilen metin okunmuş sayılır
+            calls = tally.calls + ([reading.call] if reading else []) + [call for _, call in on_desk]
             checked = await asyncio.to_thread(check, self.checker, text, read_ids(calls),
-                                              foreign if chosen else None, foreign_seen_ids(tally.calls), question,
+                                              foreign if chosen else None, foreign_seen_ids(calls), question,
                                               foreign_tool if chosen else None, self.settings.light,
-                                              seen_texts(tally.calls) if chosen else None)
+                                              seen_texts(calls) if chosen else None)
             tally.check_seconds += time.monotonic() - began
             if (self.settings.model_fix and checked.problems and not corrected and tally.rounds < MAX_ROUNDS):
                 corrected = True
@@ -3005,7 +3039,10 @@ class Chat:
                 continue
             markdown, raw = checked.markdown, checked.raw
             used = reading and any(okunan_yer.inside(str(s.get("id") or ""), reading.section) for s in checked.sources)
-            if scope := scope_note(calls if used else tally.calls, checked.sources, history, self.library, self.checker):
+            cited = {str(s.get("id") or "") for s in checked.sources}
+            leaned = [(item, call) for item, call in on_desk if any(okunan_yer.covers(item, i) for i in cited)]
+            given = ([reading.call] if used else []) + [call for _, call in leaned]
+            if scope := scope_note(tally.calls + given, checked.sources, history, self.library, self.checker):
                 markdown += "\n\n" + scope                       # S13.14: yalnız sayfada, geçmişe girmez
             if "survey" in tally.pages or tally.survey_libraries:      # S34: ekler çağrılan araca bağlıdır
                 earlier = earlier_places(history)
@@ -3024,7 +3061,8 @@ class Chat:
                            **({"closed_groups": list(groups)} if groups else {}),
                            **({"lang": checked.lang} if checked.lang != "tr" else {}),     # K12.1
                            "problems": checked.counts["unverified"], "corrected": corrected, "checks": checked.counts,
-                           "steps": tally.steps, "reads": reads(tally.calls) + ([reading.line] if used else []),
+                           "steps": tally.steps, "reads": reads(tally.calls) + ([reading.line] if used else [])
+                           + [item.line for item, _ in leaned],
                            "usage": {"cost": round(tally.cost, 5), "tools": tally.tools, "rounds": tally.rounds},
                            "model": tally.model}
             return
@@ -3514,7 +3552,7 @@ def reads_note(n: int, calls, library=None) -> str:
 # yazmışım" diye kendini düzeltiyordu
 HADITH_FILE_READ = (" = hadith file: the reports it returned (book, number, words, scholars' notes) count as read; "
                     "what the earlier answer said of them rests on it")
-_READ_CALL = re.compile(r"^(?:(read_section|get_outline|page_text)\(section=|get_passage\(id=)([^,)\s]+)")
+_READ_CALL = re.compile(r"^(?:(read_section|get_outline|page_text)\(section=|(?:get_passage|page_text)\(id=)([^,)\s]+)")
 _SENTENCE_PART = re.compile(r"/[cp]\d{3,}(?:/[hs]\d+/c\d{3})?(?:\.\.[cp]\d{3,})?$")
 
 

@@ -1,4 +1,5 @@
-"""S43 (kullanıcının kararı, 2027-01-02): okuyucunun üzerinde çalıştığı bölüm sohbette modelin önünde durur.
+"""S43 (kullanıcının kararları, 2027-01-02): okuyucunun üzerinde çalıştığı metin sohbette modelin önünde durur. İki katman:
+okunan yer (Risale'nin bir bölümü, `find`) ve masadaki metinler (bütün kütüphaneler, `cited`).
 
 Sebep: konuşmanın geçmişine yalnız soru, cevap ve okuma notu girer, araç sonuçları girmez. Model her devam sorusunda
 yerini yeniden arayıp aynı bölümü baştan okuyordu (kullanıcının Sonnet konuşmasında sekiz sorunun sekizinde), bölümün
@@ -17,6 +18,12 @@ ilerisini de bilmiyordu. Okuyucunun gördüğü iki şey: bekleme ve modelin met
 - Not konuşmanın en başına konur (`prompt`): yer değişmedikçe istemin başı aynı kalır, sağlayıcının önbelleği tutar.
 - Denetimde bu metin okunmuş sayılır (`Place.call`: `read_section` sonucu biçiminde), turun kaydına `page_text(…)`
   satırıyla girer (`Place.line`); yer bulunurken bu satır okuma sayılır.
+
+**Masadaki metinler** (S43.4, `cited`): bölüm okumayan, tek bir hadisi, âyeti ya da parçayı derinleştiren okuyucu için. Son
+`DESK_TURNS` cevabın kaynak gösterdiği metinler (okunan her şey değil), en yeni cevaptan başlayarak `DESK` karaktere
+kadar. Burada yalnız hangi araçla alınacakları seçilir, metni `sohbet.Chat._desk` kütüphanelerin kendi okuma araçlarıyla
+getirir (hadiste kaydın tamamı: sened, dereceler, şerh notları). İki cevap boyunca anılmayan düşer. Her soruda değiştiği
+için sorunun önüne konur (baştaki bölüm metninin önbelleğini bozmaz). Okunan yerin içindeki kaynak ayrıca konmaz.
 """
 
 import json
@@ -36,7 +43,7 @@ NEXT_LINES = 8              # bölümden sonra gelen yerin en çok satırı
 TOOL = "page_text"
 _MARK = re.compile(r"\[\[\s*([^\[\]\s]+?)\s*\]\]")
 _TAIL = re.compile(r"(?:/[cp]\d{3,}(?:/[hs]\d+(?:/c\d{3,})?)?|/[hs]\d+/c\d{3,})$")     # başlığın hâşiyesi de
-_READ = re.compile(r"^(?:risale_)?(?:(?:read_section|page_text)\(section=|get_passage\(id=)([^,)\s]+)")
+_READ = re.compile(r"^(?:risale_)?(?:(?:read_section|page_text)\(section=|(?:get_passage|page_text)\(id=)([^,)\s]+)")
 _FOREIGN = ("tefsir:", "hadis:", "klasik:", "kuran:", "quran:")
 # okuyucu okuduğunu söylüyor ("okuma yardımcımsın", "şu yerindeyim", "devam edelim", "I'm reading")
 _READING = re.compile(r"\b(oku(?:yor|ma|rken|duğum|dum|yalım)|kaldı[mğk]|\w+(?:deyim|dayım|deyiz|dayız|teyim|tayım)\b"
@@ -326,3 +333,104 @@ def find(history: list[dict] | None, library) -> Place | None:
 
 def reminder(place: Place) -> str:
     return REMINDER.format(ref=place.ref, part="")
+
+
+# ------------------------------------------------------------------ masadaki metinler (S43.4)
+
+DESK = 8000                 # karakter, modele giden biçimiyle
+DESK_TURNS = 2              # son kaç cevabın kaynakları
+DESK_TRIES = 8              # en çok bu kadar metin istenir (sığmayan atlanır)
+_VERSE = re.compile(r"^kuran:(\d{1,3}):(\d{1,3})(?:[-–](\d{1,3}))?$")
+_UNIT = re.compile(r"^(.+/)([cp])(\d{3,})(?:\.\.(?:.*/)?[cp](\d{3,}))?$")
+# her kayıtta aynı olan açıklamalar ve sened ile metnin birleşiği: masada yer tutmasın
+_DESK_DROPPED = ("note", "parallels_note", "in_risale_note")
+
+DESK_NOTE = ("[Page note, not the reader's words: the texts your last answers cited, as the tools return them. They count "
+             "as read: do not read them again when the question is about them. For anything they do not hold (other reports, "
+             "commentaries, other works) keep searching and reading as usual.\n{texts}\n]")
+
+
+@dataclass(frozen=True)
+class Cited:
+    tool: str               # iç araç adı ("hadis_get_hadith", "get_passage")
+    args: dict
+    ident: str              # işaretteki gibi, kütüphane önekiyle
+
+    @property
+    def line(self) -> str:
+        return f"{TOOL}(id={self.ident})"
+
+
+def cited(history: list[dict] | None, section: str | None = None) -> list[Cited]:
+    """Masaya konacak metinler, öncelik sırasıyla. `section`: okunan yer (içindekiler zaten modelin önünde)."""
+    order: list[str] = []               # bölüm + birim ("klasik:ihya/k21/1/|p") ya da kimliğin kendisi
+    spans: dict[str, list[list[int]]] = {}
+    for turn in reversed([t for t in history or [] if isinstance(t, dict)][-DESK_TURNS:]):
+        for ident in _MARK.findall(str(turn.get("a") or "")):
+            ident = ident.removeprefix("risale:")
+            if section and inside(ident, section):
+                continue
+            if ident.startswith("hadis:") or _VERSE.match(ident):
+                key = ident
+            elif m := _UNIT.match(ident):
+                key = f"{m[1]}|{m[2]}"
+                first = int(m[3])
+                spans.setdefault(key, []).append([first, max(first, int(m[4] or first))])
+            else:                       # bölümün kendisine verilen işaret: hangi cümle olduğu belli değil
+                continue
+            if key not in order:
+                order.append(key)
+    out = []
+    for key in order:
+        if verse := _VERSE.match(key):
+            args = {"sura": verse[1], "ayah": int(verse[2]), **({"end": int(verse[3])} if verse[3] else {})}
+            out.append(Cited("get_ayah", args, key))
+            continue
+        if key.startswith("hadis:"):
+            out.append(Cited("hadis_get_hadith", {"id": key.removeprefix("hadis:")}, key))
+            continue
+        base, unit = key.split("|")
+        library, _, _ = base.partition(":") if base.startswith(_FOREIGN) else ("", "", "")
+        merged: list[list[int]] = []
+        for a, b in sorted(spans[key]):
+            if merged and a <= merged[-1][1] + 1:
+                merged[-1][1] = max(merged[-1][1], b)
+            else:
+                merged.append([a, b])
+        for a, b in merged:
+            ident = f"{base}{unit}{a:03d}" + (f"..{unit}{b:03d}" if b > a else "")
+            out.append(Cited(f"{library}_get_passage" if library else "get_passage",
+                             {"id": ident.removeprefix(f"{library}:") if library else ident, "context": 0}, ident))
+    return out[:DESK_TRIES]
+
+
+def covers(item: Cited, ident: str) -> bool:
+    """Cevabın kaynağı (`risale:` öneki ve aralık olabilir) masadaki bu metinde mi."""
+    ident = ident.removeprefix("risale:")
+    if ident == item.ident:
+        return True
+    a, b = _UNIT.match(item.ident), _UNIT.match(ident)
+    return bool(a and b and a[1] == b[1] and a[2] == b[2]
+                and int(a[3]) <= int(b[3]) <= int(a[4] or a[3]))
+
+
+def slim(result: str) -> str:
+    """Masaya konacak sonuç: her kayıtta tekrarlanan açıklamalar ve ikinci kez yazılan metin olmadan."""
+    try:
+        data = json.loads(result)
+    except ValueError:
+        return result
+    if not isinstance(data, dict):
+        return result
+    dropped = _DESK_DROPPED + (("text",) if data.get("isnad") and data.get("matn") else ())
+    return json.dumps({k: v for k, v in data.items() if k not in dropped}, ensure_ascii=False, separators=(",", ":"))
+
+
+def fit(texts: list[tuple[Cited, str]]) -> list[tuple[Cited, str]]:
+    """Bütçeye sığanlar, sırayla; sığmayan atlanır, sonraki daha kısaysa girer."""
+    out, size = [], 0
+    for item, text in texts:
+        if size + len(text) <= DESK:
+            out.append((item, text))
+            size += len(text)
+    return out

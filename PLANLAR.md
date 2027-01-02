@@ -98,9 +98,12 @@ Haber ve kararlar ilgili işin maddesine ya da "Bekleyen"e yazılır. `tests/tes
 metni unutmuş gibi davranması). Çalışılan Risale bölümünün metni (en çok 3.000 kelime) ve ilerisinin haritası ikinci sorudan
 itibaren modele hazır gider, yer konuşmanın kaydından bulunur, sayfada görünmez, yeni veri saklanmaz (`okunan_yer.py`). Modele
 özel bir şey yok. Konuşma başına soru sınırı 10'dan 30'a çıktı (herkeste).
-- S43.1 **Kod ve deneme yapıldı** (2027-01-02, dal `worktree-s43-okunan-yer`): ölçümü `KAYIT.md` › S43.
-- S43.2 **Yayın, önce yalnız modelini seçebilen hesap** (`SOHBET_YER`, varsayılan `secen`): kullanıcının onayını bekliyor.
-- S43.3 **Herkese açma** (`herkes`): kullanıcı birkaç gün okuduktan sonra. Bakılacak: başka eserlere bağ kurması azaldı mı.
+- S43.1, S43.2 **Okunan yer yayında** (2027-01-02, `7ae34fe`), yalnız modelini seçebilen hesapta (`SOHBET_YER`, varsayılan `secen`).
+  Soru sınırı 30 herkeste. Ölçümü `KAYIT.md` › S43.
+- S43.4 **Masadaki metinler** (kullanıcının sorusu: tek bir hadisi derinleştiren okuyucuda model hadisi yeniden okur): son iki cevabın
+  kaynak gösterdiği metinler, bütün kütüphanelerden, en çok 8 bin karakter. Kod ve deneme yapıldı, yayın kullanıcının onayını bekliyor.
+- S43.3 **Herkese açma** (`herkes`): kullanıcı birkaç gün okuduktan sonra. Bakılacak: başka eserlere bağ kurması azaldı mı
+  (denemelerde üç cevapta birer kaynak eksildi).
 
 **S30. Telefon uygulaması (Play Store)** (kullanıcının kararı, 2026-12-18: önce "Sonra"nın başına yazıldı, aynı gün
 A7'nin önüne alındı: kullanıcılar uygulamaya hemen alışmaya başlasın, kullanıcı sayısı artsın, arka planda Âyinedâr
