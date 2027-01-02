@@ -30,7 +30,7 @@ kaynak hatasıdır. Modelin kendi hatası sıfırlanamaz, azaltılır. İlk iş 
 saat, kendi okuması ve araştırması sırasında okuyucu olarak kullanır ve kısa not tutar: ne arıyordum, ne oldu, yarın yine
 açmak ister miyim. Notlar hemen düzeltmeye çevrilmez, 10 Ocak'ta birlikte okunur, sıradaki iş onlardan çıkar. Süren işler
 (S30, S31) bundan etkilenmez. İstisna S33'tü (kullanıcının kararı), aynı gün bitti. İkinci istisna S34'tü, modsuz sohbet (kullanıcının kararı, 2026-12-29: "bunu şimdi yapalım"), o da aynı gün bitti. Üçüncüsü S35, sohbetin araçları (2026-12-30: "bence bunu şimdi yapabiliriz"), o da aynı gün bitti. Dördüncüsü S37, okurken
-kullanımın öne alınması (2026-12-31: "hemen uygulayabiliriz"): özellik değil, sayfaların yazıları. Beşincisi S38, yeni konuşma sayfasında "Rastgele bir yer aç" (2026-12-31: "bence şimdi yapabiliriz"), aynı gün bitti. Altıncısı S39 (2027-01-01, kullanıcının günlük okumasındaki rahatsızlığı): yeni özellik değil, sorunun ekranda en üste gelmesi. Yedincisi S40 (2027-01-01, yine günlük okumadan): cevap yazılırken öbür konuşmalara geçiş. Sekizincisi S41 (2027-01-01: "bence şimdi yapabiliriz"): konuşmanın adını model koyar. Dokuzuncusu S42 (2027-01-01, yine günlük okumadan): metin panelinde meal kendi Arapça ibaresiyle. 10 Ocak'taki model kararına not: S33.5'in denetiminde DeepSeek, istemden bağımsız, dört cevabın birinde kaynağı yanlış aktardı (`KAYIT.md` › S33).
+kullanımın öne alınması (2026-12-31: "hemen uygulayabiliriz"): özellik değil, sayfaların yazıları. Beşincisi S38, yeni konuşma sayfasında "Rastgele bir yer aç" (2026-12-31: "bence şimdi yapabiliriz"), aynı gün bitti. Altıncısı S39 (2027-01-01, kullanıcının günlük okumasındaki rahatsızlığı): yeni özellik değil, sorunun ekranda en üste gelmesi. Yedincisi S40 (2027-01-01, yine günlük okumadan): cevap yazılırken öbür konuşmalara geçiş. Sekizincisi S41 (2027-01-01: "bence şimdi yapabiliriz"): konuşmanın adını model koyar. Dokuzuncusu S42 (2027-01-01, yine günlük okumadan): metin panelinde meal kendi Arapça ibaresiyle. Onuncusu S43 (2027-01-02, yine günlük okumadan: "10 Ocak'tan önce yapabiliriz"): okunan yer modelin önünde. 10 Ocak'taki model kararına not: S33.5'in denetiminde DeepSeek, istemden bağımsız, dört cevabın birinde kaynağı yanlış aktardı (`KAYIT.md` › S33).
 
 **Öne erişilebilirlik ve tanıtım** (kullanıcının kararı, 2026-12-11). B20'nin ilk iki turunda ciddi hata
 çıkmadı, kullanıcının kendi soruları (fıkıh dahil) iyi cevaplandı. Cevapların geliştirilmesi arka plana alınır, öne
@@ -92,6 +92,15 @@ Haber ve kararlar ilgili işin maddesine ya da "Bekleyen"e yazılır. `tests/tes
 |---:|---|---|---|
 | 1 | S30 | Telefon uygulaması (Play Store): gerçek, yerel bir uygulama, API yapılı cevap biçimiyle | |
 | 2 | S31 | iPhone uygulaması (App Store): önce TestFlight, Google ve Apple ile giriş | |
+| 3 | S43 | Sohbette okunan yer modelin önünde | |
+
+**S43. Sohbette okunan yer modelin önünde** (kullanıcının kararı, 2027-01-02, günlük okumasından: beklemek ve modelin okunan
+metni unutmuş gibi davranması). Çalışılan Risale bölümünün metni (en çok 3.000 kelime) ve ilerisinin haritası ikinci sorudan
+itibaren modele hazır gider, yer konuşmanın kaydından bulunur, sayfada görünmez, yeni veri saklanmaz (`okunan_yer.py`). Modele
+özel bir şey yok. Konuşma başına soru sınırı 10'dan 30'a çıktı (herkeste).
+- S43.1 **Kod ve deneme yapıldı** (2027-01-02, dal `worktree-s43-okunan-yer`): ölçümü `KAYIT.md` › S43.
+- S43.2 **Yayın, önce yalnız modelini seçebilen hesap** (`SOHBET_YER`, varsayılan `secen`): kullanıcının onayını bekliyor.
+- S43.3 **Herkese açma** (`herkes`): kullanıcı birkaç gün okuduktan sonra. Bakılacak: başka eserlere bağ kurması azaldı mı.
 
 **S30. Telefon uygulaması (Play Store)** (kullanıcının kararı, 2026-12-18: önce "Sonra"nın başına yazıldı, aynı gün
 A7'nin önüne alındı: kullanıcılar uygulamaya hemen alışmaya başlasın, kullanıcı sayısı artsın, arka planda Âyinedâr

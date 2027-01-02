@@ -35,6 +35,9 @@ Kullanıcının kararları (2026-11-25, `PLANLAR.md` S12): yalnız Risale, model
   taşımaz; hesap silinince adsızlaşır.
 - **Sınırlar:** soru başına araç çağrısı (`MAX_TOOL_CALLS`) ve model turu (`MAX_ROUNDS`), konuşma başına soru
   (`MAX_TURNS`), soru ve geçmiş uzunluğu; kişi başına aynı anda tek soru. Günlük kota ve bütçe tavanı S12.4.
+- **Okunan yer** (S43, `okunan_yer.py`): okuyucunun üzerinde çalıştığı Risale bölümünün metni ve haritası ikinci
+  sorudan itibaren modelin önündedir, model yerini yeniden aramaz. Kime açık olduğu `SOHBET_YER`: `secen` (varsayılan:
+  modelini seçebilen hesaplar), `herkes`, `kapali`. Sayfada görünmez, ayrıca veri saklanmaz.
 
 - **Kota ve bütçe** (`Limits`, S12.4): kişi günde 10 soru; servis günde 5 $, ayda 100 $, 2 $'da ntfy (konu sunucuda
   `data/sohbet-ntfy`). Model
@@ -109,7 +112,7 @@ from pathlib import Path
 from typing import AsyncIterator
 
 from risale_mcp.dil import L
-from risale_mcp import ayet_isareti, cite_dili, dil, paylasim, rastgele, sohbet_hesap, tercume
+from risale_mcp import ayet_isareti, cite_dili, dil, okunan_yer, paylasim, rastgele, sohbet_hesap, tercume
 from risale_mcp.library import MAX_CITED as MAX_RANGE   # bir işaretin en çok cümlesi
 from risale_mcp.normalize import search_words
 from risale_mcp.sohbet_hesap import COOKIE, Config, Store
@@ -124,7 +127,7 @@ MAX_TOKENS = 16000
 SERVE_PROVIDERS = ("anthropic", "openrouter")
 MAX_TOOL_CALLS = 20           # soru başına
 MAX_ROUNDS = 14               # soru başına model çağrısı (düzeltme dahil)
-MAX_TURNS = 10                # konuşma başına soru
+MAX_TURNS = 30                # konuşma başına soru (S43, kullanıcının kararı 2027-01-02; önce 10)
 MAX_QUESTION = 2000           # karakter
 MAX_HISTORY = 60000           # önceki soru ve cevapların toplamı, karakter
 MAX_TITLE = 80                # konuşma başlığı, karakter
@@ -2550,6 +2553,7 @@ class Settings:
     # S35: genel sayfada model kütüphane başına araç yerine iş başına araç görür (`sohbet_araclari.py`); `from_env`te
     # varsayılan açık, eskisi `SOHBET_ARACLAR=eski` (10 Ocak 2027'ye kadar)
     compact: bool = False
+    place: str = "secen"         # S43: okunan yer modelin önünde: `secen`, `herkes`, `kapali` (`SOHBET_YER`)
 
     @classmethod
     def from_env(cls) -> "Settings":
@@ -2560,7 +2564,8 @@ class Settings:
                    free="serbest" in os.environ.get("SOHBET_TALIMAT", TALIMAT).split("+"),
                    intent="niyet" in os.environ.get("SOHBET_TALIMAT", TALIMAT).split("+"),
                    thinking=os.environ.get("SOHBET_DUSUNME", "acik"),
-                   compact=os.environ.get("SOHBET_ARACLAR", "") != "eski")
+                   compact=os.environ.get("SOHBET_ARACLAR", "") != "eski",
+                   place=os.environ.get("SOHBET_YER", "secen"))
 
 
 SEARCH_EXCLUDED = frozenset({"hizbul-kuranil-muazzam"})
@@ -2637,6 +2642,10 @@ class Chat:
             tools = core + [toplama.SEARCH_ALL_TOOL] + others + ([] if risale_off else risale) + local
         return tools, tuple(missing)
 
+    def studies(self, chooser: bool) -> bool:
+        """S43: okunan yer bu hesapta açık mı (`SOHBET_YER`)."""
+        return self.settings.place == "herkes" or (self.settings.place == "secen" and chooser)
+
     def chosen(self, libraries) -> tuple[str, ...]:
         """Okuyucunun seçtiği kütüphanelerden bu sunucuda bulunanlar (S13.17)."""
         from risale_mcp.kutuphaneler import selected
@@ -2659,7 +2668,7 @@ class Chat:
         return page_language(self.system + ("\n" + library_instructions(usable, missing) if chosen else ""))
 
     def messages(self, history: list[dict], question: str, short: bool = False, compact: bool = False,
-                 place: str | None = None) -> list[dict]:
+                 place: str | None = None, reading: "okunan_yer.Place | None" = None) -> list[dict]:
         question = (question or "").strip()
         if not question:
             raise Refusal(L("Soru boş.", "The question is empty."))
@@ -2684,6 +2693,9 @@ class Chat:
             notes = [sohbet_araclari.note(n) for n in notes]
         if place and rastgele.split(question):       # S38: rastgele yerin kimliği, model bağlamında okusun
             question = f"{rastgele.NOTE.format(id=place)}\n\n{question}"
+        if reading:   # S43: okunan yerin metni konuşmanın başında (önbellek tutsun), hatırlatması sorunun önünde
+            out[0] = {"role": "user", "content": f"{reading.text}\n\n{out[0]['content']}"}
+            question = f"[Page note, not the reader's words: {okunan_yer.reminder(reading)}]\n\n{question}"
         if notes:     # S13.4 (c): model önceki cevaplarının neye dayandığını görsün (sayfa notu, sorunun önünde)
             question = ("[Page note, not the reader's words: the tools you called for your earlier answers.\n"
                         + "\n".join(notes) + "]\n\n" + question)
@@ -2925,13 +2937,15 @@ class Chat:
 
     async def ask(self, history: list[dict], question: str, tally: Tally | None = None,
                   mode: str | None = None, libraries=(), risale_off: bool = False,
-                  groups=(), model: str | None = None, place: str | None = None) -> AsyncIterator[tuple[str, dict]]:
+                  groups=(), model: str | None = None, place: str | None = None,
+                  study: bool | None = None) -> AsyncIterator[tuple[str, dict]]:
         """(olay, veri) üretir; sonuncusu `done` ya da `error`. `tally` kullanım satırı için doldurulur. `mode`: "risale"
         ise yalnız Risale-i Nur (Risale talimatı, öbür kütüphaneler kapalı); başka her değer serbest sorudur (S34:
         eski mod adları da). `libraries`: okuyucunun açtığı öbür kütüphaneler (S13.17). `risale_off` (B15.6): genel
         sayfada okuyucu Risale'yi kapattı (öbür kütüphane açık değilse yok sayılır). `groups` (B15.7): kapalı klasik
         gruplar; hepsi kapalıysa klasik kapalıdır. `model` (D17.6): seçilen model; yoksa varsayılan. Seçme izni soru
-        ucunda denetlenir. `place` (S38): sorudaki rastgele yerin kimliği (`rastgele.py`)."""
+        ucunda denetlenir. `place` (S38): sorudaki rastgele yerin kimliği (`rastgele.py`). `study` (S43): okunan yer
+        bu hesapta modelin önüne konur mu; verilmezse yalnız `SOHBET_YER=herkes`te."""
         from risale_mcp.kutuphaneler import closed_groups, closed_works, klasik_works_by_group
         mode = page_mode(mode)
         tally = tally if tally is not None else Tally()
@@ -2946,7 +2960,14 @@ class Chat:
         risale_off = bool(risale_off) and general and bool(chosen)
         closed = Closed(risale_off, closed_works(groups))
         compact = general and self.settings.compact           # S35
-        messages = self.messages(history, question, split_model(tally.model)[1] == SHORT, compact, place)
+        reading = None
+        if history and not risale_off and (self.settings.place == "herkes" if study is None else study):      # S43
+            try:
+                reading = await asyncio.to_thread(okunan_yer.find, history, self.library)
+            except Exception:                        # yer bulunamazsa soru bugünkü gibi sürer
+                import logging
+                logging.exception("sohbet: okunan yer hazırlanamadı")
+        messages = self.messages(history, question, split_model(tally.model)[1] == SHORT, compact, place, reading)
         tools, missing = await self.tools(chosen, general, risale_off)
         system = self.system_for(chosen, missing, general, risale_off, groups)
         tally.libraries = chosen
@@ -2970,7 +2991,8 @@ class Chat:
             tally.model_text = text
             yield "status", {"text": L(*CHECKING)}
             began = time.monotonic()
-            checked = await asyncio.to_thread(check, self.checker, text, read_ids(tally.calls),
+            calls = tally.calls + [reading.call] if reading else tally.calls       # S43: verilen metin okunmuş sayılır
+            checked = await asyncio.to_thread(check, self.checker, text, read_ids(calls),
                                               foreign if chosen else None, foreign_seen_ids(tally.calls), question,
                                               foreign_tool if chosen else None, self.settings.light,
                                               seen_texts(tally.calls) if chosen else None)
@@ -2982,7 +3004,8 @@ class Chat:
                                              "Checking the quotations against the works, correcting…")}
                 continue
             markdown, raw = checked.markdown, checked.raw
-            if scope := scope_note(tally.calls, checked.sources, history, self.library, self.checker):
+            used = reading and any(okunan_yer.inside(str(s.get("id") or ""), reading.section) for s in checked.sources)
+            if scope := scope_note(calls if used else tally.calls, checked.sources, history, self.library, self.checker):
                 markdown += "\n\n" + scope                       # S13.14: yalnız sayfada, geçmişe girmez
             if "survey" in tally.pages or tally.survey_libraries:      # S34: ekler çağrılan araca bağlıdır
                 earlier = earlier_places(history)
@@ -3001,7 +3024,7 @@ class Chat:
                            **({"closed_groups": list(groups)} if groups else {}),
                            **({"lang": checked.lang} if checked.lang != "tr" else {}),     # K12.1
                            "problems": checked.counts["unverified"], "corrected": corrected, "checks": checked.counts,
-                           "steps": tally.steps, "reads": reads(tally.calls),
+                           "steps": tally.steps, "reads": reads(tally.calls) + ([reading.line] if used else []),
                            "usage": {"cost": round(tally.cost, 5), "tools": tally.tools, "rounds": tally.rounds},
                            "model": tally.model}
             return
@@ -3491,7 +3514,7 @@ def reads_note(n: int, calls, library=None) -> str:
 # yazmışım" diye kendini düzeltiyordu
 HADITH_FILE_READ = (" = hadith file: the reports it returned (book, number, words, scholars' notes) count as read; "
                     "what the earlier answer said of them rests on it")
-_READ_CALL = re.compile(r"^(?:(read_section|get_outline)\(section=|get_passage\(id=)([^,)\s]+)")
+_READ_CALL = re.compile(r"^(?:(read_section|get_outline|page_text)\(section=|get_passage\(id=)([^,)\s]+)")
 _SENTENCE_PART = re.compile(r"/[cp]\d{3,}(?:/[hs]\d+/c\d{3})?(?:\.\.[cp]\d{3,})?$")
 
 
@@ -4536,7 +4559,7 @@ def routes(chat: Chat, store: Store, config: Config, limits: Limits = Limits()):
         wanted, drafted, naming = keep and conversation is None and not rastgele.split(question), "", None
         try:
             async for event, data in chat.ask(history, question, tally, mode, libraries, risale_off,
-                                              groups, model, place):
+                                              groups, model, place, chat.studies(bool(limits.models(email)))):
                 if wanted and naming is None:
                     drafted = drafted + data["text"] if event == "delta" else "" if event in ("clear", "restart") else drafted
                     if len(drafted) >= NAME_AFTER or event == "done":

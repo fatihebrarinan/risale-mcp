@@ -6964,6 +6964,19 @@ kitapların dediğini gösterip müftüye yönlendirmesi yerinde. Hatırlanan me
     `data/interim/b20/gece-20261207/kararlar.md` › K1.1 (öneri: kural yığılmasın, gerekirse hadis ve akideyi birlikte
     kapsayan tek cümle).
 
+**S43 Sohbette okunan yer modelin önünde** (2027-01-02, kod ve deneme, yayında değil; kullanıcının günlük okumasından, 10 Ocak kuralının
+onuncu istisnası). Konuşma 10 soruda kesilince başladı. Sınır ilk sürümden kalmaydı (S12.3), maliyet konuşma uzadıkça artmıyordu, çünkü
+geçmişe araç sonuçları girmiyor. Aynı sebep modele yerini yeniden arattırıyordu: 31 Aralık'ın Sonnet konuşmasında İkinci Bir Mukaddime
+sekiz sorunun sekizinde baştan okunmuş, son Helium konuşmasında üç soruda 1–3 arama yapılmış.
+- **Kararlar (kullanıcının):** her okunan değil yalnız çalışılan bölüm taşınır (hepsini taşımak pahalı), sayfada satır gösterilmez, yer
+  söylenmişse hemen, söylenmemişse iki cevap üst üste aynı yere dayanınca tutulur, Sonnet'e özel önbellek yok, Helium'da da işe yarar,
+  ilerisi haritayla bilinir. "İlerisini kısaca an" talimatı ve sayılı başarı ölçütü istenmedi.
+- **Ölçü:** 9 soru, son Helium konuşması, her soru o günkü gerçek geçmişiyle, yeni düzen bir kez (0,29 $, eskisi 0,32 $). Yerini arayan
+  dört soruda araç çağrısı 2–4'ten 0'a, cevabın başlaması 7,7–13,8 sn'den 3,2–5,2 sn'ye indi. Bir soru yavaşladı (6 → 12 sn, çağrı
+  yok, daha uzun düşünme). Başka eserlere uzanan iki soruda araç sayısı 6 → 6 ve 6 → 5, kaynak gösterilen eser birer azaldı
+  (Âlûsî, Yirmi Sekizinci Lem'a). Doğrulanamayan alıntı 0 → 0. Tek koşu, eski süreler sunucudan başka günün: küçük farklar hüküm değil.
+  Dökümler yalnız yerelde, `data/interim/s43/`.
+
 **S42 Metin panelinde meal kendi ibaresiyle** (2027-01-01, yayında `5538501`, kullanıcının günlük okumasından, 10 Ocak kuralının dokuzuncu istisnası). Bir
 cümlede birkaç Arapça parça varsa mealleri art arda diziliyor, hangisinin hangi ibareye ait olduğu yazmıyordu (kullanıcının gösterdiği yer:
 İşârâtü'l-İ'câz, Bakara 7, "خَتَمَ ile غِشَاوَةٌ arasında ne fark vardır"). 1.931 cümlede birden çok parça var.
